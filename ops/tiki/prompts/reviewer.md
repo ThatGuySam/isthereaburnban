@@ -15,4 +15,4 @@ Confirm the fixture represents current official evidence and the parser preserve
 
 For a rule re-pin, compare dates, hours, the permit requirement, the issuing authority, and scope wording. If any of these changed or the rule comparison is inconclusive, reject and set `"contentChanged": true`.
 
-Return only JSON with `"verdict": "accept"` or `"reject"`, `"reasons": ["..."]`, and optional boolean `"contentChanged"`. Do not edit files, deploy, or open a browser.
+Your whole reply must be a single JSON object and nothing else. Use `"verdict": "accept"` or `"reject"`, `"reasons": ["..."]`, and optional boolean `"contentChanged"`. An accept wrapped in any other text is treated as a rejection. Do not edit files, deploy, or open a browser.
