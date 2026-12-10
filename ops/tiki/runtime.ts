@@ -420,6 +420,13 @@ function reviewedCommit(commit: string, pending: Pending) {
   return git(repo, "show", "-s", "--format=%T%n%P", commit) === `${pending.tree}\n${pending.base}`;
 }
 
+function isAncestor(ancestor: string, descendant: string) {
+  const result = command(gitArgs("merge-base", "--is-ancestor", ancestor, descendant), repo);
+  if (result.code === 0) return true;
+  if (result.code === 1) return false;
+  throw new Error(result.error || "Cannot verify Git ancestry");
+}
+
 function completeLanding(handoff: Handoff, pending: Pending, commit: string): BuildResult {
   if (!handoff.promotion) lesson(handoff, pending.tag, commit);
   if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
@@ -427,16 +434,23 @@ function completeLanding(handoff: Handoff, pending: Pending, commit: string): Bu
 }
 
 function landingMismatch(remote: string): BuildResult {
-  return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree or base", remoteCommit: remote };
+  return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree for the candidate's files", remoteCommit: remote };
 }
 
 function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
   if (pending.remoteMismatch) return landingMismatch(pending.remoteMismatch);
   if (!pending.commit || remote === pending.base) return;
-  // A later commit may already be visible. Only the child of the recorded base can be our repair.
-  const child = git(repo, "rev-list", "--first-parent", "--reverse", `${pending.base}..${remote}`).split("\n")[0];
-  return child && reviewedCommit(child, pending)
-    ? completeLanding(handoff, pending, child) : landingMismatch(remote);
+  const range = `${pending.base}..${remote}`;
+  const sameFiles = !git(repo, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
+    pending.tree, remote, "--", ...pending.paths);
+  if (sameFiles) {
+    const child = git(repo, "rev-list", "--first-parent", "--reverse", range).split("\n")[0];
+    return completeLanding(handoff, pending, child && reviewedCommit(child, pending) ? child : remote);
+  }
+  if (isAncestor(pending.base, remote) &&
+      !git(repo, "log", "--full-history", "-m", "--format=%H", range, "--", ...pending.paths)) return;
+  save(join(state, "pending", `${workId(handoff)}.json`), { ...pending, remoteMismatch: remote });
+  return landingMismatch(remote);
 }
 
 function builderOptions(folder: string, resultPath: string) {
@@ -649,21 +663,20 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
     if (!inTime()) return { kind: "wait", reason: budgetReason };
-    if (tip() !== base) return { kind: "wait", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
+    if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
     if (!inTime()) return { kind: "wait", reason: budgetReason };
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
     if (!reviewedCommit(commit, pending)) throw new Error("Commit changed the reviewed tree or base");
     if (!inTime()) return { kind: "wait", reason: budgetReason };
-    save(pendingFile, { ...pending, commit });
+    pending = { ...pending, commit };
+    save(pendingFile, pending);
     const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
       "--", ...pending.paths], candidate, { timeout: 180_000 });
-    const remote = tip();
-    if (reviewedCommit(remote, pending)) return completeLanding(handoff, pending, remote);
-    if (!pushed.ok && remote === base) return { kind: "wait", reason: pushed.error || pushed.output.trim() || "Landing push failed" };
-    save(pendingFile, { ...pending, commit, remoteMismatch: remote });
-    return landingMismatch(remote);
+    return recoverLanding(handoff, pending, tip()) ?? {
+      kind: "defer", reason: pushed.ok ? "Landing not visible; will retry" : "Landing push failed; will retry",
+    };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     if (!pending && !queueUnresolved() && handoff.attempts.length > 0 &&
@@ -781,6 +794,20 @@ async function deploy(sources?: CoverageSource[]) {
   if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
   if (existsSync(join(state, "deploy", "regression.json"))) throw new Error("Resolve the recorded deploy regression before deploying");
   const base = tip();
+  if (autoDeploy) {
+    const last = deployment()?.commit;
+    const knownMismatches = new Set([
+      ...entries(join(state, "pending")).filter((file) => file.endsWith(".json"))
+        .map((file) => load<Pending>(join(state, "pending", file))?.remoteMismatch),
+      ...[...handoffs(), ...promotionHandoffs()].flatMap((handoff) =>
+        [handoff, ...handoff.history].map((item) => item.remoteCommit)),
+    ]);
+    for (const mismatch of knownMismatches) {
+      if (mismatch && isAncestor(mismatch, base) && (!last || !isAncestor(mismatch, last))) {
+        throw new Error(`Automatic deploy blocked by recorded remote landing mismatch ${mismatch}`);
+      }
+    }
+  }
   const path = join(worktrees, `deploy-${started}`);
   const log = join(pass, "deploy-gate.log");
   mkdirSync(pass, { recursive: true, mode: 0o700 });

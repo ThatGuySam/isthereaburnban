@@ -230,20 +230,83 @@ test.each(["manual", "missing"])("executed gate requires its own result file (%s
   }
 });
 
-test("landing escalates a remote tip that differs from the reviewed tree or parent", () => {
+test("landing escalates changed candidate files and blocks automatic deploy", () => {
   const fixture = runner();
   try {
     landCandidate(fixture, `
       git push -q origin HEAD:refs/heads/v2-cloudflare
-      git -c user.name=Test -c user.email=repair@example.invalid commit -qm newer --allow-empty
+      echo 'changed after review' >> docs/fetchers-log.md
+      git add docs/fetchers-log.md
+      git commit -qm newer
       git push -q origin HEAD:refs/heads/v2-cloudflare
     `);
     fixture.pass();
     const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
+    expect(() => fixture.deploy(true)).toThrow("Automatic deploy blocked by recorded remote landing mismatch");
+    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
     expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
     expect(calls).not.toContain("FETCH_HEAD");
+    fixture.git("merge", "--ff-only", "refs/remotes/origin/v2-cloudflare");
+    fixture.git("commit", "-qm", "unrelated successor", "--allow-empty");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    expect(() => fixture.deploy(true)).toThrow(`recorded remote landing mismatch ${remoteTip}`);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("a failed push retries on the next pass without another builder (remote advanced=%s)", (advanced) => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      if [ ! -e "$TEST_ROOT/first-push" ]; then
+        touch "$TEST_ROOT/first-push"
+        ${advanced ? `
+          echo 'outside the repair paths' > "$TEST_ROOT/checkout/unrelated.md"
+          git -C "$TEST_ROOT/checkout" add unrelated.md
+          git -C "$TEST_ROOT/checkout" commit -qm unrelated
+          git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+        ` : ":"}
+        exit 1
+      fi
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `);
+    fixture.pass();
+    const open = fixture.handoff("handoffs");
+    expect(open).toMatchObject({ status: "open", note: "Landing push failed; will retry" });
+    expect(open.nextAttemptAt).toBe(open.openedAt);
+    fixture.pass();
+    const landed = fixture.handoff("handoffs");
+    expect(landed).toMatchObject({ status: "accepted" });
+    expect(landed.attempts).toHaveLength(1);
+    expect(landed.attempts[0]).toMatchObject({ n: 1, builder: open.attempts[0].builder, at: open.attempts[0].at });
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("automatic deploy permits unrelated branch updates", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+case "$1" in
+  submit) echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    const deployed = join(fixture.state, "deploy/last.json");
+    fixture.deploy(true);
+    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+    writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
+    fixture.git("add", "unrelated.md");
+    fixture.git("commit", "-qm", "contributor update");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.deploy(true);
+    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
   } finally {
     fixture.cleanup();
   }
