@@ -252,6 +252,7 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
     const submissions = readFileSync(join(fixture.root, "submissions"), "utf8").trim().split("\n");
     expect(submissions).toHaveLength(3);
     for (const submission of submissions) expect(submission).toMatch(new RegExp(` --priority ${priority}(?: |$)`));
+    expect(submissions[0]).toContain(" --env ITABB_BUILDER_TIMEOUT=32m");
   } finally {
     fixture.cleanup();
   }
@@ -260,7 +261,8 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
 test("a builder queued past 30 minutes can run and save its candidate", () => {
   const fixture = runner();
   try {
-    fixture.clock(0, Date.now(), 5);
+    const submitted = Date.now();
+    fixture.clock(0, submitted, 1);
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined,
       'cp "$TEST_ROOT/now" "$TEST_ROOT/submitted"', undefined, undefined, `
       if [ "$(cat "$TEST_ROOT/agents")" = codex ]; then
@@ -275,20 +277,43 @@ test("a builder queued past 30 minutes can run and save its candidate", () => {
       fi
     `);
     fixture.pass();
+    expect(fixture.status()).toContain("mq2 q1 queued (3m 0s)");
+    fixture.clock(0, submitted + 40 * 60_000);
+    fixture.pass(0);
     expect(existsSync(join(fixture.root, "cancelled"))).toBe(false);
-    const pending = JSON.parse(readFileSync(join(fixture.state, "pending", `${fixture.id}.json`), "utf8"));
-    expect(pending.phase).toBe("review");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
   } finally {
     fixture.cleanup();
   }
 });
 
-function queueBuilder(fixture: ReturnType<typeof runner>) {
+test("the restricted builder launcher times out an unobserved Codex process", () => {
+  const fixture = runner();
+  try {
+    const codex = join(fixture.root, "slow-codex");
+    writeFileSync(codex, "#!/bin/sh\nexec /usr/bin/sleep 60\n", { mode: 0o700 });
+    const marker = join(fixture.root, "started");
+    const result = Bun.spawnSync(["bash", "ops/tiki/builder-bin/codex", "exec"], {
+      cwd: fixture.checkout,
+      env: {
+        PATH: "/usr/bin:/bin", ITABB_BUILDER_WORKSPACE: fixture.checkout, ITABB_BUILDER_CODEX: codex,
+        ITABB_BUILDER_STARTED: marker, ITABB_BUILDER_TIMEOUT: "0.1s", ITABB_BUILDER_PERMISSIONS: "{}",
+      },
+      timeout: 2_000,
+    });
+    expect(result.exitCode).toBe(124);
+    expect(existsSync(marker)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+function queueBuilder(fixture: ReturnType<typeof runner>, { log, status }: { log?: string; status?: string } = {}) {
   landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, `
     printf '%s\\n' "$ITABB_BUILDER_STARTED" > "$TEST_ROOT/launcher-path"
     mv "$ITABB_BUILDER_STARTED" "$TEST_ROOT/launcher"
     echo queued > "$TEST_ROOT/q1.status"
-  `);
+  `, log, undefined, status);
 }
 
 function finishQueuedBuilder(fixture: ReturnType<typeof runner>) {
@@ -383,7 +408,7 @@ test("a queued builder survives two passes without retriage or a budget charge a
   const fixture = runner();
   try {
     const submitted = Date.now();
-    fixture.clock(0, submitted, 10);
+    fixture.clock(0, submitted, 1);
     queueBuilder(fixture);
     const launches = join(fixture.root, "agents");
     fixture.pass();
@@ -391,7 +416,7 @@ test("a queued builder survives two passes without retriage or a budget charge a
     const workspace = readFileSync(join(fixture.root, "builder-path"), "utf8");
     expect(original).toMatchObject({ status: "building", attempts: [] });
     expect(existsSync(workspace)).toBe(true);
-    expect(fixture.status()).toContain("mq2 q1 queued (70m 0s)");
+    expect(fixture.status()).toContain("mq2 q1 queued (3m 0s)");
     expect(fixture.status()).toContain("Builds left today: 6 of 6");
 
     fixture.pass();
@@ -430,14 +455,17 @@ test("a builder queued over 24 hours is cancelled and reported without an attemp
   try {
     const submitted = Date.now();
     fixture.clock(0, submitted, 10);
-    queueBuilder(fixture);
+    queueBuilder(fixture, { log: 'echo "output unavailable" >&2; exit 1' });
     fixture.pass();
     const workspace = readFileSync(join(fixture.root, "builder-path"), "utf8");
     const next = submitted + 24 * 60 * 60_000 + 1_000;
     writeFileSync(join(fixture.state, "digest/last-sent"), day(next));
     writeFileSync(join(fixture.root, "now"), String(next));
     fixture.pass();
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
     expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
+    expect(readFileSync(join(fixture.state, "passes", iso(submitted), fixture.id, "builder-job.log"), "utf8"))
+      .toContain("output unavailable");
     expect(readFileSync(join(fixture.state, "passes", iso(next), "status.md"), "utf8")).toContain("cancelled after 24 hours in queue");
     expect(fixture.handoff("handoffs").attempts).toHaveLength(0);
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
@@ -457,16 +485,76 @@ test("a builder queued over 24 hours is cancelled and reported without an attemp
   }
 });
 
+test("a job paused past 24 hours appears in the digest and status while monitoring continues", () => {
+  const fixture = runner();
+  try {
+    const submitted = Date.now();
+    fixture.clock(0, submitted, 1);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "config"), "DIGEST_HOUR=0\n");
+    const next = submitted + 24 * 60 * 60_000 + 1_000;
+    fixture.clock(0, next, 1);
+    writeFileSync(join(fixture.state, "digest/last-sent"), day(submitted));
+    writeFileSync(join(fixture.root, "q1.status"), "paused\n");
+
+    fixture.pass(1);
+    const message = "mq2 q1: paused job is over 24 hours old";
+    expect(fixture.status()).toContain(message);
+    expect(readFileSync(join(fixture.state, "digest", `${day(next)}.md`), "utf8")).toContain(message);
+    expect(existsSync(join(fixture.state, "coverage", `${iso(next)}.json`))).toBe(true);
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(true);
+    expect(existsSync(join(fixture.root, "cancelled"))).toBe(false);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an adopted builder with no dispatch timestamp keeps its first observed runtime across passes", () => {
+  const fixture = runner();
+  try {
+    const submitted = Date.now();
+    fixture.clock(0, submitted, 1);
+    queueBuilder(fixture, { status: `
+      if [ -e "$TEST_ROOT/seen" ] && [ "$(cat "$TEST_ROOT/now")" -gt "$(cat "$TEST_ROOT/seen")" ]; then
+        exit 1
+      fi
+    ` });
+    fixture.pass(1);
+    const firstSeen = submitted + 120 * 60_000;
+    fixture.clock(0, firstSeen, 1);
+    writeFileSync(join(fixture.root, "seen"), String(firstSeen));
+    finishQueuedBuilder(fixture);
+    writeFileSync(join(fixture.root, "q1.status"), "running\n");
+    fixture.pass(1);
+    const receipt = join(fixture.state, "mq2-job.json");
+    expect(JSON.parse(readFileSync(receipt, "utf8")).firstStartedAt).toBe(firstSeen);
+    rmSync(join(fixture.root, "seen"));
+
+    fixture.clock(0, firstSeen + 25 * 60_000, 1);
+    fixture.pass(1);
+    expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
+    expect(Number(readFileSync(join(fixture.root, "now"), "utf8"))).toBeLessThanOrEqual(firstSeen + 31 * 60_000);
+    expect(existsSync(receipt)).toBe(false);
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning completed jobs", (stage) => {
   const fixture = runner();
   try {
-    fixture.clock(0, Date.now(), 10);
+    fixture.clock(0, Date.now(), 1);
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
       stage === "gate" ? 'echo live > "$5/result"; echo queued > "$TEST_ROOT/q2.status"; echo q2' : undefined,
       undefined, undefined, undefined, stage === "reviewer" ? 'echo queued > "$TEST_ROOT/q1.status"' : undefined);
     fixture.pass();
     const job = stage === "reviewer" ? "q1" : "q2";
-    expect(fixture.status()).toContain(`mq2 ${job} queued (70m 0s)`);
+    expect(fixture.status()).toContain(`mq2 ${job} queued (3m 0s)`);
     writeFileSync(join(fixture.root, `${job}.status`), "done\n");
     fixture.pass(0);
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
@@ -499,7 +587,7 @@ test("repair status reports queue age and elapsed runtime from mq2", () => {
 test("a queued deploy gate is reused by the next authorized deploy", () => {
   const fixture = runner();
   try {
-    fixture.clock(0, Date.now(), 10);
+    fixture.clock(0, Date.now(), 1);
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
@@ -520,7 +608,7 @@ case "$1" in
 esac
 `);
     fixture.deploy();
-    expect(fixture.status()).toContain("mq2 q1 queued (70m 0s)");
+    expect(fixture.status()).toContain("mq2 q1 queued (3m 0s)");
     expect(readFileSync(join(fixture.root, "deploy-jobs"), "utf8")).toBe("test\n");
     writeFileSync(join(fixture.root, "q1.status"), "done\n");
     fixture.deploy();

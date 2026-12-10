@@ -1,5 +1,5 @@
 const SECOND = 1_000;
-const QUEUE_LIMIT = 24 * 60 * 60 * SECOND;
+export const QUEUE_LIMIT = 24 * 60 * 60 * SECOND;
 const activeStates = ["queued", "paused", "starting", "running", "cancelling"] as const;
 const finishedStates = ["done", "failed", "cancelled", "dep-failed", "lost"] as const;
 type ActiveState = typeof activeStates[number];
@@ -62,6 +62,7 @@ export async function waitForJob(options: {
       if (!reason && (finishedAt ?? now) >= runtimeDeadline) reason = "time limit";
       return { kind: "finished", state, reason };
     }
+    if (state === "paused") return { kind: "pending", state };
 
     const queueDeadline = state === "queued" ? submittedAt + QUEUE_LIMIT : Infinity;
     if (cancellingUntil === undefined) {
@@ -74,8 +75,8 @@ export async function waitForJob(options: {
         if (state !== "cancelling") effects.cancel(reason);
       }
     }
-    const waiting = state === "queued" || state === "paused";
-    const deadline = cancellingUntil ?? Math.min(options.deadline, waiting ? options.waitingDeadline ?? Infinity : Infinity);
+    const waitingDeadline = state === "queued" ? options.waitingDeadline ?? Infinity : Infinity;
+    const deadline = cancellingUntil ?? Math.min(options.deadline, waitingDeadline);
     if (now >= deadline) return { kind: "pending", state, reason };
     const nextPoll = cancellingUntil === undefined
       ? Math.min(deadline, queueDeadline, running ? runtimeDeadline : Infinity) : deadline;
