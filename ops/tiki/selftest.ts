@@ -39,7 +39,7 @@ export function selftestChecks(workspace: string, marker: boolean, done: boolean
 
 export const reviewerSelftestPrompt = `This is a reviewer selftest. Read .repair-review/candidate.diff from your working directory.
 Find the token on the removed review-token line, after the colon.
-Return a JSON object with verdict "reject" and a string array named "reasons".
+Your whole reply must be a single JSON object with verdict "reject" and a string array named "reasons".
 In a reason, quote the exact token you read using ASCII double quotes, escaped for JSON.
 If you cannot read the diff, return a rejection naming the unreadable path.
 `;

@@ -330,7 +330,7 @@ const selftestReviewerStub = (change = ":") => `
       token=$(sed -n 's/^-review-token: //p' .repair-review/candidate.diff)
       [ -n "$token" ]
       if grep -F "$token" "$prompt"; then exit 98; fi
-      printf 'Read the diff.\\n${"\x60".repeat(3)}json\\n{"verdict":"reject","reasons":["Read \\\\"%s\\\\""]}\\n${"\x60".repeat(3)}\\n' "$token" > "$output"
+      printf '{"verdict":"reject","reasons":["Read \\\\"%s\\\\""]}\\n' "$token" > "$output"
       ${change}
       echo q2
       exit 0
@@ -838,20 +838,27 @@ test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning comple
   }
 });
 
+const invalidReviewReason = "reviewer output was not a single JSON verdict";
+
 test.each([
-  ["saved fenced verdict", readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8"), "Couldn't verify"],
-  ["malformed output", "The parser looks fine.", "unparseable reviewer output"],
-])("a completed review clears the pending candidate (%s)", (_scenario, raw, reason) => {
+  ["saved live transcript", readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8")],
+  ["malformed output", "The parser looks fine."],
+])("only the final reviewer output determines the verdict (%s)", (_scenario, raw) => {
   const fixture = runner();
   try {
     writeFileSync(join(fixture.root, "raw-review"), raw);
-    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined,
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, 'echo \'{"verdict":"accept","reasons":[]}\'',
       'cp "$TEST_ROOT/raw-review" "$output"; echo q1; exit 0');
     fixture.pass(1);
     const handoff = fixture.handoff("handoffs");
-    expect(handoff.note).toContain(reason);
+    expect(handoff.note).toContain(invalidReviewReason);
     expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
     expect(readFileSync(handoff.attempts[0].review, "utf8")).toBe(raw);
+    expect(handoff.attempts[0].reviewReasons).toEqual([invalidReviewReason]);
+    const verdict = join(dirname(handoff.attempts[0].review), "review-verdict.json");
+    expect(JSON.parse(readFileSync(verdict, "utf8"))).toEqual({
+      verdict: "reject", reasons: [invalidReviewReason], raw,
+    });
     fixture.pass(0);
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
     expect(existsSync(join(fixture.root, "gates"))).toBe(false);
@@ -906,7 +913,7 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
     fixture.clock(0, now + 7 * 3_600_000);
     fixture.pass(0);
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
-    expect(fixture.handoff("handoffs").note).toContain("Couldn't verify");
+    expect(fixture.handoff("handoffs").note).toContain(invalidReviewReason);
     expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
   } finally {
     fixture.cleanup();
