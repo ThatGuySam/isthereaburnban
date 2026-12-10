@@ -37,6 +37,51 @@ const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
 const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const projectTests = ["bun", "test", "--path-ignore-patterns=ops/tiki/**"];
 const typecheck = ["bunx", "--bun", "--no-install", "tsc", "--noEmit"];
+
+function failingTestFiles(result: ReturnType<typeof command>) {
+  if (result.code !== 1 || !/^Ran \d+ tests? across \d+ files?\./m.test(result.error)) return [];
+  const files = new Set<string>();
+  let file: string | undefined;
+  for (const line of result.error.split(/\r?\n/)) {
+    // The summary repeats failure names without their file headings.
+    if (/^\s*(?:\d+ tests? failed:|\d+ pass\b)/.test(line)) break;
+    const header = line.match(/^([^\s/].*[._](?:test|spec)\.[cm]?[jt]sx?):$/)?.[1];
+    if (header) {
+      file = header.replace(/^\.\//, "");
+      if (file.split("/").some((part) => part === ".." || !part)) return [];
+    }
+    if (line.startsWith("(fail) ") || line === "# Unhandled error between tests") {
+      if (!file) return [];
+      files.add(file);
+    }
+  }
+  return [...files];
+}
+
+function logTestRun(run: typeof command, cwd: string, argv: string[], timeout: number) {
+  console.log(`$ ${argv.join(" ")}`);
+  const result = run(argv, cwd, { timeout });
+  console.log(result.output);
+  console.log(result.error);
+  return result;
+}
+
+const testFiles = (files: string[]) => ["bun", "test", ...files.map((path) => `./${path}`)];
+
+function runProjectTests(run: typeof command, cwd: string, timeout: number) {
+  const first = logTestRun(run, cwd, projectTests, timeout);
+  if (first.ok) return { ok: true } as const;
+  const files = failingTestFiles(first);
+  if (!files.length) return { ok: false, files, reason: "Project test suite failed without identifiable test files" } as const;
+  console.log("Retrying failed project test files once");
+  const retry = logTestRun(run, cwd, testFiles(files), timeout);
+  if (retry.ok) return { ok: true } as const;
+  const failedAgain = failingTestFiles(retry);
+  return { ok: false, files: failedAgain, reason: failedAgain.length
+    ? `Project tests failed after retry: ${failedAgain.join(", ")}`
+    : "Project test retry failed without identifiable test files" } as const;
+}
+
 const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
   "failure.ts", "lib/http.ts", "merge.ts"]);
 
@@ -193,10 +238,10 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
     throw new Error("The repair tests did not fail on the unmodified adapters");
   }
-  for (const argv of [projectTests, typecheck]) {
-    console.log(`$ ${argv.join(" ")}`);
-    console.log(run(argv, cwd, { timeout: 300_000 }));
-  }
+  const suite = runProjectTests(sandboxed, cwd, 300_000);
+  if (!suite.ok) throw new Error(suite.reason);
+  console.log(`$ ${typecheck.join(" ")}`);
+  console.log(run(typecheck, cwd, { timeout: 300_000 }));
   const report = run(bench, cwd, { timeout: 300_000 });
   console.log(report);
   if (promotion) {
@@ -219,10 +264,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--deploy") {
     const [, , , checkout, scratch, dependencies] = process.argv;
     const sandbox = gateSandbox(scratch, checkout, dependencies, { linked: true });
-    for (const argv of [projectTests, typecheck]) {
-      console.log(`$ ${argv.join(" ")}`);
-      console.log(checked([...sandbox, ...argv], scratch, { timeout: 24 * 60_000 }));
-    }
+    const run: typeof command = (argv, _, options) => command([...sandbox, ...argv], scratch, options);
+    const suite = runProjectTests(run, checkout, 24 * 60_000);
+    if (!suite.ok) throw new Error(suite.reason);
+    console.log(`$ ${typecheck.join(" ")}`);
+    console.log(checkResult(typecheck, run(typecheck, checkout, { timeout: 24 * 60_000 })));
     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
     process.exit(0);
   }

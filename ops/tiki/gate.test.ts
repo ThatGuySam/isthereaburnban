@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gateScratch } from "./gate-sandbox";
 
-test("deploy gate runs project tests outside src and excludes ops/tiki", () => {
+function withDeployGate(check: (put: (path: string, content: string) => void,
+  run: () => { log: string; code: number; passed: boolean }) => void) {
   const root = mkdtempSync(join(tmpdir(), "itabb-gate-test-"));
   try {
     const checkout = join(root, "checkout");
@@ -17,18 +18,44 @@ test("deploy gate runs project tests outside src and excludes ops/tiki", () => {
       writeFileSync(target, content, { mode });
     };
     put(".git", "deploy gate fixture\n");
-    put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("PROJECT_TEST_RAN"));');
-    put("ops/tiki/runner.test.ts", 'throw new Error("RUNNER_TEST_RAN");');
     put("node_modules/.bin/tsc", "#!/bin/sh\necho TYPECHECK_RAN\n", 0o700);
     const entry = fileURLToPath(new URL("./gate.ts", import.meta.url));
-    const result = Bun.spawnSync([process.execPath, entry, "--deploy", checkout, scratch, dependencies]);
-    const log = result.stdout.toString() + result.stderr.toString();
-    expect(log).toContain("PROJECT_TEST_RAN");
-    expect(log).not.toContain("RUNNER_TEST_RAN");
-    expect(log).toContain("TYPECHECK_RAN");
-    expect(result.exitCode).toBe(0);
-    expect(readFileSync(join(scratch, "result"), "utf8")).toBe("passed\n");
+    check(put, () => {
+      const result = Bun.spawnSync([process.execPath, entry, "--deploy", checkout, scratch, dependencies]);
+      return { log: result.stdout.toString() + result.stderr.toString(), code: result.exitCode,
+        passed: result.success && readFileSync(join(scratch, "result"), "utf8") === "passed\n" };
+    });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-});
+}
+
+test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
+  put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("PROJECT_TEST_RAN"));');
+  put("ops/tiki/runner.test.ts", 'throw new Error("RUNNER_TEST_RAN");');
+  const { log, passed } = run();
+  expect(log).toContain("PROJECT_TEST_RAN");
+  expect(log).not.toContain("RUNNER_TEST_RAN");
+  expect(log).toContain("TYPECHECK_RAN");
+  expect(passed).toBe(true);
+}));
+
+test.each(["flaky", "persistent", "load error"])("gate reruns only failed files once (%s)", (kind) => withDeployGate((put, run) => {
+  put("scripts/ok.test.ts", 'import { test } from "bun:test"; test("passes", () => console.log("OTHER_PROJECT_TEST"));');
+  put("scripts/budget.test.ts", `
+    import { test, expect } from "bun:test";
+    import { existsSync, writeFileSync } from "node:fs";
+    const marker = process.env.TMPDIR + "/rerun";
+    const first = !existsSync(marker);
+    writeFileSync(marker, "started");
+    console.log("BUDGET_TEST_RUN");
+    if (${kind === "load error"}) throw new Error("load failed");
+    test("budget", () => expect(first || ${kind === "persistent"}).toBe(false));
+  `);
+  const { log, passed, code } = run();
+  expect(log.match(/^BUDGET_TEST_RUN$/gm)).toHaveLength(2);
+  expect(log.match(/^OTHER_PROJECT_TEST$/gm)).toHaveLength(1);
+  expect(log).toContain("$ bun test ./scripts/budget.test.ts");
+  expect(passed).toBe(kind === "flaky");
+  expect(code).toBe(kind === "flaky" ? 0 : 1);
+}));
