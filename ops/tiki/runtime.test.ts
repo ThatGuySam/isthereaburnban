@@ -338,10 +338,12 @@ case "$1" in
   status) printf '%s\\n' 'ID STATE' ;;
 esac
 `);
-    expect(() => fixture.pass()).toThrow();
-    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
     const abandoned = `repair/${fixture.id}-2-1234567890123`;
     fixture.git("branch", abandoned);
+    const other = `${fixture.id}-3`;
+    fixture.git("worktree", "add", "-b", `repair/${other}`, join(fixture.root, "home/Code/.itabb-repair", other));
+    expect(() => fixture.pass()).toThrow();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
     expect(fixture.git("worktree", "list", "--porcelain")).toContain(`repair/${fixture.id}-1`);
     fixture.pass(0);
     expect(fixture.handoff("handoffs").attempts).toHaveLength(launched ? 1 : 0);
@@ -353,8 +355,13 @@ esac
       expect(args).not.toContain("sandbox_workspace_write.network_access=true");
       expect(args).toContain("--add-dir");
     }
-    expect(fixture.git("worktree", "list", "--porcelain")).not.toContain("repair/");
-    expect(fixture.git("branch", "--list", "repair/*")).toBe("");
+    const worktrees = fixture.git("worktree", "list", "--porcelain");
+    expect(worktrees).not.toContain(`repair/${fixture.id}-1`);
+    expect(worktrees).toContain(`repair/${other}`);
+    const branches = fixture.git("branch", "--list", "repair/*");
+    expect(branches).not.toContain(`repair/${fixture.id}-1`);
+    expect(branches).toContain(`repair/${other}`);
+    expect(branches).toContain(abandoned);
   } finally {
     fixture.cleanup();
   }

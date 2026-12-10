@@ -327,9 +327,16 @@ function tip() {
   return git(repo, "rev-parse", remoteRef);
 }
 
+type OwnedWorktree = { path: string; branch?: string };
+const worktreeFile = join(state, "worktrees.json");
+const ownedWorktrees = () => load<OwnedWorktree[]>(worktreeFile) ?? [];
+const branchExists = (branch: string) =>
+  git(repo, "for-each-ref", "--format=%(refname)", `refs/heads/${branch}`).split("\n").includes(`refs/heads/${branch}`);
+
 function createWorktree(path: string, base: string, branch?: string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   git(repo, "worktree", "add", ...(branch ? ["-b", branch] : ["--detach"]), path, base);
+  save(worktreeFile, [...ownedWorktrees(), { path, branch }]);
   try {
     symlinkSync(realpathSync(join(repo, "node_modules")), join(path, "node_modules"), "dir");
   } catch (error) {
@@ -338,30 +345,20 @@ function createWorktree(path: string, base: string, branch?: string) {
   }
 }
 
-function removeWorktree(path: string, branch?: string) {
-  git(repo, "worktree", "remove", "--force", path);
-  if (branch) git(repo, "branch", "-D", branch);
+function removeWorktree(path: string) {
+  const owned = ownedWorktrees();
+  const entry = owned.find((item) => item.path === path);
+  if (!entry) return;
+  if (git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")
+    .some((item) => item.split("\0", 1)[0] === `worktree ${path}`)) {
+    git(repo, "worktree", "remove", "--force", path);
+  }
+  if (entry.branch && branchExists(entry.branch)) git(repo, "branch", "-D", "--", entry.branch);
+  save(worktreeFile, owned.filter((item) => item !== entry));
 }
 
 function sweepWorktrees() {
-  const checkedOut = new Set<string>();
-  const slot = /^[a-z0-9][a-z0-9-]*-(?:[1-3](?:-\d{13})?|\d{13}(?:-gate(?:-base)?)?)$/;
-  for (const item of git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")) {
-    const [path, ...fields] = item.split("\0");
-    if (!path.startsWith("worktree ")) continue;
-    const directory = path.slice("worktree ".length);
-    const branch = fields.find((field) => field.startsWith("branch refs/heads/"))?.slice("branch refs/heads/".length);
-    if (dirname(directory) === worktrees && slot.test(relative(worktrees, directory)) &&
-        (!branch || branch === `repair/${relative(worktrees, directory)}`)) {
-      removeWorktree(directory, branch);
-    } else if (branch) {
-      checkedOut.add(branch);
-    }
-  }
-  const branches = git(repo, "for-each-ref", "--format=%(refname:strip=2)", "refs/heads/repair/");
-  for (const branch of branches.split("\n")) {
-    if (slot.test(branch.slice("repair/".length)) && !checkedOut.has(branch)) git(repo, "branch", "-D", branch);
-  }
+  for (const { path } of ownedWorktrees()) removeWorktree(path);
 }
 
 function evidence(handoff: Handoff) {
@@ -477,7 +474,6 @@ async function build(handoff: Handoff): Promise<BuildResult> {
 
   let revision: string;
   let builderPath: string | undefined;
-  let branch: string | undefined;
   let candidateCreated = false;
   try {
     if (!pending) {
@@ -485,9 +481,9 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
       const n = handoff.attempts.length + 1;
       const slot = `${id}-${n}`;
-      const name = existsSync(join(worktrees, slot)) ? `${slot}-${started}` : slot;
+      const name = existsSync(join(worktrees, slot)) || branchExists(`repair/${slot}`) ? `${slot}-${started}` : slot;
       builderPath = join(worktrees, name);
-      branch = `repair/${name}`;
+      const branch = `repair/${name}`;
       createWorktree(builderPath, base, branch);
       const resultPath = join(folder, "builder.log");
       mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -661,7 +657,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   } finally {
     if (!queueUnresolved() && !existsSync(metadataHold)) {
       if (candidateCreated) removeWorktree(candidate);
-      if (builderPath && existsSync(builderPath)) removeWorktree(builderPath, branch);
+      if (builderPath) removeWorktree(builderPath);
     }
   }
 }
