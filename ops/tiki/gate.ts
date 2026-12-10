@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gateSandbox } from "./gate-sandbox";
+import { gateFailureFile, gateSandbox } from "./gate-sandbox";
 
 export function command(argv: string[], cwd: string, options: { input?: string; timeout?: number } = {}) {
   const [program, ...args] = argv;
@@ -222,7 +222,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
   const [, , cwd, base, scratch, dependencies, id, kind, ...inputs]: string[] = process.argv;
-  testGate(cwd, base, scratch, dependencies, id, kind, {
-    tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
-  });
+  const failure = gateFailureFile(scratch);
+  mkdirSync(dirname(failure), { recursive: true, mode: 0o700 });
+  try {
+    testGate(cwd, base, scratch, dependencies, id, kind, {
+      tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    writeFileSync(failure, reason.split(/\r?\n/, 1)[0].slice(0, 1_024), { flag: "wx", mode: 0o600 });
+    throw error;
+  }
 }

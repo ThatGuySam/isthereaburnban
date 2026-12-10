@@ -55,10 +55,11 @@ export type CoverageSource = Pick<SourceHealth,
 
 type Status = "open" | "building" | "reviewing" | "accepted" | "repaired" | "recovered" | "manual" | "needs-sam";
 export type Attempt = {
-  n: number; at: string; builder: string; gate: string | null; review: string | null;
+  n: number; at: string; builder: string; gate: string | null; review: string | null; reviewReasons?: string[];
 };
 export type Probe = {
-  at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string; error?: string;
+  at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
+  requestedUrl?: string; userAgent?: string; error?: string;
 };
 type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
 export type Handoff = {
@@ -67,6 +68,7 @@ export type Handoff = {
   failure: Failure; error: string; fingerprint: string; failedSince: string;
   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
+  seatLimitRetries?: string[];
   probe?: Probe; localRun?: LocalResult; triagedAt?: string;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
@@ -101,6 +103,7 @@ export type PassEffects = {
   verifyPromotions?(sources: CoverageSource[], deployment: Deployment | undefined, now: number): void;
   prepareWork?(): Promise<number>;
   workBlocked?(): boolean;
+  buildersBlocked?(): boolean;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
@@ -217,6 +220,7 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
     lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
     triagedAt: old?.triagedAt ?? old?.probe?.at,
     openedAt: iso(now), status: "open", attempts, nextAttemptAt: carry ? open.nextAttemptAt : iso(now),
+    seatLimitRetries: carry ? open.seatLimitRetries : undefined,
     history: old ? [...history, previous as Omit<Handoff, "history">] : [],
   };
   if (repeat) close(next, "needs-sam", now, "Same failure returned within 14 days of repair");
@@ -390,7 +394,8 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       effects.save(handoff);
       continue;
     }
-    if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+    if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
+        effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
     if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
     Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
@@ -427,7 +432,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   const promoted = options.source || regression || workBlocked() ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
   let deployError: string | undefined;
-  if (!workBlocked() && started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
+  if (!workBlocked() && !effects.buildersBlocked?.() && started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
     try {
