@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -9,6 +9,7 @@ import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
+import { selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
@@ -112,10 +113,12 @@ function gitMetadata(directory: string) {
 }
 
 const metadataHold = join(state, "git-metadata-hold.json");
+const launcherHold = join(state, "launcher-hold.json");
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
 const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
+const launcherHeld = "Builder launcher held; run ops/tiki/repair selftest";
 type GitSnapshot = { directory: string; hash: string; version?: number };
 type MetadataHold = GitSnapshot & { at?: string };
 
@@ -319,14 +322,15 @@ type RepairJob = { id: string; key: string; base: string } & (
   | { kind: "review"; report: string; tree: string }
   | { kind: "gate"; scratch: string; tree: string }
 );
-type QueueStage = RepairJob | { kind: "deploy-gate"; base: string; scratch: string } | { kind: "deploy" };
+type SelftestStage = { kind: "selftest"; workspace: string; resultPath: string };
+type QueueStage = RepairJob | SelftestStage | { kind: "deploy-gate"; base: string; scratch: string } | { kind: "deploy" };
 type QueueReceipt = {
   job?: string; name: string; stage: QueueStage; log: string; submittedAt: number;
   firstStartedAt?: number; stopReason?: StopReason;
 };
 type QueueResult =
   | { kind: "pending"; reason: string }
-  | { kind: "failed"; reason: string; stopReason?: StopReason }
+  | { kind: "failed"; reason: string; stopReason?: StopReason; launcher?: true }
   | { kind: "done" };
 
 const queueReceipt = () => load<QueueReceipt>(queueFile);
@@ -355,11 +359,16 @@ function recoverQueue() {
   return receipt;
 }
 
-function jobStatus(job: string) {
+function mq2JobFile(job: string, name: string) {
   if (!/^q\d+$/.test(job)) throw new Error("Invalid mq2 job ID");
-  const output = checked(["mq2", "status", job], repo, { timeout: 5_000 });
   const mq2Root = process.env.MQ2_ROOT ?? join(home, ".local/state/machine-queue-v2");
-  return readJobStatus(job, output, read(join(mq2Root, "jobs", job, "meta")) ?? "");
+  return join(mq2Root, "jobs", job, name);
+}
+
+function jobStatus(job: string) {
+  const meta = mq2JobFile(job, "meta");
+  const output = checked(["mq2", "status", job], repo, { timeout: 5_000 });
+  return readJobStatus(job, output, read(meta) ?? "");
 }
 
 function submitJob(args: string[], stage: QueueStage, log: string, submissionPath?: string) {
@@ -372,14 +381,16 @@ function submitJob(args: string[], stage: QueueStage, log: string, submissionPat
   save(queueFile, receipt);
   // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
   const prefix = submissionPath ? ["/usr/bin/env", `PATH=${submissionPath}`, "mq2"] : ["mq2"];
-  const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
+  const submission = command([...prefix, ...args], repo, { timeout: 10_000 });
+  if (!submission.ok) throw new Error(`mq2 submission failed: ${submission.error || submission.output.trim() || submission.code}`);
+  const job = submission.output.trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
   receipt.job = job;
   save(queueFile, receipt);
   return receipt;
 }
 
-function observeStart(receipt: QueueReceipt, status: JobStatus | undefined, handoff?: Handoff) {
+function observeStart(receipt: QueueReceipt, status?: JobStatus) {
   const { stage } = receipt;
   const marker = stage.kind === "builder" && launcherStarted(stage.resultPath);
   if (receipt.firstStartedAt === undefined) {
@@ -390,38 +401,84 @@ function observeStart(receipt: QueueReceipt, status: JobStatus | undefined, hand
     receipt.firstStartedAt = at ?? Date.now();
     save(queueFile, receipt);
   }
-  if (stage.kind !== "builder") return;
-  const at = receipt.firstStartedAt;
+}
+
+function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff) {
+  const { stage, firstStartedAt: at } = receipt;
+  if (stage.kind !== "builder" || at === undefined || !launcherStarted(stage.resultPath)) return;
   chargeBuild(at, receipt.name);
-  if (handoff && marker && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
+  if (handoff && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
     handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath, gate: null, review: null });
     saveHandoff(handoff);
   }
 }
 
+function readJobPrefix(job: string, name: string, bytes: number) {
+  let fd: number;
+  try {
+    fd = openSync(mq2JobFile(job, name), "r");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return "";
+    throw error;
+  }
+  try {
+    const buffer = Buffer.alloc(bytes);
+    return buffer.subarray(0, readSync(fd, buffer)).toString("utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function recordLauncherHold(reason: string, stderr: string) {
+  const lines = stderr.split(/\r?\n/).map((line) => line.replace(/[\p{Cc}\p{Cf}]/gu, "").trim())
+    .filter(Boolean).slice(0, 2).map((line) => line.slice(0, 400));
+  if (!existsSync(launcherHold)) save(launcherHold, { at: iso(Date.now()), reason, lines });
+}
+
+function launcherFailure(receipt: QueueReceipt, current: JobStatus, stderr: string) {
+  const { stage, firstStartedAt } = receipt;
+  if (stage.kind !== "builder" || !receipt.job || !["done", "failed", "lost"].includes(current.state)) return;
+  if (!launcherStarted(stage.resultPath)) return launcherReason;
+  if (read(stage.resultPath)?.trim()) return;
+  const events = readJobPrefix(receipt.job, "agent.events.jsonl", 64 * 1024);
+  if (/^\s*\{\s*"type"\s*:\s*"(?:turn\.started|item\.(?:started|updated|completed))"/m.test(events)) return;
+  if (/failed to create session|thread\/start failed|error creating thread/i.test(stderr)) return "Codex session start failed";
+  const dispatch = current.startedAt ?? firstStartedAt;
+  if (dispatch !== undefined && (current.finishedAt ?? Date.now()) - dispatch <= 90_000) {
+    return "Builder exited within 90 seconds without a model response";
+  }
+}
+
 const runtimeMinutes = {
-  builder: BUILDER_MINUTES, review: REVIEWER_MINUTES, gate: GATE_MINUTES,
+  builder: BUILDER_MINUTES, selftest: BUILDER_MINUTES, review: REVIEWER_MINUTES, gate: GATE_MINUTES,
   "deploy-gate": GATE_MINUTES, deploy: DEPLOY_MINUTES,
 };
 
 async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: Handoff; adopted?: boolean } = {}): Promise<QueueResult> {
   const { job, stage, submittedAt, log } = receipt;
   if (!job) {
-    observeStart(receipt, undefined, handoff);
+    observeStart(receipt);
     checkBuilderMetadata(stage);
+    if (stage.kind === "builder" && existsSync(launcherHold) && !launcherStarted(stage.resultPath)) {
+      rmSync(queueFile);
+      return { kind: "failed", reason: launcherHeld, launcher: true };
+    }
+    chargeBuilder(receipt, handoff);
     rmSync(queueFile);
     return { kind: "failed", reason: "mq2 submission interrupted" };
   }
   let exportError: string | undefined;
+  let current: JobStatus | undefined;
   const outcome = await waitForJob({
-    deadline: passDeadline, waitingDeadline: adopted || stage.kind !== "deploy" ? Date.now() + QUEUE_POLL_LIMIT : undefined,
+    deadline: passDeadline,
+    waitingDeadline: adopted || (stage.kind !== "deploy" && stage.kind !== "selftest") ? Date.now() + QUEUE_POLL_LIMIT : undefined,
     runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
     stopReason: receipt.stopReason, stopAtDeadline: stage.kind === "deploy",
   }, {
     now: Date.now,
     status: () => {
-      const status = jobStatus(job);
-      observeStart(receipt, status, handoff);
+      const status = current = jobStatus(job);
+      observeStart(receipt, status);
       const notice = pausedNotice(job, status, receipt);
       if (notice) passNotes.add(notice);
       return { ...status, startedAt: receipt.firstStartedAt ?? status.startedAt };
@@ -451,6 +508,17 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   const { ok, output, error, code } = command(["mq2", "log", job], repo, { timeout: 5_000 });
   write(log, ok ? output : `${output}\nmq2 log failed: ${error || code}\n`);
   const metadataError = checkBuilderMetadata(stage);
+  if (stage.kind === "builder" && current) {
+    const stderr = readJobPrefix(job, "agent.stderr.log", 4_096);
+    const failure = !receipt.stopReason && launcherFailure(receipt, current, stderr);
+    if (failure) {
+      recordLauncherHold(`mq2 ${job}: ${failure}`, stderr || error || output);
+      unchargeBuilder(receipt, handoff);
+      rmSync(queueFile);
+      return { kind: "failed", reason: launcherHeld, launcher: true };
+    }
+    chargeBuilder(receipt, handoff);
+  }
   rmSync(queueFile);
   if (metadataError) return { kind: "failed", reason: metadataError };
   if (outcome.reason === "export size limit") throw new BuilderOutputError(exportError ?? "Builder export exceeds 200 MiB");
@@ -617,6 +685,23 @@ function chargeBuild(at: number, name: string) {
   save(buildLedger, { ...ledger, [date]: counted });
 }
 
+// A receipt from the earlier runner may already have been charged on dispatch.
+function unchargeBuilder({ name, stage, firstStartedAt }: QueueReceipt, handoff?: Handoff) {
+  if (stage.kind !== "builder") return;
+  if (firstStartedAt !== undefined) {
+    const ledger = load<BuildLedger>(buildLedger);
+    const entry = ledger?.[day(firstStartedAt)];
+    if (ledger && typeof entry === "object" && entry.jobs.includes(name)) {
+      entry.jobs = entry.jobs.filter((job) => job !== name);
+      save(buildLedger, ledger);
+    }
+  }
+  if (handoff?.attempts.some(({ builder }) => builder === stage.resultPath)) {
+    handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== stage.resultPath);
+    saveHandoff(handoff);
+  }
+}
+
 function reserveSeat() {
   const date = day(Date.now());
   const count = load<Record<string, number>>(seatLedger)?.[date] ?? 0;
@@ -702,8 +787,10 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
   const executable = (name: string) => realpathSync(checked(["/usr/bin/bash", "-c", 'command -v "$1"', "--", name], repo).trim());
   const codex = executable("codex");
   const reads = [dirname(codex), dirname(process.execPath), folder, realpathSync(join(repo, "node_modules"))];
+  // :workspace already protects .git. An exact deny adds a conflicting file
+  // mount over Codex's synthetic directory when .git is absent.
   const filesystem = [ '":root" = "deny"', '":minimal" = "read"', '":slash_tmp" = "deny"',
-    `${JSON.stringify(join(workspace, ".git"))} = "deny"`,
+    '"/etc/hostname" = "deny"',
     ...[...new Set(reads)].map((path) => `${JSON.stringify(path)} = "read"`)].join(", ");
   const permissions = `{ extends = ":workspace", filesystem = { ${filesystem} }, network = { enabled = false } }`;
   return [
@@ -715,10 +802,67 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
   ];
 }
 
+function submitBuilder(stage: Extract<QueueStage, { kind: "builder" | "selftest" }>, name: string, promptPath: string) {
+  const folder = dirname(stage.resultPath);
+  return submitJob(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
+    "--prompt", promptPath, "--cwd", worktrees, "--output", stage.resultPath,
+    "--name", name, ...builderOptions(folder, stage.resultPath, stage.workspace)],
+  stage, join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
+}
+
+async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, adopted = false) {
+  const { workspace, resultPath } = receipt.stage;
+  const outcome = await pollJob(receipt, { adopted });
+  if (outcome.kind === "pending") {
+    if (!adopted) throw new Error(`FAIL selftest: ${outcome.reason}`);
+    return;
+  }
+  try {
+    const checks = selftestChecks(workspace, launcherStarted(resultPath), outcome.kind === "done", read(resultPath) ?? "");
+    for (const { label, ok } of checks) console.log(`${ok ? "PASS" : "FAIL"} ${label}`);
+    if (checks.some(({ ok }) => !ok)) {
+      if (adopted) passNotes.add("Launcher selftest failed");
+      else throw new Error(outcome.kind === "failed" ? outcome.reason : "Launcher selftest failed");
+      return;
+    }
+    rmSync(launcherHold, { force: true });
+  } finally {
+    cleanWorktrees(workspace);
+  }
+}
+
+async function selftest() {
+  const queued = recoverQueue();
+  if (queued?.stage.kind === "selftest") return finishSelftest({ ...queued, stage: queued.stage });
+  // A rejected submission can leave a receipt before mq2 assigned an ID.
+  if (queued?.stage.kind === "builder" && !queued.job && existsSync(launcherHold) && !launcherStarted(queued.stage.resultPath)) {
+    await pollJob(queued);
+    cleanWorktrees(queued.stage.workspace);
+  }
+  if (queueUnresolved()) throw new Error("FAIL selftest: mq2 previous job still active");
+  const workspace = join(worktrees, `selftest-${started}`);
+  const stage = { kind: "selftest", workspace, resultPath: join(pass, "selftest", "builder.log") } as const;
+  const promptPath = join(dirname(stage.resultPath), "selftest.prompt.md");
+  let receipt: QueueReceipt;
+  try {
+    mkdirSync(worktrees, { recursive: true, mode: 0o700 });
+    save(worktreeFile, [...ownedWorktrees(), { path: workspace, export: true }]);
+    mkdirSync(workspace, { mode: 0o700 });
+    if (command(gitArgs("rev-parse", "--git-dir"), worktrees).ok) throw new Error("Selftest export must be outside Git repositories");
+    write(promptPath, selftestPrompt);
+    receipt = submitBuilder(stage, "itabb-repair-selftest", promptPath);
+  } catch (error) {
+    if (!queueUnresolved()) cleanWorktrees(workspace);
+    throw error;
+  }
+  return finishSelftest({ ...receipt, stage });
+}
+
 type RepairReceipt = QueueReceipt & { stage: RepairJob };
 
 async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildResult> {
   if (existsSync(metadataHold)) return { kind: "wait", reason: metadataReason };
+  if (!resume && existsSync(launcherHold)) return { kind: "defer", reason: launcherHeld };
   if (!resume && queueUnresolved()) return { kind: "wait", reason: "mq2 previous job still active" };
   const id = workId(handoff);
   const folder = sourceDir(handoff);
@@ -765,7 +909,6 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         symlinkSync(realpathSync(join(repo, "node_modules")), join(builderPath, "node_modules"), "dir");
         resultPath = join(folder, "builder.log");
         mkdirSync(folder, { recursive: true, mode: 0o700 });
-        const options = builderOptions(folder, resultPath, builderPath);
         const promotionTask = handoff.promotion
           ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
           : "";
@@ -775,16 +918,21 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
         saveHandoff(handoff);
-        const receipt = submitJob(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
-          "--prompt", prompt("builder", handoff, promotionTask), "--cwd", worktrees, "--output", resultPath,
-          "--name", `itabb-repair-build-${id}`, ...options],
-        { kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
-        join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
+        const promptPath = prompt("builder", handoff, promotionTask);
+        let receipt: QueueReceipt;
+        try {
+          receipt = submitBuilder({ kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
+            `itabb-repair-build-${id}`, promptPath);
+        } catch (error) {
+          recordLauncherHold("mq2 builder submission failed", error instanceof Error ? error.message : String(error));
+          return { kind: "defer", reason: launcherHeld };
+        }
         outcome = await pollJob(receipt, { handoff });
       }
       if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
       if (outcome.kind === "failed") {
+        if (outcome.launcher) return { kind: "defer", reason: outcome.reason };
         if (!launcherStarted(resultPath) && existsSync(resultPath) && outcome.reason === "mq2 submission interrupted") {
           return { kind: "needs-sam", reason: launcherReason };
         }
@@ -1213,6 +1361,7 @@ async function deploy(forceReviewed?: string) {
       "--cwd", path, "--env", `WRANGLER_OUTPUT_FILE_PATH=${receipt}`, "--", "bun", "run", "deploy"],
     { kind: "deploy" }, join(pass, "deploy.log"));
     const outcome = await pollJob(job);
+    if (outcome.kind === "pending") return;
     if (outcome.kind !== "done") throw new Error(outcome.reason);
     const version = versionFromDeploy(read(receipt) ?? "");
     const history = workerCommands.deployments(path);
@@ -1232,7 +1381,7 @@ async function deploy(forceReviewed?: string) {
   }
 }
 
-type Hold = { kind: string; at: string; line: string };
+type Hold = { kind: string; at: string; line: string; localLine?: string };
 type DeployHold = { note?: string; at?: string; commit?: string };
 
 function readHold<T>(path: string) {
@@ -1243,11 +1392,23 @@ function readHold<T>(path: string) {
   }
 }
 
+function deployJobActive() {
+  try {
+    const receipt = queueReceipt();
+    if (receipt?.stage.kind !== "deploy") return false;
+    const job = receipt.job ?? findSubmission(receipt.name);
+    return !!job && isActive(jobStatus(job).state);
+  } catch {
+    return false;
+  }
+}
+
 function repairHolds(): Hold[] {
   const directory = join(state, "deploy");
-  const holds = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
+  const holds: Hold[] = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
     .flatMap((file) => {
       const path = join(directory, file);
+      if (path === activeDeploy && deployJobActive()) return [];
       const stat = lstatSync(path, { throwIfNoEntry: false });
       if (!stat) return [];
       const kind = `deploy/${file}`;
@@ -1264,11 +1425,24 @@ function repairHolds(): Hold[] {
     const stale = hold && hold.version !== metadataVersion;
     const kind = "Git metadata hold";
     const remove = "rm -- '" + metadataHold.replaceAll("'", "'\\''") + "'";
-    const line = stale ? `${kind} (stale, started ${at}). Remove with: ${remove}`
+    const line = stale ? `${kind} (stale, started ${at}). See repair status for recovery instructions.`
       : `${kind} (started ${at}). ${metadataReason}`;
-    holds.unshift({ kind, at, line });
+    const localLine = stale ? `${kind} (stale, started ${at}). Remove with: ${remove}` : undefined;
+    holds.unshift({ kind, at, line, localLine });
+  }
+  const launcherStat = lstatSync(launcherHold, { throwIfNoEntry: false });
+  if (launcherStat) {
+    const hold = readHold<{ at: string; reason: string; lines: string[] }>(launcherHold);
+    const at = hold?.at ?? iso(launcherStat.mtimeMs);
+    const kind = "launcher";
+    holds.unshift({ kind, at, line: [`${kind} (started ${at}). ${launcherHeld}`, hold?.reason, ...(hold?.lines ?? [])]
+      .filter(Boolean).join(" | ") });
   }
   return holds;
+}
+
+function publicStatusLine(line: string) {
+  return line.replace(/(["'`])(?:file:\/\/)?\/[^"'\x60\n]*\1|(?<![\w:/])(?:file:\/\/)?\/[^\s"'\x60<>]+/g, "[local path]");
 }
 
 function publishDigest(body: string) {
@@ -1320,8 +1494,12 @@ function digest(lines: string[]) {
   const now = Date.now();
   const date = day(now);
   const folder = join(state, "digest");
-  const last = join(folder, "last-sent");
-  const [lastDate, lastHolds = "[]"] = read(last)?.trimEnd().split("\n", 2) ?? [];
+  const lastDaily = join(folder, "last-sent");
+  const lastHoldSet = join(folder, "last-holds");
+  const [priorDate, legacyHoldSet] = read(lastDaily)?.trimEnd().split("\n", 2) ?? [];
+  // The legacy record dated hold-only reports too, so its date is ambiguous.
+  const lastDate = legacyHoldSet === undefined ? priorDate : undefined;
+  const lastHolds = read(lastHoldSet)?.trim() ?? legacyHoldSet ?? "[]";
   const holds = repairHolds();
   const holdSet = JSON.stringify(holds.map(({ kind, at }) => [kind, at]));
   const holdsChanged = holdSet !== lastHolds;
@@ -1331,11 +1509,13 @@ function digest(lines: string[]) {
     .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   const interrupted = load<{ at: string }>(interruptedPass);
-  lines.push(...holds.map(({ line }) => line), ...passNotes, ...queueNotices());
+  lines.push(...passNotes, ...queueNotices());
   if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
-  if (!lines.length && !holdsChanged) return;
+  if (!lines.length && !holds.length && !holdsChanged) return;
   const dated = holds.length ? `Report date ${date}\n\n` : "";
-  const body = "# Repair status\n\n" + dated + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
+  const bodyFor = (holdLines: string[]) => "# Repair status\n\n" + dated +
+    [...new Set([...lines, ...holdLines])].sort().map((line) => `- ${line}\n`).join("");
+  const body = bodyFor(holds.map(({ line, localLine }) => localLine ?? line));
   write(join(pass, "status.md"), body);
   const daily = Number(hour) >= digestHour && lastDate !== date && (inTime() || holds.length > 0);
   const reportInterruption = !holds.length && interrupted && coverageFailureCount() === 0 && inTime();
@@ -1343,12 +1523,24 @@ function digest(lines: string[]) {
   const path = join(folder, `${date}.md`);
   write(path, body);
   let published = false;
+  let publishFailed = false;
   try {
-    published = publishDigest(body);
+    published = publishDigest(publicStatusLine(bodyFor(holds.map(({ line }) => line))));
+  } catch (error) {
+    publishFailed = true;
+    throw error;
   } finally {
-    if (published || holdsChanged || holds.length) notifyDigest(path);
+    if (published || holdsChanged || holds.length) {
+      try {
+        notifyDigest(path);
+      } catch (error) {
+        if (!publishFailed) throw error;
+        console.error(`Unable to notify the repair digest: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
   }
-  write(last, `${date}\n${holdSet}\n`);
+  if (daily) write(lastDaily, `${date}\n`);
+  if (holdsChanged) write(lastHoldSet, `${holdSet}\n`);
   rmSync(interruptedPass, { force: true });
   rmSync(queueNoticesFile, { force: true });
 }
@@ -1372,6 +1564,7 @@ function pausedNotice(job: string, status: JobStatus, receipt?: QueueReceipt) {
 
 async function adoptJob(receipt: QueueReceipt) {
   const { stage } = receipt;
+  if (stage.kind === "selftest") return finishSelftest({ ...receipt, stage }, true);
   if (existsSync(metadataHold)) {
     await pollJob(receipt, { adopted: true });
     return;
@@ -1393,19 +1586,19 @@ async function adoptJob(receipt: QueueReceipt) {
   }
 }
 
-const workBlocked = () => queueUnresolved() || existsSync(metadataHold);
+const workBlocked = () => queueUnresolved() || existsSync(metadataHold) || existsSync(launcherHold);
 
 async function prepareWork() {
   const receipt = recoverQueue();
   if (!metadataBlocked() && !queueUnresolved()) recoverInterruptedBuilds();
   if (receipt) await adoptJob(receipt);
   if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
-  if (!workBlocked() && inTime()) sweepWorktrees();
+  if (!queueUnresolved() && !existsSync(metadataHold) && inTime()) sweepWorktrees();
   return Number(receipt?.stage.kind === "builder");
 }
 
 function status() {
-  for (const { line } of repairHolds()) console.log(`Hold: ${line}`);
+  for (const { line, localLine } of repairHolds()) console.log(`Hold: ${localLine ?? line}`);
   const counts = new Map<string, number>();
   const allHandoffs = [...handoffs(), ...promotionHandoffs()];
   for (const handoff of allHandoffs) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
@@ -1427,7 +1620,7 @@ function status() {
       if (line) console.log(line);
       const notice = pausedNotice(job, current, receipt);
       if (notice) console.log(notice);
-      if (receipt?.stage.kind === "builder") {
+      if (receipt?.stage.kind === "builder" && isActive(current.state)) {
         const startedAt = receipt.firstStartedAt ?? (current.state === "queued" ? undefined : current.startedAt);
         if (startedAt !== undefined) observedBuilder = { name: receipt.name, startedAt };
       }
@@ -1439,10 +1632,32 @@ function status() {
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now(), observedBuilder))} of ${maxPerDay}`);
 }
 
+function retry(id: string) {
+  if (!idPattern.test(id)) throw new Error("Invalid handoff ID");
+  const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
+  if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
+  const [handoff] = matches;
+  const receipt = recoverQueue();
+  const active = receipt?.job && "id" in receipt.stage && receipt.stage.id === id && isActive(jobStatus(receipt.job).state);
+  // An active legacy queue receipt cannot always be attributed to a handoff.
+  const legacyJob = read(jobFile)?.trim();
+  const legacy = load<{ id: string }>(builderReceipt);
+  if (active || (legacyJob && (!legacy || legacy.id === id))) throw new Error(`Cannot retry ${id} while its mq2 job is active`);
+  handoff.attempts = [];
+  handoff.nextAttemptAt = iso(Date.now());
+  if (handoff.status === "needs-sam" && !handoff.remoteCommit) {
+    Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
+  }
+  saveHandoff(handoff);
+  console.log(`Retry reset for ${id}`);
+}
+
 export async function main(args: string[]) {
   const [action, ...flags] = args;
   if (action === "status") return status();
-  if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status or deploy");
+  if (action === "selftest" && !flags.length) return selftest();
+  if (action === "retry" && flags.length === 1) return retry(flags[0]);
+  if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status, selftest, retry ID or deploy");
   const forceReviewed = action === "deploy" && flags[0] === "--force-reviewed" ? flags[1] : undefined;
   if (action === "deploy" && flags.length && (flags.length !== 2 || !forceReviewed || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(forceReviewed))) {
     throw new Error("Use ops/tiki/repair deploy [--force-reviewed COMMIT]");

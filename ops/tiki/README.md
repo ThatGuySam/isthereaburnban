@@ -26,7 +26,13 @@ The static gate allows data extensions under `fixtures/` and escalates edits to 
 
 Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the dependency tree. The trusted gate writes its outcome outside all writable mounts. The gate shares the host network namespace, so sandboxed code can reach abstract Unix sockets on the host. The freshness snapshot and live `ok` still come from candidate code executed after review. The full suite includes runner tests that start a nested Bubblewrap sandbox on Tiki.
 
-Queue errors can leave a handoff open with its receipt. A daily build counts on the date mq2 dispatches the builder. An attempt counts once the launcher starts Codex, including builders that crash or time out. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
+Queue errors can leave a handoff open with its receipt. Once a builder finishes, the runner counts the attempt and charges the daily budget for its dispatch date. A startup failure leaves the handoff open without either charge and records a `launcher` hold. Coverage monitoring continues. The digest and `repair status` show the first lines of launcher stderr.
+
+After fixing the launcher, run `ops/tiki/repair selftest` on Tiki. It submits the same restricted Codex launcher on a disposable export and checks the launch marker, job state, workspace write, hostname read and internet request. All five checks must pass to clear the hold. The hostname read and internet request must both be refused.
+
+Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
+
+After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and make it eligible immediately. The runner refuses the reset while that handoff has an active mq2 job.
 
 ### Reviewed landing
 
@@ -52,7 +58,7 @@ State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_
 
 After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. A pass records its start before doing work. If it exits before clearing that marker, the next pass can publish an interruption even if the daily digest already ran. Coverage outages appear as “coverage unreachable” in each local digest and follow the daily publication cap. An unreadable handoff appears in the digest and pauses repairs for that source. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
 
-Each hold appears in the digest with its kind and start date. The digest publishes daily and whenever the set of holds changes, and runs the notification hook on those passes. During a Git metadata hold, publication uses a fresh checkout from the literal origin URL. `repair run` exits non-zero with an active hold after monitoring and digest publication, so the systemd service shows a failure.
+Each hold appears in the digest with its kind and start date. Hold changes can publish immediately and leave the regular daily digest due. Local paths stay in the local report and `repair status`. An active deploy job appears in the queue status. If it finishes without a confirmed deployment, its receipt remains visible as a hold for reconciliation. During a Git metadata hold, publication uses a fresh checkout from the literal origin URL. `repair run` exits non-zero with an active hold after monitoring and digest publication, so the systemd service shows a failure.
 
 `repair deploy` verifies the remote `v2-cloudflare` tip in a sandboxed gate and runs `bun run deploy` from a fresh worktree at that commit. A recorded landing mismatch in the tip's history blocks deployment unless it was already present at the last successful deploy. After reviewing the current tip, an operator can run `repair deploy --force-reviewed <full-tip-commit>` to override that mismatch. Scheduled deploys have no override. Deploy errors appear in the pass digest. Accepted changes become repaired after coverage reports a successful post-deploy check.
 

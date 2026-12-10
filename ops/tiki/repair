@@ -12,13 +12,14 @@ timer=itabb-repair.timer
 service=itabb-repair.service
 
 usage() {
-  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair deploy [--force-reviewed COMMIT]'
+  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status | selftest' '       repair retry ID' '       repair deploy [--force-reviewed COMMIT]'
 }
 
 action=${1:-help}
 if (($#)); then shift; fi
 case "$action" in
-  run|deploy)
+  run|deploy|selftest|retry)
+    if [[ $action == selftest ]] && (($#)); then usage >&2; exit 2; fi
     if [[ $action == run && ${1:-} == --scheduled ]]; then
       shift
       if (($#)); then usage >&2; exit 2; fi
@@ -28,6 +29,11 @@ case "$action" in
       usage >&2; exit 2
     fi
     args=()
+    if [[ $action == retry ]]; then
+      if (($# != 1)) || [[ ! $1 =~ ^[a-z0-9][a-z0-9-]*$ ]]; then usage >&2; exit 2; fi
+      args+=("$1")
+      shift
+    fi
     while (($#)); do
       case "$1" in
         --dry-run) args+=(--dry-run); shift ;;
@@ -50,6 +56,7 @@ case "$action" in
     exec 9<>"$state/lock"
     if ! flock --nonblock 9; then
       echo "A repair pass already holds the lock." >&2
+      if [[ $action == selftest || $action == retry ]]; then exit 1; fi
       exit 0
     fi
     printf '%s\n' "$$" >"$state/lock"
