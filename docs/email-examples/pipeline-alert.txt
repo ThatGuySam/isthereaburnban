@@ -1,0 +1,21 @@
+Subject: Burn ban pipeline alert
+
+Burn ban pipeline alert
+
+New issues
+
+Queue did not run 2 source jobs (oldest slot 2026-11-24T15:07:00.000Z); check dead letters.
+
+ok failed two scheduled checks: transport: Publisher timed out
+
+Resolved issues
+
+OR roster coverage dropped. or mapped 1 of 2 expected counties.
+
+Open your private dashboard bookmark and check the Source pipeline section.
+
+View public coverage data
+https://isthereaburnban.example/api/v1/coverage
+
+Sent by Is There a Burn Ban?
+This address is configured to receive operational alerts.

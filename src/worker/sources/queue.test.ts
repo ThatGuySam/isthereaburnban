@@ -1,6 +1,5 @@
 // @ts-nocheck -- bun test and SQLite types are not installed.
-import { Database } from "bun:sqlite";
-import { afterEach, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { COUNTIES, STATES_DIR } from "../counties";
 import { SNAPSHOT_KEY } from "../env";
@@ -10,110 +9,21 @@ import { lookup, statusFor } from "../lookup";
 import { snapshotReader } from "../snapshot";
 import { ACTIVE_KEY, INDEX_KEY, stateKey } from "../snapshot-v2";
 import { US_ZONES } from "./lib/dates";
+import { BlockedError, fetchSource, HttpError } from "./lib/http";
 import { mergeSources, STALE_MS } from "./merge";
 import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
 import { advancePublication, currentRun } from "./publication";
 import { consumeSourceMessage, consumeSourceQueue, enqueueSources, isDue, MAX_POLL_GROUP } from "./queue";
 import { replayDeadLetter, SOURCE_DLQ } from "./dead-letter";
-import { pipelineStatus, runSourceMonitor } from "./monitor";
+import { pipelineStatus } from "./monitor";
 import { SOURCES } from "./registry";
 import { applyChecks, readHeads } from "./state";
 import { isActive } from "./types";
 
-const stores = [];
-afterEach(() => { for (const store of stores.splice(0)) store.close(); });
-
-function sandbox() {
-  const sqlite = new Database(":memory:");
-  stores.push(sqlite);
-  sqlite.exec("PRAGMA foreign_keys = ON;");
-  for (const file of ["0001_init.sql", "0002_notification_ops.sql", "0003_source_refresh.sql", "0004_state_snapshots.sql", "0005_notification_outbox.sql", "0006_pipeline_monitor.sql", "0008_snapshot_chunks.sql", "0009_source_first_seen.sql"]) {
-    sqlite.exec(readFileSync(new URL(`../../../migrations/${file}`, import.meta.url), "utf8"));
-  }
-  const keys = new Map();
-  const metadata = new Map();
-  const gets = [];
-  const puts = [];
-  const messages = [];
-  const continuations = [];
-  const alerts = [];
-  const prepare = (sql, args = []) => {
-    const query = sqlite.query(sql);
-    return {
-      bind: (...args) => prepare(sql, args),
-      execute: () => ({ meta: { changes: query.run(...args).changes } }),
-      run: async () => ({ meta: { changes: query.run(...args).changes } }),
-      first: async (field) => {
-        const result = query.get(...args);
-        return field ? result?.[field] ?? null : result;
-      },
-      all: async () => ({ results: query.all(...args) }),
-    };
-  };
-  const failure = { key: null, finalize: false };
-  const env = {
-    DB: {
-      prepare(sql) {
-        if (sql.startsWith("DELETE FROM snapshot_run") && failure.finalize) {
-          return { bind: () => ({ run: async () => { throw new Error("D1 interrupted after alert"); } }) };
-        }
-        return prepare(sql);
-      },
-      batch: async (statements) => sqlite.transaction(() => statements.map((statement) => statement.execute()))(),
-    },
-    KV: {
-      get: async (key, type) => {
-        gets.push(key);
-        const read = (key) => {
-          const value = keys.get(key);
-          return !value ? null : type === "json" || type?.type === "json" ? JSON.parse(value) : value;
-        };
-        return Array.isArray(key) ? new Map(key.map((key) => [key, read(key)])) : read(key);
-      },
-      getWithMetadata: async (key) => ({ value: keys.get(key), metadata: metadata.get(key) }),
-      put: async (key, value, options) => {
-        if (key === failure.key) throw new Error("interrupted KV write");
-        puts.push(key);
-        keys.set(key, value);
-        metadata.set(key, options?.metadata);
-      },
-    },
-    SOURCE_QUEUE: {
-      sendBatch: async (batch) => messages.push(...batch),
-      send: async (body, options) => {
-        if (body.kind === "publish") continuations.push(body);
-        else messages.push({ body, ...options });
-      },
-    },
-  };
-  const sendNotices = async (_, runId, notices) => {
-    if (!alerts.some((alert) => alert.runId === runId)) alerts.push({ runId, notices });
-  };
-  const catalog = () => JSON.parse(keys.get(INDEX_KEY));
-  const snapshot = () => {
-    const index = catalog();
-    const get = sqlite.query("SELECT snapshot FROM snapshot_state WHERE state = ? AND revision = ?");
-    const shards = Object.entries(index.states).map(([state, ref]) => JSON.parse(get.get(state, ref.revision).snapshot));
-    return { ...index, counties: Object.assign({}, ...shards.map((shard) => shard.counties)),
-      changed: Object.assign({}, ...shards.map((shard) => shard.changed)),
-      fireWeather: Object.assign({}, ...shards.map((shard) => shard.fireWeather)) };
-  };
-  return { env, failure, messages, continuations, alerts, gets, puts, keys, sqlite, sendNotices, catalog, snapshot };
-}
+import { row, sandbox, source } from "./pipeline-test-fixtures";
 
 const initial = Date.parse("2026-11-23T17:07Z");
 const nextHour = initial + 3_600_000;
-const row = (status, checked, extra = {}) => ({
-  fips: "41039", county: "Lane County", state: "OR", status, label: status, checked,
-  since: null, expires: null, sourceUpdated: null,
-  sourceName: "Fixture issuer", sourceUrl: "https://www.example.gov/feed",
-  officialUrl: "https://www.example.gov/status", ...extra,
-});
-const source = (id, fetch, extra = {}) => ({
-  id, state: "OR", coverage: "live", scope: "county", cadence: { kind: "hourly" }, mode: "full",
-  expectedFips: ["41039"], stack: "HTML", sourceName: id, sourceUrl: "https://www.example.gov/feed", officialUrl: "https://www.example.gov/status",
-  fetch, ...extra,
-});
 const run = (box, sources, message, clock = message.slot) =>
   consumeSourceMessage(box.env, message, { sources, now: new Date(clock), sendNotices: box.sendNotices });
 const poll = (box, src, slot) => run(box, [src], { kind: "source", id: src.id, slot });
@@ -125,6 +35,98 @@ const merge = async (box, sources, slot, delay = 120_000) => {
   await drain(box, sources, slot + delay);
   return result;
 };
+
+const timeout = () => new DOMException("Publisher timed out", "TimeoutError");
+
+test("a deferred timeout keeps the merge waiting, then publishes a successful retry", async () => {
+  const box = sandbox();
+  let calls = 0;
+  const src = source("or", async ({ now }) => {
+    if (++calls === 1) throw timeout();
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await enqueueSources(box.env, initial, { sources: [src] });
+  const [first, coordinator] = box.messages.splice(0);
+  await run(box, [src], first.body);
+  expect(await readHeads(box.env.DB)).toHaveProperty("size", 0);
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: src.id }]);
+  expect(await run(box, [src], coordinator.body, initial + 120_000)).toBe("waiting");
+  expect(box.messages).toEqual([{ body: { kind: "source", id: src.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
+  await run(box, [src], box.messages[0].body, initial + 240_000);
+  await merge(box, [src], initial, 240_000);
+  expect(box.catalog().sources[0]).toMatchObject({ ok: true });
+  expect(box.catalog().sources[0]).not.toHaveProperty("failure");
+  expect(box.snapshot().counties["41039"].status).toBe("ban");
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([]);
+});
+
+test("two timeouts write one failure and a duplicate retry skips the checked slot", async () => {
+  const box = sandbox();
+  let calls = 0;
+  const src = source("or", async () => { calls++; throw timeout(); });
+  await poll(box, src, initial);
+  expect((await readHeads(box.env.DB)).has(src.id)).toBe(false);
+  const retry = box.messages[0].body;
+  for (let i = 0; i < 2; i++) await run(box, [src], retry, initial + 240_000);
+  expect(calls).toBe(2);
+  expect(box.messages).toHaveLength(1);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
+});
+
+test.each([408, 503, "timeout"])("a secondary host %s gets one deferred transport retry", async (status) => {
+  const box = sandbox();
+  const src = source("or", async ({ now }) => {
+    await fetchSource("https://data.example.net/feed", { attempts: 1, fetchImpl: async () => {
+      if (status === "timeout") throw timeout();
+      return new Response(null, { status });
+    } });
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await poll(box, src, initial);
+  const retry = { kind: "source", id: src.id, slot: initial, retry: 1 };
+  expect(box.messages).toEqual([{ body: retry, delaySeconds: 240 }]);
+  await run(box, [src], retry, initial + 240_000);
+  expect(box.messages).toHaveLength(1);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
+});
+
+test("HTTP 429 records transport failure and retries at the next normal slot", async () => {
+  const box = sandbox();
+  let requests = 0;
+  const src = source("or", async ({ now }) => {
+    await fetchSource("https://data.example.net/feed", { fetchImpl: async () => ++requests === 1
+      ? new Response(null, { status: 429, headers: { "Retry-After": "3600" } })
+      : new Response(null) });
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await poll(box, src, initial);
+  expect(box.messages).toEqual([]);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport" });
+
+  await enqueueSources(box.env, nextHour, { sources: [src] });
+  const [next] = box.messages;
+  expect(next.body).toEqual({ kind: "source", id: src.id, slot: nextHour });
+  await run(box, [src], next.body);
+  expect(requests).toBe(2);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: nextHour, lastGood: new Date(nextHour).toISOString() });
+});
+
+test("a group defers only its transport failure and records an access block immediately", async () => {
+  const box = sandbox();
+  const good = source("good", async ({ now }) => ({ rows: [row("ban", now.toISOString())] }), { pollGroup: "districts" });
+  const blocked = source("blocked", async () => { throw new BlockedError(good.sourceUrl, 403, "Forbidden"); }, { pollGroup: "districts" });
+  const busy = source("busy", async () => { throw new HttpError(good.sourceUrl, 503); }, { pollGroup: "districts" });
+  const sources = [good, blocked, busy];
+  await enqueueSources(box.env, initial, { sources });
+  const [group] = box.messages.splice(0);
+  await run(box, sources, group.body);
+  expect(box.messages).toEqual([{ body: { kind: "source", id: busy.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
+  const heads = await readHeads(box.env.DB);
+  expect(heads.get(good.id).lastGood).toBeDefined();
+  expect(heads.get(blocked.id)).toMatchObject({ failure: "blocked", consecutiveFailures: 1 });
+  expect(heads.has(busy.id)).toBe(false);
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: busy.id }]);
+});
 
 test("registry and states.json agree in both directions, and source IDs are unique", () => {
   const active = SOURCES.filter(isActive);
@@ -626,58 +628,6 @@ test("public expiration safety holds during a D1 health lookup failure", async (
   box.env.DB = { prepare: () => { throw new Error("D1 temporarily unavailable"); } };
   const result = await snapshotReader(box.env, { fresh: true }).state("OR");
   expect(statusFor(result, "41039")).toMatchObject({ status: "unknown", label: "Source decision expired" });
-});
-
-test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
-  const box = sandbox();
-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
-  const full = source("or", async ({ now }) => ({ rows: now.getTime() === initial ? [
-    row("none", now.toISOString()),
-    row("none", now.toISOString(), { fips: "41051", county: "Multnomah County" }),
-  ] : [row("none", now.toISOString())] }), { expectedFips: ["41039", "41051"] });
-  await poll(box, full, initial);
-  expect(await runSourceMonitor(box.env, [full], initial + 16 * 60_000)).toBe(false);
-  await poll(box, full, nextHour);
-  const oneMiss = nextHour + 16 * 60_000;
-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(true);
-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(false);
-  const twoMisses = oneMiss + 3_600_000;
-  expect(await runSourceMonitor(box.env, [full], twoMisses)).toBe(true);
-  const status = await pipelineStatus(box.env, [full], twoMisses);
-  expect(status.issues.map(({ id }) => id).sort()).toEqual(["overdue/or", "roster/OR"]);
-  expect(status.sources[0]).toMatchObject({ mapped: 1, expected: 2, consecutiveFailures: 1,
-    lastAttempt: new Date(nextHour).toISOString(), lastSuccess: new Date(initial).toISOString(), nextDue: nextHour + 2 * 3_600_000 });
-  expect(box.sqlite.query("SELECT origin, audience FROM notification_runs").all()).toEqual([
-    { origin: "ops", audience: "ops" }, { origin: "ops", audience: "ops" },
-  ]);
-  expect(box.sqlite.query("SELECT DISTINCT recipient FROM notification_outbox").all()).toEqual([{ recipient: "ops" }]);
-  const [roster, overdue] = box.sqlite.query("SELECT notices FROM notification_outbox ORDER BY id").all()
-    .map(({ notices }) => JSON.parse(notices)[0]);
-  expect(roster).toMatchObject({
-    body: expect.stringContaining("or mapped 1 of 2 expected counties"),
-    incident: { sourceIds: ["or"], state: "OR", openedAt: oneMiss, nextStep: expect.stringContaining("compare mapped and expected") },
-  });
-  expect(overdue).toMatchObject({
-    body: "or missed two scheduled source checks.",
-    incident: { sourceIds: ["or"], state: "OR", openedAt: twoMisses, nextStep: expect.stringContaining("last attempt") },
-  });
-});
-
-test("a newly added source is not overdue before its own first two slots", async () => {
-  const box = sandbox();
-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
-  const old = source("or", async ({ now }) => ({ rows: [row("none", now.toISOString())] }));
-  await poll(box, old, initial);
-  expect(await runSourceMonitor(box.env, [old], initial + 16 * 60_000)).toBe(false);
-  const added = source("wa", async () => ({}));
-  const deployedAt = initial + 5 * 3_600_000 + 20 * 60_000;
-  await poll(box, old, initial + 5 * 3_600_000);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt)).toBe(false);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 3_600_000)).toBe(false);
-  expect((await pipelineStatus(box.env, [added], deployedAt + 3_600_000)).issues).toEqual([]);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 2 * 3_600_000)).toBe(true);
-  expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
-    .toContain("overdue/wa");
 });
 
 test("a dead letter remains available until replay is successfully enqueued", async () => {

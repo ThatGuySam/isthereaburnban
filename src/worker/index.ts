@@ -175,7 +175,7 @@ export default {
       ? runCanary(env, controller.scheduledTime)
       : env.SOURCE_QUEUE
         ? Promise.all([enqueueSources(env, controller.scheduledTime), env.SOURCE_QUEUE.send({ kind: "deliver" }),
-          env.SOURCE_QUEUE.send({ kind: "monitor" }, { delaySeconds: 15 * 60 })])
+          env.SOURCE_QUEUE.send({ kind: "monitor", slot: controller.scheduledTime }, { delaySeconds: 15 * 60 })])
         : refresh(env, undefined, controller.scheduledTime));
   },
   queue: consumeSourceQueue,

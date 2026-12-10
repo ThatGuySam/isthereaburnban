@@ -11,12 +11,12 @@ import { pollSource, readHeads } from "./state";
 import { isActive, type ActiveSource, type Source } from "./types";
 
 export type SourceMessage =
-  | { kind: "source"; id: string; slot: number }
+  | { kind: "source"; id: string; slot: number; retry?: 1 }
   | { kind: "source-group"; ids: string[]; slot: number }
   | { kind: "merge"; slot: number; due: string[] }
   | { kind: "publish"; id: string }
   | { kind: "deliver" }
-  | { kind: "monitor" };
+  | { kind: "monitor"; slot?: number };
 
 const MERGE_DELAY = 120; // Let one poll per source finish and new KV revisions propagate.
 // One readiness read, up to three D1 statements per poll, and one cleanup.
@@ -32,7 +32,7 @@ export async function enqueueSources(env: Env, slot: number, { sources = SOURCES
   if (!env.SOURCE_QUEUE) throw new Error("Missing SOURCE_QUEUE binding");
   const heads = await readHeads(env.DB);
   const clock = cachedLocalClock();
-  const dueSources = sources.filter(isActive).filter((source) => isDue(source, slot, heads.get(source.id)?.slot, clock));
+  const dueSources = sources.filter(isActive).filter((source) => isDue(source, slot, heads.get(source.id), clock));
   const due = dueSources.map(({ id }) => id);
   const messages: Extract<SourceMessage, { kind: "source" | "source-group" }>[] = [];
   const groups = new Map<string, string[]>();
@@ -71,6 +71,7 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
   if (message.kind === "source" || message.kind === "source-group") {
     const ids = message.kind === "source" ? [message.id] : message.ids;
     const due: ActiveSource[] = [];
+    const finished = new Set(ids);
     for (const id of ids) {
       const source = sources.find((entry) => entry.id === id);
       if (source && isActive(source)) due.push(source);
@@ -79,17 +80,23 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
       // Source heads stay stable from planning through catalog commit, including late polls for this slot.
       const active = await env.DB.prepare("SELECT 1 FROM snapshot_run WHERE cursor <= json_array_length(plan) + 2").first();
       if (active) return "waiting";
-      for (const source of due) await pollSource(env, source, message.slot, now);
+      const deferTransient = message.kind === "source-group" || !message.retry;
+      for (const source of due) {
+        if (await pollSource(env, source, message.slot, now, { deferTransient }) !== "deferred") continue;
+        if (!env.SOURCE_QUEUE) throw new Error("Missing SOURCE_QUEUE binding");
+        await env.SOURCE_QUEUE.send({ kind: "source", id: source.id, slot: message.slot, retry: 1 }, { delaySeconds: 240 });
+        finished.delete(source.id);
+      }
     }
     await env.DB.prepare("DELETE FROM source_jobs WHERE slot <= ? AND source_id IN (SELECT value FROM json_each(?))")
-      .bind(message.slot, JSON.stringify(ids)).run();
+      .bind(message.slot, JSON.stringify([...finished])).run();
     return "done";
   }
 
   const queue = env.SOURCE_QUEUE;
   if (!queue) throw new Error("Missing SOURCE_QUEUE binding");
   if (message.kind === "monitor") {
-    if (await runSourceMonitor(env, sources, now.getTime())) await queue.send({ kind: "deliver" });
+    if (await runSourceMonitor(env, sources, now.getTime(), message.slot)) await queue.send({ kind: "deliver" });
     return "done";
   }
   if (message.kind === "deliver") {

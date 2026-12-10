@@ -13,6 +13,8 @@ Each pair comes from the Worker templates. The site and subscription token are f
 | County bulletin | [Text](county-bulletin.txt) | [HTML](county-bulletin.html) |
 | Several county updates | [Text](multiple-counties.txt) | [HTML](multiple-counties.html) |
 | Source incident | [Text](source-incident.txt) | [HTML](source-incident.html) |
+| Combined pipeline alert | [Text](pipeline-alert.txt) | [HTML](pipeline-alert.html) |
+| Daily source digest | [Text](source-digest.txt) | [HTML](source-digest.html) |
 | Operator simulation | [Text](operator-simulation.txt) | [HTML](operator-simulation.html) |
 | Operator sandbox check | [Text](operator-sandbox.txt) | [HTML](operator-sandbox.html) |
 | Scheduled delivery check template | [Text](scheduled-check.txt) | [HTML](scheduled-check.html) |

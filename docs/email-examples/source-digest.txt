@@ -1,0 +1,17 @@
+Subject: Burn ban source digest
+
+Burn ban source digest
+
+2 non-full sources failing for more than 7 days
+
+or-district (parse)
+
+wa-county (blocked)
+
+Open your private dashboard bookmark and check the Source pipeline section.
+
+View public coverage data
+https://isthereaburnban.example/api/v1/coverage
+
+Sent by Is There a Burn Ban?
+This address is configured to receive operational alerts.
