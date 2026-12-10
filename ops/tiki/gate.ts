@@ -222,7 +222,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
   const [, , cwd, base, scratch, dependencies, id, kind, ...inputs]: string[] = process.argv;
-  testGate(cwd, base, scratch, dependencies, id, kind, {
-    tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
-  });
+  try {
+    testGate(cwd, base, scratch, dependencies, id, kind, {
+      tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    writeFileSync(join(scratch, "failure"), reason.split(/\r?\n/, 1)[0].slice(0, 1_024), { flag: "wx", mode: 0o600 });
+    throw error;
+  }
 }

@@ -786,6 +786,44 @@ test.each([
   }
 });
 
+test.each(["review rejection", "executed gate failure", "static gate failure"])
+  ("the next builder gets previous feedback and a capped operator note (%s)", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/README.md"' : ":";
+      const failGate = scenario === "executed gate failure"
+        ? 'echo "Regression test passed on the old parser" > "$5/failure"; echo failed > "$TEST_ROOT/q2.status"; echo q2'
+        : undefined;
+      const verdict = scenario === "review rejection" ? "reject" : "accept";
+      landCandidate(fixture, 'exit 96', failGate,
+        'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"', change, undefined,
+        `echo '{"verdict":"${verdict}","reasons":["Check the previous roster format"]}' > "$output"; echo q1; exit 0`);
+
+      fixture.pass(1);
+      expect(readFileSync(join(fixture.root, "builder-prompt"), "utf8")).not.toContain("Operator note");
+      const notes = join(fixture.state, "notes");
+      mkdirSync(notes);
+      writeFileSync(join(notes, `${fixture.id}.md`), "Confirmed with publisher.\n" + "x".repeat(8192) + "OUTSIDE_CAP");
+      fixture.clock(0, now + 7 * 3_600_000);
+      fixture.pass(1);
+      const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
+      expect(prompt).toContain("Feedback from the project's own review");
+      if (scenario !== "static gate failure") expect(prompt).toContain("Check the previous roster format");
+      expect(prompt).toContain({
+        "review rejection": "Static checks passed",
+        "executed gate failure": "Regression test passed on the old parser",
+        "static gate failure": "Add a dated fixture",
+      }[scenario]);
+      expect(prompt).toContain("Operator note");
+      expect(prompt).toContain("Confirmed with publisher.");
+      expect(prompt).not.toContain("OUTSIDE_CAP");
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
 test("a rebuilt candidate with a different tree needs a new reviewer verdict", () => {
   const fixture = runner();
   try {

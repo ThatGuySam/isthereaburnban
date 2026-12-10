@@ -30,7 +30,7 @@ Queue errors can leave a handoff open with its receipt. Once a builder finishes,
 
 After fixing the launcher, run `ops/tiki/repair selftest` on Tiki. It submits the same restricted Codex launcher on a disposable export and checks the launch marker, job state, workspace write, hostname read and internet request. All five checks must pass to clear the hold. The hostname read and internet request must both be refused.
 
-Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
+Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes. The next builder prompt includes the previous attempt's reviewer reasons and gate summary. To add guidance for the builder, write `$STATE/notes/<id>.md` using the source ID or promotion tag. The prompt includes up to the first 8 KiB of that file.
 
 After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and make it eligible immediately. The runner refuses the reset while that handoff has an active mq2 job.
 
