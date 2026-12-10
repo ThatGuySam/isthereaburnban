@@ -208,6 +208,13 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === "--deploy") {
+    const [, , , checkout, scratch, dependencies] = process.argv;
+    console.log(checked([...gateSandbox(scratch, checkout, [checkout], dependencies),
+      "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], scratch, { timeout: 24 * 60_000 }));
+    writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
+    process.exit(0);
+  }
   const [, , cwd, base, scratch, dependencies, id, kind, ...inputs] = process.argv;
   testGate(cwd, base, scratch, dependencies, id, kind === "promotion", {
     tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),

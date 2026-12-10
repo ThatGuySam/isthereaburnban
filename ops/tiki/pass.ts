@@ -41,6 +41,7 @@ export const BUILDER_MINUTES = 30;
 export const REVIEWER_MINUTES = 10;
 export const GATE_MINUTES = 25;
 export const DEPLOY_MINUTES = 30;
+export const DEPLOY_WINDOW = GATE_MINUTES + DEPLOY_MINUTES;
 const MAX_PROBES = 6;
 export const iso = (ms: number) => new Date(ms).toISOString();
 const time = (date?: string | null) => date ? Date.parse(date) : NaN;
@@ -380,7 +381,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   if (options.dryRun || !inTime()) return;
   const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
-  if (started + PASS_LIMIT - effects.now() >= DEPLOY_MINUTES * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
+  if (started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
   if (!inTime()) return;
