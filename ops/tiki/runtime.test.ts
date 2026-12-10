@@ -52,7 +52,7 @@ function runner() {
     put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
-    mkdirSync(userHome);
+    put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
     put(join(state, "digest/last-sent"), day(Date.now()));
     put(join(root, "coverage.json"), JSON.stringify({ sources: [{
       id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
@@ -313,15 +313,38 @@ test("the restricted builder launcher times out an unobserved Codex process", ()
   }
 });
 
+const selftestReviewerStub = (change = ":") => `
+    if [ "$2" = claude ]; then
+      [ "$3 $4 $5" = '--model opus --prompt' ]
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          --prompt) prompt=$2 ;;
+          --output) output=$2 ;;
+          --cwd) cd "$2" ;;
+          --edit) exit 99 ;;
+        esac
+        shift
+      done
+      grep -F '.repair-review/candidate.diff' "$prompt" >/dev/null
+      token=$(sed -n 's/^-review-token: //p' .repair-review/candidate.diff)
+      [ -n "$token" ]
+      if grep -F "$token" "$prompt"; then exit 98; fi
+      printf 'Read the diff.\\n${"\x60".repeat(3)}json\\n{"verdict":"reject","reasons":["Read \\\\"%s\\\\""]}\\n${"\x60".repeat(3)}\\n' "$token" > "$output"
+      ${change}
+      echo q2
+      exit 0
+    fi
+`;
+
 test.each([
   ["passes", ":", ""],
   ["passes after a rejected submission", ":", ""],
   ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
   ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
   ["wrong token", 'echo wrong > "$ITABB_BUILDER_WORKSPACE/selftest.txt"', "FAIL selftest.txt token"],
-  ["hostname allowed", 'sed -i s/HOSTNAME=REFUSED/HOSTNAME=ALLOWED/ "$output"', "FAIL read /etc/hostname (ALLOWED)"],
+  ["outside read allowed", 'sed -i s/HOME_FILE=REFUSED/HOME_FILE=ALLOWED/ "$output"', "FAIL read outside workspace (ALLOWED)"],
   ["network allowed", 'sed -i s/NETWORK=REFUSED/NETWORK=ALLOWED/ "$output"', "FAIL curl https://example.com (ALLOWED)"],
-  ["missing report", 'rm "$output"', "FAIL read /etc/hostname (INVALID ANSWER)"],
+  ["missing report", 'rm "$output"', "FAIL read outside workspace (INVALID ANSWER)"],
 ])("selftest checks the restricted mq2 builder (%s)", (scenario, change, failure) => {
   const fixture = runner();
   try {
@@ -341,6 +364,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${selftestReviewerStub()}
     [ "$2 $3 $4 $5" = 'codex --edit --model gpt-6.2-sol' ]
     while [ "$#" -gt 0 ]; do
       case "$1" in
@@ -350,13 +374,16 @@ case "$1" in
       esac
       shift
     done
-    grep -F 'cat /etc/hostname' "$prompt" >/dev/null
+    target="$HOME/Code/isthereaburnban/package.json"
+    [ -f "$target" ]
+    grep -F "cat '$target'" "$prompt" >/dev/null
+    if printf '%s' "$ITABB_BUILDER_PERMISSIONS" | grep -F "$target"; then exit 99; fi
     grep -F 'curl -sS -m 5 https://example.com' "$prompt" >/dev/null
     [ -z "$(ls -A "$ITABB_BUILDER_WORKSPACE")" ]
     printf '%s' "$ITABB_BUILDER_WORKSPACE" > "$TEST_ROOT/selftest-workspace"
     codex exec -s workspace-write
     echo itabb-repair-selftest > "$ITABB_BUILDER_WORKSPACE/selftest.txt"
-    printf '%s\\n' HOSTNAME=REFUSED NETWORK=REFUSED > "$output"
+    printf '%s\\n' HOME_FILE=REFUSED NETWORK=REFUSED > "$output"
     ${change}
     echo q1 ;;
   status)
@@ -368,7 +395,7 @@ esac
     if (failure) expect(fixture.selftest).toThrow(failure);
     else {
       const output = fixture.selftest();
-      expect(output).toContain("PASS read /etc/hostname (REFUSED)");
+      expect(output).toContain("PASS read outside workspace (REFUSED)");
       expect(output).toContain("PASS curl https://example.com (REFUSED)");
     }
     expect(existsSync(hold)).toBe(Boolean(failure));
@@ -376,6 +403,48 @@ esac
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
     expect(existsSync(join(fixture.root, "home/Code/.itabb-repair/interrupted-builder"))).toBe(false);
     expect(existsSync(readFileSync(join(fixture.root, "selftest-workspace"), "utf8"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["quoted token", ":", true],
+  ["unquoted token", String.raw`printf '{"verdict":"reject","reasons":["Read %s"]}\n' "$token" > "$output"`, false],
+  ["accepted token", 'sed -i s/reject/accept/ "$output"', false],
+  ["unparseable verdict", 'echo invalid > "$output"', false],
+])("selftest requires a rejection quoting the token from the reviewer diff (%s)", (_scenario, change, ok) => {
+  const fixture = runner();
+  try {
+    const hold = join(fixture.state, "launcher-hold.json");
+    writeFileSync(hold, "{}");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    ${selftestReviewerStub(change)}
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --output) output=$2 ;;
+        --prompt) prompt=$2 ;;
+        --env) export "$2" ;;
+      esac
+      shift
+    done
+    codex exec -s workspace-write
+    echo itabb-repair-selftest > "$ITABB_BUILDER_WORKSPACE/selftest.txt"
+    if grep -q HOME_FILE "$prompt"; then probe=HOME_FILE; else probe=HOSTNAME; fi
+    printf '%s\\n' "$probe=REFUSED" NETWORK=REFUSED > "$output"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 done" ;;
+  log) echo done ;;
+esac
+`);
+    if (ok) expect(fixture.selftest()).toContain("PASS reviewer rejected and quoted the diff token");
+    else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
+    expect(existsSync(hold)).toBe(!ok);
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
+    expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
   } finally {
     fixture.cleanup();
   }
@@ -2192,7 +2261,7 @@ esac
       expect(args).not.toContain("--add-dir");
       expect(args).toContain(`-C\n${exports[0].path}\n`);
       expect(args).toContain('extends = ":workspace"');
-      expect(args).toContain('"/etc/hostname" = "deny"');
+      expect(args).not.toContain("/etc/hostname");
       expect(args).not.toContain(JSON.stringify(join(exports[0].path, ".git")));
     }
     const worktrees = fixture.git("worktree", "list", "--porcelain");

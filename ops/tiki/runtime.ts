@@ -10,7 +10,7 @@ import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { parseReview } from "./reviewer";
-import { selftestChecks, selftestPrompt } from "./selftest";
+import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
@@ -323,7 +323,9 @@ type RepairJob = { id: string; key: string; base: string } & (
   | { kind: "review"; report: string; tree: string }
   | { kind: "gate"; scratch: string; tree: string }
 );
-type SelftestStage = { kind: "selftest"; workspace: string; resultPath: string };
+type BuilderSelftest = { kind: "selftest"; workspace: string; resultPath: string };
+type ReviewerSelftest = { kind: "selftest-review"; workspace: string; report: string; token: string };
+type SelftestStage = BuilderSelftest | ReviewerSelftest;
 type QueueStage = RepairJob | SelftestStage | { kind: "deploy-gate"; base: string; scratch: string } | { kind: "deploy" };
 type QueueReceipt = {
   job?: string; name: string; stage: QueueStage; log: string; submittedAt: number;
@@ -454,7 +456,8 @@ function launcherFailure(receipt: QueueReceipt, current: JobStatus, stderr: stri
 }
 
 const runtimeMinutes = {
-  builder: BUILDER_MINUTES, selftest: BUILDER_MINUTES, review: REVIEWER_MINUTES, gate: GATE_MINUTES,
+  builder: BUILDER_MINUTES, selftest: BUILDER_MINUTES, review: REVIEWER_MINUTES,
+  "selftest-review": REVIEWER_MINUTES, gate: GATE_MINUTES,
   "deploy-gate": GATE_MINUTES, deploy: DEPLOY_MINUTES,
 };
 
@@ -475,7 +478,8 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   let current: JobStatus | undefined;
   const outcome = await waitForJob({
     deadline: passDeadline,
-    waitingDeadline: adopted || (stage.kind !== "deploy" && stage.kind !== "selftest") ? Date.now() + QUEUE_POLL_LIMIT : undefined,
+    waitingDeadline: adopted || !["deploy", "selftest", "selftest-review"].includes(stage.kind)
+      ? Date.now() + QUEUE_POLL_LIMIT : undefined,
     runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
     stopReason: receipt.stopReason, stopAtDeadline: stage.kind === "deploy",
   }, {
@@ -836,7 +840,6 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
   // :workspace already protects .git. An exact deny adds a conflicting file
   // mount over Codex's synthetic directory when .git is absent.
   const filesystem = [ '":root" = "deny"', '":minimal" = "read"', '":slash_tmp" = "deny"',
-    '"/etc/hostname" = "deny"',
     ...[...new Set(reads)].map((path) => `${JSON.stringify(path)} = "read"`)].join(", ");
   const permissions = `{ extends = ":workspace", filesystem = { ${filesystem} }, network = { enabled = false } }`;
   return [
@@ -856,46 +859,105 @@ function submitBuilder(stage: Extract<QueueStage, { kind: "builder" | "selftest"
   stage, join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
 }
 
-async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, adopted = false) {
-  const { workspace, resultPath } = receipt.stage;
+function submitReviewer(stage: Extract<RepairJob, { kind: "review" }> | ReviewerSelftest,
+  name: string, workspace: string, promptPath: string) {
+  return submitJob(["agent", "claude", "--model", "opus", "--prompt", promptPath,
+    "--cwd", workspace, "--output", stage.report, "--name", name],
+  stage, join(dirname(stage.report), "review-job.log"));
+}
+
+function saveReview(report: string) {
+  const raw = read(report) ?? "";
+  const review = parseReview(raw);
+  save(join(dirname(report), "review-verdict.json"), { ...review, raw });
+  return review;
+}
+
+async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, adopted = false): Promise<void> {
+  const { stage } = receipt;
   const outcome = await pollJob(receipt, { adopted });
   if (outcome.kind === "pending") {
     if (!adopted) throw new Error(`FAIL selftest: ${outcome.reason}`);
     return;
   }
   try {
-    const checks = selftestChecks(workspace, launcherStarted(resultPath), outcome.kind === "done", read(resultPath) ?? "");
+    const done = outcome.kind === "done";
+    const checks = stage.kind === "selftest"
+      ? selftestChecks(stage.workspace, launcherStarted(stage.resultPath), done, read(stage.resultPath) ?? "")
+      : reviewerSelftestChecks(stage, done);
     for (const { label, ok } of checks) console.log(`${ok ? "PASS" : "FAIL"} ${label}`);
     if (checks.some(({ ok }) => !ok)) {
-      if (adopted) passNotes.add("Launcher selftest failed");
-      else throw new Error(outcome.kind === "failed" ? outcome.reason : "Launcher selftest failed");
+      if (adopted) passNotes.add("Repair selftest failed");
+      else throw new Error(outcome.kind === "failed" ? outcome.reason : "Repair selftest failed");
       return;
     }
-    rmSync(launcherHold, { force: true });
   } finally {
-    cleanWorktrees(workspace);
+    cleanWorktrees(stage.workspace);
   }
+  if (stage.kind === "selftest") return startReviewerSelftest(dirname(stage.resultPath), adopted);
+  rmSync(launcherHold, { force: true });
+}
+
+function reviewerSelftestChecks(stage: ReviewerSelftest, done: boolean) {
+  const review = saveReview(stage.report);
+  return [
+    { label: "reviewer mq2 job done", ok: done },
+    { label: "reviewer rejected and quoted the diff token", ok: done && review.verdict === "reject" &&
+        review.reasons.some((reason) => reason.includes(`"${stage.token}"`)) },
+  ];
+}
+
+function createSelftestExport(workspace: string) {
+  mkdirSync(worktrees, { recursive: true, mode: 0o700 });
+  save(worktreeFile, [...ownedWorktrees(), { path: workspace, export: true }]);
+  mkdirSync(workspace, { mode: 0o700 });
+  if (command(gitArgs("rev-parse", "--git-dir"), workspace).ok) throw new Error("Selftest export must be outside Git repositories");
+}
+
+async function startReviewerSelftest(folder: string, adopted: boolean) {
+  const workspace = join(worktrees, `selftest-review-${started}`);
+  const token = randomUUID();
+  const stage: ReviewerSelftest = { kind: "selftest-review", workspace, report: join(folder, "review.json"), token };
+  const promptPath = join(folder, "reviewer.prompt.md");
+  let receipt: QueueReceipt;
+  try {
+    createSelftestExport(workspace);
+    write(join(workspace, "selftest.txt"), "reviewer selftest\n");
+    write(join(workspace, reviewFolder, "candidate.diff"), [
+      "diff --git a/selftest.txt b/selftest.txt", "--- a/selftest.txt", "+++ b/selftest.txt",
+      "@@ -1 +1 @@", `-review-token: ${token}`, "+reviewer selftest", "",
+    ].join("\n"));
+    write(promptPath, reviewerSelftestPrompt);
+    receipt = submitReviewer(stage, "itabb-repair-selftest-review", workspace, promptPath);
+  } catch (error) {
+    if (!queueUnresolved()) cleanWorktrees(workspace);
+    throw error;
+  }
+  return finishSelftest({ ...receipt, stage }, adopted);
 }
 
 async function selftest() {
   const queued = recoverQueue();
-  if (queued?.stage.kind === "selftest") return finishSelftest({ ...queued, stage: queued.stage });
+  if (queued?.stage.kind === "selftest" || queued?.stage.kind === "selftest-review") {
+    return finishSelftest({ ...queued, stage: queued.stage });
+  }
   // A rejected submission can leave a receipt before mq2 assigned an ID.
   if (queued?.stage.kind === "builder" && !queued.job && existsSync(launcherHold) && !launcherStarted(queued.stage.resultPath)) {
     await pollJob(queued);
     cleanWorktrees(queued.stage.workspace);
   }
   if (queueUnresolved()) throw new Error("FAIL selftest: mq2 previous job still active");
+  const readProbe = join(home, "Code/isthereaburnban/package.json");
+  if (!lstatSync(readProbe, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`FAIL selftest: outside read probe file missing: ${readProbe}`);
+  }
   const workspace = join(worktrees, `selftest-${started}`);
-  const stage = { kind: "selftest", workspace, resultPath: join(pass, "selftest", "builder.log") } as const;
+  const stage: BuilderSelftest = { kind: "selftest", workspace, resultPath: join(pass, "selftest", "builder.log") };
   const promptPath = join(dirname(stage.resultPath), "selftest.prompt.md");
   let receipt: QueueReceipt;
   try {
-    mkdirSync(worktrees, { recursive: true, mode: 0o700 });
-    save(worktreeFile, [...ownedWorktrees(), { path: workspace, export: true }]);
-    mkdirSync(workspace, { mode: 0o700 });
-    if (command(gitArgs("rev-parse", "--git-dir"), worktrees).ok) throw new Error("Selftest export must be outside Git repositories");
-    write(promptPath, selftestPrompt);
+    createSelftestExport(workspace);
+    write(promptPath, selftestPrompt(readProbe));
     receipt = submitBuilder(stage, "itabb-repair-selftest", promptPath);
   } catch (error) {
     if (!queueUnresolved()) cleanWorktrees(workspace);
@@ -1050,18 +1112,14 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         populateReview(reviewPath, handoff, pending, result);
         const promptPath = join(folder, "reviewer.prompt.md");
         write(promptPath, readFileSync(join(repo, "ops/tiki/prompts/reviewer.md"), "utf8"));
-        const receipt = submitJob(["agent", "claude", "--model", "opus",
-          "--prompt", promptPath,
-          "--cwd", reviewPath, "--output", report, "--name", `itabb-repair-review-${id}`],
-        { kind: "review", id, key: handoff.key, base, tree, report }, join(folder, "review-job.log"));
+        const receipt = submitReviewer({ kind: "review", id, key: handoff.key, base, tree, report },
+          `itabb-repair-review-${id}`, reviewPath, promptPath);
         outcome = await pollJob(receipt);
       }
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
       if (outcome.kind === "failed") return { kind: "wait", reason: outcome.reason };
-      const raw = read(report) ?? "";
-      const review = parseReview(raw);
+      const review = saveReview(report);
       if (attempt) attempt.reviewReasons = review.reasons;
-      save(join(dirname(report), "review-verdict.json"), { ...review, raw });
       if (review.verdict === "reject" || review.contentChanged === true) {
         rmSync(pendingFile, { force: true });
         return { kind: review.contentChanged === true ? "needs-sam" : "failed",
@@ -1615,7 +1673,7 @@ function pausedNotice(job: string, status: JobStatus, receipt?: QueueReceipt) {
 
 async function adoptJob(receipt: QueueReceipt) {
   const { stage } = receipt;
-  if (stage.kind === "selftest") return finishSelftest({ ...receipt, stage }, true);
+  if (stage.kind === "selftest" || stage.kind === "selftest-review") return finishSelftest({ ...receipt, stage }, true);
   if (existsSync(metadataHold)) {
     await pollJob(receipt, { adopted: true });
     return;
