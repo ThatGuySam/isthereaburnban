@@ -17,14 +17,17 @@ export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl
   const message = reason instanceof Error ? reason.message : String(reason);
   // Fallbacks and older heads carry the HTTP helper's message without its error type.
   const http = reason instanceof BlockedError || reason instanceof HttpError ? reason : undefined;
-  const saved = typeof reason === "string" && /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason);
+  const saved = typeof reason === "string"
+    ? /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason)
+    : null;
   if (http || saved) {
-    const url = http?.url ?? (saved ? saved[1] : source.sourceUrl);
-    if (hasMoved(source.sourceUrl, url)) return "moved";
-    if (reason instanceof BlockedError || (saved && saved[2])) return "blocked";
-    const status = http?.status ?? (saved ? Number(saved[4]) : 0);
+    const url = http?.url ?? saved?.[1] ?? source.sourceUrl;
+    const blocked = reason instanceof BlockedError || Boolean(saved?.[2]);
+    const status = http?.status ?? Number(saved?.[3] ?? saved?.[4]);
+    if (!blocked && (status === 408 || status === 429 || status >= 500)) return "transport";
+    if ((blocked || (status >= 300 && status < 500 && status !== 304)) && hasMoved(source.sourceUrl, url)) return "moved";
+    if (blocked) return "blocked";
     if (status === 404 || status === 410) return "gone";
-    if (status === 408 || status === 429 || status >= 500) return "transport";
   }
   if (reason instanceof RuleChangedError || /reviewed .*rule changed|^Publisher rule changed and needs review$/.test(message)) return "rule-changed";
   if ((reason instanceof TypeError || typeof reason === "string") &&

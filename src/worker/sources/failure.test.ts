@@ -118,6 +118,20 @@ test("host comparison groups www and parent-child names but separates siblings",
   }
 });
 
+test("cross-host HTTP failures distinguish moves from transport errors", () => {
+  const source = { sourceUrl: "https://county.example.gov/status" };
+  const target = "https://data.example.net/feed";
+  const cases = [
+    [302, "moved"], [404, "moved"], [304, "parse"],
+    [408, "transport"], [429, "transport"], [503, "transport"],
+  ];
+  for (const [status, failure] of cases) {
+    const error = new HttpError(target, status);
+    expect(classifyFailure(error, source)).toBe(failure);
+    expect(classifyFailure(error.message, source)).toBe(failure);
+  }
+});
+
 test("typed errors distinguish publisher moves, outages and adapter failures", () => {
   const source = { sourceUrl: "https://county.example.co.uk/status" };
   expect(classifyFailure(new BlockedError("https://www.example.co.uk/status", 403, "Forbidden"), source)).toBe("blocked");
