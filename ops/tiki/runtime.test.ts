@@ -316,6 +316,104 @@ test("a gate hold refunds the attempt and preserves review until a passing gate 
   }
 });
 
+const repeatInfrastructureFailure = `
+  if [ "$8" = selftest ]; then
+    echo passed > "$5/result"
+    echo q3
+  else
+    echo shared-test-failure > "$5/trusted/infrastructure"
+    echo failed > "$TEST_ROOT/q2.status"
+    echo q2
+  fi
+`;
+
+test("repeated infrastructure failures charge each held tree and escalate after three attempts", () => {
+  const at = Date.parse("2026-12-10T16:00:00Z");
+  const fixture = runner(at);
+  try {
+    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const hold = join(fixture.state, "gate-hold.json");
+    let now = at;
+    for (const n of [1, 2, 3]) {
+      fixture.clock(0, now);
+      writeFileSync(join(fixture.state, "digest/last-sent"), day(now));
+      const baseBeforeHold = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+      heldPass(fixture, 1);
+      expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).not.toBe(baseBeforeHold);
+      expect(fixture.handoff("handoffs").attempts).toHaveLength(n - 1);
+      expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+
+      fixture.clock(0, now + 60_000);
+      fixture.pass(0);
+      expect(existsSync(hold)).toBe(false);
+      expect(existsSync(pending)).toBe(false);
+      const handoff = fixture.handoff(n === 3 ? "closed" : "handoffs");
+      expect(handoff.status).toBe(n === 3 ? "needs-sam" : "open");
+      expect(handoff.attempts).toHaveLength(n);
+      expect(handoff.attempts.at(-1).gate).toContain("mq2 q2 failed");
+      const ledger = JSON.parse(readFileSync(join(fixture.state, "builds.json"), "utf8"));
+      expect(ledger[day(now)].jobs).toContain(handoff.attempts.at(-1).buildReceipt);
+      now = Date.parse(handoff.nextAttemptAt) + 1;
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("retry drops its saved candidate and gate hold", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
+    heldPass(fixture, 1);
+    const hold = join(fixture.state, "gate-hold.json");
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const other = join(fixture.state, "pending", "other-source.json");
+    writeFileSync(other, "{}");
+    const tree = JSON.parse(readFileSync(pending, "utf8")).tree;
+    const savedHold = JSON.parse(readFileSync(hold, "utf8"));
+    expect(fixture.retry(fixture.id)).toContain(`Retry reset for ${fixture.id}`);
+    expect(existsSync(pending)).toBe(false);
+    expect(existsSync(hold)).toBe(false);
+    expect(existsSync(other)).toBe(true);
+    expect(savedHold).toMatchObject({ id: fixture.id, tree });
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("gate refunds the recorded build receipt after the builder log moves", () => {
+  const at = Date.parse("2026-12-10T16:00:00Z");
+  const fixture = runner(at);
+  try {
+    fixture.clock(0, at, 1);
+    landCandidate(fixture, "exit 98", `
+      echo shared-test-failure > "$5/trusted/infrastructure"
+      echo queued > "$TEST_ROOT/q2.status"
+      echo q2
+    `);
+    fixture.pass(1);
+    const ledger = join(fixture.state, "builds.json");
+    const [receipt] = JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs;
+    const handoff = fixture.handoff("handoffs");
+    const [attempt] = handoff.attempts;
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const candidate = JSON.parse(readFileSync(pending, "utf8"));
+    attempt.builder = join(fixture.root, "relocated-builder.log");
+    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+    writeFileSync(pending, JSON.stringify({ ...candidate, builder: attempt.builder }));
+
+    writeFileSync(join(fixture.root, "q2.status"), "failed\n");
+    heldPass(fixture, 0);
+    expect(JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs).toEqual([]);
+    expect(attempt.buildReceipt).toBe(receipt);
+    expect(fixture.handoff("handoffs").attempts).toEqual([]);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a builder queued past 30 minutes can run and save its candidate", () => {
   const fixture = runner();
   try {

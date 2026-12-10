@@ -118,6 +118,7 @@ const metadataHold = join(state, "git-metadata-hold.json");
 const launcherHold = join(state, "launcher-hold.json");
 const gateHold = join(state, "gate-hold.json");
 const gateHeld = "Executed gate reproduced unrelated test failures on the base. Run ops/tiki/repair selftest --seat gate";
+type GateHold = { at: string; log: string; id?: string; tree?: string };
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
 const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
@@ -466,7 +467,8 @@ function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff, limited = false
   if (stage.kind !== "builder" || at === undefined || (!limited && !launcherStarted(stage.resultPath))) return;
   chargeBuild(at, receipt.name);
   if (handoff && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
-    handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath, gate: null, review: null });
+    handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath,
+      buildReceipt: receipt.name, gate: null, review: null });
     saveHandoff(handoff);
   }
 }
@@ -801,6 +803,7 @@ type Pending = {
   key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
   remoteMismatch?: string; phase?: "review" | "gate" | "landing"; completedReview?: string;
   builder?: string | null;
+  heldGate?: { tree: string; attempt?: Attempt };
 };
 const reviewFolder = ".repair-review";
 const reviewProbeLimit = 128 * 1024;
@@ -930,23 +933,27 @@ function unchargeBuilder({ name, stage, firstStartedAt }: QueueReceipt, handoff?
   }
 }
 
-function holdGate(handoff: Handoff, pending: Pending, log: string) {
-  if (pending.builder === undefined) {
-    pending.builder = handoff.attempts.at(-1)?.builder ?? null;
-    save(pendingPath(workId(handoff)), pending);
-  }
-  const attempt = handoff.attempts.find(({ builder }) => builder === pending.builder);
-  if (attempt) {
-    // The submission suffix is the pass timestamp in the builder.log path.
-    const passAt = Date.parse(dirname(dirname(attempt.builder)).split("/").at(-1) ?? "");
-    const buildAt = Date.parse(attempt.at);
-    if (Number.isFinite(passAt) && Number.isFinite(buildAt)) {
-      refundBuild(buildAt, `itabb-repair-build-${workId(handoff)}-${passAt}`);
-    }
-    handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== attempt.builder);
-    saveHandoff(handoff);
-  }
-  save(gateHold, { at: iso(Date.now()), log });
+function holdGate(handoff: Handoff, pending: Pending, log: string, attempt: Attempt | undefined) {
+  const id = workId(handoff);
+  const heldGate = { tree: pending.tree, attempt };
+  save(pendingPath(id), { ...pending, builder: pending.builder ?? attempt?.builder ?? null, heldGate });
+  save(gateHold, { at: iso(Date.now()), log, id, tree: pending.tree } satisfies GateHold);
+  if (!attempt) return;
+  if (attempt.buildReceipt) refundBuild(Date.parse(attempt.at), attempt.buildReceipt);
+  handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== attempt.builder);
+  saveHandoff(handoff);
+}
+
+function restoreGateAttempt(handoff: Handoff, pending: Pending, gate: string) {
+  const n = handoff.attempts.length + 1;
+  // Older holds removed the attempt and left only its builder log path.
+  const attempt: Attempt | undefined = pending.heldGate?.attempt ??
+    (pending.builder ? { n, at: iso(Date.now()), builder: pending.builder, gate, review: null } : undefined);
+  if (!attempt) return;
+  if (attempt.buildReceipt) chargeBuild(Date.parse(attempt.at), attempt.buildReceipt);
+  if (handoff.attempts.some(({ builder }) => builder === attempt.builder)) return;
+  handoff.attempts.push({ ...attempt, n, gate });
+  saveHandoff(handoff);
 }
 
 function reserveSeat() {
@@ -1313,7 +1320,9 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     }
     const tree = git(candidate, "write-tree");
     const result = staticGate(candidate, base, tree, id);
-    const attempt = handoff.attempts.at(-1);
+    const pendingBuilder = pending?.builder;
+    const attempt = builderPath || pendingBuilder === undefined ? handoff.attempts.at(-1) :
+      handoff.attempts.find(({ builder }) => builder === pendingBuilder);
     if (!result.ok) {
       if (attempt) attempt.gate = result.reason;
       return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
@@ -1333,6 +1342,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       pending = { key: handoff.key, base, tree, patch, tag: result.lesson, paths: result.paths,
         phase: sameReviewInputs && previousPhase !== "review" ? "gate" : "review",
         builder: builderPath ? attempt?.builder ?? null : pending?.builder,
+        heldGate: pending?.heldGate,
         completedReview: sameReviewInputs ? pending?.completedReview : undefined };
       save(pendingFile, pending);
     }
@@ -1404,19 +1414,22 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         }
         if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
         if (outcome.kind === "failed" && outcome.retry) return { kind: "defer", reason: outcome.reason };
-        if (attempt) {
-          const detail = outcome.kind === "failed" && scratch ? readPrefix(gateFailureFile(scratch), 1_024).trim() : "";
-          attempt.gate = outcome.kind === "failed" ? (detail || outcome.reason) : "Passed";
-        }
         if (outcome.kind === "failed") {
+          const detail = scratch ? readPrefix(gateFailureFile(scratch), 1_024).trim() : "";
+          if (attempt) attempt.gate = detail || outcome.reason;
           if (outcome.stopReason === "queued for 24 hours") return { kind: "wait", reason: outcome.reason };
-          if (!outcome.stopReason && scratch && readPrefix(gateInfrastructureFile(scratch), 64) === gateInfrastructureResult) {
-            holdGate(handoff, pending, log);
+          // Publishing a hold can advance the base and change the saved candidate's tree.
+          const alreadyHeld = !!pending.heldGate || (!!pending.builder && !attempt);
+          if (!alreadyHeld && !outcome.stopReason && scratch &&
+              readPrefix(gateInfrastructureFile(scratch), 64) === gateInfrastructureResult) {
+            holdGate(handoff, pending, log, attempt);
             return { kind: "defer", reason: gateHeld };
           }
+          if (alreadyHeld) restoreGateAttempt(handoff, pending, detail || outcome.reason);
           rmSync(pendingFile, { force: true });
           return { kind: "failed", reason: outcome.reason };
         }
+        if (attempt) attempt.gate = "Passed";
         if (!scratch || read(join(scratch, "result")) !== (manual ? "manual\n" : "live\n")) {
           const reason = "Executed gate result did not match the registry diff";
           if (attempt) attempt.gate = reason;
@@ -1812,7 +1825,7 @@ function repairHolds(): Hold[] {
   }
   const gateStat = lstatSync(gateHold, { throwIfNoEntry: false });
   if (gateStat) {
-    const hold = readHold<{ at: string; log: string }>(gateHold);
+    const hold = readHold<GateHold>(gateHold);
     const at = hold?.at ?? iso(gateStat.mtimeMs);
     const line = `gate (started ${at}). ${gateHeld}`;
     holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
@@ -2016,23 +2029,33 @@ function status() {
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now(), observedBuilder))} of ${maxPerDay}`);
 }
 
-function retry(id: string) {
+async function retry(id: string) {
   if (!idPattern.test(id)) throw new Error("Invalid handoff ID");
   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
   const [handoff] = matches;
   const receipt = recoverQueue();
-  const active = receipt?.job && "id" in receipt.stage && receipt.stage.id === id && isActive(jobStatus(receipt.job).state);
+  const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
+  const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);
   // An active legacy queue receipt cannot always be attributed to a handoff.
   const legacyJob = read(jobFile)?.trim();
   const legacy = load<{ id: string }>(builderReceipt);
   if (active || (legacyJob && (!legacy || legacy.id === id))) throw new Error(`Cannot retry ${id} while its mq2 job is active`);
+  if (matchingReceipt && (await pollJob(matchingReceipt)).kind === "pending") {
+    throw new Error(`Cannot retry ${id} while its mq2 job is active`);
+  }
   handoff.attempts = [];
   delete handoff.seatLimitRetries;
   handoff.nextAttemptAt = iso(Date.now());
-  if (handoff.status === "needs-sam" && !handoff.remoteCommit) {
+  if (handoff.status === "building" || handoff.status === "reviewing" ||
+      (handoff.status === "needs-sam" && !handoff.remoteCommit)) {
     Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
   }
+  rmSync(pendingPath(id), { force: true });
+  const hold = readHold<GateHold>(gateHold);
+  const legacyId = !hold?.id && typeof hold?.log === "string" &&
+    relative(join(state, "passes"), hold.log).match(/^[^/]+\/([^/]+)\/gate\.log$/)?.[1];
+  if (hold?.id === id || legacyId === id) rmSync(gateHold, { force: true });
   saveHandoff(handoff);
   console.log(`Retry reset for ${id}`);
 }
