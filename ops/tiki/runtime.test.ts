@@ -808,14 +808,78 @@ esac
   }
 });
 
-test("a completed builder without the restricted launcher marker cannot land", () => {
+test("a completed builder without the launcher marker creates a hold and cannot land", () => {
   const fixture = runner();
   try {
-    const original = fixture.git("rev-parse", "HEAD");
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
-    fixture.pass();
-    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("launcher") });
-    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(original);
+    heldPass(fixture, 1);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
+    expect(fixture.status()).toContain("without the restricted Codex launcher marker");
+    expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+    expect(fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/fetchers-log.md")).toBe("## Repairs");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["session error", 100, "ERROR Failed to create session: bwrap refused /home/example/workspace/.git", "", true],
+  ["short empty exit", 6, "launcher exited", "", true],
+  ["submission rejected", 0, "mq2 could not launch", "", true],
+  ["model turn started", 6, "model error", '{"type":"turn.started"}', false],
+  ["long empty exit", 100, "model timed out", "", false],
+])("builder accounting distinguishes launcher failures (%s)", (scenario, duration, stderr, event, held) => {
+  const fixture = runner();
+  try {
+    const at = Date.now();
+    const epoch = Math.floor(at / 1000);
+    fixture.clock(0, at);
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    echo codex >> "$TEST_ROOT/agents"
+    ${scenario === "submission rejected" ? `echo '${stderr}' >&2; exit 1` : ":"}
+    while [ "$#" -gt 0 ]; do
+      if [ "$1" = --env ]; then export "$2"; fi
+      shift
+    done
+    codex exec -s workspace-write
+    dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+    mkdir -p "$dir"
+    printf '%s\\n' 'started=${epoch}' 'finished=${epoch + duration}' > "$dir/meta"
+    echo '${stderr}' > "$dir/agent.stderr.log"
+    echo '${event}' > "$dir/agent.events.jsonl"
+    echo q1 ;;
+  status)
+    echo 'ID STATE'
+    if [ "$#" = 2 ]; then echo 'q1 failed'; fi ;;
+  log) echo stopped ;;
+  commit)
+    git add docs/repair-status.md
+    git commit -qm digest
+    git push -q origin HEAD:refs/heads/v2-cloudflare ;;
+esac
+`);
+    if (held) {
+      heldPass(fixture, 1);
+      expect(fixture.status()).toContain("Hold: launcher");
+      expect(fixture.status()).toContain(stderr);
+      const local = readFileSync(join(fixture.state, "passes", iso(at), "status.md"), "utf8");
+      expect(local).toContain(stderr);
+      const publicDigest = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+      expect(publicDigest).toContain("launcher");
+      expect(publicDigest).not.toContain("/home/example/workspace");
+      expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+      fixture.clock(0, at + 3_600_000);
+      heldPass(fixture, 1);
+      expect(existsSync(join(fixture.state, "coverage", `${iso(at + 3_600_000)}.json`))).toBe(true);
+      expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    } else {
+      fixture.pass();
+      expect(fixture.status()).toContain("Builds left today: 5 of 6");
+    }
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(held ? 0 : 1);
   } finally {
     fixture.cleanup();
   }
@@ -1715,7 +1779,7 @@ case "$1" in
     done
     codex exec -s workspace-write
     mkdir -p "$HOME/.local/state/machine-queue-v2/jobs/q1"
-    printf 'started=%s\\n' "$(($(cat "$TEST_ROOT/now") / 1000))" > "$HOME/.local/state/machine-queue-v2/jobs/q1/meta"
+    printf 'started=%s\\nfinished=%s\\n' "$(($(cat "$TEST_ROOT/now") / 1000))" "$(($(cat "$TEST_ROOT/now") / 1000 + ${result === "time limit" ? 1860 : 120}))" > "$HOME/.local/state/machine-queue-v2/jobs/q1/meta"
     echo q1 ;;
   status)
     ${result === "time limit" ? 'echo $(($(cat "$TEST_ROOT/now") + 1860000)) > "$TEST_ROOT/now"' : ":"}
