@@ -43,6 +43,7 @@ function runner() {
       'console.log(JSON.stringify({ok:false, failure:"roster", error:"missing counties"}));');
     put(join(checkout, ".gitignore"), "/node_modules\n");
     put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
+    put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
     mkdirSync(userHome);
     put(join(state, "digest/last-sent"), day(Date.now()));
@@ -52,7 +53,7 @@ function runner() {
     }] }));
     put(join(bin, "curl"), '#!/bin/sh\nexec cat "$TEST_ROOT/coverage.json"\n', 0o700);
     put(join(bin, "codex"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_ROOT/builder.args"\n', 0o700);
-    put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nexec /usr/bin/git "$@"\n', 0o700);
+    put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nif [ -f "$TEST_ROOT/builder-finished" ]; then printf "%s %s\\n" "$PWD" "$*" >> "$TEST_ROOT/git.after-builder"; fi\nexec /usr/bin/git "$@"\n', 0o700);
 
     git("init", "-q", "-b", "v2-cloudflare");
     git("config", "user.email", "repair@example.invalid");
@@ -102,7 +103,7 @@ case "$1" in
       esac
       shift
     done
-    /usr/bin/git config repair.probe changed
+    /usr/bin/git -C "$TEST_ROOT/checkout" config repair.probe changed
     printf '%s\\n' 'NEEDS-SAM: builder response' > "$output"
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
@@ -122,7 +123,7 @@ esac
 const landCandidate = (
   fixture: ReturnType<typeof runner>, onPush: string, onSubmit = 'echo live > "$5/result"; echo q2',
   builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
-  gateLog = "echo LIVE_OK",
+  gateLog = "echo LIVE_OK", duringReview = ":",
 ) => {
   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
   fixture.mq(`#!/bin/sh
@@ -140,6 +141,9 @@ case "$1" in
       shift
     done
     if [ "$seat" = codex ]; then
+      [ ! -e .git ]
+      if git rev-parse --git-dir 2>/dev/null; then exit 98; fi
+      printf '%s' "$PWD" > "$TEST_ROOT/builder-path"
       ${builderSetup}
       folder=src/worker/sources/ia
       mkdir -p "$folder/fixtures"
@@ -147,11 +151,11 @@ case "$1" in
       echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/README.md"
       echo 'export const caseName = "fixture";' > "$folder/source.test.ts"
       echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
-      git add src docs
-      git commit -qm repair
       echo 'builder completed' > "$output"
       ${afterBuild}
+      touch "$TEST_ROOT/builder-finished"
     else
+      ${duringReview}
       echo '{"verdict":"accept","reasons":[]}' > "$output"
     fi
     echo q1 ;;
@@ -186,21 +190,52 @@ test("a completed builder without the restricted launcher marker cannot land", (
 });
 
 test.each([
-  ["commondir", 'printf "%s\\n" ../../. > "$(git rev-parse --git-dir)/commondir"'],
-  ["gitdir", 'echo changed >> "$(git rev-parse --git-dir)/gitdir"'],
-  ["worktree .git", 'echo changed >> .git'],
-  ["local base ref", 'git update-ref refs/heads/v2-cloudflare HEAD~0'],
-  ["remote-tracking ref", 'git update-ref refs/remotes/origin/unexpected HEAD'],
-])("builder changes to %s stop runner Git before landing", (_, change) => {
+  ["new Git metadata", 'mkdir .git; echo changed > .git/config', "outside the allowlist"],
+  ["ignored file", 'echo scratch > .ignored', "outside the allowlist"],
+  ["outside edit", 'echo changed >> ops/tiki/repair', "outside the allowlist"],
+  ["outside deletion", 'rm ops/tiki/repair', "outside the allowlist"],
+  ["symlink", 'ln -s "$TEST_ROOT/checkout/.git" src/worker/sources/link', "regular file"],
+  ["FIFO", 'mkfifo src/worker/sources/fifo', "regular file"],
+  ["oversized file", 'truncate -s 17M src/worker/sources/oversized', "regular file"],
+])("static import rejects builder output containing %s", (_, change, reason) => {
   const fixture = runner();
   try {
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2",
       "codex exec -s workspace-write", change);
     fixture.pass();
-    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining(reason) });
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
     expect(calls).not.toContain("status --porcelain");
     expect(calls).not.toContain("write-tree");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("imports edits and deletions while reviewer and gate writes stay out of landing", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      [ ! -e src/worker/sources/obsolete.ts ]
+      [ ! -e package.json ]
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `, `
+      [ ! -e "$3/package.json" ]
+      echo changed > "$3/package.json"
+      echo live > "$5/result"
+      echo q2
+    `, undefined, "rm src/worker/sources/obsolete.ts", undefined, `
+      echo changed > package.json
+      echo changed > src/worker/sources/ia/source.test.ts
+    `);
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    const remote = "refs/remotes/origin/v2-cloudflare";
+    expect(fixture.git("show", `${remote}:src/worker/sources/ia/source.test.ts`)).toContain("caseName");
+    expect(fixture.git("ls-tree", remote, "src/worker/sources/obsolete.ts", "package.json")).toBe("");
+    const builderPath = readFileSync(join(fixture.root, "builder-path"), "utf8");
+    expect(readFileSync(join(fixture.root, "git.after-builder"), "utf8")).not.toContain(builderPath);
+    expect(existsSync(builderPath)).toBe(false);
   } finally {
     fixture.cleanup();
   }
@@ -450,8 +485,8 @@ test("gate commands have read-only dependencies and cannot write the trusted res
       import { existsSync, writeFileSync } from "node:fs";
       import { gateSandbox } from "./gate-sandbox";
       if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
-        const [, , candidate, base, scratch, dependencies] = process.argv;
-        const result = Bun.spawnSync([...gateSandbox(scratch, candidate, [candidate, base], dependencies),
+        const [, , candidate, , scratch, dependencies] = process.argv;
+        const result = Bun.spawnSync([...gateSandbox(scratch, candidate, dependencies),
           "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
         if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
         writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
@@ -500,9 +535,12 @@ esac
     fixture.git("worktree", "add", "-b", `repair/${other}`, join(fixture.root, "home/Code/.itabb-repair", other));
     expect(() => fixture.pass()).toThrow();
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
-    expect(fixture.git("worktree", "list", "--porcelain")).toContain(`repair/${fixture.id}-1`);
+    const exports = JSON.parse(readFileSync(join(fixture.state, "worktrees.json"), "utf8"));
+    expect(exports).toEqual([{ path: expect.stringMatching(/-builder$/), export: true }]);
+    expect(existsSync(exports[0].path)).toBe(true);
     fixture.pass(0);
     expect(fixture.handoff("handoffs").attempts).toHaveLength(launched ? 1 : 0);
+    expect(existsSync(exports[0].path)).toBe(false);
     if (launched) {
       const args = readFileSync(join(fixture.root, "builder.args"), "utf8");
       expect(args).toContain('default_permissions="itabb-repair"');

@@ -8,6 +8,7 @@ import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
+import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, iso,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Handoff, type PassEffects, type Probe } from "./pass";
@@ -61,7 +62,7 @@ function entries(path: string) {
   return existsSync(path) ? readdirSync(path).sort() : [];
 }
 
-function gitMetadata(directory: string, builderPath?: string) {
+function gitMetadata(directory: string) {
   const hash = createHash("sha256");
   const include = (path: string) => {
     const stat = lstatSync(path, { throwIfNoEntry: false });
@@ -74,28 +75,29 @@ function gitMetadata(directory: string, builderPath?: string) {
   include(join(directory, "config"));
   include(join(directory, "config.worktree"));
   include(join(directory, "hooks"));
+  include(join(directory, "commondir"));
+  include(join(directory, "info"));
   for (const worktree of entries(join(directory, "worktrees"))) {
     const path = join(directory, "worktrees", worktree);
     if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
     entries(path).filter((file) => file.startsWith("config") || file === "commondir" || file === "gitdir")
       .forEach((file) => include(join(path, file)));
   }
-  if (builderPath) include(join(builderPath, ".git"));
   return hash.digest("hex");
 }
 
 const metadataHold = join(state, "git-metadata-hold.json");
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
-type GitSnapshot = { directory: string; hash: string; builderPath?: string; refs?: string };
+type GitSnapshot = { directory: string; hash: string; refs?: string };
 
 const protectedRefs = () => git(repo, "for-each-ref", "--format=%(refname) %(objectname) %(symref)",
   `refs/heads/${baseBranch}`, "refs/remotes/");
 const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
 
-function metadataMatches({ directory, hash, builderPath, refs }: GitSnapshot) {
+function metadataMatches({ directory, hash, refs }: GitSnapshot) {
   try {
-    return gitMetadata(directory, builderPath) === hash && (refs === undefined || protectedRefs() === refs);
+    return gitMetadata(directory) === hash && (refs === undefined || protectedRefs() === refs);
   } catch {
     return false;
   }
@@ -334,16 +336,22 @@ function tip() {
   return git(repo, "rev-parse", remoteRef);
 }
 
-type OwnedWorktree = { path: string; branch?: string };
+type OwnedWorktree = { path: string; branch?: string; export?: true };
 const worktreeFile = join(state, "worktrees.json");
 const ownedWorktrees = () => load<OwnedWorktree[]>(worktreeFile) ?? [];
 const branchExists = (branch: string) =>
   git(repo, "for-each-ref", "--format=%(refname)", `refs/heads/${branch}`).split("\n").includes(`refs/heads/${branch}`);
 
-function createWorktree(path: string, base: string, branch?: string) {
+function createExport(path: string, tree: string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  git(repo, "worktree", "add", ...(branch ? ["-b", branch] : ["--detach"]), path, base);
-  save(worktreeFile, [...ownedWorktrees(), { path, branch }]);
+  save(worktreeFile, [...ownedWorktrees(), { path, export: true }]);
+  exportTree(repo, tree, path);
+}
+
+function createWorktree(path: string, base: string) {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  git(repo, "worktree", "add", "--detach", path, base);
+  save(worktreeFile, [...ownedWorktrees(), { path }]);
   try {
     symlinkSync(realpathSync(join(repo, "node_modules")), join(path, "node_modules"), "dir");
   } catch (error) {
@@ -356,7 +364,10 @@ function removeWorktree(path: string) {
   const owned = ownedWorktrees();
   const entry = owned.find((item) => item.path === path);
   if (!entry) return;
-  if (git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")
+  if (entry.export) {
+    rmSync(path, { force: true, recursive: true });
+    rmSync(`${path}.tar`, { force: true });
+  } else if (git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")
     .some((item) => item.split("\0", 1)[0] === `worktree ${path}`)) {
     git(repo, "worktree", "remove", "--force", path);
   }
@@ -456,13 +467,7 @@ function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
 function builderOptions(folder: string, resultPath: string) {
   const executable = (name: string) => realpathSync(checked(["/usr/bin/bash", "-c", 'command -v "$1"', "--", name], repo).trim());
   const codex = executable("codex");
-  const queueCli = executable("mq2");
-  const identity = join(folder, "builder.gitconfig");
-  write(identity, "");
-  for (const key of ["user.name", "user.email"]) {
-    git(repo, "config", "--file", identity, key, git(repo, "config", "--get", key));
-  }
-  const reads = [dirname(codex), dirname(process.execPath), folder, queueCli, realpathSync(join(repo, "node_modules"))];
+  const reads = [dirname(codex), dirname(process.execPath), folder, realpathSync(join(repo, "node_modules"))];
   const filesystem = [ '":root" = "deny"', '":minimal" = "read"', '":slash_tmp" = "deny"',
     ...[...new Set(reads)].map((path) => `${JSON.stringify(path)} = "read"`)].join(", ");
   const permissions = `{ extends = ":workspace", filesystem = { ${filesystem} }, network = { enabled = false } }`;
@@ -470,7 +475,6 @@ function builderOptions(folder: string, resultPath: string) {
     "--env", `ITABB_BUILDER_CODEX=${codex}`,
     "--env", `ITABB_BUILDER_PERMISSIONS=${permissions}`,
     "--env", `ITABB_BUILDER_STARTED=${resultPath}.started`,
-    "--env", `GIT_CONFIG_GLOBAL=${identity}`,
   ];
 }
 
@@ -481,7 +485,9 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   const folder = sourceDir(handoff);
   const pendingFile = join(state, "pending", `${id}.json`);
   const approval = join(state, "approve", id);
-  const candidate = join(worktrees, `${id}-${started}-gate`);
+  const candidate = join(worktrees, `${id}-${started}-candidate`);
+  const reviewPath = `${candidate}-review`;
+  const gatePath = `${candidate}-gate`;
   let pending = load<Pending>(pendingFile);
   const base = tip();
   if (pending?.key !== handoff.key) pending = undefined;
@@ -493,19 +499,18 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     }
   }
 
-  let revision: string;
   let builderPath: string | undefined;
-  let candidateCreated = false;
+  let baseFiles: ReturnType<typeof builderFiles> | undefined;
   try {
     if (!pending) {
       if (handoff.attempts.length >= 3) return { kind: "needs-sam", reason: "Repair attempt budget exhausted" };
       if (!canStart(builderWindow)) return { kind: "late", reason: budgetReason };
       const n = handoff.attempts.length + 1;
-      const slot = `${id}-${n}`;
-      const name = existsSync(join(worktrees, slot)) || branchExists(`repair/${slot}`) ? `${slot}-${started}` : slot;
-      builderPath = join(worktrees, name);
-      const branch = `repair/${name}`;
-      createWorktree(builderPath, base, branch);
+      builderPath = join(worktrees, `${id}-${started}-builder`);
+      createExport(builderPath, base);
+      if (command(gitArgs("rev-parse", "--git-dir"), builderPath).ok) throw new Error("Builder export must be outside Git repositories");
+      baseFiles = builderFiles(builderPath);
+      symlinkSync(realpathSync(join(repo, "node_modules")), join(builderPath, "node_modules"), "dir");
       const resultPath = join(folder, "builder.log");
       mkdirSync(folder, { recursive: true, mode: 0o700 });
       const options = builderOptions(folder, resultPath);
@@ -513,7 +518,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
         : "";
       const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
-      const snapshot = { directory, builderPath, hash: gitMetadata(directory, builderPath), refs: protectedRefs() };
+      const snapshot = { directory, hash: gitMetadata(directory), refs: protectedRefs() };
       let failure: string | undefined;
       try {
         failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
@@ -552,25 +557,18 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       }
       const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
       if (escalation) return { kind: "needs-sam", reason: escalation };
-      revision = git(repo, "-C", repo, "rev-parse", "--verify", `refs/heads/${branch}`);
-      if (git(repo, "show", "-s", "--format=%P", revision) !== base) {
-        return { kind: "failed", reason: "Builder must leave one local commit on the approved base" };
-      }
-      const result = staticGate(repo, base, revision, id);
-      if (!result.ok) {
-        const reason = `Static gate: ${result.reason}`;
-        return { kind: result.needsSam ? "needs-sam" : "failed", reason };
-      }
-    } else {
-      revision = pending.tree;
     }
 
     createWorktree(candidate, base);
-    candidateCreated = true;
-    const patch = pending ? read(pending.patch) : checked(gitArgs("diff", "--binary", "--no-ext-diff",
-      "--no-textconv", base, revision), repo);
-    if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
-    checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
+    if (builderPath && baseFiles) {
+      const paths = importBuilderFiles(builderPath, realpathSync(join(repo, "node_modules")), baseFiles, candidate);
+      if (!paths.length) return { kind: "failed", reason: "Candidate patch is empty" };
+      git(candidate, "--literal-pathspecs", "add", "-A", "-f", "--", ...paths);
+    } else if (pending) {
+      const patch = read(pending.patch);
+      if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
+      checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
+    }
     const tree = git(candidate, "write-tree");
     const result = staticGate(candidate, base, tree, id);
     if (!result.ok) return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
@@ -595,9 +593,10 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       handoff.status = "reviewing";
       saveHandoff(handoff);
       const report = join(folder, "review.json");
+      createExport(reviewPath, tree);
       const failure = await queue(["agent", "claude", "--model", "opus",
-        "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this worktree.`),
-        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], REVIEWER_MINUTES,
+        "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this directory.`),
+        "--cwd", reviewPath, "--output", report, "--name", `itabb-repair-review-${id}`], REVIEWER_MINUTES,
         join(folder, "review-job.log"), { minutesAfter: GATE_MINUTES });
       if (failure) {
         if (!pending) handoff.attempts.pop();
@@ -620,17 +619,21 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           reason: `Reviewer rejected candidate: ${review.reasons.join("; ")}` };
       }
 
-      const baseTree = `${candidate}-base`;
-      createWorktree(baseTree, base);
+      const baseTree = `${gatePath}-base`;
       const log = join(folder, "gate.log");
       let scratch: string | undefined;
       let outcome: string | undefined;
       try {
+        const dependencies = realpathSync(join(repo, "node_modules"));
+        for (const [path, revision] of [[gatePath, tree], [baseTree, base]]) {
+          createExport(path, revision);
+          symlinkSync(dependencies, join(path, "node_modules"), "dir");
+        }
         const script = join(repo, "ops/tiki/gate.ts");
         scratch = gateScratch(folder);
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
-          "--cwd", repo, "--", process.execPath, script, candidate, baseTree, scratch,
-          realpathSync(join(repo, "node_modules")), handoff.sourceId,
+          "--cwd", repo, "--", process.execPath, script, gatePath, baseTree, scratch,
+          dependencies, handoff.sourceId,
           handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], GATE_MINUTES, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
@@ -647,11 +650,6 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           if (scratch) rmSync(scratch, { recursive: true, force: true });
           removeWorktree(baseTree);
         }
-      }
-      if (git(candidate, "write-tree") !== tree ||
-          git(candidate, "diff", "--name-only") ||
-          git(candidate, "ls-files", "--others", "--exclude-standard")) {
-        return { kind: "needs-sam", reason: "Candidate changed during the test gate" };
       }
       const savedPatch = join(folder, "candidate.patch");
       write(savedPatch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree), candidate));
@@ -679,13 +677,16 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
+    if (error instanceof BuilderOutputError) return { kind: "needs-sam", reason: `Static gate: ${reason}` };
     if (!pending && !queueUnresolved() && handoff.attempts.length > 0 &&
         /^mq2 (agent|status|cancel)/.test(reason)) handoff.attempts.pop();
     return { kind: "wait", reason };
   } finally {
-    if (!queueUnresolved() && !existsSync(metadataHold)) {
-      if (candidateCreated) removeWorktree(candidate);
+    if (!queueUnresolved()) {
+      removeWorktree(reviewPath);
+      removeWorktree(gatePath);
       if (builderPath) removeWorktree(builderPath);
+      if (!existsSync(metadataHold)) removeWorktree(candidate);
     }
   }
 }
