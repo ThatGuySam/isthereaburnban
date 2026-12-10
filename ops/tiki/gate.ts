@@ -38,7 +38,13 @@ const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
   "failure.ts", "lib/http.ts", "merge.ts"]);
 
+const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
+export function agentInstructionPath(path: string) {
+  return path.toLowerCase().split("/").some((part) => AGENT_INSTRUCTIONS.has(part) || part.startsWith(".cursor"));
+}
+
 export function allowedPath(path: string) {
+  if (agentInstructionPath(path)) return false;
   const relative = path.replace(/^src\/worker\/sources\//, "");
   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
     (relative !== path && !SHARED_CORE.has(relative) &&

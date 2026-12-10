@@ -170,6 +170,7 @@ case "$1" in
     fi
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+  cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
   log) ${gateLog} ;;
   submit)
     echo gate >> "$TEST_ROOT/gates"
@@ -213,6 +214,11 @@ test.each([
   ["FIFO", 'mkfifo src/worker/sources/fifo', "regular file"],
   ["oversized file", 'truncate -s 17M src/worker/sources/oversized', "regular file"],
   ["chmod 000 directory", 'chmod 000 src/worker/sources/ia', "Cannot read builder entry"],
+  ["a nested Claude instruction file", 'echo prompt > src/worker/sources/ia/CLAUDE.md', "Agent instructions"],
+  ["a mixed-case agent instruction file", 'echo prompt > src/worker/sources/ia/AgEnTs.Md', "Agent instructions"],
+  ["an empty agent instruction directory", 'mkdir src/worker/sources/ia/.CoDeX', "Agent instructions"],
+  ["a file replaced by a directory", 'rm src/worker/sources/obsolete.ts; mkdir src/worker/sources/obsolete.ts', "changed from file to directory"],
+  ["a directory replaced by a file", 'rm -r src/worker/sources/lib; echo replaced > src/worker/sources/lib', "changed from directory to file"],
 ])("static import rejects builder output containing %s", (_, change, reason) => {
   const fixture = runner();
   try {
@@ -230,6 +236,30 @@ test.each([
       const directory = join(readFileSync(receipt, "utf8"), "src/worker/sources/ia");
       if (existsSync(directory)) chmodSync(directory, 0o700);
     }
+    fixture.cleanup();
+  }
+});
+
+test("the polling runner cancels an active builder when its export exceeds 200 MiB", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'exit 98', 'exit 98', 'codex exec -s workspace-write',
+      'truncate -s 201M output.bin; echo running > "$TEST_ROOT/q1.status"');
+    fixture.preload(`import { existsSync } from "node:fs";
+      const sleep = globalThis.setTimeout;
+      const now = Date.now;
+      let offset = 0;
+      Date.now = () => now() + offset;
+      globalThis.setTimeout = (callback) => sleep(() => {
+        if (!existsSync(process.env.TEST_ROOT + "/cancelled")) offset = 30 * 60_000;
+        callback();
+      }, 1);`);
+    fixture.pass();
+    expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("200 MiB") });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    expect(existsSync(readFileSync(join(fixture.root, "builder-path"), "utf8"))).toBe(false);
+  } finally {
     fixture.cleanup();
   }
 });
@@ -460,6 +490,35 @@ test.each([false, true])("a failed push retries on the next pass without another
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
     expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(advanced ? "gate\ngate\n" : "gate\n");
     expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a landing on a different parent marks the handoff and still requires the deploy gate", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      candidate=$(git rev-parse HEAD)
+      git -C "$TEST_ROOT/checkout" commit -qm parallel --allow-empty
+      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+      git -C "$TEST_ROOT/checkout" cherry-pick "$candidate" >/dev/null
+      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+    `);
+    fixture.pass();
+    const landed = fixture.git("rev-parse", "HEAD");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", commit: landed, deployGateRequired: true });
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain("deploy gate required after base changed");
+    fixture.mq(`#!/bin/sh
+case "$1" in
+  submit) [ "$3" = test ] || touch "$TEST_ROOT/unexpected-deploy"; echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo gate ;;
+esac
+`);
+    expect(() => fixture.deploy()).toThrow("without a valid result file");
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
   } finally {
     fixture.cleanup();
   }
