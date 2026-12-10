@@ -4,7 +4,7 @@
 
 ## Queue and landing
 
-The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes abandoned runner worktrees and `repair/*` branches, and reconciles any landing.
+The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes worktrees and branches recorded in `$STATE/worktrees.json`, and reconciles any landing.
 
 Each pass has a 70-minute deadline. It probes at most six handoffs, starting with the least recently probed and then the oldest failure. It polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
 
