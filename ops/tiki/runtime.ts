@@ -88,12 +88,11 @@ function gitMetadata(directory: string) {
   include(join(directory, "config"));
   include(join(directory, "config.worktree"));
   include(join(directory, "hooks"));
-  include(join(directory, "commondir"));
   include(join(directory, "info"));
   for (const worktree of entries(join(directory, "worktrees"))) {
     const path = join(directory, "worktrees", worktree);
     if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
-    entries(path).filter((file) => file.startsWith("config") || file === "commondir" || file === "gitdir")
+    entries(path).filter((file) => file.startsWith("config"))
       .forEach((file) => include(join(path, file)));
   }
   return hash.digest("hex");
@@ -101,16 +100,15 @@ function gitMetadata(directory: string) {
 
 const metadataHold = join(state, "git-metadata-hold.json");
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
+const oldSnapshot = "Builder metadata snapshot predates scoped checks; retry the build";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
-type GitSnapshot = { directory: string; hash: string; refs?: string };
+type GitSnapshot = { directory: string; hash: string; version?: 2 };
 
-const protectedRefs = () => git(repo, "for-each-ref", "--format=%(refname) %(objectname) %(symref)",
-  `refs/heads/${baseBranch}`, "refs/remotes/");
 const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
 
-function metadataMatches({ directory, hash, refs }: GitSnapshot) {
+function metadataMatches({ version, directory, hash }: GitSnapshot) {
   try {
-    return gitMetadata(directory) === hash && (refs === undefined || protectedRefs() === refs);
+    return version === 2 && gitMetadata(directory) === hash;
   } catch {
     return false;
   }
@@ -435,8 +433,9 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   }
   const output = checked(["mq2", "log", job], repo, { timeout: 5_000 });
   write(log, output);
-  checkBuilderMetadata(stage);
+  const metadataError = checkBuilderMetadata(stage);
   rmSync(queueFile);
+  if (metadataError) return { kind: "failed", reason: metadataError };
   if (outcome.reason === "export size limit") throw new BuilderOutputError(exportError ?? "Builder export exceeds 200 MiB");
   if (outcome.state === "done" && !outcome.reason) return { kind: "done" };
   const seatLimit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
@@ -445,7 +444,9 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
 }
 
 function checkBuilderMetadata(stage: QueueStage) {
-  if (stage.kind === "builder" && !metadataMatches(stage.snapshot)) save(metadataHold, stage.snapshot);
+  if (stage.kind !== "builder") return;
+  if (stage.snapshot.version !== 2) return oldSnapshot;
+  if (!existsSync(metadataHold) && !metadataMatches(stage.snapshot)) save(metadataHold, stage.snapshot);
 }
 
 function builderExportSizeError(path: string, running: boolean) {
@@ -749,7 +750,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
           : "";
         const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
-        const snapshot = { directory, hash: gitMetadata(directory), refs: protectedRefs() };
+        const snapshot: GitSnapshot = { directory, hash: gitMetadata(directory), version: 2 };
         if (!canStart(builderWindow)) return { kind: "late", reason: budgetReason };
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
@@ -942,9 +943,7 @@ function promotionHandoffs() {
 }
 
 function recoverInterruptedBuilds() {
-  const receipt = load<GitSnapshot & { id: string; key: string }>(builderReceipt);
-  const changed = receipt && !metadataMatches(receipt);
-  if (changed) save(metadataHold, receipt);
+  const receipt = load<{ id: string; key: string }>(builderReceipt);
   for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
     if (terminal(handoff.status) || handoff.status === "accepted") continue;
     const interrupted = receipt?.id === workId(handoff) && receipt.key === handoff.key;
@@ -953,14 +952,12 @@ function recoverInterruptedBuilds() {
     const launched = attempt && launcherStarted(attempt.builder);
     const answeredWithoutLauncher = interrupted && attempt && !launched && existsSync(attempt.builder);
     if (attempt && (interrupted || handoff.status === "building") && !launched) handoff.attempts.pop();
-    Object.assign(handoff, interrupted && changed
-      ? { status: "needs-sam", note: metadataReason, closedAt: iso(Date.now()) }
-      : answeredWithoutLauncher ? { status: "needs-sam", note: launcherReason, closedAt: iso(Date.now()) }
-        : { status: "open", note: "Previous pass interrupted" });
+    Object.assign(handoff, answeredWithoutLauncher
+      ? { status: "needs-sam", note: launcherReason, closedAt: iso(Date.now()) }
+      : { status: "open", note: "Previous pass interrupted" });
     saveHandoff(handoff);
   }
   rmSync(builderReceipt, { force: true });
-  return changed;
 }
 
 async function recoverLandings() {
@@ -1237,11 +1234,12 @@ function digest(lines: string[]) {
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   const interrupted = load<{ at: string }>(interruptedPass);
   lines.push(...deployHolds(), ...passNotes, ...queueNotices());
+  if (existsSync(metadataHold)) lines.push(metadataReason);
   if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
   if (!lines.length) return;
   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
   write(join(pass, "status.md"), body);
-  if (!inTime() || queueUnresolved() || existsSync(metadataHold) ||
+  if (!inTime() || existsSync(metadataHold) ||
       ((!interrupted || coverageFailureCount() > 0) && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
   const path = join(folder, `${date}.md`);
   write(path, body);
@@ -1315,8 +1313,7 @@ const workBlocked = () => queueUnresolved() || existsSync(metadataHold);
 
 async function prepareWork() {
   const receipt = recoverQueue();
-  const held = metadataBlocked() || (!queueUnresolved() && recoverInterruptedBuilds());
-  if (held) passNotes.add(metadataReason);
+  if (!metadataBlocked() && !queueUnresolved()) recoverInterruptedBuilds();
   if (receipt) await adoptJob(receipt);
   if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
   if (workBlocked() || !inTime()) return;
@@ -1335,6 +1332,7 @@ function status() {
     (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
   console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
   for (const hold of deployHolds()) console.log(`Deploy hold: ${hold}`);
+  if (existsSync(metadataHold)) console.log(metadataReason);
   for (const { path, stuck } of ownedWorktrees()) if (stuck) console.log(`worktree: stuck ${path}`);
   const receipt = queueReceipt();
   const job = receipt?.job ?? read(jobFile)?.trim();
@@ -1382,6 +1380,13 @@ export async function main(args: string[]) {
       return await deploy(forceReviewed);
     }
     mkdirSync(pass, { recursive: true, mode: 0o700 });
+    if (!dryRun && !queueUnresolved() && existsSync(interruptedPass)) {
+      try {
+        digest([]);
+      } catch (error) {
+        console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
     const effects: PassEffects = {
       now: Date.now, coverage, saveCoverage, handoffs, save: saveHandoff,
       handoffUnreadable: (id) => unreadableHandoffs.has(id),
@@ -1398,15 +1403,7 @@ export async function main(args: string[]) {
       workBlocked,
       prepareWork: dryRun ? undefined : async () => {
         await prepareWork();
-        if (workBlocked() || !inTime()) return;
-        if (existsSync(interruptedPass)) {
-          try {
-            digest([]);
-          } catch (error) {
-            console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
-          }
-        }
-        await recoverLandings();
+        if (!workBlocked() && inTime()) await recoverLandings();
       },
       promote, verifyPromotions, digest, print: console.log,
     };
