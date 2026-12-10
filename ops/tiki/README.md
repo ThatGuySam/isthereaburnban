@@ -4,17 +4,27 @@
 
 ## Queue and landing
 
-The entry point uses the ecosystem runner's nonblocking `flock`, a state `job` file, and the second column of `mq2 status ID`. Scheduled runs skip an active pass or queued job. The pass runs directly in Bun so it can wait for child jobs without holding a queue reservation. It submits the following jobs and polls every ten seconds.
+The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes abandoned runner worktrees and `repair/*` branches, and reconciles any landing.
 
-```sh
-mq2 agent codex --edit --model gpt-6.2-sol --prompt FILE --cwd WORKTREE --output FILE --name itabb-repair-build-ID
-mq2 agent claude --model opus --prompt FILE --cwd WORKTREE --output FILE --name itabb-repair-review-ID
-mq2 submit --class test --name itabb-repair-gate-ID --cwd WORKTREE -- bun /path/to/ops/tiki/gate.ts ...
-```
+Each pass has a 70-minute deadline. It probes at most six handoffs, starting with the least recently probed and then the oldest failure. It polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
 
-The builder leaves one local commit. The runner checks the candidate statically, gives the diff and probe to a fresh read-only reviewer, then queues the regression test on the original adapter, the full tests, TypeScript, the source benchmark, and a live run. A documented manual demotion skips the live run. A seat error leaves the handoff open with the job receipt. A ready handoff gets an initial attempt, followed by six- and 24-hour retry delays after failed attempts. The third failed repair attempt escalates. Queue errors consume daily seat budget and preserve the repair attempt budget.
+### Builder and test isolation
 
-The runner stages the checked patch on a detached worktree and uses `mq2 commit -m MESSAGE --branch v2-cloudflare -- PATH...` to land. It reruns review and tests when the base changes. For the first repair, the orchestrator reviews the pending patch and gate evidence. Approve the specific tree by placing its full hash on one line in `$STATE/approve/<id>`. The handoff note has the patch path and tree hash. A successful first landing writes `$STATE/first-approved`; later candidates use the normal gate. Repeated lesson tags across three sources in 30 days open a promotion handoff. Shared helper candidates go through the same gate and a base-to-candidate p95 comparison. Worker infrastructure changes go to Sam with a brief.
+A plain `mq2 agent codex --edit` uses Codex workspace-write permissions. Its shell can read files outside the worktree under the host user's permissions, including local project credentials and the Wrangler session. mq2 enables shell network access when it grants Git access for commits. See the [mq2 README](https://github.com/ThatGuySam/notes-search/blob/main/scripts/machine-queue-v2/README.md) and [Codex permissions](https://learn.chatgpt.com/docs/permissions).
+
+The runner selects the launcher in `builder-bin/` on the builder job's PATH. It uses a Codex permission profile that disables command network access and limits reads to the worktree, mq2's Git directories, saved probe and handoff data, dependencies, and the tools and scratch space needed to run checks. It disables hosted search, browser tools, apps and user-configured MCP servers. Codex still contacts its model service. The builder commits locally and the runner performs the live publisher check after review.
+
+Direct runner Git commands disable hooks and filesystem monitoring. The runner hashes Git configs and hooks before and after the builder. A change sends the handoff to `needs-sam` and records a hold in `$STATE/git-metadata-hold.json`. Restore the changed Git metadata to clear the hold.
+
+The static gate allows data extensions under `fixtures/` and escalates edits to freshness expressions or their referenced constants. After the read-only reviewer accepts the diff, the executed gate compares registered `staleMs` limits and rejects increases or missing limits. It then runs the regression test on the original adapter, the full tests, TypeScript, the source benchmark and the live check. A documented manual demotion can skip the live check. The gate runs with `env -i`, a temporary home and a read-only Bubblewrap mount of the main dependency tree. Tiki measured about 4 ms to set up the read-only mount and 1.8 s to reflink-copy the dependencies.
+
+Queue errors can leave a handoff open with its receipt. After a crash, an attempt counts once the launcher started Codex. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. A source can reset its attempt budget once when its error fingerprint changes.
+
+### Reviewed landing
+
+The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It reruns review and tests when the base changes. After `mq2 commit -m MESSAGE --branch v2-cloudflare -- PATH...`, it fetches again and verifies the remote tip's tree and parent against the review. A mismatch records the remote SHA and sends the handoff to `needs-sam`. After an interruption, the runner can recover a matching commit whose first-parent descendants are already on the branch.
+
+For the first repair, approve the precise tree by placing its full hash on one line in `$STATE/approve/<id>`. The handoff note has the patch path and tree hash. A successful first landing writes `$STATE/first-approved`. Repeated lesson tags across three sources in 30 days open a promotion handoff. Shared helper candidates go through the same gate and a base-to-candidate p95 comparison. Worker infrastructure changes go to Sam with a brief.
 
 ## Configuration and state
 
@@ -29,7 +39,7 @@ DIGEST_HOUR=7
 
 State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_REPAIR_STATE`. `repair status` shows the timer, lock, handoffs, last pass, deploy backlog, and today's build budget. Pass folders hold per-source probe bodies, prompts, receipts, and gate logs. The runner keeps the last 48 coverage snapshots.
 
-After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed content to `docs/repair-status.md` through `mq2 commit`, at most once that day. The optional notification hook is an executable at `~/.config/itabb-repair/notify`. It receives the local digest path.
+After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
 
 `repair deploy` verifies the remote `v2-cloudflare` tip and runs `bun run deploy`. Accepted changes become repaired after coverage reports a successful post-deploy check. A regression records a hold and escalates for operator review and rollback. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
 

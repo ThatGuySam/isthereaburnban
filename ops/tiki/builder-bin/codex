@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${ITABB_BUILDER_CODEX:?}" "${ITABB_BUILDER_PERMISSIONS:?}" "${ITABB_BUILDER_STARTED:?}"
+[[ ${1:-} == exec ]]
+shift
+args=()
+while (($#)); do
+  case "$1" in
+    -s|--sandbox)
+      # mq2's legacy sandbox flags must yield to the narrower permissions profile.
+      [[ $2 == workspace-write ]]
+      shift 2 ;;
+    -c|--config)
+      if [[ $2 != sandbox_workspace_write.network_access=* ]]; then args+=("$1" "$2"); fi
+      shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+
+touch -- "$ITABB_BUILDER_STARTED"
+exec "$ITABB_BUILDER_CODEX" exec --ignore-user-config --ignore-rules \
+  -c 'default_permissions="itabb-repair"' -c "permissions.itabb-repair=$ITABB_BUILDER_PERMISSIONS" \
+  -c 'approval_policy="never"' -c 'web_search="disabled"' -c 'mcp_servers={}' \
+  -c 'shell_environment_policy={ inherit = "all", include_only = ["HOME", "PATH", "TMPDIR", "GIT_CONFIG_GLOBAL", "MQ2_JOB_ID", "MQ2_GIT_DIRS"] }' \
+  --disable apps --disable plugins --disable browser_use --disable computer_use \
+  "${args[@]}"

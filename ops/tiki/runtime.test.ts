@@ -48,6 +48,7 @@ function runner() {
       failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
     }] }));
     put(join(bin, "curl"), '#!/bin/sh\nexec cat "$TEST_ROOT/coverage.json"\n', 0o700);
+    put(join(bin, "codex"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_ROOT/builder.args"\n', 0o700);
     put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nexec /usr/bin/git "$@"\n', 0o700);
 
     git("init", "-q", "-b", "v2-cloudflare");
@@ -66,7 +67,7 @@ function runner() {
   return {
     root, checkout, state, id, git,
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
-    pass: () => run("bash", "ops/tiki/repair", "run"),
+    pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
     handoff: (directory: string) => JSON.parse(readFileSync(join(state, directory, `${id}.json`), "utf8")),
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
@@ -235,6 +236,45 @@ test("executed gate clears inherited secrets and mounts main dependencies read-o
     expect(readFileSync(marker, "utf8")).toBe("unchanged");
     expect(readFileSync(join(fixture.root, "gate-process.log"), "utf8")).toBe("");
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("an interrupted builder uses an attempt only after launch (launched=%s)", (launched) => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    [ ! -e "/proc/$$/fd/9" ] || exit 99
+    while [ "$#" -gt 0 ]; do
+      if [ "$1" = --env ]; then export "$2"; fi
+      shift
+    done
+    ${launched ? 'codex exec -s workspace-write -c sandbox_workspace_write.network_access=true --add-dir "$PWD" -' : ":"}
+    kill -KILL "$PPID" ;;
+  status) printf '%s\\n' 'ID STATE' ;;
+esac
+`);
+    expect(() => fixture.pass()).toThrow();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
+    const abandoned = `repair/${fixture.id}-2-1234567890123`;
+    fixture.git("branch", abandoned);
+    expect(fixture.git("worktree", "list", "--porcelain")).toContain(`repair/${fixture.id}-1`);
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(launched ? 1 : 0);
+    if (launched) {
+      const args = readFileSync(join(fixture.root, "builder.args"), "utf8");
+      expect(args).toContain('default_permissions="itabb-repair"');
+      expect(args).toContain('":root" = "deny"');
+      expect(args).toContain("network = { enabled = false }");
+      expect(args).not.toContain("sandbox_workspace_write.network_access=true");
+      expect(args).toContain("--add-dir");
+    }
+    expect(fixture.git("worktree", "list", "--porcelain")).not.toContain("repair/");
+    expect(fixture.git("branch", "--list", "repair/*")).toBe("");
   } finally {
     fixture.cleanup();
   }

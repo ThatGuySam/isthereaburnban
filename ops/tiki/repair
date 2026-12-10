@@ -52,18 +52,18 @@ case "$action" in
     if [[ -s $state/job ]]; then
       previous=$(<"$state/job")
       if [[ $previous =~ ^q[0-9]+$ ]]; then
-        previous_state=$(mq2 status "$previous" 2>/dev/null | awk 'NR == 2 { print $2 }') || previous_state=
+        previous_state=$(mq2 status "$previous" 9>&- 2>/dev/null | awk 'NR == 2 { print $2 }' 9>&-) || previous_state=
         case "$previous_state" in
           queued|starting|running|paused|cancelling)
             echo "Repair job $previous is already active." >&2
             if "$scheduled"; then exit 0; fi
             exit 1 ;;
-          done|failed|cancelled) rm -f -- "$state/job" ;;
+          done|failed|cancelled) rm -f -- "$state/job" 9>&- ;;
           *) echo "Could not verify repair job $previous." >&2; exit 1 ;;
         esac
       fi
     fi
-    exec bun "$directory/pass.ts" "$action" "${args[@]}"
+    bun "$directory/pass.ts" "$action" "${args[@]}" 9>&-
     ;;
   attach|detach|status)
     if (($#)); then usage >&2; exit 2; fi
