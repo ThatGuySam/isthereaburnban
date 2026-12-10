@@ -39,7 +39,8 @@ type WaitResult =
   | { kind: "finished"; state: FinishedState; reason?: StopReason };
 
 export async function waitForJob(options: {
-  deadline: number; runtime: number; submittedAt: number; stopReason?: StopReason; stopAtDeadline?: boolean;
+  deadline: number; waitingDeadline?: number; runtime: number; submittedAt: number;
+  stopReason?: StopReason; stopAtDeadline?: boolean;
 }, effects: {
   now(): number;
   status(): JobStatus;
@@ -73,7 +74,8 @@ export async function waitForJob(options: {
         if (state !== "cancelling") effects.cancel(reason);
       }
     }
-    const deadline = cancellingUntil ?? options.deadline;
+    const waiting = state === "queued" || state === "paused";
+    const deadline = cancellingUntil ?? Math.min(options.deadline, waiting ? options.waitingDeadline ?? Infinity : Infinity);
     if (now >= deadline) return { kind: "pending", state, reason };
     const nextPoll = cancellingUntil === undefined
       ? Math.min(deadline, queueDeadline, running ? runtimeDeadline : Infinity) : deadline;

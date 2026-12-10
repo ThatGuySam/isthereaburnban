@@ -1021,6 +1021,44 @@ test("a fresh post-deploy code regression rolls back once and verifies coverage"
   }
 });
 
+test("a queued builder leaves time to detect and roll back a post-deploy regression once", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage, source } = setupDeploy(fixture, 1);
+    fixture.deploy();
+    const broken = coverage.sources[1];
+    Object.assign(source, { ok: false, failure: "roster", failedSince: iso(DEPLOY_AT - 3 * 3_600_000),
+      lastAttemptedAt: iso(DEPLOY_AT + 60_000) });
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, DEPLOY_AT + 30 * 60_000, 1);
+    queueBuilder(fixture);
+    fixture.pass(1, true);
+    expect(fixture.status()).toContain("mq2 q1 queued");
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
+
+    Object.assign(broken, { ok: false, failure: "code", failedSince: iso(NEXT_ATTEMPT),
+      lastAttemptedAt: iso(NEXT_ATTEMPT) });
+    writeFileSync(path, JSON.stringify(coverage));
+    const monitoringPass = DEPLOY_AT + 105 * 60_000;
+    fixture.clock(0, monitoringPass, 1);
+    fixture.pass(1, true);
+    const deployment = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
+    expect(deployment.rollback).toMatchObject({ sourceIds: [broken.id], at: iso(monitoringPass), status: "coverage" });
+    expect(Number(readFileSync(join(fixture.root, "now"), "utf8")) - monitoringPass).toBeLessThanOrEqual(3 * 60_000);
+
+    Object.assign(broken, { ok: true, lastAttemptedAt: iso(monitoringPass + 4 * 60_000) });
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, monitoringPass + 5 * 60_000, 1);
+    fixture.pass(1, true);
+    expect(JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8")).rollback.status).toBe("verified");
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    expect(fixture.status()).toContain("mq2 q1 queued");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a rolled-back commit cannot exempt a landing mismatch", () => {
   const fixture = runner();
   try {
