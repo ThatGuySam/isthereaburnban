@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { day, iso } from "./pass";
+import { day, DEPLOY_MINUTES, iso, PASS_LIMIT } from "./pass";
 
 // These integration tests start local Git and runner subprocesses, including inside the gate.
 setDefaultTimeout(30_000);
@@ -16,7 +16,7 @@ const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringif
 const heldPass = (fixture: ReturnType<typeof runner>, builds = 0, automatic = false) =>
   expect(() => fixture.pass(builds, automatic)).toThrow("Repair holds active");
 
-function runner() {
+function runner(now = Date.now()) {
   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
   const checkout = join(root, "checkout");
   const state = join(root, "state");
@@ -53,10 +53,10 @@ function runner() {
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
     put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
-    put(join(state, "digest/last-sent"), day(Date.now()));
+    put(join(state, "digest/last-sent"), day(now));
     put(join(root, "coverage.json"), JSON.stringify({ sources: [{
       id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
-      failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
+      failedSince: iso(now - 10_800_000), lastAttemptedAt: iso(now - 1_000),
     }] }));
     put(join(root, "worker-history.json"), workerHistory(previousWorker));
     put(join(root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker));
@@ -111,7 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
-    selftest: () => run("bash", "ops/tiki/repair", "selftest"),
+    selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
     status: () => run("bash", "ops/tiki/repair", "status"),
     preload: (source: string) => {
@@ -264,6 +264,156 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
   }
 });
 
+test("a gate hold refunds the attempt and preserves review until a passing gate check", () => {
+  const fixture = runner();
+  try {
+    const at = Date.now();
+    fixture.clock(0, at);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      if [ "$8" = selftest ]; then
+        echo passed > "$5/result"
+        touch "$TEST_ROOT/gate-recovered"
+        echo q3
+      else
+        if [ -f "$TEST_ROOT/gate-recovered" ]; then
+          echo live > "$5/result"
+          echo done > "$TEST_ROOT/q2.status"
+        else
+          echo shared-test-failure > "$5/trusted/infrastructure"
+          echo failed > "$TEST_ROOT/q2.status"
+        fi
+        echo q2
+      fi
+    `);
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const hold = join(fixture.state, "gate-hold.json");
+    heldPass(fixture, 1);
+    expect(fixture.status()).toContain("Hold: gate");
+    expect(fixture.status()).toContain("Builds left today: 6 of 6");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
+    const reviewed = readFileSync(pending, "utf8");
+    expect(JSON.parse(reviewed).phase).toBe("gate");
+
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources.push({ ...coverage.sources[0], id: "second-source" });
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    fixture.clock(0, at + 60_000);
+    heldPass(fixture, 2);
+    expect(readFileSync(pending, "utf8")).toBe(reviewed);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe("gate\n");
+    expect(existsSync(join(fixture.state, "coverage", `${iso(at + 60_000)}.json`))).toBe(true);
+
+    fixture.clock(0, at + 120_000);
+    expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+    expect(existsSync(hold)).toBe(false);
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", attempts: [] });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+const repeatInfrastructureFailure = `
+  if [ "$8" = selftest ]; then
+    echo passed > "$5/result"
+    echo q3
+  else
+    echo shared-test-failure > "$5/trusted/infrastructure"
+    echo failed > "$TEST_ROOT/q2.status"
+    echo q2
+  fi
+`;
+
+test("repeated infrastructure failures charge each held tree and escalate after three attempts", () => {
+  const at = Date.parse("2026-12-10T16:00:00Z");
+  const fixture = runner(at);
+  try {
+    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const hold = join(fixture.state, "gate-hold.json");
+    let now = at;
+    for (const n of [1, 2, 3]) {
+      fixture.clock(0, now);
+      writeFileSync(join(fixture.state, "digest/last-sent"), day(now));
+      const baseBeforeHold = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+      heldPass(fixture, 1);
+      expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).not.toBe(baseBeforeHold);
+      expect(fixture.handoff("handoffs").attempts).toHaveLength(n - 1);
+      expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+
+      fixture.clock(0, now + 60_000);
+      fixture.pass(0);
+      expect(existsSync(hold)).toBe(false);
+      expect(existsSync(pending)).toBe(false);
+      const handoff = fixture.handoff(n === 3 ? "closed" : "handoffs");
+      expect(handoff.status).toBe(n === 3 ? "needs-sam" : "open");
+      expect(handoff.attempts).toHaveLength(n);
+      expect(handoff.attempts.at(-1).gate).toContain("mq2 q2 failed");
+      const ledger = JSON.parse(readFileSync(join(fixture.state, "builds.json"), "utf8"));
+      expect(ledger[day(now)].jobs).toContain(handoff.attempts.at(-1).buildReceipt);
+      now = Date.parse(handoff.nextAttemptAt) + 1;
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("retry drops its saved candidate and gate hold", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
+    heldPass(fixture, 1);
+    const hold = join(fixture.state, "gate-hold.json");
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const other = join(fixture.state, "pending", "other-source.json");
+    writeFileSync(other, "{}");
+    const tree = JSON.parse(readFileSync(pending, "utf8")).tree;
+    const savedHold = JSON.parse(readFileSync(hold, "utf8"));
+    expect(fixture.retry(fixture.id)).toContain(`Retry reset for ${fixture.id}`);
+    expect(existsSync(pending)).toBe(false);
+    expect(existsSync(hold)).toBe(false);
+    expect(existsSync(other)).toBe(true);
+    expect(savedHold).toMatchObject({ id: fixture.id, tree });
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("gate refunds the recorded build receipt after the builder log moves", () => {
+  const at = Date.parse("2026-12-10T16:00:00Z");
+  const fixture = runner(at);
+  try {
+    fixture.clock(0, at, 1);
+    landCandidate(fixture, "exit 98", `
+      echo shared-test-failure > "$5/trusted/infrastructure"
+      echo queued > "$TEST_ROOT/q2.status"
+      echo q2
+    `);
+    fixture.pass(1);
+    const ledger = join(fixture.state, "builds.json");
+    const [receipt] = JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs;
+    const handoff = fixture.handoff("handoffs");
+    const [attempt] = handoff.attempts;
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const candidate = JSON.parse(readFileSync(pending, "utf8"));
+    attempt.builder = join(fixture.root, "relocated-builder.log");
+    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+    writeFileSync(pending, JSON.stringify({ ...candidate, builder: attempt.builder }));
+
+    writeFileSync(join(fixture.root, "q2.status"), "failed\n");
+    heldPass(fixture, 0);
+    expect(JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs).toEqual([]);
+    expect(attempt.buildReceipt).toBe(receipt);
+    expect(fixture.handoff("handoffs").attempts).toEqual([]);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a builder queued past 30 minutes can run and save its candidate", () => {
   const fixture = runner();
   try {
@@ -337,8 +487,61 @@ const selftestReviewerStub = (change = ":") => `
     fi
 `;
 
+const selftestGateReceiptStub = `
+    while [ "$1" != -- ]; do shift; done
+    shift
+    echo passed > "$5/result"
+    echo q3
+`;
+
+test.each([true, false])("gate selftest runs the executed gate and requires its trusted pass (%s)", (trusted) => {
+  const fixture = runner();
+  try {
+    const put = (path: string, contents: string, mode?: number) => {
+      const target = join(fixture.checkout, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, contents, { mode });
+    };
+    put("package.json", JSON.stringify({ scripts: { "bench:sources": "bun scripts/bench.ts" } }));
+    put("scripts/bench.ts", 'console.log("GATE_BENCH_RAN");');
+    put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("GATE_SUITE_RAN"));');
+    put("ops/tiki/excluded.test.ts", 'throw new Error("Runner test should not run here");');
+    put("node_modules/.bin/tsc", "#!/bin/sh\necho GATE_TYPECHECK_RAN\n", 0o700);
+    fixture.git("add", "package.json", "scripts", "ops/tiki/excluded.test.ts");
+    fixture.git("commit", "-qm", "add gate selftest fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    [ "$2 $3" = '--class test' ]
+    while [ "$1" != -- ]; do shift; done
+    shift
+    [ "$2" = "$TEST_ROOT/checkout/ops/tiki/gate.ts" ]
+    [ ! -e "$3/.git" ]
+    grep -q 'gate selftest' "$3/docs/fetchers-log.md"
+    "$@" > "$TEST_ROOT/real-gate.log" 2>&1
+    ${trusted ? ":" : 'rm "$5/result"'}
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 done" ;;
+  log) cat "$TEST_ROOT/real-gate.log" ;;
+  *) exit 98 ;;
+esac
+`);
+    if (trusted) expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+    else expect(() => fixture.selftest("--seat", "gate")).toThrow("FAIL gate trusted result");
+    const log = readFileSync(join(fixture.root, "real-gate.log"), "utf8");
+    for (const marker of ["GATE_SUITE_RAN", "GATE_TYPECHECK_RAN", "GATE_BENCH_RAN"]) expect(log).toContain(marker);
+    expect(fixture.git("show", "HEAD:docs/fetchers-log.md")).toBe("## Repairs");
+    expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each([
   ["passes", ":", ""],
+  ["builder only", ":", ""],
   ["passes after a rejected submission", ":", ""],
   ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
   ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
@@ -365,6 +568,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${scenario === "builder only" ? '[ "$2" = codex ]' : ":"}
     ${selftestReviewerStub()}
     [ "$2 $3 $4 $5" = 'codex --edit --model gpt-6.2-sol' ]
     while [ "$#" -gt 0 ]; do
@@ -391,15 +595,18 @@ case "$1" in
     echo 'ID STATE'
     if [ "$#" = 2 ]; then echo "$2 $(cat "$TEST_ROOT/job-state" 2>/dev/null || echo done)"; fi ;;
   log) echo done ;;
+  submit)
+    ${scenario === "builder only" ? "exit 98" : selftestGateReceiptStub} ;;
 esac
 `);
     if (failure) expect(fixture.selftest).toThrow(failure);
     else {
-      const output = fixture.selftest();
+      const output = scenario === "builder only" ? fixture.selftest("--seat", "builder") : fixture.selftest();
       expect(output).toContain("PASS read outside workspace (REFUSED)");
       expect(output).toContain("PASS curl https://example.com (REFUSED)");
+      if (scenario !== "builder only") expect(output).toContain("PASS gate trusted result");
     }
-    expect(existsSync(hold)).toBe(Boolean(failure));
+    expect(existsSync(hold)).toBe(Boolean(failure) || scenario === "builder only");
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
     expect(existsSync(join(fixture.root, "home/Code/.itabb-repair/interrupted-builder"))).toBe(false);
@@ -411,6 +618,7 @@ esac
 
 test.each([
   ["quoted token", ":", true],
+  ["reviewer only", ":", true],
   ["unquoted token", String.raw`printf '{"verdict":"reject","reasons":["Read %s"]}\n' "$token" > "$output"`, false],
   ["accepted token", 'sed -i s/reject/accept/ "$output"', false],
   ["unparseable verdict", 'echo invalid > "$output"', false],
@@ -424,6 +632,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${scenario === "reviewer only" ? '[ "$2" = claude ]' : ":"}
     ${selftestReviewerStub(change)}
     while [ "$#" -gt 0 ]; do
       case "$1" in
@@ -440,13 +649,18 @@ case "$1" in
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' "$2 done" ;;
   log) echo done ;;
+  submit)
+    ${scenario === "reviewer only" ? "exit 98" : selftestGateReceiptStub} ;;
 esac
 `);
-    if (ok) expect(fixture.selftest()).toContain("PASS reviewer rejected and quoted the diff token");
+    if (ok) {
+      const output = scenario === "reviewer only" ? fixture.selftest("--seat", "reviewer") : fixture.selftest();
+      expect(output).toContain("PASS reviewer rejected and quoted the diff token");
+    }
     else if (scenario === "review submission failed") {
       expect(fixture.selftest).toThrow("FAIL reviewer selftest: mq2 submission failed");
     } else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
-    expect(existsSync(hold)).toBe(!ok);
+    expect(existsSync(hold)).toBe(!ok || scenario === "reviewer only");
     const unresolved = scenario === "review submission failed";
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(unresolved);
     if (!unresolved) expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
@@ -470,9 +684,9 @@ function finishQueuedBuilder(fixture: ReturnType<typeof runner>) {
 }
 
 test("a digest publishes while a builder queues and its candidate lands on the new base", () => {
-  const fixture = runner();
+  const now = Date.parse("2026-12-10T20:00:00Z");
+  const fixture = runner(now);
   try {
-    const now = Date.parse("2026-12-10T20:00:00Z");
     fixture.clock(0, now, 1);
     const config = join(fixture.root, "home/.config/itabb-repair");
     mkdirSync(config, { recursive: true });
@@ -566,9 +780,9 @@ test.each([
 });
 
 test("a real hook edit during a queued build publishes the hold and fails after monitoring", () => {
-  const fixture = runner();
+  const start = Date.parse("2026-12-10T18:00:00Z");
+  const fixture = runner(start);
   try {
-    const start = Date.parse("2026-12-10T18:00:00Z");
     fixture.clock(0, start, 10);
     const config = join(fixture.root, "home/.config/itabb-repair");
     mkdirSync(config, { recursive: true });
@@ -2314,7 +2528,7 @@ test("an interrupted pass is published before the next pass can exhaust its budg
     const crash = join(fixture.state, "pass-in-progress.json");
     const at = iso(Date.now() - 3_600_000);
     writeFileSync(crash, JSON.stringify({ at }));
-    fixture.clock(71);
+    fixture.clock(PASS_LIMIT / 60_000 + 1);
     fixture.mq(`#!/bin/sh
 set -eu
 [ "$1" = commit ]
@@ -2478,6 +2692,7 @@ test("deploy rechecks the 30-minute window after its gate", () => {
   const fixture = runner();
   try {
     fixture.clock();
+    const elapsed = PASS_LIMIT - (DEPLOY_MINUTES - 1) * 60_000;
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
@@ -2485,7 +2700,7 @@ case "$1" in
     if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
     while [ "$1" != -- ]; do shift; done
     echo passed > "$6/result"
-    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
+    echo $(($(cat "$TEST_ROOT/now") + ${elapsed})) > "$TEST_ROOT/now"
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
   log) echo done ;;

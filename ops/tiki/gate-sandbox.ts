@@ -2,6 +2,8 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const gateFailureFile = (scratch: string) => join(scratch, "trusted", "failure");
+export const gateInfrastructureFile = (scratch: string) => join(scratch, "trusted", "infrastructure");
+export const gateInfrastructureResult = "shared-test-failure\n";
 
 export function gateScratch(folder: string) {
   const scratch = mkdtempSync(join(folder, "gate-"));

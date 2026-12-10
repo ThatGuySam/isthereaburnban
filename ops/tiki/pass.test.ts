@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { allowedPath, checkFreshness, staticGate } from "./gate";
-import { classifyFailure, fingerprint, iso, ready, runPass, type BuildResult, type CoverageSource,
+import { classifyFailure, fingerprint, iso, PASS_LIMIT, ready, runPass, type BuildResult, type CoverageSource,
   type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
 
 const HOUR = 3_600_000;
+const elapsedPassHours = (PASS_LIMIT + 60_000) / HOUR;
 const NOW = Date.parse("2026-12-10T18:40:00Z");
 const id = "ia-cedar-ema";
 const defaults: PassOptions = { dryRun: false, autoDeploy: false, maxPerPass: 2, maxPerDay: 6 };
@@ -244,7 +245,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
 
     const expired = harness();
     expired.effects.triage = async () => {
-      expired.delay(71 / 60);
+      expired.delay(elapsedPassHours);
       return { localRun: { ok: false, failure: "roster", error: "Missing counties" } };
     };
     expired.effects.promote = async () => { expired.calls.push("promote"); return []; };
@@ -257,7 +258,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     const build = built.effects.build;
     built.effects.build = async (item) => {
       const result = await build(item);
-      built.delay(71 / 60);
+      built.delay(elapsedPassHours);
       return result;
     };
     built.effects.digest = () => built.calls.push("digest");
@@ -326,7 +327,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     const run = harness();
     run.result({ kind: "accepted", commit: "a".repeat(40) });
     run.effects.deploy = async () => {
-      run.delay(71 / 60);
+      run.delay(elapsedPassHours);
       throw new Error("recorded deploy hold");
     };
     await run.run({ autoDeploy: true });
