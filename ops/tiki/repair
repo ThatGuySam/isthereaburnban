@@ -83,6 +83,7 @@ case "$action" in
           source "$config"
           set +a
         fi
+        bun "$directory/pass.ts" status
         timer_state=$(systemctl --user is-enabled "$timer" 2>/dev/null) || true
         printf 'Timer: %s\n' "${timer_state:-unavailable}"
         if [[ -f $state/lock ]] && ! flock --nonblock "$state/lock" true; then
@@ -91,7 +92,6 @@ case "$action" in
         else
           printf 'Lock: free\n'
         fi
-        exec bun "$directory/pass.ts" status
         ;;
     esac
     ;;
