@@ -43,13 +43,28 @@ function changedLines(diff: string, prefix: string) {
     .map((line) => line.slice(1));
 }
 
-function durations(lines: string[]) {
-  return lines.filter((line) => /\bstaleMs\s*[:=]/.test(line)).map((line) => {
-    const duration = line.match(/\bstaleMs\s*[:=]\s*([\d_*\s]+)(?=,|;|\}|$)/)?.[1];
-    return duration && /^\d[\d_]*(?:\s*\*\s*\d[\d_]*)*\s*$/.test(duration)
-      ? duration.split("*").reduce((total, factor) => total * Number(factor.replaceAll("_", "")), 1)
-      : undefined;
-  });
+const FRESHNESS = /\b(?:maxResponseAgeMs|staleMs)\b/;
+const ARITHMETIC = /^[\w.$+*/()\s-]+$/;
+const identifiers = (text: string) => text.match(/\b[A-Za-z_]\w*\b/g) ?? [];
+
+// Guard edited text without trying to evaluate arbitrary adapter expressions.
+function touchesFreshness(source: string, changed: string[]) {
+  if (changed.some((line) => FRESHNESS.test(line))) return true;
+  const references = new Set<string>();
+  const fields = source.matchAll(/\b(?:maxResponseAgeMs|staleMs)\b([^,;}]*)/g);
+  for (const [, field] of fields) {
+    const expression = field.match(/^["']?\s*:\s*(.+)/s)?.[1].trim();
+    if (!expression || !ARITHMETIC.test(expression) || expression.includes("\n")) return true;
+    identifiers(expression).forEach((name) => references.add(name));
+  }
+  for (const name of references) {
+    const declarations = [...source.matchAll(new RegExp(`\\bconst ${name}\\s*=([^;]+);`, "g"))];
+    if (declarations.length !== 1 || !ARITHMETIC.test(declarations[0][1])) return true;
+    identifiers(declarations[0][1]).forEach((dependency) => references.add(dependency));
+    if (declarations[0][1].includes("\n") &&
+        declarations[0][1].split("\n").some((line) => changed.some((edit) => line.trim() === edit.trim()))) return true;
+  }
+  return changed.some((line) => identifiers(line).some((name) => references.has(name)));
 }
 
 export type StaticGate =
@@ -90,6 +105,10 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
     if (/^Binary files .* differ$/m.test(diff)) return { ok: false, reason: `Binary change outside fixtures: ${path}` };
     const added = changedLines(diff, "+");
     const removed = changedLines(diff, "-");
+    if (modes.some((mode, index) => mode !== "000000" && touchesFreshness(
+      readGit(cwd, "show", `${index === 0 ? base : candidate}:${path}`), index === 0 ? removed : added))) {
+      return { ok: false, needsSam: true, reason: `Review freshness changes (maxResponseAgeMs or staleMs): ${path}` };
+    }
     if ([...added, ...removed].some((line) => USER_AGENT.test(line))) {
       return { ok: false, reason: `Changed User-Agent handling: ${path}` };
     }
@@ -97,11 +116,6 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
       !/^\s*(?:\/\/|\/\*|\*)/.test(line) && VALIDATION.test(line)).length;
     if (validations(removed) > validations(added)) {
       return { ok: false, reason: `Removed validation: ${path}` };
-    }
-    const before = durations(removed);
-    const after = durations(added);
-    if (before.length !== after.length || before.some((value, i) => value === undefined || after[i] === undefined || (after[i] ?? Infinity) > value)) {
-      return { ok: false, reason: `Changed staleMs without proving it did not increase: ${path}` };
     }
   }
   if (!tests.length || !newFixtures.length || !fixtureNotes.some((path) => {
@@ -126,7 +140,22 @@ function timings(output: string) {
   return measurements;
 }
 
+export function checkFreshness(base: string, candidate: string) {
+  const snapshot = (cwd: string) => JSON.parse(checked(["bun", "-e", `
+    import { SOURCES } from "./src/worker/sources/registry";
+    console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
+  `], cwd)) as [string, number | null][];
+  const before = snapshot(base);
+  const after = new Map(snapshot(candidate));
+  for (const [id, staleMs] of before) {
+    if (staleMs === null) continue;
+    const next = after.get(id);
+    if (next == null || next > staleMs) throw new Error(`Source ${id} lost or increased staleMs`);
+  }
+}
+
 function testGate(cwd: string, base: string, id: string, promotion: boolean, files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  checkFreshness(base, cwd);
   const bench = ["bun", "run", "bench:sources"];
   const baseline = promotion ? timings(checked(bench, base, { timeout: 300_000 })) : [];
   for (const path of [...files.tests, ...files.fixtures]) {

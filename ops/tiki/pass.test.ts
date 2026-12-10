@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { staticGate } from "./gate";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkFreshness, staticGate } from "./gate";
 import { classifyFailure, fingerprint, iso, ready, runPass, type BuildResult, type CoverageSource,
   type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
 
@@ -322,4 +325,49 @@ test("static gate passes a dated fixture, regression test and repair-log entry t
     return "";
   });
   expect(result).toMatchObject({ ok: true, paths, tests: [paths[1]], fixtures: paths.slice(2, 4), lesson: "roster" });
+});
+
+test("static gate escalates changes to HTTP age and referenced constants", () => {
+  const path = "src/worker/sources/ia/county-status.ts";
+  const before = "const HOUR = 60 * 60 * 1000;\nconst WINDOW = HOUR * 6;\nconst limits = { staleMs: WINDOW, maxResponseAgeMs: HOUR };\n";
+  for (const after of [
+    before.replace("60 * 60", "90 * 60"),
+    before.replace("maxResponseAgeMs: HOUR", "maxResponseAgeMs: WINDOW"),
+    before.replace("HOUR * 6", "HOUR * 9"),
+  ]) {
+    const removed = before.split("\n").find((line) => !after.includes(line));
+    const added = after.split("\n").find((line) => !before.includes(line));
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args.includes("--raw")) return `:100644 100644 111111 222222 M\0${path}\0`;
+      if (args[0] === "show") return args[1].startsWith("base:") ? before : after;
+      return `@@ -1 +1 @@\n-${removed}\n+${added}\n`;
+    });
+    expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("freshness") });
+  }
+});
+
+test("executed gate measures every registered staleMs before and after review", () => {
+  const root = mkdtempSync(join(tmpdir(), "itabb-freshness-"));
+  const registry = "src/worker/sources/registry.ts";
+  const writeRegistry = (side: string, source: string) => {
+    mkdirSync(join(root, side, "src/worker/sources"), { recursive: true });
+    writeFileSync(join(root, side, registry), source);
+  };
+  try {
+    const base = join(root, "base");
+    const candidate = join(root, "candidate");
+    writeRegistry("base", 'const HOUR = 60; export const SOURCES = [{ id: "other-source", staleMs: HOUR * 6 }];');
+    for (const source of [
+      'const HOUR = 90; export const SOURCES = [{ id: "other-source", staleMs: HOUR * 6 }];',
+      'export const SOURCES = [{ id: "other-source" }];',
+      'export const SOURCES = [];',
+    ]) {
+      writeRegistry("candidate", source);
+      expect(() => checkFreshness(base, candidate)).toThrow("Source other-source lost or increased staleMs");
+    }
+    writeRegistry("candidate", 'export const SOURCES = [{ id: "other-source", staleMs: 300 }];');
+    expect(() => checkFreshness(base, candidate)).not.toThrow();
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
