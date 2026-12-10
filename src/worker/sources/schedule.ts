@@ -11,7 +11,7 @@ export function isDue(source: ActiveSource, slot: number, lastCheck?: number | S
   const previous = typeof lastCheck === "number" ? lastCheck : head?.slot;
   if (previous != null && previous >= slot) return false;
   if (head?.blocked && (head.consecutiveFailures ?? 0) >= 3 && head.failedSince &&
-      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - Date.parse(head.checked) < 24 * HOUR_MS) return false;
+      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - head.slot < 24 * HOUR_MS) return false;
   const cadence = source.cadence;
   if (cadence.kind === "hourly") return true;
   const { date, minute } = clock(new Date(slot), cadence.zone);
