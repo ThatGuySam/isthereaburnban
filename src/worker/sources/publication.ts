@@ -69,7 +69,7 @@ export async function planPublication(env: Env, slot: number, now: Date, sources
   const healthChanged = national.some(({ id }) => {
     const before = previous?.sources.find((source) => source.id === id);
     const head = heads.get(id);
-    return Boolean(before) && before?.ok !== Boolean(head && !head.error);
+    return Boolean(before) && (before?.ok !== Boolean(head && !head.error) || before?.failure !== head?.failure);
   });
   if (!plan.length && !healthChanged) return null;
   const id = crypto.randomUUID();
@@ -152,6 +152,7 @@ export function buildCatalog(run: Pick<Run, "id" | "generated">, states: Publish
     if (head) {
       row.ok = !head.error;
       row.error = head.error;
+      row.failure = head.error ? head.failure : undefined;
       row.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
       row.ruleReview = head.ruleReview;
       row.ruleChanged = head.ruleChanged;
