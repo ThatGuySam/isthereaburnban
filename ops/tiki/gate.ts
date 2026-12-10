@@ -172,7 +172,7 @@ function testGate(cwd: string, base: string, id: string, promotion: boolean, fil
   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
     throw new Error("The repair tests did not fail on the unmodified adapters");
   }
-  for (const argv of [["bun", "test"], ["bunx", "tsc", "--noEmit"]]) {
+  for (const argv of [["bun", "test"], ["bunx", "--bun", "--no-install", "tsc", "--noEmit"]]) {
     console.log(`$ ${argv.join(" ")}`);
     console.log(checked(argv, cwd, { timeout: 300_000 }));
   }
