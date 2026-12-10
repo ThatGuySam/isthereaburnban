@@ -90,6 +90,7 @@ export type PassEffects = {
   adapterFiles(id: string): string[];
   triage(handoff: Handoff): Promise<{ probe?: Probe; localRun: LocalResult }>;
   buildsToday(at: number): number;
+  resume?(handoff: Handoff): boolean;
   build(handoff: Handoff): Promise<BuildResult>;
   deployment(): Deployment | undefined;
   deploy(sources: CoverageSource[]): Promise<void>;
@@ -345,8 +346,14 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
 
   let builds = 0;
   for (const handoff of candidates) {
-    if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) break;
-    if (!takeProbe()) break;
+    if (!inTime()) break;
+    if (!options.dryRun && effects.resume?.(handoff)) {
+      await finishBuild(handoff, effects.build, effects.now);
+      effects.save(handoff);
+      continue;
+    }
+    if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+    if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
     Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
     effects.save(handoff);

@@ -133,6 +133,7 @@ git() { /usr/bin/git "$@"; }
 case "$1" in
   agent)
     seat=$2
+    echo "$seat" >> "$TEST_ROOT/agents"
     while [ "$#" -gt 0 ]; do
       case "$1" in
         --cwd) cd "$2" ;;
@@ -163,6 +164,7 @@ case "$1" in
   status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
   log) ${gateLog} ;;
   submit)
+    echo gate >> "$TEST_ROOT/gates"
     while [ "$1" != -- ]; do shift; done
     shift
     ${onSubmit} ;;
@@ -341,6 +343,8 @@ test.each([false, true])("a failed push retries on the next pass without another
     expect(landed).toMatchObject({ status: "accepted" });
     expect(landed.attempts).toHaveLength(1);
     expect(landed.attempts[0]).toMatchObject({ n: 1, builder: open.attempts[0].builder, at: open.attempts[0].at });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(advanced ? "gate\ngate\n" : "gate\n");
     expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
   } finally {
     fixture.cleanup();
@@ -485,10 +489,10 @@ test("an mq2 job still cancelling releases the pass after 30 seconds", async () 
   expect(result).toEqual({ expired: true });
 });
 
-test("a late builder stays due for the next pass without spending an attempt or seat", () => {
+test("the builder needs margin beyond the builder, review and gate limits", () => {
   const fixture = runner();
   try {
-    fixture.clock(6);
+    fixture.clock(4);
     fixture.mq('#!/bin/sh\ntouch "$TEST_ROOT/unexpected-job"\nexit 1\n');
     fixture.pass();
     const handoff = fixture.handoff("handoffs");
@@ -496,6 +500,66 @@ test("a late builder stays due for the next pass without spending an attempt or 
     expect(handoff.nextAttemptAt).toBe(handoff.openedAt);
     for (const file of ["seats.json", "builds.json"]) expect(existsSync(join(fixture.state, file))).toBe(false);
     expect(existsSync(join(fixture.root, "unexpected-job"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["failed", "time limit"])("three launched builders that hit %s escalate", (result) => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    while [ "$#" -gt 0 ]; do
+      if [ "$1" = --env ]; then export "$2"; fi
+      shift
+    done
+    codex exec -s workspace-write
+    echo q1 ;;
+  status)
+    ${result === "time limit" ? 'echo $(($(cat "$TEST_ROOT/now") + 1860000)) > "$TEST_ROOT/now"' : ":"}
+    printf '%s\\n' 'ID STATE' 'q1 ${result === "failed" ? "failed" : "done"}' ;;
+  log) echo builder stopped ;;
+esac
+`);
+    for (const attempts of [1, 2, 3]) {
+      fixture.pass();
+      const handoff = fixture.handoff(attempts === 3 ? "closed" : "handoffs");
+      expect(handoff.attempts).toHaveLength(attempts);
+      expect(handoff.note).toContain(result);
+      expect(handoff.status).toBe(attempts === 3 ? "needs-sam" : "open");
+      writeFileSync(join(fixture.root, "now"), String(Date.parse(handoff.nextAttemptAt) + 1));
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a time deferral saves the build and resumes at review with no new builder", () => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined, `
+      if [ ! -e "$TEST_ROOT/deferred" ]; then
+        echo $(($(cat "$TEST_ROOT/now") + 2160000)) > "$TEST_ROOT/now"
+        touch "$TEST_ROOT/deferred"
+      fi
+    `);
+    fixture.pass();
+    const open = fixture.handoff("handoffs");
+    expect(open).toMatchObject({ status: "open", note: "Pass time budget reached" });
+    expect(open.attempts).toHaveLength(1);
+    const pending = JSON.parse(readFileSync(join(fixture.state, "pending", `${fixture.id}.json`), "utf8"));
+    expect(pending.phase).toBe("review");
+    expect(readFileSync(pending.patch, "utf8")).toContain("caseName");
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(1);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
   } finally {
     fixture.cleanup();
   }

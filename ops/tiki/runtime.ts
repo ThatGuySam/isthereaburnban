@@ -27,7 +27,9 @@ const started = Date.now();
 const passDeadline = started + PASS_LIMIT;
 const inTime = () => Date.now() < passDeadline;
 const canStart = (minutes: number) => passDeadline - Date.now() >= minutes * MINUTE;
-const builderWindow = BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES;
+const reviewWindow = REVIEWER_MINUTES + GATE_MINUTES;
+const buildMargin = 2;
+const builderWindow = BUILDER_MINUTES + reviewWindow + buildMargin;
 const budgetReason = "Pass time budget reached";
 const pass = join(state, "passes", iso(started));
 const activePass = join(state, "pass-in-progress.json");
@@ -394,8 +396,14 @@ function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
 
 type Pending = {
   key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[]; commit?: string;
-  remoteMismatch?: string;
+  remoteMismatch?: string; phase?: "review" | "gate" | "landing";
 };
+const pendingPath = (handoff: Handoff) => join(state, "pending", `${workId(handoff)}.json`);
+function pendingFor(handoff: Handoff) {
+  const pending = load<Pending>(pendingPath(handoff));
+  return pending?.key === handoff.key ? pending : undefined;
+}
+const pendingPhase = (pending: Pending) => pending.phase ?? "landing";
 const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
 const deployment = () => load<Deployment>(deployFile);
@@ -485,18 +493,17 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   if (queueUnresolved()) return { kind: "wait", reason: "mq2 previous job still active" };
   const id = workId(handoff);
   const folder = sourceDir(handoff);
-  const pendingFile = join(state, "pending", `${id}.json`);
+  const pendingFile = pendingPath(handoff);
   const approval = join(state, "approve", id);
   const candidate = join(worktrees, `${id}-${started}-candidate`);
   const reviewPath = `${candidate}-review`;
   const gatePath = `${candidate}-gate`;
-  let pending = load<Pending>(pendingFile);
+  let pending = pendingFor(handoff);
   const base = tip();
-  if (pending?.key !== handoff.key) pending = undefined;
   if (pending) {
     const recovered = recoverLanding(handoff, pending, base);
     if (recovered) return recovered;
-    if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
+    if (pendingPhase(pending) === "landing" && !existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
   }
@@ -527,7 +534,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
           "--name", `itabb-repair-build-${id}`, ...options], BUILDER_MINUTES, join(folder, "builder-job.log"), {
           submissionPath: `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`,
-          minutesAfter: REVIEWER_MINUTES + GATE_MINUTES,
+          minutesAfter: reviewWindow + buildMargin,
           beforeSubmit: () => {
             if (!reserveSeat()) return "mq2 daily model session budget reached";
             const at = Date.now();
@@ -541,22 +548,23 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       } finally {
         if (existsSync(builderReceipt) && !metadataMatches(snapshot)) {
           save(metadataHold, snapshot);
-          rmSync(builderReceipt, { force: true });
-          return { kind: "needs-sam", reason: metadataReason };
         }
-        if (!queueUnresolved()) rmSync(builderReceipt, { force: true });
+        if (!queueUnresolved()) {
+          if (!launcherStarted(resultPath) && handoff.attempts.at(-1)?.builder === resultPath) {
+            handoff.attempts.pop();
+            saveHandoff(handoff);
+          }
+          rmSync(builderReceipt, { force: true });
+        }
       }
+      if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
       if (failure) {
         if (failure === budgetReason) return { kind: "late", reason: failure };
-        if (handoff.status === "building" && !queueUnresolved()) handoff.attempts.pop();
-        return { kind: "wait", reason: failure };
+        return { kind: launcherStarted(resultPath) && !queueUnresolved() ? "failed" : "wait", reason: failure };
       }
       if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
       const answer = read(resultPath);
-      if (!answer?.trim()) {
-        handoff.attempts.pop();
-        return { kind: "wait", reason: "mq2 builder completed without a response" };
-      }
+      if (!answer?.trim()) return { kind: "failed", reason: "mq2 builder completed without a response" };
       const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
       if (escalation) return { kind: "needs-sam", reason: escalation };
     }
@@ -569,7 +577,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     } else if (pending) {
       const patch = read(pending.patch);
       if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
-      checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
+      const applied = command(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
+      if (!applied.ok) return { kind: "needs-sam", reason: "Saved candidate conflicts with the current base" };
     }
     const tree = git(candidate, "write-tree");
     const result = staticGate(candidate, base, tree, id);
@@ -580,14 +589,21 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       return { kind: "needs-sam", reason: "Promotion needs a shared adapter helper" };
     }
     if (pending?.base !== base || pending.tree !== tree) {
-      if (!canStart(REVIEWER_MINUTES + GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
-      if (!reserveSeat()) {
-        if (!pending) handoff.attempts.pop();
-        return { kind: "wait", reason: "mq2 daily model session budget reached" };
-      }
+      const reviewed = pending && pendingPhase(pending) !== "review" &&
+        !git(candidate, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z", pending.base, base, "--", ...pending.paths) &&
+        result.diff === checked(gitArgs("diff", "--no-ext-diff", "--no-textconv", "--no-renames", pending.base, pending.tree), candidate);
+      const patch = join(folder, "candidate.patch");
+      write(patch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames", base, tree), candidate));
+      pending = { key: handoff.key, base, tree, patch, manual: false, tag: result.lesson, paths: result.paths,
+        phase: reviewed ? "gate" : "review" };
+      save(pendingFile, pending);
+    }
+    const attempt = handoff.attempts.at(-1);
+    if (pendingPhase(pending) === "review") {
+      if (!canStart(reviewWindow)) return { kind: "defer", reason: budgetReason };
+      if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
       const diff = join(folder, "candidate.diff");
       write(diff, result.diff);
-      const attempt = handoff.attempts.at(-1);
       if (attempt) {
         attempt.gate = "Static checks passed";
         attempt.review = join(folder, "review.json");
@@ -600,10 +616,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this directory.`),
         "--cwd", reviewPath, "--output", report, "--name", `itabb-repair-review-${id}`], REVIEWER_MINUTES,
         join(folder, "review-job.log"), { minutesAfter: GATE_MINUTES });
-      if (failure) {
-        if (!pending) handoff.attempts.pop();
-        return { kind: failure === budgetReason ? "defer" : "wait", reason: failure };
-      }
+      if (failure) return { kind: failure === budgetReason ? "defer" : "wait", reason: failure };
       let review: Record<string, unknown> | undefined;
       try {
         review = record(JSON.parse(read(report)?.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g, "") ?? ""));
@@ -612,7 +625,6 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       }
       if (!review || !Array.isArray(review.reasons) || !review.reasons.every((reason) => typeof reason === "string") ||
           (review.contentChanged !== undefined && typeof review.contentChanged !== "boolean") || (review.verdict !== "accept" && review.verdict !== "reject")) {
-        if (!pending) handoff.attempts.pop();
         return { kind: "wait", reason: "mq2 reviewer returned an invalid verdict" };
       }
       if (review.verdict === "reject" || review.contentChanged === true) {
@@ -620,7 +632,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         return { kind: review.contentChanged === true ? "needs-sam" : "failed",
           reason: `Reviewer rejected candidate: ${review.reasons.join("; ")}` };
       }
-
+      pending = { ...pending, phase: "gate" };
+      save(pendingFile, pending);
+    }
+    if (pendingPhase(pending) === "gate") {
+      if (!canStart(GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
       const baseTree = `${gatePath}-base`;
       const log = join(folder, "gate.log");
       let scratch: string | undefined;
@@ -653,17 +669,14 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           removeWorktree(baseTree);
         }
       }
-      const savedPatch = join(folder, "candidate.patch");
-      write(savedPatch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree), candidate));
-      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: outcome === "manual\n",
-        tag: result.lesson, paths: result.paths };
+      pending = { ...pending, phase: "landing", manual: outcome === "manual\n" };
       save(pendingFile, pending);
     }
     if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
     if (!inTime()) return { kind: "wait", reason: budgetReason };
-    if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
+    if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate saved for the new tip" };
     if (!inTime()) return { kind: "wait", reason: budgetReason };
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
@@ -679,9 +692,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
+    if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
     if (error instanceof BuilderOutputError) return { kind: "needs-sam", reason: `Static gate: ${reason}` };
-    if (!pending && !queueUnresolved() && handoff.attempts.length > 0 &&
-        /^mq2 (agent|status|cancel)/.test(reason)) handoff.attempts.pop();
     return { kind: "wait", reason };
   } finally {
     if (!queueUnresolved()) {
@@ -715,8 +727,7 @@ function recoverInterruptedBuilds() {
     const attempt = handoff.attempts.at(-1);
     const launched = attempt && launcherStarted(attempt.builder);
     const answeredWithoutLauncher = interrupted && attempt && !launched && existsSync(attempt.builder);
-    if (attempt && (interrupted || handoff.status === "building") &&
-        !launched && !existsSync(attempt.builder)) handoff.attempts.pop();
+    if (attempt && (interrupted || handoff.status === "building") && !launched) handoff.attempts.pop();
     Object.assign(handoff, interrupted && changed
       ? { status: "needs-sam", note: metadataReason, closedAt: iso(Date.now()) }
       : answeredWithoutLauncher ? { status: "needs-sam", note: launcherReason, closedAt: iso(Date.now()) }
@@ -757,7 +768,7 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
       continue;
     }
     if (saved && terminal(saved.status)) continue;
-    if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
+    if (!saved && (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay)) continue;
     const now = Date.now();
     const item: Handoff = saved ?? {
       schema: 1, key: `promote:${request.tag}`, sourceId: representative.id, state: representative.state,
@@ -769,7 +780,13 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
     };
     if (!saved) result.push(item);
     if (Date.parse(item.nextAttemptAt) > now) continue;
-    if (!takeProbe()) break;
+    if (pendingFor(item)) {
+      await finishBuild(item, build, Date.now);
+      saveHandoff(item);
+      continue;
+    }
+    if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
+    if (!takeProbe()) continue;
     Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
     if (!inTime()) break;
     if (await finishBuild(item, build, Date.now) !== "late") builds++;
@@ -959,7 +976,7 @@ export async function main(args: string[]) {
       const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
       return files.output.trim().split("\n").filter(Boolean);
     },
-    triage, buildsToday, build, deployment, deploy, regression, promote, digest, print: console.log,
+    triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, promote, digest, print: console.log,
   };
   await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
   if (!dryRun) rmSync(activePass, { force: true });
