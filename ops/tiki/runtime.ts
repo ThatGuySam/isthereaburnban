@@ -189,6 +189,7 @@ function settings(name: string, fallback: number, min: number, max: number) {
 
 const maxPerPass = settings("MAX_BUILDS_PER_PASS", 2, 0, 2);
 const maxPerDay = settings("MAX_BUILDS_PER_DAY", 6, 0, 6);
+const mq2Priority = settings("MQ2_PRIORITY", 100, -2_147_483_648, 2_147_483_647);
 const digestHour = settings("DIGEST_HOUR", 7, 0, 23);
 const autoDeploy = settings("AUTO_DEPLOY", 0, 0, 1) === 1;
 
@@ -339,6 +340,7 @@ async function queue(args: string[], minutes: number, log: string, options?: {
   if (blocker) return blocker;
   const nameIndex = args.indexOf("--name") + 1;
   const name = args[nameIndex] += `-${started}`;
+  args.splice(nameIndex + 1, 0, "--priority", String(mq2Priority));
   write(submissionFile, name + "\n");
   // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
   const prefix = options?.submissionPath ? ["/usr/bin/env", `PATH=${options.submissionPath}`, "mq2"] : ["mq2"];
