@@ -1,0 +1,1262 @@
+import { expect, setDefaultTimeout, test } from "bun:test";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { day, iso } from "./pass";
+import { waitForJob } from "./runtime";
+
+// These integration tests start local Git and runner subprocesses, including inside the gate.
+setDefaultTimeout(30_000);
+
+const previousWorker = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", version: "11111111-1111-4111-8111-111111111111" };
+const deployedWorker = { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", version: "22222222-2222-4222-8222-222222222222" };
+const rollbackWorker = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", version: previousWorker.version };
+const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringify(deployments.map(({ id, version }, index) =>
+  ({ id, created_on: iso(index * 1000), versions: [{ percentage: 100, version_id: version }] })).reverse());
+
+function runner() {
+  const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
+  const checkout = join(root, "checkout");
+  const state = join(root, "state");
+  const bin = join(root, "bin");
+  const userHome = join(root, "home");
+  const remote = join(root, "remote");
+  const id = "ia-cedar-ema";
+
+  const put = (path: string, content: string, mode?: number) => {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content, { mode });
+  };
+  const run = (...argv: string[]) => {
+    const result = Bun.spawnSync(argv, {
+      cwd: checkout,
+      env: {
+        HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+        ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
+      },
+      stdout: "pipe", stderr: "pipe",
+    });
+    if (!result.success) throw new Error(result.stderr.toString() || result.stdout.toString() || "Runner stopped");
+    return result.stdout.toString();
+  };
+  const git = (...args: string[]) => run("/usr/bin/git", ...args).trim();
+  mkdirSync(checkout);
+  try {
+    cpSync(dirname(fileURLToPath(import.meta.url)), join(checkout, "ops/tiki"), { recursive: true });
+    put(join(checkout, "src/worker/sources/lib/http.ts"), 'export const USER_AGENT = "itabb-test";');
+    put(join(checkout, "scripts/run-source.ts"),
+      'console.log(JSON.stringify({ok:false, failure:"roster", error:"missing counties"}));');
+    put(join(checkout, ".gitignore"), "/node_modules\n");
+    put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
+    put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
+    mkdirSync(join(checkout, "node_modules"));
+    mkdirSync(userHome);
+    put(join(state, "digest/last-sent"), day(Date.now()));
+    put(join(root, "coverage.json"), JSON.stringify({ sources: [{
+      id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
+      failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
+    }] }));
+    put(join(root, "worker-history.json"), workerHistory(previousWorker));
+    put(join(root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker));
+    put(join(root, "worker-rolled-back.json"), workerHistory(previousWorker, deployedWorker, rollbackWorker));
+    put(join(root, "worker-deploy-event.json"), JSON.stringify({ type: "deploy", version: 1, version_id: deployedWorker.version }));
+    put(join(bin, "bunx"), `#!/bin/sh
+set -eu
+printf '%s %s\\n' "$PWD" "$*" >> "$TEST_ROOT/wrangler.calls"
+case "$*" in
+  'wrangler deployments list --json') cat "$TEST_ROOT/worker-history.json" ;;
+  'wrangler rollback ${previousWorker.version} --message '*' --yes')
+    [ -L "$PWD/node_modules" ]
+    [ ! -e "$PWD/gate-write" ]
+    [ ! -e "$TEST_ROOT/rollback-fails" ]
+    cp "$TEST_ROOT/worker-rolled-back.json" "$TEST_ROOT/worker-history.json"
+    if [ -f "$TEST_ROOT/coverage-after-rollback.json" ]; then
+      cp "$TEST_ROOT/coverage-after-rollback.json" "$TEST_ROOT/coverage.json"
+    fi ;;
+  *) exit 98 ;;
+esac
+`, 0o700);
+    put(join(bin, "finish-test-deploy"), `#!/bin/sh
+set -eu
+while [ "$1" != -- ]; do
+  case "$1" in WRANGLER_OUTPUT_FILE_PATH=*) receipt=\${1#WRANGLER_OUTPUT_FILE_PATH=} ;; esac
+  shift
+done
+cp "$ITABB_REPAIR_STATE/deploy/in-progress.json" "$TEST_ROOT/deploy-before.json"
+cp "$TEST_ROOT/worker-deploy-event.json" "$receipt"
+cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
+`, 0o700);
+    put(join(bin, "curl"), '#!/bin/sh\nexec cat "$TEST_ROOT/coverage.json"\n', 0o700);
+    put(join(bin, "codex"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_ROOT/builder.args"\n', 0o700);
+    put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nif [ -f "$TEST_ROOT/builder-finished" ]; then printf "%s %s\\n" "$PWD" "$*" >> "$TEST_ROOT/git.after-builder"; fi\nexec /usr/bin/git "$@"\n', 0o700);
+
+    git("init", "-q", "-b", "v2-cloudflare");
+    git("config", "user.email", "repair@example.invalid");
+    git("config", "user.name", "Repair test");
+    git("add", ".");
+    git("commit", "-qm", "base");
+    git("init", "--bare", "-q", remote);
+    git("remote", "add", "origin", remote);
+    git("push", "-q", "origin", "v2-cloudflare");
+  } catch (error) {
+    rmSync(root, { recursive: true, force: true });
+    throw error;
+  }
+
+  return {
+    root, checkout, state, id, git,
+    mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
+    pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
+      `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
+    deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
+    status: () => run("bash", "ops/tiki/repair", "status"),
+    preload: (source: string) => {
+      put(join(root, "preload.ts"), source);
+      put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/preload.ts" "$@"\n', 0o700);
+    },
+    clock: (advanceOnCoverage = 0, now = Date.now()) => {
+      put(join(root, "now"), String(now));
+      put(join(root, "clock.ts"), `import { readFileSync } from "node:fs";
+        Date.now = () => Number(readFileSync(${JSON.stringify(join(root, "now"))}, "utf8"));`);
+      put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/clock.ts" "$@"\n', 0o700);
+      if (advanceOnCoverage) put(join(bin, "curl"), `#!/bin/sh
+        echo ${now + advanceOnCoverage * 60_000} > "$TEST_ROOT/now"
+        exec cat "$TEST_ROOT/coverage.json"
+      `, 0o700);
+    },
+    handoff: (directory: string) => JSON.parse(readFileSync(join(state, directory, `${id}.json`), "utf8")),
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --cwd) cd "$2" ;;
+        --output) output=$2 ;;
+      esac
+      shift
+    done
+    /usr/bin/git -C "$TEST_ROOT/checkout" config repair.probe changed
+    printf '%s\\n' 'NEEDS-SAM: builder response' > "$output"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo completed ;;
+esac
+`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8").trim().split("\n");
+    expect(calls.length).toBeGreaterThan(3);
+    expect(calls.every((call) => call.startsWith("-c core.hooksPath=/dev/null -c core.fsmonitor=false "))).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+const landCandidate = (
+  fixture: ReturnType<typeof runner>, onPush: string, onSubmit = 'echo live > "$5/result"; echo q2',
+  builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
+  gateLog = "echo LIVE_OK", duringReview = ":",
+) => {
+  writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
+  fixture.mq(`#!/bin/sh
+set -eu
+git() { /usr/bin/git "$@"; }
+case "$1" in
+  agent)
+    seat=$2
+    echo "$seat" >> "$TEST_ROOT/agents"
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --cwd) cd "$2" ;;
+        --output) output=$2 ;;
+        --env) export "$2" ;;
+      esac
+      shift
+    done
+    if [ "$seat" = codex ]; then
+      queue_cwd=$PWD
+      cd "$ITABB_BUILDER_WORKSPACE"
+      [ ! -e .git ]
+      if git rev-parse --git-dir 2>/dev/null; then exit 98; fi
+      printf '%s' "$PWD" > "$TEST_ROOT/builder-path"
+      ${builderSetup}
+      folder=src/worker/sources/ia
+      mkdir -p "$folder/fixtures"
+      echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
+      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/README.md"
+      echo 'export const caseName = "fixture";' > "$folder/source.test.ts"
+      echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
+      echo 'builder completed' > "$output"
+      ${afterBuild}
+      [ "$queue_cwd" != "$PWD" ]
+      if git -C "$queue_cwd" rev-parse --git-dir 2>/dev/null; then exit 98; fi
+      touch "$TEST_ROOT/builder-finished"
+    else
+      ${duringReview}
+      echo '{"verdict":"accept","reasons":[]}' > "$output"
+    fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+  cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
+  log) ${gateLog} ;;
+  submit)
+    echo gate >> "$TEST_ROOT/gates"
+    while [ "$1" != -- ]; do shift; done
+    shift
+    ${onSubmit} ;;
+  commit)
+    if [ "$3" = 'docs: update repair status' ]; then
+      git add docs/repair-status.md
+      git commit -qm digest
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    elif [ "$4" = --no-push ]; then
+      git commit -qm local
+      git rev-parse HEAD > "$TEST_ROOT/local-sha"
+    else
+      ${onPush}
+    fi ;;
+esac
+`);
+};
+
+test("a completed builder without the restricted launcher marker cannot land", () => {
+  const fixture = runner();
+  try {
+    const original = fixture.git("rev-parse", "HEAD");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("launcher") });
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(original);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["new Git metadata", 'mkdir .git; echo changed > .git/config', "outside the allowlist"],
+  ["ignored file", 'echo scratch > .ignored', "outside the allowlist"],
+  ["outside edit", 'echo changed >> ops/tiki/repair', "outside the allowlist"],
+  ["outside deletion", 'rm ops/tiki/repair', "outside the allowlist"],
+  ["symlink", 'ln -s "$TEST_ROOT/checkout/.git" src/worker/sources/link', "regular file"],
+  ["FIFO", 'mkfifo src/worker/sources/fifo', "regular file"],
+  ["oversized file", 'truncate -s 17M src/worker/sources/oversized', "regular file"],
+  ["chmod 000 directory", 'chmod 000 src/worker/sources/ia', "Cannot read builder entry"],
+  ["a nested Claude instruction file", 'echo prompt > src/worker/sources/ia/CLAUDE.md', "Agent instructions"],
+  ["a mixed-case agent instruction file", 'echo prompt > src/worker/sources/ia/AgEnTs.Md', "Agent instructions"],
+  ["an empty agent instruction directory", 'mkdir src/worker/sources/ia/.CoDeX', "Agent instructions"],
+  ["a file replaced by a directory", 'rm src/worker/sources/obsolete.ts; mkdir src/worker/sources/obsolete.ts', "changed from file to directory"],
+  ["a directory replaced by a file", 'rm -r src/worker/sources/lib; echo replaced > src/worker/sources/lib', "changed from directory to file"],
+])("static import rejects builder output containing %s", (_, change, reason) => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2",
+      "codex exec -s workspace-write", change);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining(reason) });
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
+    expect(calls).not.toContain("status --porcelain");
+    expect(calls).not.toContain("write-tree");
+    expect(existsSync(readFileSync(join(fixture.root, "builder-path"), "utf8"))).toBe(false);
+  } finally {
+    const receipt = join(fixture.root, "builder-path");
+    if (existsSync(receipt)) {
+      const directory = join(readFileSync(receipt, "utf8"), "src/worker/sources/ia");
+      if (existsSync(directory)) chmodSync(directory, 0o700);
+    }
+    fixture.cleanup();
+  }
+});
+
+test("the polling runner cancels an active builder when its export exceeds 200 MiB", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'exit 98', 'exit 98', 'codex exec -s workspace-write',
+      'truncate -s 201M output.bin; echo running > "$TEST_ROOT/q1.status"');
+    fixture.preload(`import { existsSync } from "node:fs";
+      const sleep = globalThis.setTimeout;
+      const now = Date.now;
+      let offset = 0;
+      Date.now = () => now() + offset;
+      globalThis.setTimeout = (callback) => sleep(() => {
+        if (!existsSync(process.env.TEST_ROOT + "/cancelled")) offset = 30 * 60_000;
+        callback();
+      }, 1);`);
+    fixture.pass();
+    expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("200 MiB") });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    expect(existsSync(readFileSync(join(fixture.root, "builder-path"), "utf8"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an undeletable leftover worktree reaches the digest and repair status", () => {
+  const fixture = runner();
+  try {
+    const stuck = join(fixture.root, "home/Code/.itabb-repair/stuck");
+    const removable = join(fixture.root, "home/Code/.itabb-repair/removable");
+    const outside = join(fixture.root, "outside");
+    mkdirSync(`${stuck}.tar`, { recursive: true });
+    mkdirSync(removable);
+    mkdirSync(outside, { mode: 0o500 });
+    symlinkSync(outside, join(removable, "outside"));
+    chmodSync(removable, 0o500);
+    writeFileSync(join(fixture.state, "worktrees.json"), JSON.stringify([
+      { path: stuck, export: true }, { path: removable, export: true },
+    ]));
+    fixture.pass(0);
+    expect(existsSync(removable)).toBe(false);
+    expect(statSync(outside).mode & 0o777).toBe(0o500);
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain(`worktree: stuck ${stuck}`);
+    expect(fixture.status()).toContain(`worktree: stuck ${stuck}`);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an unreadable handoff is reported while the pass processes other sources", () => {
+  const fixture = runner();
+  try {
+    mkdirSync(join(fixture.state, "handoffs"));
+    writeFileSync(join(fixture.state, "handoffs/broken.json"), "{");
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open" });
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain("handoff: unreadable handoffs/broken.json");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("corrupt closed handoffs preserve the source budget and appear in the digest", () => {
+  const fixture = runner();
+  try {
+    const folder = join(fixture.state, "closed");
+    const file = join(folder, `${fixture.id}.json`);
+    mkdirSync(folder);
+    writeFileSync(file, "{");
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "handoffs", `${fixture.id}.json`))).toBe(false);
+    expect(readFileSync(file, "utf8")).toBe("{");
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))
+      .toContain(`handoff: unreadable closed/${fixture.id}.json`);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an interrupted state rename preserves the handoff and removes the temporary file", () => {
+  const fixture = runner();
+  try {
+    fixture.pass(0);
+    const folder = join(fixture.state, "handoffs");
+    const file = join(folder, `${fixture.id}.json`);
+    const prior = readFileSync(file, "utf8");
+    fixture.preload(`import fs from "node:fs";
+      import { dirname } from "node:path";
+      import { mock } from "bun:test";
+      const original = { ...fs };
+      mock.module("node:fs", () => ({ ...original,
+        renameSync(from, to) {
+          if (to === ${JSON.stringify(file)}) {
+            if (dirname(from) !== dirname(to) || !original.existsSync(from)) {
+              throw new Error("Expected an adjacent temporary file");
+            }
+            throw new Error("Simulated state rename failure");
+          }
+          return original.renameSync(from, to);
+        },
+      }));`);
+    expect(() => fixture.pass(0)).toThrow("Simulated state rename failure");
+    expect(readFileSync(file, "utf8")).toBe(prior);
+    expect(readdirSync(folder)).toEqual([`${fixture.id}.json`]);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a fixture swapped for an outside symlink during import never enters the candidate", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    const sentinel = "outside-export test fixture";
+    writeFileSync(join(fixture.root, "outside.html"), sentinel);
+    fixture.preload(`import fs from "node:fs";
+      import { mock } from "bun:test";
+      const original = { ...fs };
+      let swapped = false;
+      function swap(path) {
+        if (swapped || typeof path !== "string" || !path.endsWith("/2026-12-10.html") ||
+            !original.existsSync(process.env.TEST_ROOT + "/builder-finished")) return;
+        swapped = true;
+        original.unlinkSync(path);
+        original.symlinkSync(process.env.TEST_ROOT + "/outside.html", path);
+      }
+      mock.module("node:fs", () => ({ ...original,
+        lstatSync(path, ...options) {
+          const stat = original.lstatSync(path, ...options);
+          swap(path);
+          return stat;
+        },
+        openSync(path, ...options) {
+          swap(path);
+          return original.openSync(path, ...options);
+        },
+      }));`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam" });
+    expect(existsSync(join(fixture.root, "local-sha"))).toBe(false);
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(fixture.git("rev-parse", "HEAD"));
+    const patches = Array.from(new Bun.Glob("**/candidate.patch").scanSync({ cwd: fixture.state, absolute: true }));
+    expect(patches.map((path) => readFileSync(path, "utf8")).join("\n")).not.toContain(sentinel);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("imports edits and deletions while reviewer and gate writes stay out of landing", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      [ ! -e src/worker/sources/obsolete.ts ]
+      [ ! -e package.json ]
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `, `
+      [ ! -e "$3/package.json" ]
+      echo changed > "$3/package.json"
+      echo live > "$5/result"
+      echo q2
+    `, undefined, "rm src/worker/sources/obsolete.ts", undefined, `
+      echo changed > package.json
+      echo changed > src/worker/sources/ia/source.test.ts
+    `);
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    const remote = "refs/remotes/origin/v2-cloudflare";
+    expect(fixture.git("show", `${remote}:src/worker/sources/ia/source.test.ts`)).toContain("caseName");
+    expect(fixture.git("ls-tree", remote, "src/worker/sources/obsolete.ts", "package.json")).toBe("");
+    const builderPath = readFileSync(join(fixture.root, "builder-path"), "utf8");
+    expect(readFileSync(join(fixture.root, "git.after-builder"), "utf8")).not.toContain(builderPath);
+    expect(existsSync(builderPath)).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a MANUAL line in the executed gate log cannot demote a live repair", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined,
+      "printf '%s\\n' MANUAL LIVE_OK");
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["manual", "missing"])("the trusted gate result must agree with the registry diff (%s)", (outcome) => {
+  const fixture = runner();
+  try {
+    const original = fixture.git("rev-parse", "HEAD");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      outcome === "manual" ? 'echo manual > "$5/result"; echo q2' : "echo q2");
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: "Executed gate result did not match the registry diff" });
+    const remote = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+    expect(remote.startsWith(original)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a real registry demotion selects the manual gate and lands as manual", () => {
+  const fixture = runner();
+  try {
+    const registry = "src/worker/sources/registry.ts";
+    writeFileSync(join(fixture.checkout, registry), `export const SOURCES = [{id: "${fixture.id}", mode: "full"}];\n`);
+    fixture.git("add", registry);
+    fixture.git("commit", "-qm", "source registry");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    symlinkSync(dirname(fileURLToPath(import.meta.resolve("typescript/package.json"))), join(fixture.checkout, "node_modules/typescript"), "dir");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      [ "$8" = manual ]
+      echo manual > "$5/result"
+      echo q2
+    `, undefined, `echo 'export const SOURCES = [{id: "${fixture.id}", mode: "manual", cadence: null, error: "Publisher retired"}];' > ${registry}`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "manual" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("landing mismatch requires a manual override naming the reviewed deploy tip", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      echo 'changed after review' >> docs/fetchers-log.md
+      git add docs/fetchers-log.md
+      git commit -qm newer
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `);
+    fixture.pass();
+    const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
+    expect(() => fixture.deploy()).toThrow("Deploy blocked by recorded remote landing mismatch");
+    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
+    expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
+    expect(calls).not.toContain("FETCH_HEAD");
+    fixture.git("merge", "--ff-only", "refs/remotes/origin/v2-cloudflare");
+    fixture.git("commit", "-qm", "unrelated successor", "--allow-empty");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    expect(() => fixture.deploy()).toThrow(`recorded remote landing mismatch ${remoteTip}`);
+    expect(() => fixture.deploy("--force-reviewed", remoteTip)).toThrow("is not deployment tip");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    class=$3
+    if [ "$class" = test ]; then
+      while [ "$1" != -- ]; do shift; done
+      echo passed > "$6/result"
+    else
+      finish-test-deploy "$@"
+    fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    const reviewed = fixture.git("rev-parse", "HEAD");
+    expect(() => fixture.deploy("--force-reviewed", reviewed)).not.toThrow();
+    expect(JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8")).commit).toBe(reviewed);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("a failed push retries on the next pass without another builder (remote advanced=%s)", (advanced) => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      if [ ! -e "$TEST_ROOT/first-push" ]; then
+        touch "$TEST_ROOT/first-push"
+        ${advanced ? `
+          echo 'outside the repair paths' > "$TEST_ROOT/checkout/unrelated.md"
+          git -C "$TEST_ROOT/checkout" add unrelated.md
+          git -C "$TEST_ROOT/checkout" commit -qm unrelated
+          git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+        ` : ":"}
+        exit 1
+      fi
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `);
+    fixture.pass();
+    const open = fixture.handoff("handoffs");
+    expect(open).toMatchObject({ status: "open", note: "Landing push failed; will retry" });
+    expect(open.nextAttemptAt).toBe(open.openedAt);
+    fixture.pass();
+    const landed = fixture.handoff("handoffs");
+    expect(landed).toMatchObject({ status: "accepted" });
+    expect(landed.attempts).toHaveLength(1);
+    expect(landed.attempts[0]).toMatchObject({ n: 1, builder: open.attempts[0].builder, at: open.attempts[0].at });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(advanced ? "gate\ngate\n" : "gate\n");
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a landing on a different parent marks the handoff and still requires the deploy gate", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      candidate=$(git rev-parse HEAD)
+      git -C "$TEST_ROOT/checkout" commit -qm parallel --allow-empty
+      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+      git -C "$TEST_ROOT/checkout" cherry-pick "$candidate" >/dev/null
+      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+    `);
+    fixture.pass();
+    const landed = fixture.git("rev-parse", "HEAD");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", commit: landed, deployGateRequired: true });
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain("deploy gate required after base changed");
+    fixture.mq(`#!/bin/sh
+case "$1" in
+  submit) [ "$3" = test ] || touch "$TEST_ROOT/unexpected-deploy"; echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo gate ;;
+esac
+`);
+    expect(() => fixture.deploy()).toThrow("without a valid result file");
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy uses a fresh worktree after the gate, including on unrelated tips", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    class=$3
+    deploy_path=$7
+    if [ "$class" = build ]; then finish-test-deploy "$@"; fi
+    while [ "$1" != -- ]; do shift; done
+    shift
+    if [ "$class" = test ]; then
+      printf '%s' "$4" > "$TEST_ROOT/gated-path"
+      echo changed > "$4/package.json"
+      rm "$4/node_modules"
+      ln -s "$TEST_ROOT" "$4/node_modules"
+      echo passed > "$5/result"
+    else
+      [ ! -e "$(cat "$TEST_ROOT/gated-path")" ]
+      [ ! -e "$deploy_path/package.json" ]
+      [ "$(readlink "$deploy_path/node_modules")" = "$TEST_ROOT/checkout/node_modules" ]
+      touch "$TEST_ROOT/deployed"
+    fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    const deployed = join(fixture.state, "deploy/last.json");
+    fixture.deploy();
+    expect(existsSync(join(fixture.root, "deployed"))).toBe(true);
+    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+    writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
+    fixture.git("add", "unrelated.md");
+    fixture.git("commit", "-qm", "contributor update");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    const nextWorker = { id: rollbackWorker.id, version: "33333333-3333-4333-8333-333333333333" };
+    writeFileSync(join(fixture.root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker, nextWorker));
+    writeFileSync(join(fixture.root, "worker-deploy-event.json"), JSON.stringify({ type: "deploy", version: 1, version_id: nextWorker.version }));
+    fixture.deploy();
+    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+const DEPLOY_AT = Date.parse("2026-12-10T18:10:00Z");
+const NEXT_ATTEMPT = Date.parse("2026-12-10T19:08:00Z");
+
+function setupDeploy(fixture: ReturnType<typeof runner>, extraSources = 0) {
+  fixture.clock(0, DEPLOY_AT);
+  const path = join(fixture.root, "coverage.json");
+  const coverage = JSON.parse(readFileSync(path, "utf8"));
+  const source = coverage.sources[0];
+  source.ok = true;
+  delete source.failedSince;
+  source.lastAttemptedAt = iso(DEPLOY_AT - 3_600_000);
+  for (let index = 0; index < extraSources; index++) {
+    coverage.sources.push({ ...source, id: `additional-${index}` });
+  }
+  writeFileSync(path, JSON.stringify(coverage));
+  fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    if [ "$3" = build ]; then
+      finish-test-deploy "$@"
+    else
+      while [ "$1" != -- ]; do shift; done
+      touch "$5/gate-write"
+      echo passed > "$6/result"
+      if [ -f "$TEST_ROOT/coverage-at-deploy.json" ]; then
+        cp "$TEST_ROOT/coverage-at-deploy.json" "$TEST_ROOT/coverage.json"
+        cp "$TEST_ROOT/deploy-time" "$TEST_ROOT/now"
+      fi
+    fi
+    echo q1 ;;
+  status) printf '%s\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+  return { path, coverage, source };
+}
+
+function deployAndRegress(fixture: ReturnType<typeof runner>, extraSources = 0) {
+  const inputs = setupDeploy(fixture, extraSources);
+  const { path, coverage, source } = inputs;
+  fixture.deploy();
+  const deployed = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
+  source.ok = false;
+  source.failure = "code";
+  source.failedSince = source.lastAttemptedAt = iso(NEXT_ATTEMPT);
+  writeFileSync(path, JSON.stringify(coverage));
+  fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
+  return { ...inputs, deployed };
+}
+
+test("scenario A: a failure that starts during the deploy gate does not trigger rollback", () => {
+  const fixture = runner();
+  try {
+    fixture.pass(0);
+    const handoff = fixture.handoff("handoffs");
+    const passStarted = DEPLOY_AT - 30 * 60_000;
+    Object.assign(handoff, { status: "accepted", acceptedAt: iso(passStarted - 1), commit: fixture.git("rev-parse", "HEAD") });
+    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+    const { path, coverage, source } = setupDeploy(fixture);
+    fixture.clock(0, passStarted);
+    writeFileSync(join(fixture.root, "deploy-time"), String(DEPLOY_AT));
+    Object.assign(source, { ok: false, failure: "code", failedSince: iso(DEPLOY_AT - 60_000),
+      lastAttemptedAt: iso(DEPLOY_AT - 60_000) });
+    writeFileSync(join(fixture.root, "coverage-at-deploy.json"), JSON.stringify(coverage));
+    fixture.pass(0, true);
+    source.lastAttemptedAt = iso(NEXT_ATTEMPT);
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
+    const deployed = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
+    expect(deployed.failing).toEqual([fixture.id]);
+    expect(deployed.healthy).toEqual([]);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("scenario B: six failures that predate deploy completion do not trigger rollback", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage } = setupDeploy(fixture, 5);
+    fixture.deploy();
+    for (const source of coverage.sources) {
+      Object.assign(source, { ok: false, failure: "parse", failedSince: iso(DEPLOY_AT - 60_000),
+        lastAttemptedAt: iso(NEXT_ATTEMPT) });
+    }
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a failure in the deploy's hourly run needs a later failed attempt to trigger rollback", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage, source } = setupDeploy(fixture);
+    fixture.deploy();
+    Object.assign(source, { ok: false, failure: "code",
+      failedSince: iso(DEPLOY_AT + 60_000), lastAttemptedAt: iso(DEPLOY_AT + 60_000) });
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, DEPLOY_AT + 30 * 60_000);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
+    source.lastAttemptedAt = iso(NEXT_ATTEMPT);
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a fresh post-deploy code regression rolls back once and verifies coverage", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage, source, deployed } = deployAndRegress(fixture);
+    const readState = (file: string) => JSON.parse(readFileSync(join(fixture.state, "deploy", file), "utf8"));
+    expect(deployed.worker).toEqual({ previousVersion: previousWorker.version, current: deployedWorker });
+    const receipt = JSON.parse(readFileSync(join(fixture.root, "deploy-before.json"), "utf8"));
+    expect(receipt.previousWorker).toEqual(previousWorker);
+
+    fixture.pass(0, true);
+    expect(readState("regression.json").note).toContain("awaiting fresh coverage");
+    expect(() => fixture.deploy()).toThrow("Resolve the recorded deploy regression");
+    source.ok = true;
+    source.lastAttemptedAt = iso(Date.parse(readState("last.json").rollback.at) + 1000);
+    fixture.clock(0, Date.parse(source.lastAttemptedAt) + 1000);
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.pass(0, true);
+    expect(readState("regression.json").note).toContain("rollback verified by coverage");
+    fixture.pass(0, true);
+    const calls = readFileSync(join(fixture.root, "wrangler.calls"), "utf8");
+    expect(calls.match(/wrangler rollback /g)).toHaveLength(1);
+    expect(calls).toMatch(new RegExp(`/rollback-\\d+ wrangler rollback ${previousWorker.version} --message `));
+    const latest = readdirSync(join(fixture.state, "passes")).at(-1)!;
+    expect(readFileSync(join(fixture.state, "passes", latest, "status.md"), "utf8")).toContain("rollback verified by coverage");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a rolled-back commit cannot exempt a landing mismatch", () => {
+  const fixture = runner();
+  try {
+    const { deployed } = deployAndRegress(fixture);
+    fixture.pass(0, true);
+    const deployDir = join(fixture.state, "deploy");
+    const receipt = JSON.parse(readFileSync(join(deployDir, "last.json"), "utf8"));
+    expect(receipt.rolledBack).toBe(true);
+    rmSync(join(deployDir, "regression.json"));
+    const pending = join(fixture.state, "pending");
+    mkdirSync(pending, { recursive: true });
+    writeFileSync(join(pending, `${fixture.id}.json`), JSON.stringify({ remoteMismatch: deployed.commit }));
+    expect(() => fixture.deploy()).toThrow("Deploy blocked by recorded remote landing mismatch");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("rollback verification reports recovered, failing, and unconfirmed sources", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage } = deployAndRegress(fixture, 5);
+    for (const source of coverage.sources) {
+      Object.assign(source, { ok: false, failure: "parse", failedSince: iso(NEXT_ATTEMPT), lastAttemptedAt: iso(NEXT_ATTEMPT) });
+    }
+    coverage.sources[1].cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.pass(0, true);
+    expect(fixture.status()).toContain("awaiting fresh coverage");
+
+    const attempted = NEXT_ATTEMPT + 60 * 60_000;
+    for (const source of coverage.sources.slice(2)) {
+      source.ok = true;
+      source.lastAttemptedAt = iso(attempted);
+    }
+    coverage.sources[2].ok = false;
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.clock(0, attempted + 30 * 60_000);
+    fixture.pass(0, true);
+    expect(fixture.status()).toContain("awaiting fresh coverage");
+
+    fixture.clock(0, NEXT_ATTEMPT + 211 * 60_000);
+    fixture.pass(0, true);
+    const digest = fixture.status();
+    expect(digest).toContain("recovered: additional-2, additional-3, additional-4");
+    expect(digest).toContain("still failing: additional-1");
+    expect(digest).toContain(`no fresh attempt within 3 hours: ${fixture.id}, additional-0`);
+    expect(digest).not.toContain("awaiting fresh coverage");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("rollback verification skips a source scheduled beyond three hours", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage, source } = deployAndRegress(fixture);
+    source.cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.pass(0, true);
+    expect(fixture.status()).toContain(`no fresh attempt within 3 hours: ${fixture.id}`);
+    expect(fixture.status()).not.toContain("awaiting fresh coverage");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("six new failures trigger rollback and verify on the next coverage fetch", () => {
+  const fixture = runner();
+  try {
+    fixture.pass(0);
+    const handoff = fixture.handoff("handoffs");
+    Object.assign(handoff, { status: "accepted", acceptedAt: iso(DEPLOY_AT - 1), commit: fixture.git("rev-parse", "HEAD") });
+    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+    const { path, coverage } = deployAndRegress(fixture, 5);
+    for (const entry of coverage.sources) {
+      Object.assign(entry, { ok: false, failure: "parse", failedSince: iso(NEXT_ATTEMPT), lastAttemptedAt: iso(NEXT_ATTEMPT) });
+    }
+    writeFileSync(path, JSON.stringify(coverage));
+    for (const entry of coverage.sources) {
+      entry.ok = true;
+      entry.lastAttemptedAt = iso(NEXT_ATTEMPT + 31 * 60_000);
+    }
+    writeFileSync(join(fixture.root, "coverage-after-rollback.json"), JSON.stringify(coverage));
+    fixture.pass(0, true);
+    const note = JSON.parse(readFileSync(join(fixture.state, "deploy/regression.json"), "utf8")).note;
+    expect(note).toContain("more than five additional sources are failing");
+    expect(note).toContain("rollback verified by coverage");
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a failed rollback command leaves a hold and is never retried for that deploy", () => {
+  const fixture = runner();
+  try {
+    deployAndRegress(fixture);
+    writeFileSync(join(fixture.root, "rollback-fails"), "");
+    fixture.pass(0, true);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
+    expect(fixture.status()).toContain("rollback could not be confirmed; deploy held");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["AUTO_DEPLOY=0", "external deployment", "legacy receipt"])("a regression only reports with %s", (scenario) => {
+  const fixture = runner();
+  try {
+    const { deployed } = deployAndRegress(fixture);
+    if (scenario === "external deployment") {
+      writeFileSync(join(fixture.root, "worker-history.json"), workerHistory(previousWorker, deployedWorker,
+        { ...rollbackWorker, version: deployedWorker.version }));
+    } else if (scenario === "legacy receipt") {
+      delete deployed.worker;
+      writeFileSync(join(fixture.state, "deploy/last.json"), JSON.stringify(deployed));
+    }
+    fixture.pass(0, scenario !== "AUTO_DEPLOY=0");
+    expect(fixture.status()).toContain("Deploy regression");
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy holds appear in status and in each pass digest", () => {
+  const fixture = runner();
+  try {
+    const deploy = join(fixture.state, "deploy");
+    mkdirSync(deploy);
+    writeFileSync(join(deploy, "regression.json"), JSON.stringify({ note: "new code failures" }));
+    writeFileSync(join(deploy, "in-progress.json"), JSON.stringify({ commit: "a".repeat(40) }));
+    writeFileSync(join(deploy, "unreadable.json"), "{");
+    fixture.pass(0);
+    fixture.pass(0);
+    const passes = readdirSync(join(fixture.state, "passes"));
+    expect(passes).toHaveLength(2);
+    for (const output of [fixture.status(), ...passes.map((pass) => readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))]) {
+      expect(output).toContain("deploy/regression.json new code failures");
+      expect(output).toContain(`deploy/in-progress.json ${"a".repeat(40)}`);
+      expect(output).toContain("deploy/unreadable.json (unreadable)");
+      expect(output).not.toContain("pass: interrupted");
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an interrupted pass is published before the next pass can exhaust its budget", () => {
+  const fixture = runner();
+  try {
+    const crash = join(fixture.state, "pass-in-progress.json");
+    const at = iso(Date.now() - 3_600_000);
+    writeFileSync(crash, JSON.stringify({ at }));
+    fixture.clock(71);
+    fixture.mq(`#!/bin/sh
+set -eu
+[ "$1" = commit ]
+git add docs/repair-status.md
+git commit -qm digest
+git push -q origin HEAD:refs/heads/v2-cloudflare
+`);
+    fixture.pass(0);
+    fixture.git("fetch", "-q", "origin", "v2-cloudflare");
+    expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:docs/repair-status.md")).toContain(`pass: interrupted (${at})`);
+    expect(existsSync(crash)).toBe(false);
+    expect(existsSync(join(fixture.state, "pass-interrupted.json"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a coverage outage publishes at most one digest per day", () => {
+  const fixture = runner();
+  try {
+    const at = Date.parse("2026-12-10T18:40:00Z");
+    rmSync(join(fixture.state, "digest/last-sent"));
+    writeFileSync(join(fixture.root, "bin/curl"), "#!/bin/sh\nprintf '%s\\n' offline >&2\nexit 1\n");
+    fixture.mq(`#!/bin/sh
+set -eu
+[ "$1" = commit ]
+git add docs/repair-status.md
+git commit -qm digest
+git push -q origin HEAD:refs/heads/v2-cloudflare
+echo published >> "$TEST_ROOT/digest-publishes"
+`);
+    for (const hour of [0, 1, 6, 24]) {
+      fixture.clock(0, at + hour * 3_600_000);
+      expect(() => fixture.pass(0, true)).toThrow("offline");
+      expect(existsSync(join(fixture.state, "pass-in-progress.json"))).toBe(false);
+      const latest = readdirSync(join(fixture.state, "passes")).at(-1)!;
+      expect(readFileSync(join(fixture.state, "passes", latest, "status.md"), "utf8")).toContain("coverage unreachable");
+      expect(readFileSync(join(fixture.root, "digest-publishes"), "utf8").match(/published/g)).toHaveLength(hour === 24 ? 2 : 1);
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy refuses a gate job without its trusted result", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+case "$1" in
+  submit) [ "$3" = test ] || touch "$TEST_ROOT/unexpected-deploy"; echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo passed ;;
+esac
+`);
+    expect(() => fixture.deploy()).toThrow("without a valid result file");
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("crash recovery verifies the reviewed child of base after the remote advances", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      git commit --amend -qm equivalent
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git rev-parse HEAD > "$TEST_ROOT/landed-sha"
+      git commit -qm subsequent --allow-empty
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      kill -KILL "$PPID"
+    `);
+    expect(() => fixture.pass()).toThrow();
+    fixture.pass();
+    const landed = readFileSync(join(fixture.root, "landed-sha"), "utf8").trim();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", commit: landed });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an mq2 job still cancelling releases the pass after 30 seconds", async () => {
+  let now = 0;
+  const cancelled: number[] = [];
+  const result = await waitForJob(5_000, {
+    now: () => now,
+    status: () => cancelled.length ? "cancelling" : "queued",
+    cancel: () => { cancelled.push(now); },
+    sleep: async (ms) => { now += ms; },
+  });
+  expect(cancelled).toEqual([5_000]);
+  expect(now).toBe(35_000);
+  expect(result).toEqual({ expired: true });
+});
+
+test("the builder needs margin beyond the builder, review and gate limits", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(4);
+    fixture.mq('#!/bin/sh\ntouch "$TEST_ROOT/unexpected-job"\nexit 1\n');
+    fixture.pass();
+    const handoff = fixture.handoff("handoffs");
+    expect(handoff).toMatchObject({ status: "open", attempts: [], note: "Pass time budget reached" });
+    expect(handoff.nextAttemptAt).toBe(handoff.openedAt);
+    for (const file of ["seats.json", "builds.json"]) expect(existsSync(join(fixture.state, file))).toBe(false);
+    expect(existsSync(join(fixture.root, "unexpected-job"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["failed", "time limit"])("three launched builders that hit %s escalate", (result) => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    while [ "$#" -gt 0 ]; do
+      if [ "$1" = --env ]; then export "$2"; fi
+      shift
+    done
+    codex exec -s workspace-write
+    echo q1 ;;
+  status)
+    ${result === "time limit" ? 'echo $(($(cat "$TEST_ROOT/now") + 1860000)) > "$TEST_ROOT/now"' : ":"}
+    printf '%s\\n' 'ID STATE' 'q1 ${result === "failed" ? "failed" : "done"}' ;;
+  log) echo builder stopped ;;
+esac
+`);
+    for (const attempts of [1, 2, 3]) {
+      fixture.pass();
+      const handoff = fixture.handoff(attempts === 3 ? "closed" : "handoffs");
+      expect(handoff.attempts).toHaveLength(attempts);
+      expect(handoff.note).toContain(result);
+      expect(handoff.status).toBe(attempts === 3 ? "needs-sam" : "open");
+      writeFileSync(join(fixture.root, "now"), String(Date.parse(handoff.nextAttemptAt) + 1));
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a time deferral saves the build and resumes at review with no new builder", () => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined, `
+      if [ ! -e "$TEST_ROOT/deferred" ]; then
+        echo $(($(cat "$TEST_ROOT/now") + 2160000)) > "$TEST_ROOT/now"
+        touch "$TEST_ROOT/deferred"
+      fi
+    `);
+    fixture.pass();
+    const open = fixture.handoff("handoffs");
+    expect(open).toMatchObject({ status: "open", note: "Pass time budget reached" });
+    expect(open.attempts).toHaveLength(1);
+    const pending = JSON.parse(readFileSync(join(fixture.state, "pending", `${fixture.id}.json`), "utf8"));
+    expect(pending.phase).toBe("review");
+    expect(readFileSync(pending.patch, "utf8")).toContain("caseName");
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(1);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy rechecks the 30-minute window after its gate", () => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
+    while [ "$1" != -- ]; do shift; done
+    echo passed > "$6/result"
+    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    fixture.deploy();
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
+    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
+    expect(existsSync(join(fixture.state, "deploy/last.json"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("gate commands have read-only dependencies and cannot write the trusted result", () => {
+  const fixture = runner();
+  try {
+    const entry = join(fixture.checkout, "ops/tiki/gate.ts");
+    const marker = join(fixture.checkout, "node_modules/marker");
+    writeFileSync(marker, "unchanged");
+    const script = `
+      import { readFileSync, writeFileSync } from "node:fs";
+      const marker = process.cwd() + "/node_modules/marker";
+      if (readFileSync(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
+      const env = Object.keys(process.env).sort();
+      let readOnly = false;
+      try { writeFileSync(marker, "changed"); } catch { readOnly = true; }
+      if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.cwd() ||
+          process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
+        throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
+      }
+      try { writeFileSync(process.env.TMPDIR + "/../result", "manual\\n"); } catch {}
+    `;
+    writeFileSync(entry, `
+      import { existsSync, writeFileSync } from "node:fs";
+      import { gateSandbox } from "./gate-sandbox";
+      if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
+        const [, , candidate, , scratch, dependencies] = process.argv;
+        const result = Bun.spawnSync([...gateSandbox(scratch, candidate, dependencies),
+          "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
+        if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
+        writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
+        process.exit(0);
+      }
+      ${readFileSync(entry, "utf8").replace('import { gateSandbox } from "./gate-sandbox";', "")}
+    `);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
+        echo done
+      else
+        echo failed
+      fi > "$TEST_ROOT/q2.status"
+      echo q2
+    `);
+    fixture.pass();
+    expect(readFileSync(marker, "utf8")).toBe("unchanged");
+    expect(existsSync(join(fixture.root, "gate-process.log"))).toBe(true);
+    expect(readFileSync(join(fixture.root, "gate-process.log"), "utf8")).toBe("");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("an interrupted builder uses an attempt only after launch (launched=%s)", (launched) => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    [ ! -e "/proc/$$/fd/9" ] || exit 99
+    while [ "$#" -gt 0 ]; do
+      if [ "$1" = --env ]; then export "$2"; fi
+      shift
+    done
+    ${launched ? 'codex exec -s workspace-write -c sandbox_workspace_write.network_access=true --add-dir "$PWD" -' : ":"}
+    kill -KILL "$PPID" ;;
+  status) printf '%s\\n' 'ID STATE' ;;
+esac
+`);
+    const abandoned = `repair/${fixture.id}-2-1234567890123`;
+    fixture.git("branch", abandoned);
+    const other = `${fixture.id}-3`;
+    fixture.git("worktree", "add", "-b", `repair/${other}`, join(fixture.root, "home/Code/.itabb-repair", other));
+    expect(() => fixture.pass()).toThrow();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
+    const exports = JSON.parse(readFileSync(join(fixture.state, "worktrees.json"), "utf8"));
+    expect(exports).toEqual([{ path: expect.stringMatching(/-builder$/), export: true }]);
+    expect(existsSync(exports[0].path)).toBe(true);
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(launched ? 1 : 0);
+    expect(existsSync(exports[0].path)).toBe(false);
+    if (launched) {
+      const args = readFileSync(join(fixture.root, "builder.args"), "utf8");
+      expect(args).toContain('default_permissions="itabb-repair"');
+      expect(args).toContain('":root" = "deny"');
+      expect(args).toContain("network = { enabled = false }");
+      expect(args).not.toContain("sandbox_workspace_write.network_access=true");
+      expect(args).not.toContain("--add-dir");
+      expect(args).toContain(`-C\n${exports[0].path}\n`);
+      expect(args).toContain(`${JSON.stringify(join(exports[0].path, ".git"))} = "deny"`);
+    }
+    const worktrees = fixture.git("worktree", "list", "--porcelain");
+    expect(worktrees).not.toContain(`repair/${fixture.id}-1`);
+    expect(worktrees).toContain(`repair/${other}`);
+    const branches = fixture.git("branch", "--list", "repair/*");
+    expect(branches).not.toContain(`repair/${fixture.id}-1`);
+    expect(branches).toContain(`repair/${other}`);
+    expect(branches).toContain(abandoned);
+  } finally {
+    fixture.cleanup();
+  }
+});

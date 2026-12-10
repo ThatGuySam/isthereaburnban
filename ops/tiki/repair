@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd -- "$directory/../.." && pwd)
+export ITABB_REPAIR_STATE="${ITABB_REPAIR_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/itabb-repair}"
+state=$ITABB_REPAIR_STATE
+config="${XDG_CONFIG_HOME:-$HOME/.config}/itabb-repair/config"
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/installs/bun/latest/bin:$HOME/.local/share/mise/installs/codex/latest/bin:$HOME/.local/share/mise/installs/claude/latest:$PATH"
+timer=itabb-repair.timer
+service=itabb-repair.service
+
+usage() {
+  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair deploy [--force-reviewed COMMIT]'
+}
+
+action=${1:-help}
+if (($#)); then shift; fi
+case "$action" in
+  run|deploy)
+    scheduled=false
+    if [[ $action == run && ${1:-} == --scheduled ]]; then
+      scheduled=true
+      shift
+      if (($#)); then usage >&2; exit 2; fi
+    fi
+    if [[ $action == deploy ]] && (($#)) &&
+        { (($# != 2)) || [[ $1 != --force-reviewed || ! $2 =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; }; then
+      usage >&2; exit 2
+    fi
+    args=()
+    while (($#)); do
+      case "$1" in
+        --dry-run) args+=(--dry-run); shift ;;
+        --force-reviewed)
+          if [[ $action != deploy ]]; then usage >&2; exit 2; fi
+          args+=(--force-reviewed "$2"); shift 2 ;;
+        --source)
+          if (($# < 2)) || [[ ! $2 =~ ^[a-z0-9][a-z0-9-]*$ ]]; then usage >&2; exit 2; fi
+          args+=(--source "$2"); shift 2 ;;
+        *) usage >&2; exit 2 ;;
+      esac
+    done
+    if [[ -f $config ]]; then
+      set -a
+      # shellcheck source=/dev/null
+      source "$config"
+      set +a
+    fi
+    mkdir -p -- "$state"
+    exec 9<>"$state/lock"
+    if ! flock --nonblock 9; then
+      echo "A repair pass already holds the lock." >&2
+      exit 0
+    fi
+    printf '%s\n' "$$" >"$state/lock"
+    if [[ -s $state/job ]]; then
+      previous=$(<"$state/job")
+      if [[ $previous =~ ^q[0-9]+$ ]]; then
+        previous_state=$(mq2 status "$previous" 9>&- 2>/dev/null | awk 'NR == 2 { print $2 }' 9>&-) || previous_state=
+        case "$previous_state" in
+          queued|starting|running|paused|cancelling)
+            echo "Repair job $previous is already active." >&2
+            if "$scheduled"; then exit 0; fi
+            exit 1 ;;
+          done|failed|cancelled) rm -f -- "$state/job" 9>&- ;;
+          *) echo "Could not verify repair job $previous." >&2; exit 1 ;;
+        esac
+      fi
+    fi
+    bun "$directory/pass.ts" "$action" "${args[@]}" 9>&-
+    ;;
+  attach|detach|status)
+    if (($#)); then usage >&2; exit 2; fi
+    case "$action" in
+      attach)
+        if [[ $repo != "$HOME/Code/isthereaburnban" ]]; then
+          echo "The repair timer expects the checkout at ~/Code/isthereaburnban." >&2
+          exit 1
+        fi
+        systemctl --user link "$directory/$service" "$directory/$timer"
+        systemctl --user enable --now "$timer"
+        systemctl --user list-timers --all "$timer" --no-pager
+        ;;
+      detach)
+        if systemctl --user is-enabled --quiet "$timer" || systemctl --user is-active --quiet "$timer"; then
+          systemctl --user disable --now "$timer"
+        fi
+        if [[ $(systemctl --user is-enabled "$service" 2>/dev/null || true) == linked ]]; then
+          systemctl --user disable "$service"
+        fi
+        systemctl --user daemon-reload
+        ;;
+      status)
+        if [[ -f $config ]]; then
+          set -a
+          # shellcheck source=/dev/null
+          source "$config"
+          set +a
+        fi
+        timer_state=$(systemctl --user is-enabled "$timer" 2>/dev/null) || true
+        printf 'Timer: %s\n' "${timer_state:-unavailable}"
+        if [[ -f $state/lock ]] && ! flock --nonblock "$state/lock" true; then
+          holder=$(<"$state/lock")
+          printf 'Lock: held (PID %s)\n' "${holder:-unknown}"
+        else
+          printf 'Lock: free\n'
+        fi
+        if [[ -s $state/job ]]; then mq2 status "$(<"$state/job")" || true; fi
+        exec bun "$directory/pass.ts" status
+        ;;
+    esac
+    ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

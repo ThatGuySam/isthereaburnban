@@ -1,0 +1,8 @@
+[Unit]
+Description=Repair burn-ban sources on Tiki
+
+[Service]
+Type=oneshot
+ExecStart=%h/Code/isthereaburnban/ops/tiki/repair run --scheduled
+TimeoutStartSec=80min
+UMask=0077
