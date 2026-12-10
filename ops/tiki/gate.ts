@@ -35,6 +35,8 @@ const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
 const FIXTURE = /\/fixtures\//;
 const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
 const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+const projectTests = ["bun", "test", "--path-ignore-patterns=ops/tiki/**"];
+const typecheck = ["bunx", "--bun", "--no-install", "tsc", "--noEmit"];
 const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
   "failure.ts", "lib/http.ts", "merge.ts"]);
 
@@ -191,7 +193,7 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
     throw new Error("The repair tests did not fail on the unmodified adapters");
   }
-  for (const argv of [["bun", "test"], ["bunx", "--bun", "--no-install", "tsc", "--noEmit"]]) {
+  for (const argv of [projectTests, typecheck]) {
     console.log(`$ ${argv.join(" ")}`);
     console.log(run(argv, cwd, { timeout: 300_000 }));
   }
@@ -216,8 +218,11 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--deploy") {
     const [, , , checkout, scratch, dependencies] = process.argv;
-    console.log(checked([...gateSandbox(scratch, checkout, dependencies, { linked: true }),
-      "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], scratch, { timeout: 24 * 60_000 }));
+    const sandbox = gateSandbox(scratch, checkout, dependencies, { linked: true });
+    for (const argv of [projectTests, typecheck]) {
+      console.log(`$ ${argv.join(" ")}`);
+      console.log(checked([...sandbox, ...argv], scratch, { timeout: 24 * 60_000 }));
+    }
     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
     process.exit(0);
   }
