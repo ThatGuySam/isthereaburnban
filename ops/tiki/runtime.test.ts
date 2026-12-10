@@ -101,3 +101,85 @@ esac
     fixture.cleanup();
   }
 });
+
+const landCandidate = (fixture: ReturnType<typeof runner>, onPush: string) => {
+  writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
+  fixture.mq(`#!/bin/sh
+set -eu
+git() { /usr/bin/git "$@"; }
+case "$1" in
+  agent)
+    seat=$2
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --cwd) cd "$2" ;;
+        --output) output=$2 ;;
+      esac
+      shift
+    done
+    if [ "$seat" = codex ]; then
+      folder=src/worker/sources/ia
+      mkdir -p "$folder/fixtures"
+      echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
+      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/README.md"
+      echo 'export const caseName = "fixture";' > "$folder/source.test.ts"
+      echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
+      git add src docs
+      git commit -qm repair
+      echo 'builder completed' > "$output"
+    else
+      echo '{"verdict":"accept","reasons":[]}' > "$output"
+    fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo LIVE_OK ;;
+  submit) echo q2 ;;
+  commit)
+    if [ "$4" = --no-push ]; then
+      git commit -qm local
+      git rev-parse HEAD > "$TEST_ROOT/local-sha"
+    else
+      ${onPush}
+    fi ;;
+esac
+`);
+};
+
+test("landing escalates a remote tip that differs from the reviewed tree or parent", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git -c user.name=Test -c user.email=repair@example.invalid commit -qm newer --allow-empty
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    `);
+    fixture.pass();
+    const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
+    expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
+    expect(calls).not.toContain("FETCH_HEAD");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("crash recovery verifies the reviewed child of base after the remote advances", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, `
+      git commit --amend -qm equivalent
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git rev-parse HEAD > "$TEST_ROOT/landed-sha"
+      git commit -qm subsequent --allow-empty
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+      kill -KILL "$PPID"
+    `);
+    expect(() => fixture.pass()).toThrow();
+    fixture.pass();
+    const landed = readFileSync(join(fixture.root, "landed-sha"), "utf8").trim();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", commit: landed });
+  } finally {
+    fixture.cleanup();
+  }
+});

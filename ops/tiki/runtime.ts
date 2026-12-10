@@ -15,6 +15,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const state = resolve(process.env.ITABB_REPAIR_STATE ?? join(process.env.XDG_STATE_HOME ?? join(home, ".local/state"), "itabb-repair"));
 const config = join(process.env.XDG_CONFIG_HOME ?? join(home, ".config"), "itabb-repair");
 const baseBranch = "v2-cloudflare";
+const remoteRef = `refs/remotes/origin/${baseBranch}`;
 const worktrees = join(home, "Code", ".itabb-repair");
 const idPattern = /^[a-z0-9][a-z0-9-]*$/;
 const activeJobs = new Set(["queued", "starting", "running", "paused", "cancelling"]);
@@ -266,8 +267,8 @@ async function queue(args: string[], minutes: number, log: string) {
 }
 
 function tip() {
-  git(repo, "fetch", "--no-tags", "origin", baseBranch);
-  return git(repo, "rev-parse", "FETCH_HEAD");
+  git(repo, "fetch", "--no-tags", "--no-write-fetch-head", "origin", `+refs/heads/${baseBranch}:${remoteRef}`);
+  return git(repo, "rev-parse", remoteRef);
 }
 
 function createWorktree(path: string, base: string, branch?: string) {
@@ -305,6 +306,7 @@ function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
 
 type Pending = {
   key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[]; commit?: string;
+  remoteMismatch?: string;
 };
 const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
@@ -339,6 +341,29 @@ function lesson(handoff: Handoff, tag: string, commit: string) {
   }
 }
 
+function reviewedCommit(commit: string, pending: Pending) {
+  return git(repo, "show", "-s", "--format=%T%n%P", commit) === `${pending.tree}\n${pending.base}`;
+}
+
+function completeLanding(handoff: Handoff, pending: Pending, commit: string): BuildResult {
+  if (!handoff.promotion) lesson(handoff, pending.tag, commit);
+  if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
+  return { kind: pending.manual ? "manual" : "accepted", commit };
+}
+
+function landingMismatch(remote: string): BuildResult {
+  return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree or base", remoteCommit: remote };
+}
+
+function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
+  if (pending.remoteMismatch) return landingMismatch(pending.remoteMismatch);
+  if (!pending.commit || remote === pending.base) return;
+  // A later commit may already be visible. Only the child of the recorded base can be our repair.
+  const child = git(repo, "rev-list", "--first-parent", "--reverse", `${pending.base}..${remote}`).split("\n")[0];
+  return child && reviewedCommit(child, pending)
+    ? completeLanding(handoff, pending, child) : landingMismatch(remote);
+}
+
 async function build(handoff: Handoff): Promise<BuildResult> {
   if (existsSync(metadataHold)) return { kind: "wait", reason: metadataReason };
   const id = workId(handoff);
@@ -350,14 +375,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   const base = tip();
   if (pending?.key !== handoff.key) pending = undefined;
   if (pending) {
-    const remoteTree = git(repo, "rev-parse", `${base}^{tree}`);
-    const landed = pending.commit && command(gitArgs("merge-base", "--is-ancestor", pending.commit, base), repo).ok
-      ? pending.commit : remoteTree === pending.tree ? base : undefined;
-    if (landed) {
-      if (!handoff.promotion) lesson(handoff, pending.tag, landed);
-      if (read(approval)?.trim() === pending.tree) write(firstApproval, landed + "\n");
-      return { kind: pending.manual ? "manual" : "accepted", commit: landed };
-    }
+    const recovered = recoverLanding(handoff, pending, base);
+    if (recovered) return recovered;
     if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
@@ -510,13 +529,15 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
-    if (git(candidate, "rev-parse", "HEAD^{tree}") !== tree) throw new Error("Commit changed the reviewed tree");
+    if (!reviewedCommit(commit, pending)) throw new Error("Commit changed the reviewed tree or base");
     save(pendingFile, { ...pending, commit });
-    checked(["mq2", "commit", "-m", message, "--branch", baseBranch,
+    const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
       "--", ...pending.paths], candidate, { timeout: 180_000 });
-    if (!handoff.promotion) lesson(handoff, pending.tag, commit);
-    if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
-    return { kind: pending.manual ? "manual" : "accepted", commit };
+    const remote = tip();
+    if (reviewedCommit(remote, pending)) return completeLanding(handoff, pending, remote);
+    if (!pushed.ok && remote === base) return { kind: "wait", reason: pushed.error || pushed.output.trim() || "Landing push failed" };
+    save(pendingFile, { ...pending, commit, remoteMismatch: remote });
+    return landingMismatch(remote);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     if (!pending && handoff.attempts.length > 0 && /^mq2 (agent|status|cancel)/.test(reason)) handoff.attempts.pop();
@@ -538,6 +559,19 @@ function promotionHandoffs() {
     const handoff = load<Handoff>(join(state, "promote", file.slice(0, -5), "handoff.json"));
     return handoff ? [handoff] : [];
   });
+}
+
+async function recoverLandings() {
+  let remote: string | undefined;
+  for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
+    if (terminal(handoff.status) || handoff.status === "accepted") continue;
+    const pending = load<Pending>(join(state, "pending", `${workId(handoff)}.json`));
+    if (!pending?.commit || pending.key !== handoff.key) continue;
+    const recovered = recoverLanding(handoff, pending, remote ??= tip());
+    if (!recovered) continue;
+    await finishBuild(handoff, async () => recovered, Date.now);
+    saveHandoff(handoff);
+  }
 }
 
 async function promote(sources: CoverageSource[], builds: number) {
@@ -691,6 +725,7 @@ export async function main(args: string[]) {
   if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
   mkdirSync(pass, { recursive: true, mode: 0o700 });
   const dryRun = flags.includes("--dry-run");
+  if (!dryRun) await recoverLandings();
   const effects: PassEffects = {
     now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
     adapterFiles: (id) => {
