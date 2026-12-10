@@ -267,6 +267,19 @@ describe("static gate with injected git diffs", () => {
     expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("outside") });
   });
 
+  test("rejects executable source under fixtures", () => {
+    const result = staticGate(".", "base", "candidate", id, () =>
+      ":000000 100644 000000 222222 A\0src/worker/sources/ia/fixtures/helper.ts\0");
+    expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("data extension") });
+  });
+
+  test("comments cannot replace validation", () => {
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
+      ? raw + "src/worker/sources/ia/county-status.ts\0"
+      : "@@ -1 +1 @@\n-  throw new Error('missing table');\n+  // throw new Error('missing table');\n");
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
+  });
+
   test("rejects a per-file reduction in validation", () => {
     const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
       ? raw + "src/worker/sources/ia/county-status.ts\0"

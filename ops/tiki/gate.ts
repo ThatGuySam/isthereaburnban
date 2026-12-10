@@ -26,6 +26,7 @@ const DIFF = ["diff", "--no-ext-diff", "--no-textconv", "--no-renames"];
 const VALIDATION = /throw\s+new|rejects\.toThrow|maxResponseAgeMs|expectedFips|reportingFips/;
 const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
 const FIXTURE = /\/fixtures\//;
+const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
 const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
   "failure.ts", "lib/http.ts", "merge.ts"]);
@@ -66,6 +67,9 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
     const header = raw[index];
     const path = raw[index + 1];
     if (!path || !allowedPath(path)) return { ok: false, reason: `Path outside the allowlist: ${path}`, needsSam: true };
+    if (FIXTURE.test(path) && !FIXTURE_DATA.test(path)) {
+      return { ok: false, reason: `Fixture needs a data extension: ${path}`, needsSam: true };
+    }
     const modes = header.slice(1).split(" ").slice(0, 2);
     if (modes.some((mode) => mode !== "000000" && mode !== "100644")) {
       return { ok: false, reason: `Unexpected file mode: ${path}` };
@@ -89,7 +93,9 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
     if ([...added, ...removed].some((line) => USER_AGENT.test(line))) {
       return { ok: false, reason: `Changed User-Agent handling: ${path}` };
     }
-    if (removed.filter((line) => VALIDATION.test(line)).length > added.filter((line) => VALIDATION.test(line)).length) {
+    const validations = (lines: string[]) => lines.filter((line) =>
+      !/^\s*(?:\/\/|\/\*|\*)/.test(line) && VALIDATION.test(line)).length;
+    if (validations(removed) > validations(added)) {
       return { ok: false, reason: `Removed validation: ${path}` };
     }
     const before = durations(removed);
