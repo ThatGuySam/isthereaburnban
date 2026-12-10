@@ -58,7 +58,7 @@ function entries(path: string) {
   return existsSync(path) ? readdirSync(path).sort() : [];
 }
 
-function gitMetadata(directory: string) {
+function gitMetadata(directory: string, builderPath?: string) {
   const hash = createHash("sha256");
   const include = (path: string) => {
     const stat = lstatSync(path, { throwIfNoEntry: false });
@@ -74,18 +74,25 @@ function gitMetadata(directory: string) {
   for (const worktree of entries(join(directory, "worktrees"))) {
     const path = join(directory, "worktrees", worktree);
     if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
-    entries(path).filter((file) => file.startsWith("config")).forEach((file) => include(join(path, file)));
+    entries(path).filter((file) => file.startsWith("config") || file === "commondir" || file === "gitdir")
+      .forEach((file) => include(join(path, file)));
   }
+  if (builderPath) include(join(builderPath, ".git"));
   return hash.digest("hex");
 }
 
 const metadataHold = join(state, "git-metadata-hold.json");
-const metadataReason = "Git metadata changed during the builder; restore the Git config and hooks before resuming";
-type GitSnapshot = { directory: string; hash: string };
+const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
+const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
+type GitSnapshot = { directory: string; hash: string; builderPath?: string; refs?: string };
 
-function metadataMatches({ directory, hash }: GitSnapshot) {
+const protectedRefs = () => git(repo, "for-each-ref", "--format=%(refname) %(objectname) %(symref)",
+  `refs/heads/${baseBranch}`, "refs/remotes/");
+const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
+
+function metadataMatches({ directory, hash, builderPath, refs }: GitSnapshot) {
   try {
-    return gitMetadata(directory) === hash;
+    return gitMetadata(directory, builderPath) === hash && (refs === undefined || protectedRefs() === refs);
   } catch {
     return false;
   }
@@ -289,6 +296,7 @@ async function queue(args: string[], minutes: number, log: string, submissionPat
   const nameIndex = args.indexOf("--name") + 1;
   const name = args[nameIndex] += `-${started}`;
   write(submissionFile, name + "\n");
+  // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
   const prefix = submissionPath ? ["/usr/bin/env", `PATH=${submissionPath}`, "mq2"] : ["mq2"];
   const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
@@ -354,12 +362,6 @@ function sweepWorktrees() {
   for (const branch of branches.split("\n")) {
     if (slot.test(branch.slice("repair/".length)) && !checkedOut.has(branch)) git(repo, "branch", "-D", branch);
   }
-}
-
-function cleanCandidate(cwd: string) {
-  const dirty = git(cwd, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching")
-    .split("\n").filter((line) => line && line !== "!! node_modules");
-  if (dirty.length) throw new Error("The builder must commit its entire candidate and leave a clean worktree");
 }
 
 function evidence(handoff: Handoff) {
@@ -500,7 +502,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
         : "";
       const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
-      const snapshot = { directory, hash: gitMetadata(directory) };
+      const snapshot = { directory, builderPath, hash: gitMetadata(directory, builderPath), refs: protectedRefs() };
       save(builderReceipt, { key: handoff.key, id, ...snapshot });
       let failure: string | undefined;
       try {
@@ -511,6 +513,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       } finally {
         if (!metadataMatches(snapshot)) {
           save(metadataHold, snapshot);
+          rmSync(builderReceipt, { force: true });
           return { kind: "needs-sam", reason: metadataReason };
         }
         if (!queueUnresolved()) rmSync(builderReceipt, { force: true });
@@ -519,6 +522,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         if (!queueUnresolved()) handoff.attempts.pop();
         return { kind: "wait", reason: failure };
       }
+      if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
       const answer = read(resultPath);
       if (!answer?.trim()) {
         handoff.attempts.pop();
@@ -526,12 +530,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       }
       const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
       if (escalation) return { kind: "needs-sam", reason: escalation };
-      cleanCandidate(builderPath);
-      revision = git(builderPath, "rev-parse", "HEAD");
-      if (git(builderPath, "rev-parse", "HEAD^") !== base) {
+      revision = git(repo, "-C", repo, "rev-parse", "--verify", `refs/heads/${branch}`);
+      if (git(repo, "show", "-s", "--format=%P", revision) !== base) {
         return { kind: "failed", reason: "Builder must leave one local commit on the approved base" };
       }
-      const result = staticGate(builderPath, base, revision, id);
+      const result = staticGate(repo, base, revision, id);
       if (!result.ok) {
         const reason = `Static gate: ${result.reason}`;
         return { kind: result.needsSam ? "needs-sam" : "failed", reason };
@@ -543,7 +546,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     createWorktree(candidate, base);
     candidateCreated = true;
     const patch = pending ? read(pending.patch) : checked(gitArgs("diff", "--binary", "--no-ext-diff",
-      "--no-textconv", base, revision), candidate);
+      "--no-textconv", base, revision), repo);
     if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
     checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
     const tree = git(candidate, "write-tree");
@@ -672,20 +675,23 @@ function promotionHandoffs() {
 function recoverInterruptedBuilds() {
   const receipt = load<GitSnapshot & { id: string; key: string }>(builderReceipt);
   const changed = receipt && !metadataMatches(receipt);
-  if (changed) save(metadataHold, { directory: receipt.directory, hash: receipt.hash });
+  if (changed) save(metadataHold, receipt);
   for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
     if (terminal(handoff.status) || handoff.status === "accepted") continue;
     const interrupted = receipt?.id === workId(handoff) && receipt.key === handoff.key;
     if (!interrupted && handoff.status !== "building" && handoff.status !== "reviewing") continue;
     const attempt = handoff.attempts.at(-1);
+    const launched = attempt && launcherStarted(attempt.builder);
+    const answeredWithoutLauncher = interrupted && attempt && !launched && existsSync(attempt.builder);
     if (attempt && (interrupted || handoff.status === "building") &&
-        !existsSync(`${attempt.builder}.started`) && !existsSync(attempt.builder)) handoff.attempts.pop();
+        !launched && !existsSync(attempt.builder)) handoff.attempts.pop();
     Object.assign(handoff, interrupted && changed
       ? { status: "needs-sam", note: metadataReason, closedAt: iso(Date.now()) }
-      : { status: "open", note: "Previous pass interrupted" });
+      : answeredWithoutLauncher ? { status: "needs-sam", note: launcherReason, closedAt: iso(Date.now()) }
+        : { status: "open", note: "Previous pass interrupted" });
     saveHandoff(handoff);
   }
-  if (!changed) rmSync(builderReceipt, { force: true });
+  rmSync(builderReceipt, { force: true });
   return changed;
 }
 

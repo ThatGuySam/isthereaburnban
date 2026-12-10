@@ -104,7 +104,10 @@ esac
   }
 });
 
-const landCandidate = (fixture: ReturnType<typeof runner>, onPush: string, onSubmit = "echo q2") => {
+const landCandidate = (
+  fixture: ReturnType<typeof runner>, onPush: string, onSubmit = "echo q2",
+  builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
+) => {
   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
   fixture.mq(`#!/bin/sh
 set -eu
@@ -116,10 +119,12 @@ case "$1" in
       case "$1" in
         --cwd) cd "$2" ;;
         --output) output=$2 ;;
+        --env) export "$2" ;;
       esac
       shift
     done
     if [ "$seat" = codex ]; then
+      ${builderSetup}
       folder=src/worker/sources/ia
       mkdir -p "$folder/fixtures"
       echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
@@ -129,6 +134,7 @@ case "$1" in
       git add src docs
       git commit -qm repair
       echo 'builder completed' > "$output"
+      ${afterBuild}
     else
       echo '{"verdict":"accept","reasons":[]}' > "$output"
     fi
@@ -146,6 +152,40 @@ case "$1" in
 esac
 `);
 };
+
+test("a completed builder without the restricted launcher marker cannot land", () => {
+  const fixture = runner();
+  try {
+    const original = fixture.git("rev-parse", "HEAD");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("launcher") });
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(original);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["commondir", 'printf "%s\\n" ../../. > "$(git rev-parse --git-dir)/commondir"'],
+  ["gitdir", 'echo changed >> "$(git rev-parse --git-dir)/gitdir"'],
+  ["worktree .git", 'echo changed >> .git'],
+  ["local base ref", 'git update-ref refs/heads/v2-cloudflare HEAD~0'],
+  ["remote-tracking ref", 'git update-ref refs/remotes/origin/unexpected HEAD'],
+])("builder changes to %s stop runner Git before landing", (_, change) => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2",
+      "codex exec -s workspace-write", change);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
+    expect(calls).not.toContain("status --porcelain");
+    expect(calls).not.toContain("write-tree");
+  } finally {
+    fixture.cleanup();
+  }
+});
 
 test("landing escalates a remote tip that differs from the reviewed tree or parent", () => {
   const fixture = runner();
