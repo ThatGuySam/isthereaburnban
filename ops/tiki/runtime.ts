@@ -474,17 +474,19 @@ function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
   return landingMismatch(remote);
 }
 
-function builderOptions(folder: string, resultPath: string) {
+function builderOptions(folder: string, resultPath: string, workspace: string) {
   const executable = (name: string) => realpathSync(checked(["/usr/bin/bash", "-c", 'command -v "$1"', "--", name], repo).trim());
   const codex = executable("codex");
   const reads = [dirname(codex), dirname(process.execPath), folder, realpathSync(join(repo, "node_modules"))];
   const filesystem = [ '":root" = "deny"', '":minimal" = "read"', '":slash_tmp" = "deny"',
+    `${JSON.stringify(join(workspace, ".git"))} = "deny"`,
     ...[...new Set(reads)].map((path) => `${JSON.stringify(path)} = "read"`)].join(", ");
   const permissions = `{ extends = ":workspace", filesystem = { ${filesystem} }, network = { enabled = false } }`;
   return [
     "--env", `ITABB_BUILDER_CODEX=${codex}`,
     "--env", `ITABB_BUILDER_PERMISSIONS=${permissions}`,
     "--env", `ITABB_BUILDER_STARTED=${resultPath}.started`,
+    "--env", `ITABB_BUILDER_WORKSPACE=${workspace}`,
   ];
 }
 
@@ -517,12 +519,12 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const n = handoff.attempts.length + 1;
       builderPath = join(worktrees, `${id}-${started}-builder`);
       createExport(builderPath, base);
-      if (command(gitArgs("rev-parse", "--git-dir"), builderPath).ok) throw new Error("Builder export must be outside Git repositories");
+      if (command(gitArgs("rev-parse", "--git-dir"), worktrees).ok) throw new Error("Builder export must be outside Git repositories");
       baseFiles = builderFiles(builderPath);
       symlinkSync(realpathSync(join(repo, "node_modules")), join(builderPath, "node_modules"), "dir");
       const resultPath = join(folder, "builder.log");
       mkdirSync(folder, { recursive: true, mode: 0o700 });
-      const options = builderOptions(folder, resultPath);
+      const options = builderOptions(folder, resultPath, builderPath);
       const promotionTask = handoff.promotion
         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
         : "";
@@ -531,7 +533,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       let failure: string | undefined;
       try {
         failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
-          "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
+          "--prompt", prompt("builder", handoff, promotionTask), "--cwd", worktrees, "--output", resultPath,
           "--name", `itabb-repair-build-${id}`, ...options], BUILDER_MINUTES, join(folder, "builder-job.log"), {
           submissionPath: `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`,
           minutesAfter: reviewWindow + buildMargin,
