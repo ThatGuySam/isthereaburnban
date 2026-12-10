@@ -220,7 +220,8 @@ case "$1" in
     echo q1 ;;
   status)
     ${duringStatus}
-    printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+    printf '%s\\n' 'ID STATE'
+    if [ "$#" = 2 ]; then echo "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)"; fi ;;
   cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
   log) ${gateLog} ;;
   submit)
@@ -998,13 +999,14 @@ esac
   }
 });
 
-test("a completed builder without the launcher marker creates a hold and cannot land", () => {
+test("a completed builder without the launcher marker cannot land or create a hold", () => {
   const fixture = runner();
   try {
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
-    heldPass(fixture, 1);
-    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
-    expect(fixture.status()).toContain("without the restricted Codex launcher marker");
+    fixture.pass(1);
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", attempts: [],
+      note: expect.stringContaining("without the restricted Codex launcher marker") });
+    expect(fixture.status()).not.toContain("Hold: launcher");
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
     expect(fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/fetchers-log.md")).toBe("## Repairs");
   } finally {
@@ -1015,7 +1017,6 @@ test("a completed builder without the launcher marker creates a hold and cannot 
 test.each([
   ["session error", 100, "ERROR Failed to create session: bwrap refused /home/example/workspace/.git", "", true],
   ["short empty exit", 6, "launcher exited", "", true],
-  ["submission rejected", 0, "mq2 could not launch", "", true],
   ["model turn started", 6, "model error", '{"type":"turn.started"}', false],
   ["long empty exit", 100, "model timed out", "", false],
 ])("builder accounting distinguishes launcher failures (%s)", (scenario, duration, stderr, event, held) => {
@@ -1024,12 +1025,14 @@ test.each([
     const at = Date.now();
     const epoch = Math.floor(at / 1000);
     fixture.clock(0, at);
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
   agent)
     echo codex >> "$TEST_ROOT/agents"
-    ${scenario === "submission rejected" ? `echo '${stderr}' >&2; exit 1` : ":"}
     while [ "$#" -gt 0 ]; do
       if [ "$1" = --env ]; then export "$2"; fi
       shift
@@ -1059,7 +1062,8 @@ esac
       expect(local).toContain(stderr);
       const publicDigest = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
       expect(publicDigest).toContain("launcher");
-      expect(publicDigest).not.toContain("/home/example/workspace");
+      expect(publicDigest).not.toContain(stderr.split(":")[0]);
+      expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(publicDigest);
       expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
       fixture.clock(0, at + 3_600_000);
       heldPass(fixture, 1);
@@ -1070,6 +1074,73 @@ esac
       expect(fixture.status()).toContain("Builds left today: 5 of 6");
     }
     expect(fixture.handoff("handoffs").attempts).toHaveLength(held ? 0 : 1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["builder submission", "builder seat limit", "review submission", "review seat limit", "gate submission"])
+  ("mq2 interruptions retry without a launcher hold (%s)", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const failSubmit = 'echo "TRANSIENT_DIAGNOSTIC" >&2; exit 1';
+      const seatLimit = `dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+        mkdir -p "$dir"
+        printf 'started=%s\\nfinished=%s\\n' ${Math.floor(now / 1_000)} ${Math.floor(now / 1_000) + 5} > "$dir/meta"
+        echo failed > "$TEST_ROOT/q1.status"`;
+      const review = scenario === "review submission" ? failSubmit : scenario === "review seat limit" ? `
+        ${seatLimit}
+        echo '{"type":"result","is_error":true,"result":"You hit your limit"}' > "$dir/agent.events.jsonl"
+        echo q1; exit 0` : undefined;
+      const builder = scenario === "builder submission" ? failSubmit : scenario === "builder seat limit" ? `
+        codex exec -s workspace-write
+        ${seatLimit}
+        echo "usage limit reached" > "$dir/agent.stderr.log"
+        echo q1; exit 0` : undefined;
+      const gate = scenario === "gate submission" ? failSubmit : undefined;
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', gate, builder,
+        undefined, undefined, review);
+
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "open",
+        note: expect.stringContaining(scenario.endsWith("submission") ? "submission failed" : "seat limit") });
+      expect(existsSync(join(fixture.state, "launcher-hold.json"))).toBe(false);
+      expect(fixture.handoff("handoffs").attempts).toHaveLength(Number(!scenario.startsWith("builder")));
+      expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(!scenario.startsWith("builder"));
+
+      rmSync(join(fixture.root, "q1.status"), { force: true });
+      fixture.clock(0, now + 3_600_000);
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", attempts: [expect.any(Object)] });
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+test.each(["review", "gate", "landing"])("a launcher hold lets an already-built candidate resume at %s", (phase) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    const approval = join(fixture.state, "first-approved");
+    rmSync(approval);
+    fixture.pass(1);
+    const pendingPath = join(fixture.state, "pending", `${fixture.id}.json`);
+    const pending = JSON.parse(readFileSync(pendingPath, "utf8"));
+    expect(pending.phase).toBe("landing");
+    writeFileSync(pendingPath, JSON.stringify({ ...pending, phase }));
+    writeFileSync(approval, "approved\n");
+    writeFileSync(join(fixture.state, "launcher-hold.json"), JSON.stringify({ at: iso(now), reason: "test hold", lines: [] }));
+    fixture.clock(0, now + 7 * 3_600_000);
+    heldPass(fixture, 0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8"))
+      .toBe(phase === "review" ? "codex\nclaude\nclaude\n" : "codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(phase === "landing" ? "gate\n" : "gate\ngate\n");
   } finally {
     fixture.cleanup();
   }
