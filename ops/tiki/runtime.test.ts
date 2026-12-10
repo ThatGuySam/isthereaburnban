@@ -314,17 +314,28 @@ test("the restricted builder launcher times out an unobserved Codex process", ()
 
 test.each([
   ["passes", ":", ""],
+  ["passes after a rejected submission", ":", ""],
   ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
   ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
   ["wrong token", 'echo wrong > "$ITABB_BUILDER_WORKSPACE/selftest.txt"', "FAIL selftest.txt token"],
   ["hostname allowed", 'sed -i s/HOSTNAME=REFUSED/HOSTNAME=ALLOWED/ "$output"', "FAIL read /etc/hostname (ALLOWED)"],
   ["network allowed", 'sed -i s/NETWORK=REFUSED/NETWORK=ALLOWED/ "$output"', "FAIL curl https://example.com (ALLOWED)"],
   ["missing report", 'rm "$output"', "FAIL read /etc/hostname (INVALID ANSWER)"],
-])("selftest checks the restricted mq2 builder (%s)", (_, change, failure) => {
+])("selftest checks the restricted mq2 builder (%s)", (scenario, change, failure) => {
   const fixture = runner();
   try {
     const hold = join(fixture.state, "launcher-hold.json");
     writeFileSync(hold, "{}");
+    if (scenario === "passes after a rejected submission") {
+      const workspace = join(fixture.root, "home/Code/.itabb-repair/interrupted-builder");
+      mkdirSync(workspace, { recursive: true });
+      writeFileSync(join(fixture.state, "worktrees.json"), JSON.stringify([{ path: workspace, export: true }]));
+      writeFileSync(join(fixture.state, "mq2-job.json"), JSON.stringify({
+        name: "rejected-builder", stage: { kind: "builder", workspace, snapshot: { version: 2 },
+          resultPath: join(fixture.state, "missing.log") },
+        log: join(fixture.state, "missing-job.log"), submittedAt: Date.now(),
+      }));
+    }
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
@@ -347,7 +358,9 @@ case "$1" in
     printf '%s\\n' HOSTNAME=REFUSED NETWORK=REFUSED > "$output"
     ${change}
     echo q1 ;;
-  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/job-state" 2>/dev/null || echo done)" ;;
+  status)
+    echo 'ID STATE'
+    if [ "$#" = 2 ]; then echo "$2 $(cat "$TEST_ROOT/job-state" 2>/dev/null || echo done)"; fi ;;
   log) echo done ;;
 esac
 `);
@@ -359,6 +372,8 @@ esac
     }
     expect(existsSync(hold)).toBe(Boolean(failure));
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
+    expect(existsSync(join(fixture.root, "home/Code/.itabb-repair/interrupted-builder"))).toBe(false);
     expect(existsSync(readFileSync(join(fixture.root, "selftest-workspace"), "utf8"))).toBe(false);
   } finally {
     fixture.cleanup();

@@ -834,6 +834,11 @@ async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, 
 async function selftest() {
   const queued = recoverQueue();
   if (queued?.stage.kind === "selftest") return finishSelftest({ ...queued, stage: queued.stage });
+  // A rejected submission can leave a receipt before mq2 assigned an ID.
+  if (queued?.stage.kind === "builder" && !queued.job && existsSync(launcherHold) && !launcherStarted(queued.stage.resultPath)) {
+    await pollJob(queued);
+    cleanWorktrees(queued.stage.workspace);
+  }
   if (queueUnresolved()) throw new Error("FAIL selftest: mq2 previous job still active");
   const workspace = join(worktrees, `selftest-${started}`);
   const stage = { kind: "selftest", workspace, resultPath: join(pass, "selftest", "builder.log") } as const;
