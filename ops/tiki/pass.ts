@@ -36,10 +36,10 @@ export function classifyFailure(error: string, sourceUrl?: string): Failure {
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const BACKOFF = [6, 24, 72];
-export const PASS_LIMIT = 70 * 60_000;
+export const PASS_LIMIT = 85 * 60_000;
 export const BUILDER_MINUTES = 30;
 export const REVIEWER_MINUTES = 10;
-export const GATE_MINUTES = 25;
+export const GATE_MINUTES = 40;
 export const DEPLOY_MINUTES = 30;
 export const DEPLOY_WINDOW = GATE_MINUTES + DEPLOY_MINUTES;
 const MAX_PROBES = 6;
@@ -55,7 +55,7 @@ export type CoverageSource = Pick<SourceHealth,
 
 type Status = "open" | "building" | "reviewing" | "accepted" | "repaired" | "recovered" | "manual" | "needs-sam";
 export type Attempt = {
-  n: number; at: string; builder: string; gate: string | null; review: string | null; reviewReasons?: string[];
+  n: number; at: string; builder: string; buildReceipt?: string; gate: string | null; review: string | null; reviewReasons?: string[];
 };
 export type Probe = {
   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
