@@ -62,7 +62,7 @@ function harness(source = cedar()) {
     },
     deploy: async () => { calls.push("deploy"); },
     deployment: () => deployed,
-    regression: (note) => calls.push(note),
+    regression: (note) => { calls.push(note); },
     digest: (lines) => { if (lines.length) digests.push(lines); },
     print: (line) => print.push(line),
   };
@@ -72,7 +72,7 @@ function harness(source = cedar()) {
     delay: (hours: number) => { now += hours * HOUR; },
     result: (result: BuildResult) => { buildResult = result; },
     localOk: () => { localOk = true; },
-    deploy: (at: number, healthy = [], failing = [id]) => { deployed = { at: iso(at), commit: "fix", healthy, failing }; },
+    deploy: (at: number, healthy: string[] = [], failing = [id]) => { deployed = { at: iso(at), commit: "fix", healthy, failing }; },
     goesOffline: () => { offline = true; },
     afterCoverage: (next: CoverageSource[]) => { nextCoverage = next; },
     setSources: (next: CoverageSource[]) => { sources = next; },

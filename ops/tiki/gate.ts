@@ -221,7 +221,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
     process.exit(0);
   }
-  const [, , cwd, base, scratch, dependencies, id, kind, ...inputs] = process.argv;
+  const [, , cwd, base, scratch, dependencies, id, kind, ...inputs]: string[] = process.argv;
   testGate(cwd, base, scratch, dependencies, id, kind, {
     tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
   });

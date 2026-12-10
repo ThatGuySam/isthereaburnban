@@ -95,7 +95,8 @@ export type PassEffects = {
   build(handoff: Handoff): Promise<BuildResult>;
   deployment(): Deployment | undefined;
   deploy(sources: CoverageSource[]): Promise<void>;
-  regression(note: string): void;
+  regression(note: string, sourceIds: string[]): void | Promise<void>;
+  verifyRollback?(sources: CoverageSource[]): void;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
@@ -295,6 +296,19 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
   return lines;
 }
 
+export function deploymentRegression(deployment: Deployment, sources: CoverageSource[]) {
+  const healthy = new Set(deployment.healthy);
+  const broken = sources.filter((source) => healthy.has(source.id) && !source.ok &&
+    time(source.lastAttemptedAt) > time(deployment.at) && failureOf(source) === "code");
+  if (broken.length) return { note: `Deploy regression: ${broken[0].id} now fails with code`, sourceIds: broken.map(({ id }) => id) };
+  const failing = sources.filter((source) => source.mode !== "manual" && !source.ok);
+  if (failing.length > deployment.failing.length + 5) {
+    const baseline = new Set(deployment.failing);
+    return { note: "Deploy regression: more than five additional sources are failing",
+      sourceIds: failing.filter(({ id }) => !baseline.has(id)).map(({ id }) => id) };
+  }
+}
+
 export async function runPass(options: PassOptions, effects: PassEffects, started = effects.now()) {
   const inTime = () => effects.now() < started + PASS_LIMIT;
   let probes = 0;
@@ -317,26 +331,19 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   }
   effects.coverageFailures();
   effects.saveCoverage(sources);
+  if (!options.dryRun) effects.verifyRollback?.(sources);
   if (options.source && !sources.some(({ id }) => id === options.source)) throw new Error(`Unknown coverage source: ${options.source}`);
   const selected = options.source ? sources.filter(({ id }) => id === options.source) : sources;
   const deployment = effects.deployment();
+  const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources) : undefined;
   for (const source of selected) {
     const handoff = reconcile(source, handoffs.get(source.id), started, effects);
     if (!handoff) continue;
-    verify(handoff, source, deployment, started);
+    if (!options.autoDeploy || !regression) verify(handoff, source, deployment, started);
     handoffs.set(source.id, handoff);
     effects.save(handoff);
   }
-  let regression: string | undefined;
-  if (deployment && started - time(deployment.at) <= 2 * HOUR) {
-    const baseline = new Set(deployment.healthy);
-    const newlyBroken = sources.find((source) => baseline.has(source.id) && !source.ok &&
-      time(source.lastAttemptedAt) > time(deployment.at) && failureOf(source) === "code");
-    const count = sources.filter((source) => source.mode !== "manual" && !source.ok).length;
-    if (newlyBroken) regression = `Deploy regression: ${newlyBroken.id} now fails with code`;
-    else if (count > deployment.failing.length + 5) regression = "Deploy regression: more than five additional sources are failing";
-    if (regression && !options.dryRun) effects.regression(regression);
-  }
+  if (regression && !options.dryRun) await effects.regression(regression.note, regression.sourceIds);
   const candidates = [...handoffs.values()].filter((entry) => entry.status === "open" &&
     selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
     time(entry.nextAttemptAt) <= started);
@@ -387,7 +394,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     effects.save(handoff);
   }
   if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
-  if (options.dryRun || !inTime()) return;
+  if (options.dryRun || (!inTime() && !regression)) return;
   const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
   let deployError: string | undefined;
@@ -400,7 +407,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       deployError = error instanceof Error ? error.message : String(error);
     }
   }
-  if (!inTime() && !deployError) return;
+  if (!inTime() && !deployError && !regression) return;
   const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment(), !options.autoDeploy);
   if (regression) lines.push("deploy: regression");
   if (deployError) lines.push(`deploy: blocked (${deployError})`);
