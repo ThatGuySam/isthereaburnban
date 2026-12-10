@@ -123,7 +123,7 @@ export const akNixleNotices: ActiveSource[] = publisherNames.map((name) => {
     mode: "positive-only", coverage: "restrictions", reportingFips: [fips], keepRowLinks: true,
     cadence: { kind: "hourly" }, staleMs: RECHECK_WINDOW,
     async fetch({ now }) {
-      const read = pacedTextReader({ headers: { accept: "text/html" }, maxBytes: 150_000, maxResponseAgeMs: 15 * 60 * 1000, redirect: "error" });
+      const read = pacedTextReader({ headers: { accept: "text/html" }, maxBytes: 150_000, maxResponseAgeMs: 15 * 60 * 1000, redirect: "manual" });
       return { rows: await parseAkNixleNotice(name, await read(sourceUrl), read, now) };
     },
   };

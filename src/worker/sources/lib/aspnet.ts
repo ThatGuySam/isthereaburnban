@@ -25,7 +25,7 @@ export function webFormsPost(html: string, pageUrl: string, eventTarget: string,
 
 export function postBack(html: string, pageUrl: string, eventTarget: string, eventArgument?: string, fields?: Record<string, string>, cookie?: string): Promise<string> {
   const { url, body } = webFormsPost(html, pageUrl, eventTarget, eventArgument, fields);
-  return getText(url, { method: "POST", body, headers: cookie ? { cookie } : undefined, redirect: "error" });
+  return getText(url, { method: "POST", body, headers: cookie ? { cookie } : undefined, redirect: "manual" });
 }
 
 /** Read a server-rendered Syncfusion grid's literal JSON array. Never execute the page's script. */
