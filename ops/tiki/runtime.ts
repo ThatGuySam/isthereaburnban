@@ -117,6 +117,7 @@ const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
 type GitSnapshot = { directory: string; hash: string; version?: number };
+type MetadataHold = GitSnapshot & { at?: string };
 
 const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
 
@@ -129,10 +130,10 @@ function metadataMatches({ version, directory, hash }: GitSnapshot) {
 }
 
 function metadataBlocked() {
-  const hold = load<GitSnapshot>(metadataHold);
-  if (!hold) return false;
-  if (!metadataMatches(hold)) return true;
-  rmSync(metadataHold);
+  if (!existsSync(metadataHold)) return false;
+  const hold = readHold<MetadataHold>(metadataHold);
+  if (!hold || !metadataMatches(hold)) return true;
+  rmSync(metadataHold, { force: true });
   return false;
 }
 
@@ -462,7 +463,9 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
 function checkBuilderMetadata(stage: QueueStage) {
   if (stage.kind !== "builder") return;
   if (stage.snapshot.version !== metadataVersion) return oldSnapshot;
-  if (!existsSync(metadataHold) && !metadataMatches(stage.snapshot)) save(metadataHold, stage.snapshot);
+  if (!existsSync(metadataHold) && !metadataMatches(stage.snapshot)) {
+    save(metadataHold, { ...stage.snapshot, at: iso(Date.now()) } satisfies MetadataHold);
+  }
 }
 
 function builderExportSizeError(path: string, running: boolean) {
@@ -1045,7 +1048,10 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
 }
 
 function recordRegression(current: RunnerDeployment | undefined, note: string) {
-  save(regressionFile, { note, commit: current?.commit, at: iso(Date.now()) });
+  const previous = readHold<DeployHold>(regressionFile);
+  const commit = current?.commit;
+  const at = (previous?.commit === commit ? previous?.at : undefined) ?? iso(Date.now());
+  save(regressionFile, { note, commit, at });
 }
 
 function recordRollback(current: RunnerDeployment, rollback: Rollback, detail: string) {
@@ -1226,64 +1232,81 @@ async function deploy(forceReviewed?: string) {
   }
 }
 
-function deployHolds() {
-  const directory = join(state, "deploy");
-  return entries(directory).filter((file) => file.endsWith(".json") && file !== "last.json").map((file) => {
-    const label = `deploy/${file}`;
-    try {
-      const hold = load<{ note?: string; at?: string; commit?: string }>(join(directory, file));
-      return [label, hold?.note, hold?.commit, hold?.at].filter(Boolean).join(" ");
-    } catch {
-      return `${label} (unreadable)`;
-    }
-  });
+type Hold = { kind: string; at: string; line: string };
+type DeployHold = { note?: string; at?: string; commit?: string };
+
+function readHold<T>(path: string) {
+  try {
+    return load<T>(path);
+  } catch {
+    return undefined;
+  }
 }
 
-function digest(lines: string[]) {
-  const now = Date.now();
-  const date = day(now);
-  const folder = join(state, "digest");
-  const last = join(folder, "last-sent");
-  const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(now);
-  const promoted = new Map(promotionHandoffs().map((entry) => [entry.promotion, entry.status]));
-  lines.push(...promotionFiles().map((file) => file.slice(0, -5))
-    .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
-    .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
-  const interrupted = load<{ at: string }>(interruptedPass);
-  lines.push(...deployHolds(), ...passNotes, ...queueNotices());
-  if (existsSync(metadataHold)) lines.push(metadataReason);
-  if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
-  if (!lines.length) return;
-  const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
-  write(join(pass, "status.md"), body);
-  if (!inTime() || existsSync(metadataHold) ||
-      ((!interrupted || coverageFailureCount() > 0) && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
-  const path = join(folder, `${date}.md`);
-  write(path, body);
-  const base = tip();
-  const target = "docs/repair-status.md";
-  const current = command(gitArgs("show", `${base}:${target}`), repo);
-  if (current.output === body) {
-    write(last, date + "\n");
-    rmSync(interruptedPass, { force: true });
-    rmSync(queueNoticesFile, { force: true });
-    return;
+function repairHolds(): Hold[] {
+  const directory = join(state, "deploy");
+  const holds = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
+    .flatMap((file) => {
+      const path = join(directory, file);
+      const stat = lstatSync(path, { throwIfNoEntry: false });
+      if (!stat) return [];
+      const kind = `deploy/${file}`;
+      const hold = readHold<DeployHold>(path);
+      const at = hold?.at ?? iso(stat.mtimeMs);
+      const label = hold ? kind : `${kind} (unreadable)`;
+      const line = [label, `(started ${at})`, hold?.note, hold?.commit].filter(Boolean).join(" ");
+      return [{ kind, at, line }];
+    });
+  const stat = lstatSync(metadataHold, { throwIfNoEntry: false });
+  if (stat) {
+    const hold = readHold<MetadataHold>(metadataHold);
+    const at = hold?.at ?? iso(stat.mtimeMs);
+    const stale = hold && hold.version !== metadataVersion;
+    const kind = "Git metadata hold";
+    const remove = "rm -- '" + metadataHold.replaceAll("'", "'\\''") + "'";
+    const line = stale ? `${kind} (stale, started ${at}). Remove with: ${remove}`
+      : `${kind} (started ${at}). ${metadataReason}`;
+    holds.unshift({ kind, at, line });
   }
-  const checkout = join(worktrees, `digest-${started}`);
-  createWorktree(checkout, base);
+  return holds;
+}
+
+function publishDigest(body: string) {
+  const target = "docs/repair-status.md";
+  const isolated = existsSync(metadataHold);
+  const folder = join(state, "digest");
+  const checkout = isolated ? join(folder, "publish-checkout") : join(worktrees, `digest-${started}`);
   try {
+    if (isolated) {
+      // Use the literal origin and a fresh Git directory while the repo's metadata is held.
+      const origin = git(repo, "config", "--local", "--no-includes", "--get", "remote.origin.url");
+      if (!/^(https:\/\/|ssh:\/\/|[^/:\s]+@[^/:\s]+:|\/)/.test(origin)) {
+        throw new Error("Digest publication needs a direct HTTPS, SSH or absolute local origin");
+      }
+      rmSync(checkout, { recursive: true, force: true });
+      git(folder, "clone", "--depth=1", "--no-local", "--no-tags", "--template=", "--origin", "origin",
+        "--branch", baseBranch, "--", origin, checkout);
+      if (read(join(checkout, target)) === body) return false;
+      for (const key of ["user.name", "user.email"]) {
+        const local = command(gitArgs("config", "--local", "--no-includes", "--get", key), repo);
+        if (local.ok) git(checkout, "config", "--local", key, local.output.trimEnd());
+      }
+    } else {
+      const base = tip();
+      if (command(gitArgs("show", `${base}:${target}`), repo).output === body) return false;
+      createWorktree(checkout, base);
+    }
     write(join(checkout, target), body);
-    if (!inTime()) return;
     console.log(checked(["mq2", "commit", "-m", "docs: update repair status", "--branch", baseBranch,
       "--", target], checkout, { timeout: 180_000 }));
-    write(last, date + "\n");
-    rmSync(interruptedPass, { force: true });
-    rmSync(queueNoticesFile, { force: true });
+    return true;
   } finally {
-    cleanWorktrees(checkout);
+    if (isolated) rmSync(checkout, { recursive: true, force: true });
+    else cleanWorktrees(checkout);
   }
+}
 
-  // Optional notification hook. Install an executable only if local digest delivery is desired.
+function notifyDigest(path: string) {
   const hook = join(config, "notify");
   try {
     accessSync(hook, constants.X_OK);
@@ -1291,6 +1314,43 @@ function digest(lines: string[]) {
     return;
   }
   checked([hook, path], repo);
+}
+
+function digest(lines: string[]) {
+  const now = Date.now();
+  const date = day(now);
+  const folder = join(state, "digest");
+  const last = join(folder, "last-sent");
+  const [lastDate, lastHolds = "[]"] = read(last)?.trimEnd().split("\n", 2) ?? [];
+  const holds = repairHolds();
+  const holdSet = JSON.stringify(holds.map(({ kind, at }) => [kind, at]));
+  const holdsChanged = holdSet !== lastHolds;
+  const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(now);
+  const promoted = new Map(promotionHandoffs().map((entry) => [entry.promotion, entry.status]));
+  lines.push(...promotionFiles().map((file) => file.slice(0, -5))
+    .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
+    .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
+  const interrupted = load<{ at: string }>(interruptedPass);
+  lines.push(...holds.map(({ line }) => line), ...passNotes, ...queueNotices());
+  if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
+  if (!lines.length && !holdsChanged) return;
+  const dated = holds.length ? `Report date ${date}\n\n` : "";
+  const body = "# Repair status\n\n" + dated + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
+  write(join(pass, "status.md"), body);
+  const daily = Number(hour) >= digestHour && lastDate !== date && (inTime() || holds.length > 0);
+  const reportInterruption = !holds.length && interrupted && coverageFailureCount() === 0 && inTime();
+  if (!holdsChanged && !daily && !reportInterruption) return;
+  const path = join(folder, `${date}.md`);
+  write(path, body);
+  let published = false;
+  try {
+    published = publishDigest(body);
+  } finally {
+    if (published || holdsChanged || holds.length) notifyDigest(path);
+  }
+  write(last, `${date}\n${holdSet}\n`);
+  rmSync(interruptedPass, { force: true });
+  rmSync(queueNoticesFile, { force: true });
 }
 
 function queueStatus(receipt: QueueReceipt | undefined, job: string, current: JobStatus) {
@@ -1345,6 +1405,7 @@ async function prepareWork() {
 }
 
 function status() {
+  for (const { line } of repairHolds()) console.log(`Hold: ${line}`);
   const counts = new Map<string, number>();
   const allHandoffs = [...handoffs(), ...promotionHandoffs()];
   for (const handoff of allHandoffs) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
@@ -1355,8 +1416,6 @@ function status() {
   const waiting = allHandoffs.filter((entry) => entry.commit && ["accepted", "manual"].includes(entry.status) &&
     (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
   console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
-  for (const hold of deployHolds()) console.log(`Deploy hold: ${hold}`);
-  if (existsSync(metadataHold)) console.log(metadataReason);
   for (const { path, stuck } of ownedWorktrees()) if (stuck) console.log(`worktree: stuck ${path}`);
   const receipt = queueReceipt();
   const job = receipt?.job ?? read(jobFile)?.trim();
@@ -1406,7 +1465,7 @@ export async function main(args: string[]) {
       return await deploy(forceReviewed);
     }
     mkdirSync(pass, { recursive: true, mode: 0o700 });
-    if (!dryRun && !queueUnresolved() && existsSync(interruptedPass)) {
+    if (!dryRun && !queueUnresolved() && existsSync(interruptedPass) && !repairHolds().length) {
       try {
         digest([]);
       } catch (error) {
@@ -1435,7 +1494,7 @@ export async function main(args: string[]) {
       promote, verifyPromotions, digest, print: console.log,
     };
     await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
-    if (!dryRun && passNotes.size && !existsSync(join(pass, "status.md"))) digest([]);
+    if (!dryRun && !existsSync(join(pass, "status.md"))) digest([]);
     if (!dryRun) rmSync(activePass, { force: true });
   } catch (error) {
     if (!dryRun && (action === "run" || passNotes.size) && !existsSync(join(pass, "status.md"))) {
@@ -1446,5 +1505,9 @@ export async function main(args: string[]) {
       }
     }
     throw error;
+  }
+  if (!dryRun) {
+    const holds = repairHolds();
+    if (holds.length) throw new Error("Repair holds active\n" + holds.map(({ line }) => line).join("\n"));
   }
 }

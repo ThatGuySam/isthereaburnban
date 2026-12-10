@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,8 @@ const deployedWorker = { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", version: "2
 const rollbackWorker = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", version: previousWorker.version };
 const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringify(deployments.map(({ id, version }, index) =>
   ({ id, created_on: iso(index * 1000), versions: [{ percentage: 100, version_id: version }] })).reverse());
+const heldPass = (fixture: ReturnType<typeof runner>, builds = 0, automatic = false) =>
+  expect(() => fixture.pass(builds, automatic)).toThrow("Repair holds active");
 
 function runner() {
   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
@@ -158,7 +160,7 @@ case "$1" in
   log) echo completed ;;
 esac
 `);
-    fixture.pass();
+    heldPass(fixture, 2);
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8").trim().split("\n");
     expect(calls.length).toBeGreaterThan(3);
@@ -410,7 +412,7 @@ test.each([
     fixture.pass(1);
     fixture.git("config", key, value);
     finishQueuedBuilder(fixture);
-    fixture.pass(0);
+    heldPass(fixture);
     expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(true);
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
   } finally {
@@ -418,22 +420,37 @@ test.each([
   }
 });
 
-test("a real hook edit during a queued build holds repairs while coverage keeps running", () => {
+test("a real hook edit during a queued build publishes the hold and fails after monitoring", () => {
   const fixture = runner();
   try {
-    fixture.clock(0, Date.now(), 10);
+    const start = Date.parse("2026-12-10T18:00:00Z");
+    fixture.clock(0, start, 10);
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "config"), "DIGEST_HOUR=23\n");
+    writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
+    writeFileSync(join(fixture.state, "digest/last-sent"), day(start));
     queueBuilder(fixture);
     fixture.pass(1);
     const hook = join(fixture.checkout, ".git/hooks/post-checkout");
-    writeFileSync(hook, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+    writeFileSync(hook, '#!/bin/sh\ntouch "$TEST_ROOT/unexpected-hook"\n', { mode: 0o700 });
     finishQueuedBuilder(fixture);
-    fixture.pass(0);
+    const heldAt = start + 60 * 60_000;
+    fixture.clock(0, heldAt);
+    heldPass(fixture);
     expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(true);
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+    expect(existsSync(join(fixture.state, "coverage", `${iso(heldAt)}.json`))).toBe(true);
+    expect(existsSync(join(fixture.state, "pass-in-progress.json"))).toBe(false);
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    expect(published).toContain(`Git metadata hold (started ${iso(heldAt)})`);
+    expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(published);
+    expect(existsSync(join(fixture.root, "unexpected-hook"))).toBe(false);
+    expect(fixture.status()).toMatch(/^Hold: Git metadata hold/);
 
-    const date = Number(readFileSync(join(fixture.root, "now"), "utf8")) + 3_600_000;
+    const date = heldAt + 3_600_000;
     fixture.clock(0, date);
-    fixture.pass(1);
+    heldPass(fixture, 1);
     expect(existsSync(join(fixture.state, "coverage", `${iso(date)}.json`))).toBe(true);
     expect(readFileSync(join(fixture.state, "passes", iso(date), "status.md"), "utf8")).toContain("Git metadata changed");
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
@@ -442,6 +459,30 @@ test("a real hook edit during a queued build holds repairs while coverage keeps 
     fixture.clock(0, date + 3_600_000);
     expect(() => fixture.pass(0)).toThrow("offline");
     expect(JSON.parse(readFileSync(join(fixture.state, "coverage-failures.json"), "utf8")).count).toBe(1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a stale Git metadata hold prints its removal command and coverage still runs", () => {
+  const fixture = runner();
+  try {
+    const at = Date.parse("2026-12-10T18:00:00Z");
+    fixture.clock(0, at);
+    queueBuilder(fixture);
+    const path = join(fixture.state, "git-metadata-hold.json");
+    writeFileSync(path, JSON.stringify({ version: 2, directory: join(fixture.checkout, ".git"), hash: "old" }));
+    utimesSync(path, new Date(at), new Date(at));
+    const removal = `rm -- '${path}'`;
+    expect(fixture.status()).toContain(`Git metadata hold (stale, started ${iso(at)})`);
+    expect(fixture.status()).toContain(removal);
+    heldPass(fixture);
+    expect(existsSync(join(fixture.state, "coverage", `${iso(at)}.json`))).toBe(true);
+    expect(readFileSync(join(fixture.state, "passes", iso(at), "status.md"), "utf8")).toContain(removal);
+    expect(existsSync(path)).toBe(true);
+    rmSync(path);
+    fixture.clock(0, at + 3_600_000);
+    fixture.pass(0);
   } finally {
     fixture.cleanup();
   }
@@ -1255,7 +1296,7 @@ test("a failure in the deploy's hourly run needs a later failed attempt to trigg
     source.lastAttemptedAt = iso(NEXT_ATTEMPT);
     writeFileSync(path, JSON.stringify(coverage));
     fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
   } finally {
     fixture.cleanup();
@@ -1271,16 +1312,16 @@ test("a fresh post-deploy code regression rolls back once and verifies coverage"
     const receipt = JSON.parse(readFileSync(join(fixture.root, "deploy-before.json"), "utf8"));
     expect(receipt.previousWorker).toEqual(previousWorker);
 
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(readState("regression.json").note).toContain("awaiting fresh coverage");
     expect(() => fixture.deploy()).toThrow("Resolve the recorded deploy regression");
     source.ok = true;
     source.lastAttemptedAt = iso(Date.parse(readState("last.json").rollback.at) + 1000);
     fixture.clock(0, Date.parse(source.lastAttemptedAt) + 1000);
     writeFileSync(path, JSON.stringify(coverage));
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(readState("regression.json").note).toContain("rollback verified by coverage");
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     const calls = readFileSync(join(fixture.root, "wrangler.calls"), "utf8");
     expect(calls.match(/wrangler rollback /g)).toHaveLength(1);
     expect(calls).toMatch(new RegExp(`/rollback-\\d+ wrangler rollback ${previousWorker.version} --message `));
@@ -1311,7 +1352,7 @@ test("a queued builder leaves time to detect and roll back a post-deploy regress
     writeFileSync(path, JSON.stringify(coverage));
     const monitoringPass = DEPLOY_AT + 105 * 60_000;
     fixture.clock(0, monitoringPass, 1);
-    fixture.pass(1, true);
+    heldPass(fixture, 1, true);
     const deployment = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
     expect(deployment.rollback).toMatchObject({ sourceIds: [broken.id], at: iso(monitoringPass), status: "coverage" });
     expect(Number(readFileSync(join(fixture.root, "now"), "utf8")) - monitoringPass).toBeLessThanOrEqual(3 * 60_000);
@@ -1319,7 +1360,7 @@ test("a queued builder leaves time to detect and roll back a post-deploy regress
     Object.assign(broken, { ok: true, lastAttemptedAt: iso(monitoringPass + 4 * 60_000) });
     writeFileSync(path, JSON.stringify(coverage));
     fixture.clock(0, monitoringPass + 5 * 60_000, 1);
-    fixture.pass(1, true);
+    heldPass(fixture, 1, true);
     expect(JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8")).rollback.status).toBe("verified");
     expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
@@ -1333,7 +1374,7 @@ test("a rolled-back commit cannot exempt a landing mismatch", () => {
   const fixture = runner();
   try {
     const { deployed } = deployAndRegress(fixture);
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     const deployDir = join(fixture.state, "deploy");
     const receipt = JSON.parse(readFileSync(join(deployDir, "last.json"), "utf8"));
     expect(receipt.rolledBack).toBe(true);
@@ -1356,7 +1397,7 @@ test("rollback verification reports recovered, failing, and unconfirmed sources"
     }
     coverage.sources[1].cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
     writeFileSync(path, JSON.stringify(coverage));
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(fixture.status()).toContain("awaiting fresh coverage");
 
     const attempted = NEXT_ATTEMPT + 60 * 60_000;
@@ -1367,11 +1408,11 @@ test("rollback verification reports recovered, failing, and unconfirmed sources"
     coverage.sources[2].ok = false;
     writeFileSync(path, JSON.stringify(coverage));
     fixture.clock(0, attempted + 30 * 60_000);
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(fixture.status()).toContain("awaiting fresh coverage");
 
     fixture.clock(0, NEXT_ATTEMPT + 211 * 60_000);
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     const digest = fixture.status();
     expect(digest).toContain("recovered: additional-2, additional-3, additional-4");
     expect(digest).toContain("still failing: additional-1");
@@ -1388,7 +1429,7 @@ test("rollback verification skips a source scheduled beyond three hours", () => 
     const { path, coverage, source } = deployAndRegress(fixture);
     source.cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
     writeFileSync(path, JSON.stringify(coverage));
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     expect(fixture.status()).toContain(`no fresh attempt within 3 hours: ${fixture.id}`);
     expect(fixture.status()).not.toContain("awaiting fresh coverage");
   } finally {
@@ -1413,7 +1454,7 @@ test("six new failures trigger rollback and verify on the next coverage fetch", 
       entry.lastAttemptedAt = iso(NEXT_ATTEMPT + 31 * 60_000);
     }
     writeFileSync(join(fixture.root, "coverage-after-rollback.json"), JSON.stringify(coverage));
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
     const note = JSON.parse(readFileSync(join(fixture.state, "deploy/regression.json"), "utf8")).note;
     expect(note).toContain("more than five additional sources are failing");
     expect(note).toContain("rollback verified by coverage");
@@ -1428,8 +1469,8 @@ test("a failed rollback command leaves a hold and is never retried for that depl
   try {
     deployAndRegress(fixture);
     writeFileSync(join(fixture.root, "rollback-fails"), "");
-    fixture.pass(0, true);
-    fixture.pass(0, true);
+    heldPass(fixture, 0, true);
+    heldPass(fixture, 0, true);
     expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
     expect(fixture.status()).toContain("rollback could not be confirmed; deploy held");
   } finally {
@@ -1448,7 +1489,7 @@ test.each(["AUTO_DEPLOY=0", "external deployment", "legacy receipt"])("a regress
       delete deployed.worker;
       writeFileSync(join(fixture.state, "deploy/last.json"), JSON.stringify(deployed));
     }
-    fixture.pass(0, scenario !== "AUTO_DEPLOY=0");
+    heldPass(fixture, 0, scenario !== "AUTO_DEPLOY=0");
     expect(fixture.status()).toContain("Deploy regression");
     expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
   } finally {
@@ -1456,24 +1497,47 @@ test.each(["AUTO_DEPLOY=0", "external deployment", "legacy receipt"])("a regress
   }
 });
 
-test("deploy holds appear in status and in each pass digest", () => {
+test("deploy and regression holds publish daily and whenever the hold set changes", () => {
   const fixture = runner();
   try {
+    const at = Date.parse("2026-12-10T19:00:00Z");
+    const hour = 3_600_000;
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const tip = () => fixture.git("--git-dir", join(fixture.root, "remote"), "rev-parse", "v2-cloudflare");
+    queueBuilder(fixture);
+    fixture.clock(0, at);
+    writeFileSync(join(fixture.state, "digest/last-sent"), day(at));
     const deploy = join(fixture.state, "deploy");
     mkdirSync(deploy);
-    writeFileSync(join(deploy, "regression.json"), JSON.stringify({ note: "new code failures" }));
-    writeFileSync(join(deploy, "in-progress.json"), JSON.stringify({ commit: "a".repeat(40) }));
+    writeFileSync(join(deploy, "in-progress.json"), JSON.stringify({ commit: "a".repeat(40), at: iso(at) }));
     writeFileSync(join(deploy, "unreadable.json"), "{");
+    heldPass(fixture);
+    expect(published()).toContain(`deploy/in-progress.json (started ${iso(at)})`);
+    expect(published()).toContain("deploy/unreadable.json (unreadable)");
+    const first = tip();
+
+    fixture.clock(0, at + hour);
+    heldPass(fixture);
+    expect(tip()).toBe(first);
+    writeFileSync(join(deploy, "regression.json"), JSON.stringify({ note: "new code failures", at: iso(at + 2 * hour) }));
+
+    fixture.clock(0, at + 2 * hour);
+    heldPass(fixture);
+    expect(published()).toContain(`deploy/regression.json (started ${iso(at + 2 * hour)}) new code failures`);
+    expect(published()).not.toContain("pass: interrupted");
+    expect(fixture.status()).toMatch(/^Hold: deploy\/in-progress\.json/);
+    const second = tip();
+    expect(second).not.toBe(first);
+
+    fixture.clock(0, at + 24 * hour);
+    heldPass(fixture);
+    expect(tip()).not.toBe(second);
+    expect(published()).toContain("deploy/regression.json");
+
+    rmSync(deploy, { recursive: true });
+    fixture.clock(0, at + 25 * hour);
     fixture.pass(0);
-    fixture.pass(0);
-    const passes = readdirSync(join(fixture.state, "passes"));
-    expect(passes).toHaveLength(2);
-    for (const output of [fixture.status(), ...passes.map((pass) => readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))]) {
-      expect(output).toContain("deploy/regression.json new code failures");
-      expect(output).toContain(`deploy/in-progress.json ${"a".repeat(40)}`);
-      expect(output).toContain("deploy/unreadable.json (unreadable)");
-      expect(output).not.toContain("pass: interrupted");
-    }
+    expect(published()).not.toContain("deploy/regression.json");
   } finally {
     fixture.cleanup();
   }
