@@ -9,6 +9,12 @@ import { waitForJob } from "./runtime";
 // These integration tests start local Git and runner subprocesses, including inside the gate.
 setDefaultTimeout(30_000);
 
+const previousWorker = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", version: "11111111-1111-4111-8111-111111111111" };
+const deployedWorker = { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", version: "22222222-2222-4222-8222-222222222222" };
+const rollbackWorker = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", version: previousWorker.version };
+const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringify(deployments.map(({ id, version }) =>
+  ({ id, versions: [{ percentage: 100, version_id: version }] })));
+
 function runner() {
   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
   const checkout = join(root, "checkout");
@@ -51,6 +57,36 @@ function runner() {
       id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
       failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
     }] }));
+    put(join(root, "worker-history.json"), workerHistory(previousWorker));
+    put(join(root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker));
+    put(join(root, "worker-rolled-back.json"), workerHistory(previousWorker, deployedWorker, rollbackWorker));
+    put(join(root, "worker-deploy-event.json"), JSON.stringify({ type: "deploy", version: 1, version_id: deployedWorker.version }));
+    put(join(bin, "bunx"), `#!/bin/sh
+set -eu
+printf '%s %s\\n' "$PWD" "$*" >> "$TEST_ROOT/wrangler.calls"
+case "$*" in
+  'wrangler deployments list --json') cat "$TEST_ROOT/worker-history.json" ;;
+  'wrangler rollback ${previousWorker.version} --message '*)
+    [ -L "$PWD/node_modules" ]
+    [ ! -e "$PWD/gate-write" ]
+    [ ! -e "$TEST_ROOT/rollback-fails" ]
+    cp "$TEST_ROOT/worker-rolled-back.json" "$TEST_ROOT/worker-history.json"
+    if [ -f "$TEST_ROOT/coverage-after-rollback.json" ]; then
+      cp "$TEST_ROOT/coverage-after-rollback.json" "$TEST_ROOT/coverage.json"
+    fi ;;
+  *) exit 98 ;;
+esac
+`, 0o700);
+    put(join(bin, "finish-test-deploy"), `#!/bin/sh
+set -eu
+while [ "$1" != -- ]; do
+  case "$1" in WRANGLER_OUTPUT_FILE_PATH=*) receipt=\${1#WRANGLER_OUTPUT_FILE_PATH=} ;; esac
+  shift
+done
+cp "$ITABB_REPAIR_STATE/deploy/in-progress.json" "$TEST_ROOT/deploy-before.json"
+cp "$TEST_ROOT/worker-deploy-event.json" "$receipt"
+cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
+`, 0o700);
     put(join(bin, "curl"), '#!/bin/sh\nexec cat "$TEST_ROOT/coverage.json"\n', 0o700);
     put(join(bin, "codex"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_ROOT/builder.args"\n', 0o700);
     put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nif [ -f "$TEST_ROOT/builder-finished" ]; then printf "%s %s\\n" "$PWD" "$*" >> "$TEST_ROOT/git.after-builder"; fi\nexec /usr/bin/git "$@"\n', 0o700);
@@ -71,7 +107,8 @@ function runner() {
   return {
     root, checkout, state, id, git,
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
-    pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
+    pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
+      `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     status: () => run("bash", "ops/tiki/repair", "status"),
     preload: (source: string) => {
@@ -447,8 +484,12 @@ set -eu
 case "$1" in
   submit)
     class=$3
-    while [ "$1" != -- ]; do shift; done
-    if [ "$class" = test ]; then echo passed > "$6/result"; fi
+    if [ "$class" = test ]; then
+      while [ "$1" != -- ]; do shift; done
+      echo passed > "$6/result"
+    else
+      finish-test-deploy "$@"
+    fi
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
   log) echo done ;;
@@ -533,6 +574,7 @@ case "$1" in
   submit)
     class=$3
     deploy_path=$7
+    if [ "$class" = build ]; then finish-test-deploy "$@"; fi
     while [ "$1" != -- ]; do shift; done
     shift
     if [ "$class" = test ]; then
@@ -560,8 +602,132 @@ esac
     fixture.git("add", "unrelated.md");
     fixture.git("commit", "-qm", "contributor update");
     fixture.git("push", "-q", "origin", "v2-cloudflare");
+    const nextWorker = { id: rollbackWorker.id, version: "33333333-3333-4333-8333-333333333333" };
+    writeFileSync(join(fixture.root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker, nextWorker));
+    writeFileSync(join(fixture.root, "worker-deploy-event.json"), JSON.stringify({ type: "deploy", version: 1, version_id: nextWorker.version }));
     fixture.deploy();
     expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+function deployAndRegress(fixture: ReturnType<typeof runner>) {
+  const path = join(fixture.root, "coverage.json");
+  const coverage = JSON.parse(readFileSync(path, "utf8"));
+  const source = coverage.sources[0];
+  source.ok = true;
+  writeFileSync(path, JSON.stringify(coverage));
+  fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    if [ "$3" = build ]; then
+      finish-test-deploy "$@"
+    else
+      while [ "$1" != -- ]; do shift; done
+      touch "$5/gate-write"
+      echo passed > "$6/result"
+    fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+  fixture.deploy();
+  const deployed = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
+  source.ok = false;
+  source.failure = "code";
+  source.lastAttemptedAt = iso(Date.parse(deployed.at) + 1);
+  writeFileSync(path, JSON.stringify(coverage));
+  return { path, coverage, source, deployed };
+}
+
+test("automatic rollback records the prior Worker, waits for fresh coverage, and runs once", () => {
+  const fixture = runner();
+  try {
+    const { path, coverage, source, deployed } = deployAndRegress(fixture);
+    const readState = (file: string) => JSON.parse(readFileSync(join(fixture.state, "deploy", file), "utf8"));
+    expect(deployed.worker).toEqual({ previousVersion: previousWorker.version, current: deployedWorker });
+    const receipt = JSON.parse(readFileSync(join(fixture.root, "deploy-before.json"), "utf8"));
+    expect(receipt.previousWorker).toEqual(previousWorker);
+
+    fixture.pass(0, true);
+    expect(readState("regression.json").note).toContain("awaiting fresh coverage");
+    expect(() => fixture.deploy()).toThrow("Resolve the recorded deploy regression");
+    source.ok = true;
+    source.lastAttemptedAt = iso(Date.parse(readState("last.json").rollback.at) + 1000);
+    writeFileSync(path, JSON.stringify(coverage));
+    fixture.pass(0, true);
+    expect(readState("regression.json").note).toContain("rollback verified by coverage");
+    fixture.pass(0, true);
+    const calls = readFileSync(join(fixture.root, "wrangler.calls"), "utf8");
+    expect(calls.match(/wrangler rollback /g)).toHaveLength(1);
+    expect(calls).toMatch(new RegExp(`/rollback-\\d+ wrangler rollback ${previousWorker.version} --message `));
+    const latest = readdirSync(join(fixture.state, "passes")).at(-1)!;
+    expect(readFileSync(join(fixture.state, "passes", latest, "status.md"), "utf8")).toContain("rollback verified by coverage");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("six new failures trigger rollback and verify on the next coverage fetch", () => {
+  const fixture = runner();
+  try {
+    fixture.pass(0);
+    const handoff = fixture.handoff("handoffs");
+    Object.assign(handoff, { status: "accepted", acceptedAt: iso(Date.now()), commit: fixture.git("rev-parse", "HEAD") });
+    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+    const { path, coverage, source, deployed } = deployAndRegress(fixture);
+    source.ok = true;
+    source.lastAttemptedAt = iso(Date.parse(deployed.at) + 1000);
+    for (let index = 0; index < 6; index++) {
+      coverage.sources.push({ ...source, id: `additional-${index}`, ok: false, failure: "parse" });
+    }
+    writeFileSync(path, JSON.stringify(coverage));
+    for (const entry of coverage.sources) {
+      entry.ok = true;
+      entry.lastAttemptedAt = iso(Date.now() + 60_000);
+    }
+    writeFileSync(join(fixture.root, "coverage-after-rollback.json"), JSON.stringify(coverage));
+    fixture.pass(0, true);
+    const note = JSON.parse(readFileSync(join(fixture.state, "deploy/regression.json"), "utf8")).note;
+    expect(note).toContain("more than five additional sources are failing");
+    expect(note).toContain("rollback verified by coverage");
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a failed rollback command leaves a hold and is never retried for that deploy", () => {
+  const fixture = runner();
+  try {
+    deployAndRegress(fixture);
+    writeFileSync(join(fixture.root, "rollback-fails"), "");
+    fixture.pass(0, true);
+    fixture.pass(0, true);
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
+    expect(fixture.status()).toContain("rollback could not be confirmed; deploy held");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["AUTO_DEPLOY=0", "external deployment", "legacy receipt"])("a regression only reports with %s", (scenario) => {
+  const fixture = runner();
+  try {
+    const { deployed } = deployAndRegress(fixture);
+    if (scenario === "external deployment") {
+      writeFileSync(join(fixture.root, "worker-history.json"), workerHistory(previousWorker, deployedWorker,
+        { ...rollbackWorker, version: deployedWorker.version }));
+    } else if (scenario === "legacy receipt") {
+      delete deployed.worker;
+      writeFileSync(join(fixture.state, "deploy/last.json"), JSON.stringify(deployed));
+    }
+    fixture.pass(0, scenario !== "AUTO_DEPLOY=0");
+    expect(fixture.status()).toContain("Deploy regression");
+    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
   } finally {
     fixture.cleanup();
   }
