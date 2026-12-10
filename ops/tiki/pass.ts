@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import type { SourceHealth } from "../../src/shared/types";
 import type { Cadence } from "../../src/worker/sources/types";
 
@@ -130,7 +131,7 @@ export function ready(source: CoverageSource, now: number): boolean {
   const first = time(source.failedSince ?? source.lastAttemptedAt);
   const last = time(source.lastAttemptedAt ?? source.failedSince);
   const age = now - first;
-  if (!(age >= 0 && last >= first)) return false;
+  if (!(age >= 0 && last >= first && last <= now)) return false;
 
   switch (failureOf(source)) {
     case "rule-changed":
@@ -215,13 +216,14 @@ function verify(handoff: Handoff, source: CoverageSource, deploy: Deployment | u
   }
 }
 
-function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number) {
+function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number, deployed?: Deployment) {
   const lines: string[] = [];
   for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
     const { sourceId, status, commit, note, closedAt } = handoff;
-    if (status === "accepted" && commit) lines.push(`${sourceId}: accepted ${commit.slice(0, 12)}`);
-    if ((status === "needs-sam" && day(time(closedAt)) === day(now)) ||
-        note?.startsWith("Fix failed live") || note?.startsWith("mq2 ")) {
+    if ((status === "accepted" || status === "manual") && commit &&
+        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${sourceId}: accepted ${commit.slice(0, 12)}`);
+    if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||
+        note?.startsWith("Fix failed live") || note?.startsWith("mq2 ") || note?.startsWith("First repair awaits review")) {
       lines.push(`${sourceId}: ${note ?? status}`);
     }
   }
@@ -243,7 +245,7 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const count = effects.coverageFailures(reason);
-    if (!options.dryRun) effects.digest(digestLines([...handoffs.values()], [], started, count));
+    if (!options.dryRun) effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment()));
     throw error;
   }
   effects.coverageFailures();
@@ -333,7 +335,14 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
   if (options.autoDeploy && !regression && entries.some((entry) =>
     (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
-  const lines = digestLines(entries, sources, effects.now(), 0);
+  const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
   if (regression) lines.push(regression);
   effects.digest(lines);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  void import("./runtime").then(({ main }) => main(process.argv.slice(2))).catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
 }

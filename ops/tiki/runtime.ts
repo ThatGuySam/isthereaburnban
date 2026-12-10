@@ -1,0 +1,554 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync,
+  symlinkSync, writeFileSync, appendFileSync, accessSync, constants } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { USER_AGENT } from "../../src/worker/sources/lib/http";
+import type { Cadence } from "../../src/worker/sources/types";
+import { command, checked, staticGate } from "./gate";
+import { day, failures, iso, runPass, terminal, type BuildResult, type CoverageSource,
+  type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
+
+const home = homedir();
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const state = resolve(process.env.ITABB_REPAIR_STATE ?? join(process.env.XDG_STATE_HOME ?? join(home, ".local/state"), "itabb-repair"));
+const config = join(process.env.XDG_CONFIG_HOME ?? join(home, ".config"), "itabb-repair");
+const baseBranch = "v2-cloudflare";
+const worktrees = join(home, "Code", ".itabb-repair");
+const idPattern = /^[a-z0-9][a-z0-9-]*$/;
+const activeJobs = new Set(["queued", "starting", "running", "paused", "cancelling"]);
+const MINUTE = 60_000;
+const started = Date.now();
+const pass = join(state, "passes", iso(started));
+const git = (cwd: string, ...args: string[]) => checked(["git", ...args], cwd).trim();
+
+function read(path: string) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+    return undefined;
+  }
+}
+
+// Only used for state written by this runner and protected by the state-directory lock.
+function load<T>(path: string): T | undefined {
+  const content = read(path);
+  return content === undefined ? undefined : JSON.parse(content);
+}
+
+function write(path: string, content: string) {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  const temporary = `${path}.${process.pid}.new`;
+  writeFileSync(temporary, content, { mode: 0o600 });
+  renameSync(temporary, path);
+}
+
+function save(path: string, value: unknown) {
+  write(path, JSON.stringify(value, null, 2) + "\n");
+}
+
+function entries(path: string) {
+  return existsSync(path) ? readdirSync(path).sort() : [];
+}
+
+function handoffs() {
+  const found = new Map<string, Handoff>();
+  for (const folder of ["closed", "handoffs"]) {
+    const path = join(state, folder);
+    for (const file of entries(path)) {
+      if (!file.endsWith(".json")) continue;
+      const item = load<Handoff>(join(path, file));
+      if (item?.schema === 1 && idPattern.test(item.sourceId)) found.set(item.sourceId, item);
+    }
+  }
+  return [...found.values()];
+}
+
+function saveHandoff(handoff: Handoff) {
+  const closed = terminal(handoff.status);
+  const file = `${handoff.sourceId}.json`;
+  save(join(state, closed ? "closed" : "handoffs", file), handoff);
+  rmSync(join(state, closed ? "handoffs" : "closed", file), { force: true });
+}
+
+function settings(name: string, fallback: number, min: number, max: number) {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isInteger(value) || value < min || value > max) throw new Error(`Invalid ${name}`);
+  return value;
+}
+
+const maxPerPass = settings("MAX_BUILDS_PER_PASS", 2, 0, 2);
+const maxPerDay = settings("MAX_BUILDS_PER_DAY", 6, 0, 6);
+const digestHour = settings("DIGEST_HOUR", 7, 0, 23);
+const autoDeploy = settings("AUTO_DEPLOY", 0, 0, 1) === 1;
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return Object.fromEntries(Object.entries(value));
+}
+
+function cadenceOf(value: unknown): Cadence | undefined {
+  const cadence = record(value);
+  if (cadence?.kind === "hourly") return { kind: "hourly" };
+  if (cadence?.kind !== "daily" || typeof cadence.zone !== "string" || !Array.isArray(cadence.hours)) return;
+  const hours: unknown[] = cadence.hours;
+  const [first, ...rest] = hours.filter((hour): hour is number => typeof hour === "number" &&
+    Number.isInteger(hour) && hour >= 0 && hour < 24);
+  if (first === undefined || rest.length + 1 !== hours.length) return;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: cadence.zone });
+    return { kind: "daily", zone: cadence.zone, hours: [first, ...rest] };
+  } catch {
+    return undefined;
+  }
+}
+
+function coverageSources(value: unknown): CoverageSource[] {
+  const doc = record(value);
+  if (!Array.isArray(doc?.sources) || !doc.sources.length) throw new Error("Invalid coverage response");
+  const result: CoverageSource[] = [];
+  for (const entry of doc.sources) {
+    const item = record(entry);
+    if (!item || typeof item.id !== "string" || !idPattern.test(item.id) ||
+        typeof item.state !== "string" || !/^[A-Z]{2}$/.test(item.state) || typeof item.ok !== "boolean" ||
+        (item.mode !== "full" && item.mode !== "positive-only" && item.mode !== "manual")) {
+      throw new Error("Invalid source in coverage response");
+    }
+    const string = (field: string) => typeof item[field] === "string" ? item[field] : undefined;
+    result.push({
+      id: item.id, mode: item.mode, ok: item.ok, state: item.state,
+      cadence: cadenceOf(item.cadence), failure: failures.find((failure) => failure === item.failure),
+      officialUrl: string("officialUrl"), sourceUrl: string("sourceUrl"), error: string("error"),
+      failedSince: string("failedSince"), lastAttemptedAt: string("lastAttemptedAt") ?? string("checked"),
+      lastSuccessfulAt: string("lastSuccessfulAt"),
+    });
+  }
+  return result;
+}
+
+let coverageSnapshot = "";
+function coverage() {
+  coverageSnapshot = checked(["curl", "-fsS", "--max-time", "30", "https://isthereaburnban.com/api/v1/coverage"], repo);
+  return Promise.resolve(coverageSources(JSON.parse(coverageSnapshot)));
+}
+
+function saveCoverage() {
+  const folder = join(state, "coverage");
+  write(join(folder, `${iso(started)}.json`), coverageSnapshot);
+  for (const file of entries(folder).filter((entry) => entry.endsWith(".json")).slice(0, -48)) rmSync(join(folder, file));
+}
+
+function coverageFailures(error?: string) {
+  const path = join(state, "coverage-failures.json");
+  const count = error ? (load<{ count: number }>(path)?.count ?? 0) + 1 : 0;
+  save(path, { count, error });
+  return count;
+}
+
+const lastProbe = new Map<string, number>();
+const sourceDir = (handoff: Handoff) => join(pass, handoff.sourceId);
+async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
+  const folder = sourceDir(handoff);
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  let probe: Probe | undefined;
+  const address = handoff.sourceUrl ?? handoff.officialUrl;
+  const url = address && URL.canParse(address) ? new URL(address) : undefined;
+  if (url && (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password) {
+    await new Promise((done) => setTimeout(done, Math.max(0, (lastProbe.get(url.hostname) ?? 0) + 2_000 - Date.now())));
+    const body = join(folder, "probe.body");
+    const at = Date.now();
+    const result = command(["curl", "-sS", "-L", "--proto", "=http,https", "--proto-redir", "=http,https",
+      "--max-time", "30", "--max-filesize", "16777216", "-A", USER_AGENT, "-o", body,
+      "-w", "%{http_code}\n%{url_effective}", "--", url.href], repo);
+    lastProbe.set(url.hostname, Date.now());
+    const [status, finalUrl] = result.output.split("\n");
+    const bytes = existsSync(body) ? readFileSync(body) : Buffer.alloc(0);
+    if (!existsSync(body)) write(body, "");
+    probe = { at: iso(at), httpStatus: Number(status) || 0, finalUrl: finalUrl || url.href,
+      bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
+      error: result.ok ? undefined : result.error };
+  }
+  const run = command(["bun", "scripts/run-source.ts", handoff.sourceId], repo);
+  const result = run.ok ? record(JSON.parse(run.output)) : undefined;
+  const localRun = result?.ok === true ? { ok: true } as const : {
+    ok: false as const, error: String(result?.error ?? run.error ?? "Local source process failed"),
+    failure: failures.find((failure) => failure === result?.failure) ?? "transport" as const,
+  };
+  save(join(folder, "triage.json"), { sourceId: handoff.sourceId, probe, localRun });
+  console.log(`${handoff.sourceId}: probe HTTP ${probe?.httpStatus ?? "unavailable"}, local ${localRun.ok ? "ok" : localRun.failure}`);
+  return { probe, localRun };
+}
+
+const jobFile = join(state, "job");
+function jobStatus(job: string) {
+  return checked(["mq2", "status", job], repo).split("\n")[1]?.trim().split(/\s+/)[1];
+}
+
+async function queue(args: string[], minutes: number, log: string) {
+  const remaining = started + 76 * MINUTE - Date.now();
+  if (remaining < MINUTE) return "mq2 pass time budget reached";
+  const job = checked(["mq2", ...args], repo).trim();
+  if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
+  write(jobFile, job + "\n");
+  const deadline = Date.now() + Math.min(minutes * MINUTE, remaining);
+  let expired = false;
+  while (true) {
+    const status = jobStatus(job);
+    if (!status) throw new Error(`mq2 returned no state for ${job}`);
+    if (!activeJobs.has(status)) {
+      const output = command(["mq2", "log", job], repo).output;
+      write(log, output);
+      rmSync(jobFile, { force: true });
+      if (status === "done" && !expired) return;
+      const limit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
+      return `mq2 ${job} ${limit ? "seat limit" : expired ? "time limit" : status}; see ${log}`;
+    }
+    if (!expired && Date.now() >= deadline) {
+      checked(["mq2", "cancel", job], repo);
+      expired = true;
+    }
+    await new Promise((done) => setTimeout(done, 10_000));
+  }
+}
+
+function tip() {
+  git(repo, "fetch", "--no-tags", "origin", baseBranch);
+  return git(repo, "rev-parse", "FETCH_HEAD");
+}
+
+function createWorktree(path: string, base: string, branch?: string) {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  git(repo, "worktree", "add", ...(branch ? ["-b", branch] : ["--detach"]), path, base);
+  try {
+    symlinkSync(realpathSync(join(repo, "node_modules")), join(path, "node_modules"), "dir");
+  } catch (error) {
+    removeWorktree(path);
+    throw error;
+  }
+}
+
+function removeWorktree(path: string, branch?: string) {
+  git(repo, "worktree", "remove", "--force", path);
+  if (branch) git(repo, "branch", "-D", branch);
+}
+
+function cleanCandidate(cwd: string) {
+  const dirty = git(cwd, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching")
+    .split("\n").filter((line) => line && line !== "!! node_modules");
+  if (dirty.length) throw new Error("The builder must commit its entire candidate and leave a clean worktree");
+}
+
+function evidence(handoff: Handoff) {
+  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun } = handoff;
+  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun }, null, 2);
+}
+
+function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
+  const path = join(sourceDir(handoff), `${name}.prompt.md`);
+  write(path, `${read(join(repo, "ops/tiki/prompts", `${name}.md`))}\n${details}\n\nHandoff data\n\n${evidence(handoff)}\n`);
+  return path;
+}
+
+type Pending = {
+  key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[];
+};
+const firstApproval = join(state, "first-approved");
+const deployFile = join(state, "deploy", "last.json");
+const deployment = () => load<Deployment>(deployFile);
+const buildLedger = join(state, "builds.json");
+const buildsToday = (at: number) => load<Record<string, number>>(buildLedger)?.[day(at)] ?? 0;
+
+function lesson(handoff: Handoff, tag: string, commit: string) {
+  const path = join(state, "lessons.jsonl");
+  const prior = (read(path) ?? "").split("\n").filter(Boolean)
+    .map((line) => JSON.parse(line) as { at: string; source: string; tag: string; commit: string });
+  if (prior.some((entry) => entry.commit === commit)) return;
+  const now = Date.now();
+  appendFileSync(path, JSON.stringify({ at: iso(now), source: handoff.sourceId, tag, commit }) + "\n", { mode: 0o600 });
+  const sources = new Set([handoff.sourceId, ...prior.filter((entry) =>
+    entry.tag === tag && Date.parse(entry.at) >= now - 30 * 24 * 60 * MINUTE).map((entry) => entry.source)]);
+  const item = join(state, "promote", `${tag}.json`);
+  if (sources.size >= 3 && !existsSync(item)) {
+    const brief = join(pass, "promote.md");
+    const content = `# Promote ${tag}\n\nRecent source repairs: ${[...sources].sort().join(", ")}.\n\nReview lessons.jsonl for a shared parser helper. Compare benchmark p95 on the base and candidate. Layer 1 changes need Sam.\n`;
+    write(brief, (read(brief) ?? "") + content);
+    save(item, { schema: 1, status: "open", tag, sources: [...sources], brief });
+  }
+}
+
+async function build(handoff: Handoff): Promise<BuildResult> {
+  const id = handoff.sourceId;
+  const folder = sourceDir(handoff);
+  const pendingFile = join(state, "pending", `${id}.json`);
+  const approval = join(state, "approve", id);
+  const candidate = join(worktrees, `${id}-${started}-gate`);
+  let pending = load<Pending>(pendingFile);
+  let base = tip();
+  if (pending?.key !== handoff.key) pending = undefined;
+  if (pending) {
+    const remoteTree = git(repo, "rev-parse", `${base}^{tree}`);
+    if (remoteTree === pending.tree) {
+      lesson(handoff, pending.tag, base);
+      if (read(approval)?.trim() === pending.tree) write(firstApproval, base + "\n");
+      rmSync(pendingFile, { force: true });
+      return { kind: pending.manual ? "manual" : "accepted", commit: base };
+    }
+    if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
+      return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
+    }
+  }
+
+  let revision: string;
+  let builderPath: string | undefined;
+  let branch: string | undefined;
+  let candidateCreated = false;
+  try {
+    if (!pending) {
+      const n = handoff.attempts.length + 1;
+      const slot = `${id}-${n}`;
+      const name = existsSync(join(worktrees, slot)) ? `${slot}-${started}` : slot;
+      builderPath = join(worktrees, name);
+      branch = `repair/${name}`;
+      createWorktree(builderPath, base, branch);
+      const resultPath = join(folder, "builder.log");
+      const attempt = { n, at: iso(Date.now()), builder: resultPath, gate: null, review: null };
+      handoff.attempts.push(attempt);
+      handoff.status = "building";
+      saveHandoff(handoff);
+      const date = day(Date.now());
+      save(buildLedger, { ...load<Record<string, number>>(buildLedger), [date]: buildsToday(Date.now()) + 1 });
+      const failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
+        "--prompt", prompt("builder", handoff), "--cwd", builderPath, "--output", resultPath,
+        "--name", `itabb-repair-build-${id}`], 30, join(folder, "builder-job.log"));
+      if (failure) {
+        handoff.attempts.pop();
+        return { kind: "wait", reason: failure };
+      }
+      const answer = read(resultPath);
+      if (!answer?.trim()) {
+        handoff.attempts.pop();
+        return { kind: "wait", reason: "mq2 builder completed without a response" };
+      }
+      const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
+      if (escalation) return { kind: "needs-sam", reason: escalation };
+      cleanCandidate(builderPath);
+      revision = git(builderPath, "rev-parse", "HEAD");
+      if (git(builderPath, "rev-parse", "HEAD^") !== base) {
+        return { kind: "failed", reason: "Builder must leave one local commit on the approved base" };
+      }
+      const result = staticGate(builderPath, base, revision, id);
+      if (!result.ok) {
+        const reason = `Static gate: ${result.reason}`;
+        return { kind: result.needsSam ? "needs-sam" : "failed", reason };
+      }
+    } else {
+      revision = pending.tree;
+    }
+
+    createWorktree(candidate, base);
+    candidateCreated = true;
+    const patch = pending ? read(pending.patch) : checked(["git", "diff", "--binary", "--no-ext-diff",
+      "--no-textconv", base, revision], candidate);
+    if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
+    checked(["git", "apply", "--index", "--3way", "-"], candidate, { input: patch });
+    const tree = git(candidate, "write-tree");
+    const result = staticGate(candidate, base, tree, id);
+    if (!result.ok) return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
+
+    if (pending?.base !== base || pending.tree !== tree) {
+      const diff = join(folder, "candidate.diff");
+      write(diff, result.diff);
+      const attempt = handoff.attempts.at(-1);
+      if (attempt) {
+        attempt.gate = "Static checks passed";
+        attempt.review = join(folder, "review.json");
+      }
+      handoff.status = "reviewing";
+      saveHandoff(handoff);
+      const report = join(folder, "review.json");
+      const failure = await queue(["agent", "claude", "--model", "opus",
+        "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this worktree.`),
+        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], 10, join(folder, "review-job.log"));
+      if (failure) {
+        if (!pending) handoff.attempts.pop();
+        return { kind: "wait", reason: failure };
+      }
+      let review: Record<string, unknown> | undefined;
+      try {
+        review = record(JSON.parse(read(report)?.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g, "") ?? ""));
+      } catch {
+        // The reviewer contract requires JSON.
+      }
+      if (!review || !Array.isArray(review.reasons) ||
+          (review.verdict !== "accept" && review.verdict !== "reject")) {
+        if (!pending) handoff.attempts.pop();
+        return { kind: "wait", reason: "mq2 reviewer returned an invalid verdict" };
+      }
+      if (review.verdict === "reject") {
+        rmSync(pendingFile, { force: true });
+        return { kind: handoff.failure === "rule-changed" || review.contentChanged === true ? "needs-sam" : "failed",
+          reason: `Reviewer rejected candidate: ${review.reasons.join("; ")}` };
+      }
+
+      const baseTree = `${candidate}-base`;
+      createWorktree(baseTree, base);
+      const log = join(folder, "gate.log");
+      try {
+        const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
+          "--cwd", candidate, "--", "bun", join(repo, "ops/tiki/gate.ts"), candidate, baseTree, id,
+          ...result.tests, ...result.fixtures], 25, log);
+        if (attempt) attempt.gate = failure ?? "Passed";
+        if (failure) {
+          rmSync(pendingFile, { force: true });
+          return { kind: "failed", reason: failure };
+        }
+      } finally {
+        if (!existsSync(jobFile)) removeWorktree(baseTree);
+      }
+      if (git(candidate, "write-tree") !== tree ||
+          git(candidate, "diff", "--name-only") ||
+          git(candidate, "ls-files", "--others", "--exclude-standard")) {
+        return { kind: "needs-sam", reason: "Candidate changed during the test gate" };
+      }
+      const savedPatch = join(folder, "candidate.patch");
+      write(savedPatch, checked(["git", "diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree], candidate));
+      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: /^MANUAL$/m.test(read(log) ?? ""),
+        tag: result.lesson, paths: result.paths };
+      save(pendingFile, pending);
+    }
+    if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
+      return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
+    }
+    if (tip() !== base) return { kind: "wait", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
+    checked(["mq2", "commit", "-m", `fix(sources): ${id}: repair publisher parsing`, "--branch", baseBranch,
+      "--", ...pending.paths], candidate, { timeout: 180_000 });
+    const commit = git(candidate, "rev-parse", "HEAD");
+    if (git(candidate, "rev-parse", "HEAD^{tree}") !== tree) throw new Error("Landed tree changed");
+    lesson(handoff, pending.tag, commit);
+    if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
+    rmSync(pendingFile, { force: true });
+    return { kind: pending.manual ? "manual" : "accepted", commit };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (!pending && handoff.attempts.length > 0 && /^mq2 (agent|status|cancel)/.test(reason)) handoff.attempts.pop();
+    return { kind: "wait", reason };
+  } finally {
+    if (!existsSync(jobFile)) {
+      if (candidateCreated) removeWorktree(candidate);
+      if (builderPath && existsSync(builderPath)) removeWorktree(builderPath, branch);
+    }
+  }
+}
+
+function regression(note: string) {
+  const current = deployment();
+  save(join(state, "deploy", "regression.json"), { note, commit: current?.commit, at: iso(Date.now()) });
+  for (const handoff of handoffs()) {
+    if (handoff.status !== "accepted" || !current || Date.parse(handoff.acceptedAt ?? "") > Date.parse(current.at)) continue;
+    Object.assign(handoff, { status: "needs-sam", note, closedAt: iso(Date.now()) });
+    saveHandoff(handoff);
+  }
+}
+
+async function deploy(sources?: CoverageSource[]) {
+  const active = join(state, "deploy", "in-progress.json");
+  if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
+  if (existsSync(join(state, "deploy", "regression.json"))) throw new Error("Resolve the recorded deploy regression before deploying");
+  const base = tip();
+  const path = join(worktrees, `deploy-${started}`);
+  const log = join(pass, "deploy-gate.log");
+  createWorktree(path, base);
+  try {
+    const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
+      "--", "bash", "-c", "bun test && bunx tsc --noEmit"], 25, log);
+    if (failure) throw new Error(failure);
+    if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
+    const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
+    save(active, { at: iso(Date.now()), commit: base });
+    console.log(checked(["bun", "run", "deploy"], path, { timeout: 30 * MINUTE }));
+    save(deployFile, { at: iso(Date.now()), commit: base,
+      failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
+      healthy: baseline.filter((entry) => entry.ok).map(({ id }) => id) } satisfies Deployment);
+    rmSync(active, { force: true });
+  } finally {
+    if (!existsSync(jobFile)) removeWorktree(path);
+  }
+}
+
+function digest(lines: string[]) {
+  const now = Date.now();
+  const date = day(now);
+  const folder = join(state, "digest");
+  const last = join(folder, "last-sent");
+  const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(now);
+  const promotions = entries(join(state, "promote")).filter((file) => file.endsWith(".json"));
+  lines.push(...promotions.map((file) => `Review promotion handoff for ${file.slice(0, -5)}`));
+  if (!lines.length || Number(hour) < digestHour || read(last)?.trim() === date) return;
+  const path = join(folder, `${date}.md`);
+  const body = "# Repair status\n\n" + [...new Set(lines)].sort()
+    .map((line) => `- ${line.replace(/[\r\n\u0000-\u001f]/g, " ").replace(/[<>]/g, "").slice(0, 600)}\n`).join("") +
+    (lines.some((line) => /: accepted /.test(line)) ? "\nTo deploy accepted repairs, run `ops/tiki/repair deploy` on Tiki.\n" : "");
+  write(path, body);
+  const base = tip();
+  const target = "docs/repair-status.md";
+  const current = command(["git", "show", `${base}:${target}`], repo);
+  if (current.output === body) {
+    write(last, date + "\n");
+    return;
+  }
+  const checkout = join(worktrees, `digest-${started}`);
+  // A failed push leaves the local digest for inspection and avoids a second commit that day.
+  write(last, date + "\n");
+  createWorktree(checkout, base);
+  try {
+    write(join(checkout, target), body);
+    console.log(checked(["mq2", "commit", "-m", "docs: update repair status", "--branch", baseBranch,
+      "--", target], checkout, { timeout: 180_000 }));
+  } finally {
+    removeWorktree(checkout);
+  }
+
+  // Optional notification hook. Install an executable only if local digest delivery is desired.
+  const hook = join(config, "notify");
+  try {
+    accessSync(hook, constants.X_OK);
+  } catch {
+    return;
+  }
+  checked([hook, path], repo);
+}
+
+function status() {
+  const counts = new Map<string, number>();
+  for (const handoff of handoffs()) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
+  const all = [...counts].sort().map(([name, n]) => `${name}=${n}`).join(", ");
+  console.log(`Handoffs: ${all || "none"}`);
+  console.log(`Last pass: ${entries(join(state, "passes")).at(-1) ?? "none"}`);
+  const deployed = deployment();
+  const waiting = handoffs().filter((entry) => entry.commit && ["accepted", "manual"].includes(entry.status) &&
+    (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
+  console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
+  console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now()))} of ${maxPerDay}`);
+}
+
+export async function main(args: string[]) {
+  const [action, ...flags] = args;
+  if (action === "status") return status();
+  if (action === "deploy") return deploy();
+  if (action !== "run") throw new Error("Use ops/tiki/repair run, status or deploy");
+  const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
+  if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
+  mkdirSync(pass, { recursive: true, mode: 0o700 });
+  const dryRun = flags.includes("--dry-run");
+  const effects: PassEffects = {
+    now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
+    adapterFiles: (id) => {
+      const files = command(["git", "grep", "-lF", `"${id}"`, "--", "src/worker/sources"], repo);
+      return files.output.trim().split("\n").filter(Boolean);
+    },
+    triage, buildsToday, build, deployment, deploy, regression, digest, print: console.log,
+  };
+  await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects);
+}
