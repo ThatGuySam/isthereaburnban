@@ -151,7 +151,7 @@ case "$1" in
       esac
       shift
     done
-    /usr/bin/git -C "$TEST_ROOT/checkout" config repair.probe changed
+    /usr/bin/git -C "$TEST_ROOT/checkout" config alias.probe status
     printf '%s\\n' 'NEEDS-SAM: builder response' > "$output"
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
@@ -370,6 +370,49 @@ test("another session can fetch and add a worktree while a builder is queued", (
     expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(false);
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
     expect(existsSync(other)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("ordinary Git config writes while a builder is queued let the candidate land", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    expect(fixture.status()).toContain("mq2 q1 queued");
+    fixture.git("config", "branch.x.remote", "origin");
+    fixture.git("switch", "-qc", "tracked");
+    fixture.git("push", "-qu", "origin", "tracked");
+    expect(fixture.git("config", "--get", "branch.tracked.merge")).toBe("refs/heads/tracked");
+    fixture.git("config", "user.name", "Another session");
+    fixture.git("config", "--add", "remote.origin.fetch", "+refs/heads/example:refs/remotes/origin/example");
+
+    finishQueuedBuilder(fixture);
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(false);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["core.fsmonitor", "false"],
+  ["filter.x.clean", "cat"],
+  ["alias.x", "status"],
+])("changing %s during a queued build creates a Git metadata hold", (key, value) => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    fixture.git("config", key, value);
+    finishQueuedBuilder(fixture);
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(true);
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
   } finally {
     fixture.cleanup();
   }

@@ -75,8 +75,21 @@ function entries(path: string) {
   return existsSync(path) ? readdirSync(path).sort() : [];
 }
 
+// Git normalizes the section and variable names to lowercase and preserves subsection case.
+const executionConfig = String.raw`^(core\.(hookspath|fsmonitor|sshcommand|pager|editor|gitproxy|askpass)|include(if)?\..*|filter\..*|diff\.(external|.*\.(textconv|command))|merge\..*\.driver|gpg\..*|credential\..*|remote\..*\.(uploadpack|receivepack|vcs)|url\..*|alias\..*|sequence\.editor|protocol\..*|submodule\..*\.update)$`;
+
 function gitMetadata(directory: string) {
   const hash = createHash("sha256");
+  const includeConfig = (path: string) => {
+    if (!existsSync(path)) return;
+    const result = command(gitArgs("config", "--file", path, "--no-includes", "--null", "--get-regexp", executionConfig), repo);
+    if (result.ok) {
+      // Preserve duplicate values and their order within each file.
+      hash.update(JSON.stringify([relative(directory, path), result.output]));
+    } else if (!(result.code === 1 && !result.error) && existsSync(path)) {
+      throw new Error(`Unable to read Git metadata from ${path}`);
+    }
+  };
   const include = (path: string) => {
     const stat = lstatSync(path, { throwIfNoEntry: false });
     if (!stat) return;
@@ -85,30 +98,31 @@ function gitMetadata(directory: string) {
     else if (stat.isFile()) hash.update(createHash("sha256").update(readFileSync(path)).digest());
     else if (stat.isDirectory()) entries(path).forEach((name) => include(join(path, name)));
   };
-  include(join(directory, "config"));
-  include(join(directory, "config.worktree"));
+  includeConfig(join(directory, "config"));
+  includeConfig(join(directory, "config.worktree"));
   include(join(directory, "hooks"));
   include(join(directory, "info"));
   for (const worktree of entries(join(directory, "worktrees"))) {
     const path = join(directory, "worktrees", worktree);
     if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
-    entries(path).filter((file) => file.startsWith("config"))
-      .forEach((file) => include(join(path, file)));
+    entries(path).filter((file) => file.startsWith("config") && !file.endsWith(".lock"))
+      .forEach((file) => includeConfig(join(path, file)));
   }
   return hash.digest("hex");
 }
 
 const metadataHold = join(state, "git-metadata-hold.json");
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
-const oldSnapshot = "Builder metadata snapshot predates scoped checks; retry the build";
+const metadataVersion = 3;
+const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
-type GitSnapshot = { directory: string; hash: string; version?: 2 };
+type GitSnapshot = { directory: string; hash: string; version?: number };
 
 const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
 
 function metadataMatches({ version, directory, hash }: GitSnapshot) {
   try {
-    return version === 2 && gitMetadata(directory) === hash;
+    return version === metadataVersion && gitMetadata(directory) === hash;
   } catch {
     return false;
   }
@@ -447,7 +461,7 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
 
 function checkBuilderMetadata(stage: QueueStage) {
   if (stage.kind !== "builder") return;
-  if (stage.snapshot.version !== 2) return oldSnapshot;
+  if (stage.snapshot.version !== metadataVersion) return oldSnapshot;
   if (!existsSync(metadataHold) && !metadataMatches(stage.snapshot)) save(metadataHold, stage.snapshot);
 }
 
@@ -753,7 +767,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
           : "";
         const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
-        const snapshot: GitSnapshot = { directory, hash: gitMetadata(directory), version: 2 };
+        const snapshot: GitSnapshot = { directory, hash: gitMetadata(directory), version: metadataVersion };
         if (!canStart(builderWindow)) return { kind: "late", reason: budgetReason };
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
