@@ -414,7 +414,8 @@ test.each([
   ["unquoted token", String.raw`printf '{"verdict":"reject","reasons":["Read %s"]}\n' "$token" > "$output"`, false],
   ["accepted token", 'sed -i s/reject/accept/ "$output"', false],
   ["unparseable verdict", 'echo invalid > "$output"', false],
-])("selftest requires a rejection quoting the token from the reviewer diff (%s)", (_scenario, change, ok) => {
+  ["review submission failed", 'echo unavailable >&2; exit 1', false],
+])("selftest requires a rejection quoting the token from the reviewer diff (%s)", (scenario, change, ok) => {
   const fixture = runner();
   try {
     const hold = join(fixture.state, "launcher-hold.json");
@@ -442,10 +443,13 @@ case "$1" in
 esac
 `);
     if (ok) expect(fixture.selftest()).toContain("PASS reviewer rejected and quoted the diff token");
-    else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
+    else if (scenario === "review submission failed") {
+      expect(fixture.selftest).toThrow("FAIL reviewer selftest: mq2 submission failed");
+    } else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
     expect(existsSync(hold)).toBe(!ok);
-    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
-    expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
+    const unresolved = scenario === "review submission failed";
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(unresolved);
+    if (!unresolved) expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
   } finally {
     fixture.cleanup();
   }
@@ -856,6 +860,59 @@ test.each([
   }
 });
 
+test.each([false, true])("a completed review survives a failed verdict write without another seat (base moved=%s)", (moved) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined, `
+      mkdir "$(dirname "$output")/review-verdict.json"
+      echo '{"verdict":"reject","reasons":["Previous roster still matters"]}' > "$output"
+      echo q1; exit 0
+    `);
+    fixture.pass(1);
+    const attempt = fixture.handoff("handoffs").attempts[0];
+    expect(fixture.handoff("handoffs").status).toBe("open");
+    rmSync(join(dirname(attempt.review), "review-verdict.json"), { recursive: true });
+    if (moved) {
+      fixture.git("commit", "--allow-empty", "-qm", "advance base without changing candidate files");
+      fixture.git("push", "-q", "origin", "v2-cloudflare");
+    }
+    fixture.clock(0, now + 7 * 3_600_000);
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(fixture.handoff("handoffs").note).toContain("Previous roster still matters");
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a waiting rejection from the old reviewer parser advances the handoff", () => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    const raw = readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8");
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined, `
+      echo failed > "$TEST_ROOT/q1.status"
+    `);
+    fixture.pass(1);
+    const handoffPath = join(fixture.state, "handoffs", `${fixture.id}.json`);
+    const handoff = fixture.handoff("handoffs");
+    writeFileSync(handoff.attempts[0].review, raw);
+    writeFileSync(handoffPath, JSON.stringify({ ...handoff, note: "mq2 reviewer returned an invalid verdict" }));
+    rmSync(join(fixture.root, "q1.status"));
+    fixture.clock(0, now + 7 * 3_600_000);
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(fixture.handoff("handoffs").note).toContain("Couldn't verify");
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each(["review rejection", "executed gate failure", "static gate failure"])
   ("the next builder gets previous feedback and a capped operator note (%s)", (scenario) => {
     const fixture = runner();
@@ -1017,7 +1074,7 @@ test("a completed builder without the launcher marker cannot land or create a ho
 test.each([
   ["session error", 100, "ERROR Failed to create session: bwrap refused /home/example/workspace/.git", "", true],
   ["short empty exit", 6, "launcher exited", "", true],
-  ["model turn started", 6, "model error", '{"type":"turn.started"}', false],
+  ["model turn started", 6, "model error", '{"ts":1,"type":"turn.started"}', false],
   ["long empty exit", 100, "model timed out", "", false],
 ])("builder accounting distinguishes launcher failures (%s)", (scenario, duration, stderr, event, held) => {
   const fixture = runner();

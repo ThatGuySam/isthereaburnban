@@ -28,8 +28,12 @@ function lastTopLevelObject(output: string) {
 }
 
 export function parseReview(output: string): Review {
-  const fenced = [...output.matchAll(/^[ \t]*```json[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*\r?$/gim)].at(-1);
-  const candidate = fenced ? fenced[1] : lastTopLevelObject(output);
+  const fenced = [...output.matchAll(/^[ \t]*(`{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)^[ \t]*\1[ \t]*\r?$/gm)]
+    .filter(([, , language, body]) => {
+      const label = language.trim().toLowerCase();
+      return label === "json" || (!label && /^\s*(?:\[|\{)/.test(body));
+    }).at(-1);
+  const candidate = fenced ? fenced[3] : lastTopLevelObject(output);
   if (candidate !== undefined) {
     try {
       const value: unknown = JSON.parse(candidate);
@@ -38,7 +42,7 @@ export function parseReview(output: string): Review {
           Array.isArray(value.reasons) && value.reasons.every((reason: unknown) => typeof reason === "string") &&
           (!("contentChanged" in value) || typeof value.contentChanged === "boolean")) {
         return { verdict: value.verdict, reasons: value.reasons,
-          ...("contentChanged" in value ? { contentChanged: value.contentChanged } : {}) };
+          ...("contentChanged" in value && typeof value.contentChanged === "boolean" ? { contentChanged: value.contentChanged } : {}) };
       }
     } catch {
       // A malformed verdict is a completed rejection.

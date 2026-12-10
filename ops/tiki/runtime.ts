@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
@@ -425,7 +426,7 @@ function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff) {
   }
 }
 
-function readPrefix(path: string, bytes: number, fromEnd = false) {
+function readPrefix(path: string, bytes: number, fromEnd = false): string {
   let fd: number;
   try {
     fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -452,17 +453,21 @@ function recordLauncherHold(reason: string, stderr: string) {
   if (!existsSync(launcherHold)) save(launcherHold, { at: iso(Date.now()), reason, lines });
 }
 
+function agentEvent(line: string) {
+  try {
+    return record(JSON.parse(line));
+  } catch {
+    return undefined;
+  }
+}
+
 function agentReportedSeatLimit(job: string) {
   const tail = readPrefix(mq2JobFile(job, "agent.events.jsonl"), 64 * 1024, true);
   return tail.split("\n").some((line) => {
     if (!seatLimit.test(line)) return false;
-    try {
-      const event = record(JSON.parse(line));
-      return event?.type === "error" || event?.type === "turn.failed" ||
-        (event?.type === "result" && event.is_error === true);
-    } catch {
-      return false;
-    }
+    const event = agentEvent(line);
+    return event?.type === "error" || event?.type === "turn.failed" ||
+      (event?.type === "result" && event.is_error === true);
   });
 }
 
@@ -470,7 +475,10 @@ function launcherFailure(receipt: QueueReceipt, current: JobStatus, stderr: stri
   const { stage, firstStartedAt, job } = receipt;
   if (stage.kind !== "builder" || !job || current.state !== "failed" || firstStartedAt === undefined) return;
   const events = readJobPrefix(job, "agent.events.jsonl", 64 * 1024);
-  if (/^\s*\{\s*"type"\s*:\s*"(?:turn\.started|item\.(?:started|updated|completed))"/m.test(events)) return;
+  if (events.split("\n").some((line) => {
+    const type = agentEvent(line)?.type;
+    return typeof type === "string" && /^(?:turn\.started|item\.(?:started|updated|completed))$/.test(type);
+  })) return;
   if (!launcherStarted(stage.resultPath)) return launcherReason;
   if (read(stage.resultPath)?.trim()) return;
   if (/failed to create session|thread\/start failed|error creating thread/i.test(stderr)) return "Codex session start failed";
@@ -553,6 +561,7 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
       return { kind: "failed", reason: launcherHeld, retry: true };
     }
   }
+  if (stage.kind === "review" && outcome.state === "done" && !outcome.reason) rememberCompletedReview(stage);
   rmSync(queueFile);
   if (metadataError) return { kind: "failed", reason: metadataError };
   if (outcome.reason === "export size limit") throw new BuilderOutputError(exportError ?? "Builder export exceeds 200 MiB");
@@ -676,7 +685,7 @@ function builderPrompt(handoff: Handoff, details: string) {
 
 type Pending = {
   key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
-  remoteMismatch?: string; phase?: "review" | "gate" | "landing";
+  remoteMismatch?: string; phase?: "review" | "gate" | "landing"; completedReview?: string;
 };
 const reviewFolder = ".repair-review";
 
@@ -698,8 +707,9 @@ function populateReview(workspace: string, handoff: Handoff, pending: Pending,
   const baseFiles = new Set(checked(gitArgs("--literal-pathspecs", "ls-tree", "-r", "--name-only", "-z",
     base, "--", ...result.paths), repo).split("\0").filter(Boolean));
   for (const path of baseFiles) {
-    const blob = Bun.spawnSync(gitArgs("cat-file", "blob", `${base}:${path}`), { cwd: repo, timeout: 5_000 });
-    if (!blob.success) throw new Error(`Unable to export base version of ${path}`);
+    const [gitProgram, ...args] = gitArgs("cat-file", "blob", `${base}:${path}`);
+    const blob = spawnSync(gitProgram, args, { cwd: repo, timeout: 5_000, maxBuffer: 16 * 1024 * 1024 });
+    if (blob.status !== 0) throw new Error(`Unable to export base version of ${path}`);
     const target = join(baseFolder, path);
     mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
     writeFileSync(target, blob.stdout, { mode: 0o600 });
@@ -709,15 +719,33 @@ function populateReview(workspace: string, handoff: Handoff, pending: Pending,
     newFiles: result.paths.filter((path) => !baseFiles.has(path)) });
 }
 
-const pendingPath = (handoff: Handoff) => join(state, "pending", `${workId(handoff)}.json`);
+const pendingPath = (id: string) => join(state, "pending", `${id}.json`);
 function pendingFor(handoff: Handoff) {
-  const pending = load<Pending>(pendingPath(handoff));
+  const pending = load<Pending>(pendingPath(workId(handoff)));
   return pending?.key === handoff.key ? pending : undefined;
 }
 function pendingPhase(pending: Pending) {
   if (pending.phase === "review" || pending.phase === "gate") return pending.phase;
   return pending.verifiedManual === undefined ? "gate" : "landing";
 }
+function rememberCompletedReview(stage: Extract<RepairJob, { kind: "review" }>) {
+  const path = pendingPath(stage.id);
+  const pending = load<Pending>(path);
+  if (pending?.key === stage.key && pending.base === stage.base && pending.tree === stage.tree &&
+      pendingPhase(pending) === "review") {
+    save(path, { ...pending, completedReview: stage.report });
+  }
+}
+
+function legacyRejection(handoff: Handoff) {
+  if (handoff.note !== "mq2 reviewer returned an invalid verdict") return;
+  const report = handoff.attempts.at(-1)?.review;
+  if (!report) return;
+  const review = parseReview(read(report) ?? "");
+  // Only use old output to reject. Acceptance requires the current review evidence and prompt.
+  if (review.verdict === "reject" || review.contentChanged === true) return report;
+}
+
 const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
 const activeDeploy = join(state, "deploy", "in-progress.json");
@@ -956,7 +984,7 @@ async function startReviewerSelftest(folder: string, adopted: boolean) {
     receipt = submitReviewer(stage, "itabb-repair-selftest-review", workspace, promptPath);
   } catch (error) {
     if (!queueUnresolved()) cleanWorktrees(workspace);
-    throw error;
+    throw new Error(`FAIL reviewer selftest: ${error instanceof Error ? error.message : String(error)}`);
   }
   return finishSelftest({ ...receipt, stage }, adopted);
 }
@@ -986,7 +1014,7 @@ async function selftest() {
     receipt = submitBuilder(stage, "itabb-repair-selftest", promptPath);
   } catch (error) {
     if (!queueUnresolved()) cleanWorktrees(workspace);
-    throw error;
+    throw new Error(`FAIL builder selftest: ${error instanceof Error ? error.message : String(error)}`);
   }
   return finishSelftest({ ...receipt, stage });
 }
@@ -998,7 +1026,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
   if (!resume && queueUnresolved()) return { kind: "wait", reason: "mq2 previous job still active" };
   const id = workId(handoff);
   const folder = sourceDir(handoff);
-  const pendingFile = pendingPath(handoff);
+  const pendingFile = pendingPath(id);
   const approval = join(state, "approve", id);
   const candidate = join(worktrees, `${id}-${started}-candidate`);
   const reviewPath = `${candidate}-review`;
@@ -1103,19 +1131,22 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       return { kind: "needs-sam", reason: "Promotion needs a shared adapter helper" };
     }
     if (pending?.base !== base || pending.tree !== tree) {
-      const reviewed = pending && pendingPhase(pending) !== "review" &&
+      const previousPhase = pending && pendingPhase(pending);
+      const sameReviewInputs = pending && (previousPhase !== "review" || pending.completedReview !== undefined) &&
         !git(candidate, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z", pending.base, base, "--", ...pending.paths) &&
         result.diff === checked(gitArgs("diff", "--no-ext-diff", "--no-textconv", "--no-renames", pending.base, pending.tree), candidate);
       const patch = join(folder, "candidate.patch");
       write(patch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames", base, tree), candidate));
       pending = { key: handoff.key, base, tree, patch, tag: result.lesson, paths: result.paths,
-        phase: reviewed ? "gate" : "review" };
+        phase: sameReviewInputs && previousPhase !== "review" ? "gate" : "review",
+        completedReview: sameReviewInputs ? pending?.completedReview : undefined };
       save(pendingFile, pending);
     }
     if (pendingPhase(pending) === "review") {
       const previous = resume?.stage.kind === "review" && resume.stage.tree === tree ? resume.stage : undefined;
-      const report = previous?.report ?? join(folder, "review.json");
-      let outcome: QueueResult | undefined = previous ? resumed : undefined;
+      const completed = pending.completedReview ?? legacyRejection(handoff);
+      const report = completed ?? previous?.report ?? join(folder, "review.json");
+      let outcome: QueueResult | undefined = completed ? { kind: "done" } : previous ? resumed : undefined;
       if (!outcome) {
         if (!canStart(reviewWindow)) return { kind: "defer", reason: budgetReason };
         if (!reserveSeat()) return { kind: "defer", reason: "mq2 daily model session budget reached" };

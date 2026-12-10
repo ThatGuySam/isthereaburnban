@@ -4,13 +4,18 @@ import { parseReview } from "./reviewer";
 const reject = { verdict: "reject", reasons: ['Contains "quoted" braces } [ {'] };
 const accept = { verdict: "accept", reasons: [] };
 const invalid = { verdict: "reject", reasons: ["unparseable reviewer output"] };
-const fence = (content: string) => "\x60\x60\x60json\n" + content + "\n\x60\x60\x60";
+const fence = (content: string, language = "json") => "\x60\x60\x60" + language + "\n" + content + "\n\x60\x60\x60";
 
 test("the last fenced JSON block takes precedence over other objects", () => {
   expect(parseReview([fence(JSON.stringify(accept)), "Correction:", fence(JSON.stringify(reject)), JSON.stringify(accept)].join("\n")))
     .toEqual(reject);
   expect(parseReview([fence(JSON.stringify(accept)), fence("not JSON"), JSON.stringify(accept)].join("\n")))
     .toEqual(invalid);
+});
+
+test("an unlabeled fenced JSON block is also eligible as the last verdict", () => {
+  expect(parseReview([fence(JSON.stringify(accept)), fence(JSON.stringify(reject), ""), JSON.stringify(accept)].join("\n")))
+    .toEqual(reject);
 });
 
 test("the last top-level JSON object ignores nested objects and escaped braces", () => {
