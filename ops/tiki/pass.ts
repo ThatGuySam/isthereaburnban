@@ -94,7 +94,7 @@ export type PassEffects = {
   resume?(handoff: Handoff): boolean;
   build(handoff: Handoff): Promise<BuildResult>;
   deployment(): Deployment | undefined;
-  deploy(sources: CoverageSource[]): Promise<void>;
+  deploy(): Promise<void>;
   regression(note: string, sourceIds: string[]): void | Promise<void>;
   verifyRollback?(sources: CoverageSource[]): void;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
@@ -116,10 +116,14 @@ export function fingerprint(failure: Failure, error: string): string {
   return createHash("sha256").update(`${failure}|${normalized}`).digest("hex").slice(0, 12);
 }
 
-function slots(cadence: Cadence, first: number, last: number, limit: number) {
+// The Worker enqueues the hourly source run at :07 UTC.
+const CRON_OFFSET = 7 * 60_000;
+const hourlyRun = (at: number) => Math.floor((at - CRON_OFFSET) / HOUR);
+
+function slots(cadence: Cadence, first: number, last: number, limit: number, includeFirst = true) {
   if (!(last >= first)) return 0;
-  const firstHour = Math.floor((first - 7 * 60_000) / HOUR);
-  const lastHour = Math.floor((last - 7 * 60_000) / HOUR);
+  const firstHour = hourlyRun(first);
+  const lastHour = hourlyRun(last);
   if (cadence.kind === "hourly") return Math.min(limit, 1 + lastHour - firstHour);
 
   const clock = new Intl.DateTimeFormat("en-CA", {
@@ -127,16 +131,22 @@ function slots(cadence: Cadence, first: number, last: number, limit: number) {
   });
   const found = new Set<string>();
   for (let hour = lastHour; hour >= firstHour && found.size < limit; hour--) {
-    const at = hour * HOUR + 7 * 60_000;
+    const at = hour * HOUR + CRON_OFFSET;
     const local = clock.format(at);
     const hourOf = (ms: number) => Number(clock.formatToParts(ms).find(({ type }) => type === "hour")?.value);
     const current = hourOf(at);
     const previous = hourOf(at - HOUR);
     const scheduled = cadence.hours.findLast((entry) => entry <= current);
     // DST can skip a scheduled hour. The Worker polls when that local window first becomes due.
-    if (hour === firstHour || (scheduled !== undefined && (previous < scheduled || previous > current))) found.add(local);
+    if ((includeFirst && hour === firstHour) ||
+        (scheduled !== undefined && (previous < scheduled || previous > current))) found.add(local);
   }
   return found.size;
+}
+
+export function hasScheduledAttempt(cadence: Cadence, after: number, through: number) {
+  const nextRun = (hourlyRun(after) + 1) * HOUR + CRON_OFFSET;
+  return slots(cadence, nextRun, through, 1, false) > 0;
 }
 
 export function ready(source: CoverageSource, now: number): boolean {
@@ -297,15 +307,20 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
 }
 
 export function deploymentRegression(deployment: Deployment, sources: CoverageSource[]) {
+  const deployedAt = time(deployment.at);
+  const deployRun = hourlyRun(deployedAt);
   const healthy = new Set(deployment.healthy);
-  const broken = sources.filter((source) => healthy.has(source.id) && !source.ok &&
-    time(source.lastAttemptedAt) > time(deployment.at) && failureOf(source) === "code");
+  const failing = sources.filter((source) => {
+    const firstFailed = time(source.failedSince ?? source.lastAttemptedAt);
+    const lastAttempt = time(source.lastAttemptedAt);
+    return source.mode !== "manual" && !source.ok && healthy.has(source.id) && firstFailed > deployedAt &&
+      (hourlyRun(firstFailed) > deployRun || hourlyRun(lastAttempt) > deployRun);
+  });
+  const broken = failing.filter((source) => failureOf(source) === "code");
   if (broken.length) return { note: `Deploy regression: ${broken[0].id} now fails with code`, sourceIds: broken.map(({ id }) => id) };
-  const failing = sources.filter((source) => source.mode !== "manual" && !source.ok);
-  if (failing.length > deployment.failing.length + 5) {
-    const baseline = new Set(deployment.failing);
+  if (failing.length > 5) {
     return { note: "Deploy regression: more than five additional sources are failing",
-      sourceIds: failing.filter(({ id }) => !baseline.has(id)).map(({ id }) => id) };
+      sourceIds: failing.map(({ id }) => id) };
   }
 }
 
@@ -402,7 +417,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
     try {
-      await effects.deploy(sources);
+      await effects.deploy();
     } catch (error) {
       deployError = error instanceof Error ? error.message : String(error);
     }
