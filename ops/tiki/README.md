@@ -24,7 +24,7 @@ Queue errors can leave a handoff open with its receipt. After a crash, an attemp
 
 ### Reviewed landing
 
-The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It reruns review and tests when the base changes. After `mq2 commit -m MESSAGE --branch v2-cloudflare -- PATH...`, it fetches again and verifies the remote tip's tree and parent against the review. A mismatch records the remote SHA and sends the handoff to `needs-sam`. After an interruption, the runner can recover a matching commit whose first-parent descendants are already on the branch.
+The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It verifies the local commit's tree and parent before pushing and checks the candidate's files on the remote tip afterward. Changes to those files that differ from the reviewed tree record the remote SHA and send the handoff to `needs-sam`. If a push fails and the remote stays at the recorded base or advances without touching those files, the runner retries on the next pass and reruns review and tests on a new base. Recovery can find the reviewed commit after unrelated commits land on top.
 
 For the first repair, approve the precise tree by placing its full hash on one line in `$STATE/approve/<id>`. The handoff note has the patch path and tree hash. A successful first landing writes `$STATE/first-approved`. Repeated lesson tags across three sources in 30 days open a promotion handoff. Shared helper candidates go through the same gate and a base-to-candidate p95 comparison. Worker infrastructure changes go to Sam with a brief.
 
@@ -43,6 +43,6 @@ State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_
 
 After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
 
-`repair deploy` verifies the remote `v2-cloudflare` tip and runs `bun run deploy`. Accepted changes become repaired after coverage reports a successful post-deploy check. A regression records a hold and escalates for operator review and rollback. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
+`repair deploy` verifies the remote `v2-cloudflare` tip and runs `bun run deploy`. With `AUTO_DEPLOY=1`, a recorded landing mismatch in the tip's history blocks deployment unless it was already present at the last successful deploy. Other contributors' commits can pass the deploy checks. Accepted changes become repaired after coverage reports a successful post-deploy check. A regression records a hold and escalates for operator review and rollback. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
 
 `repair attach` links and enables the user units from `~/Code/isthereaburnban`. The timer runs at minute 40 each hour and catches missed runs after downtime. `repair detach` disables it.
