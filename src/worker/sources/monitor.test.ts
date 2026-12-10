@@ -167,4 +167,3 @@ test("a newly added source is not overdue before its own first two slots", async
   expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
     .toEqual(["stalled"]);
 });
-
