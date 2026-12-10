@@ -334,7 +334,7 @@ type QueueReceipt = {
 };
 type QueueResult =
   | { kind: "pending"; reason: string }
-  | { kind: "failed"; reason: string; stopReason?: StopReason; retry?: true }
+  | { kind: "failed"; reason: string; stopReason?: StopReason; retry?: true; seatLimitExhausted?: true }
   | { kind: "done" };
 
 const queueReceipt = () => load<QueueReceipt>(queueFile);
@@ -375,7 +375,6 @@ function jobStatus(job: string) {
   return readJobStatus(job, output, read(meta) ?? "");
 }
 
-const seatLimit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens|extra usage)|hit your limit/i;
 class QueueSubmissionError extends Error {}
 
 function submitJob(args: string[], stage: QueueStage, log: string, submissionPath?: string) {
@@ -392,8 +391,7 @@ function submitJob(args: string[], stage: QueueStage, log: string, submissionPat
   const job = submission.output.trim();
   if (!submission.ok || !/^q\d+$/.test(job)) {
     const detail = submission.error || job || String(submission.code);
-    const reason = seatLimit.test(detail) ? "mq2 seat limit during submission" : "mq2 submission failed";
-    receipt.submissionError = `${reason}; will retry`;
+    receipt.submissionError = "mq2 submission failed; will retry";
     save(queueFile, receipt);
     write(log, detail + "\n");
     throw new QueueSubmissionError(receipt.submissionError);
@@ -416,9 +414,10 @@ function observeStart(receipt: QueueReceipt, status?: JobStatus) {
   }
 }
 
-function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff) {
-  const { stage, firstStartedAt: at } = receipt;
-  if (stage.kind !== "builder" || at === undefined || !launcherStarted(stage.resultPath)) return;
+function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff, limited = false) {
+  const { stage } = receipt;
+  const at = receipt.firstStartedAt ?? (limited ? receipt.submittedAt : undefined);
+  if (stage.kind !== "builder" || at === undefined || (!limited && !launcherStarted(stage.resultPath))) return;
   chargeBuild(at, receipt.name);
   if (handoff && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
     handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath, gate: null, review: null });
@@ -461,24 +460,55 @@ function agentEvent(line: string) {
   }
 }
 
+const seatLimit = /\b(?:usage[ _-]limit(?:[ _-]reached)?|quota[ _-]exceeded|rate[ _-]limit(?:ed|[ _-]exceeded)?|out of (?:credits|tokens|extra usage)|hit your limit)\b/i;
+const isSeatLimit = (value: unknown) => typeof value === "string" && seatLimit.test(value);
+const eventLimit = 64 * 1024;
+const agentEventsFile = "agent.events.jsonl";
+
 function agentReportedSeatLimit(job: string) {
-  const tail = readPrefix(mq2JobFile(job, "agent.events.jsonl"), 64 * 1024, true);
+  const tail = readPrefix(mq2JobFile(job, agentEventsFile), eventLimit, true);
   return tail.split("\n").some((line) => {
-    if (!seatLimit.test(line)) return false;
     const event = agentEvent(line);
-    return event?.type === "error" || event?.type === "turn.failed" ||
-      (event?.type === "result" && event.is_error === true);
+    if (event?.type === "error" || event?.type === "turn.failed") {
+      const error = record(event.error);
+      return [event.message, event.code, event.error, error?.message, error?.code].some(isSeatLimit);
+    }
+    if (event?.type === "result" && event.is_error === true) {
+      return isSeatLimit(event.result) || (Array.isArray(event.errors) && event.errors.some(isSeatLimit));
+    }
+    return false;
   });
+}
+
+function modelTurnStarted(events: string) {
+  return events.split("\n").some((line) => {
+    const type = agentEvent(line)?.type;
+    return typeof type === "string" &&
+      /^(?:turn\.(?:started|completed|failed)|item\.(?:started|updated|completed)|assistant|user|stream_event|tool_progress)$/.test(type);
+  });
+}
+
+function launcherReportedSeatLimit(job: string, report: string, stderr: string) {
+  if (!isSeatLimit(stderr) || readPrefix(report, 4_096).trim()) return false;
+  const events = lstatSync(mq2JobFile(job, agentEventsFile), { throwIfNoEntry: false });
+  // mq2 captures stderr and events separately. With any turn activity we cannot attribute stderr to launch.
+  return !events || (events.isFile() && events.size <= eventLimit && !modelTurnStarted(readJobPrefix(job, agentEventsFile, eventLimit)));
+}
+
+function retrySeatLimit(receipt: QueueReceipt, handoff?: Handoff) {
+  if (!handoff) return true;
+  const retries = handoff.seatLimitRetries ?? [];
+  if (retries.includes(receipt.name)) return true;
+  if (retries.length >= 3) return false;
+  handoff.seatLimitRetries = [...retries, receipt.name];
+  saveHandoff(handoff);
+  return true;
 }
 
 function launcherFailure(receipt: QueueReceipt, current: JobStatus, stderr: string) {
   const { stage, firstStartedAt, job } = receipt;
   if (stage.kind !== "builder" || !job || current.state !== "failed" || firstStartedAt === undefined) return;
-  const events = readJobPrefix(job, "agent.events.jsonl", 64 * 1024);
-  if (events.split("\n").some((line) => {
-    const type = agentEvent(line)?.type;
-    return typeof type === "string" && /^(?:turn\.started|item\.(?:started|updated|completed))$/.test(type);
-  })) return;
+  if (modelTurnStarted(readJobPrefix(job, agentEventsFile, eventLimit))) return;
   if (!launcherStarted(stage.resultPath)) return launcherReason;
   if (read(stage.resultPath)?.trim()) return;
   if (/failed to create session|thread\/start failed|error creating thread/i.test(stderr)) return "Codex session start failed";
@@ -550,12 +580,13 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
     stage.kind === "selftest" || stage.kind === "selftest-review";
   const stderr = agent && outcome.state === "failed" ? readJobPrefix(job, "agent.stderr.log", 4_096) : "";
   const limited = agent && outcome.state === "failed" && !outcome.reason &&
-    (seatLimit.test(stderr) || seatLimit.test(output) || agentReportedSeatLimit(job));
+    (agentReportedSeatLimit(job) || launcherReportedSeatLimit(job, "report" in stage ? stage.report : stage.resultPath, stderr));
+  const retryLimit = limited && retrySeatLimit(receipt, handoff);
   if (stage.kind === "builder" && current) {
     const failure = !limited && !outcome.reason && launcherFailure(receipt, current, stderr);
     if (failure) recordLauncherHold(`mq2 ${job}: ${failure}`, stderr || error || output);
-    if (failure || limited) unchargeBuilder(receipt, handoff);
-    else chargeBuilder(receipt, handoff);
+    if (failure || retryLimit) unchargeBuilder(receipt, handoff);
+    else chargeBuilder(receipt, handoff, limited);
     if (failure) {
       rmSync(queueFile);
       return { kind: "failed", reason: launcherHeld, retry: true };
@@ -566,7 +597,8 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   if (metadataError) return { kind: "failed", reason: metadataError };
   if (outcome.reason === "export size limit") throw new BuilderOutputError(exportError ?? "Builder export exceeds 200 MiB");
   if (outcome.state === "done" && !outcome.reason) return { kind: "done" };
-  if (limited) return { kind: "failed", reason: `mq2 ${job} seat limit; will retry`, retry: true };
+  if (retryLimit) return { kind: "failed", reason: `mq2 ${job} seat limit; will retry`, retry: true };
+  if (limited) return { kind: "failed", reason: `mq2 ${job} seat limit retry budget exhausted`, seatLimitExhausted: true };
   return { kind: "failed", stopReason: outcome.reason, reason: `mq2 ${job} ${outcome.reason ?? outcome.state}; see ${log}` };
 }
 
@@ -1091,7 +1123,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           return { kind: "needs-sam", reason: launcherReason };
         }
         if (outcome.retry) return { kind: "defer", reason: outcome.reason };
-        return { kind: launcherStarted(resultPath) ? "failed" : "wait", reason: outcome.reason };
+        return { kind: outcome.seatLimitExhausted || launcherStarted(resultPath) ? "failed" : "wait", reason: outcome.reason };
       }
       if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
       const sizeError = builderExportSizeError(builderPath, false);
@@ -1165,10 +1197,16 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         write(promptPath, readFileSync(join(repo, "ops/tiki/prompts/reviewer.md"), "utf8"));
         const receipt = submitReviewer({ kind: "review", id, key: handoff.key, base, tree, report },
           `itabb-repair-review-${id}`, reviewPath, promptPath);
-        outcome = await pollJob(receipt);
+        outcome = await pollJob(receipt, { handoff });
       }
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
-      if (outcome.kind === "failed") return { kind: outcome.retry ? "defer" : "wait", reason: outcome.reason };
+      if (outcome.kind === "failed") {
+        if (outcome.seatLimitExhausted) {
+          rmSync(pendingFile, { force: true });
+          return { kind: "failed", reason: outcome.reason };
+        }
+        return { kind: outcome.retry ? "defer" : "wait", reason: outcome.reason };
+      }
       const review = saveReview(report);
       if (attempt) attempt.reviewReasons = review.reasons;
       if (review.verdict === "reject" || review.contentChanged === true) {

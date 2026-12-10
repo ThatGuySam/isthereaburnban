@@ -1177,6 +1177,87 @@ test.each(["builder submission", "builder seat limit", "review submission", "rev
     }
   });
 
+test.each(["429 probe quote", "post-turn stderr", "moderate limit"])
+  ("builder failure is charged when seat evidence is %s", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const coveragePath = join(fixture.root, "coverage.json");
+      const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+      coverage.sources[0].sourceUrl = "https://example.invalid/cedar";
+      writeFileSync(coveragePath, JSON.stringify(coverage));
+      writeFileSync(join(fixture.root, "bin/curl"), `#!/bin/sh
+        while [ "$#" -gt 0 ]; do
+          if [ "$1" = -o ]; then
+            echo 'Rate limit exceeded' > "$2"
+            printf '429\\nhttps://example.invalid/cedar'
+            exit 0
+          fi
+          shift
+        done
+        exec cat "$TEST_ROOT/coverage.json"
+      `);
+      const event = scenario === "moderate limit"
+        ? '{"type":"error","message":"moderate limit"}'
+        : '{"type":"turn.started"}\n{"type":"item.completed","item":{"type":"agent_message","text":"Rate limit exceeded"}}';
+      landCandidate(fixture, "exit 96", undefined, `
+        codex exec -s workspace-write
+        dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+        mkdir -p "$dir"
+        printf 'started=%s\\nfinished=%s\\n' ${Math.floor(now / 1_000)} ${Math.floor(now / 1_000) + 120} > "$dir/meta"
+        printf '%s\\n' '${event}' > "$dir/agent.events.jsonl"
+        ${scenario === "post-turn stderr" ? 'echo "Rate limit exceeded" > "$dir/agent.stderr.log"' : ':'}
+        ${scenario === "429 probe quote" ? 'cat "$(dirname "$output")/probe.body" > "$output"' : ':'}
+        echo failed > "$TEST_ROOT/q1.status"
+        echo q1; exit 0`, undefined,
+      scenario === "429 probe quote" ? 'find "$ITABB_REPAIR_STATE/passes" -name builder.log -exec cat {} +' : "echo stopped");
+
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [expect.any(Object)],
+        nextAttemptAt: iso(now + 6 * 3_600_000), note: expect.stringContaining("q1 failed") });
+      expect(fixture.status()).toContain("Builds left today: 5 of 6");
+      expect(fixture.status()).not.toContain("Hold: launcher");
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+test("structured seat limits retry free three times then back off and escalate", () => {
+  const fixture = runner();
+  try {
+    let now = Date.now();
+    landCandidate(fixture, "exit 96", undefined, `
+      codex exec -s workspace-write
+      dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+      mkdir -p "$dir"
+      echo '{"type":"turn.failed","error":{"code":"rate_limit_exceeded","message":"Wait before retrying"}}' > "$dir/agent.events.jsonl"
+      echo failed > "$TEST_ROOT/q1.status"
+      echo q1; exit 0`, undefined, "echo stopped");
+    for (let attempt = 0; attempt < 6; attempt++) {
+      fixture.clock(0, now);
+      fixture.pass(1);
+      const handoff = fixture.handoff(attempt === 5 ? "closed" : "handoffs");
+      expect(handoff.attempts).toHaveLength(Math.max(0, attempt - 2));
+      expect(handoff.note).toContain("seat limit");
+      expect(fixture.status()).not.toContain("Hold: launcher");
+      if (attempt < 3) {
+        expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+        expect(Date.parse(handoff.nextAttemptAt)).toBeLessThanOrEqual(now);
+        now += 3_600_000;
+      } else if (attempt < 5) {
+        if (attempt === 3) expect(fixture.status()).toContain("Builds left today: 5 of 6");
+        now += (attempt === 3 ? 6 : 24) * 3_600_000;
+        expect(handoff.nextAttemptAt).toBe(iso(now));
+      } else {
+        expect(handoff.status).toBe("needs-sam");
+      }
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each(["review", "gate", "landing"])("a launcher hold lets an already-built candidate resume at %s", (phase) => {
   const fixture = runner();
   try {

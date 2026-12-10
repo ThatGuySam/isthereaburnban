@@ -68,6 +68,7 @@ export type Handoff = {
   failure: Failure; error: string; fingerprint: string; failedSince: string;
   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
+  seatLimitRetries?: string[];
   probe?: Probe; localRun?: LocalResult; triagedAt?: string;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
@@ -219,6 +220,7 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
     lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
     triagedAt: old?.triagedAt ?? old?.probe?.at,
     openedAt: iso(now), status: "open", attempts, nextAttemptAt: carry ? open.nextAttemptAt : iso(now),
+    seatLimitRetries: carry ? open.seatLimitRetries : undefined,
     history: old ? [...history, previous as Omit<Handoff, "history">] : [],
   };
   if (repeat) close(next, "needs-sam", now, "Same failure returned within 14 days of repair");
