@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
+import { closeSync, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -414,21 +414,24 @@ function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff) {
   }
 }
 
-function readJobPrefix(job: string, name: string, bytes: number) {
+function readPrefix(path: string, bytes: number) {
   let fd: number;
   try {
-    fd = openSync(mq2JobFile(job, name), "r");
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") return "";
     throw error;
   }
   try {
+    if (!fstatSync(fd).isFile()) return "";
     const buffer = Buffer.alloc(bytes);
     return buffer.subarray(0, readSync(fd, buffer)).toString("utf8");
   } finally {
     closeSync(fd);
   }
 }
+
+const readJobPrefix = (job: string, name: string, bytes: number) => readPrefix(mq2JobFile(job, name), bytes);
 
 function recordLauncherHold(reason: string, stderr: string) {
   const lines = stderr.split(/\r?\n/).map((line) => line.replace(/[\p{Cc}\p{Cf}]/gu, "").trim())
@@ -625,9 +628,20 @@ function evidence(handoff: Handoff) {
   return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
 }
 
-function builderPrompt(handoff: Handoff, details = "") {
+function builderPrompt(handoff: Handoff, details: string) {
   const path = join(sourceDir(handoff), "builder.prompt.md");
-  write(path, `${read(join(repo, "ops/tiki/prompts/builder.md"))}\n${details}\n\nHandoff data\n\n${evidence(handoff)}\n`);
+  const parts = [readFileSync(join(repo, "ops/tiki/prompts/builder.md"), "utf8"), details];
+  const previous = handoff.attempts.at(-1);
+  if (previous) {
+    parts.push(`Feedback from the project's own review (attempt ${previous.n})\n\n` +
+      JSON.stringify({ reviewerReasons: previous.reviewReasons ?? [], gateSummary: previous.gate }, null, 2));
+  }
+  const notePath = join(state, "notes", `${workId(handoff)}.md`);
+  if (lstatSync(notePath, { throwIfNoEntry: false })?.isFile()) {
+    parts.push(`Operator note\n\n${readPrefix(notePath, 8_192)}`);
+  }
+  parts.push(`Handoff data\n\n${evidence(handoff)}`);
+  write(path, parts.filter(Boolean).join("\n\n") + "\n");
   return path;
 }
 
@@ -997,7 +1011,11 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     }
     const tree = git(candidate, "write-tree");
     const result = staticGate(candidate, base, tree, id);
-    if (!result.ok) return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
+    const attempt = handoff.attempts.at(-1);
+    if (!result.ok) {
+      if (attempt) attempt.gate = result.reason;
+      return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
+    }
 
     if (handoff.promotion && !result.paths.some((path) =>
       path.startsWith("src/worker/sources/lib/") && path.endsWith(".ts") && !path.endsWith(".test.ts"))) {
@@ -1013,7 +1031,6 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         phase: reviewed ? "gate" : "review" };
       save(pendingFile, pending);
     }
-    const attempt = handoff.attempts.at(-1);
     if (pendingPhase(pending) === "review") {
       const previous = resume?.stage.kind === "review" && resume.stage.tree === tree ? resume.stage : undefined;
       const report = previous?.report ?? join(folder, "review.json");
@@ -1043,6 +1060,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       if (outcome.kind === "failed") return { kind: "wait", reason: outcome.reason };
       const raw = read(report) ?? "";
       const review = parseReview(raw);
+      if (attempt) attempt.reviewReasons = review.reasons;
       save(join(dirname(report), "review-verdict.json"), { ...review, raw });
       if (review.verdict === "reject" || review.contentChanged === true) {
         rmSync(pendingFile, { force: true });
@@ -1077,14 +1095,19 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           outcome = await pollJob(receipt);
         }
         if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
-        if (attempt) attempt.gate = outcome.kind === "failed" ? outcome.reason : "Passed";
+        if (attempt) {
+          const detail = outcome.kind === "failed" && scratch ? readPrefix(join(scratch, "failure"), 1_024).trim() : "";
+          attempt.gate = outcome.kind === "failed" ? (detail || outcome.reason) : "Passed";
+        }
         if (outcome.kind === "failed") {
           if (outcome.stopReason === "queued for 24 hours") return { kind: "wait", reason: outcome.reason };
           rmSync(pendingFile, { force: true });
           return { kind: "failed", reason: outcome.reason };
         }
         if (!scratch || read(join(scratch, "result")) !== (manual ? "manual\n" : "live\n")) {
-          return { kind: "needs-sam", reason: "Executed gate result did not match the registry diff" };
+          const reason = "Executed gate result did not match the registry diff";
+          if (attempt) attempt.gate = reason;
+          return { kind: "needs-sam", reason };
         }
       } finally {
         if (!queueUnresolved()) cleanWorktrees(scratch, baseTree);

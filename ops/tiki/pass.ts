@@ -55,7 +55,7 @@ export type CoverageSource = Pick<SourceHealth,
 
 type Status = "open" | "building" | "reviewing" | "accepted" | "repaired" | "recovered" | "manual" | "needs-sam";
 export type Attempt = {
-  n: number; at: string; builder: string; gate: string | null; review: string | null;
+  n: number; at: string; builder: string; gate: string | null; review: string | null; reviewReasons?: string[];
 };
 export type Probe = {
   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
