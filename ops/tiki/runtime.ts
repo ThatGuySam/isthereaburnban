@@ -293,6 +293,7 @@ function jobStatus(job: string) {
 
 export async function waitForJob(deadline: number, effects: {
   now(): number; status(): string; cancel(): void; sleep(ms: number): Promise<unknown>;
+  shouldCancel?(status: string): boolean;
 }) {
   let cancelDeadline: number | undefined;
   while (true) {
@@ -300,7 +301,7 @@ export async function waitForJob(deadline: number, effects: {
     if (cancelDeadline && now >= cancelDeadline) return { expired: true };
     const status = effects.status();
     if (!activeJobs.has(status)) return { status, expired: cancelDeadline !== undefined || effects.now() >= deadline };
-    if (!cancelDeadline && effects.now() >= deadline) {
+    if (!cancelDeadline && (effects.now() >= deadline || effects.shouldCancel?.(status))) {
       cancelDeadline = effects.now() + 30_000;
       effects.cancel();
     }
@@ -310,6 +311,7 @@ export async function waitForJob(deadline: number, effects: {
 
 async function queue(args: string[], minutes: number, log: string, options?: {
   submissionPath?: string; minutesAfter?: number; beforeSubmit?(): string | undefined;
+  builderExport?: string;
 }) {
   if (!canStart(minutes + (options?.minutesAfter ?? 0))) return budgetReason;
   if (queueUnresolved()) return "mq2 previous job still active";
@@ -325,6 +327,7 @@ async function queue(args: string[], minutes: number, log: string, options?: {
   write(jobFile, job + "\n");
   rmSync(submissionFile);
   const deadline = Math.min(Date.now() + minutes * MINUTE, passDeadline);
+  let exportError: string | undefined;
   const { status, expired } = await waitForJob(deadline, {
     now: Date.now,
     status: () => {
@@ -332,16 +335,30 @@ async function queue(args: string[], minutes: number, log: string, options?: {
       if (!status) throw new Error(`mq2 returned no state for ${job}`);
       return status;
     },
+    shouldCancel: (status) => {
+      if (options?.builderExport && (status === "starting" || status === "running")) {
+        exportError = builderExportSizeError(options.builderExport, true);
+      }
+      return exportError !== undefined;
+    },
     cancel: () => { command(["mq2", "cancel", job], repo, { timeout: 5_000 }); },
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   });
+  if (!status && exportError) throw new BuilderOutputError(exportError);
   if (!status) return `mq2 ${job} still active after the cancellation wait`;
   const output = command(["mq2", "log", job], repo, { timeout: 5_000 }).output;
   write(log, output);
   rmSync(jobFile, { force: true });
+  if (exportError) throw new BuilderOutputError(exportError);
   if (status === "done" && !expired) return;
   const limit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
   return `mq2 ${job} ${limit ? "seat limit" : expired ? "time limit" : status}; see ${log}`;
+}
+
+function builderExportSizeError(path: string, running: boolean) {
+  const result = command(["/usr/bin/du", "-sbP", "--", path], repo, { timeout: 5_000 });
+  if (Number(result.output.split("\t", 1)[0]) > 200 * 1024 * 1024) return "Builder export exceeds 200 MiB";
+  if (!result.ok && running) return "Cannot measure builder export while the builder is running";
 }
 
 function tip() {
@@ -495,26 +512,34 @@ async function manualRepair(handoff: Handoff, pending: Pending) {
     git(repo, "show", `${pending.base}:${registry}`), git(repo, "show", `${pending.tree}:${registry}`));
 }
 
-async function completeLanding(handoff: Handoff, pending: Pending, commit: string): Promise<BuildResult> {
+async function completeLanding(handoff: Handoff, pending: Pending, commit: string, deployGateRequired?: true): Promise<BuildResult> {
   const manual = pending.verifiedManual ?? await manualRepair(handoff, pending);
   if (!handoff.promotion) lesson(handoff, pending.tag, commit);
   if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
-  return { kind: manual ? "manual" : "accepted", commit };
+  return { kind: manual ? "manual" : "accepted", commit, deployGateRequired };
 }
 
 function landingMismatch(remote: string): BuildResult {
   return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree for the candidate's files", remoteCommit: remote };
 }
 
-async function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
+async function recoverLanding(handoff: Handoff, pending: Pending, remote: string, pushedHead?: string) {
   if (pending.remoteMismatch) return landingMismatch(pending.remoteMismatch);
   if (!pending.commit || remote === pending.base) return;
   const range = `${pending.base}..${remote}`;
   const sameFiles = !git(repo, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
     pending.tree, remote, "--", ...pending.paths);
   if (sameFiles) {
+    if (pushedHead && isAncestor(pushedHead, remote)) {
+      const parent = git(repo, "show", "-s", "--format=%P", pushedHead);
+      return completeLanding(handoff, pending, pushedHead, parent !== pending.base || undefined);
+    }
     const child = git(repo, "rev-list", "--first-parent", "--reverse", range).split("\n")[0];
-    return completeLanding(handoff, pending, child && reviewedCommit(child, pending) ? child : remote);
+    if (child && reviewedCommit(child, pending) &&
+        !git(repo, "rev-list", "--merges", "--first-parent", `${child}..${remote}`)) {
+      return completeLanding(handoff, pending, child);
+    }
+    return completeLanding(handoff, pending, remote, true);
   }
   if (isAncestor(pending.base, remote) &&
       !git(repo, "log", "--full-history", "-m", "--format=%H", range, "--", ...pending.paths)) return;
@@ -585,6 +610,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           "--name", `itabb-repair-build-${id}`, ...options], BUILDER_MINUTES, join(folder, "builder-job.log"), {
           submissionPath: `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`,
           minutesAfter: reviewWindow + buildMargin,
+          builderExport: builderPath,
           beforeSubmit: () => {
             if (!reserveSeat()) return "mq2 daily model session budget reached";
             const at = Date.now();
@@ -613,6 +639,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         return { kind: launcherStarted(resultPath) && !queueUnresolved() ? "failed" : "wait", reason: failure };
       }
       if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
+      const sizeError = builderExportSizeError(builderPath, false);
+      if (sizeError) throw new BuilderOutputError(sizeError);
       const answer = read(resultPath);
       if (!answer?.trim()) return { kind: "failed", reason: "mq2 builder completed without a response" };
       const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
@@ -738,7 +766,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     save(pendingFile, pending);
     const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
       "--", ...pending.paths], candidate, { timeout: 180_000 });
-    return await recoverLanding(handoff, pending, tip()) ?? {
+    const pushedHead = pushed.ok ? git(candidate, "rev-parse", "HEAD") : undefined;
+    return await recoverLanding(handoff, pending, tip(), pushedHead) ?? {
       kind: "defer", reason: pushed.ok ? "Landing not visible; will retry" : "Landing push failed; will retry",
     };
   } catch (error) {

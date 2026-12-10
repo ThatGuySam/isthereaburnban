@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkFreshness, staticGate } from "./gate";
+import { allowedPath, checkFreshness, staticGate } from "./gate";
 import { classifyFailure, fingerprint, iso, ready, runPass, type BuildResult, type CoverageSource,
   type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
 
@@ -438,6 +438,10 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
 });
 
 describe("static gate with injected git diffs", () => {
+  test.each(["ClAuDe.Md", "AGENTS.md", "gemini.md", ".Claude/config", ".CodeX/config",
+    ".CursorRules", ".cUrSoR/config", ".AGENTS/config"])("allowlist rejects agent instructions %s", (path) => {
+    expect(allowedPath(`src/worker/sources/ia/fixtures/${path}`)).toBe(false);
+  });
   const raw = ":100644 100644 111111 222222 M\0";
   test("rejects paths outside the allowlist before inspecting a patch", () => {
     const result = staticGate(".", "base", "candidate", id, () => raw + "scripts/run-source.ts\0");

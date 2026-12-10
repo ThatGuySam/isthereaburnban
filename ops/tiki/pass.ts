@@ -71,12 +71,13 @@ export type Handoff = {
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
   remoteCommit?: string;
+  deployGateRequired?: true;
   liveFailures?: number; liveChecks?: string[]; promotion?: string;
 };
 
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
-  | { kind: "accepted" | "manual"; commit: string }
+  | { kind: "accepted" | "manual"; commit: string; deployGateRequired?: true }
   | { kind: "wait" | "failed" | "defer" | "late"; reason: string }
   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
@@ -241,7 +242,8 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
   switch (result.kind) {
     case "accepted":
     case "manual":
-      Object.assign(handoff, { commit: result.commit, acceptedAt: iso(finished), note: undefined });
+      Object.assign(handoff, { commit: result.commit, acceptedAt: iso(finished), note: undefined,
+        deployGateRequired: result.deployGateRequired });
       if (result.kind === "manual") close(handoff, "manual", finished);
       else handoff.status = "accepted";
       break;
@@ -275,7 +277,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
     const label = promotion ? `promote/${promotion}` : sourceId;
     if ((status === "accepted" || status === "manual") && commit && /^[0-9a-f]{40,64}$/.test(commit) &&
         (!deployed || time(handoff.acceptedAt) > time(deployed.at))) {
-      lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
+      lines.push(`${label}: ${status} ${commit.slice(0, 12)}${handoff.deployGateRequired ? " (deploy gate required after base changed)" : ""}`);
       awaitingDeploy = true;
     }
     if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||

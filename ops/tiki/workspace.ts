@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync,
   rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { allowedPath, checked, gitArgs } from "./gate";
+import { agentInstructionPath, allowedPath, checked, gitArgs } from "./gate";
 
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_ENTRIES = 10_000;
@@ -22,7 +22,13 @@ type FileHash = { hash: string; executable: boolean; size: number };
 
 export class BuilderOutputError extends Error {}
 
-export function builderFiles(root: string, dependencies?: string, visit?: (path: string, bytes: Buffer, file: FileHash) => void) {
+type ImportEntries = {
+  dependencies: string;
+  directory(path: string): void;
+  file(path: string, bytes: Buffer, file: FileHash): void;
+};
+
+export function builderFiles(root: string, importing?: ImportEntries) {
   const files = new Map<string, FileHash>();
   let count = 0;
   let dependencyLink = false;
@@ -46,7 +52,7 @@ export function builderFiles(root: string, dependencies?: string, visit?: (path:
       const file = { hash: createHash("sha256").update(bytes).digest("hex"),
         executable: Boolean(stat.mode & 0o111), size: bytes.length };
       files.set(relative, file);
-      visit?.(relative, bytes, file);
+      importing?.file(relative, bytes, file);
     } finally {
       closeSync(fd);
     }
@@ -61,9 +67,11 @@ export function builderFiles(root: string, dependencies?: string, visit?: (path:
         if (++count > MAX_ENTRIES) throw new BuilderOutputError("Builder export contains too many entries");
         const child = join(opened, item.name);
         entry(relative, () => {
-          if (relative === "node_modules" && dependencies && item.isSymbolicLink() && readlinkSync(child) === dependencies) {
+          if (importing && agentInstructionPath(relative)) throw new BuilderOutputError(`Agent instructions in builder output: ${relative}`);
+          if (relative === "node_modules" && importing && item.isSymbolicLink() && readlinkSync(child) === importing.dependencies) {
             dependencyLink = true;
           } else if (item.isDirectory()) {
+            importing?.directory(relative);
             walk(child, relative);
           } else if (item.isFile()) {
             readFile(child, relative);
@@ -75,12 +83,18 @@ export function builderFiles(root: string, dependencies?: string, visit?: (path:
     }
   }
   entry("", () => walk(root, ""));
-  if (dependencies && !dependencyLink) throw new BuilderOutputError("Builder removed or replaced the dependency link");
+  if (importing && !dependencyLink) throw new BuilderOutputError("Builder removed or replaced the dependency link");
   return files;
 }
 
 export function importBuilderFiles(root: string, dependencies: string, base: Map<string, FileHash>, candidate: string) {
   const changes = new Map<string, Buffer | undefined>();
+  const directories = new Set<string>();
+  for (const path of base.keys()) {
+    for (let directory = dirname(path); directory !== "." && !directories.has(directory); directory = dirname(directory)) {
+      directories.add(directory);
+    }
+  }
   let bytesChanged = 0;
   function change(path: string, bytes?: Buffer) {
     if (!allowedPath(path)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
@@ -88,18 +102,26 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
     if (bytesChanged > MAX_BYTES) throw new BuilderOutputError("Builder changes exceed 16 MiB");
     changes.set(path, bytes);
   }
-  const files = builderFiles(root, dependencies, (path, bytes, file) => {
-    const before = base.get(path);
-    if (file.hash === before?.hash && file.executable === before.executable) return;
-    change(path, bytes);
-    if (file.executable) throw new BuilderOutputError(`Unexpected executable file: ${path}`);
+  const files = builderFiles(root, {
+    dependencies,
+    directory(path) {
+      if (base.has(path)) throw new BuilderOutputError(`Builder entry changed from file to directory: ${path}`);
+    },
+    file(path, bytes, file) {
+      if (directories.has(path)) throw new BuilderOutputError(`Builder entry changed from directory to file: ${path}`);
+      const before = base.get(path);
+      if (file.hash === before?.hash && file.executable === before.executable) return;
+      change(path, bytes);
+      if (file.executable) throw new BuilderOutputError(`Unexpected executable file: ${path}`);
+    },
   });
   for (const path of base.keys()) if (!files.has(path)) change(path);
-  // Delete first so a tracked file can be replaced by a directory of allowed files.
-  for (const [path, bytes] of changes) if (bytes === undefined) rmSync(join(candidate, path));
   for (const [path, bytes] of changes) {
-    if (bytes === undefined) continue;
     const target = join(candidate, path);
+    if (bytes === undefined) {
+      rmSync(target);
+      continue;
+    }
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, bytes);
   }
