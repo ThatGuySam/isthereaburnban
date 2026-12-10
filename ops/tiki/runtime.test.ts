@@ -534,6 +534,10 @@ test("a stale Git metadata hold prints its removal command and coverage still ru
     heldPass(fixture);
     expect(existsSync(join(fixture.state, "coverage", `${iso(at)}.json`))).toBe(true);
     expect(readFileSync(join(fixture.state, "passes", iso(at), "status.md"), "utf8")).toContain(removal);
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    expect(published).toContain("Git metadata hold (stale");
+    expect(published).not.toContain("rm --");
+    expect(published).not.toContain(fixture.root);
     expect(existsSync(path)).toBe(true);
     rmSync(path);
     fixture.clock(0, at + 3_600_000);
@@ -1697,6 +1701,83 @@ test("deploy and regression holds publish daily and whenever the hold set change
     fixture.clock(0, at + 25 * hour);
     fixture.pass(0);
     expect(published()).not.toContain("deploy/regression.json");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a hold report before the digest hour leaves the daily report due", () => {
+  const fixture = runner();
+  try {
+    const before = Date.parse("2026-12-10T12:00:00Z");
+    const after = before + 2 * 3_600_000;
+    const previousDay = day(before - 24 * 3_600_000);
+    const dateFile = join(fixture.state, "digest/last-sent");
+    const holdsFile = join(fixture.state, "digest/last-holds");
+    writeFileSync(dateFile, previousDay);
+    queueBuilder(fixture);
+    const directory = join(fixture.state, "deploy");
+    mkdirSync(directory);
+    const hold = join(directory, "regression.json");
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    writeFileSync(hold, JSON.stringify({ at: iso(before), note: "first report" }));
+    fixture.clock(0, before);
+    heldPass(fixture);
+    expect(published()).toContain("first report");
+    expect(readFileSync(dateFile, "utf8").trim()).toBe(previousDay);
+    expect(JSON.parse(readFileSync(holdsFile, "utf8"))).toEqual([["deploy/regression.json", iso(before)]]);
+
+    writeFileSync(hold, JSON.stringify({ at: iso(before), note: "new information at the digest hour" }));
+    fixture.clock(0, after);
+    heldPass(fixture);
+    expect(published()).toContain("new information at the digest hour");
+    expect(readFileSync(dateFile, "utf8").trim()).toBe(day(after));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a queued automatic deploy appears as a job until it needs reconciliation", () => {
+  const fixture = runner();
+  try {
+    const before = Date.parse("2026-12-10T12:00:00Z");
+    fixture.clock(0, before, 1);
+    const directory = join(fixture.state, "deploy");
+    mkdirSync(directory);
+    writeFileSync(join(directory, "in-progress.json"), JSON.stringify({ at: iso(before) }));
+    writeFileSync(join(fixture.state, "mq2-job.json"), JSON.stringify({
+      job: "q1", name: "itabb-repair-deploy", stage: { kind: "deploy" },
+      submittedAt: before, log: join(directory, "deploy.log"),
+    }));
+    queueBuilder(fixture);
+    const state = join(fixture.root, "q1.status");
+    writeFileSync(state, "queued\n");
+    fixture.pass(0, true);
+    const active = fixture.status();
+    expect(active).toContain("mq2 q1 queued");
+    expect(active).not.toContain("Hold: deploy/in-progress.json");
+    expect(existsSync(join(fixture.state, "digest/last-holds"))).toBe(false);
+
+    writeFileSync(state, "failed\n");
+    fixture.clock(0, before + 3_600_000);
+    heldPass(fixture, 0, true);
+    expect(fixture.status()).toContain("Hold: deploy/in-progress.json");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a failing notification hook preserves the digest publish error", () => {
+  const fixture = runner();
+  try {
+    const directory = join(fixture.state, "deploy");
+    mkdirSync(directory);
+    writeFileSync(join(directory, "in-progress.json"), JSON.stringify({ at: iso(Date.now()) }));
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "notify"), "#!/bin/sh\necho hook-failed >&2\nexit 1\n", { mode: 0o700 });
+    fixture.mq("#!/bin/sh\necho publish-failed >&2\nexit 1\n");
+    expect(() => fixture.pass(0)).toThrow(/hook-failed[\s\S]*mq2 commit: publish-failed/);
   } finally {
     fixture.cleanup();
   }
