@@ -40,8 +40,11 @@ The runner reads shell assignments from `~/.config/itabb-repair/config`.
 AUTO_DEPLOY=0
 MAX_BUILDS_PER_PASS=2
 MAX_BUILDS_PER_DAY=6
+MQ2_PRIORITY=100
 DIGEST_HOUR=7
 ```
+
+The runner submits mq2 jobs at priority 100 by default, matching jobs submitted from inside mq2. The queue still applies its capacity checks.
 
 State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_REPAIR_STATE`. `repair status` shows the timer, lock, handoffs, last pass, deploy backlog, deploy holds, and today's build budget. Cleanup restores owner permissions before removing a writable checkout or export and skips symlink targets. A failed removal appears as `worktree: stuck <path>` in status and the digest, and the next pass retries it. Pass folders hold per-source probe bodies, prompts, receipts, gate logs and a digest when there is something to report. The runner keeps the last 48 coverage snapshots.
 

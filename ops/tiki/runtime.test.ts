@@ -172,6 +172,7 @@ set -eu
 git() { /usr/bin/git "$@"; }
 case "$1" in
   agent)
+    printf '%s\n' "$*" >> "$TEST_ROOT/submissions"
     seat=$2
     echo "$seat" >> "$TEST_ROOT/agents"
     while [ "$#" -gt 0 ]; do
@@ -209,6 +210,7 @@ case "$1" in
   cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
   log) ${gateLog} ;;
   submit)
+    printf '%s\n' "$*" >> "$TEST_ROOT/submissions"
     echo gate >> "$TEST_ROOT/gates"
     while [ "$1" != -- ]; do shift; done
     shift
@@ -227,6 +229,24 @@ case "$1" in
 esac
 `);
 };
+
+test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", (priority) => {
+  const fixture = runner();
+  try {
+    if (priority !== 100) {
+      const config = join(fixture.root, "home/.config/itabb-repair");
+      mkdirSync(config, { recursive: true });
+      writeFileSync(join(config, "config"), `MQ2_PRIORITY=${priority}\n`);
+    }
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    fixture.pass();
+    const submissions = readFileSync(join(fixture.root, "submissions"), "utf8").trim().split("\n");
+    expect(submissions).toHaveLength(3);
+    for (const submission of submissions) expect(submission).toMatch(new RegExp(` --priority ${priority}(?: |$)`));
+  } finally {
+    fixture.cleanup();
+  }
+});
 
 test("a completed builder without the restricted launcher marker cannot land", () => {
   const fixture = runner();
