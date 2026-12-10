@@ -1,0 +1,30 @@
+# Pipeline alerts, self-healing and the local repair agent: where to pick up
+
+Start here for the work Sam asked for on 2026-12-09: fix the real source pipeline problems behind the alert emails, make the updater recover on its own, and add a local agent on Tiki that receives handoffs for failures the code cannot fix.
+
+Status: in progress (orchestrated by Claude Code, session of 2026-12-09).
+
+## What the evidence says
+
+- 14 alert emails from Nov 25 to Dec 10: IA (5, Nov 25), SD (5, Nov 26 to 30), IN (3, Dec 1), TX (1, Dec 10 00:22 UTC).
+- TX, IN and SD recovered without a change. The four IA county sources (`ia-cedar-ema`, `ia-decatur-ema`, `ia-mills-ema`, `ia-pottawattamie-ema`) still fail with "full source missing 98 counties".
+- Alerts only watch `mode: "full"` sources (14 of 1,178). The public coverage API showed 95 failing automated sources at 2026-12-10 02:09 UTC. The list is in [`docs/audits/failing-sources-2026-12-10T0209Z.json`](../audits/failing-sources-2026-12-10T0209Z.json).
+- Rough classes: parser drift 31, timeout 17, blocked 403 17, stale 11, reviewed rule changed 9, `redirect: "error"` code bug 4, other HTTP 3, 404 2, body too large 1.
+
+## Plan
+
+1. Quick fixes (branch `fix/pipeline-quickfixes`, worktree `~/Code/.itabb-quickfix`): the redirect bug, the IA mode error, the body cap.
+2. Triage of all 95 failures with live probes: `docs/audits/source-failure-triage-2026-12-09.md`.
+3. Architecture spec for Worker self-healing and the Tiki repair agent: `docs/self-heal-spec.md`.
+4. Build both from the spec, with a blocking QA gate.
+5. Use the repair agent to drain the backlog from step 2.
+
+Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-heal-2026-12-09).
+
+## Limits found
+
+- This session may not query or migrate the production D1 database, and has not deployed. Deploys and remote migrations stay with Sam unless he grants them.
+
+## Progress log
+
+- 2026-12-09: evidence gathered, plan and wave 1 briefs written. Nothing deployed.

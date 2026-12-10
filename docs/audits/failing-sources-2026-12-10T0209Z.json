@@ -1,0 +1,1738 @@
+{
+ "generated": "2026-12-10T02:09:38.602Z",
+ "failing": [
+  {
+   "id": "tx-bexar-county-issuer",
+   "state": "TX",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     11,
+     16
+    ]
+   },
+   "officialUrl": "https://www.bexar.org/630/Fire-Marshal",
+   "sourceUrl": "https://nextdoor.com/agency-post/tx/san-antonio/bexar-county-commissioners/burn-ban-lifted-in-unincorporated-bexar-county-523172242/",
+   "lastSuccessfulAt": "2026-12-06T22:07:38.338Z",
+   "lastAttemptedAt": "2026-12-09T22:07:39.327Z",
+   "error": "Bexar County: current Fire Marshal advisory or a newer order needs review",
+   "note": null
+  },
+  {
+   "id": "ak-fairbanks-air-alert",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://forecast.weather.gov/product.php?issuedby=AFG&product=AQA&site=NWS",
+   "sourceUrl": "https://forecast.weather.gov/product.php?issuedby=AFG&product=AQA&site=NWS",
+   "lastSuccessfulAt": "2026-12-09T22:07:41.813Z",
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Fairbanks: expected one DEC air-quality relay",
+   "note": null
+  },
+  {
+   "id": "ak-juneau-woodsmoke-alert",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://juneau.org/lands/air-quality",
+   "sourceUrl": "https://juneau.org/lands/air-quality",
+   "lastSuccessfulAt": "2026-12-09T17:07:41.105Z",
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Juneau: stale or invalid wood-smoke decision time",
+   "note": null
+  },
+  {
+   "id": "ak-haines-borough-nixle",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://local.nixle.com/haines-borough-police-department",
+   "sourceUrl": "https://local.nixle.com/haines-borough-police-department",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag.",
+   "note": null
+  },
+  {
+   "id": "ak-skagway-nixle",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://local.nixle.com/skagway-police-department",
+   "sourceUrl": "https://local.nixle.com/skagway-police-department",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag.",
+   "note": null
+  },
+  {
+   "id": "ia-cedar-ema",
+   "state": "IA",
+   "mode": "full",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://cedarcounty.iowa.gov/emergency_management/",
+   "sourceUrl": "https://cedarcounty.iowa.gov/emergency_management/",
+   "lastSuccessfulAt": "2026-11-25T04:07:40.932Z",
+   "lastAttemptedAt": "2026-12-10T02:08:09.808Z",
+   "error": "ia-cedar-ema: full source missing 98 counties",
+   "note": null
+  },
+  {
+   "id": "ia-decatur-ema",
+   "state": "IA",
+   "mode": "full",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://decaturcountyia.municipalone.com/7313/emergency-management",
+   "sourceUrl": "https://decaturcountyia.municipalone.com/7313/emergency-management",
+   "lastSuccessfulAt": "2026-11-25T04:07:42.209Z",
+   "lastAttemptedAt": "2026-12-10T02:08:10.670Z",
+   "error": "ia-decatur-ema: full source missing 98 counties",
+   "note": null
+  },
+  {
+   "id": "ia-mills-ema",
+   "state": "IA",
+   "mode": "full",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://www.millscountyiowa.gov/AlertCenter.aspx",
+   "sourceUrl": "https://www.millscountyiowa.gov/AlertCenter.aspx",
+   "lastSuccessfulAt": "2026-11-25T04:07:43.235Z",
+   "lastAttemptedAt": "2026-12-10T02:08:11.268Z",
+   "error": "ia-mills-ema: full source missing 98 counties",
+   "note": null
+  },
+  {
+   "id": "ia-pottawattamie-ema",
+   "state": "IA",
+   "mode": "full",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://www.pottcounty-ia.gov/emergency_management/fire_conditions/",
+   "sourceUrl": "https://www.pottcounty-ia.gov/emergency_management/fire_conditions/",
+   "lastSuccessfulAt": "2026-11-25T04:07:44.806Z",
+   "lastAttemptedAt": "2026-12-10T02:08:12.215Z",
+   "error": "ia-pottawattamie-ema: full source missing 98 counties",
+   "note": null
+  },
+  {
+   "id": "fl-miami-dade-residential-burning",
+   "state": "FL",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     9
+    ]
+   },
+   "officialUrl": "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214",
+   "sourceUrl": "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214",
+   "lastSuccessfulAt": "2026-11-25T14:07:42.680Z",
+   "lastAttemptedAt": "2026-12-09T14:07:52.630Z",
+   "error": "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214 -> blocked (HTTP 403): Cloudflare challenge",
+   "note": null
+  },
+  {
+   "id": "ca-colusa-burn-day",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     0,
+     9,
+     13,
+     17
+    ]
+   },
+   "officialUrl": "https://countyofcolusaca.gov/461/Air-Pollution-Control-District",
+   "sourceUrl": "https://countyofcolusaca.gov/461/Air-Pollution-Control-District",
+   "lastSuccessfulAt": "2026-12-09T01:07:46.419Z",
+   "lastAttemptedAt": "2026-12-10T01:08:14.439Z",
+   "error": "ca-colusa-burn-day: no current dated decisions",
+   "note": null
+  },
+  {
+   "id": "ca-feather-river-burn-day",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     0,
+     10,
+     14,
+     18
+    ]
+   },
+   "officialUrl": "https://www.fraqmdca.gov/burn-day-status",
+   "sourceUrl": "https://www.fraqmdca.gov/burn-day-status",
+   "lastSuccessfulAt": "2026-12-08T02:07:51.201Z",
+   "lastAttemptedAt": "2026-12-10T02:08:15.411Z",
+   "error": "Feather River: unrecognized decision or burn hours",
+   "note": null
+  },
+  {
+   "id": "ca-portola-wood-curtailment",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     0,
+     9,
+     13,
+     17,
+     21
+    ]
+   },
+   "officialUrl": "https://www.nsaqmdca.gov/greater-portola-area-hub",
+   "sourceUrl": "https://www.nsaqmdca.gov/greater-portola-area-hub",
+   "lastSuccessfulAt": "2026-11-26T01:07:48.265Z",
+   "lastAttemptedAt": "2026-12-10T01:08:15.279Z",
+   "error": "Portola: missing season or scope in curtailment notice",
+   "note": null
+  },
+  {
+   "id": "ca-san-bernardino-fire-divisions",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     7,
+     13,
+     19
+    ]
+   },
+   "officialUrl": "https://sbcfire.org/openburningstatus/",
+   "sourceUrl": "https://sbcfire.org/openburningstatus/",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T21:08:09.773Z",
+   "error": "https://sbcfire.org/openburningstatus/ exceeded 2000000 bytes",
+   "note": null
+  },
+  {
+   "id": "ca-tehama-burn-day",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     0,
+     9,
+     14
+    ]
+   },
+   "officialUrl": "https://www.tehcoapcd.net/todays-burn-day-decision/",
+   "sourceUrl": "https://www.tehcoapcd.net/todays-burn-day-decision/",
+   "lastSuccessfulAt": "2026-12-04T22:07:59.955Z",
+   "lastAttemptedAt": "2026-12-09T22:08:23.173Z",
+   "error": "Tehama: unrecognized daily decision",
+   "note": null
+  },
+  {
+   "id": "ca-monterey-bay-backyard-permits",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     6
+    ]
+   },
+   "officialUrl": "https://www.mbard.org/burn-permits",
+   "sourceUrl": "https://www.mbard.org/burn-permits",
+   "lastSuccessfulAt": "2026-12-01T14:08:01.326Z",
+   "lastAttemptedAt": "2026-12-09T14:07:55.064Z",
+   "error": "Expected one reviewed HTML rule region",
+   "note": null
+  },
+  {
+   "id": "ca-siskiyou-local-permits",
+   "state": "CA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.siskiyoucounty.gov/airpollution/page/burn-day-information",
+   "sourceUrl": "https://www.siskiyoucounty.gov/airpollution/page/burn-day-information",
+   "lastSuccessfulAt": "2026-12-03T15:07:53.799Z",
+   "lastAttemptedAt": "2026-12-09T15:07:49.681Z",
+   "error": "https://www.siskiyoucounty.gov/airpollution/page/burn-day-information -> HTTP 404",
+   "note": null
+  },
+  {
+   "id": "mi-marshall-open-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     12
+    ]
+   },
+   "officialUrl": "https://cityofmarshall.com/DocumentCenter/View/1084/Ordinance-2024-01-Fire-Code-Update",
+   "sourceUrl": "https://cityofmarshall.com/DocumentCenter/View/1084/Ordinance-2024-01-Fire-Code-Update",
+   "lastSuccessfulAt": "2026-12-08T17:08:00.856Z",
+   "lastAttemptedAt": "2026-12-09T17:08:43.600Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "mi-east-lansing-fire-permits",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     14
+    ]
+   },
+   "officialUrl": "https://www.cityofeastlansing.com/DocumentCenter/View/674/Fire-Permit-Rules-PDF?bidId=",
+   "sourceUrl": "https://www.cityofeastlansing.com/DocumentCenter/View/674/Fire-Permit-Rules-PDF?bidId=",
+   "lastSuccessfulAt": "2026-12-08T19:07:55.684Z",
+   "lastAttemptedAt": "2026-12-09T19:09:18.636Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "mi-ssesa-open-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     4
+    ]
+   },
+   "officialUrl": "https://perryareafirerescue.com/burning-regulations/",
+   "sourceUrl": "https://perryareafirerescue.com/burning-regulations/",
+   "lastSuccessfulAt": "2026-12-01T09:08:23.665Z",
+   "lastAttemptedAt": "2026-12-09T09:07:58.209Z",
+   "error": "https://perryareafirerescue.com/burning-regulations/ -> HTTP 404",
+   "note": null
+  },
+  {
+   "id": "mi-lawton-open-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf",
+   "sourceUrl": "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf",
+   "lastSuccessfulAt": "2026-12-05T13:07:54.943Z",
+   "lastAttemptedAt": "2026-12-09T13:07:55.626Z",
+   "error": "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "mi-irving-daily-permits",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://www.irvingtownship.org/burn-permits/",
+   "sourceUrl": "https://www.irvingtownship.org/burn-permits/",
+   "lastSuccessfulAt": "2026-12-06T13:08:43.275Z",
+   "lastAttemptedAt": "2026-12-09T13:08:00.231Z",
+   "error": "https://www.irvingtownship.org/burn-permits/ -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "mi-battle-creek-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     13
+    ]
+   },
+   "officialUrl": "https://www.battlecreekmi.gov/485/BurningBonfire-Permits",
+   "sourceUrl": "https://www.battlecreekmi.gov/485/BurningBonfire-Permits",
+   "lastSuccessfulAt": "2026-11-29T18:08:19.437Z",
+   "lastAttemptedAt": "2026-12-09T18:08:27.055Z",
+   "error": "Expected one reviewed HTML rule region",
+   "note": null
+  },
+  {
+   "id": "mi-frenchtown-outdoor-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     14
+    ]
+   },
+   "officialUrl": "https://frenchtownmi.gov/175/Fire",
+   "sourceUrl": "https://frenchtownmi.gov/DocumentCenter/View/272/Outdoor-Burning-Regulation-Ordinance-Ord-No-175-PDF",
+   "lastSuccessfulAt": "2026-12-08T19:08:34.734Z",
+   "lastAttemptedAt": "2026-12-09T19:09:59.390Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "mi-port-huron-township-burning",
+   "state": "MI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     13
+    ]
+   },
+   "officialUrl": "https://porthurontownship.org/departments/fire-department",
+   "sourceUrl": "https://porthurontownship.org/reference-desk/forms-documents/fire-ordinance-6-11-14.aspx",
+   "lastSuccessfulAt": "2026-12-08T18:08:31.472Z",
+   "lastAttemptedAt": "2026-12-09T18:08:29.884Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "nj-union-county-parks",
+   "state": "NJ",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     22
+    ]
+   },
+   "officialUrl": "https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227",
+   "sourceUrl": "https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T03:08:04.612Z",
+   "error": "nj-union-county-parks: reviewed local burning rule changed",
+   "note": null
+  },
+  {
+   "id": "wi-adams-recycling-rule",
+   "state": "WI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://ecode360.com/36178521#36178582",
+   "sourceUrl": "https://ecode360.com/36178521#36178582",
+   "lastSuccessfulAt": "2026-12-01T13:08:17.322Z",
+   "lastAttemptedAt": "2026-12-09T13:08:05.145Z",
+   "error": "wi-adams-recycling-rule: reviewed local burning rule changed",
+   "note": null
+  },
+  {
+   "id": "wi-racine-city-burning-rule",
+   "state": "WI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F",
+   "sourceUrl": "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F",
+   "lastSuccessfulAt": "2026-12-06T14:08:59.646Z",
+   "lastAttemptedAt": "2026-12-09T14:08:47.291Z",
+   "error": "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "mn-dnr-burning-restrictions",
+   "state": "MN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://www.dnr.state.mn.us/forestry/fire/firerating_restrictions.html",
+   "sourceUrl": "https://maps.dnr.state.mn.us/cgi-bin/mapserv/burning_restrictions?mode=nquery",
+   "lastSuccessfulAt": "2026-11-26T16:08:51.249Z",
+   "lastAttemptedAt": "2026-12-10T02:08:30.880Z",
+   "error": "Minnesota DNR: no mapped permit areas updated within 48 hours",
+   "note": null
+  },
+  {
+   "id": "mn-faribault-local-rule",
+   "state": "MN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     2
+    ]
+   },
+   "officialUrl": "https://www.faribaultcountymn.gov/1315/Permits",
+   "sourceUrl": "https://www.faribaultcountymn.gov/1315/Permits",
+   "lastSuccessfulAt": "2026-12-06T08:08:28.240Z",
+   "lastAttemptedAt": "2026-12-09T08:08:55.807Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "mn-rice-northfield-local-rule",
+   "state": "MN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://nafrs.org/burn-permit",
+   "sourceUrl": "https://nafrs.org/burn-permit",
+   "lastSuccessfulAt": "2026-12-05T13:08:13.574Z",
+   "lastAttemptedAt": "2026-12-09T13:08:14.208Z",
+   "error": "https://nafrs.org/burn-permit -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "mn-waseca-local-rule",
+   "state": "MN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     13
+    ]
+   },
+   "officialUrl": "https://www.wasecacounty.gov/270/FAQs",
+   "sourceUrl": "https://www.wasecacounty.gov/DocumentCenter/View/5836/burning-info",
+   "lastSuccessfulAt": "2026-12-08T19:08:41.919Z",
+   "lastAttemptedAt": "2026-12-09T19:11:06.266Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ga-hinesville-permit-status",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8,
+     12,
+     16
+    ]
+   },
+   "officialUrl": "https://www.cityofhinesville.org/123/Burn-Permits",
+   "sourceUrl": "https://www.cityofhinesville.org/123/Burn-Permits",
+   "lastSuccessfulAt": "2026-12-01T13:08:27.116Z",
+   "lastAttemptedAt": "2026-12-09T21:09:41.420Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ga-cordele-local-rule",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     3
+    ]
+   },
+   "officialUrl": "https://www.cityofcordele.com/fire-dept-faqs.html",
+   "sourceUrl": "https://www.cityofcordele.com/fire-dept-faqs.html",
+   "lastSuccessfulAt": "2026-12-08T08:08:56.226Z",
+   "lastAttemptedAt": "2026-12-09T08:09:15.860Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ga-hinesville-local-rule",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.cityofhinesville.org/123/Burn-Permits",
+   "sourceUrl": "https://www.cityofhinesville.org/123/Burn-Permits",
+   "lastSuccessfulAt": "2026-12-01T12:08:32.240Z",
+   "lastAttemptedAt": "2026-12-09T12:08:04.688Z",
+   "error": "Expected one reviewed HTML rule region",
+   "note": null
+  },
+  {
+   "id": "ga-pickens-local-rule",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     3
+    ]
+   },
+   "officialUrl": "https://www.pickenscountyga.gov/DocumentCenter/View/219/Burn-Permit-Guidelines-PDF",
+   "sourceUrl": "https://www.pickenscountyga.gov/DocumentCenter/View/219/Burn-Permit-Guidelines-PDF",
+   "lastSuccessfulAt": "2026-12-07T08:09:12.856Z",
+   "lastAttemptedAt": "2026-12-09T08:09:47.230Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ga-waycross-local-rule",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://www.waycrossga.gov/182/Fire-Safety",
+   "sourceUrl": "https://www.waycrossga.gov/182/Fire-Safety",
+   "lastSuccessfulAt": "2026-12-08T06:08:38.515Z",
+   "lastAttemptedAt": "2026-12-09T06:08:53.566Z",
+   "error": "https://www.waycrossga.gov/Error.aspx?aspxerrorpath=/182/Fire-Safety -> HTTP 500",
+   "note": null
+  },
+  {
+   "id": "ga-waynesboro-local-rule",
+   "state": "GA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     2
+    ]
+   },
+   "officialUrl": "https://www.waynesboroga.com/FAQ.aspx?QID=67",
+   "sourceUrl": "https://www.waynesboroga.com/m/faq?cat=19",
+   "lastSuccessfulAt": "2026-12-08T07:08:47.013Z",
+   "lastAttemptedAt": "2026-12-09T07:08:38.317Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "az-nps-grand-canyon",
+   "state": "AZ",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Phoenix",
+    "hours": [
+     0,
+     12
+    ]
+   },
+   "officialUrl": "https://www.nps.gov/grca/learn/management/fireinformation.htm",
+   "sourceUrl": "https://www.nps.gov/grca/learn/management/fireinformation.htm",
+   "lastSuccessfulAt": "2026-12-03T19:08:44.034Z",
+   "lastAttemptedAt": "2026-12-09T19:11:38.952Z",
+   "error": "Grand Canyon fire bulletin: missing, future or stale update date",
+   "note": null
+  },
+  {
+   "id": "az-navajo-nation-stage",
+   "state": "AZ",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://opvp.navajo-nsn.gov/executive-orders/",
+   "sourceUrl": "https://opvp.navajo-nsn.gov/executive-orders/",
+   "lastSuccessfulAt": "2026-12-04T15:08:39.714Z",
+   "lastAttemptedAt": "2026-12-09T15:08:27.432Z",
+   "error": "https://wordpress.com/log-in?redirect_to=https%3A%2F%2Fopvpsite.wordpress.com%2Fwp-admin%2F -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "wa-benton-daily-burn-decision",
+   "state": "WA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     0,
+     8,
+     9,
+     10,
+     13,
+     18
+    ]
+   },
+   "officialUrl": "https://bentoncleanair.org/burning/todays-burn-decision/",
+   "sourceUrl": "https://bentoncleanair.org/burning/todays-burn-decision/",
+   "lastSuccessfulAt": "2026-12-09T08:10:26.399Z",
+   "lastAttemptedAt": "2026-12-10T02:08:37.863Z",
+   "error": "Nested status grid cells",
+   "note": null
+  },
+  {
+   "id": "wa-grant-summer",
+   "state": "WA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.grantcountywa.gov/230/Outdoor-Burning-Regulations",
+   "sourceUrl": "https://www.grantcountywa.gov/230/Outdoor-Burning-Regulations",
+   "lastSuccessfulAt": "2026-12-08T15:09:19.045Z",
+   "lastAttemptedAt": "2026-12-09T15:08:37.629Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "wa-snohomish-residential-permits",
+   "state": "WA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.snohomishcountywa.gov/1144/Outdoor-Burning-Information",
+   "sourceUrl": "https://www.snohomishcountywa.gov/1144/Outdoor-Burning-Information",
+   "lastSuccessfulAt": "2026-12-08T15:09:19.045Z",
+   "lastAttemptedAt": "2026-12-09T15:08:37.629Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "co-cdphe-denver-air",
+   "state": "CO",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://www.colorado.gov/airquality/advisory.aspx",
+   "sourceUrl": "https://www.colorado.gov/airquality/advisory.aspx",
+   "lastSuccessfulAt": "2026-12-09T22:08:51.584Z",
+   "lastAttemptedAt": "2026-12-10T02:08:39.163Z",
+   "error": "CDPHE: invalid, future or expired Denver Metro forecast window",
+   "note": null
+  },
+  {
+   "id": "co-cheyenne-notice",
+   "state": "CO",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     0,
+     12
+    ]
+   },
+   "officialUrl": "https://www.co.cheyenne.co.us/",
+   "sourceUrl": "https://www.co.cheyenne.co.us/",
+   "lastSuccessfulAt": "2026-12-09T07:09:20.396Z",
+   "lastAttemptedAt": "2026-12-09T19:11:49.038Z",
+   "error": "https://www.co.cheyenne.co.us/assets/pdfs/Burn_Ban_Notice(3.31.26).pdf -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "co-grand-slash",
+   "state": "CO",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     5
+    ]
+   },
+   "officialUrl": "https://www.co.grand.co.us/142/Open-Burning",
+   "sourceUrl": "https://www.co.grand.co.us/142/Open-Burning",
+   "lastSuccessfulAt": "2026-12-08T12:08:30.408Z",
+   "lastAttemptedAt": "2026-12-09T12:08:25.628Z",
+   "error": "co-grand-slash: reviewed local burning rule changed",
+   "note": null
+  },
+  {
+   "id": "or-multnomah-wood-smoke",
+   "state": "OR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     12,
+     16
+    ]
+   },
+   "officialUrl": "https://multco.us/info/wood-burning-restrictions#section-1",
+   "sourceUrl": "https://multco.us/info/wood-burning-restrictions",
+   "lastSuccessfulAt": "2026-11-28T00:08:18.969Z",
+   "lastAttemptedAt": "2026-12-10T00:09:53.897Z",
+   "error": "Multnomah: missing or stale wood-burning advisory",
+   "note": null
+  },
+  {
+   "id": "or-umatilla-burn-day",
+   "state": "OR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     6,
+     12
+    ]
+   },
+   "officialUrl": "https://umatillacounty.gov/departments/community-development/agricultural-and-residential-burning",
+   "sourceUrl": "https://umatillacounty.gov/departments/community-development/agricultural-and-residential-burning",
+   "lastSuccessfulAt": "2026-11-26T20:08:53.713Z",
+   "lastAttemptedAt": "2026-12-09T20:08:56.692Z",
+   "error": "Umatilla: missing or stale dated burn day",
+   "note": null
+  },
+  {
+   "id": "ky-forestry-county-bans",
+   "state": "KY",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     0,
+     6,
+     12,
+     18
+    ]
+   },
+   "officialUrl": "https://eec.ky.gov/Natural-Resources/Forestry/wildland-fire-management/pages/county-burn-bans.aspx",
+   "sourceUrl": "https://eec.ky.gov/Natural-Resources/Forestry/wildland-fire-management/_api/web/lists/getbytitle('Pages')/items?%24select=Id%2CTitle%2CFileLeafRef%2CModified%2CMain_x0020_Content&%24filter=FileLeafRef+eq+%27County-Burn-Bans.aspx%27",
+   "lastSuccessfulAt": "2026-12-01T11:09:18.102Z",
+   "lastAttemptedAt": "2026-12-09T23:10:08.517Z",
+   "error": "Kentucky Forestry: no county entries could be verified",
+   "note": null
+  },
+  {
+   "id": "id-bonneville-county-orders",
+   "state": "ID",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     5,
+     11,
+     17
+    ]
+   },
+   "officialUrl": "https://www.bonnevillecountyidaho.gov/page/resolutions",
+   "sourceUrl": "https://www.bonnevillecountyidaho.gov/page/resolutions",
+   "lastSuccessfulAt": "2026-12-08T18:08:59.460Z",
+   "lastAttemptedAt": "2026-12-10T00:09:57.136Z",
+   "error": "https://www.bonnevillecountyidaho.gov/page/resolutions -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "id-coeur-dalene-fire-status",
+   "state": "ID",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     3,
+     9,
+     15,
+     21
+    ]
+   },
+   "officialUrl": "https://www.cdaid.org/government/departments/fire/",
+   "sourceUrl": "https://www.cdaid.org/government/departments/fire/",
+   "lastSuccessfulAt": "2026-12-07T11:09:11.904Z",
+   "lastAttemptedAt": "2026-12-09T23:10:11.833Z",
+   "error": "Expected one status section matching .content-col > .usn_cmp_alertbox",
+   "note": null
+  },
+  {
+   "id": "id-gem-fire-2-orders",
+   "state": "ID",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     6,
+     12,
+     18
+    ]
+   },
+   "officialUrl": "https://www.gemfire2.org/burnban",
+   "sourceUrl": "https://www.gemfire2.org/burnban",
+   "lastSuccessfulAt": "2026-12-08T19:08:58.275Z",
+   "lastAttemptedAt": "2026-12-10T01:08:40.228Z",
+   "error": "https://www.gemfire2.org/burnban -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "id-franklin-permit-season",
+   "state": "ID",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     2
+    ]
+   },
+   "officialUrl": "https://franklincountyfiredistrict.com/",
+   "sourceUrl": "https://franklincountyfiredistrict.com/",
+   "lastSuccessfulAt": "2026-12-08T09:09:22.338Z",
+   "lastAttemptedAt": "2026-12-09T09:09:16.535Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ak-dnr-permit-zones",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Anchorage",
+    "hours": [
+     0,
+     6,
+     12,
+     18
+    ]
+   },
+   "officialUrl": "https://dnr.alaska.gov/burn/fireareas",
+   "sourceUrl": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/Alaska_Burn_Permit_Zones_Public_View/FeatureServer/0/query?where=1%3D1&outFields=FID%2CName%2CGlobalID%2CShape__Area%2CShape__Length%2CBurnPermitLink%2CStatus&returnGeometry=false&f=json&orderByFields=FID+ASC&resultOffset=0&resultRecordCount=1000",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T21:10:16.384Z",
+   "error": "Alaska Forestry: stale or undated permit zone report (layer edit 2026-09-15T18:15:15.435Z). Check your area Forestry office.",
+   "note": null
+  },
+  {
+   "id": "ak-denali-park-winter-fires",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Anchorage",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://home.nps.gov/locations/alaska/upload/Denali-Superintendents-Compendium.pdf#page=5",
+   "sourceUrl": "https://home.nps.gov/locations/alaska/upload/Denali-Superintendents-Compendium.pdf",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T10:09:33.958Z",
+   "error": "ak-denali-park-winter-fires: reviewed local burning rule changed",
+   "note": null
+  },
+  {
+   "id": "ak-haines-fire-service-permit",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Anchorage",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://hainesborough.borough.codes/HBC/15.08.080",
+   "sourceUrl": "https://hainesborough.borough.codes/HBC/15.08.080",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T10:09:33.958Z",
+   "error": "https://hainesborough.borough.codes/HBC/15.08.080 -> blocked (HTTP 403): Cloudflare challenge",
+   "note": null
+  },
+  {
+   "id": "ak-hoonah-outdoor-waste",
+   "state": "AK",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Anchorage",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://hoonah-ak.elaws.us/code/coor_title13_ch13.08_sec13.08.050",
+   "sourceUrl": "https://hoonah-ak.elaws.us/code/coor_title13_ch13.08_sec13.08.050",
+   "lastSuccessfulAt": "2026-12-03T10:09:30.536Z",
+   "lastAttemptedAt": "2026-12-09T10:09:33.958Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ar-faulkner-county-orders",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     4,
+     10,
+     16,
+     22
+    ]
+   },
+   "officialUrl": "https://www.faulknercountyar.gov/",
+   "sourceUrl": "https://www.faulknercountyar.gov/",
+   "lastSuccessfulAt": "2026-12-03T16:09:08.355Z",
+   "lastAttemptedAt": "2026-12-09T22:08:55.684Z",
+   "error": "Faulkner: unrecognized burn-ban decision",
+   "note": null
+  },
+  {
+   "id": "ar-faulkner-county-conway-daily-permits",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     8,
+     12,
+     16,
+     20
+    ]
+   },
+   "officialUrl": "https://bp.conwayarkansas.gov/logon.html",
+   "sourceUrl": "https://bp.conwayarkansas.gov/logon.html",
+   "lastSuccessfulAt": "2026-12-03T18:08:51.910Z",
+   "lastAttemptedAt": "2026-12-10T02:08:44.453Z",
+   "error": "https://bp.conwayarkansas.gov/logon.html -> HTTP 526",
+   "note": null
+  },
+  {
+   "id": "ar-little-river-county-burn-status",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     4,
+     10,
+     16,
+     22
+    ]
+   },
+   "officialUrl": "https://lrcounty.org/",
+   "sourceUrl": "https://lrcounty.org/",
+   "lastSuccessfulAt": "2026-12-07T16:08:48.737Z",
+   "lastAttemptedAt": "2026-12-09T22:08:59.423Z",
+   "error": "Little River: unverified burn-ban order",
+   "note": null
+  },
+  {
+   "id": "ar-lonoke-county-burn-status",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     4,
+     10,
+     16,
+     22
+    ]
+   },
+   "officialUrl": "https://www.lonokear.gov/fire.html",
+   "sourceUrl": "https://www.lonokear.gov/data/burnban.json",
+   "lastSuccessfulAt": "2026-12-08T10:09:56.186Z",
+   "lastAttemptedAt": "2026-12-09T22:09:00.537Z",
+   "error": "https://www.lonokear.gov/data/burnban.json -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "ar-union-county-burn-status",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     4,
+     10,
+     16,
+     22
+    ]
+   },
+   "officialUrl": "https://www.unioncountyar.gov/",
+   "sourceUrl": "https://www.unioncountyar.gov/",
+   "lastSuccessfulAt": "2026-12-07T16:08:53.748Z",
+   "lastAttemptedAt": "2026-12-09T22:09:04.353Z",
+   "error": "Union: unrecognized or ambiguous burn-ban notice",
+   "note": null
+  },
+  {
+   "id": "ar-paragould-rule",
+   "state": "AR",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     9
+    ]
+   },
+   "officialUrl": "https://www.paragouldcityar.gov/183/OPEN-BURNING-REQUIREMENTS",
+   "sourceUrl": "https://www.paragouldcityar.gov/183/OPEN-BURNING-REQUIREMENTS",
+   "lastSuccessfulAt": "2026-12-01T15:11:04.392Z",
+   "lastAttemptedAt": "2026-12-09T15:10:30.740Z",
+   "error": "Expected one reviewed HTML rule region",
+   "note": null
+  },
+  {
+   "id": "ut-washington-municipal-permits",
+   "state": "UT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     2,
+     8,
+     14,
+     20
+    ]
+   },
+   "officialUrl": "https://washingtonutah.gov/burn/permits.php",
+   "sourceUrl": "https://washingtonutah.gov/burn/permits.php",
+   "lastSuccessfulAt": "2026-12-09T15:10:35.227Z",
+   "lastAttemptedAt": "2026-12-09T21:10:17.973Z",
+   "error": "Expected one status section matching div[style=\"text-align: center\"]",
+   "note": null
+  },
+  {
+   "id": "ut-weber-fire-district-open-burn",
+   "state": "UT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     2,
+     8,
+     14,
+     20
+    ]
+   },
+   "officialUrl": "https://www.weberfiredistrict.com/burning-info",
+   "sourceUrl": "https://www.weberfiredistrict.com/burning-info",
+   "lastSuccessfulAt": "2026-12-09T15:10:35.227Z",
+   "lastAttemptedAt": "2026-12-09T21:10:17.973Z",
+   "error": "https://www.weberfiredistrict.com/burning-info -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "ut-grand-open-burning-permit",
+   "state": "UT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     12
+    ]
+   },
+   "officialUrl": "https://www.grandcountyutah.net/1271/20655/Open-Burning",
+   "sourceUrl": "https://www.grandcountyutah.net/1271/20655/Open-Burning",
+   "lastSuccessfulAt": "2026-12-08T19:08:58.749Z",
+   "lastAttemptedAt": "2026-12-09T19:11:55.524Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "ut-morgan-highlands-open-burning",
+   "state": "UT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     12
+    ]
+   },
+   "officialUrl": "https://www.morgancountyutah.gov/additional-wildland-burn-permit",
+   "sourceUrl": "https://www.morgancountyutah.gov/additional-wildland-burn-permit",
+   "lastSuccessfulAt": "2026-12-04T19:08:49.120Z",
+   "lastAttemptedAt": "2026-12-09T19:11:55.524Z",
+   "error": "https://www.morgancountyutah.gov/additional-wildland-burn-permit -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "ut-fayette-residential-burning-season",
+   "state": "UT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     0
+    ]
+   },
+   "officialUrl": "https://fayetteutah.gov/council-ordinances",
+   "sourceUrl": "https://fayetteutah.gov/documents/1443/Burn_Ordinance_Fayette.docx.pdf",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T07:09:49.245Z",
+   "error": "https://fayetteutah.gov/documents/1443/Burn_Ordinance_Fayette.docx.pdf -> blocked (HTTP 403): Cloudflare challenge",
+   "note": null
+  },
+  {
+   "id": "mt-permit-silver-bow",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.bsbmt.gov/2075/Burning-Permits",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T14:09:47.244Z",
+   "lastAttemptedAt": "2026-12-09T14:09:12.185Z",
+   "error": "Montana permit service: missing current status for Butte-Silver Bow",
+   "note": null
+  },
+  {
+   "id": "mt-permit-missoula",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://www.missoulacounty.gov/9652",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T14:09:47.244Z",
+   "lastAttemptedAt": "2026-12-09T14:09:12.185Z",
+   "error": "Montana permit service: missing current status for Missoula",
+   "note": null
+  },
+  {
+   "id": "mt-permit-ravalli",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     7
+    ]
+   },
+   "officialUrl": "https://ravallicounty.gov/501/Burning-Permits",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T14:09:47.244Z",
+   "lastAttemptedAt": "2026-12-09T14:09:12.185Z",
+   "error": "Montana permit service: missing current status for Ravalli",
+   "note": null
+  },
+  {
+   "id": "mt-permit-madison",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://www.madisoncountymt.gov/",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T15:11:58.235Z",
+   "lastAttemptedAt": "2026-12-09T15:10:40.475Z",
+   "error": "Montana permit service: missing current status for Madison",
+   "note": null
+  },
+  {
+   "id": "mt-permit-deer-lodge",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://www.adlc.us/",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T15:11:58.235Z",
+   "lastAttemptedAt": "2026-12-09T15:10:40.475Z",
+   "error": "Montana permit service: missing current status for Anaconda-Deer Lodge",
+   "note": null
+  },
+  {
+   "id": "mt-permit-mineral",
+   "state": "MT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://co.mineral.mt.us/departments/disaster-emergency/",
+   "sourceUrl": "https://app.egovmt.com/cgi-bin/burnpermit/burnPermit.cgi",
+   "lastSuccessfulAt": "2026-11-30T15:11:58.235Z",
+   "lastAttemptedAt": "2026-12-09T15:10:40.475Z",
+   "error": "Montana permit service: missing current status for Mineral",
+   "note": null
+  },
+  {
+   "id": "nd-bowman-county-notices",
+   "state": "ND",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://bowmannd.com/county/notices/",
+   "sourceUrl": "https://bowmannd.com/county/notices/",
+   "lastSuccessfulAt": "2026-12-01T16:09:41.229Z",
+   "lastAttemptedAt": "2026-12-10T02:08:44.757Z",
+   "error": "Bowman County: review the changed burn restrictions notice",
+   "note": null
+  },
+  {
+   "id": "nv-tmfpd-pile-burning",
+   "state": "NV",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Los_Angeles",
+    "hours": [
+     2,
+     6,
+     9,
+     12,
+     15,
+     18
+    ]
+   },
+   "officialUrl": "https://tmfpd.us/outdoor-burning/?burn-status-check=1",
+   "sourceUrl": "https://tmfpd.us/outdoor-burning/?burn-status-check=1",
+   "lastSuccessfulAt": "2026-12-09T02:08:42.818Z",
+   "lastAttemptedAt": "2026-12-10T02:08:49.165Z",
+   "error": "Truckee Meadows: expected one daily pile-burning banner",
+   "note": null
+  },
+  {
+   "id": "mo-ozark-district-local-rule",
+   "state": "MO",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Chicago",
+    "hours": [
+     21
+    ]
+   },
+   "officialUrl": "https://www.ozarkfire.org/openburningrequirements",
+   "sourceUrl": "https://www.ozarkfire.org/openburningrequirements",
+   "lastSuccessfulAt": "2026-11-25T03:07:55.112Z",
+   "lastAttemptedAt": "2026-12-09T03:08:43.651Z",
+   "error": "mo-ozark-district-local-rule: reviewed local burning rule changed",
+   "note": null
+  },
+  {
+   "id": "tn-hamilton-apcb-daily",
+   "state": "TN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8,
+     9,
+     11,
+     14,
+     17
+    ]
+   },
+   "officialUrl": "https://apcb.org/",
+   "sourceUrl": "https://apcb.org/",
+   "lastSuccessfulAt": "2026-12-09T13:09:01.809Z",
+   "lastAttemptedAt": "2026-12-09T22:09:16.251Z",
+   "error": "Hamilton APCB: expected permitted burn hours and a permit requirement",
+   "note": null
+  },
+  {
+   "id": "tn-seasonal-burn-permits",
+   "state": "TN",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     0
+    ]
+   },
+   "officialUrl": "https://www.tn.gov/tnwildlandfire/prevention/safe-debris-burning/permits.html",
+   "sourceUrl": "https://www.tn.gov/tnwildlandfire/prevention/safe-debris-burning/permits.html",
+   "lastSuccessfulAt": "2026-11-28T05:08:50.525Z",
+   "lastAttemptedAt": "2026-12-09T05:09:03.083Z",
+   "error": "https://www.tn.gov/tnwildlandfire/prevention/safe-debris-burning/permits.html -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "ny-chenango-permits",
+   "state": "NY",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     14
+    ]
+   },
+   "officialUrl": "https://www.chenangocountyny.gov/DocumentCenter/View/317#page=19",
+   "sourceUrl": "https://www.chenangocountyny.gov/DocumentCenter/View/317/Local-Law-No-1-of-2023---A-Local-Law-Providing-for-the-Administration-and-Enforcement-of-the-New-York-State-Uniform-Fire-Prevention-and-Build",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T19:13:29.761Z",
+   "error": "https://www.chenangocountyny.gov/DocumentCenter/View/317/Local-Law-No-1-of-2023---A-Local-Law-Providing-for-the-Administration-and-Enforcement-of-the-New-York-State-Uniform-Fire-Prevention-and-Build -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "ny-cortland-permits",
+   "state": "NY",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     16
+    ]
+   },
+   "officialUrl": "https://www.cortlandny.gov/DocumentCenter/View/1168/Council-Minutes-20230404?bidId=",
+   "sourceUrl": "https://www.cortlandny.gov/DocumentCenter/View/1168/Council-Minutes-20230404?bidId=",
+   "lastSuccessfulAt": "2026-12-08T21:09:23.661Z",
+   "lastAttemptedAt": "2026-12-09T21:10:34.399Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "va-james-city-local-rule",
+   "state": "VA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://www.jccalert.org/2710/Permits",
+   "sourceUrl": "https://www.jccalert.org/2710/Permits",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T06:09:34.937Z",
+   "error": "https://www.jccalert.org/2710/Permits -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "va-roanoke-city-local-rule",
+   "state": "VA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     9
+    ]
+   },
+   "officialUrl": "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire",
+   "sourceUrl": "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T14:10:25.702Z",
+   "error": "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "va-waynesboro-local-rule",
+   "state": "VA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     14
+    ]
+   },
+   "officialUrl": "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId=",
+   "sourceUrl": "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId=",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T19:13:42.576Z",
+   "error": "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId= -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "va-hampton-local-rule",
+   "state": "VA",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     10
+    ]
+   },
+   "officialUrl": "https://hampton.legistar.com/LegislationDetail.aspx?GUID=2E61CEBC-5FC8-4513-9FD3-8EB3A3A7C04C&ID=6824825&Options=&Search=",
+   "sourceUrl": "https://hampton.legistar.com/View.ashx?GUID=CB8B5BBA-EFCA-43BC-96FA-C4399FCC3740&ID=13223138&M=F",
+   "lastSuccessfulAt": "2026-12-06T15:12:43.664Z",
+   "lastAttemptedAt": "2026-12-09T15:12:24.685Z",
+   "error": "https://hampton.legistar.com/View.ashx?GUID=CB8B5BBA-EFCA-43BC-96FA-C4399FCC3740&ID=13223138&M=F -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "nm-nmed-open-burning",
+   "state": "NM",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     0
+    ]
+   },
+   "officialUrl": "https://www.env.nm.gov/air-quality/burn-smoke-summaries/",
+   "sourceUrl": "https://www.srca.nm.gov/parts/title20/20.002.0060.html",
+   "lastSuccessfulAt": "2026-12-04T07:09:32.809Z",
+   "lastAttemptedAt": "2026-12-09T07:10:20.300Z",
+   "error": "https://www.srca.nm.gov/parts/title20/20.002.0060.html -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "nm-bernalillo-open-burning",
+   "state": "NM",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     1
+    ]
+   },
+   "officialUrl": "https://www.cabq.gov/airquality/air-quality-permits/open-burn-program",
+   "sourceUrl": "https://www.srca.nm.gov/parts/title20/20.011.0021.html",
+   "lastSuccessfulAt": "2026-12-04T08:09:07.459Z",
+   "lastAttemptedAt": "2026-12-09T08:11:42.943Z",
+   "error": "https://www.srca.nm.gov/parts/title20/20.011.0021.html -> blocked (HTTP 403): Forbidden",
+   "note": null
+  },
+  {
+   "id": "ct-deep-fire-danger",
+   "state": "CT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8,
+     11,
+     15
+    ]
+   },
+   "officialUrl": "https://portal.ct.gov/deep/forestry/forest-fire/forest-fire-danger-report",
+   "sourceUrl": "https://www.depdata.ct.gov/forestry/forestfire/firerpt.cshtml",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T20:09:37.846Z",
+   "error": "Connecticut DEEP report unavailable after same-day retry (Error: Connecticut DEEP: expected one daily fire danger report cell; Error: Connecticut DEEP: expected one daily fire danger report cell)",
+   "note": null
+  },
+  {
+   "id": "ct-trumbull-open-burning",
+   "state": "CT",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     8
+    ]
+   },
+   "officialUrl": "https://www.trumbull-ct.gov/167/Open-Burn-Permits",
+   "sourceUrl": "https://www.trumbull-ct.gov/167/Open-Burn-Permits",
+   "lastSuccessfulAt": "2026-12-08T13:09:48.803Z",
+   "lastAttemptedAt": "2026-12-09T13:09:15.707Z",
+   "error": "The operation was aborted due to timeout",
+   "note": null
+  },
+  {
+   "id": "nh-open-burning-permits",
+   "state": "NH",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     0
+    ]
+   },
+   "officialUrl": "https://gc.nh.gov/rsa/html/XIX-A/227-L/227-L-17.htm",
+   "sourceUrl": "https://gc.nh.gov/rsa/html/XIX-A/227-L/227-L-17.htm",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-09T05:09:37.530Z",
+   "error": "https://gc.nh.gov/rsa/html/XIX-A/227-L/227-L-17.htm -> HTTP 520",
+   "note": null
+  },
+  {
+   "id": "nh-nashua-burn-status",
+   "state": "NH",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://nashuanh.burnpermits.com/",
+   "sourceUrl": "https://nashuanh.burnpermits.com/",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag.",
+   "note": null
+  },
+  {
+   "id": "nh-hudson-burn-status",
+   "state": "NH",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "hourly"
+   },
+   "officialUrl": "https://hudsonnh.burnpermits.com/",
+   "sourceUrl": "https://hudsonnh.burnpermits.com/",
+   "lastSuccessfulAt": null,
+   "lastAttemptedAt": "2026-12-10T02:08:07.293Z",
+   "error": "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag.",
+   "note": null
+  },
+  {
+   "id": "nh-portsmouth-streets-rule",
+   "state": "NH",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/New_York",
+    "hours": [
+     0
+    ]
+   },
+   "officialUrl": "https://www.portsmouthnh.gov/fire/online-burn-permitting",
+   "sourceUrl": "https://www.portsmouthnh.gov/fire/online-burn-permitting",
+   "lastSuccessfulAt": "2026-12-02T05:08:55.785Z",
+   "lastAttemptedAt": "2026-12-09T05:09:39.004Z",
+   "error": "Expected one status section matching article[data-history-node-id=\"244740\"]",
+   "note": null
+  },
+  {
+   "id": "sd-blm-fire-restrictions",
+   "state": "SD",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "America/Denver",
+    "hours": [
+     9
+    ]
+   },
+   "officialUrl": "https://www.blm.gov/programs/fire/regional-info/south-dakota/fire-restrictions",
+   "sourceUrl": "https://www.blm.gov/programs/fire/regional-info/south-dakota/fire-restrictions",
+   "lastSuccessfulAt": "2026-12-08T16:09:57.107Z",
+   "lastAttemptedAt": "2026-12-09T16:10:35.811Z",
+   "error": "https://www.blm.gov/sites/default/files/docs/2026-10/FPO-SD-Stage1-Oct01-2026.pdf -> stale or undated HTTP response",
+   "note": null
+  },
+  {
+   "id": "hi-cab-no-burn-periods",
+   "state": "HI",
+   "mode": "positive-only",
+   "cadence": {
+    "kind": "daily",
+    "zone": "Pacific/Honolulu",
+    "hours": [
+     0,
+     7,
+     11,
+     15,
+     19
+    ]
+   },
+   "officialUrl": "https://health.hawaii.gov/cab/",
+   "sourceUrl": "https://health.hawaii.gov/cab/",
+   "lastSuccessfulAt": "2026-12-04T17:09:52.421Z",
+   "lastAttemptedAt": "2026-12-10T01:09:08.851Z",
+   "error": "Hawai\u02bbi Clean Air Branch: unrecognized notice area \"MAUI COUNTY\"",
+   "note": null
+  }
+ ]
+}
