@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
-import { gateFailureFile, gateScratch } from "./gate-sandbox";
+import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { parseReview } from "./reviewer";
 import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
@@ -116,6 +116,8 @@ function gitMetadata(directory: string) {
 
 const metadataHold = join(state, "git-metadata-hold.json");
 const launcherHold = join(state, "launcher-hold.json");
+const gateHold = join(state, "gate-hold.json");
+const gateHeld = "Executed gate reproduced unrelated test failures on the base. Run ops/tiki/repair selftest --seat gate";
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
 const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
@@ -703,14 +705,14 @@ function createGateExport(path: string, revision: string, dependencies: string) 
 }
 
 function submitExecutedGate(stage: Extract<RepairJob, { kind: "gate" }> | GateSelftest, log: string,
-  { checkout, baseExport, dependencies, source, kind, files }: {
+  { checkout, baseExport, dependencies, source, kind, files, changedPaths }: {
     checkout: string; baseExport: string; dependencies: string; source: string;
-    kind: "source" | "manual" | "promotion" | "selftest"; files: string[];
+    kind: "source" | "manual" | "promotion" | "selftest"; files: string[]; changedPaths?: string[];
   }) {
   const name = stage.kind === "gate" ? `itabb-repair-gate-${stage.id}` : "itabb-repair-selftest-gate";
   return submitJob(["submit", "--class", "test", "--name", name, "--cwd", repo,
     "--", process.execPath, join(repo, "ops/tiki/gate.ts"), checkout, baseExport, stage.scratch,
-    dependencies, source, kind, ...files], stage, log);
+    dependencies, source, kind, ...files, "--", ...(changedPaths ?? [])], stage, log);
 }
 
 function removeWorktree(path: string) {
@@ -798,6 +800,7 @@ function builderPrompt(handoff: Handoff, details: string) {
 type Pending = {
   key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
   remoteMismatch?: string; phase?: "review" | "gate" | "landing"; completedReview?: string;
+  builder?: string | null;
 };
 const reviewFolder = ".repair-review";
 const reviewProbeLimit = 128 * 1024;
@@ -908,21 +911,42 @@ function chargeBuild(at: number, name: string) {
   save(buildLedger, { ...ledger, [date]: counted });
 }
 
+function refundBuild(at: number, name: string) {
+  const ledger = load<BuildLedger>(buildLedger);
+  const entry = ledger?.[day(at)];
+  if (ledger && typeof entry === "object" && entry.jobs.includes(name)) {
+    entry.jobs = entry.jobs.filter((job) => job !== name);
+    save(buildLedger, ledger);
+  }
+}
+
 // A receipt from the earlier runner may already have been charged on dispatch.
 function unchargeBuilder({ name, stage, firstStartedAt }: QueueReceipt, handoff?: Handoff) {
   if (stage.kind !== "builder") return;
-  if (firstStartedAt !== undefined) {
-    const ledger = load<BuildLedger>(buildLedger);
-    const entry = ledger?.[day(firstStartedAt)];
-    if (ledger && typeof entry === "object" && entry.jobs.includes(name)) {
-      entry.jobs = entry.jobs.filter((job) => job !== name);
-      save(buildLedger, ledger);
-    }
-  }
+  if (firstStartedAt !== undefined) refundBuild(firstStartedAt, name);
   if (handoff?.attempts.some(({ builder }) => builder === stage.resultPath)) {
     handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== stage.resultPath);
     saveHandoff(handoff);
   }
+}
+
+function holdGate(handoff: Handoff, pending: Pending, log: string) {
+  if (pending.builder === undefined) {
+    pending.builder = handoff.attempts.at(-1)?.builder ?? null;
+    save(pendingPath(workId(handoff)), pending);
+  }
+  const attempt = handoff.attempts.find(({ builder }) => builder === pending.builder);
+  if (attempt) {
+    // The submission suffix is the pass timestamp in the builder.log path.
+    const passAt = Date.parse(dirname(dirname(attempt.builder)).split("/").at(-1) ?? "");
+    const buildAt = Date.parse(attempt.at);
+    if (Number.isFinite(passAt) && Number.isFinite(buildAt)) {
+      refundBuild(buildAt, `itabb-repair-build-${workId(handoff)}-${passAt}`);
+    }
+    handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== attempt.builder);
+    saveHandoff(handoff);
+  }
+  save(gateHold, { at: iso(Date.now()), log });
 }
 
 function reserveSeat() {
@@ -1079,7 +1103,11 @@ async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, 
   } finally {
     cleanWorktrees(stage.workspace, stage.kind === "selftest-gate" ? stage.scratch : undefined);
   }
-  if (stage.kind === "selftest-gate" || stage.single) return;
+  if (stage.kind === "selftest-gate") {
+    rmSync(gateHold, { force: true });
+    return;
+  }
+  if (stage.single) return;
   if (stage.kind === "selftest") return startReviewerSelftest(dirname(stage.resultPath), adopted);
   rmSync(launcherHold, { force: true });
   return startGateSelftest(dirname(stage.report), adopted);
@@ -1304,6 +1332,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       write(patch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames", base, tree), candidate));
       pending = { key: handoff.key, base, tree, patch, tag: result.lesson, paths: result.paths,
         phase: sameReviewInputs && previousPhase !== "review" ? "gate" : "review",
+        builder: builderPath ? attempt?.builder ?? null : pending?.builder,
         completedReview: sameReviewInputs ? pending?.completedReview : undefined };
       save(pendingFile, pending);
     }
@@ -1356,6 +1385,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       const manual = await manualRepair(handoff, pending);
       if (manual && handoff.promotion) return { kind: "needs-sam", reason: "Shared helper promotion demoted the live source" };
       const baseTree = `${gatePath}-base`;
+      const log = previous && resume ? resume.log : join(folder, "gate.log");
       let scratch = previous?.scratch;
       let outcome: QueueResult | undefined = previous ? resumed : undefined;
       try {
@@ -1364,10 +1394,11 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           createGateExport(gatePath, tree, dependencies);
           createGateExport(baseTree, base, dependencies);
           scratch = createGateScratch(folder);
-          const receipt = submitExecutedGate({ kind: "gate", id, key: handoff.key, base, tree, scratch }, join(folder, "gate.log"), {
+          const receipt = submitExecutedGate({ kind: "gate", id, key: handoff.key, base, tree, scratch }, log, {
             checkout: gatePath, baseExport: baseTree, dependencies, source: handoff.sourceId,
             kind: handoff.promotion ? "promotion" : manual ? "manual" : "source",
             files: [...result.tests, ...result.fixtures],
+            changedPaths: result.paths,
           });
           outcome = await pollJob(receipt);
         }
@@ -1379,6 +1410,10 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         }
         if (outcome.kind === "failed") {
           if (outcome.stopReason === "queued for 24 hours") return { kind: "wait", reason: outcome.reason };
+          if (!outcome.stopReason && scratch && readPrefix(gateInfrastructureFile(scratch), 64) === gateInfrastructureResult) {
+            holdGate(handoff, pending, log);
+            return { kind: "defer", reason: gateHeld };
+          }
           rmSync(pendingFile, { force: true });
           return { kind: "failed", reason: outcome.reason };
         }
@@ -1775,6 +1810,13 @@ function repairHolds(): Hold[] {
     holds.unshift({ kind: "queue", at: queueHeldAt,
       line: `queue (started ${queueHeldAt}). mq2 submission failed in ${queueHoldThreshold} consecutive repair passes. Submissions will retry.` });
   }
+  const gateStat = lstatSync(gateHold, { throwIfNoEntry: false });
+  if (gateStat) {
+    const hold = readHold<{ at: string; log: string }>(gateHold);
+    const at = hold?.at ?? iso(gateStat.mtimeMs);
+    const line = `gate (started ${at}). ${gateHeld}`;
+    holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
+  }
   return holds;
 }
 
@@ -1926,7 +1968,7 @@ async function adoptJob(receipt: QueueReceipt) {
   }
 }
 
-const workBlocked = () => queueUnresolved() || existsSync(metadataHold);
+const workBlocked = () => queueUnresolved() || existsSync(metadataHold) || existsSync(gateHold);
 const buildersBlocked = () => existsSync(launcherHold);
 
 async function prepareWork() {

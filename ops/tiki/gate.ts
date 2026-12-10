@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gateFailureFile, gateSandbox } from "./gate-sandbox";
+import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
 
 export function command(argv: string[], cwd: string, options: { input?: string; timeout?: number } = {}) {
   const [program, ...args] = argv;
@@ -80,6 +80,12 @@ function runProjectTests(run: typeof command, cwd: string, timeout: number) {
   return { ok: false, files: failedAgain, reason: failedAgain.length
     ? `Project tests failed after retry: ${failedAgain.join(", ")}`
     : "Project test retry failed without identifiable test files" } as const;
+}
+
+function outsideChangedPaths(files: string[], paths: string[]) {
+  if (!files.length || !paths.length) return false;
+  const directories = paths.map((path) => path.match(/^src\/worker\/sources\/[^/]+\//)?.[0] ?? `${dirname(path)}/`);
+  return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
 }
 
 const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
@@ -215,19 +221,34 @@ export function checkFreshness(base: string, candidate: string, run = checked, d
 }
 
 function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, kind: string,
-  files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures" | "paths">) {
   if (kind !== "source" && kind !== "manual" && kind !== "promotion" && kind !== "selftest") {
     throw new Error("Invalid repair gate kind");
   }
   const selftest = kind === "selftest";
   const promotion = kind === "promotion";
   const manual = kind === "manual";
-  const sandboxed: typeof command = (argv, checkout, options) =>
-    command([...gateSandbox(scratch, checkout, dependencies), ...argv], scratch, options);
+  const sandbox = (directory: string): typeof command => (argv, checkout, options) =>
+    command([...gateSandbox(directory, checkout, dependencies), ...argv], directory, options);
+  const sandboxed = sandbox(scratch);
   const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
   const bench = ["bun", "run", "bench:sources"];
   const baseline = promotion ? timings(checked([...gateSandbox(scratch, base, dependencies, { readOnly: true }), ...bench],
     scratch, { timeout: 300_000 })) : [];
+  if (!selftest) checkFreshness(base, cwd, run, manual ? id : undefined);
+  const suite = runProjectTests(sandboxed, cwd, 300_000);
+  if (!suite.ok) {
+    if (!selftest && outsideChangedPaths(suite.files, files.paths)) {
+      console.log("Checking repeated failures on the unmodified base");
+      const result = logTestRun(sandbox(gateScratch(scratch)), base, testFiles(suite.files), 300_000);
+      const baseFailures = failingTestFiles(result);
+      if (baseFailures.length === suite.files.length && suite.files.every((file) => baseFailures.includes(file))) {
+        writeFileSync(gateInfrastructureFile(scratch), gateInfrastructureResult, { flag: "wx", mode: 0o600 });
+        throw new Error(`Infrastructure failure on the unmodified base: ${suite.files.join(", ")}`);
+      }
+    }
+    throw new Error(suite.reason);
+  }
   if (!selftest) {
     for (const path of [...files.tests, ...files.fixtures]) {
       const target = join(base, path);
@@ -235,14 +256,11 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
       mkdirSync(dirname(target), { recursive: true });
       copyFileSync(join(cwd, path), target);
     }
-    checkFreshness(base, cwd, run, manual ? id : undefined);
     const regression = logTestRun(sandboxed, base, testFiles(files.tests), 120_000);
     if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
       throw new Error("The repair tests did not fail on the unmodified adapters");
     }
   }
-  const suite = runProjectTests(sandboxed, cwd, 300_000);
-  if (!suite.ok) throw new Error(suite.reason);
   console.log(`$ ${typecheck.join(" ")}`);
   console.log(run(typecheck, cwd, { timeout: 300_000 }));
   const report = run(bench, cwd, { timeout: 300_000 });
@@ -276,11 +294,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
   const [, , cwd, base, scratch, dependencies, id, kind, ...inputs]: string[] = process.argv;
+  const separator = inputs.indexOf("--");
+  const regressionInputs = separator === -1 ? inputs : inputs.slice(0, separator);
+  const paths = separator === -1 ? [] : inputs.slice(separator + 1);
   const failure = gateFailureFile(scratch);
   mkdirSync(dirname(failure), { recursive: true, mode: 0o700 });
   try {
     testGate(cwd, base, scratch, dependencies, id, kind, {
-      tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
+      tests: regressionInputs.filter((path) => TEST.test(path)),
+      fixtures: regressionInputs.filter((path) => !TEST.test(path)),
+      paths,
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
