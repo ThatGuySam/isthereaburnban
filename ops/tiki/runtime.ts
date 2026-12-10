@@ -316,8 +316,32 @@ const jobFile = join(state, "job");
 const submissionFile = join(state, "job-submission");
 const builderReceipt = join(state, "builder-in-progress.json");
 const queueFile = join(state, "mq2-job.json");
+const queueFailuresFile = join(state, "mq2-submission-failures.json");
 const queueNoticesFile = join(state, "mq2-digest-notices.json");
 const queueNotices = () => load<string[]>(queueNoticesFile) ?? [];
+const queueHoldThreshold = 6;
+type QueueFailures = { count: number; lastPass: number; heldAt?: string };
+let trackSubmissionErrors = false;
+
+function recordSubmissionError() {
+  if (!trackSubmissionErrors) return;
+  const prior = load<QueueFailures>(queueFailuresFile);
+  if (prior?.heldAt || prior?.lastPass === started) return;
+  const count = (prior?.count ?? 0) + 1;
+  save(queueFailuresFile, { count, lastPass: started,
+    heldAt: count >= queueHoldThreshold ? iso(Date.now()) : undefined } satisfies QueueFailures);
+}
+
+function recordSuccessfulSubmission() {
+  if (!trackSubmissionErrors || load<QueueFailures>(queueFailuresFile)?.heldAt) {
+    rmSync(queueFailuresFile, { force: true });
+  }
+}
+
+function finishSubmissionPass(passStarted: number) {
+  const prior = load<QueueFailures>(queueFailuresFile);
+  if (prior && !prior.heldAt && prior.lastPass !== passStarted) rmSync(queueFailuresFile, { force: true });
+}
 
 type RepairJob = { id: string; key: string; base: string } & (
   | { kind: "builder"; workspace: string; resultPath: string; snapshot: GitSnapshot }
@@ -350,7 +374,10 @@ function recoverQueue() {
   const receipt = queueReceipt();
   if (receipt && !receipt.job) {
     receipt.job = findSubmission(receipt.name);
-    if (receipt.job) save(queueFile, receipt);
+    if (receipt.job) {
+      recordSuccessfulSubmission();
+      save(queueFile, receipt);
+    }
   }
   const legacyName = read(submissionFile)?.trim();
   if (legacyName) {
@@ -393,9 +420,11 @@ function submitJob(args: string[], stage: QueueStage, log: string, submissionPat
     const detail = submission.error || job || String(submission.code);
     receipt.submissionError = "mq2 submission failed; will retry";
     save(queueFile, receipt);
+    recordSubmissionError();
     write(log, detail + "\n");
     throw new QueueSubmissionError(receipt.submissionError);
   }
+  recordSuccessfulSubmission();
   receipt.job = job;
   save(queueFile, receipt);
   return receipt;
@@ -1668,6 +1697,11 @@ function repairHolds(): Hold[] {
     const localLine = [line, ...(hold?.lines ?? [])].join(" | ");
     holds.unshift({ kind, at, line, localLine });
   }
+  const queueHeldAt = readHold<QueueFailures>(queueFailuresFile)?.heldAt;
+  if (queueHeldAt) {
+    holds.unshift({ kind: "queue", at: queueHeldAt,
+      line: `queue (started ${queueHeldAt}). mq2 submission failed in ${queueHoldThreshold} consecutive repair passes. Submissions will retry.` });
+  }
   return holds;
 }
 
@@ -1896,9 +1930,13 @@ export async function main(args: string[]) {
     throw new Error("Use ops/tiki/repair deploy [--force-reviewed COMMIT]");
   }
   const dryRun = flags.includes("--dry-run");
-  if (action === "run" && !dryRun) {
+  trackSubmissionErrors = action === "run" && !dryRun;
+  if (trackSubmissionErrors) {
     const previous = load<{ at: string }>(activePass);
-    if (previous) save(interruptedPass, previous);
+    if (previous) {
+      finishSubmissionPass(Date.parse(previous.at));
+      save(interruptedPass, previous);
+    }
     save(activePass, { at: iso(started) });
   }
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
@@ -1953,6 +1991,8 @@ export async function main(args: string[]) {
       }
     }
     throw error;
+  } finally {
+    if (trackSubmissionErrors) finishSubmissionPass(started);
   }
   if (!dryRun) {
     const holds = repairHolds();
