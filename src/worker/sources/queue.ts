@@ -16,7 +16,7 @@ export type SourceMessage =
   | { kind: "merge"; slot: number; due: string[] }
   | { kind: "publish"; id: string }
   | { kind: "deliver" }
-  | { kind: "monitor" };
+  | { kind: "monitor"; slot?: number };
 
 const MERGE_DELAY = 120; // Let one poll per source finish and new KV revisions propagate.
 // One readiness read, up to three D1 statements per poll, and one cleanup.
@@ -96,7 +96,7 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
   const queue = env.SOURCE_QUEUE;
   if (!queue) throw new Error("Missing SOURCE_QUEUE binding");
   if (message.kind === "monitor") {
-    if (await runSourceMonitor(env, sources, now.getTime())) await queue.send({ kind: "deliver" });
+    if (await runSourceMonitor(env, sources, now.getTime(), message.slot)) await queue.send({ kind: "deliver" });
     return "done";
   }
   if (message.kind === "deliver") {

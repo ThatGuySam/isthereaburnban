@@ -40,7 +40,7 @@ export async function enqueueNotices(env: Env, runId: string, notices: Notice[],
   await stageRun(db, runId, [...new Set(notices.map(({ fips }) => fips))].join(","), now, "cron", statements);
 }
 
-export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice, now: number) {
+export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice, now: number, writes: D1PreparedStatement[] = []) {
   const { DB: db } = env;
   const serialized = JSON.stringify([notice]);
   const statements = [db.prepare(`INSERT INTO notification_outbox (run_id, channel, recipient, notices, due_at)
@@ -50,7 +50,7 @@ export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice, 
     statements.push(db.prepare(`INSERT INTO notification_outbox (run_id, channel, recipient, notices, due_at)
       SELECT ?, 'email', 'ops', ?, ? WHERE ${UNCLAIMED}`).bind(runId, serialized, now, runId));
   }
-  await stageRun(db, runId, notice.fips, now, "ops", statements);
+  await stageRun(db, runId, notice.fips, now, "ops", [...writes, ...statements]);
 }
 
 export type OperatorRun = { runId: string; origin: "broadcast" | "test" | "canary"; audience: Audience["kind"]; fips: string };

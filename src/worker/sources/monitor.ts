@@ -1,15 +1,22 @@
 import { countiesInState } from "../counties";
 import type { Env } from "../env";
-import type { Notice } from "../notification-message";
+import { pipelineNotice } from "../notification-message";
 import { enqueueOpsNotice } from "../notification-outbox";
 import { readPublication } from "../snapshot-store";
-import { cachedLocalClock, pollingSlots } from "./schedule";
+import { classifyFailure } from "./failure";
+import { sha256 } from "./lib/hash";
+import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
 import { readHeads, type SourceHead } from "./state";
 import { isActive, type Source } from "./types";
 
 const expectedCount = (source: Source) => isActive(source)
   ? source.expectedFips?.length ?? (source.mode === "full" ? countiesInState(source.state).length : source.reportingFips?.length ?? null)
   : null;
+const DAY_MS = 24 * HOUR_MS;
+const LAST_NOTICE = "@monitor";
+
+type Issue = { id: string; openedAt: number; detail: string };
+type Receipt = { open: Issue[]; digest?: { day: number; hash: string } };
 
 export async function pipelineStatus(env: Env, sources: readonly Source[], now = Date.now()) {
   const [heads, published, pending, dead, issues] = await Promise.all([
@@ -18,7 +25,8 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
     env.DB.prepare(`SELECT message_id AS id, received_at AS receivedAt, body ->> 'kind' AS kind,
       body ->> 'slot' AS slot, body ->> 'id' AS subject FROM source_dead_letters
       WHERE replayed_at IS NULL ORDER BY received_at, message_id LIMIT 50`).all(),
-    env.DB.prepare("SELECT id, opened_at AS openedAt, detail FROM source_issues ORDER BY opened_at, id").all(),
+    env.DB.prepare("SELECT id, opened_at AS openedAt, detail FROM source_issues WHERE id <> ? ORDER BY opened_at, id")
+      .bind(LAST_NOTICE).all<Issue>(),
   ]);
   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
   const clock = cachedLocalClock();
@@ -41,70 +49,118 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
 }
 
 const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? (head?.error ? 1 : 0);
+const failureClass = (source: Source, head?: SourceHead) =>
+  head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
 
-export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number) {
+export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number, slot = Math.floor(now / HOUR_MS) * HOUR_MS) {
   const { DB: db } = env;
   const watched = sources.filter((source) => isActive(source) && source.mode === "full").map(({ id }) => id);
   // A source's grace period starts when the monitor first sees it, so a newly deployed source is not overdue before its first slots.
   await db.prepare(`INSERT OR IGNORE INTO source_first_seen (source_id, first_seen) SELECT value, ? FROM json_each(?)`)
     .bind(now, JSON.stringify(watched)).run();
-  const [firstSeen, heads, published] = await Promise.all([
+  const [firstSeen, heads, published, previous] = await Promise.all([
     db.prepare("SELECT source_id AS id, first_seen AS at FROM source_first_seen WHERE source_id IN (SELECT value FROM json_each(?))")
       .bind(JSON.stringify(watched)).all<{ id: string; at: number }>()
       .then(({ results }) => new Map(results.map(({ id, at }) => [id, at]))),
     readHeads(db),
     readPublication(db),
+    db.prepare(`SELECT i.id, i.opened_at AS openedAt, i.detail, EXISTS (
+      SELECT 1 FROM notification_runs r WHERE r.id = 'pipeline-' || i.id || '-' || i.opened_at
+    ) AS legacy FROM source_issues i ORDER BY i.opened_at, i.id`).all<Issue & { legacy: number }>().then(({ results }) => results),
   ]);
-  type Issue = Omit<NonNullable<Notice["incident"]>, "openedAt"> & { detail: string };
+  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
+  const saved = previousById.get(LAST_NOTICE);
+  const receipt: Receipt = saved ? JSON.parse(saved.detail) : { open: previous.filter(({ legacy }) => legacy) };
   const issues = new Map<string, Issue>();
+  const alertDetails = new Map<string, string>();
+  const addIssue = (id: string, detail: string, alert?: string) => {
+    const existing = issues.get(id);
+    issues.set(id, { id, openedAt: previousById.get(id)?.openedAt ?? now, detail: existing ? `${existing.detail} ${detail}` : detail });
+    if (alert) alertDetails.set(id, [alertDetails.get(id), alert].filter(Boolean).join(" "));
+  };
+  const stalled: number[] = [];
+  const alertableStalls: number[] = [];
   const clock = cachedLocalClock();
   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
   for (const source of sources) {
     if (!isActive(source) || source.mode !== "full") continue;
     const head = heads.get(source.id);
+    const failure = failureClass(source, head);
+    const muted = failure === "blocked" || failure === "rule-changed";
     const { overdue } = pollingSlots(source, now, clock);
     const pastDue = overdue[1] !== undefined && (
       head?.lastGood ? Date.parse(head.lastGood) < overdue[1]
         : failures(head) >= 2 || (firstSeen.get(source.id) ?? now) <= overdue[1]
     );
-    if (pastDue) issues.set(`overdue/${source.id}`, {
-      state: source.state, sourceIds: [source.id], detail: `${source.id} missed two scheduled source checks.`,
-      nextStep: "Open your private dashboard bookmark. In Source pipeline, check the last attempt, last success, and dead letters for this source.",
-    });
+    if (pastDue) {
+      if ((head?.slot ?? -1) < overdue[1]) {
+        if (isDue(source, overdue[1], head, clock)) {
+          stalled.push(overdue[1]);
+          if (!muted) alertableStalls.push(overdue[1]);
+        }
+      } else {
+        const detail = `${source.id} failed two scheduled checks: ${failure}: ${head?.error ?? "No successful check recorded"}`;
+        addIssue(`overdue/${source.id}`, detail, muted ? undefined : detail);
+      }
+    }
     const expected = expectedCount(source) ?? 0;
     const mapped = Math.min(head?.mappedCount ?? Infinity, roster.get(source.id) ?? Infinity);
     if (head?.lastGood && mapped < expected) {
-      const id = `roster/${source.state}`;
       const detail = `${source.state} roster coverage dropped. ${source.id} mapped ${mapped} of ${expected} expected counties.`;
-      const previous = issues.get(id);
-      issues.set(id, {
-        state: source.state, sourceIds: [...(previous?.sourceIds ?? []), source.id],
-        detail: previous ? `${previous.detail} ${detail}` : detail,
-        nextStep: "Open your private dashboard bookmark. In Source pipeline, compare mapped and expected county counts, then inspect the source feed for missing counties.",
-      });
+      addIssue(`roster/${source.state}`, detail, muted ? undefined : detail);
     }
   }
+  const stallDetail = (slots: number[]) => `Queue did not run ${slots.length} source jobs (oldest slot ${new Date(Math.min(...slots)).toISOString()}); check dead letters.`;
+  if (stalled.length) addIssue("stalled", stallDetail(stalled), alertableStalls.length ? stallDetail(alertableStalls) : undefined);
   const update = db.prepare(`INSERT INTO source_issues (id, opened_at, detail) VALUES (?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET detail = excluded.detail WHERE source_issues.detail <> excluded.detail`);
-  await db.batch([
-    db.prepare("DELETE FROM source_issues WHERE id NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify([...issues.keys()])),
-    ...[...issues].map(([id, issue]) => update.bind(id, now, issue.detail)),
-  ]);
-
-  if (!env.OPS_ALERT_EMAIL && !await db.prepare("SELECT 1 FROM push_subscriptions WHERE is_canary = 1 LIMIT 1").first()) return false;
-  const { results } = await db.prepare(`SELECT i.id, i.opened_at, i.detail FROM source_issues i
-    WHERE NOT EXISTS (SELECT 1 FROM notification_runs r WHERE r.id = 'pipeline-' || i.id || '-' || i.opened_at)
-    ORDER BY i.opened_at, i.id LIMIT 8`).all<{ id: string; opened_at: number; detail: string }>();
-  let notified = false;
-  for (const issue of results) {
-    const current = issues.get(issue.id);
-    if (!current || current.detail !== issue.detail) continue;
-    const { detail, ...incident } = current;
-    await enqueueOpsNotice(env, `pipeline-${issue.id}-${issue.opened_at}`, {
-      kind: "ops", fips: "", title: "Burn ban pipeline alert", body: detail, url: "/api/v1/coverage",
-      incident: { ...incident, openedAt: issue.opened_at },
-    }, now);
-    notified = true;
+  const writes = [
+    db.prepare("DELETE FROM source_issues WHERE id <> ? AND id NOT IN (SELECT value FROM json_each(?))")
+      .bind(LAST_NOTICE, JSON.stringify([...issues.keys()])),
+    ...[...issues.values()].map(({ id, openedAt, detail }) => update.bind(id, openedAt, detail)),
+  ];
+  const known = new Map(receipt.open.map((issue) => [issue.id, issue]));
+  const opened: string[] = [];
+  const open: Issue[] = [];
+  for (const issue of issues.values()) {
+    const prior = known.get(issue.id);
+    const detail = alertDetails.get(issue.id);
+    if (detail) {
+      if (prior?.openedAt !== issue.openedAt) opened.push(detail);
+      open.push({ ...issue, detail });
+    } else if (prior?.openedAt === issue.openedAt) open.push(prior);
   }
-  return notified;
+  const resolved = receipt.open.filter((issue) => issues.get(issue.id)?.openedAt !== issue.openedAt).map(({ detail }) => detail);
+  const day = Math.floor(now / DAY_MS);
+  let digest;
+  let lastDigest = receipt.digest;
+  if (!lastDigest || day > lastDigest.day) {
+    const overdue = sources.flatMap((source) => {
+      if (!isActive(source) || source.mode === "full") return [];
+      const head = heads.get(source.id);
+      return head?.error && now - Date.parse(head.failedSince ?? head.checked) > 7 * DAY_MS
+        ? [`${source.id} (${failureClass(source, head)})`] : [];
+    }).sort();
+    if (overdue.length || lastDigest) {
+      const hash = await sha256(JSON.stringify(overdue));
+      if (hash !== lastDigest?.hash) {
+        digest = { count: overdue.length, sources: overdue.slice(0, 15) };
+        lastDigest = { day, hash };
+      }
+    }
+  }
+  const runId = `pipeline-${slot}`;
+  if ((!opened.length && !digest) ||
+      (!env.OPS_ALERT_EMAIL && !await db.prepare("SELECT 1 FROM push_subscriptions WHERE is_canary = 1 LIMIT 1").first()) ||
+      await db.prepare("SELECT 1 FROM notification_runs WHERE id = ?").bind(runId).first()) {
+    await db.batch(writes);
+    return false;
+  }
+  // Keep resolved issues available across quiet hours. Advance the receipt with the outbox claim.
+  writes.push(db.prepare(`INSERT INTO source_issues (id, opened_at, detail)
+    SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM notification_runs WHERE id = ?)
+    ON CONFLICT(id) DO UPDATE SET opened_at = excluded.opened_at, detail = excluded.detail`)
+    .bind(LAST_NOTICE, now, JSON.stringify({ open, digest: lastDigest } satisfies Receipt), runId));
+  await enqueueOpsNotice(env, runId, pipelineNotice({ opened, resolved, digest }), now, writes);
+  return true;
 }

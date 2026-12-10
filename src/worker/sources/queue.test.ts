@@ -15,7 +15,7 @@ import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
 import { advancePublication, currentRun } from "./publication";
 import { consumeSourceMessage, consumeSourceQueue, enqueueSources, isDue, MAX_POLL_GROUP } from "./queue";
 import { replayDeadLetter, SOURCE_DLQ } from "./dead-letter";
-import { pipelineStatus, runSourceMonitor } from "./monitor";
+import { pipelineStatus } from "./monitor";
 import { SOURCES } from "./registry";
 import { applyChecks, readHeads } from "./state";
 import { isActive } from "./types";
@@ -590,58 +590,6 @@ test("public expiration safety holds during a D1 health lookup failure", async (
   box.env.DB = { prepare: () => { throw new Error("D1 temporarily unavailable"); } };
   const result = await snapshotReader(box.env, { fresh: true }).state("OR");
   expect(statusFor(result, "41039")).toMatchObject({ status: "unknown", label: "Source decision expired" });
-});
-
-test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
-  const box = sandbox();
-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
-  const full = source("or", async ({ now }) => ({ rows: now.getTime() === initial ? [
-    row("none", now.toISOString()),
-    row("none", now.toISOString(), { fips: "41051", county: "Multnomah County" }),
-  ] : [row("none", now.toISOString())] }), { expectedFips: ["41039", "41051"] });
-  await poll(box, full, initial);
-  expect(await runSourceMonitor(box.env, [full], initial + 16 * 60_000)).toBe(false);
-  await poll(box, full, nextHour);
-  const oneMiss = nextHour + 16 * 60_000;
-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(true);
-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(false);
-  const twoMisses = oneMiss + 3_600_000;
-  expect(await runSourceMonitor(box.env, [full], twoMisses)).toBe(true);
-  const status = await pipelineStatus(box.env, [full], twoMisses);
-  expect(status.issues.map(({ id }) => id).sort()).toEqual(["overdue/or", "roster/OR"]);
-  expect(status.sources[0]).toMatchObject({ mapped: 1, expected: 2, consecutiveFailures: 1,
-    lastAttempt: new Date(nextHour).toISOString(), lastSuccess: new Date(initial).toISOString(), nextDue: nextHour + 2 * 3_600_000 });
-  expect(box.sqlite.query("SELECT origin, audience FROM notification_runs").all()).toEqual([
-    { origin: "ops", audience: "ops" }, { origin: "ops", audience: "ops" },
-  ]);
-  expect(box.sqlite.query("SELECT DISTINCT recipient FROM notification_outbox").all()).toEqual([{ recipient: "ops" }]);
-  const [roster, overdue] = box.sqlite.query("SELECT notices FROM notification_outbox ORDER BY id").all()
-    .map(({ notices }) => JSON.parse(notices)[0]);
-  expect(roster).toMatchObject({
-    body: expect.stringContaining("or mapped 1 of 2 expected counties"),
-    incident: { sourceIds: ["or"], state: "OR", openedAt: oneMiss, nextStep: expect.stringContaining("compare mapped and expected") },
-  });
-  expect(overdue).toMatchObject({
-    body: "or missed two scheduled source checks.",
-    incident: { sourceIds: ["or"], state: "OR", openedAt: twoMisses, nextStep: expect.stringContaining("last attempt") },
-  });
-});
-
-test("a newly added source is not overdue before its own first two slots", async () => {
-  const box = sandbox();
-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
-  const old = source("or", async ({ now }) => ({ rows: [row("none", now.toISOString())] }));
-  await poll(box, old, initial);
-  expect(await runSourceMonitor(box.env, [old], initial + 16 * 60_000)).toBe(false);
-  const added = source("wa", async () => ({}));
-  const deployedAt = initial + 5 * 3_600_000 + 20 * 60_000;
-  await poll(box, old, initial + 5 * 3_600_000);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt)).toBe(false);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 3_600_000)).toBe(false);
-  expect((await pipelineStatus(box.env, [added], deployedAt + 3_600_000)).issues).toEqual([]);
-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 2 * 3_600_000)).toBe(true);
-  expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
-    .toContain("overdue/wa");
 });
 
 test("a dead letter remains available until replay is successfully enqueued", async () => {

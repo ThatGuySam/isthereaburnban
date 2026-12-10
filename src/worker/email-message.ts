@@ -108,7 +108,17 @@ function countyLink(site: string, notice: Notice): Link {
 }
 
 function renderOpsEmail(site: string, notice: Notice): EmailMessage {
-  const { incident } = notice;
+  const { incident, pipeline } = notice;
+  if (pipeline) {
+    const { opened, resolved, digest } = pipeline;
+    return render(notice.title, notice.title, [
+      ...(opened.length ? [{ heading: "New issues", paragraphs: opened }] : []),
+      ...(resolved.length ? [{ heading: "Resolved issues", paragraphs: resolved }] : []),
+      ...(digest ? [{ heading: `${digest.count} non-full sources failing for more than 7 days`, paragraphs: digest.sources }] : []),
+      { paragraphs: ["Open your private dashboard bookmark and check the Source pipeline section."],
+        link: { label: "View public coverage data", url: new URL(notice.url, site).href } },
+    ], "This address is configured to receive operational alerts.");
+  }
   const subject = incident ? `Source pipeline alert for ${incident.state}` : "Source pipeline alert";
   const paragraphs = [];
   if (incident) {

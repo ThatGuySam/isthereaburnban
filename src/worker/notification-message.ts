@@ -5,6 +5,12 @@ import { countyPath, COUNTY_BY_FIPS } from "./counties";
 
 export type Transition = { fips: string; oldStatus: BanStatus; newStatus: BanStatus; at: string; notice?: Notice };
 
+export type PipelineReport = {
+  opened: string[];
+  resolved: string[];
+  digest?: { count: number; sources: string[] };
+};
+
 export type Notice = {
   kind: "live" | "test" | "canary" | "ops";
   fips: string;
@@ -13,7 +19,19 @@ export type Notice = {
   url: string;
   emailStatus?: "ban" | "restricted" | "lifted" | "updated" | "bulletin" | "order-lifted" | "order-extended";
   incident?: { sourceIds: string[]; state: string; openedAt: number; nextStep: string };
+  pipeline?: PipelineReport;
 };
+
+export function pipelineNotice(pipeline: PipelineReport): Notice {
+  const { opened, resolved, digest } = pipeline;
+  const body = [
+    opened.length === 1 ? opened[0] : opened.length > 1 ? `${opened.length} new source pipeline issues.` : "",
+    resolved.length ? `${resolved.length} resolved.` : "",
+    digest ? `${digest.count} non-full sources failing for more than 7 days.` : "",
+  ].filter(Boolean).join(" ");
+  return { kind: "ops", fips: "", title: opened.length ? "Burn ban pipeline alert" : "Burn ban source digest",
+    body, url: "/api/v1/coverage", pipeline };
+}
 
 export function countyLabel(fips: string): string {
   const county = COUNTY_BY_FIPS.get(fips);

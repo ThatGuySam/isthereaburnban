@@ -1,0 +1,170 @@
+// @ts-nocheck -- bun test types are not installed.
+import { expect, test } from "bun:test";
+import { BlockedError, HttpError } from "./lib/http";
+import { pipelineStatus, runSourceMonitor } from "./monitor";
+import { row, sandbox, source } from "./pipeline-test-fixtures";
+import { HOUR_MS } from "./schedule";
+import { pollSource } from "./state";
+import { RuleChangedError } from "./statutory-fallback";
+
+const initial = Date.parse("2026-11-23T17:07Z");
+const nextHour = initial + HOUR_MS;
+const poll = (box, src, slot) => pollSource(box.env, src, slot, new Date(slot));
+const at = (hour) => initial + hour * HOUR_MS;
+const check = (box, sources, hour) => runSourceMonitor(box.env, sources, at(hour) + 16 * 60_000, at(hour));
+const notices = (box, channel = "email") => box.sqlite.query("SELECT run_id, notices FROM notification_outbox WHERE channel = ? ORDER BY id")
+  .all(channel).map(({ run_id, notices }) => ({ runId: run_id, ...JSON.parse(notices)[0] }));
+const feed = (id, failAt) => source(id, async ({ now }) => {
+  const error = failAt(now.getTime());
+  if (error) throw error;
+  return { rows: [row("ban", now.toISOString())] };
+});
+
+test("three late sources produce one combined notice per monitor slot", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const sources = ["alpha", "beta", "gamma"].map((id) => feed(id, (slot) => slot > initial ? new Error("Page changed") : undefined));
+  for (let i = 0; i <= 3; i++) {
+    for (const src of sources) await poll(box, src, at(i));
+    expect(await check(box, sources, i)).toBe(i === 2);
+  }
+  expect(await check(box, sources, 2)).toBe(false);
+  expect(notices(box)).toMatchObject([{ runId: `pipeline-${at(2)}`, pipeline: {
+    opened: sources.map(({ id }) => `${id} failed two scheduled checks: parse: Page changed`), resolved: [],
+  } }]);
+});
+
+test("jobs that never ran share one stalled issue, while a recent failed job names its publisher error", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const publisher = feed("publisher", (slot) => slot > initial ? new HttpError("https://www.example.gov/feed", 410) : undefined);
+  const sources = [feed("alpha", () => undefined), feed("beta", () => undefined), publisher];
+  for (const src of sources) await poll(box, src, initial);
+  await check(box, sources, 0);
+  for (const hour of [1, 2]) await poll(box, publisher, at(hour));
+  expect(await check(box, sources, 2)).toBe(true);
+  const stalled = `Queue did not run 2 source jobs (oldest slot ${new Date(at(1)).toISOString()}); check dead letters.`;
+  const failed = "publisher failed two scheduled checks: gone: https://www.example.gov/feed -> HTTP 410";
+  expect((await pipelineStatus(box.env, sources)).issues).toMatchObject([
+    { id: "overdue/publisher", detail: failed }, { id: "stalled", detail: stalled },
+  ]);
+  expect(notices(box)).toMatchObject([{ pipeline: { opened: [failed, stalled] } }]);
+});
+
+test("resolved issues are deleted on a quiet hour and listed in the next notice", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const sources = [
+    feed("first", (slot) => slot > initial && slot < at(3) ? new Error("First page changed") : undefined),
+    feed("second", (slot) => slot >= at(4) ? new Error("Second page changed") : undefined),
+  ];
+  for (let i = 0; i <= 5; i++) {
+    for (const src of sources) await poll(box, src, at(i));
+    expect(await check(box, sources, i)).toBe(i === 2 || i === 5);
+    if (i === 3) expect((await pipelineStatus(box.env, sources)).issues).toEqual([]);
+  }
+  expect(notices(box)[1].pipeline).toEqual({
+    opened: ["second failed two scheduled checks: parse: Second page changed"],
+    resolved: ["first failed two scheduled checks: parse: First page changed"],
+  });
+});
+
+test("blocked and rule-changed sources stay visible without paging", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const sources = [
+    feed("blocked", (slot) => slot > initial ? new BlockedError("https://www.example.gov/feed", 403, "Forbidden") : undefined),
+    feed("changed", (slot) => slot > initial ? new RuleChangedError("Publisher rule changed") : undefined),
+  ];
+  for (let i = 0; i <= 2; i++) {
+    for (const src of sources) await poll(box, src, at(i));
+    expect(await check(box, sources, i)).toBe(false);
+  }
+  expect((await pipelineStatus(box.env, sources)).issues.map(({ id }) => id)).toEqual(["overdue/blocked", "overdue/changed"]);
+  // A pre-deploy head can have the review flag and no failure class.
+  box.sqlite.run(`UPDATE source_refresh SET health = json_remove(health, '$.failure') WHERE id = 'changed'`);
+  expect(await check(box, sources, 4)).toBe(false);
+  expect(notices(box)).toEqual([]);
+});
+
+test("the daily ops digest compares the whole list and caps the displayed list at 15", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  box.sqlite.run(`INSERT INTO push_subscriptions (endpoint, p256dh, auth, fips_json, created, is_test, is_canary)
+    VALUES ('canary', '', '', '[]', '', 1, 1), ('public', '', '', '[]', '', 0, 0)`);
+  let changed = false;
+  const overdue = Array.from({ length: 16 }, (_, i) => source(`local-${String(i).padStart(2, "0")}`, async () => {
+    if (i === 15 && changed) throw new HttpError("https://www.example.gov/feed", 404);
+    throw new Error("Changed markup");
+  }, { mode: "positive-only" }));
+  const recent = source("recent", async () => { throw new Error("Changed markup"); }, { mode: "positive-only" });
+  const full = feed("full", () => new Error("Changed markup"));
+  const sources = [...overdue, recent, full, { ...recent, id: "manual", mode: "manual", cadence: null }];
+  for (const src of overdue) await poll(box, src, at(-8 * 24));
+  await poll(box, recent, at(-7 * 24) + 16 * 60_000);
+  for (const hour of [-1, 0]) await poll(box, full, at(hour));
+  expect(await check(box, sources, 0)).toBe(true);
+  const first = notices(box)[0];
+  expect(first.pipeline).toEqual({ opened: ["full failed two scheduled checks: parse: Changed markup"], resolved: [],
+    digest: { count: 16, sources: overdue.slice(0, 15).map(({ id }) => `${id} (parse)`) } });
+  expect(notices(box, "push")).toEqual([first]);
+  expect(box.sqlite.query("SELECT recipient FROM notification_outbox WHERE channel = 'push'").all()).toEqual([{ recipient: "canary" }]);
+
+  changed = true;
+  await poll(box, overdue[15], at(1));
+  expect(await check(box, sources, 1)).toBe(false);
+  const active = overdue;
+  expect(await check(box, active, 24)).toBe(true);
+  expect(notices(box)[1].pipeline.digest).toEqual(first.pipeline.digest);
+  expect(await check(box, [...active].reverse(), 48)).toBe(false);
+  expect(await check(box, [], 49)).toBe(true);
+  expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 0, sources: [] });
+  expect(await check(box, [], 73)).toBe(false);
+});
+
+test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const full = source("or", async ({ now }) => ({ rows: now.getTime() === initial ? [
+    row("none", now.toISOString()),
+    row("none", now.toISOString(), { fips: "41051", county: "Multnomah County" }),
+  ] : [row("none", now.toISOString())] }), { expectedFips: ["41039", "41051"] });
+  await poll(box, full, initial);
+  expect(await runSourceMonitor(box.env, [full], initial + 16 * 60_000)).toBe(false);
+  await poll(box, full, nextHour);
+  const oneMiss = nextHour + 16 * 60_000;
+  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(true);
+  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(false);
+  const twoMisses = oneMiss + 3_600_000;
+  expect(await runSourceMonitor(box.env, [full], twoMisses)).toBe(true);
+  const status = await pipelineStatus(box.env, [full], twoMisses);
+  expect(status.issues.map(({ id }) => id).sort()).toEqual(["overdue/or", "roster/OR"]);
+  expect(status.sources[0]).toMatchObject({ mapped: 1, expected: 2, consecutiveFailures: 1,
+    lastAttempt: new Date(nextHour).toISOString(), lastSuccess: new Date(initial).toISOString(), nextDue: nextHour + 2 * 3_600_000 });
+  expect(box.sqlite.query("SELECT origin, audience FROM notification_runs").all()).toEqual([
+    { origin: "ops", audience: "ops" }, { origin: "ops", audience: "ops" },
+  ]);
+  expect(box.sqlite.query("SELECT DISTINCT recipient FROM notification_outbox").all()).toEqual([{ recipient: "ops" }]);
+  const [roster, overdue] = box.sqlite.query("SELECT notices FROM notification_outbox ORDER BY id").all()
+    .map(({ notices }) => JSON.parse(notices)[0]);
+  expect(roster.pipeline.opened).toEqual(["OR roster coverage dropped. or mapped 1 of 2 expected counties."]);
+  expect(overdue.pipeline.opened).toEqual(["or failed two scheduled checks: roster: or: full source missing 1 counties"]);
+});
+
+test("a newly added source is not overdue before its own first two slots", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const old = source("or", async ({ now }) => ({ rows: [row("none", now.toISOString())] }));
+  await poll(box, old, initial);
+  expect(await runSourceMonitor(box.env, [old], initial + 16 * 60_000)).toBe(false);
+  const added = source("wa", async () => ({}));
+  const deployedAt = initial + 5 * 3_600_000 + 20 * 60_000;
+  await poll(box, old, initial + 5 * 3_600_000);
+  expect(await runSourceMonitor(box.env, [old, added], deployedAt)).toBe(false);
+  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 3_600_000)).toBe(false);
+  expect((await pipelineStatus(box.env, [added], deployedAt + 3_600_000)).issues).toEqual([]);
+  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 2 * 3_600_000)).toBe(true);
+  expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
+    .toEqual(["stalled"]);
+});
+
