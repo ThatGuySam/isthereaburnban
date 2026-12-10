@@ -426,6 +426,7 @@ test("deploy holds appear in status and in each pass digest", () => {
     mkdirSync(deploy);
     writeFileSync(join(deploy, "regression.json"), JSON.stringify({ note: "new code failures" }));
     writeFileSync(join(deploy, "in-progress.json"), JSON.stringify({ commit: "a".repeat(40) }));
+    writeFileSync(join(deploy, "unreadable.json"), "{");
     fixture.pass(0);
     fixture.pass(0);
     const passes = readdirSync(join(fixture.state, "passes"));
@@ -433,6 +434,7 @@ test("deploy holds appear in status and in each pass digest", () => {
     for (const output of [fixture.status(), ...passes.map((pass) => readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))]) {
       expect(output).toContain("deploy/regression.json new code failures");
       expect(output).toContain(`deploy/in-progress.json ${"a".repeat(40)}`);
+      expect(output).toContain("deploy/unreadable.json (unreadable)");
       expect(output).not.toContain("pass: interrupted");
     }
   } finally {
@@ -440,12 +442,13 @@ test("deploy holds appear in status and in each pass digest", () => {
   }
 });
 
-test("the next pass publishes an interrupted pass even after today's digest", () => {
+test("an interrupted pass is published before the next pass can exhaust its budget", () => {
   const fixture = runner();
   try {
     const crash = join(fixture.state, "pass-in-progress.json");
     const at = iso(Date.now() - 3_600_000);
     writeFileSync(crash, JSON.stringify({ at }));
+    fixture.clock(71);
     fixture.mq(`#!/bin/sh
 set -eu
 [ "$1" = commit ]
