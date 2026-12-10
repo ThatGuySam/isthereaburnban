@@ -381,12 +381,20 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   if (options.dryRun || !inTime()) return;
   const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
+  let deployError: string | undefined;
   if (started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
-    (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
-  if (!inTime()) return;
+    (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
+    try {
+      await effects.deploy(sources);
+    } catch (error) {
+      deployError = error instanceof Error ? error.message : String(error);
+    }
+  }
+  if (!inTime() && !deployError) return;
   const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment(), !options.autoDeploy);
   if (regression) lines.push("deploy: regression");
+  if (deployError) lines.push(`deploy: blocked (${deployError})`);
   effects.digest(lines);
 }
 

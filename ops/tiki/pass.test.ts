@@ -322,6 +322,17 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.digests).toEqual([[`${id}: accepted aaaaaaaaaaaa`, "Run `ops/tiki/repair deploy`"]]);
   });
 
+  test("deploy errors reach the digest even when the deploy spent the pass budget", async () => {
+    const run = harness();
+    run.result({ kind: "accepted", commit: "a".repeat(40) });
+    run.effects.deploy = async () => {
+      run.delay(71 / 60);
+      throw new Error("recorded deploy hold");
+    };
+    await run.run({ autoDeploy: true });
+    expect(run.digests).toEqual([[`${id}: accepted aaaaaaaaaaaa`, "deploy: blocked (recorded deploy hold)"]]);
+  });
+
   test("leaves a seat failure open and reports the reason", async () => {
     const run = harness();
     run.result({ kind: "wait", reason: "mq2 q123 seat limit" });
