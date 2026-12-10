@@ -67,3 +67,8 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - Fix 13 (Sol, q6171) pushed `1b29e8f..30d938c` on `feat/repair-runner`: gates exclude `ops/tiki/**`, failed test files rerun once, `repair selftest --seat gate`, `gate` hold for failures that reproduce on the pristine base. Builder report `35-fix13-wp-c.last.md`.
 - Running: Opus round 14 (q6221, prompt `36-qa14-wp-c.md`), test rerun (q6220), live selftest of all seats from `.itabb-wp-c`.
 - Next: on accept + green selftest, merge to `v2-cloudflare`, push, `ops/tiki/repair attach`, watch CT through gate → landing → auto deploy.
+
+### 2026-12-10 ~15:00 UTC — round 14 rejected, fix 14 dispatched
+- Live selftest of all seats (builder, reviewer, gate) PASSED on `30d938c`. Tests: runner 218 pass, filtered project suite 910 pass, tsc clean.
+- Opus round 14 REJECT (`36-qa14-wp-c.out.md`): gate hold can loop forever on the same tree (refund every time, selftest clears it, hold returns). Notes: rerun trusts stderr file names (landing bypass), `ops/tiki` pattern anchoring, gate minutes vs timeout, refund receipt.
+- Fix 14 brief `37-fix14-wp-c.md` sent through sol-run (log `37-fix14.solrun.log`). Next: round 15 review + test rerun + selftest, then merge/attach/CT.
