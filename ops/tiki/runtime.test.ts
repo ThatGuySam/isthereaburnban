@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { day, iso } from "./pass";
+import { day, DEPLOY_MINUTES, iso, PASS_LIMIT } from "./pass";
 
 // These integration tests start local Git and runner subprocesses, including inside the gate.
 setDefaultTimeout(30_000);
@@ -2528,7 +2528,7 @@ test("an interrupted pass is published before the next pass can exhaust its budg
     const crash = join(fixture.state, "pass-in-progress.json");
     const at = iso(Date.now() - 3_600_000);
     writeFileSync(crash, JSON.stringify({ at }));
-    fixture.clock(71);
+    fixture.clock(PASS_LIMIT / 60_000 + 1);
     fixture.mq(`#!/bin/sh
 set -eu
 [ "$1" = commit ]
@@ -2692,6 +2692,7 @@ test("deploy rechecks the 30-minute window after its gate", () => {
   const fixture = runner();
   try {
     fixture.clock();
+    const elapsed = PASS_LIMIT - (DEPLOY_MINUTES - 1) * 60_000;
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
@@ -2699,7 +2700,7 @@ case "$1" in
     if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
     while [ "$1" != -- ]; do shift; done
     echo passed > "$6/result"
-    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
+    echo $(($(cat "$TEST_ROOT/now") + ${elapsed})) > "$TEST_ROOT/now"
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
   log) echo done ;;

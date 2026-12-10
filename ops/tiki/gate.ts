@@ -285,10 +285,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const [, , , checkout, scratch, dependencies] = process.argv;
     const sandbox = gateSandbox(scratch, checkout, dependencies, { linked: true });
     const run: typeof command = (argv, _, options) => command([...sandbox, ...argv], scratch, options);
-    const suite = runProjectTests(run, checkout, 24 * 60_000);
+    // Leave time for two full suite runs and typecheck within the deploy gate's job limit.
+    const timeout = 10 * 60_000;
+    const suite = runProjectTests(run, checkout, timeout);
     if (!suite.ok) throw new Error(suite.reason);
     console.log(`$ ${typecheck.join(" ")}`);
-    console.log(checkResult(typecheck, run(typecheck, checkout, { timeout: 24 * 60_000 })));
+    console.log(checkResult(typecheck, run(typecheck, checkout, { timeout })));
     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
     process.exit(0);
   }
