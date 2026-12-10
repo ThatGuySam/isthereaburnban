@@ -6,6 +6,7 @@ import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
 
 const sanBernardinoPage = "https://sbcfire.org/openburningstatus/";
+const SAN_BERNARDINO_MAX_BYTES = 5_000_000;
 const sanBernardino = countyByName("CA", "San Bernardino")!;
 const meta = {
   id: "ca-san-bernardino-fire-divisions", state: "CA", scope: "part", stack: "WordPress / HTML table",
@@ -45,7 +46,8 @@ export const sanBernardinoFire: ActiveSource = {
   cadence: { kind: "daily", zone: US_ZONES.Pacific, hours: [7, 13, 19] },
   staleMs: 24 * 60 * 60 * 1000,
   async fetch({ now }) {
-    const reply = await fetchSource(meta.sourceUrl, { headers: { accept: "text/html" } });
+    // The page was 2.83 MB on 2026-12-09, mostly inline theme markup ahead of the status table.
+    const reply = await fetchSource(meta.sourceUrl, { headers: { accept: "text/html" }, maxBytes: SAN_BERNARDINO_MAX_BYTES });
     if (reply.notModified) throw new Error("Unexpected San Bernardino Fire HTTP 304");
     return { rows: await parseSanBernardinoFire(reply.response, now) };
   },

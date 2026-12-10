@@ -30,7 +30,10 @@ test("the four current county bulletins report explicit countywide negatives", a
   for (const bulletin of iaCountyBulletins) {
     expect(SOURCES).toContain(bulletin.source);
     expect(bulletin.source.mode).toBe("full");
-    expect(await bulletin.parse(evidence.get(bulletin), now)).toEqual([expect.objectContaining({
+    const rows = await bulletin.parse(evidence.get(bulletin), now);
+    // A full source without expectedFips is held to all 99 Iowa counties.
+    expect(bulletin.source.expectedFips).toEqual(rows.map(({ fips }) => fips));
+    expect(rows).toEqual([expect.objectContaining({
       state: "IA", scope: "county", status: "none", label: "No countywide burn ban reported", since: null,
       officialUrl: expect.stringContaining(new URL(bulletin.source.officialUrl).hostname),
     })]);

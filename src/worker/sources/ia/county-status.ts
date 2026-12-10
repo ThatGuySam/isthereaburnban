@@ -32,7 +32,7 @@ function countyBulletin({ county, fips, read, ...meta }: CountyBulletin) {
     ...await read(input, now),
   }];
   const source: ActiveSource = {
-    ...meta, state: "IA", scope: "county", mode: "full", coverage: "live",
+    ...meta, state: "IA", scope: "county", mode: "full", coverage: "live", expectedFips: [fips],
     officialUrl: meta.sourceUrl, keepRowLinks: true, cadence: { kind: "hourly" }, staleMs: SIX_HOURS,
     async fetch({ now }) {
       const reply = await fetchSource(meta.sourceUrl, {
