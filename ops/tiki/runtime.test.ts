@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { day, iso } from "./pass";
-import { waitForJob } from "./runtime";
 
 // These integration tests start local Git and runner subprocesses, including inside the gate.
 setDefaultTimeout(30_000);
@@ -115,10 +114,18 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
       put(join(root, "preload.ts"), source);
       put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/preload.ts" "$@"\n', 0o700);
     },
-    clock: (advanceOnCoverage = 0, now = Date.now()) => {
+    clock: (advanceOnCoverage = 0, now = Date.now(), advanceOnSleep = 0) => {
       put(join(root, "now"), String(now));
-      put(join(root, "clock.ts"), `import { readFileSync } from "node:fs";
-        Date.now = () => Number(readFileSync(${JSON.stringify(join(root, "now"))}, "utf8"));`);
+      put(join(root, "clock.ts"), `import { readFileSync, writeFileSync } from "node:fs";
+        const clock = ${JSON.stringify(join(root, "now"))};
+        Date.now = () => Number(readFileSync(clock, "utf8"));
+        if (${advanceOnSleep}) {
+          const sleep = globalThis.setTimeout;
+          globalThis.setTimeout = (callback, ms = 0) => sleep(() => {
+            if (ms > 0) writeFileSync(clock, String(Date.now() + ${advanceOnSleep} * 60_000));
+            callback();
+          }, 0);
+        }`);
       put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/clock.ts" "$@"\n', 0o700);
       if (advanceOnCoverage) put(join(bin, "curl"), `#!/bin/sh
         echo ${now + advanceOnCoverage * 60_000} > "$TEST_ROOT/now"
@@ -164,7 +171,7 @@ esac
 const landCandidate = (
   fixture: ReturnType<typeof runner>, onPush: string, onSubmit = 'echo live > "$5/result"; echo q2',
   builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
-  gateLog = "echo LIVE_OK", duringReview = ":",
+  gateLog = "echo LIVE_OK", duringReview = ":", duringStatus = ":",
 ) => {
   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
   fixture.mq(`#!/bin/sh
@@ -206,7 +213,9 @@ case "$1" in
       echo '{"verdict":"accept","reasons":[]}' > "$output"
     fi
     echo q1 ;;
-  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+  status)
+    ${duringStatus}
+    printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
   cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
   log) ${gateLog} ;;
   submit)
@@ -243,6 +252,32 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
     const submissions = readFileSync(join(fixture.root, "submissions"), "utf8").trim().split("\n");
     expect(submissions).toHaveLength(3);
     for (const submission of submissions) expect(submission).toMatch(new RegExp(` --priority ${priority}(?: |$)`));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a builder queued past 30 minutes can run and save its candidate", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 5);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined,
+      'cp "$TEST_ROOT/now" "$TEST_ROOT/submitted"', undefined, undefined, `
+      if [ "$(cat "$TEST_ROOT/agents")" = codex ]; then
+        elapsed=$(($(cat "$TEST_ROOT/now") - $(cat "$TEST_ROOT/submitted")))
+        if [ "$elapsed" -lt 2100000 ]; then
+          [ -f "$TEST_ROOT/cancelled" ] || echo queued > "$TEST_ROOT/q1.status"
+        elif [ "$elapsed" -lt 2400000 ]; then
+          echo starting > "$TEST_ROOT/q1.status"
+        else
+          echo done > "$TEST_ROOT/q1.status"
+        fi
+      fi
+    `);
+    fixture.pass();
+    expect(existsSync(join(fixture.root, "cancelled"))).toBe(false);
+    const pending = JSON.parse(readFileSync(join(fixture.state, "pending", `${fixture.id}.json`), "utf8"));
+    expect(pending.phase).toBe("review");
   } finally {
     fixture.cleanup();
   }
@@ -1064,20 +1099,6 @@ test("crash recovery verifies the reviewed child of base after the remote advanc
   }
 });
 
-test("an mq2 job still cancelling releases the pass after 30 seconds", async () => {
-  let now = 0;
-  const cancelled: number[] = [];
-  const result = await waitForJob(5_000, {
-    now: () => now,
-    status: () => cancelled.length ? "cancelling" : "queued",
-    cancel: () => { cancelled.push(now); },
-    sleep: async (ms) => { now += ms; },
-  });
-  expect(cancelled).toEqual([5_000]);
-  expect(now).toBe(35_000);
-  expect(result).toEqual({ expired: true });
-});
-
 test("the builder needs margin beyond the builder, review and gate limits", () => {
   const fixture = runner();
   try {
@@ -1107,6 +1128,8 @@ case "$1" in
       shift
     done
     codex exec -s workspace-write
+    mkdir -p "$HOME/.local/state/machine-queue-v2/jobs/q1"
+    printf 'started=%s\\n' "$(($(cat "$TEST_ROOT/now") / 1000))" > "$HOME/.local/state/machine-queue-v2/jobs/q1/meta"
     echo q1 ;;
   status)
     ${result === "time limit" ? 'echo $(($(cat "$TEST_ROOT/now") + 1860000)) > "$TEST_ROOT/now"' : ":"}
