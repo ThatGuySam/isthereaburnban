@@ -102,6 +102,7 @@ export type PassEffects = {
   verifyPromotions?(sources: CoverageSource[], deployment: Deployment | undefined, now: number): void;
   prepareWork?(): Promise<number>;
   workBlocked?(): boolean;
+  buildersBlocked?(): boolean;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
@@ -391,7 +392,8 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       effects.save(handoff);
       continue;
     }
-    if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+    if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
+        effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
     if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
     Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
@@ -428,7 +430,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   const promoted = options.source || regression || workBlocked() ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
   let deployError: string | undefined;
-  if (!workBlocked() && started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
+  if (!workBlocked() && !effects.buildersBlocked?.() && started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
     try {
