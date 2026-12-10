@@ -763,6 +763,28 @@ test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning comple
   }
 });
 
+test.each([
+  ["saved fenced verdict", readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8"), "Couldn't verify"],
+  ["malformed output", "The parser looks fine.", "unparseable reviewer output"],
+])("a completed review clears the pending candidate (%s)", (_scenario, raw, reason) => {
+  const fixture = runner();
+  try {
+    writeFileSync(join(fixture.root, "raw-review"), raw);
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined,
+      'cp "$TEST_ROOT/raw-review" "$output"; echo q1; exit 0');
+    fixture.pass(1);
+    const handoff = fixture.handoff("handoffs");
+    expect(handoff.note).toContain(reason);
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+    expect(readFileSync(handoff.attempts[0].review, "utf8")).toBe(raw);
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(existsSync(join(fixture.root, "gates"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a rebuilt candidate with a different tree needs a new reviewer verdict", () => {
   const fixture = runner();
   try {
