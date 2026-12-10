@@ -63,7 +63,7 @@ export type Handoff = {
   probe?: Probe; localRun?: LocalResult;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
-  liveFailures?: number; liveChecks?: string[];
+  liveFailures?: number; liveChecks?: string[]; promotion?: string;
 };
 
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
@@ -85,6 +85,7 @@ export type PassEffects = {
   deployment(): Deployment | undefined;
   deploy(sources: CoverageSource[]): Promise<void>;
   regression(note: string): void;
+  promote?(sources: CoverageSource[], builds: number): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
 };
@@ -194,7 +195,7 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
   return next;
 }
 
-function verify(handoff: Handoff, source: CoverageSource, deploy: Deployment | undefined, now: number) {
+export function verify(handoff: Handoff, source: CoverageSource, deploy: Deployment | undefined, now: number) {
   if (handoff.status !== "accepted" || !deploy || time(deploy.at) <= time(handoff.acceptedAt)) return;
   const checked = source.lastAttemptedAt;
   if (!checked || time(checked) <= Math.max(time(deploy.at), time(handoff.acceptedAt))) return;
@@ -216,15 +217,44 @@ function verify(handoff: Handoff, source: CoverageSource, deploy: Deployment | u
   }
 }
 
+export async function finishBuild(handoff: Handoff, build: PassEffects["build"], now: () => number) {
+  let result: BuildResult;
+  try {
+    result = await build(handoff);
+  } catch (error) {
+    result = { kind: "wait", reason: error instanceof Error ? error.message : String(error) };
+  }
+  const finished = now();
+  switch (result.kind) {
+    case "accepted":
+    case "manual":
+      Object.assign(handoff, { commit: result.commit, acceptedAt: iso(finished), note: undefined });
+      if (result.kind === "manual") close(handoff, "manual", finished);
+      else handoff.status = "accepted";
+      break;
+    case "needs-sam": close(handoff, "needs-sam", finished, result.reason); break;
+    case "failed":
+    case "wait":
+      if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
+      else {
+        handoff.status = "open";
+        handoff.note = result.reason;
+        handoff.nextAttemptAt = iso(finished + (BACKOFF[Math.max(0, handoff.attempts.length - 1)] ?? 72) * HOUR);
+      }
+      break;
+  }
+}
+
 function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number, deployed?: Deployment) {
   const lines: string[] = [];
   for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
-    const { sourceId, status, commit, note, closedAt } = handoff;
+    const { sourceId, status, commit, note, closedAt, promotion } = handoff;
+    const label = promotion ? `promote/${promotion}` : sourceId;
     if ((status === "accepted" || status === "manual") && commit &&
-        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${sourceId}: accepted ${commit.slice(0, 12)}`);
+        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${label}: accepted ${commit.slice(0, 12)}`);
     if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||
         note?.startsWith("Fix failed live") || note?.startsWith("mq2 ") || note?.startsWith("First repair awaits review")) {
-      lines.push(`${sourceId}: ${note ?? status}`);
+      lines.push(`${label}: ${note?.split("; see ")[0].split(". Diff: ")[0] ?? status}`);
     }
   }
   for (const source of sources) {
@@ -307,33 +337,15 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
 
     builds++;
-    const result = await effects.build(handoff);
-    const finished = effects.now();
-    switch (result.kind) {
-      case "accepted":
-      case "manual":
-        Object.assign(handoff, { commit: result.commit, acceptedAt: iso(finished), note: undefined });
-        if (result.kind === "manual") close(handoff, "manual", finished);
-        else handoff.status = "accepted";
-        break;
-      case "needs-sam": close(handoff, "needs-sam", finished, result.reason); break;
-      case "failed":
-      case "wait":
-        if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
-        else {
-          handoff.status = "open";
-          handoff.note = result.reason;
-          handoff.nextAttemptAt = iso(finished + (BACKOFF[Math.max(0, handoff.attempts.length - 1)] ?? 72) * HOUR);
-        }
-        break;
-    }
+    await finishBuild(handoff, effects.build, effects.now);
     effects.save(handoff);
   }
   if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
   if (options.dryRun) return;
-  const entries = [...handoffs.values()];
+  const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds) ?? [];
+  const entries = [...handoffs.values(), ...promoted];
   if (options.autoDeploy && !regression && entries.some((entry) =>
-    (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
+    (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
   const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
   if (regression) lines.push(regression);

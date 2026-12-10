@@ -34,7 +34,7 @@ export function allowedPath(path: string) {
   const relative = path.replace(/^src\/worker\/sources\//, "");
   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
     (relative !== path && !SHARED_CORE.has(relative) &&
-      !relative.split("/").some((part) => part === ".." || part === "." || part.startsWith("-")));
+      /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
 }
 
 function changedLines(diff: string, prefix: string) {
@@ -60,6 +60,7 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
   const paths: string[] = [];
   const tests: string[] = [];
   const fixtures: string[] = [];
+  const newFixtures: string[] = [];
   const fixtureNotes: string[] = [];
   for (let index = 0; index < raw.length; index += 2) {
     const header = raw[index];
@@ -76,7 +77,10 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
       tests.push(path);
     }
     if (state !== "D" && FIXTURE.test(path) && /\/readme\.md$/i.test(path)) fixtureNotes.push(path);
-    if (state === "A" && FIXTURE.test(path) && !/\/readme\.md$/i.test(path)) fixtures.push(path);
+    if (state !== "D" && FIXTURE.test(path)) {
+      fixtures.push(path);
+      if (state === "A" && !/\/readme\.md$/i.test(path)) newFixtures.push(path);
+    }
     if (FIXTURE.test(path)) continue;
     const diff = readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", path);
     if (/^Binary files .* differ$/m.test(diff)) return { ok: false, reason: `Binary change outside fixtures: ${path}` };
@@ -94,20 +98,31 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
       return { ok: false, reason: `Changed staleMs without proving it did not increase: ${path}` };
     }
   }
-  if (!tests.length || !fixtures.length || !fixtureNotes.some((path) => {
+  if (!tests.length || !newFixtures.length || !fixtureNotes.some((path) => {
     const additions = changedLines(readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", path), "+").join("\n");
-    return fixtures.some((fixture) => dirname(path) === dirname(fixture)) &&
+    return newFixtures.some((fixture) => dirname(path) === dirname(fixture)) &&
       /\b\d{4}-\d{2}-\d{2}\b/.test(additions) && /https?:\/\//.test(additions);
   })) return { ok: false, reason: "Add a dated fixture, its URL and capture date in the fixture README, and a test" };
   const log = changedLines(readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", "docs/fetchers-log.md"), "+");
   const repair = log.find((line) => /^- \d{4}-\d{2}-\d{2} /.test(line) && line.includes(` ${id}:`));
   const lesson = repair?.match(/lesson: (timeout|selector-drift|date-format|off-season|moved|pinned-region|roster|body-size|other)\s*$/)?.[1];
   if (!lesson) return { ok: false, reason: "Missing dated repair entry with an allowed lesson tag" };
-  return { ok: true, paths, tests, fixtures: [...fixtures, ...fixtureNotes], lesson,
+  return { ok: true, paths, tests, fixtures, lesson,
     diff: readGit(cwd, ...DIFF, base, candidate) };
 }
 
-function testGate(cwd: string, base: string, id: string, files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+function timings(output: string) {
+  const measurements = output.split("\n").flatMap((line) => {
+    const match = line.match(/^(.+?)\s+p50 [\d.]+\s+p95 ([\d.]+)/);
+    return match ? [{ label: match[1].replace(/\([A-Z]{2}, max p95\)/, "(max p95)"), p95: Number(match[2]) }] : [];
+  });
+  if (!measurements.length) throw new Error("Source benchmark reported no p95 measurements");
+  return measurements;
+}
+
+function testGate(cwd: string, base: string, id: string, promotion: boolean, files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  const bench = ["bun", "run", "bench:sources"];
+  const baseline = promotion ? timings(checked(bench, base, { timeout: 300_000 })) : [];
   for (const path of [...files.tests, ...files.fixtures]) {
     const target = join(base, path);
     if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
@@ -120,13 +135,23 @@ function testGate(cwd: string, base: string, id: string, files: Pick<Extract<Sta
   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
     throw new Error("The repair tests did not fail on the unmodified adapters");
   }
-  for (const argv of [["bun", "test"], ["bunx", "tsc", "--noEmit"], ["bun", "run", "bench:sources"]]) {
+  for (const argv of [["bun", "test"], ["bunx", "tsc", "--noEmit"]]) {
     console.log(`$ ${argv.join(" ")}`);
     console.log(checked(argv, cwd, { timeout: 300_000 }));
+  }
+  const report = checked(bench, cwd, { timeout: 300_000 });
+  console.log(report);
+  if (promotion) {
+    const candidate = timings(report);
+    if (baseline.length !== candidate.length || baseline.some(({ label, p95 }, i) =>
+      label !== candidate[i].label || candidate[i].p95 > p95)) {
+      throw new Error("Shared helper promotion showed a p95 regression");
+    }
   }
   const manual = checked(["bun", "-e",
     'import { SOURCES } from "./src/worker/sources/registry"; const source = SOURCES.find(({ id }) => id === process.argv[1]); console.log(source?.mode === "manual" && !!source.error.trim() ? "manual" : "active")',
     id], cwd).trim() === "manual";
+  if (promotion && manual) throw new Error("Shared helper promotion demoted the live source");
   if (!manual) {
     const result: unknown = JSON.parse(checked(["bun", "scripts/run-source.ts", id], cwd));
     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
@@ -137,6 +162,6 @@ function testGate(cwd: string, base: string, id: string, files: Pick<Extract<Sta
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [, , cwd, base, id, ...inputs] = process.argv;
-  testGate(cwd, base, id, { tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)) });
+  const [, , cwd, base, id, kind, ...inputs] = process.argv;
+  testGate(cwd, base, id, kind === "promotion", { tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)) });
 }

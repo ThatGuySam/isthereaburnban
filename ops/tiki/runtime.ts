@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, staticGate } from "./gate";
-import { day, failures, iso, runPass, terminal, type BuildResult, type CoverageSource,
+import { day, failures, finishBuild, iso, runPass, terminal, verify, type BuildResult, type CoverageSource,
   type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
 
 const home = homedir();
@@ -67,10 +67,29 @@ function handoffs() {
 }
 
 function saveHandoff(handoff: Handoff) {
+  if (handoff.promotion) {
+    save(join(state, "promote", handoff.promotion, "handoff.json"), handoff);
+    clearPending(handoff);
+    return;
+  }
   const closed = terminal(handoff.status);
   const file = `${handoff.sourceId}.json`;
-  save(join(state, closed ? "closed" : "handoffs", file), handoff);
-  rmSync(join(state, closed ? "handoffs" : "closed", file), { force: true });
+  const target = join(state, closed ? "closed" : "handoffs", file);
+  const previous = join(state, closed ? "handoffs" : "closed", file);
+  if (existsSync(previous)) {
+    save(previous, handoff);
+    mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
+    renameSync(previous, target);
+  } else {
+    save(target, handoff);
+  }
+  clearPending(handoff);
+}
+
+function clearPending(handoff: Handoff) {
+  if ((handoff.status === "accepted" || handoff.status === "manual") && handoff.commit) {
+    rmSync(join(state, "pending", `${workId(handoff)}.json`), { force: true });
+  }
 }
 
 function settings(name: string, fallback: number, min: number, max: number) {
@@ -148,7 +167,8 @@ function coverageFailures(error?: string) {
 }
 
 const lastProbe = new Map<string, number>();
-const sourceDir = (handoff: Handoff) => join(pass, handoff.sourceId);
+const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
+const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
 async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
   const folder = sourceDir(handoff);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -241,8 +261,8 @@ function cleanCandidate(cwd: string) {
 }
 
 function evidence(handoff: Handoff) {
-  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun } = handoff;
-  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun }, null, 2);
+  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
+  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
 }
 
 function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
@@ -252,13 +272,22 @@ function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
 }
 
 type Pending = {
-  key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[];
+  key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[]; commit?: string;
 };
 const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
 const deployment = () => load<Deployment>(deployFile);
 const buildLedger = join(state, "builds.json");
+const seatLedger = join(state, "seats.json");
 const buildsToday = (at: number) => load<Record<string, number>>(buildLedger)?.[day(at)] ?? 0;
+
+function reserveSeat() {
+  const date = day(Date.now());
+  const count = load<Record<string, number>>(seatLedger)?.[date] ?? 0;
+  if (count >= 12) return false;
+  save(seatLedger, { [date]: count + 1 });
+  return true;
+}
 
 function lesson(handoff: Handoff, tag: string, commit: string) {
   const path = join(state, "lessons.jsonl");
@@ -279,21 +308,22 @@ function lesson(handoff: Handoff, tag: string, commit: string) {
 }
 
 async function build(handoff: Handoff): Promise<BuildResult> {
-  const id = handoff.sourceId;
+  const id = workId(handoff);
   const folder = sourceDir(handoff);
   const pendingFile = join(state, "pending", `${id}.json`);
   const approval = join(state, "approve", id);
   const candidate = join(worktrees, `${id}-${started}-gate`);
   let pending = load<Pending>(pendingFile);
-  let base = tip();
+  const base = tip();
   if (pending?.key !== handoff.key) pending = undefined;
   if (pending) {
     const remoteTree = git(repo, "rev-parse", `${base}^{tree}`);
-    if (remoteTree === pending.tree) {
-      lesson(handoff, pending.tag, base);
-      if (read(approval)?.trim() === pending.tree) write(firstApproval, base + "\n");
-      rmSync(pendingFile, { force: true });
-      return { kind: pending.manual ? "manual" : "accepted", commit: base };
+    const landed = pending.commit && command(["git", "merge-base", "--is-ancestor", pending.commit, base], repo).ok
+      ? pending.commit : remoteTree === pending.tree ? base : undefined;
+    if (landed) {
+      if (!handoff.promotion) lesson(handoff, pending.tag, landed);
+      if (read(approval)?.trim() === pending.tree) write(firstApproval, landed + "\n");
+      return { kind: pending.manual ? "manual" : "accepted", commit: landed };
     }
     if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
@@ -306,6 +336,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   let candidateCreated = false;
   try {
     if (!pending) {
+      if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
       const n = handoff.attempts.length + 1;
       const slot = `${id}-${n}`;
       const name = existsSync(join(worktrees, slot)) ? `${slot}-${started}` : slot;
@@ -319,8 +350,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       saveHandoff(handoff);
       const date = day(Date.now());
       save(buildLedger, { ...load<Record<string, number>>(buildLedger), [date]: buildsToday(Date.now()) + 1 });
+      const promotionTask = handoff.promotion
+        ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
+        : "";
       const failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
-        "--prompt", prompt("builder", handoff), "--cwd", builderPath, "--output", resultPath,
+        "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
         "--name", `itabb-repair-build-${id}`], 30, join(folder, "builder-job.log"));
       if (failure) {
         handoff.attempts.pop();
@@ -357,7 +391,15 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     const result = staticGate(candidate, base, tree, id);
     if (!result.ok) return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
 
+    if (handoff.promotion && !result.paths.some((path) =>
+      path.startsWith("src/worker/sources/lib/") && path.endsWith(".ts") && !path.endsWith(".test.ts"))) {
+      return { kind: "needs-sam", reason: "Promotion needs a shared adapter helper" };
+    }
     if (pending?.base !== base || pending.tree !== tree) {
+      if (!reserveSeat()) {
+        if (!pending) handoff.attempts.pop();
+        return { kind: "wait", reason: "mq2 daily model session budget reached" };
+      }
       const diff = join(folder, "candidate.diff");
       write(diff, result.diff);
       const attempt = handoff.attempts.at(-1);
@@ -381,14 +423,14 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       } catch {
         // The reviewer contract requires JSON.
       }
-      if (!review || !Array.isArray(review.reasons) ||
-          (review.verdict !== "accept" && review.verdict !== "reject")) {
+      if (!review || !Array.isArray(review.reasons) || !review.reasons.every((reason) => typeof reason === "string") ||
+          (review.contentChanged !== undefined && typeof review.contentChanged !== "boolean") || (review.verdict !== "accept" && review.verdict !== "reject")) {
         if (!pending) handoff.attempts.pop();
         return { kind: "wait", reason: "mq2 reviewer returned an invalid verdict" };
       }
-      if (review.verdict === "reject") {
+      if (review.verdict === "reject" || review.contentChanged === true) {
         rmSync(pendingFile, { force: true });
-        return { kind: handoff.failure === "rule-changed" || review.contentChanged === true ? "needs-sam" : "failed",
+        return { kind: review.contentChanged === true ? "needs-sam" : "failed",
           reason: `Reviewer rejected candidate: ${review.reasons.join("; ")}` };
       }
 
@@ -397,8 +439,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const log = join(folder, "gate.log");
       try {
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
-          "--cwd", candidate, "--", "bun", join(repo, "ops/tiki/gate.ts"), candidate, baseTree, id,
-          ...result.tests, ...result.fixtures], 25, log);
+          "--cwd", candidate, "--", "bun", join(repo, "ops/tiki/gate.ts"), candidate, baseTree, handoff.sourceId,
+          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], 25, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
           rmSync(pendingFile, { force: true });
@@ -422,13 +464,15 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
     if (tip() !== base) return { kind: "wait", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
-    checked(["mq2", "commit", "-m", `fix(sources): ${id}: repair publisher parsing`, "--branch", baseBranch,
-      "--", ...pending.paths], candidate, { timeout: 180_000 });
+    const message = `fix(sources): ${id}: repair publisher parsing`;
+    checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
-    if (git(candidate, "rev-parse", "HEAD^{tree}") !== tree) throw new Error("Landed tree changed");
-    lesson(handoff, pending.tag, commit);
+    if (git(candidate, "rev-parse", "HEAD^{tree}") !== tree) throw new Error("Commit changed the reviewed tree");
+    save(pendingFile, { ...pending, commit });
+    checked(["mq2", "commit", "-m", message, "--branch", baseBranch,
+      "--", ...pending.paths], candidate, { timeout: 180_000 });
+    if (!handoff.promotion) lesson(handoff, pending.tag, commit);
     if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
-    rmSync(pendingFile, { force: true });
     return { kind: pending.manual ? "manual" : "accepted", commit };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -442,10 +486,62 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   }
 }
 
+function promotionFiles() {
+  return entries(join(state, "promote")).filter((file) => file.endsWith(".json"));
+}
+
+function promotionHandoffs() {
+  return promotionFiles().flatMap((file) => {
+    const handoff = load<Handoff>(join(state, "promote", file.slice(0, -5), "handoff.json"));
+    return handoff ? [handoff] : [];
+  });
+}
+
+async function promote(sources: CoverageSource[], builds: number) {
+  const result: Handoff[] = [];
+  const deployed = deployment();
+  for (const file of promotionFiles()) {
+    const request = load<{ tag: string; sources: string[]; brief: string }>(join(state, "promote", file));
+    if (!request || !idPattern.test(request.tag)) continue;
+    const saved = load<Handoff>(join(state, "promote", request.tag, "handoff.json"));
+    const representative = sources.find((item) => item.mode !== "manual" && (item.ok || saved?.status === "accepted") &&
+      item.cadence && (saved ? item.id === saved.sourceId : request.sources.includes(item.id)));
+    if (saved) result.push(saved);
+    if (!representative?.cadence) continue;
+    if (saved?.status === "accepted") {
+      verify(saved, representative, deployed, Date.now());
+      saveHandoff(saved);
+      continue;
+    }
+    if (saved && terminal(saved.status)) continue;
+    if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
+    const now = Date.now();
+    const item: Handoff = saved ?? {
+      schema: 1, key: `promote:${request.tag}`, sourceId: representative.id, state: representative.state,
+      mode: representative.mode, cadence: representative.cadence, sourceUrl: representative.sourceUrl,
+      officialUrl: representative.officialUrl, adapterFiles: [], failure: "parse",
+      error: `Repeated ${request.tag} lesson across ${request.sources.join(", ")}`,
+      fingerprint: request.tag, failedSince: iso(now), openedAt: iso(now), nextAttemptAt: iso(now),
+      status: "open", attempts: [], history: [], promotion: request.tag,
+    };
+    if (!saved) result.push(item);
+    if (Date.parse(item.nextAttemptAt) > now) continue;
+    if (item.status === "building" || item.status === "reviewing") {
+      item.status = "open";
+      item.attempts.pop();
+    }
+    builds++;
+    Object.assign(item, await triage(item));
+    await finishBuild(item, build, Date.now);
+    saveHandoff(item);
+  }
+  return result;
+}
+
 function regression(note: string) {
   const current = deployment();
   save(join(state, "deploy", "regression.json"), { note, commit: current?.commit, at: iso(Date.now()) });
-  for (const handoff of handoffs()) {
+  for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
     if (handoff.status !== "accepted" || !current || Date.parse(handoff.acceptedAt ?? "") > Date.parse(current.at)) continue;
     Object.assign(handoff, { status: "needs-sam", note, closedAt: iso(Date.now()) });
     saveHandoff(handoff);
@@ -467,7 +563,9 @@ async function deploy(sources?: CoverageSource[]) {
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
     save(active, { at: iso(Date.now()), commit: base });
-    console.log(checked(["bun", "run", "deploy"], path, { timeout: 30 * MINUTE }));
+    const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
+      "--cwd", path, "--", "bun", "run", "deploy"], 30, join(pass, "deploy.log"));
+    if (buildFailure) throw new Error(buildFailure);
     save(deployFile, { at: iso(Date.now()), commit: base,
       failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
       healthy: baseline.filter((entry) => entry.ok).map(({ id }) => id) } satisfies Deployment);
@@ -483,8 +581,10 @@ function digest(lines: string[]) {
   const folder = join(state, "digest");
   const last = join(folder, "last-sent");
   const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(now);
-  const promotions = entries(join(state, "promote")).filter((file) => file.endsWith(".json"));
-  lines.push(...promotions.map((file) => `Review promotion handoff for ${file.slice(0, -5)}`));
+  const promoted = new Map(promotionHandoffs().map((entry) => [entry.promotion, entry.status]));
+  lines.push(...promotionFiles().map((file) => file.slice(0, -5))
+    .filter((tag) => promoted.get(tag) === "needs-sam" || !promoted.has(tag))
+    .map((tag) => `Review promotion handoff for ${tag}`));
   if (!lines.length || Number(hour) < digestHour || read(last)?.trim() === date) return;
   const path = join(folder, `${date}.md`);
   const body = "# Repair status\n\n" + [...new Set(lines)].sort()
@@ -522,14 +622,17 @@ function digest(lines: string[]) {
 
 function status() {
   const counts = new Map<string, number>();
-  for (const handoff of handoffs()) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
+  const allHandoffs = [...handoffs(), ...promotionHandoffs()];
+  for (const handoff of allHandoffs) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
   const all = [...counts].sort().map(([name, n]) => `${name}=${n}`).join(", ");
   console.log(`Handoffs: ${all || "none"}`);
   console.log(`Last pass: ${entries(join(state, "passes")).at(-1) ?? "none"}`);
   const deployed = deployment();
-  const waiting = handoffs().filter((entry) => entry.commit && ["accepted", "manual"].includes(entry.status) &&
+  const waiting = allHandoffs.filter((entry) => entry.commit && ["accepted", "manual"].includes(entry.status) &&
     (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
   console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
+  const hold = load<{ note: string }>(join(state, "deploy", "regression.json"));
+  if (hold) console.log(`Deploy hold: ${hold.note}`);
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now()))} of ${maxPerDay}`);
 }
 
@@ -548,7 +651,7 @@ export async function main(args: string[]) {
       const files = command(["git", "grep", "-lF", `"${id}"`, "--", "src/worker/sources"], repo);
       return files.output.trim().split("\n").filter(Boolean);
     },
-    triage, buildsToday, build, deployment, deploy, regression, digest, print: console.log,
+    triage, buildsToday, build, deployment, deploy, regression, promote, digest, print: console.log,
   };
   await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects);
 }
