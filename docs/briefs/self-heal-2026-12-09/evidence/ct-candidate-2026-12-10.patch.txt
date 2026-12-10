@@ -1,0 +1,299 @@
+diff --git a/docs/fetchers-log.md b/docs/fetchers-log.md
+index b8fcd03..e771c85 100644
+--- a/docs/fetchers-log.md
++++ b/docs/fetchers-log.md
+@@ -1,5 +1,9 @@
+ # Fetcher verification log
+ 
++## Repairs
++
++- 2026-12-10 ct-deep-fire-danger: Parse explicit county splits in the daily DEEP report. lesson: selector-drift
++
+ ## 2026-11-24 Wave 2 rechecks
+ 
+ - **Connecticut and Virginia.** The direct and same-day embed-header GETs both returned Connecticut's November 24 High report. The beta had reported a missing report cell. DEEP's agency page embeds the same report, so it adds no independent rating. The retry still requires today's report and explic
+diff --git a/src/worker/sources/ct/fire-danger.test.ts b/src/worker/sources/ct/fire-danger.test.ts
+index 454bce2..5778cab 100644
+--- a/src/worker/sources/ct/fire-danger.test.ts
++++ b/src/worker/sources/ct/fire-danger.test.ts
+@@ -56,6 +56,33 @@ test("Connecticut rejects stale and future reports, changed layout and uncertain
+   }
+ });
+ 
++test("Connecticut accepts an explicit county split and rejects incomplete or inconsistent splits", async () => {
++  const split = readFileSync(new URL("./fixtures/fire-danger-2026-12-10.html", import.meta.url), "utf8");
++  const now = new Date("2026-12-10T16:40:02.253Z");
++  const areas = "Litchfield, Hartford, Tolland counties LOW, all other counties MODERATE";
++  expect(await parseCtFireDanger(split, now)).toEqual([]);
++  await expect(parseCtFireDanger(split, new Date("2026-12-11T05:00:00Z"))).rejects.toThrow("today's Eastern report");
++
++  const elevated = split.replaceAll("MODERATE", "HIGH");
++  expect((await parseCtFireDanger(elevated, now)).map(({ fips }) => fips).sort()).toEqual([
++    "09001", "09007", "09009", "09011", "09015",
++  ]);
++  const elevatedNamed = elevated.replace(areas.replace("MODERATE", "HIGH"),
++    "Litchfield, Hartford, Tolland counties HIGH, all other counties LOW");
++  expect((await parseCtFireDanger(elevatedNamed, now)).map(({ fips }) => fips).sort()).toEqual([
++    "09003", "09005", "09013",
++  ]);
++
++  for (const detail of [
++    "", areas.replace("Tolland", "Unknown"), areas.replace("Tolland", "Hartford"),
++    areas.replace("all other counties MODERATE", "other counties MODERATE"),
++    areas.replace("counties LOW", "counties HIGH"),
++    areas + " except west of Route 8",
++  ]) {
++    await expect(parseCtFireDanger(split.replace(areas, detail), now)).rejects.toThrow("all-counties rating");
++  }
++});
++
+ test("Connecticut retries a rejected 200 with the current report's public embed headers", async () => {
+   const requests = [];
+   const original = globalThis.fetch;
+diff --git a/src/worker/sources/ct/fire-danger.ts b/src/worker/sources/ct/fire-danger.ts
+index f754079..3c9ba15 100644
+--- a/src/worker/sources/ct/fire-danger.ts
++++ b/src/worker/sources/ct/fire-danger.ts
+@@ -8,6 +8,11 @@ import type { ActiveSource } from "../types";
+ const ZONE = US_ZONES.Eastern;
+ const HEADING = "Daily Forest Fire Danger Report";
+ const COUNTIES = countiesInState("CT");
++const COUNTY_NAMES = COUNTIES.map(({ name }) => name.replace(/ County$/, "").toUpperCase());
++const RATINGS = ["LOW", "MODERATE", "HIGH", "VERY HIGH", "EXTREME"];
++const RATING = RATINGS.join("|");
++const HEADLINE = new RegExp(`^(.+?) is (${RATING})(?: (.+))?$`, "i");
++const COUNTY_SPLIT = new RegExp(`^([A-Z ]+(?:, [A-Z ]+)*) COUNTIES (${RATING}), ALL OTHER COUNTIES (${RATING})$`);
+ const META = {
+   id: "ct-deep-fire-danger", state: "CT", scope: "part", stack: "ASP.NET Razor / HTML table (Sitecore embed)",
+   sourceName: "Connecticut DEEP Forestry",
+@@ -25,31 +30,43 @@ export async function parseCtFireDanger(input: Response | string, now: Date): Pr
+   }
+ 
+   const text = report.rows[0][0].slice(prefix.length);
+-  const match = /^(.+?) is (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)(?: (.+))?$/i.exec(text);
++  const match = HEADLINE.exec(text);
+   if (!match) throw new Error("Connecticut DEEP: unrecognized fire danger rating");
+   const [, stamp, rawRating, areas] = match;
+   const rating = rawRating.toUpperCase();
+   const date = localClock(now, ZONE).date;
+   if (parseWeekdayDate(stamp) !== date) throw new Error("Connecticut DEEP: expected today's Eastern report");
+-  if ((rating === "LOW" || rating === "MODERATE") && !areas) return [];
+-
+-  // The headline alone cannot establish geography. Some reports have exceptions
+-  // keyed to roads or towns, and must be read on the official page.
+-  if (areas?.toUpperCase() !== `ALL COUNTIES ${rating}`) {
+-    throw new Error("Connecticut DEEP: expected an explicit, uniform all-counties rating");
++  const geography = areas?.toUpperCase();
++  let countyRatings = COUNTIES.map(() => rating);
++  if (geography !== `ALL COUNTIES ${rating}`) {
++    const split = COUNTY_SPLIT.exec(geography ?? "");
++    const error = "Connecticut DEEP: expected a consistent, explicit all-counties rating";
++    if (!split) throw new Error(error);
++    const [, names, namedRating, otherRating] = split;
++    const listed = names.split(", ");
++    const named = new Set(listed);
++    if (named.size !== listed.length || named.size >= COUNTIES.length ||
++        listed.some((name) => !COUNTY_NAMES.includes(name)) ||
++        RATINGS[Math.max(RATINGS.indexOf(namedRating), RATINGS.indexOf(otherRating))] !== rating) {
++      throw new Error(error);
++    }
++    countyRatings = COUNTY_NAMES.map((name) => named.has(name) ? namedRating : otherRating);
+   }
+-  if (rating === "LOW" || rating === "MODERATE") return [];
+ 
+   const window = localDayWindow(date, ZONE);
+   const checked = now.toISOString();
+-  return COUNTIES.map(({ fips, name }) => ({
+-    ...window, fips, county: name, state: META.state, sourceId: META.id, status: "restricted",
+-    scope: META.scope, scopeNote: "Brush burning within 100 feet of woodland or grassland",
+-    label: `Brush burning restricted by ${rating.toLowerCase()} fire danger`,
+-    note: "DEEP's rating limits brush burning within 100 feet of woodland or grassland even with a permit. Ask your town's open-burning official or fire marshal about your permit, air quality and other local restrictions.",
+-    sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl,
+-    checked, sourceUpdated: date, since: null, expires: null,
+-  }));
++  return COUNTIES.flatMap(({ fips, name }, index) => {
++    const countyRating = countyRatings[index];
++    if (countyRating === "LOW" || countyRating === "MODERATE") return [];
++    return [{
++      ...window, fips, county: name, state: META.state, sourceId: META.id, status: "restricted",
++      scope: META.scope, scopeNote: "Brush burning within 100 feet of woodland or grassland",
++      label: `Brush burning restricted by ${countyRating.toLowerCase()} fire danger`,
++      note: "DEEP's rating limits brush burning within 100 feet of woodland or grassland even with a permit. Ask your town's open-burning official or fire marshal about your permit, air quality and other local restrictions.",
++      sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl,
++      checked, sourceUpdated: date, since: null, expires: null,
++    }];
++  });
+ }
+ 
+ export const CT_DAILY_POLL_GROUP = "ct-daily";
+diff --git a/src/worker/sources/ct/fixtures/README.md b/src/worker/sources/ct/fixtures/README.md
+index 4147cb4..b461229 100644
+--- a/src/worker/sources/ct/fixtures/README.md
++++ b/src/worker/sources/ct/fixtures/README.md
+@@ -2,10 +2,12 @@
+ 
+ On 2026-11-24 at 15:15:32 UTC, a direct GET with the project User-Agent to [DEEP's embedded report](https://www.depdata.ct.gov/forestry/forestfire/firerpt.cshtml) returned HTTP 200 and UTF-8 HTML. The [Sitecore landing page](https://portal.ct.gov/deep/forestry/forest-fire/forest-fire-danger-report)
+ 
+-The report for Tuesday, November 24, 2026 says **HIGH** and **All counties HIGH**. Section 11 of [Public Act 26-124](https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00124-R00HB-05153-PA.PDF) amended § 22a-174(f) effective October 1, adding High and Very High to the brush-burning restriction within 10
+ 
+ The [Forest Fire Warden's separate authority](https://cga.ct.gov/current/PUB/chap_449.htm#sec_23-49a) applies to qualifying open-air fire near woodland, brushland or adjacent dried grass during a declaration, subject to statutory exceptions and special permits. The Governor can issue separate order
+ 
++
+ ## November 24 inventory checks
+ 
+ All eight URLs returned HTTP 200 to a direct GET with the project User-Agent. The Legislature chapter URL had a certificate-chain error on direct curl and was checked through web search. It is a legal reference.
+diff --git a/src/worker/sources/ct/fixtures/fire-danger-2026-12-10.html b/src/worker/sources/ct/fixtures/fire-danger-2026-12-10.html
+new file mode 100644
+index 0000000..7af83cd
+--- /dev/null
++++ b/src/worker/sources/ct/fixtures/fire-danger-2026-12-10.html
+@@ -0,0 +1,169 @@
++
++
++
++
++
++
++
++(function(){
++try{var Lj,zj,sj=l(124)?1:0,_j=l(387)?1:0,Ij=l(336)?1:0;for(var LJ=(l(499),0);LJ<zj;++LJ)sj+=(l(433),2),_j+=(l(14),2),Ij+=(l(519),3);Lj=sj+_j+Ij;window.zo===Lj&&(window.zo=++Lj)}catch(oJ){window.zo=Lj}var sJ=!0;function O(J){var L=arguments.length,z=[];for(var S=1;S<L;++S)z.push(arguments[S]-J);ret
++_J(RegExp("\x3c")[s(1372170,lj)](function(){return"\x3c"})&!RegExp(s(42854,lj))[s(1372170,lj)](function(){return"'x3'+'d';"}));
++var jl=window[Z(lj,132,151,151,132,134,139,104,153,136,145,151)]||RegExp(O(lj,144,146,133,140,159,132,145,135,149,146,140,135),s(-17,lj))[Z(lj,151,136,150,151)](window["\x6e\x61vi\x67a\x74\x6f\x72"]["\x75\x73e\x72A\x67\x65\x6et"]),Jl=+new Date+(l(598)?6E5:594662),ol,Ol,zl,Sl=window[Z(lj,150,136,151
++
++})();
++
++
++
++    <style type="text/css">
++        body {
++            background-color: white;
++            font-family: Verdana, Arial;
++            margin: 50px;
++        }
++
++        form {
++            padding: 10px;
++            border-style: solid;
++            width: 450px;
++        }
++    </style>
++
++
++    <h2 align="center">Daily Forest Fire Danger Report</h2>
++
++    <div align="center">
++        <center>
++            <table width="100%" border="1" bordercolor="#FF0000" cellspacing="1" cellpadding="4">
++                <tbody>
++                        <tr>
++                            <td valign="middle" align="center">
++
++                                <strong>
++                                    <big>
++                                        <big>
++                                            The
++                                            Forest Fire Danger Level for <font color="#0000FF">
++                                                Thursday, December 10, 2026
++                                            </font> is
++                                        </big>
++                                    </big>
++                                </strong><big>
++                                    <big>
++                                        <strong>
++                                            <font color="#FF0000">
++                                                MODERATE
++                                            </font>&nbsp;
++                                        </strong>
++                                    </big>
++                                </big>
++                                <p>
++                                    <big>
++                                        <big>
++                                            <strong>
++                                                Litchfield, Hartford, Tolland counties LOW, all other counties MODERATE
++                                            </strong>
++                                        </big>
++                                    </big>
++                                </p>
++                            </td>
++                        </tr>
++                </tbody>
++            </table>
++        </center>
++    </div>
++
++
++    <p align="center">
++        <a target="_blank" href="https://portal.ct.gov/DEEP/Forestry/Forest-Fire/Forest-Fire-Weather-Information-and-Danger-Explanations">
++            Forest Fire Weather Information
++        </a>
++    </p>
++
++    <p align="left">
++        The DEEP's Forest Fire Control Office urges all who enjoy the use of
++        Connecticut's parks, forests and open spaces, to use fires with caution and practice <a target="_blank" href="https://portal.ct.gov/DEEP/Forestry/Forest-Fire/Forest-Fire-Prevention-Tips"><strong>forest fire prevention tips</strong></a> especially during forest
++        fire season. People need to <strong>obey local laws regarding open fires</strong>, <strong>
++            carefully dispose of hot charcoal
++        </strong>, and <strong>completely extinguish smoking materials</strong>.
++    </p>
++    <div align="center">
++        <center>
++
++            <table border="0" cellPadding="2" cellSpacing="3" width="100%">
++                <tbody>
++                    <tr>
++                        <td align="middle" vAlign="top" width="22%">
++                            <img alt="Smokey Bear" src="smokey.GIF" WIDTH="197" HEIGHT="221">
++                        </td>
++                        <td align="middle" vAlign="center" width="78%">
++                            <font color="#008000" size="5">
++                                As Smokey
++                                Bear says &quot;Only you can prevent wildfires!&quot;
++                            </font>
++                        </td>
++                    </tr>
++                </tbody>
++            </table>
++        </center>
++    </div>
++
++    <p align="left">
++        Connecticut traditionally experiences high forest fire danger in the
++        Spring from mid-March through May.&nbsp; DEEP's Division of Forestry constantly monitors
++        the danger of forest fire to help protect Connecticut's 1.8 million acres of forested
++        land. Throughout the Spring forest fire season, DEEP sends daily advisories on forest fire
++        danger levels to DEEP's state park forest field staff, municipalities, fire departments and
++        the media. Forest fire danger levels are classified at low, moderate, high, very high or
++        extreme. In an average year approximately 500 acres of Connecticut woodland are burned
++        by forest fires.
++    </p>
++
++    <p align="left">
++        <big>
++            If you have received a permit from your local Open Burning Official to burn
++            brush on your property, the permit is not valid if the Forest Fire Danger is rated <font color="#FF0000">high, very high or extreme</font> <strong>and</strong> you are burning
++            within 100 feet of a grassland or woodland.
++        </big>
++    </p>
++
++    <p align="left">
++        If you spot a forest fire, remain calm, go to the nearest telephone and
++        dial 911 to report the fire as quickly as possible to your local fire department. Calmly
++        tell the emergency dispatcher when you saw it and where you saw it. Stay on the telephone
++        until the dispatcher tells you to hang up.
++    </p>
++
++    <p align="left">
++        To get updates on the fire danger, please call 860-424-3929.
++    </p>
++
++    <p align="center">
++        <a target="_blank" href="https://portal.ct.gov/DEEP/Forestry/Forest-Fire/Forest-Fire-Prevention-Tips">Forest Fire Prevention Tips</a>&nbsp;
++        |&nbsp; <a target="_blank" href="https://portal.ct.gov/deep/air/open-burning/open-burning">
++            Open Burning
++        </a>
++    </p>
++
++
++
+\ No newline at end of file
