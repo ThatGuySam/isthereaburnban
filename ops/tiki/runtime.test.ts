@@ -264,6 +264,58 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
   }
 });
 
+test("a gate hold refunds the attempt and preserves review until a passing gate check", () => {
+  const fixture = runner();
+  try {
+    const at = Date.now();
+    fixture.clock(0, at);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      if [ "$8" = selftest ]; then
+        echo passed > "$5/result"
+        touch "$TEST_ROOT/gate-recovered"
+        echo q3
+      else
+        if [ -f "$TEST_ROOT/gate-recovered" ]; then
+          echo live > "$5/result"
+          echo done > "$TEST_ROOT/q2.status"
+        else
+          echo shared-test-failure > "$5/trusted/infrastructure"
+          echo failed > "$TEST_ROOT/q2.status"
+        fi
+        echo q2
+      fi
+    `);
+    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
+    const hold = join(fixture.state, "gate-hold.json");
+    heldPass(fixture, 1);
+    expect(fixture.status()).toContain("Hold: gate");
+    expect(fixture.status()).toContain("Builds left today: 6 of 6");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
+    const reviewed = readFileSync(pending, "utf8");
+    expect(JSON.parse(reviewed).phase).toBe("gate");
+
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources.push({ ...coverage.sources[0], id: "second-source" });
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    fixture.clock(0, at + 60_000);
+    heldPass(fixture, 2);
+    expect(readFileSync(pending, "utf8")).toBe(reviewed);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe("gate\n");
+    expect(existsSync(join(fixture.state, "coverage", `${iso(at + 60_000)}.json`))).toBe(true);
+
+    fixture.clock(0, at + 120_000);
+    expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+    expect(existsSync(hold)).toBe(false);
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", attempts: [] });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a builder queued past 30 minutes can run and save its candidate", () => {
   const fixture = runner();
   try {
