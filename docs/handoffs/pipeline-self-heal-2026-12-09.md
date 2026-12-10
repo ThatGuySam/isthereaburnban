@@ -35,3 +35,4 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - QA gate, Worker self-healing: Sonnet rejected `697d614`, accepted `343a00c` (round 2). Merged to `v2-cloudflare` as `1c24f4d`; source tree identical to the accepted commit.
 - QA gate, runner: Opus rejected `ae67976` and `6c03298`; fix round 2 running. Gate open.
 - DEPLOY 2 STARTING: `1c24f4d` (Worker self-healing and alerts, no migration), after `bun test` and typecheck on the merged tip in the same job.
+- DEPLOY 2 DONE: `5a2ebf1` (910 tests, typecheck) deployed as Worker version `6c028c0a-7c1f-4341-a7e3-2b77d2f0c6da` at about 06:21 UTC on 2026-12-10 (job q5350). Previous version for rollback: `55007182-92b3-42c6-a5c5-6c58923703cf`. Verification follows the 07:07 UTC run.
