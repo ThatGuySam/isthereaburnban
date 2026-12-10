@@ -21,7 +21,9 @@ export function checked(argv: string[], cwd: string, options?: Parameters<typeof
   return result.output;
 }
 
-const git = (cwd: string, ...args: string[]) => checked(["git", ...args], cwd);
+export const gitArgs = (...args: string[]) =>
+  ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args];
+const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd);
 const DIFF = ["diff", "--no-ext-diff", "--no-textconv", "--no-renames"];
 const VALIDATION = /throw\s+new|rejects\.toThrow|maxResponseAgeMs|expectedFips|reportingFips/;
 const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
