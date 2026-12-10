@@ -72,3 +72,8 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - Live selftest of all seats (builder, reviewer, gate) PASSED on `30d938c`. Tests: runner 218 pass, filtered project suite 910 pass, tsc clean.
 - Opus round 14 REJECT (`36-qa14-wp-c.out.md`): gate hold can loop forever on the same tree (refund every time, selftest clears it, hold returns). Notes: rerun trusts stderr file names (landing bypass), `ops/tiki` pattern anchoring, gate minutes vs timeout, refund receipt.
 - Fix 14 brief `37-fix14-wp-c.md` sent through sol-run (log `37-fix14.solrun.log`). Next: round 15 review + test rerun + selftest, then merge/attach/CT.
+
+### 2026-12-10 21:15 UTC — runner accepted (round 15), merged, timer attached
+- Fix 14 (`6fd8287..7fd199e`). Opus round 15 ACCEPT on `7fd199e` (`38-qa15-wp-c.out.md`). Tests: runner 223 pass, filtered suite 910 pass, tsc clean. Live selftest all seats PASS on `7fd199e`.
+- Merged `0623fe9` into `v2-cloudflare`, pushed. `repair attach` done; a pass started 21:13 UTC. Builds left today 0/6, so only the pending CT candidate (approved tree `bc9080fd`) can move: gate → landing → AUTO_DEPLOY.
+- Open non-blocking: refuse `retry` while `pending.commit` is set (QA15 note 1); held tree keeps refund (note 2).
