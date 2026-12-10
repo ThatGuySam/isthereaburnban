@@ -142,7 +142,7 @@ export async function importLegacyWeather(env: Env, head: SourceHead) {
   await env.DB.batch([...writes, env.DB.prepare("UPDATE source_refresh SET stored = 1 WHERE id = ? AND slot = ?").bind(head.id, head.slot)]);
 }
 
-export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date): Promise<void> {
+export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date, { deferTransient = false } = {}) {
   const current = await env.DB.prepare(`SELECT ${headColumns} FROM source_refresh WHERE id = ?`)
     .bind(source.id).first<StoredHead>();
   if (current && current.slot >= slot) return;
@@ -183,6 +183,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
     }
   } catch (reason) {
     health.failure = classifyFailure(reason, source);
+    if (deferTransient && health.failure === "transport") return "deferred";
     health.error = errorText(reason);
     // State adapters may reject a partial roster before returning normalized rows.
     const missing = source.mode === "full" && /full edition missing (\d+) counties/.exec(health.error);

@@ -422,6 +422,30 @@ test("HTTP freshness checks both the response date and cache age when enabled", 
   }
 });
 
+test("a stale response gets one immediate no-cache revalidation", async () => {
+  const url = "https://example.gov/current-alerts";
+  const date = new Date().toUTCString();
+  const requests = [];
+  const reply = await fetchSource(url, { attempts: 1, maxResponseAgeMs: 60_000, fetchImpl: async (_url, { headers }) => {
+    requests.push(new Headers(headers));
+    return requests.length === 1 ? new Response("old", { headers: { date, age: "120" } })
+      : new Response("fresh", { headers: { date } });
+  } });
+  expect(await reply.response.text()).toBe("fresh");
+  expect(requests).toHaveLength(2);
+  expect(requests[0].get("cache-control")).toBeNull();
+  expect(requests[1].get("cache-control")).toBe("no-cache");
+  expect(requests[1].get("pragma")).toBe("no-cache");
+  expect(requests[1].get("user-agent")).toBe(USER_AGENT);
+
+  let attempts = 0;
+  await expect(fetchSource(url, { attempts: 5, maxResponseAgeMs: 60_000, fetchImpl: async () => {
+    attempts++;
+    return new Response("old", { headers: { date, age: "120" } });
+  } })).rejects.toThrow("stale or undated HTTP response");
+  expect(attempts).toBe(2);
+});
+
 test("HTTP reliably peeks at a split challenge, preserves a normal body and caps bytes", async () => {
   const url = "https://example.gov/burn-bans";
   const stream = (chunks) => new ReadableStream({

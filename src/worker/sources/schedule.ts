@@ -1,12 +1,17 @@
 import { localClock } from "./lib/dates";
+import type { SourceHead } from "./state";
 import type { ActiveSource } from "./types";
 
 export const HOUR_MS = 3_600_000;
 export const READINESS_TIMEOUT_MS = 15 * 60_000;
 const CRON_MINUTE_MS = 7 * 60_000;
 
-export function isDue(source: ActiveSource, slot: number, previous?: number, clock = localClock): boolean {
+export function isDue(source: ActiveSource, slot: number, lastCheck?: number | SourceHead, clock = localClock): boolean {
+  const head = typeof lastCheck === "number" ? undefined : lastCheck;
+  const previous = typeof lastCheck === "number" ? lastCheck : head?.slot;
   if (previous != null && previous >= slot) return false;
+  if (head?.blocked && (head.consecutiveFailures ?? 0) >= 3 && head.failedSince &&
+      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - Date.parse(head.checked) < 24 * HOUR_MS) return false;
   const cadence = source.cadence;
   if (cadence.kind === "hourly") return true;
   const { date, minute } = clock(new Date(slot), cadence.zone);
