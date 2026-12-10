@@ -8,7 +8,7 @@ import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
-import { isActive, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
+import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
@@ -24,7 +24,7 @@ const remoteRef = `refs/remotes/origin/${baseBranch}`;
 const worktrees = join(home, "Code", ".itabb-repair");
 const idPattern = /^[a-z0-9][a-z0-9-]*$/;
 const MINUTE = 60_000;
-const ADOPTED_QUEUE_WAIT = 3 * MINUTE;
+const QUEUE_POLL_LIMIT = 3 * MINUTE;
 const started = Date.now();
 const passDeadline = started + PASS_LIMIT;
 const inTime = () => Date.now() < passDeadline;
@@ -399,7 +399,7 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   }
   let exportError: string | undefined;
   const outcome = await waitForJob({
-    deadline: passDeadline, waitingDeadline: adopted ? Date.now() + ADOPTED_QUEUE_WAIT : undefined,
+    deadline: passDeadline, waitingDeadline: adopted || stage.kind !== "deploy" ? Date.now() + QUEUE_POLL_LIMIT : undefined,
     runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
     stopReason: receipt.stopReason, stopAtDeadline: stage.kind === "deploy",
   }, {
@@ -407,7 +407,9 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
     status: () => {
       const status = jobStatus(job);
       observeStart(receipt, status, handoff);
-      return { ...status, startedAt: status.startedAt ?? receipt.firstStartedAt };
+      const notice = pausedNotice(job, status, receipt);
+      if (notice) passNotes.add(notice);
+      return { ...status, startedAt: receipt.firstStartedAt ?? status.startedAt };
     },
     oversized: () => {
       if (stage.kind === "builder") exportError = builderExportSizeError(stage.workspace, true);
@@ -431,8 +433,8 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
     save(queueNoticesFile, [...new Set([...queueNotices(), notice])]);
     passNotes.add(notice);
   }
-  const output = checked(["mq2", "log", job], repo, { timeout: 5_000 });
-  write(log, output);
+  const { ok, output, error, code } = command(["mq2", "log", job], repo, { timeout: 5_000 });
+  write(log, ok ? output : `${output}\nmq2 log failed: ${error || code}\n`);
   const metadataError = checkBuilderMetadata(stage);
   rmSync(queueFile);
   if (metadataError) return { kind: "failed", reason: metadataError };
@@ -691,6 +693,7 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
     "--env", `ITABB_BUILDER_CODEX=${codex}`,
     "--env", `ITABB_BUILDER_PERMISSIONS=${permissions}`,
     "--env", `ITABB_BUILDER_STARTED=${resultPath}.started`,
+    "--env", `ITABB_BUILDER_TIMEOUT=${BUILDER_MINUTES + buildMargin}m`,
     "--env", `ITABB_BUILDER_WORKSPACE=${workspace}`,
   ];
 }
@@ -1286,6 +1289,13 @@ function queueStatus(receipt: QueueReceipt | undefined, job: string, current: Jo
   return `mq2 ${job} ${current.state} (${age})${receipt ? ` ${receipt.name}` : ""}`;
 }
 
+function pausedNotice(job: string, status: JobStatus, receipt?: QueueReceipt) {
+  const submittedAt = status.submittedAt ?? receipt?.submittedAt;
+  if (status.state === "paused" && submittedAt !== undefined && Date.now() - submittedAt >= QUEUE_LIMIT) {
+    return `mq2 ${job}: paused job is over 24 hours old`;
+  }
+}
+
 async function adoptJob(receipt: QueueReceipt) {
   const { stage } = receipt;
   if (existsSync(metadataHold)) {
@@ -1342,6 +1352,8 @@ function status() {
       const current = jobStatus(job);
       const line = queueStatus(receipt, job, current);
       if (line) console.log(line);
+      const notice = pausedNotice(job, current, receipt);
+      if (notice) console.log(notice);
       if (receipt?.stage.kind === "builder") {
         const startedAt = receipt.firstStartedAt ?? (current.state === "queued" ? undefined : current.startedAt);
         if (startedAt !== undefined) observedBuilder = { name: receipt.name, startedAt };

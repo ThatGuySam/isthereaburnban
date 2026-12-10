@@ -20,7 +20,8 @@ while (($#)); do
 done
 
 touch -- "$ITABB_BUILDER_STARTED"
-exec "$ITABB_BUILDER_CODEX" exec --ignore-user-config --ignore-rules -C "$ITABB_BUILDER_WORKSPACE" \
+exec /usr/bin/timeout --kill-after=10s "${ITABB_BUILDER_TIMEOUT:-32m}" \
+  "$ITABB_BUILDER_CODEX" exec --ignore-user-config --ignore-rules -C "$ITABB_BUILDER_WORKSPACE" \
   -c 'default_permissions="itabb-repair"' -c "permissions.itabb-repair=$ITABB_BUILDER_PERMISSIONS" \
   -c 'approval_policy="never"' -c 'web_search="disabled"' -c 'mcp_servers={}' \
   -c 'shell_environment_policy={ inherit = "all", include_only = ["HOME", "PATH", "TMPDIR"] }' \
