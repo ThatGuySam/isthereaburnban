@@ -30,6 +30,8 @@ const canStart = (minutes: number) => passDeadline - Date.now() >= minutes * MIN
 const builderWindow = BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES;
 const budgetReason = "Pass time budget reached";
 const pass = join(state, "passes", iso(started));
+const activePass = join(state, "pass-in-progress.json");
+const interruptedPass = join(state, "pass-interrupted.json");
 const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
 
 function read(path: string) {
@@ -786,7 +788,7 @@ function regression(note: string) {
   }
 }
 
-async function deploy(sources?: CoverageSource[]) {
+async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
   if (!canStart(DEPLOY_WINDOW)) return;
   if (existsSync(metadataHold)) throw new Error(metadataReason);
   if (queueUnresolved()) throw new Error("mq2 previous job still active");
@@ -794,7 +796,8 @@ async function deploy(sources?: CoverageSource[]) {
   if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
   if (existsSync(join(state, "deploy", "regression.json"))) throw new Error("Resolve the recorded deploy regression before deploying");
   const base = tip();
-  if (autoDeploy) {
+  if (forceReviewed && forceReviewed !== base) throw new Error(`Reviewed commit ${forceReviewed} is not deployment tip ${base}`);
+  if (!forceReviewed) {
     const last = deployment()?.commit;
     const knownMismatches = new Set([
       ...entries(join(state, "pending")).filter((file) => file.endsWith(".json"))
@@ -804,7 +807,7 @@ async function deploy(sources?: CoverageSource[]) {
     ]);
     for (const mismatch of knownMismatches) {
       if (mismatch && isAncestor(mismatch, base) && (!last || !isAncestor(mismatch, last))) {
-        throw new Error(`Automatic deploy blocked by recorded remote landing mismatch ${mismatch}`);
+        throw new Error(`Deploy blocked by recorded remote landing mismatch ${mismatch}`);
       }
     }
   }
@@ -851,8 +854,15 @@ async function deploy(sources?: CoverageSource[]) {
   }
 }
 
+function deployHolds() {
+  const directory = join(state, "deploy");
+  return entries(directory).filter((file) => file.endsWith(".json") && file !== "last.json").map((file) => {
+    const hold = load<{ note?: string; at?: string; commit?: string }>(join(directory, file));
+    return [`deploy/${file}`, hold?.note, hold?.commit, hold?.at].filter(Boolean).join(" ");
+  });
+}
+
 function digest(lines: string[]) {
-  if (!inTime() || queueUnresolved() || existsSync(metadataHold)) return;
   const now = Date.now();
   const date = day(now);
   const folder = join(state, "digest");
@@ -862,15 +872,22 @@ function digest(lines: string[]) {
   lines.push(...promotionFiles().map((file) => file.slice(0, -5))
     .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
-  if (!lines.length || Number(hour) < digestHour || read(last)?.trim() === date) return;
-  const path = join(folder, `${date}.md`);
+  const interrupted = load<{ at: string }>(interruptedPass);
+  lines.push(...deployHolds());
+  if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
+  if (!lines.length) return;
   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
+  write(join(pass, "status.md"), body);
+  if (!inTime() || queueUnresolved() || existsSync(metadataHold) ||
+      (!interrupted && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
+  const path = join(folder, `${date}.md`);
   write(path, body);
   const base = tip();
   const target = "docs/repair-status.md";
   const current = command(gitArgs("show", `${base}:${target}`), repo);
   if (current.output === body) {
     write(last, date + "\n");
+    rmSync(interruptedPass, { force: true });
     return;
   }
   const checkout = join(worktrees, `digest-${started}`);
@@ -878,10 +895,10 @@ function digest(lines: string[]) {
   try {
     write(join(checkout, target), body);
     if (!inTime()) return;
-    // A failed push leaves the local digest for inspection and avoids a second commit that day.
-    write(last, date + "\n");
     console.log(checked(["mq2", "commit", "-m", "docs: update repair status", "--branch", baseBranch,
       "--", target], checkout, { timeout: 180_000 }));
+    write(last, date + "\n");
+    rmSync(interruptedPass, { force: true });
   } finally {
     removeWorktree(checkout);
   }
@@ -907,8 +924,7 @@ function status() {
   const waiting = allHandoffs.filter((entry) => entry.commit && ["accepted", "manual"].includes(entry.status) &&
     (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
   console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
-  const hold = load<{ note: string }>(join(state, "deploy", "regression.json"));
-  if (hold) console.log(`Deploy hold: ${hold.note}`);
+  for (const hold of deployHolds()) console.log(`Deploy hold: ${hold}`);
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now()))} of ${maxPerDay}`);
 }
 
@@ -916,17 +932,26 @@ export async function main(args: string[]) {
   const [action, ...flags] = args;
   if (action === "status") return status();
   if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status or deploy");
+  const forceReviewed = action === "deploy" && flags[0] === "--force-reviewed" ? flags[1] : undefined;
+  if (action === "deploy" && flags.length && (flags.length !== 2 || !forceReviewed || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(forceReviewed))) {
+    throw new Error("Use ops/tiki/repair deploy [--force-reviewed COMMIT]");
+  }
   if (recoverSubmission()) {
     console.log("A job from the interrupted repair pass is still active.");
     return;
   }
+  const dryRun = flags.includes("--dry-run");
+  if (action === "run" && !dryRun) {
+    const previous = load<{ at: string }>(activePass);
+    if (previous) save(interruptedPass, previous);
+    save(activePass, { at: iso(started) });
+  }
   if (metadataBlocked() || recoverInterruptedBuilds()) throw new Error(metadataReason);
   sweepWorktrees();
-  if (action === "deploy") return deploy();
+  if (action === "deploy") return deploy(undefined, forceReviewed);
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
   if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
   mkdirSync(pass, { recursive: true, mode: 0o700 });
-  const dryRun = flags.includes("--dry-run");
   if (!dryRun) await recoverLandings();
   const effects: PassEffects = {
     now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
@@ -937,4 +962,5 @@ export async function main(args: string[]) {
     triage, buildsToday, build, deployment, deploy, regression, promote, digest, print: console.log,
   };
   await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
+  if (!dryRun) rmSync(activePass, { force: true });
 }

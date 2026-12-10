@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,7 +72,8 @@ function runner() {
     root, checkout, state, id, git,
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
     pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
-    deploy: (automatic = false) => run("/usr/bin/env", `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "deploy"),
+    deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
+    status: () => run("bash", "ops/tiki/repair", "status"),
     clock: (advanceOnCoverage = 0) => {
       const now = Date.now();
       put(join(root, "now"), String(now));
@@ -166,7 +167,11 @@ case "$1" in
     shift
     ${onSubmit} ;;
   commit)
-    if [ "$4" = --no-push ]; then
+    if [ "$3" = 'docs: update repair status' ]; then
+      git add docs/repair-status.md
+      git commit -qm digest
+      git push -q origin HEAD:refs/heads/v2-cloudflare
+    elif [ "$4" = --no-push ]; then
       git commit -qm local
       git rev-parse HEAD > "$TEST_ROOT/local-sha"
     else
@@ -268,7 +273,7 @@ test.each(["manual", "missing"])("executed gate requires its own result file (%s
   }
 });
 
-test("landing escalates changed candidate files and blocks automatic deploy", () => {
+test("landing mismatch requires a manual override naming the reviewed deploy tip", () => {
   const fixture = runner();
   try {
     landCandidate(fixture, `
@@ -281,7 +286,7 @@ test("landing escalates changed candidate files and blocks automatic deploy", ()
     fixture.pass();
     const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
-    expect(() => fixture.deploy(true)).toThrow("Automatic deploy blocked by recorded remote landing mismatch");
+    expect(() => fixture.deploy()).toThrow("Deploy blocked by recorded remote landing mismatch");
     expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
     expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
@@ -289,7 +294,23 @@ test("landing escalates changed candidate files and blocks automatic deploy", ()
     fixture.git("merge", "--ff-only", "refs/remotes/origin/v2-cloudflare");
     fixture.git("commit", "-qm", "unrelated successor", "--allow-empty");
     fixture.git("push", "-q", "origin", "v2-cloudflare");
-    expect(() => fixture.deploy(true)).toThrow(`recorded remote landing mismatch ${remoteTip}`);
+    expect(() => fixture.deploy()).toThrow(`recorded remote landing mismatch ${remoteTip}`);
+    expect(() => fixture.deploy("--force-reviewed", remoteTip)).toThrow("is not deployment tip");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    class=$3
+    while [ "$1" != -- ]; do shift; done
+    if [ "$class" = test ]; then echo passed > "$6/result"; fi
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    const reviewed = fixture.git("rev-parse", "HEAD");
+    expect(() => fixture.deploy("--force-reviewed", reviewed)).not.toThrow();
+    expect(JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8")).commit).toBe(reviewed);
   } finally {
     fixture.cleanup();
   }
@@ -355,15 +376,59 @@ case "$1" in
 esac
 `);
     const deployed = join(fixture.state, "deploy/last.json");
-    fixture.deploy(true);
+    fixture.deploy();
     expect(existsSync(join(fixture.root, "deployed"))).toBe(true);
     expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
     writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
     fixture.git("add", "unrelated.md");
     fixture.git("commit", "-qm", "contributor update");
     fixture.git("push", "-q", "origin", "v2-cloudflare");
-    fixture.deploy(true);
+    fixture.deploy();
     expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy holds appear in status and in each pass digest", () => {
+  const fixture = runner();
+  try {
+    const deploy = join(fixture.state, "deploy");
+    mkdirSync(deploy);
+    writeFileSync(join(deploy, "regression.json"), JSON.stringify({ note: "new code failures" }));
+    writeFileSync(join(deploy, "in-progress.json"), JSON.stringify({ commit: "a".repeat(40) }));
+    fixture.pass(0);
+    fixture.pass(0);
+    const passes = readdirSync(join(fixture.state, "passes"));
+    expect(passes).toHaveLength(2);
+    for (const output of [fixture.status(), ...passes.map((pass) => readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))]) {
+      expect(output).toContain("deploy/regression.json new code failures");
+      expect(output).toContain(`deploy/in-progress.json ${"a".repeat(40)}`);
+      expect(output).not.toContain("pass: interrupted");
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("the next pass publishes an interrupted pass even after today's digest", () => {
+  const fixture = runner();
+  try {
+    const crash = join(fixture.state, "pass-in-progress.json");
+    const at = iso(Date.now() - 3_600_000);
+    writeFileSync(crash, JSON.stringify({ at }));
+    fixture.mq(`#!/bin/sh
+set -eu
+[ "$1" = commit ]
+git add docs/repair-status.md
+git commit -qm digest
+git push -q origin HEAD:refs/heads/v2-cloudflare
+`);
+    fixture.pass(0);
+    fixture.git("fetch", "-q", "origin", "v2-cloudflare");
+    expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:docs/repair-status.md")).toContain(`pass: interrupted (${at})`);
+    expect(existsSync(crash)).toBe(false);
+    expect(existsSync(join(fixture.state, "pass-interrupted.json"))).toBe(false);
   } finally {
     fixture.cleanup();
   }

@@ -12,7 +12,7 @@ timer=itabb-repair.timer
 service=itabb-repair.service
 
 usage() {
-  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status | deploy'
+  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair deploy [--force-reviewed COMMIT]'
 }
 
 action=${1:-help}
@@ -25,11 +25,17 @@ case "$action" in
       shift
       if (($#)); then usage >&2; exit 2; fi
     fi
-    if [[ $action == deploy ]] && (($#)); then usage >&2; exit 2; fi
+    if [[ $action == deploy ]] && (($#)) &&
+        { (($# != 2)) || [[ $1 != --force-reviewed || ! $2 =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; }; then
+      usage >&2; exit 2
+    fi
     args=()
     while (($#)); do
       case "$1" in
         --dry-run) args+=(--dry-run); shift ;;
+        --force-reviewed)
+          if [[ $action != deploy ]]; then usage >&2; exit 2; fi
+          args+=(--force-reviewed "$2"); shift 2 ;;
         --source)
           if (($# < 2)) || [[ ! $2 =~ ^[a-z0-9][a-z0-9-]*$ ]]; then usage >&2; exit 2; fi
           args+=(--source "$2"); shift 2 ;;
