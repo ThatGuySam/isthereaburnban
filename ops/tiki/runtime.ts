@@ -818,7 +818,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     }
     const attempt = handoff.attempts.at(-1);
     if (pendingPhase(pending) === "review") {
-      const previous = resume?.stage.kind === "review" ? resume.stage : undefined;
+      const previous = resume?.stage.kind === "review" && resume.stage.tree === tree ? resume.stage : undefined;
       const report = previous?.report ?? join(folder, "review.json");
       let outcome: QueueResult | undefined = previous ? resumed : undefined;
       if (!outcome) {
@@ -860,7 +860,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       save(pendingFile, pending);
     }
     if (pendingPhase(pending) === "gate") {
-      const previous = resume?.stage.kind === "gate" ? resume.stage : undefined;
+      const previous = resume?.stage.kind === "gate" && resume.stage.tree === tree ? resume.stage : undefined;
       if (!previous && !canStart(GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
       const manual = await manualRepair(handoff, pending);
       if (manual && handoff.promotion) return { kind: "needs-sam", reason: "Shared helper promotion demoted the live source" };
@@ -1326,8 +1326,8 @@ async function prepareWork() {
   if (!metadataBlocked() && !queueUnresolved()) recoverInterruptedBuilds();
   if (receipt) await adoptJob(receipt);
   if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
-  if (workBlocked() || !inTime()) return;
-  sweepWorktrees();
+  if (!workBlocked() && inTime()) sweepWorktrees();
+  return Number(receipt?.stage.kind === "builder");
 }
 
 function status() {
@@ -1414,8 +1414,9 @@ export async function main(args: string[]) {
       triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, verifyRollback,
       workBlocked,
       prepareWork: dryRun ? undefined : async () => {
-        await prepareWork();
+        const adoptedBuilds = await prepareWork();
         if (!workBlocked() && inTime()) await recoverLandings();
+        return adoptedBuilds;
       },
       promote, verifyPromotions, digest, print: console.log,
     };
