@@ -285,6 +285,21 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(probed).toEqual(["full-older", "full-unprobed", "full-recent-probe", "positive-oldest"]);
   });
 
+  test("a late builder leaves the pass build slot available to a pending repair", async () => {
+    const run = harness();
+    const next = "pending-repair";
+    run.setSources([cedar(), cedar({ id: next, failedSince: iso(NOW - 90 * HOUR) })]);
+    const considered: string[] = [];
+    run.effects.build = async (item) => {
+      considered.push(item.sourceId);
+      return item.sourceId === id ? { kind: "late", reason: "Pass time budget reached" }
+        : { kind: "accepted", commit: "a".repeat(40) };
+    };
+    await run.run({ maxPerPass: 1 });
+    expect(considered).toEqual([id, next]);
+    expect(run.item()).toMatchObject({ status: "open", nextAttemptAt: iso(NOW), attempts: [] });
+  });
+
   test("automatic deploy waits when less than 30 minutes remain", async () => {
     const run = harness();
     run.result({ kind: "accepted", commit: "a".repeat(40) });
