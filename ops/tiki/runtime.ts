@@ -35,6 +35,7 @@ const pass = join(state, "passes", iso(started));
 const activePass = join(state, "pass-in-progress.json");
 const interruptedPass = join(state, "pass-interrupted.json");
 const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
+const passNotes = new Set<string>();
 
 function read(path: string) {
   try {
@@ -115,13 +116,21 @@ function metadataBlocked() {
   return false;
 }
 
+function readHandoff(path: string) {
+  try {
+    return load<Handoff>(path);
+  } catch {
+    passNotes.add(`handoff: unreadable ${relative(state, path)}`);
+  }
+}
+
 function handoffs() {
   const found = new Map<string, Handoff>();
   for (const folder of ["closed", "handoffs"]) {
     const path = join(state, folder);
     for (const file of entries(path)) {
       if (!file.endsWith(".json")) continue;
-      const item = load<Handoff>(join(path, file));
+      const item = readHandoff(join(path, file));
       if (item?.schema === 1 && idPattern.test(item.sourceId)) found.set(item.sourceId, item);
     }
   }
@@ -340,7 +349,7 @@ function tip() {
   return git(repo, "rev-parse", remoteRef);
 }
 
-type OwnedWorktree = { path: string; branch?: string; export?: true };
+type OwnedWorktree = { path: string; branch?: string; export?: true; scratch?: true; stuck?: true };
 const worktreeFile = join(state, "worktrees.json");
 const ownedWorktrees = () => load<OwnedWorktree[]>(worktreeFile) ?? [];
 const branchExists = (branch: string) =>
@@ -359,28 +368,55 @@ function createWorktree(path: string, base: string) {
   try {
     symlinkSync(realpathSync(join(repo, "node_modules")), join(path, "node_modules"), "dir");
   } catch (error) {
-    removeWorktree(path);
+    cleanWorktrees(path);
     throw error;
   }
+}
+
+function createGateScratch(folder: string) {
+  const path = gateScratch(folder);
+  save(worktreeFile, [...ownedWorktrees(), { path, scratch: true }]);
+  return path;
 }
 
 function removeWorktree(path: string) {
   const owned = ownedWorktrees();
   const entry = owned.find((item) => item.path === path);
   if (!entry) return;
-  if (entry.export) {
+  const stat = lstatSync(path, { throwIfNoEntry: false });
+  if (stat && !stat.isSymbolicLink()) checked(["/usr/bin/chmod", "-R", "-P", "u+rwX", "--", path], repo);
+  if (entry.export || entry.scratch) {
     rmSync(path, { force: true, recursive: true });
-    rmSync(`${path}.tar`, { force: true });
+    if (entry.export) rmSync(`${path}.tar`, { force: true });
   } else if (git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")
     .some((item) => item.split("\0", 1)[0] === `worktree ${path}`)) {
     git(repo, "worktree", "remove", "--force", path);
+  } else {
+    rmSync(path, { force: true, recursive: true });
   }
   if (entry.branch && branchExists(entry.branch)) git(repo, "branch", "-D", "--", entry.branch);
   save(worktreeFile, owned.filter((item) => item !== entry));
 }
 
+function cleanWorktrees(...paths: (string | undefined)[]) {
+  for (const path of paths) {
+    if (!path) continue;
+    try {
+      removeWorktree(path);
+    } catch (error) {
+      passNotes.add(`worktree: stuck ${path}`);
+      console.error(`Worktree cleanup failed for ${path}: ${error instanceof Error ? error.message : String(error)}`);
+      try {
+        save(worktreeFile, ownedWorktrees().map((entry) => entry.path === path ? { ...entry, stuck: true } : entry));
+      } catch (receiptError) {
+        console.error(`Unable to update worktree receipt: ${receiptError instanceof Error ? receiptError.message : String(receiptError)}`);
+      }
+    }
+  }
+}
+
 function sweepWorktrees() {
-  for (const { path } of ownedWorktrees()) removeWorktree(path);
+  cleanWorktrees(...ownedWorktrees().map(({ path }) => path));
 }
 
 function evidence(handoff: Handoff) {
@@ -664,7 +700,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           symlinkSync(dependencies, join(path, "node_modules"), "dir");
         }
         const script = join(repo, "ops/tiki/gate.ts");
-        scratch = gateScratch(folder);
+        scratch = createGateScratch(folder);
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
           "--cwd", repo, "--", process.execPath, script, gatePath, baseTree, scratch,
           dependencies, handoff.sourceId,
@@ -681,8 +717,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         }
       } finally {
         if (!queueUnresolved()) {
-          if (scratch) rmSync(scratch, { recursive: true, force: true });
-          removeWorktree(baseTree);
+          cleanWorktrees(scratch, baseTree);
         }
       }
       pending = { ...pending, phase: "landing", verifiedManual: manual };
@@ -713,10 +748,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     return { kind: "wait", reason };
   } finally {
     if (!queueUnresolved()) {
-      removeWorktree(reviewPath);
-      removeWorktree(gatePath);
-      if (builderPath) removeWorktree(builderPath);
-      if (!existsSync(metadataHold)) removeWorktree(candidate);
+      cleanWorktrees(reviewPath, gatePath, builderPath, existsSync(metadataHold) ? undefined : candidate);
     }
   }
 }
@@ -727,7 +759,7 @@ function promotionFiles() {
 
 function promotionHandoffs() {
   return promotionFiles().flatMap((file) => {
-    const handoff = load<Handoff>(join(state, "promote", file.slice(0, -5), "handoff.json"));
+    const handoff = readHandoff(join(state, "promote", file.slice(0, -5), "handoff.json"));
     return handoff ? [handoff] : [];
   });
 }
@@ -758,12 +790,17 @@ async function recoverLandings() {
   let remote: string | undefined;
   for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
     if (terminal(handoff.status) || handoff.status === "accepted") continue;
-    const pending = load<Pending>(join(state, "pending", `${workId(handoff)}.json`));
-    if (!pending?.commit || pending.key !== handoff.key) continue;
-    const recovered = await recoverLanding(handoff, pending, remote ??= tip());
-    if (!recovered) continue;
-    await finishBuild(handoff, async () => recovered, Date.now);
-    saveHandoff(handoff);
+    try {
+      const pending = pendingFor(handoff);
+      if (!pending?.commit) continue;
+      const recovered = await recoverLanding(handoff, pending, remote ??= tip());
+      if (!recovered) continue;
+      await finishBuild(handoff, async () => recovered, Date.now);
+      saveHandoff(handoff);
+    } catch (error) {
+      passNotes.add(`handoff: landing recovery failed for ${handoff.sourceId}`);
+      console.error(`Landing recovery failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 }
 
@@ -773,7 +810,7 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
   for (const file of promotionFiles()) {
     const request = load<{ tag: string; sources: string[]; brief: string }>(join(state, "promote", file));
     if (!request || !idPattern.test(request.tag)) continue;
-    const saved = load<Handoff>(join(state, "promote", request.tag, "handoff.json"));
+    const saved = readHandoff(join(state, "promote", request.tag, "handoff.json"));
     const representative = sources.find((item) => item.mode !== "manual" && (item.ok || saved?.status === "accepted") &&
       item.cadence && (saved ? item.id === saved.sourceId : request.sources.includes(item.id)));
     if (saved) result.push(saved);
@@ -852,14 +889,14 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
   createWorktree(gatePath, base);
   let scratch: string | undefined;
   try {
-    scratch = gateScratch(pass);
+    scratch = createGateScratch(pass);
     const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", repo,
       "--", process.execPath, join(repo, "ops/tiki/gate.ts"), "--deploy", gatePath, scratch, dependencies], GATE_MINUTES, log,
       { minutesAfter: DEPLOY_MINUTES });
     if (failure === budgetReason) return;
     if (failure) throw new Error(failure);
     if (read(join(scratch, "result")) !== "passed\n") throw new Error("Deploy gate completed without a valid result file");
-    removeWorktree(gatePath);
+    cleanWorktrees(gatePath);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
     if (!canStart(DEPLOY_MINUTES)) return;
@@ -880,9 +917,7 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
     rmSync(active, { force: true });
   } finally {
     if (!queueUnresolved()) {
-      if (scratch) rmSync(scratch, { recursive: true, force: true });
-      removeWorktree(gatePath);
-      removeWorktree(path);
+      cleanWorktrees(scratch, gatePath, path);
     }
   }
 }
@@ -911,7 +946,7 @@ function digest(lines: string[]) {
     .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   const interrupted = load<{ at: string }>(interruptedPass);
-  lines.push(...deployHolds());
+  lines.push(...deployHolds(), ...passNotes);
   if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
   if (!lines.length) return;
   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
@@ -938,7 +973,7 @@ function digest(lines: string[]) {
     write(last, date + "\n");
     rmSync(interruptedPass, { force: true });
   } finally {
-    removeWorktree(checkout);
+    cleanWorktrees(checkout);
   }
 
   // Optional notification hook. Install an executable only if local digest delivery is desired.
@@ -963,6 +998,8 @@ function status() {
     (!deployed || Date.parse(entry.acceptedAt ?? "") > Date.parse(deployed.at))).map(({ commit }) => commit);
   console.log(`Awaiting deploy: ${waiting.join(", ") || "none"}`);
   for (const hold of deployHolds()) console.log(`Deploy hold: ${hold}`);
+  for (const { path, stuck } of ownedWorktrees()) if (stuck) console.log(`worktree: stuck ${path}`);
+  for (const note of passNotes) console.log(note);
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now()))} of ${maxPerDay}`);
 }
 
@@ -984,30 +1021,42 @@ export async function main(args: string[]) {
     if (previous) save(interruptedPass, previous);
     save(activePass, { at: iso(started) });
   }
-  if (metadataBlocked() || recoverInterruptedBuilds()) throw new Error(metadataReason);
-  sweepWorktrees();
-  if (action === "deploy") return deploy(undefined, forceReviewed);
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
   if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
-  mkdirSync(pass, { recursive: true, mode: 0o700 });
-  if (!dryRun) {
-    if (existsSync(interruptedPass)) {
+  try {
+    if (metadataBlocked() || recoverInterruptedBuilds()) throw new Error(metadataReason);
+    sweepWorktrees();
+    if (action === "deploy") return await deploy(undefined, forceReviewed);
+    mkdirSync(pass, { recursive: true, mode: 0o700 });
+    if (!dryRun) {
+      if (existsSync(interruptedPass)) {
+        try {
+          digest([]);
+        } catch (error) {
+          console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      await recoverLandings();
+    }
+    const effects: PassEffects = {
+      now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
+      adapterFiles: (id) => {
+        const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
+        return files.output.trim().split("\n").filter(Boolean);
+      },
+      triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, promote, digest, print: console.log,
+    };
+    await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
+    if (!dryRun && passNotes.size && !existsSync(join(pass, "status.md"))) digest([]);
+    if (!dryRun) rmSync(activePass, { force: true });
+  } catch (error) {
+    if (!dryRun && action === "run") {
       try {
-        digest([]);
-      } catch (error) {
-        console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
+        digest([`pass: interrupted (${iso(started)})`]);
+      } catch (digestError) {
+        console.error(`Unable to publish the pass digest: ${digestError instanceof Error ? digestError.message : String(digestError)}`);
       }
     }
-    await recoverLandings();
+    throw error;
   }
-  const effects: PassEffects = {
-    now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
-    adapterFiles: (id) => {
-      const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
-      return files.output.trim().split("\n").filter(Boolean);
-    },
-    triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, promote, digest, print: console.log,
-  };
-  await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
-  if (!dryRun) rmSync(activePass, { force: true });
 }

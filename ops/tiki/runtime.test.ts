@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,6 +74,10 @@ function runner() {
     pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     status: () => run("bash", "ops/tiki/repair", "status"),
+    preload: (source: string) => {
+      put(join(root, "preload.ts"), source);
+      put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/preload.ts" "$@"\n', 0o700);
+    },
     clock: (advanceOnCoverage = 0) => {
       const now = Date.now();
       put(join(root, "now"), String(now));
@@ -208,6 +212,7 @@ test.each([
   ["symlink", 'ln -s "$TEST_ROOT/checkout/.git" src/worker/sources/link', "regular file"],
   ["FIFO", 'mkfifo src/worker/sources/fifo', "regular file"],
   ["oversized file", 'truncate -s 17M src/worker/sources/oversized', "regular file"],
+  ["chmod 000 directory", 'chmod 000 src/worker/sources/ia', "Cannot read builder entry"],
 ])("static import rejects builder output containing %s", (_, change, reason) => {
   const fixture = runner();
   try {
@@ -218,6 +223,90 @@ test.each([
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
     expect(calls).not.toContain("status --porcelain");
     expect(calls).not.toContain("write-tree");
+    expect(existsSync(readFileSync(join(fixture.root, "builder-path"), "utf8"))).toBe(false);
+  } finally {
+    const receipt = join(fixture.root, "builder-path");
+    if (existsSync(receipt)) {
+      const directory = join(readFileSync(receipt, "utf8"), "src/worker/sources/ia");
+      if (existsSync(directory)) chmodSync(directory, 0o700);
+    }
+    fixture.cleanup();
+  }
+});
+
+test("an undeletable leftover worktree reaches the digest and repair status", () => {
+  const fixture = runner();
+  try {
+    const stuck = join(fixture.root, "home/Code/.itabb-repair/stuck");
+    const removable = join(fixture.root, "home/Code/.itabb-repair/removable");
+    const outside = join(fixture.root, "outside");
+    mkdirSync(`${stuck}.tar`, { recursive: true });
+    mkdirSync(removable);
+    mkdirSync(outside, { mode: 0o500 });
+    symlinkSync(outside, join(removable, "outside"));
+    chmodSync(removable, 0o500);
+    writeFileSync(join(fixture.state, "worktrees.json"), JSON.stringify([
+      { path: stuck, export: true }, { path: removable, export: true },
+    ]));
+    fixture.pass(0);
+    expect(existsSync(removable)).toBe(false);
+    expect(statSync(outside).mode & 0o777).toBe(0o500);
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain(`worktree: stuck ${stuck}`);
+    expect(fixture.status()).toContain(`worktree: stuck ${stuck}`);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an unreadable handoff is reported while the pass processes other sources", () => {
+  const fixture = runner();
+  try {
+    mkdirSync(join(fixture.state, "handoffs"));
+    writeFileSync(join(fixture.state, "handoffs/broken.json"), "{");
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open" });
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8")).toContain("handoff: unreadable handoffs/broken.json");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a fixture swapped for an outside symlink during import never enters the candidate", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    const sentinel = "outside-export test fixture";
+    writeFileSync(join(fixture.root, "outside.html"), sentinel);
+    fixture.preload(`import fs from "node:fs";
+      import { mock } from "bun:test";
+      const original = { ...fs };
+      let swapped = false;
+      function swap(path) {
+        if (swapped || typeof path !== "string" || !path.endsWith("/2026-12-10.html") ||
+            !original.existsSync(process.env.TEST_ROOT + "/builder-finished")) return;
+        swapped = true;
+        original.unlinkSync(path);
+        original.symlinkSync(process.env.TEST_ROOT + "/outside.html", path);
+      }
+      mock.module("node:fs", () => ({ ...original,
+        lstatSync(path, ...options) {
+          const stat = original.lstatSync(path, ...options);
+          swap(path);
+          return stat;
+        },
+        openSync(path, ...options) {
+          swap(path);
+          return original.openSync(path, ...options);
+        },
+      }));`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam" });
+    expect(existsSync(join(fixture.root, "local-sha"))).toBe(false);
+    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(fixture.git("rev-parse", "HEAD"));
+    const patches = Array.from(new Bun.Glob("**/candidate.patch").scanSync({ cwd: fixture.state, absolute: true }));
+    expect(patches.map((path) => readFileSync(path, "utf8")).join("\n")).not.toContain(sentinel);
   } finally {
     fixture.cleanup();
   }
