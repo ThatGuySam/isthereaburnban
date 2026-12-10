@@ -702,8 +702,10 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
   const executable = (name: string) => realpathSync(checked(["/usr/bin/bash", "-c", 'command -v "$1"', "--", name], repo).trim());
   const codex = executable("codex");
   const reads = [dirname(codex), dirname(process.execPath), folder, realpathSync(join(repo, "node_modules"))];
+  // :workspace already protects .git. An exact deny adds a conflicting file
+  // mount over Codex's synthetic directory when .git is absent.
   const filesystem = [ '":root" = "deny"', '":minimal" = "read"', '":slash_tmp" = "deny"',
-    `${JSON.stringify(join(workspace, ".git"))} = "deny"`,
+    '"/etc/hostname" = "deny"',
     ...[...new Set(reads)].map((path) => `${JSON.stringify(path)} = "read"`)].join(", ");
   const permissions = `{ extends = ":workspace", filesystem = { ${filesystem} }, network = { enabled = false } }`;
   return [

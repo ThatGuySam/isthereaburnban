@@ -1785,7 +1785,7 @@ test("gate commands have read-only dependencies and cannot write the trusted res
   }
 });
 
-test.each([false, true])("an interrupted builder uses an attempt only after launch (launched=%s)", (launched) => {
+test.each([false, true])("an interrupted builder preserves inherited Git protection (launched=%s)", (launched) => {
   const fixture = runner();
   try {
     fixture.mq(`#!/bin/sh
@@ -1822,7 +1822,9 @@ esac
       expect(args).not.toContain("sandbox_workspace_write.network_access=true");
       expect(args).not.toContain("--add-dir");
       expect(args).toContain(`-C\n${exports[0].path}\n`);
-      expect(args).toContain(`${JSON.stringify(join(exports[0].path, ".git"))} = "deny"`);
+      expect(args).toContain('extends = ":workspace"');
+      expect(args).toContain('"/etc/hostname" = "deny"');
+      expect(args).not.toContain(JSON.stringify(join(exports[0].path, ".git")));
     }
     const worktrees = fixture.git("worktree", "list", "--porcelain");
     expect(worktrees).not.toContain(`repair/${fixture.id}-1`);
