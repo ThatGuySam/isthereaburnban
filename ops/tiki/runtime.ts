@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
+import { gateSandbox } from "./gate-sandbox";
 import { day, failures, finishBuild, iso, PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource,
   type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -517,9 +518,13 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const baseTree = `${candidate}-base`;
       createWorktree(baseTree, base);
       const log = join(folder, "gate.log");
+      let scratch: string | undefined;
       try {
+        const script = join(repo, "ops/tiki/gate.ts");
+        const sandbox = gateSandbox(folder, candidate, [candidate, baseTree], realpathSync(join(repo, "node_modules")), script);
+        scratch = sandbox.scratch;
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
-          "--cwd", candidate, "--", "bun", join(repo, "ops/tiki/gate.ts"), candidate, baseTree, handoff.sourceId,
+          "--cwd", candidate, "--", ...sandbox.argv, "bun", script, candidate, baseTree, handoff.sourceId,
           handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], 25, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
@@ -527,7 +532,10 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           return { kind: "failed", reason: failure };
         }
       } finally {
-        if (!existsSync(jobFile)) removeWorktree(baseTree);
+        if (!existsSync(jobFile)) {
+          if (scratch) rmSync(scratch, { recursive: true, force: true });
+          removeWorktree(baseTree);
+        }
       }
       if (git(candidate, "write-tree") !== tree ||
           git(candidate, "diff", "--name-only") ||
@@ -657,10 +665,14 @@ async function deploy(sources?: CoverageSource[]) {
   const base = tip();
   const path = join(worktrees, `deploy-${started}`);
   const log = join(pass, "deploy-gate.log");
+  mkdirSync(pass, { recursive: true, mode: 0o700 });
   createWorktree(path, base);
+  let scratch: string | undefined;
   try {
+    const sandbox = gateSandbox(pass, path, [path], realpathSync(join(repo, "node_modules")));
+    scratch = sandbox.scratch;
     const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
-      "--", "bash", "-c", "bun test && bunx tsc --noEmit"], 25, log);
+      "--", ...sandbox.argv, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], 25, log);
     if (failure) throw new Error(failure);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
@@ -674,7 +686,10 @@ async function deploy(sources?: CoverageSource[]) {
       healthy: baseline.filter((entry) => entry.ok).map(({ id }) => id) } satisfies Deployment);
     rmSync(active, { force: true });
   } finally {
-    if (!existsSync(jobFile)) removeWorktree(path);
+    if (!existsSync(jobFile)) {
+      if (scratch) rmSync(scratch, { recursive: true, force: true });
+      removeWorktree(path);
+    }
   }
 }
 

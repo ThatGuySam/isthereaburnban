@@ -24,7 +24,7 @@ function runner() {
       cwd: checkout,
       env: {
         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
-        ITABB_REPAIR_STATE: state, TEST_ROOT: root,
+        ITABB_REPAIR_STATE: state, TEST_ROOT: root, CLOUDFLARE_TEST_SENTINEL: "fake",
       },
       stdout: "pipe", stderr: "pipe",
     });
@@ -103,7 +103,7 @@ esac
   }
 });
 
-const landCandidate = (fixture: ReturnType<typeof runner>, onPush: string) => {
+const landCandidate = (fixture: ReturnType<typeof runner>, onPush: string, onSubmit = "echo q2") => {
   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
   fixture.mq(`#!/bin/sh
 set -eu
@@ -132,9 +132,9 @@ case "$1" in
       echo '{"verdict":"accept","reasons":[]}' > "$output"
     fi
     echo q1 ;;
-  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
   log) echo LIVE_OK ;;
-  submit) echo q2 ;;
+  submit) ${onSubmit} ;;
   commit)
     if [ "$4" = --no-push ]; then
       git commit -qm local
@@ -197,4 +197,45 @@ test("an mq2 job still cancelling releases the pass after 30 seconds", async () 
   expect(cancelled).toEqual([5_000]);
   expect(now).toBe(35_000);
   expect(result).toEqual({ expired: true });
+});
+
+test("executed gate clears inherited secrets and mounts main dependencies read-only", () => {
+  const fixture = runner();
+  try {
+    const entry = join(fixture.checkout, "ops/tiki/gate.ts");
+    const marker = join(fixture.checkout, "node_modules/marker");
+    writeFileSync(marker, "unchanged");
+    writeFileSync(entry, `
+      import { readFileSync as readMarker, writeFileSync as writeMarker } from "node:fs";
+      if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
+        const marker = process.argv[2] + "/node_modules/marker";
+        if (readMarker(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
+        const env = Object.keys(process.env).sort();
+        let readOnly = false;
+        try { writeMarker(marker, "changed"); } catch { readOnly = true; }
+        if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.argv[2] ||
+            process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
+          throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
+        }
+        process.exit(0);
+      }
+      ${readFileSync(entry, "utf8")}
+    `);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      while [ "$1" != -- ]; do shift; done
+      shift
+      if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
+        echo done
+      else
+        echo failed
+      fi > "$TEST_ROOT/q2.status"
+      echo q2
+    `);
+    fixture.pass();
+    expect(readFileSync(marker, "utf8")).toBe("unchanged");
+    expect(readFileSync(join(fixture.root, "gate-process.log"), "utf8")).toBe("");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
 });
