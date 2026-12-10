@@ -565,6 +565,57 @@ test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning comple
   }
 });
 
+test("a rebuilt candidate with a different tree needs a new reviewer verdict", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 1);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      undefined, undefined, undefined, undefined, `
+      if [ "$(wc -l < "$TEST_ROOT/agents")" -eq 2 ]; then
+        echo queued > "$TEST_ROOT/q1.status"
+      fi
+    `);
+    fixture.pass(1);
+    expect(fixture.status()).toContain("mq2 q1 queued");
+    const pending = JSON.parse(readFileSync(join(fixture.state, "pending", `${fixture.id}.json`), "utf8"));
+    const patch = readFileSync(pending.patch, "utf8");
+    expect(patch).toContain("+fixture body");
+    writeFileSync(pending.patch, patch.replace("+fixture body", "+updated fixture body"));
+    writeFileSync(join(fixture.root, "q1.status"), "done\n");
+
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\nclaude\n");
+    expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:src/worker/sources/ia/fixtures/2026-12-10.html"))
+      .toBe("updated fixture body");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an adopted builder uses a slot in the pass build cap", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 1);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    const path = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(path, "utf8"));
+    const next = "second-source";
+    coverage.sources.push({ ...coverage.sources[0], id: next });
+    writeFileSync(path, JSON.stringify(coverage));
+    finishQueuedBuilder(fixture);
+
+    fixture.pass(1);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    const other = JSON.parse(readFileSync(join(fixture.state, "handoffs", `${next}.json`), "utf8"));
+    expect(other.triagedAt).toBeUndefined();
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("repair status reports queue age and elapsed runtime from mq2", () => {
   const fixture = runner();
   try {

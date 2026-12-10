@@ -99,7 +99,7 @@ export type PassEffects = {
   regression(note: string, sourceIds: string[]): void | Promise<void>;
   verifyRollback?(sources: CoverageSource[]): void;
   verifyPromotions?(sources: CoverageSource[], deployment: Deployment | undefined, now: number): void;
-  prepareWork?(): Promise<void>;
+  prepareWork?(): Promise<number>;
   workBlocked?(): boolean;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
@@ -368,8 +368,9 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   }
   if (regression && !options.dryRun) await effects.regression(regression.note, regression.sourceIds);
   if (!regression && !options.dryRun) effects.verifyPromotions?.(sources, deployment, started);
+  let builds = 0;
   if (effects.prepareWork) {
-    await effects.prepareWork();
+    builds = await effects.prepareWork();
     handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
   }
   const workBlocked = () => effects.workBlocked?.() === true;
@@ -382,7 +383,6 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     (left.triagedAt ?? left.probe?.at ?? "").localeCompare(right.triagedAt ?? right.probe?.at ?? "") ||
     left.openedAt.localeCompare(right.openedAt));
 
-  let builds = 0;
   for (const handoff of candidates) {
     if (!inTime() || workBlocked()) break;
     if (!options.dryRun && effects.resume?.(handoff)) {
