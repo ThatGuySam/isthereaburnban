@@ -87,6 +87,48 @@ test("blocked and rule-changed sources stay visible without paging", async () =>
   expect(notices(box)).toEqual([]);
 });
 
+test("blocked backoff preserves the issue and openedAt between daily polls", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const blocked = feed("blocked", (slot) => slot > initial
+    ? new BlockedError("https://www.example.gov/feed", 403, "Forbidden") : undefined);
+  const sources = [blocked];
+  for (const hour of [0, 1, 2, 72]) {
+    await poll(box, blocked, at(hour));
+    await check(box, sources, hour);
+  }
+  const { issues } = await pipelineStatus(box.env, sources);
+  expect(issues).toMatchObject([{ id: "overdue/blocked", openedAt: at(2) + 16 * 60_000 }]);
+  for (const hour of [75, 96, 99]) {
+    if (hour === 96) await poll(box, blocked, at(hour));
+    await check(box, sources, hour);
+    expect((await pipelineStatus(box.env, sources)).issues).toEqual(issues);
+  }
+  expect(notices(box)).toEqual([]);
+});
+
+test("cross-host block backoff neither resolves nor pages the same issue twice", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const moved = feed("moved", (slot) => slot > initial
+    ? new BlockedError("https://other.example/feed", 403, "Forbidden") : undefined);
+  const other = feed("other", (slot) => slot >= at(74) ? new Error("Page changed") : undefined);
+  const sources = [moved, other];
+  for (const hour of [0, 1, 2, 72, 73, 74, 75, 96]) {
+    if (hour <= 72 || hour === 96) await poll(box, moved, at(hour));
+    await poll(box, other, at(hour));
+    await check(box, sources, hour);
+  }
+  expect(notices(box)).toMatchObject([
+    { runId: `pipeline-${at(2)}`, pipeline: { opened: [
+      "moved failed two scheduled checks: moved: https://other.example/feed -> blocked (HTTP 403): Forbidden",
+    ], resolved: [] } },
+    { runId: `pipeline-${at(75)}`, pipeline: { opened: [
+      "other failed two scheduled checks: parse: Page changed",
+    ], resolved: [] } },
+  ]);
+});
+
 test("the daily ops digest compares the whole list and caps the displayed list at 15", async () => {
   const box = sandbox();
   box.env.OPS_ALERT_EMAIL = "ops@example.test";
