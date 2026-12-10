@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -118,6 +118,7 @@ const metadataReason = "Git metadata changed during the builder; inspect git-met
 const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
 const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
+const launcherHeld = "Builder launcher held; run ops/tiki/repair selftest";
 type GitSnapshot = { directory: string; hash: string; version?: number };
 type MetadataHold = GitSnapshot & { at?: string };
 
@@ -329,7 +330,7 @@ type QueueReceipt = {
 };
 type QueueResult =
   | { kind: "pending"; reason: string }
-  | { kind: "failed"; reason: string; stopReason?: StopReason }
+  | { kind: "failed"; reason: string; stopReason?: StopReason; launcher?: true }
   | { kind: "done" };
 
 const queueReceipt = () => load<QueueReceipt>(queueFile);
@@ -358,11 +359,16 @@ function recoverQueue() {
   return receipt;
 }
 
-function jobStatus(job: string) {
+function mq2JobFile(job: string, name: string) {
   if (!/^q\d+$/.test(job)) throw new Error("Invalid mq2 job ID");
-  const output = checked(["mq2", "status", job], repo, { timeout: 5_000 });
   const mq2Root = process.env.MQ2_ROOT ?? join(home, ".local/state/machine-queue-v2");
-  return readJobStatus(job, output, read(join(mq2Root, "jobs", job, "meta")) ?? "");
+  return join(mq2Root, "jobs", job, name);
+}
+
+function jobStatus(job: string) {
+  const meta = mq2JobFile(job, "meta");
+  const output = checked(["mq2", "status", job], repo, { timeout: 5_000 });
+  return readJobStatus(job, output, read(meta) ?? "");
 }
 
 function submitJob(args: string[], stage: QueueStage, log: string, submissionPath?: string) {
@@ -375,14 +381,16 @@ function submitJob(args: string[], stage: QueueStage, log: string, submissionPat
   save(queueFile, receipt);
   // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
   const prefix = submissionPath ? ["/usr/bin/env", `PATH=${submissionPath}`, "mq2"] : ["mq2"];
-  const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
+  const submission = command([...prefix, ...args], repo, { timeout: 10_000 });
+  if (!submission.ok) throw new Error(`mq2 submission failed: ${submission.error || submission.output.trim() || submission.code}`);
+  const job = submission.output.trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
   receipt.job = job;
   save(queueFile, receipt);
   return receipt;
 }
 
-function observeStart(receipt: QueueReceipt, status: JobStatus | undefined, handoff?: Handoff) {
+function observeStart(receipt: QueueReceipt, status?: JobStatus) {
   const { stage } = receipt;
   const marker = stage.kind === "builder" && launcherStarted(stage.resultPath);
   if (receipt.firstStartedAt === undefined) {
@@ -393,12 +401,51 @@ function observeStart(receipt: QueueReceipt, status: JobStatus | undefined, hand
     receipt.firstStartedAt = at ?? Date.now();
     save(queueFile, receipt);
   }
-  if (stage.kind !== "builder") return;
-  const at = receipt.firstStartedAt;
+}
+
+function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff) {
+  const { stage, firstStartedAt: at } = receipt;
+  if (stage.kind !== "builder" || at === undefined || !launcherStarted(stage.resultPath)) return;
   chargeBuild(at, receipt.name);
-  if (handoff && marker && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
+  if (handoff && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
     handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath, gate: null, review: null });
     saveHandoff(handoff);
+  }
+}
+
+function readJobPrefix(job: string, name: string, bytes: number) {
+  let fd: number;
+  try {
+    fd = openSync(mq2JobFile(job, name), "r");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return "";
+    throw error;
+  }
+  try {
+    const buffer = Buffer.alloc(bytes);
+    return buffer.subarray(0, readSync(fd, buffer)).toString("utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function recordLauncherHold(reason: string, stderr: string) {
+  const lines = stderr.split(/\r?\n/).map((line) => line.replace(/[\p{Cc}\p{Cf}]/gu, "").trim())
+    .filter(Boolean).slice(0, 2).map((line) => line.slice(0, 400));
+  if (!existsSync(launcherHold)) save(launcherHold, { at: iso(Date.now()), reason, lines });
+}
+
+function launcherFailure(receipt: QueueReceipt, current: JobStatus, stderr: string) {
+  const { stage, firstStartedAt } = receipt;
+  if (stage.kind !== "builder" || !receipt.job || !["done", "failed", "lost"].includes(current.state)) return;
+  if (!launcherStarted(stage.resultPath)) return launcherReason;
+  if (read(stage.resultPath)?.trim()) return;
+  const events = readJobPrefix(receipt.job, "agent.events.jsonl", 64 * 1024);
+  if (/^\s*\{\s*"type"\s*:\s*"(?:turn\.started|item\.(?:started|updated|completed))"/m.test(events)) return;
+  if (/failed to create session|thread\/start failed|error creating thread/i.test(stderr)) return "Codex session start failed";
+  const dispatch = current.startedAt ?? firstStartedAt;
+  if (dispatch !== undefined && (current.finishedAt ?? Date.now()) - dispatch <= 90_000) {
+    return "Builder exited within 90 seconds without a model response";
   }
 }
 
@@ -410,12 +457,18 @@ const runtimeMinutes = {
 async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: Handoff; adopted?: boolean } = {}): Promise<QueueResult> {
   const { job, stage, submittedAt, log } = receipt;
   if (!job) {
-    observeStart(receipt, undefined, handoff);
+    observeStart(receipt);
     checkBuilderMetadata(stage);
+    if (stage.kind === "builder" && existsSync(launcherHold) && !launcherStarted(stage.resultPath)) {
+      rmSync(queueFile);
+      return { kind: "failed", reason: launcherHeld, launcher: true };
+    }
+    chargeBuilder(receipt, handoff);
     rmSync(queueFile);
     return { kind: "failed", reason: "mq2 submission interrupted" };
   }
   let exportError: string | undefined;
+  let current: JobStatus | undefined;
   const outcome = await waitForJob({
     deadline: passDeadline,
     waitingDeadline: adopted || (stage.kind !== "deploy" && stage.kind !== "selftest") ? Date.now() + QUEUE_POLL_LIMIT : undefined,
@@ -424,8 +477,8 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   }, {
     now: Date.now,
     status: () => {
-      const status = jobStatus(job);
-      observeStart(receipt, status, handoff);
+      const status = current = jobStatus(job);
+      observeStart(receipt, status);
       const notice = pausedNotice(job, status, receipt);
       if (notice) passNotes.add(notice);
       return { ...status, startedAt: receipt.firstStartedAt ?? status.startedAt };
@@ -455,6 +508,17 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   const { ok, output, error, code } = command(["mq2", "log", job], repo, { timeout: 5_000 });
   write(log, ok ? output : `${output}\nmq2 log failed: ${error || code}\n`);
   const metadataError = checkBuilderMetadata(stage);
+  if (stage.kind === "builder" && current) {
+    const stderr = readJobPrefix(job, "agent.stderr.log", 4_096);
+    const failure = !receipt.stopReason && launcherFailure(receipt, current, stderr);
+    if (failure) {
+      recordLauncherHold(`mq2 ${job}: ${failure}`, stderr || error || output);
+      unchargeBuilder(receipt, handoff);
+      rmSync(queueFile);
+      return { kind: "failed", reason: launcherHeld, launcher: true };
+    }
+    chargeBuilder(receipt, handoff);
+  }
   rmSync(queueFile);
   if (metadataError) return { kind: "failed", reason: metadataError };
   if (outcome.reason === "export size limit") throw new BuilderOutputError(exportError ?? "Builder export exceeds 200 MiB");
@@ -621,6 +685,23 @@ function chargeBuild(at: number, name: string) {
   save(buildLedger, { ...ledger, [date]: counted });
 }
 
+// A receipt from the earlier runner may already have been charged on dispatch.
+function unchargeBuilder({ name, stage, firstStartedAt }: QueueReceipt, handoff?: Handoff) {
+  if (stage.kind !== "builder") return;
+  if (firstStartedAt !== undefined) {
+    const ledger = load<BuildLedger>(buildLedger);
+    const entry = ledger?.[day(firstStartedAt)];
+    if (ledger && typeof entry === "object" && entry.jobs.includes(name)) {
+      entry.jobs = entry.jobs.filter((job) => job !== name);
+      save(buildLedger, ledger);
+    }
+  }
+  if (handoff?.attempts.some(({ builder }) => builder === stage.resultPath)) {
+    handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== stage.resultPath);
+    saveHandoff(handoff);
+  }
+}
+
 function reserveSeat() {
   const date = day(Date.now());
   const count = load<Record<string, number>>(seatLedger)?.[date] ?? 0;
@@ -776,6 +857,7 @@ type RepairReceipt = QueueReceipt & { stage: RepairJob };
 
 async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildResult> {
   if (existsSync(metadataHold)) return { kind: "wait", reason: metadataReason };
+  if (!resume && existsSync(launcherHold)) return { kind: "defer", reason: launcherHeld };
   if (!resume && queueUnresolved()) return { kind: "wait", reason: "mq2 previous job still active" };
   const id = workId(handoff);
   const folder = sourceDir(handoff);
@@ -831,13 +913,21 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
         saveHandoff(handoff);
-        const receipt = submitBuilder({ kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
-          `itabb-repair-build-${id}`, prompt("builder", handoff, promotionTask));
+        const promptPath = prompt("builder", handoff, promotionTask);
+        let receipt: QueueReceipt;
+        try {
+          receipt = submitBuilder({ kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
+            `itabb-repair-build-${id}`, promptPath);
+        } catch (error) {
+          recordLauncherHold("mq2 builder submission failed", error instanceof Error ? error.message : String(error));
+          return { kind: "defer", reason: launcherHeld };
+        }
         outcome = await pollJob(receipt, { handoff });
       }
       if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
       if (outcome.kind === "failed") {
+        if (outcome.launcher) return { kind: "defer", reason: outcome.reason };
         if (!launcherStarted(resultPath) && existsSync(resultPath) && outcome.reason === "mq2 submission interrupted") {
           return { kind: "needs-sam", reason: launcherReason };
         }
@@ -1321,7 +1411,19 @@ function repairHolds(): Hold[] {
       : `${kind} (started ${at}). ${metadataReason}`;
     holds.unshift({ kind, at, line });
   }
+  const launcherStat = lstatSync(launcherHold, { throwIfNoEntry: false });
+  if (launcherStat) {
+    const hold = readHold<{ at: string; reason: string; lines: string[] }>(launcherHold);
+    const at = hold?.at ?? iso(launcherStat.mtimeMs);
+    const kind = "launcher";
+    holds.unshift({ kind, at, line: [`${kind} (started ${at}). ${launcherHeld}`, hold?.reason, ...(hold?.lines ?? [])]
+      .filter(Boolean).join(" | ") });
+  }
   return holds;
+}
+
+function publicStatusLine(line: string) {
+  return line.replace(/(["'`])(?:file:\/\/)?\/[^"'\x60\n]*\1|(?<![\w:/])(?:file:\/\/)?\/[^\s"'\x60<>]+/g, "[local path]");
 }
 
 function publishDigest(body: string) {
@@ -1397,7 +1499,7 @@ function digest(lines: string[]) {
   write(path, body);
   let published = false;
   try {
-    published = publishDigest(body);
+    published = publishDigest(publicStatusLine(body));
   } finally {
     if (published || holdsChanged || holds.length) notifyDigest(path);
   }
@@ -1447,14 +1549,14 @@ async function adoptJob(receipt: QueueReceipt) {
   }
 }
 
-const workBlocked = () => queueUnresolved() || existsSync(metadataHold);
+const workBlocked = () => queueUnresolved() || existsSync(metadataHold) || existsSync(launcherHold);
 
 async function prepareWork() {
   const receipt = recoverQueue();
   if (!metadataBlocked() && !queueUnresolved()) recoverInterruptedBuilds();
   if (receipt) await adoptJob(receipt);
   if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
-  if (!workBlocked() && inTime()) sweepWorktrees();
+  if (!queueUnresolved() && !existsSync(metadataHold) && inTime()) sweepWorktrees();
   return Number(receipt?.stage.kind === "builder");
 }
 
@@ -1481,7 +1583,7 @@ function status() {
       if (line) console.log(line);
       const notice = pausedNotice(job, current, receipt);
       if (notice) console.log(notice);
-      if (receipt?.stage.kind === "builder") {
+      if (receipt?.stage.kind === "builder" && isActive(current.state)) {
         const startedAt = receipt.firstStartedAt ?? (current.state === "queued" ? undefined : current.startedAt);
         if (startedAt !== undefined) observedBuilder = { name: receipt.name, startedAt };
       }

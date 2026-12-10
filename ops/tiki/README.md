@@ -26,7 +26,11 @@ The static gate allows data extensions under `fixtures/` and escalates edits to 
 
 Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the dependency tree. The trusted gate writes its outcome outside all writable mounts. The gate shares the host network namespace, so sandboxed code can reach abstract Unix sockets on the host. The freshness snapshot and live `ok` still come from candidate code executed after review. The full suite includes runner tests that start a nested Bubblewrap sandbox on Tiki.
 
-Queue errors can leave a handoff open with its receipt. A daily build counts on the date mq2 dispatches the builder. An attempt counts once the launcher starts Codex, including builders that crash or time out. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
+Queue errors can leave a handoff open with its receipt. Once a builder finishes, the runner counts the attempt and charges the daily budget for its dispatch date. A startup failure leaves the handoff open without either charge and records a `launcher` hold. Coverage monitoring continues. The digest and `repair status` show the first lines of launcher stderr.
+
+After fixing the launcher, run `ops/tiki/repair selftest` on Tiki. It submits the same restricted Codex launcher on a disposable export and checks the launch marker, job state, workspace write, hostname read and internet request. All five checks must pass to clear the hold. The hostname read and internet request must both be refused.
+
+Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
 
 ### Reviewed landing
 
