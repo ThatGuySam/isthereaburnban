@@ -24,6 +24,7 @@ const remoteRef = `refs/remotes/origin/${baseBranch}`;
 const worktrees = join(home, "Code", ".itabb-repair");
 const idPattern = /^[a-z0-9][a-z0-9-]*$/;
 const MINUTE = 60_000;
+const ADOPTED_QUEUE_WAIT = 3 * MINUTE;
 const started = Date.now();
 const passDeadline = started + PASS_LIMIT;
 const inTime = () => Date.now() < passDeadline;
@@ -390,7 +391,7 @@ const runtimeMinutes = {
   "deploy-gate": GATE_MINUTES, deploy: DEPLOY_MINUTES,
 };
 
-async function pollJob(receipt: QueueReceipt, handoff?: Handoff): Promise<QueueResult> {
+async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: Handoff; adopted?: boolean } = {}): Promise<QueueResult> {
   const { job, stage, submittedAt, log } = receipt;
   if (!job) {
     observeStart(receipt, undefined, handoff);
@@ -400,7 +401,8 @@ async function pollJob(receipt: QueueReceipt, handoff?: Handoff): Promise<QueueR
   }
   let exportError: string | undefined;
   const outcome = await waitForJob({
-    deadline: passDeadline, runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
+    deadline: passDeadline, waitingDeadline: adopted ? Date.now() + ADOPTED_QUEUE_WAIT : undefined,
+    runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
     stopReason: receipt.stopReason, stopAtDeadline: stage.kind === "deploy",
   }, {
     now: Date.now,
@@ -709,7 +711,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
   let baselinePath: string | undefined;
   let baseFiles: ReturnType<typeof builderFiles> | undefined;
   try {
-    const resumed = resume && await pollJob(resume, handoff);
+    const resumed = resume && await pollJob(resume, { handoff, adopted: true });
     if (resumed?.kind === "pending") return { kind: "active", reason: resumed.reason };
     if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
     const base = resume?.stage.base ?? tip();
@@ -757,7 +759,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
           "--name", `itabb-repair-build-${id}`, ...options],
         { kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
         join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
-        outcome = await pollJob(receipt, handoff);
+        outcome = await pollJob(receipt, { handoff });
       }
       if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
@@ -979,23 +981,28 @@ async function recoverLandings() {
   }
 }
 
+function verifyPromotions(sources: CoverageSource[], deployed: Deployment | undefined, now: number) {
+  for (const handoff of promotionHandoffs()) {
+    if (handoff.status !== "accepted") continue;
+    const source = sources.find((item) => item.id === handoff.sourceId && item.mode !== "manual" && item.cadence);
+    if (!source) continue;
+    verify(handoff, source, deployed, now);
+    saveHandoff(handoff);
+  }
+}
+
 async function promote(sources: CoverageSource[], builds: number, takeProbe: () => boolean) {
   const result: Handoff[] = [];
-  const deployed = deployment();
   for (const file of promotionFiles()) {
+    if (workBlocked()) break;
     const request = load<{ tag: string; sources: string[]; brief: string }>(join(state, "promote", file));
     if (!request || !idPattern.test(request.tag)) continue;
     const saved = readHandoff(join(state, "promote", request.tag, "handoff.json"));
-    const representative = sources.find((item) => item.mode !== "manual" && (item.ok || saved?.status === "accepted") &&
+    const representative = sources.find((item) => item.mode !== "manual" && item.ok &&
       item.cadence && (saved ? item.id === saved.sourceId : request.sources.includes(item.id)));
     if (saved) result.push(saved);
     if (!representative?.cadence) continue;
-    if (saved?.status === "accepted") {
-      verify(saved, representative, deployed, Date.now());
-      saveHandoff(saved);
-      continue;
-    }
-    if (saved && terminal(saved.status)) continue;
+    if (saved && (saved.status === "accepted" || terminal(saved.status))) continue;
     if (!saved && (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay)) continue;
     const now = Date.now();
     const item: Handoff = saved ?? {
@@ -1121,8 +1128,8 @@ async function regression(note: string, sourceIds: string[]) {
 
 const deployGateReceipt = join(state, "deploy", "gate.json");
 
-async function finishDeployGate(receipt: QueueReceipt & { stage: { kind: "deploy-gate"; base: string; scratch: string } }) {
-  const outcome = await pollJob(receipt);
+async function finishDeployGate(receipt: QueueReceipt & { stage: { kind: "deploy-gate"; base: string; scratch: string } }, adopted = false) {
+  const outcome = await pollJob(receipt, { adopted });
   if (outcome.kind === "pending") return false;
   if (outcome.kind === "failed") throw new Error(outcome.reason);
   if (read(join(receipt.stage.scratch, "result")) !== "passed\n") {
@@ -1283,21 +1290,37 @@ function queueStatus(receipt: QueueReceipt | undefined, job: string, current: Jo
 
 async function adoptJob(receipt: QueueReceipt) {
   const { stage } = receipt;
+  if (existsSync(metadataHold)) {
+    await pollJob(receipt, { adopted: true });
+    return;
+  }
   if (stage.kind === "deploy-gate") {
-    await finishDeployGate({ ...receipt, stage });
+    await finishDeployGate({ ...receipt, stage }, true);
   } else if (stage.kind === "deploy") {
-    await pollJob(receipt);
+    await pollJob(receipt, { adopted: true });
   } else {
     const handoff = [...handoffs(), ...promotionHandoffs()].find((item) =>
       workId(item) === stage.id && item.key === stage.key && !terminal(item.status));
     if (!handoff) {
-      const outcome = await pollJob(receipt);
+      const outcome = await pollJob(receipt, { adopted: true });
       if (outcome.kind !== "pending") passNotes.add(`mq2 ${receipt.job ?? receipt.name}: missing matching handoff ${stage.id}`);
       return;
     }
     await finishBuild(handoff, () => build(handoff, { ...receipt, stage }), Date.now);
     saveHandoff(handoff);
   }
+}
+
+const workBlocked = () => queueUnresolved() || existsSync(metadataHold);
+
+async function prepareWork() {
+  const receipt = recoverQueue();
+  const held = metadataBlocked() || (!queueUnresolved() && recoverInterruptedBuilds());
+  if (held) passNotes.add(metadataReason);
+  if (receipt) await adoptJob(receipt);
+  if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
+  if (workBlocked() || !inTime()) return;
+  sweepWorktrees();
 }
 
 function status() {
@@ -1342,7 +1365,6 @@ export async function main(args: string[]) {
     throw new Error("Use ops/tiki/repair deploy [--force-reviewed COMMIT]");
   }
   const dryRun = flags.includes("--dry-run");
-  if (dryRun && queueUnresolved()) return status();
   if (action === "run" && !dryRun) {
     const previous = load<{ at: string }>(activePass);
     if (previous) save(interruptedPass, previous);
@@ -1351,28 +1373,15 @@ export async function main(args: string[]) {
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
   if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
   try {
-    const receipt = recoverQueue();
-    if (metadataBlocked() || (!queueUnresolved() && recoverInterruptedBuilds())) throw new Error(metadataReason);
-    if (receipt) await adoptJob(receipt);
-    if (queueUnresolved() || !inTime()) {
-      if (queueUnresolved() && !passNotes.size) passNotes.add("mq2 previous job still active");
-      digest([]);
-      if (!dryRun && action === "run") rmSync(activePass, { force: true });
-      return;
-    }
-    sweepWorktrees();
-    if (action === "deploy") return await deploy(forceReviewed);
-    mkdirSync(pass, { recursive: true, mode: 0o700 });
-    if (!dryRun) {
-      if (existsSync(interruptedPass)) {
-        try {
-          digest([]);
-        } catch (error) {
-          console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
-        }
+    if (action === "deploy") {
+      await prepareWork();
+      if (queueUnresolved() || !inTime()) {
+        digest([]);
+        return;
       }
-      await recoverLandings();
+      return await deploy(forceReviewed);
     }
+    mkdirSync(pass, { recursive: true, mode: 0o700 });
     const effects: PassEffects = {
       now: Date.now, coverage, saveCoverage, handoffs, save: saveHandoff,
       handoffUnreadable: (id) => unreadableHandoffs.has(id),
@@ -1386,7 +1395,20 @@ export async function main(args: string[]) {
         return files.output.trim().split("\n").filter(Boolean);
       },
       triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, verifyRollback,
-      promote, digest, print: console.log,
+      workBlocked,
+      prepareWork: dryRun ? undefined : async () => {
+        await prepareWork();
+        if (workBlocked() || !inTime()) return;
+        if (existsSync(interruptedPass)) {
+          try {
+            digest([]);
+          } catch (error) {
+            console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }
+        await recoverLandings();
+      },
+      promote, verifyPromotions, digest, print: console.log,
     };
     await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
     if (!dryRun && passNotes.size && !existsSync(join(pass, "status.md"))) digest([]);
