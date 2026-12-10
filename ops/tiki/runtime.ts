@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
-import { command, checked, gitArgs, staticGate } from "./gate";
+import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { parseReview } from "./reviewer";
@@ -296,7 +296,7 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
     const [status, finalUrl] = result.output.split("\n");
     const bytes = existsSync(body) ? readFileSync(body) : Buffer.alloc(0);
     if (!existsSync(body)) write(body, "");
-    probe = { at: iso(at), httpStatus: Number(status) || 0, finalUrl: finalUrl || url.href,
+    probe = { at: iso(at), requestedUrl: url.href, userAgent: USER_AGENT, httpStatus: Number(status) || 0, finalUrl: finalUrl || url.href,
       bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
       error: result.ok ? undefined : result.error };
   }
@@ -625,9 +625,9 @@ function evidence(handoff: Handoff) {
   return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
 }
 
-function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
-  const path = join(sourceDir(handoff), `${name}.prompt.md`);
-  write(path, `${read(join(repo, "ops/tiki/prompts", `${name}.md`))}\n${details}\n\nHandoff data\n\n${evidence(handoff)}\n`);
+function builderPrompt(handoff: Handoff, details = "") {
+  const path = join(sourceDir(handoff), "builder.prompt.md");
+  write(path, `${read(join(repo, "ops/tiki/prompts/builder.md"))}\n${details}\n\nHandoff data\n\n${evidence(handoff)}\n`);
   return path;
 }
 
@@ -635,6 +635,37 @@ type Pending = {
   key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
   remoteMismatch?: string; phase?: "review" | "gate" | "landing";
 };
+const reviewFolder = ".repair-review";
+
+function populateReview(workspace: string, handoff: Handoff, pending: Pending,
+  result: Extract<StaticGate, { ok: true }>) {
+  const folder = join(workspace, reviewFolder);
+  const baseFolder = join(folder, "base");
+  mkdirSync(folder, { mode: 0o700 });
+  mkdirSync(baseFolder, { mode: 0o700 });
+  copyFileSync(pending.patch, join(folder, "candidate.diff"));
+  const probe = handoff.probe && { ...handoff.probe, body: `${reviewFolder}/probe.body`,
+    requestedUrl: handoff.probe.requestedUrl ?? handoff.sourceUrl ?? handoff.officialUrl,
+    userAgent: handoff.probe.userAgent ?? USER_AGENT };
+  if (handoff.probe && probe && existsSync(handoff.probe.body)) copyFileSync(handoff.probe.body, join(workspace, probe.body));
+  save(join(folder, "probe.json"), probe ?? { available: false });
+  save(join(folder, "handoff.json"), { ...handoff, probe });
+
+  const { base, tree } = pending;
+  const baseFiles = new Set(checked(gitArgs("--literal-pathspecs", "ls-tree", "-r", "--name-only", "-z",
+    base, "--", ...result.paths), repo).split("\0").filter(Boolean));
+  for (const path of baseFiles) {
+    const blob = Bun.spawnSync(gitArgs("cat-file", "blob", `${base}:${path}`), { cwd: repo, timeout: 5_000 });
+    if (!blob.success) throw new Error(`Unable to export base version of ${path}`);
+    const target = join(baseFolder, path);
+    mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
+    writeFileSync(target, blob.stdout, { mode: 0o600 });
+  }
+  save(join(folder, "static-gate.json"), { ok: true, base, tree, paths: result.paths,
+    tests: result.tests, fixtures: result.fixtures, lesson: result.lesson,
+    newFiles: result.paths.filter((path) => !baseFiles.has(path)) });
+}
+
 const pendingPath = (handoff: Handoff) => join(state, "pending", `${workId(handoff)}.json`);
 function pendingFor(handoff: Handoff) {
   const pending = load<Pending>(pendingPath(handoff));
@@ -919,7 +950,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
         saveHandoff(handoff);
-        const promptPath = prompt("builder", handoff, promotionTask);
+        const promptPath = builderPrompt(handoff, promotionTask);
         let receipt: QueueReceipt;
         try {
           receipt = submitBuilder({ kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
@@ -991,7 +1022,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         if (!canStart(reviewWindow)) return { kind: "defer", reason: budgetReason };
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         const diff = join(folder, "candidate.diff");
-        write(diff, result.diff);
+        copyFileSync(pending.patch, diff);
         if (attempt) {
           attempt.gate = "Static checks passed";
           attempt.review = report;
@@ -999,8 +1030,11 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         handoff.status = "reviewing";
         saveHandoff(handoff);
         createExport(reviewPath, tree);
+        populateReview(reviewPath, handoff, pending, result);
+        const promptPath = join(folder, "reviewer.prompt.md");
+        write(promptPath, readFileSync(join(repo, "ops/tiki/prompts/reviewer.md"), "utf8"));
         const receipt = submitJob(["agent", "claude", "--model", "opus",
-          "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this directory.`),
+          "--prompt", promptPath,
           "--cwd", reviewPath, "--output", report, "--name", `itabb-repair-review-${id}`],
         { kind: "review", id, key: handoff.key, base, tree, report }, join(folder, "review-job.log"));
         outcome = await pollJob(receipt);

@@ -190,6 +190,7 @@ case "$1" in
       case "$1" in
         --cwd) cd "$2" ;;
         --output) output=$2 ;;
+        --prompt) prompt=$2 ;;
         --env) export "$2" ;;
       esac
       shift
@@ -1147,6 +1148,59 @@ test("a fixture swapped for an outside symlink during import never enters the ca
     expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(fixture.git("rev-parse", "HEAD"));
     const patches = Array.from(new Bun.Glob("**/candidate.patch").scanSync({ cwd: fixture.state, absolute: true }));
     expect(patches.map((path) => readFileSync(path, "utf8")).join("\n")).not.toContain(sentinel);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("the read-only reviewer gets its evidence inside a disposable export", () => {
+  const fixture = runner();
+  try {
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources[0].sourceUrl = "https://example.invalid/cedar";
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    writeFileSync(join(fixture.root, "bin/curl"), `#!/bin/sh
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          -A) [ "$2" = itabb-test ] || exit 93 ;;
+          -o) printf 'publisher body\\n' > "$2"; printf '200\\nhttps://example.invalid/redirected'; exit 0 ;;
+        esac
+        shift
+      done
+      exec cat "$TEST_ROOT/coverage.json"
+    `);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      '[ ! -e "$3/.repair-review" ]; echo live > "$5/result"; echo q2',
+      undefined, "rm src/worker/sources/obsolete.ts", undefined, `
+      cp -R .repair-review "$TEST_ROOT/evidence"
+      cp "$prompt" "$TEST_ROOT/reviewer-prompt"
+    `);
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    const evidence = (name: string) => readFileSync(join(fixture.root, "evidence", name), "utf8");
+    const body = evidence("probe.body");
+    expect(body).toBe("publisher body\n");
+    expect(JSON.parse(evidence("probe.json"))).toMatchObject({
+      httpStatus: 200, requestedUrl: "https://example.invalid/cedar", finalUrl: "https://example.invalid/redirected",
+      at: expect.any(String), userAgent: "itabb-test", bytes: body.length,
+      sha256: new Bun.CryptoHasher("sha256").update(body).digest("hex"),
+    });
+    expect(JSON.parse(evidence("handoff.json"))).toMatchObject({ sourceId: fixture.id, probe: { body: ".repair-review/probe.body" } });
+    expect(evidence("candidate.diff")).toContain("-export {};");
+    expect(evidence("base/src/worker/sources/obsolete.ts")).toBe("export {};\n");
+    expect(evidence("base/docs/fetchers-log.md")).toBe("## Repairs\n");
+    expect(JSON.parse(evidence("static-gate.json"))).toMatchObject({ ok: true,
+      newFiles: expect.arrayContaining(["src/worker/sources/ia/source.test.ts"]) });
+    const prompt = readFileSync(join(fixture.root, "reviewer-prompt"), "utf8");
+    for (const path of ["probe.json", "probe.body", "handoff.json", "candidate.diff", "static-gate.json", "base/"]) {
+      expect(prompt).toContain(`.repair-review/${path}`);
+    }
+    expect(prompt).not.toContain(fixture.state);
+    expect(prompt).toContain("inputs the old parser accepted");
+    expect(prompt).toContain("explicitly name each unreadable input and reject");
+    expect(readFileSync(join(fixture.root, "submissions"), "utf8").split("\n")[1]).toStartWith("agent claude --model opus ");
+    expect(fixture.git("ls-tree", "refs/remotes/origin/v2-cloudflare", ".repair-review")).toBe("");
   } finally {
     fixture.cleanup();
   }

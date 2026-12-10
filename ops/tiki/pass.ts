@@ -58,7 +58,8 @@ export type Attempt = {
   n: number; at: string; builder: string; gate: string | null; review: string | null;
 };
 export type Probe = {
-  at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string; error?: string;
+  at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
+  requestedUrl?: string; userAgent?: string; error?: string;
 };
 type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
 export type Handoff = {
