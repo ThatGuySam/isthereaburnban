@@ -91,6 +91,8 @@ export type FireWeatherReport = {
   orders?: Omit<FireWeatherOrder, "checked">[];
 };
 
+export type SourceFailure = "transport" | "blocked" | "moved" | "gone" | "stale-http" | "too-large" | "rule-changed" | "roster" | "code" | "parse";
+
 export type SourceHealth = {
   id: string; // "ok", "tx", ...
   state: string;
@@ -103,6 +105,7 @@ export type SourceHealth = {
   ruleReview?: RuleReview;
   ruleChanged?: true;
   error?: string;
+  failure?: SourceFailure;
   counties: number; // distinct counties with a mapped report
   bans: number;
   /** Full feeds can supply explicit negatives within their scope. Positive-only omissions stay unknown. */
