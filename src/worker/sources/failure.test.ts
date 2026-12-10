@@ -108,6 +108,16 @@ test("every distinct audit error has the expected failure class", () => {
   }
 });
 
+test("host comparison groups www and parent-child names but separates siblings", () => {
+  const source = { sourceUrl: "https://www.county.example.co.uk/status" };
+  for (const host of ["county.example.co.uk", "example.co.uk", "feeds.county.example.co.uk"]) {
+    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("gone");
+  }
+  for (const host of ["state.example.co.uk", "notcounty.example.co.uk"]) {
+    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("moved");
+  }
+});
+
 test("typed errors distinguish publisher moves, outages and adapter failures", () => {
   const source = { sourceUrl: "https://county.example.co.uk/status" };
   expect(classifyFailure(new BlockedError("https://www.example.co.uk/status", 403, "Forbidden"), source)).toBe("blocked");
