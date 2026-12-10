@@ -339,6 +339,54 @@ test("an unreadable handoff is reported while the pass processes other sources",
   }
 });
 
+test("corrupt closed handoffs preserve the source budget and appear in the digest", () => {
+  const fixture = runner();
+  try {
+    const folder = join(fixture.state, "closed");
+    const file = join(folder, `${fixture.id}.json`);
+    mkdirSync(folder);
+    writeFileSync(file, "{");
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "handoffs", `${fixture.id}.json`))).toBe(false);
+    expect(readFileSync(file, "utf8")).toBe("{");
+    const [pass] = readdirSync(join(fixture.state, "passes"));
+    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))
+      .toContain(`handoff: unreadable closed/${fixture.id}.json`);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an interrupted state rename preserves the handoff and removes the temporary file", () => {
+  const fixture = runner();
+  try {
+    fixture.pass(0);
+    const folder = join(fixture.state, "handoffs");
+    const file = join(folder, `${fixture.id}.json`);
+    const prior = readFileSync(file, "utf8");
+    fixture.preload(`import fs from "node:fs";
+      import { dirname } from "node:path";
+      import { mock } from "bun:test";
+      const original = { ...fs };
+      mock.module("node:fs", () => ({ ...original,
+        renameSync(from, to) {
+          if (to === ${JSON.stringify(file)}) {
+            if (dirname(from) !== dirname(to) || !original.existsSync(from)) {
+              throw new Error("Expected an adjacent temporary file");
+            }
+            throw new Error("Simulated state rename failure");
+          }
+          return original.renameSync(from, to);
+        },
+      }));`);
+    expect(() => fixture.pass(0)).toThrow("Simulated state rename failure");
+    expect(readFileSync(file, "utf8")).toBe(prior);
+    expect(readdirSync(folder)).toEqual([`${fixture.id}.json`]);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a fixture swapped for an outside symlink during import never enters the candidate", () => {
   const fixture = runner();
   try {
@@ -638,6 +686,7 @@ case "$1" in
       echo passed > "$6/result"
       if [ -f "$TEST_ROOT/coverage-at-deploy.json" ]; then
         cp "$TEST_ROOT/coverage-at-deploy.json" "$TEST_ROOT/coverage.json"
+        cp "$TEST_ROOT/deploy-time" "$TEST_ROOT/now"
       fi
     fi
     echo q1 ;;
@@ -666,9 +715,12 @@ test("scenario A: a failure that starts during the deploy gate does not trigger 
   try {
     fixture.pass(0);
     const handoff = fixture.handoff("handoffs");
-    Object.assign(handoff, { status: "accepted", acceptedAt: iso(DEPLOY_AT - 1), commit: fixture.git("rev-parse", "HEAD") });
+    const passStarted = DEPLOY_AT - 30 * 60_000;
+    Object.assign(handoff, { status: "accepted", acceptedAt: iso(passStarted - 1), commit: fixture.git("rev-parse", "HEAD") });
     writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
     const { path, coverage, source } = setupDeploy(fixture);
+    fixture.clock(0, passStarted);
+    writeFileSync(join(fixture.root, "deploy-time"), String(DEPLOY_AT));
     Object.assign(source, { ok: false, failure: "code", failedSince: iso(DEPLOY_AT - 60_000),
       lastAttemptedAt: iso(DEPLOY_AT - 60_000) });
     writeFileSync(join(fixture.root, "coverage-at-deploy.json"), JSON.stringify(coverage));
@@ -923,6 +975,33 @@ git push -q origin HEAD:refs/heads/v2-cloudflare
     expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:docs/repair-status.md")).toContain(`pass: interrupted (${at})`);
     expect(existsSync(crash)).toBe(false);
     expect(existsSync(join(fixture.state, "pass-interrupted.json"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a coverage outage publishes at most one digest per day", () => {
+  const fixture = runner();
+  try {
+    const at = Date.parse("2026-12-10T18:40:00Z");
+    rmSync(join(fixture.state, "digest/last-sent"));
+    writeFileSync(join(fixture.root, "bin/curl"), "#!/bin/sh\nprintf '%s\\n' offline >&2\nexit 1\n");
+    fixture.mq(`#!/bin/sh
+set -eu
+[ "$1" = commit ]
+git add docs/repair-status.md
+git commit -qm digest
+git push -q origin HEAD:refs/heads/v2-cloudflare
+echo published >> "$TEST_ROOT/digest-publishes"
+`);
+    for (const hour of [0, 1, 6, 24]) {
+      fixture.clock(0, at + hour * 3_600_000);
+      expect(() => fixture.pass(0, true)).toThrow("offline");
+      expect(existsSync(join(fixture.state, "pass-in-progress.json"))).toBe(false);
+      const latest = readdirSync(join(fixture.state, "passes")).at(-1)!;
+      expect(readFileSync(join(fixture.state, "passes", latest, "status.md"), "utf8")).toContain("coverage unreachable");
+      expect(readFileSync(join(fixture.root, "digest-publishes"), "utf8").match(/published/g)).toHaveLength(hour === 24 ? 2 : 1);
+    }
   } finally {
     fixture.cleanup();
   }

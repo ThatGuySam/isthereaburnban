@@ -87,6 +87,7 @@ export type PassEffects = {
   saveCoverage(sources: CoverageSource[]): void;
   coverageFailures(error?: string): number;
   handoffs(): Handoff[];
+  handoffUnreadable?(sourceId: string): boolean;
   save(handoff: Handoff): void;
   adapterFiles(id: string): string[];
   triage(handoff: Handoff): Promise<{ probe?: Probe; localRun: LocalResult }>;
@@ -301,7 +302,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
         handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status))) continue;
     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
   }
-  if (failures >= 6) lines.push(`coverage: failed (${failures})`);
+  if (failures) lines.push(`coverage unreachable (${failures} consecutive ${failures === 1 ? "failure" : "failures"})`);
   if (manualDeploy && awaitingDeploy) lines.push("Run `ops/tiki/repair deploy`");
   return lines;
 }
@@ -352,6 +353,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   const deployment = effects.deployment();
   const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources) : undefined;
   for (const source of selected) {
+    if (effects.handoffUnreadable?.(source.id)) continue;
     const handoff = reconcile(source, handoffs.get(source.id), started, effects);
     if (!handoff) continue;
     if (!options.autoDeploy || !regression) verify(handoff, source, deployment, started);

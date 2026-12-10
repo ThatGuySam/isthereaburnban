@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
-  symlinkSync, writeFileSync, appendFileSync, accessSync, constants } from "node:fs";
+  symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,7 @@ const activePass = join(state, "pass-in-progress.json");
 const interruptedPass = join(state, "pass-interrupted.json");
 const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
 const passNotes = new Set<string>();
+const unreadableHandoffs = new Set<string>();
 
 function read(path: string) {
   try {
@@ -55,9 +56,14 @@ function load<T>(path: string): T | undefined {
 
 function write(path: string, content: string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const temporary = `${path}.${process.pid}.new`;
-  writeFileSync(temporary, content, { mode: 0o600 });
-  renameSync(temporary, path);
+  const temporary = `${path}.${randomUUID()}.new`;
+  try {
+    writeFileSync(temporary, content, { flag: "wx", mode: 0o600 });
+    renameSync(temporary, path);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
 }
 
 function save(path: string, value: unknown) {
@@ -117,9 +123,18 @@ function metadataBlocked() {
   return false;
 }
 
-function readHandoff(path: string) {
+function readHandoff(path: string, expectedId?: string) {
   try {
-    return load<Handoff>(path);
+    const item = load<Handoff>(path);
+    if (item === undefined && expectedId === undefined) return;
+    if (item?.schema !== 1 || typeof item.sourceId !== "string" || !idPattern.test(item.sourceId) ||
+        (expectedId !== undefined && item.sourceId !== expectedId) ||
+        !Array.isArray(item.attempts) || !Array.isArray(item.history) || typeof item.key !== "string" ||
+        typeof item.fingerprint !== "string" || typeof item.nextAttemptAt !== "string" ||
+        (!terminal(item.status) && !["open", "building", "reviewing", "accepted"].includes(item.status))) {
+      throw new Error("Invalid handoff");
+    }
+    return item;
   } catch {
     passNotes.add(`handoff: unreadable ${relative(state, path)}`);
   }
@@ -131,11 +146,13 @@ function handoffs() {
     const path = join(state, folder);
     for (const file of entries(path)) {
       if (!file.endsWith(".json")) continue;
-      const item = readHandoff(join(path, file));
-      if (item?.schema === 1 && idPattern.test(item.sourceId)) found.set(item.sourceId, item);
+      const id = file.slice(0, -5);
+      const item = readHandoff(join(path, file), id);
+      if (item) found.set(id, item);
+      else unreadableHandoffs.add(id);
     }
   }
-  return [...found.values()];
+  return [...found.values()].filter(({ sourceId }) => !unreadableHandoffs.has(sourceId));
 }
 
 function saveHandoff(handoff: Handoff) {
@@ -221,7 +238,8 @@ function coverageSources(value: unknown): CoverageSource[] {
 
 let coverageSnapshot = "";
 function coverage() {
-  coverageSnapshot = checked(["curl", "-fsS", "--max-time", "30", "https://isthereaburnban.com/api/v1/coverage"], repo);
+  coverageSnapshot = checked(["curl", "-fsS", "--max-time", "30", "-H", "Cache-Control: no-cache",
+    "https://isthereaburnban.com/api/v1/coverage"], repo);
   return Promise.resolve(coverageSources(JSON.parse(coverageSnapshot)));
 }
 
@@ -231,10 +249,11 @@ function saveCoverage() {
   for (const file of entries(folder).filter((entry) => entry.endsWith(".json")).slice(0, -48)) rmSync(join(folder, file));
 }
 
+const coverageFailureFile = join(state, "coverage-failures.json");
+const coverageFailureCount = () => load<{ count: number }>(coverageFailureFile)?.count ?? 0;
 function coverageFailures(error?: string) {
-  const path = join(state, "coverage-failures.json");
-  const count = error ? (load<{ count: number }>(path)?.count ?? 0) + 1 : 0;
-  save(path, { count, error });
+  const count = error === undefined ? 0 : coverageFailureCount() + 1;
+  save(coverageFailureFile, { count, error });
   return count;
 }
 
@@ -496,11 +515,12 @@ function reserveSeat() {
 
 function lesson(handoff: Handoff, tag: string, commit: string) {
   const path = join(state, "lessons.jsonl");
-  const prior = (read(path) ?? "").split("\n").filter(Boolean)
+  const ledger = read(path) ?? "";
+  const prior = ledger.split("\n").filter(Boolean)
     .map((line) => JSON.parse(line) as { at: string; source: string; tag: string; commit: string });
   if (prior.some((entry) => entry.commit === commit)) return;
   const now = Date.now();
-  appendFileSync(path, JSON.stringify({ at: iso(now), source: handoff.sourceId, tag, commit }) + "\n", { mode: 0o600 });
+  write(path, ledger + JSON.stringify({ at: iso(now), source: handoff.sourceId, tag, commit }) + "\n");
   const sources = new Set([handoff.sourceId, ...prior.filter((entry) =>
     entry.tag === tag && Date.parse(entry.at) >= now - 30 * 24 * 60 * MINUTE).map((entry) => entry.source)]);
   const item = join(state, "promote", `${tag}.json`);
@@ -1092,7 +1112,7 @@ function digest(lines: string[]) {
   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
   write(join(pass, "status.md"), body);
   if (!inTime() || queueUnresolved() || existsSync(metadataHold) ||
-      (!interrupted && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
+      ((!interrupted || coverageFailureCount() > 0) && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
   const path = join(folder, `${date}.md`);
   write(path, body);
   const base = tip();
@@ -1179,7 +1199,13 @@ export async function main(args: string[]) {
       await recoverLandings();
     }
     const effects: PassEffects = {
-      now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
+      now: Date.now, coverage, saveCoverage, handoffs, save: saveHandoff,
+      handoffUnreadable: (id) => unreadableHandoffs.has(id),
+      coverageFailures: (error) => {
+        const count = coverageFailures(error);
+        if (error !== undefined && !dryRun) rmSync(activePass, { force: true });
+        return count;
+      },
       adapterFiles: (id) => {
         const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
         return files.output.trim().split("\n").filter(Boolean);
