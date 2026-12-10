@@ -1236,6 +1236,48 @@ test.each(["429 probe quote", "post-turn stderr", "moderate limit"])
     }
   });
 
+test("six consecutive mq2 submission errors publish a queue hold until a successful submission", () => {
+  const fixture = runner();
+  try {
+    let now = Date.now();
+    const run = (builds = 1) => {
+      fixture.clock(0, now);
+      now += 3_600_000;
+      return fixture.pass(builds);
+    };
+    const digest = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
+    landCandidate(fixture, "exit 96", undefined, 'echo PRIVATE_QUEUE_DIAGNOSTIC >&2; exit 1');
+
+    run();
+    run();
+    run(0);
+    for (let index = 0; index < 5; index++) {
+      run();
+      expect(fixture.status()).not.toContain("Hold: queue");
+    }
+    expect(() => run()).toThrow("Repair holds active");
+    expect(fixture.status()).toContain("Hold: queue");
+    expect(digest()).toContain("mq2 submission failed in 6 consecutive repair passes");
+    expect(digest()).not.toContain("PRIVATE_QUEUE_DIAGNOSTIC");
+    expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(digest());
+
+    expect(() => run(0)).toThrow("Repair holds active");
+    expect(fixture.status()).toContain("Hold: queue");
+
+    landCandidate(fixture, "exit 96", undefined, undefined, 'echo paused > "$TEST_ROOT/q1.status"');
+    run();
+    expect(fixture.status()).toContain("q1 paused");
+    expect(fixture.status()).not.toContain("Hold: queue");
+    expect(digest()).not.toContain("mq2 submission failed in 6 consecutive repair passes");
+    expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(digest());
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("structured seat limits retry free three times then back off and escalate", () => {
   const fixture = runner();
   try {
