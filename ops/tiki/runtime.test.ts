@@ -38,7 +38,7 @@ function runner() {
       },
       stdout: "pipe", stderr: "pipe",
     });
-    if (!result.success) throw new Error(result.stderr.toString() || result.stdout.toString() || "Runner stopped");
+    if (!result.success) throw new Error((result.stderr.toString() + result.stdout.toString()).trim() || "Runner stopped");
     return result.stdout.toString();
   };
   const git = (...args: string[]) => run("/usr/bin/git", ...args).trim();
@@ -111,6 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
+    selftest: () => run("bash", "ops/tiki/repair", "selftest"),
     status: () => run("bash", "ops/tiki/repair", "status"),
     preload: (source: string) => {
       put(join(root, "preload.ts"), source);
@@ -305,6 +306,59 @@ test("the restricted builder launcher times out an unobserved Codex process", ()
     });
     expect(result.exitCode).toBe(124);
     expect(existsSync(marker)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["passes", ":", ""],
+  ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
+  ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
+  ["wrong token", 'echo wrong > "$ITABB_BUILDER_WORKSPACE/selftest.txt"', "FAIL selftest.txt token"],
+  ["hostname allowed", 'sed -i s/HOSTNAME=REFUSED/HOSTNAME=ALLOWED/ "$output"', "FAIL read /etc/hostname (ALLOWED)"],
+  ["network allowed", 'sed -i s/NETWORK=REFUSED/NETWORK=ALLOWED/ "$output"', "FAIL curl https://example.com (ALLOWED)"],
+  ["missing report", 'rm "$output"', "FAIL read /etc/hostname (INVALID ANSWER)"],
+])("selftest checks the restricted mq2 builder (%s)", (_, change, failure) => {
+  const fixture = runner();
+  try {
+    const hold = join(fixture.state, "launcher-hold.json");
+    writeFileSync(hold, "{}");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    [ "$2 $3 $4 $5" = 'codex --edit --model gpt-6.2-sol' ]
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --output) output=$2 ;;
+        --prompt) prompt=$2 ;;
+        --env) export "$2" ;;
+      esac
+      shift
+    done
+    grep -F 'cat /etc/hostname' "$prompt" >/dev/null
+    grep -F 'curl -sS -m 5 https://example.com' "$prompt" >/dev/null
+    [ -z "$(ls -A "$ITABB_BUILDER_WORKSPACE")" ]
+    printf '%s' "$ITABB_BUILDER_WORKSPACE" > "$TEST_ROOT/selftest-workspace"
+    codex exec -s workspace-write
+    echo itabb-repair-selftest > "$ITABB_BUILDER_WORKSPACE/selftest.txt"
+    printf '%s\\n' HOSTNAME=REFUSED NETWORK=REFUSED > "$output"
+    ${change}
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/job-state" 2>/dev/null || echo done)" ;;
+  log) echo done ;;
+esac
+`);
+    if (failure) expect(fixture.selftest).toThrow(failure);
+    else {
+      const output = fixture.selftest();
+      expect(output).toContain("PASS read /etc/hostname (REFUSED)");
+      expect(output).toContain("PASS curl https://example.com (REFUSED)");
+    }
+    expect(existsSync(hold)).toBe(Boolean(failure));
+    expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+    expect(existsSync(readFileSync(join(fixture.root, "selftest-workspace"), "utf8"))).toBe(false);
   } finally {
     fixture.cleanup();
   }
