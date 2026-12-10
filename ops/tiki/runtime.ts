@@ -9,6 +9,7 @@ import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
+import { selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
@@ -112,6 +113,7 @@ function gitMetadata(directory: string) {
 }
 
 const metadataHold = join(state, "git-metadata-hold.json");
+const launcherHold = join(state, "launcher-hold.json");
 const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
 const metadataVersion = 3;
 const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
@@ -319,7 +321,8 @@ type RepairJob = { id: string; key: string; base: string } & (
   | { kind: "review"; report: string; tree: string }
   | { kind: "gate"; scratch: string; tree: string }
 );
-type QueueStage = RepairJob | { kind: "deploy-gate"; base: string; scratch: string } | { kind: "deploy" };
+type SelftestStage = { kind: "selftest"; workspace: string; resultPath: string };
+type QueueStage = RepairJob | SelftestStage | { kind: "deploy-gate"; base: string; scratch: string } | { kind: "deploy" };
 type QueueReceipt = {
   job?: string; name: string; stage: QueueStage; log: string; submittedAt: number;
   firstStartedAt?: number; stopReason?: StopReason;
@@ -400,7 +403,7 @@ function observeStart(receipt: QueueReceipt, status: JobStatus | undefined, hand
 }
 
 const runtimeMinutes = {
-  builder: BUILDER_MINUTES, review: REVIEWER_MINUTES, gate: GATE_MINUTES,
+  builder: BUILDER_MINUTES, selftest: BUILDER_MINUTES, review: REVIEWER_MINUTES, gate: GATE_MINUTES,
   "deploy-gate": GATE_MINUTES, deploy: DEPLOY_MINUTES,
 };
 
@@ -414,7 +417,8 @@ async function pollJob(receipt: QueueReceipt, { handoff, adopted }: { handoff?: 
   }
   let exportError: string | undefined;
   const outcome = await waitForJob({
-    deadline: passDeadline, waitingDeadline: adopted || stage.kind !== "deploy" ? Date.now() + QUEUE_POLL_LIMIT : undefined,
+    deadline: passDeadline,
+    waitingDeadline: adopted || (stage.kind !== "deploy" && stage.kind !== "selftest") ? Date.now() + QUEUE_POLL_LIMIT : undefined,
     runtime: runtimeMinutes[stage.kind] * MINUTE, submittedAt,
     stopReason: receipt.stopReason, stopAtDeadline: stage.kind === "deploy",
   }, {
@@ -717,6 +721,57 @@ function builderOptions(folder: string, resultPath: string, workspace: string) {
   ];
 }
 
+function submitBuilder(stage: Extract<QueueStage, { kind: "builder" | "selftest" }>, name: string, promptPath: string) {
+  const folder = dirname(stage.resultPath);
+  return submitJob(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
+    "--prompt", promptPath, "--cwd", worktrees, "--output", stage.resultPath,
+    "--name", name, ...builderOptions(folder, stage.resultPath, stage.workspace)],
+  stage, join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
+}
+
+async function finishSelftest(receipt: QueueReceipt & { stage: SelftestStage }, adopted = false) {
+  const { workspace, resultPath } = receipt.stage;
+  const outcome = await pollJob(receipt, { adopted });
+  if (outcome.kind === "pending") {
+    if (!adopted) throw new Error(`FAIL selftest: ${outcome.reason}`);
+    return;
+  }
+  try {
+    const checks = selftestChecks(workspace, launcherStarted(resultPath), outcome.kind === "done", read(resultPath) ?? "");
+    for (const { label, ok } of checks) console.log(`${ok ? "PASS" : "FAIL"} ${label}`);
+    if (checks.some(({ ok }) => !ok)) {
+      if (adopted) passNotes.add("Launcher selftest failed");
+      else throw new Error(outcome.kind === "failed" ? outcome.reason : "Launcher selftest failed");
+      return;
+    }
+    rmSync(launcherHold, { force: true });
+  } finally {
+    cleanWorktrees(workspace);
+  }
+}
+
+async function selftest() {
+  const queued = recoverQueue();
+  if (queued?.stage.kind === "selftest") return finishSelftest({ ...queued, stage: queued.stage });
+  if (queueUnresolved()) throw new Error("FAIL selftest: mq2 previous job still active");
+  const workspace = join(worktrees, `selftest-${started}`);
+  const stage = { kind: "selftest", workspace, resultPath: join(pass, "selftest", "builder.log") } as const;
+  const promptPath = join(dirname(stage.resultPath), "selftest.prompt.md");
+  let receipt: QueueReceipt;
+  try {
+    mkdirSync(worktrees, { recursive: true, mode: 0o700 });
+    save(worktreeFile, [...ownedWorktrees(), { path: workspace, export: true }]);
+    mkdirSync(workspace, { mode: 0o700 });
+    if (command(gitArgs("rev-parse", "--git-dir"), worktrees).ok) throw new Error("Selftest export must be outside Git repositories");
+    write(promptPath, selftestPrompt);
+    receipt = submitBuilder(stage, "itabb-repair-selftest", promptPath);
+  } catch (error) {
+    if (!queueUnresolved()) cleanWorktrees(workspace);
+    throw error;
+  }
+  return finishSelftest({ ...receipt, stage });
+}
+
 type RepairReceipt = QueueReceipt & { stage: RepairJob };
 
 async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildResult> {
@@ -767,7 +822,6 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         symlinkSync(realpathSync(join(repo, "node_modules")), join(builderPath, "node_modules"), "dir");
         resultPath = join(folder, "builder.log");
         mkdirSync(folder, { recursive: true, mode: 0o700 });
-        const options = builderOptions(folder, resultPath, builderPath);
         const promotionTask = handoff.promotion
           ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
           : "";
@@ -777,11 +831,8 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
         handoff.status = "building";
         saveHandoff(handoff);
-        const receipt = submitJob(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
-          "--prompt", prompt("builder", handoff, promotionTask), "--cwd", worktrees, "--output", resultPath,
-          "--name", `itabb-repair-build-${id}`, ...options],
-        { kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
-        join(folder, "builder-job.log"), `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
+        const receipt = submitBuilder({ kind: "builder", id, key: handoff.key, base, workspace: builderPath, resultPath, snapshot },
+          `itabb-repair-build-${id}`, prompt("builder", handoff, promotionTask));
         outcome = await pollJob(receipt, { handoff });
       }
       if (existsSync(metadataHold)) return { kind: "needs-sam", reason: metadataReason };
@@ -1374,6 +1425,7 @@ function pausedNotice(job: string, status: JobStatus, receipt?: QueueReceipt) {
 
 async function adoptJob(receipt: QueueReceipt) {
   const { stage } = receipt;
+  if (stage.kind === "selftest") return finishSelftest({ ...receipt, stage }, true);
   if (existsSync(metadataHold)) {
     await pollJob(receipt, { adopted: true });
     return;
@@ -1444,6 +1496,7 @@ function status() {
 export async function main(args: string[]) {
   const [action, ...flags] = args;
   if (action === "status") return status();
+  if (action === "selftest" && !flags.length) return selftest();
   if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status or deploy");
   const forceReviewed = action === "deploy" && flags[0] === "--force-reviewed" ? flags[1] : undefined;
   if (action === "deploy" && flags.length && (flags.length !== 2 || !forceReviewed || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(forceReviewed))) {
