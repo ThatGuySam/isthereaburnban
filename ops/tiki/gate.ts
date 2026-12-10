@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, lstatSync, mkdirSync } from "node:fs";
+import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gateSandbox } from "./gate-sandbox";
 
 export function command(argv: string[], cwd: string, options: { input?: string; timeout?: number } = {}) {
   const [program, ...args] = argv;
@@ -17,6 +18,10 @@ export function command(argv: string[], cwd: string, options: { input?: string; 
 
 export function checked(argv: string[], cwd: string, options?: Parameters<typeof command>[2]) {
   const result = command(argv, cwd, options);
+  return checkResult(argv, result);
+}
+
+function checkResult(argv: string[], result: ReturnType<typeof command>) {
   if (!result.ok) throw new Error(`${argv.slice(0, 2).join(" ")}: ${result.error || result.output.trim() || result.code}`);
   return result.output;
 }
@@ -142,8 +147,8 @@ function timings(output: string) {
   return measurements;
 }
 
-export function checkFreshness(base: string, candidate: string) {
-  const snapshot = (cwd: string) => JSON.parse(checked(["bun", "-e", `
+export function checkFreshness(base: string, candidate: string, run = checked) {
+  const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
     import { SOURCES } from "./src/worker/sources/registry";
     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
   `], cwd)) as [string, number | null][];
@@ -156,27 +161,31 @@ export function checkFreshness(base: string, candidate: string) {
   }
 }
 
-function testGate(cwd: string, base: string, id: string, promotion: boolean, files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
-  checkFreshness(base, cwd);
+function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, promotion: boolean,
+  files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  const sandboxed: typeof command = (argv, checkout, options) =>
+    command([...gateSandbox(scratch, checkout, [cwd, base], dependencies), ...argv], scratch, options);
+  const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
   const bench = ["bun", "run", "bench:sources"];
-  const baseline = promotion ? timings(checked(bench, base, { timeout: 300_000 })) : [];
+  const baseline = promotion ? timings(run(bench, base, { timeout: 300_000 })) : [];
   for (const path of [...files.tests, ...files.fixtures]) {
     const target = join(base, path);
     if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(cwd, path), target);
   }
+  checkFreshness(base, cwd, run);
   const tests = files.tests.map((path) => `./${path}`);
-  const regression = command(["bun", "test", ...tests], base, { timeout: 120_000 });
+  const regression = sandboxed(["bun", "test", ...tests], base, { timeout: 120_000 });
   console.log(regression.output, regression.error);
   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
     throw new Error("The repair tests did not fail on the unmodified adapters");
   }
   for (const argv of [["bun", "test"], ["bunx", "--bun", "--no-install", "tsc", "--noEmit"]]) {
     console.log(`$ ${argv.join(" ")}`);
-    console.log(checked(argv, cwd, { timeout: 300_000 }));
+    console.log(run(argv, cwd, { timeout: 300_000 }));
   }
-  const report = checked(bench, cwd, { timeout: 300_000 });
+  const report = run(bench, cwd, { timeout: 300_000 });
   console.log(report);
   if (promotion) {
     const candidate = timings(report);
@@ -185,20 +194,22 @@ function testGate(cwd: string, base: string, id: string, promotion: boolean, fil
       throw new Error("Shared helper promotion showed a p95 regression");
     }
   }
-  const manual = checked(["bun", "-e",
+  const manual = run(["bun", "-e",
     'import { SOURCES } from "./src/worker/sources/registry"; const source = SOURCES.find(({ id }) => id === process.argv[1]); console.log(source?.mode === "manual" && !!source.error.trim() ? "manual" : "active")',
     id], cwd).trim() === "manual";
   if (promotion && manual) throw new Error("Shared helper promotion demoted the live source");
   if (!manual) {
-    const result: unknown = JSON.parse(checked(["bun", "scripts/run-source.ts", id], cwd));
+    const result: unknown = JSON.parse(run(["bun", "scripts/run-source.ts", id], cwd));
     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
       throw new Error(`Live source failed: ${JSON.stringify(result)}`);
     }
   }
-  console.log(manual ? "MANUAL" : "LIVE_OK");
+  writeFileSync(join(scratch, "result"), manual ? "manual\n" : "live\n", { flag: "wx", mode: 0o600 });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [, , cwd, base, id, kind, ...inputs] = process.argv;
-  testGate(cwd, base, id, kind === "promotion", { tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)) });
+  const [, , cwd, base, scratch, dependencies, id, kind, ...inputs] = process.argv;
+  testGate(cwd, base, scratch, dependencies, id, kind === "promotion", {
+    tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
+  });
 }

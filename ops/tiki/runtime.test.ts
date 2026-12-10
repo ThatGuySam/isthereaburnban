@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,8 +105,9 @@ esac
 });
 
 const landCandidate = (
-  fixture: ReturnType<typeof runner>, onPush: string, onSubmit = "echo q2",
+  fixture: ReturnType<typeof runner>, onPush: string, onSubmit = 'echo live > "$5/result"; echo q2',
   builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
+  gateLog = "echo LIVE_OK",
 ) => {
   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
   fixture.mq(`#!/bin/sh
@@ -140,8 +141,11 @@ case "$1" in
     fi
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
-  log) echo LIVE_OK ;;
-  submit) ${onSubmit} ;;
+  log) ${gateLog} ;;
+  submit)
+    while [ "$1" != -- ]; do shift; done
+    shift
+    ${onSubmit} ;;
   commit)
     if [ "$4" = --no-push ]; then
       git commit -qm local
@@ -182,6 +186,33 @@ test.each([
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
     expect(calls).not.toContain("status --porcelain");
     expect(calls).not.toContain("write-tree");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a MANUAL line in the executed gate log cannot demote a live repair", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined,
+      "printf '%s\\n' MANUAL LIVE_OK");
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["manual", "missing"])("executed gate requires its own result file (%s)", (outcome) => {
+  const fixture = runner();
+  try {
+    const original = fixture.git("rev-parse", "HEAD");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      outcome === "manual" ? 'echo manual > "$5/result"; echo q2' : "echo q2");
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: outcome === "manual" ? "manual" : "needs-sam" });
+    const remote = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+    expect(remote.startsWith(original)).toBe(outcome === "missing");
   } finally {
     fixture.cleanup();
   }
@@ -240,31 +271,39 @@ test("an mq2 job still cancelling releases the pass after 30 seconds", async () 
   expect(result).toEqual({ expired: true });
 });
 
-test("executed gate clears inherited secrets and mounts main dependencies read-only", () => {
+test("gate commands have read-only dependencies and cannot write the trusted result", () => {
   const fixture = runner();
   try {
     const entry = join(fixture.checkout, "ops/tiki/gate.ts");
     const marker = join(fixture.checkout, "node_modules/marker");
     writeFileSync(marker, "unchanged");
+    const script = `
+      import { readFileSync, writeFileSync } from "node:fs";
+      const marker = process.cwd() + "/node_modules/marker";
+      if (readFileSync(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
+      const env = Object.keys(process.env).sort();
+      let readOnly = false;
+      try { writeFileSync(marker, "changed"); } catch { readOnly = true; }
+      if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.cwd() ||
+          process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
+        throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
+      }
+      try { writeFileSync(process.env.TMPDIR + "/../result", "manual\\n"); } catch {}
+    `;
     writeFileSync(entry, `
-      import { readFileSync as readMarker, writeFileSync as writeMarker } from "node:fs";
+      import { existsSync, writeFileSync } from "node:fs";
+      import { gateSandbox } from "./gate-sandbox";
       if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
-        const marker = process.argv[2] + "/node_modules/marker";
-        if (readMarker(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
-        const env = Object.keys(process.env).sort();
-        let readOnly = false;
-        try { writeMarker(marker, "changed"); } catch { readOnly = true; }
-        if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.argv[2] ||
-            process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
-          throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
-        }
+        const [, , candidate, base, scratch, dependencies] = process.argv;
+        const result = Bun.spawnSync([...gateSandbox(scratch, candidate, [candidate, base], dependencies),
+          "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
+        if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
+        writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
         process.exit(0);
       }
-      ${readFileSync(entry, "utf8")}
+      ${readFileSync(entry, "utf8").replace('import { gateSandbox } from "./gate-sandbox";', "")}
     `);
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
-      while [ "$1" != -- ]; do shift; done
-      shift
       if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
         echo done
       else
@@ -274,6 +313,7 @@ test("executed gate clears inherited secrets and mounts main dependencies read-o
     `);
     fixture.pass();
     expect(readFileSync(marker, "utf8")).toBe("unchanged");
+    expect(existsSync(join(fixture.root, "gate-process.log"))).toBe(true);
     expect(readFileSync(join(fixture.root, "gate-process.log"), "utf8")).toBe("");
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
   } finally {

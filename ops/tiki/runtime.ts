@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
-import { gateSandbox } from "./gate-sandbox";
+import { gateSandbox, gateScratch } from "./gate-sandbox";
 import { day, failures, finishBuild, iso, PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource,
   type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -600,17 +600,22 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       createWorktree(baseTree, base);
       const log = join(folder, "gate.log");
       let scratch: string | undefined;
+      let outcome: string | undefined;
       try {
         const script = join(repo, "ops/tiki/gate.ts");
-        const sandbox = gateSandbox(folder, candidate, [candidate, baseTree], realpathSync(join(repo, "node_modules")), script);
-        scratch = sandbox.scratch;
+        scratch = gateScratch(folder);
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
-          "--cwd", candidate, "--", ...sandbox.argv, "bun", script, candidate, baseTree, handoff.sourceId,
+          "--cwd", repo, "--", process.execPath, script, candidate, baseTree, scratch,
+          realpathSync(join(repo, "node_modules")), handoff.sourceId,
           handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], 25, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
           rmSync(pendingFile, { force: true });
           return { kind: "failed", reason: failure };
+        }
+        outcome = read(join(scratch, "result"));
+        if (outcome !== "manual\n" && outcome !== "live\n") {
+          return { kind: "needs-sam", reason: "Executed gate completed without a valid result file" };
         }
       } finally {
         if (!queueUnresolved()) {
@@ -625,7 +630,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       }
       const savedPatch = join(folder, "candidate.patch");
       write(savedPatch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree), candidate));
-      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: /^MANUAL$/m.test(read(log) ?? ""),
+      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: outcome === "manual\n",
         tag: result.lesson, paths: result.paths };
       save(pendingFile, pending);
     }
@@ -771,10 +776,10 @@ async function deploy(sources?: CoverageSource[]) {
   createWorktree(path, base);
   let scratch: string | undefined;
   try {
-    const sandbox = gateSandbox(pass, path, [path], realpathSync(join(repo, "node_modules")));
-    scratch = sandbox.scratch;
+    scratch = gateScratch(pass);
+    const sandbox = gateSandbox(scratch, path, [path], realpathSync(join(repo, "node_modules")));
     const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
-      "--", ...sandbox.argv, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], 25, log);
+      "--", ...sandbox, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], 25, log);
     if (failure) throw new Error(failure);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
