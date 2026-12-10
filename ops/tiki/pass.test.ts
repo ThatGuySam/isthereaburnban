@@ -425,15 +425,15 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()?.liveFailures).toBe(2);
   });
 
-  test("suppresses empty digests and reports six consecutive coverage failures", async () => {
+  test("suppresses empty digests and reports consecutive coverage outages", async () => {
     const run = harness(cedar({ ok: true }));
     await run.run();
     expect(run.digests).toEqual([]);
     run.goesOffline();
     for (let index = 0; index < 5; index++) await expect(run.run()).rejects.toThrow("coverage unavailable");
-    expect(run.digests).toEqual([]);
+    expect(run.digests[0]).toEqual(["coverage unreachable (1 consecutive failure)"]);
     await expect(run.run()).rejects.toThrow("coverage unavailable");
-    expect(run.digests).toHaveLength(1);
+    expect(run.digests.at(-1)).toEqual(["coverage unreachable (6 consecutive failures)"]);
   });
 });
 
