@@ -1,0 +1,9 @@
+[Unit]
+Description=Check burn-ban source repairs hourly
+
+[Timer]
+OnCalendar=*:40
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,276 @@
+import { describe, expect, test } from "bun:test";
+import { staticGate } from "./gate";
+import { classifyFailure, fingerprint, iso, ready, runPass, type BuildResult, type CoverageSource,
+  type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
+
+const HOUR = 3_600_000;
+const NOW = Date.parse("2026-12-10T18:40:00Z");
+const id = "ia-cedar-ema";
+const defaults: PassOptions = { dryRun: false, autoDeploy: false, maxPerPass: 2, maxPerDay: 6 };
+
+function cedar(overrides: Partial<CoverageSource> = {}): CoverageSource {
+  return {
+    id, state: "IA", mode: "full", ok: false, error: "Full source missing 98 counties",
+    sourceUrl: "https://county.example/current", cadence: { kind: "hourly" },
+    lastAttemptedAt: iso(NOW - 0.5 * HOUR), failedSince: iso(NOW - 96 * HOUR), ...overrides,
+  };
+}
+
+function harness(source = cedar()) {
+  let now = NOW;
+  let sources = [source];
+  let nextCoverage: CoverageSource[] | undefined;
+  let buildResult: BuildResult = { kind: "failed", reason: "Test failed" };
+  let localOk = false;
+  let deployed: Deployment | undefined;
+  let outage = 0;
+  let offline = false;
+  const saved = new Map<string, Handoff>();
+  const calls: string[] = [];
+  const digests: string[][] = [];
+  const print: string[] = [];
+  const effects: PassEffects = {
+    now: () => now,
+    coverage: async () => {
+      if (offline) throw new Error("coverage unavailable");
+      const current = sources;
+      if (nextCoverage) {
+        sources = nextCoverage;
+        nextCoverage = undefined;
+      }
+      return current;
+    },
+    saveCoverage: () => calls.push("snapshot"),
+    coverageFailures: (error) => outage = error ? outage + 1 : 0,
+    handoffs: () => structuredClone([...saved.values()]),
+    save: (item) => { saved.set(item.sourceId, structuredClone(item)); },
+    adapterFiles: () => ["src/worker/sources/ia/county-status.ts"],
+    triage: async () => {
+      calls.push("triage");
+      return { localRun: localOk ? { ok: true } : { ok: false, failure: "roster", error: "Missing 98 counties" } };
+    },
+    buildsToday: () => calls.filter((name) => name === "build").length,
+    build: async (item) => {
+      calls.push("build");
+      if (buildResult.kind !== "wait") item.attempts.push({
+        n: item.attempts.length + 1, at: iso(now), builder: "builder.log", gate: "test", review: "review.json",
+      });
+      return buildResult;
+    },
+    deploy: async () => { calls.push("deploy"); },
+    deployment: () => deployed,
+    regression: (note) => calls.push(note),
+    digest: (lines) => { if (lines.length) digests.push(lines); },
+    print: (line) => print.push(line),
+  };
+  return {
+    run: (options: Partial<PassOptions> = {}) => runPass({ ...defaults, ...options }, effects),
+    set: (change: Partial<CoverageSource>) => { sources = [cedar(change)]; },
+    delay: (hours: number) => { now += hours * HOUR; },
+    result: (result: BuildResult) => { buildResult = result; },
+    localOk: () => { localOk = true; },
+    deploy: (at: number, healthy = [], failing = [id]) => { deployed = { at: iso(at), commit: "fix", healthy, failing }; },
+    goesOffline: () => { offline = true; },
+    afterCoverage: (next: CoverageSource[]) => { nextCoverage = next; },
+    item: () => saved.get(id),
+    calls, digests, print,
+  };
+}
+
+describe("handoff eligibility", () => {
+  const cases: [Failure, number, number][] = [
+    ["rule-changed", 0, 0], ["code", 0, 0], ["moved", 1, 1], ["gone", 1, 1], ["roster", 1, 1],
+    ["too-large", 1, 1], ["parse", 3, 2], ["transport", 24, 0], ["stale-http", 24, 0], ["blocked", 72, 0],
+  ];
+  test.each(cases)("%s opens at the hourly threshold", (failure, age, checkGap) => {
+    const start = NOW - age * HOUR;
+    const source = cedar({ failure, failedSince: iso(start), lastAttemptedAt: iso(start + checkGap * HOUR) });
+    expect(ready(source, NOW)).toBe(true);
+    expect(ready(source, age === checkGap ? NOW - HOUR : NOW - 1)).toBe(false);
+  });
+
+  test("daily parse opens only after the next scheduled check in the publisher's time zone", () => {
+    const first = Date.parse("2026-12-09T13:07:30Z");
+    const source = cedar({ failure: "parse", cadence: { kind: "daily", zone: "America/Chicago", hours: [7] },
+      failedSince: iso(first), lastAttemptedAt: iso(first) });
+    expect(ready(source, NOW)).toBe(false);
+    expect(ready({ ...source, lastAttemptedAt: iso(first + 24 * HOUR) }, NOW)).toBe(true);
+  });
+
+  test("daily sources can have more than one slot per day", () => {
+    const first = Date.parse("2026-12-10T13:07:30Z");
+    const source = cedar({ failure: "gone", cadence: { kind: "daily", zone: "America/Chicago", hours: [7, 11] },
+      failedSince: iso(first), lastAttemptedAt: iso(first + 4 * HOUR) });
+    expect(ready(source, NOW)).toBe(true);
+  });
+
+  test("Worker classes take precedence and old responses are classified locally", () => {
+    expect(ready(cedar({ failure: "blocked", failedSince: iso(NOW - 2 * HOUR) }), NOW)).toBe(false);
+    expect(ready(cedar({ failedSince: iso(NOW - 2 * HOUR) }), NOW)).toBe(true);
+    const errors: [string, Failure][] = [
+      ["Publisher reviewed permit rule changed", "rule-changed"],
+      ["https://else.example/ -> blocked (HTTP 403): challenge", "moved"],
+      ["https://county.example/ -> blocked (HTTP 403): challenge", "blocked"],
+      ["https://county.example/ -> HTTP 410", "gone"],
+      ["https://county.example/ -> HTTP 503", "transport"],
+      ["stale or undated HTTP response", "stale-http"],
+      ["exceeded 2100000 bytes", "too-large"],
+      ["unexpected or duplicate county", "roster"],
+      ["Invalid redirect value", "code"],
+      ["missing table", "parse"],
+    ];
+    for (const [error, expected] of errors) expect(classifyFailure(error, cedar().sourceUrl)).toBe(expected);
+  });
+});
+
+describe("a pass with injected coverage, git and mq2 effects", () => {
+  test("dry run records triage and explains the build without effects past triage", async () => {
+    const run = harness();
+    await run.run({ dryRun: true, autoDeploy: true, source: id });
+    expect(run.calls).toEqual(["snapshot", "triage"]);
+    expect(run.item()?.status).toBe("open");
+    expect(run.print).toEqual([`${id}: would build (roster)`]);
+    expect(run.digests).toEqual([]);
+  });
+
+  test("dedupes numeric counts and query strings, then moves a changed fingerprint to history", async () => {
+    expect(fingerprint("parse", "A7 https://example.com/path?stamp=123")).toBe(
+      fingerprint("parse", "a22 https://example.com/path?stamp=456"));
+    const run = harness();
+    await run.run();
+    const original = run.item();
+    run.set({ error: "Full source missing 101 counties" });
+    await run.run();
+    expect(run.item()?.key).toBe(original?.key);
+    expect(run.item()?.attempts).toHaveLength(1);
+    run.set({ error: "Invalid redirect value" });
+    await run.run({ dryRun: true });
+    expect(run.item()?.history[0].key).toBe(original?.key);
+    expect(run.item()?.attempts).toEqual([]);
+    expect(run.item()?.failure).toBe("code");
+  });
+
+  test("backs off failed attempts and closes as needs-sam after attempt three", async () => {
+    const run = harness();
+    await run.run();
+    expect(run.item()?.nextAttemptAt).toBe(iso(NOW + 6 * HOUR));
+    run.delay(5);
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(1);
+    run.delay(1);
+    await run.run();
+    expect(run.item()?.nextAttemptAt).toBe(iso(NOW + 30 * HOUR));
+    run.delay(24);
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(3);
+    expect(run.item()?.status).toBe("needs-sam");
+  });
+
+  test("leaves a seat failure open and reports the reason", async () => {
+    const run = harness();
+    run.result({ kind: "wait", reason: "mq2 q123 seat limit" });
+    await run.run();
+    expect(run.item()?.status).toBe("open");
+    expect(run.item()?.attempts).toHaveLength(0);
+    expect(run.digests).toEqual([[`${id}: mq2 q123 seat limit`]]);
+  });
+
+  test("refreshes coverage before building and closes a recovered source", async () => {
+    const run = harness();
+    run.afterCoverage([cedar({ ok: true })]);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "triage"]);
+    expect(run.item()?.status).toBe("recovered");
+    expect(run.digests).toEqual([]);
+  });
+
+  test("waits when the local run succeeds", async () => {
+    const run = harness();
+    run.localOk();
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "triage"]);
+    expect(run.item()?.nextAttemptAt).toBe(iso(NOW + HOUR));
+  });
+
+  test("records a manual repair and defaults to no deploy", async () => {
+    const run = harness();
+    run.result({ kind: "manual", commit: "fix" });
+    await run.run();
+    expect(run.item()?.status).toBe("manual");
+    expect(run.calls).not.toContain("deploy");
+  });
+
+  test("requires a post-deploy check to verify a repair and escalates quick recurrences", async () => {
+    const run = harness();
+    run.result({ kind: "accepted", commit: "fix" });
+    await run.run({ autoDeploy: true });
+    expect(run.calls).toContain("deploy");
+    expect(run.item()?.status).toBe("accepted");
+    run.deploy(NOW + HOUR);
+    run.delay(2);
+    run.set({ ok: true, lastAttemptedAt: iso(NOW + 0.5 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("accepted");
+    run.set({ ok: true, lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("repaired");
+    run.delay(3);
+    run.set({ lastAttemptedAt: iso(NOW + 4 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("needs-sam");
+    expect(run.item()?.note).toContain("within 14 days");
+  });
+
+  test("counts distinct failed live checks, then escalates a second failed repair", async () => {
+    const run = harness();
+    run.result({ kind: "accepted", commit: "fix" });
+    await run.run();
+    run.deploy(NOW + HOUR);
+    run.delay(3);
+    run.set({ lastAttemptedAt: iso(NOW + 2 * HOUR) });
+    await run.run();
+    await run.run();
+    expect(run.item()?.status).toBe("accepted");
+    run.set({ lastAttemptedAt: iso(NOW + 2.5 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("open");
+    expect(run.item()?.liveFailures).toBe(1);
+    run.delay(6);
+    await run.run();
+    expect(run.item()?.status).toBe("accepted");
+    run.deploy(NOW + 10 * HOUR);
+    run.delay(3);
+    run.set({ lastAttemptedAt: iso(NOW + 11 * HOUR) });
+    await run.run();
+    run.set({ lastAttemptedAt: iso(NOW + 11.5 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("needs-sam");
+    expect(run.item()?.liveFailures).toBe(2);
+  });
+
+  test("suppresses empty digests and reports six consecutive coverage failures", async () => {
+    const run = harness(cedar({ ok: true }));
+    await run.run();
+    expect(run.digests).toEqual([]);
+    run.goesOffline();
+    for (let index = 0; index < 5; index++) await expect(run.run()).rejects.toThrow("coverage unavailable");
+    expect(run.digests).toEqual([]);
+    await expect(run.run()).rejects.toThrow("coverage unavailable");
+    expect(run.digests).toHaveLength(1);
+  });
+});
+
+describe("static gate with injected git diffs", () => {
+  const raw = ":100644 100644 111111 222222 M\0";
+  test("rejects paths outside the allowlist before inspecting a patch", () => {
+    const result = staticGate(".", "base", "candidate", id, () => raw + "scripts/run-source.ts\0");
+    expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("outside") });
+  });
+
+  test("rejects a per-file reduction in validation", () => {
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
+      ? raw + "src/worker/sources/ia/county-status.ts\0"
+      : "@@ -1 +1 @@\n-  if (!required) throw new Error('missing table');\n+  if (!required) return [];\n");
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
+  });
+});
