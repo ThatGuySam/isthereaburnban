@@ -1,0 +1,339 @@
+import { createHash } from "node:crypto";
+import type { SourceHealth } from "../../src/shared/types";
+import type { Cadence } from "../../src/worker/sources/types";
+
+export const failures = [
+  "transport", "blocked", "moved", "gone", "stale-http",
+  "too-large", "rule-changed", "roster", "code", "parse",
+] as const;
+export type Failure = typeof failures[number];
+
+export function classifyFailure(error: string, sourceUrl?: string): Failure {
+  const response = error.match(/(https?:\/\/[^\s]+)\s*->\s*(?:blocked \()?HTTP \d+/i);
+  if (response && sourceUrl) {
+    try {
+      // These publishers use subdomains for the same service.
+      const domain = (url: string) => new URL(url).hostname.replace(/^www\./, "").match(
+        /[^.]+\.(?:co\.uk|org\.uk|gov\.uk|com\.au|[a-z]+)$/i,
+      )?.[0] ?? new URL(url).hostname;
+      if (domain(response[1]) !== domain(sourceUrl)) return "moved";
+    } catch {
+      // Old coverage can omit or truncate URLs.
+    }
+  }
+  if (/\bblocked\b|HTTP (?:401|403|451)\b|access denied|captcha|challenge page/i.test(error)) return "blocked";
+  if (/rule changed/i.test(error)) return "rule-changed";
+  if (/HTTP (?:404|410)\b/i.test(error)) return "gone";
+  if (/stale or undated HTTP response/i.test(error)) return "stale-http";
+  if (/exceeded [\d,]+ bytes/i.test(error)) return "too-large";
+  if (/missing \d+ counties|unexpected or duplicate county|no county roster/i.test(error)) return "roster";
+  if (/invalid redirect value|is not a function|cannot read properties of/i.test(error)) return "code";
+  if (/HTTP (?:408|429|5\d\d)\b|timed?\s*out|timeout|aborterror|aborted|socket|network|fetch failed|unable to connect|connection|ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|certificate/i.test(error)) return "transport";
+  return "parse";
+}
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const BACKOFF = [6, 24, 72];
+export const iso = (ms: number) => new Date(ms).toISOString();
+const time = (date?: string | null) => date ? Date.parse(date) : NaN;
+export const day = (ms: number) => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(ms);
+
+export type CoverageSource = Pick<SourceHealth,
+  "id" | "state" | "mode" | "ok" | "error" | "officialUrl" | "failedSince" | "lastAttemptedAt" | "lastSuccessfulAt"
+> & { sourceUrl?: string; cadence?: Cadence | null; failure?: Failure };
+
+type Status = "open" | "building" | "reviewing" | "accepted" | "repaired" | "recovered" | "manual" | "needs-sam";
+export type Attempt = {
+  n: number; at: string; builder: string; gate: string | null; review: string | null;
+};
+export type Probe = {
+  at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string; error?: string;
+};
+type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
+export type Handoff = {
+  schema: 1; key: string; sourceId: string; state: string; mode: CoverageSource["mode"];
+  cadence: Cadence; sourceUrl?: string; officialUrl?: string; adapterFiles: string[];
+  failure: Failure; error: string; fingerprint: string; failedSince: string;
+  lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
+  openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
+  probe?: Probe; localRun?: LocalResult;
+  history: Omit<Handoff, "history">[];
+  note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
+  liveFailures?: number; liveChecks?: string[];
+};
+
+export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
+export type BuildResult =
+  | { kind: "accepted" | "manual"; commit: string }
+  | { kind: "wait" | "failed" | "needs-sam"; reason: string };
+
+export type PassEffects = {
+  now(): number;
+  coverage(): Promise<CoverageSource[]>;
+  saveCoverage(sources: CoverageSource[]): void;
+  coverageFailures(error?: string): number;
+  handoffs(): Handoff[];
+  save(handoff: Handoff): void;
+  adapterFiles(id: string): string[];
+  triage(handoff: Handoff): Promise<{ probe?: Probe; localRun: LocalResult }>;
+  buildsToday(at: number): number;
+  build(handoff: Handoff): Promise<BuildResult>;
+  deployment(): Deployment | undefined;
+  deploy(sources: CoverageSource[]): Promise<void>;
+  regression(note: string): void;
+  digest(lines: string[]): void;
+  print(line: string): void;
+};
+
+export type PassOptions = {
+  source?: string; dryRun: boolean; autoDeploy: boolean; maxPerPass: number; maxPerDay: number;
+};
+
+function failureOf(source: CoverageSource): Failure {
+  return source.failure ?? classifyFailure(source.error ?? "", source.sourceUrl);
+}
+
+export function fingerprint(failure: Failure, error: string): string {
+  const normalized = error.toLowerCase().replace(/(https?:\/\/[^\s?#]+)\?[^\s]*/g, "$1")
+    .replace(/\d+/g, "#");
+  return createHash("sha256").update(`${failure}|${normalized}`).digest("hex").slice(0, 12);
+}
+
+function slots(cadence: Cadence, first: number, last: number, limit: number) {
+  if (!(last >= first)) return 0;
+  const firstHour = Math.floor((first - 7 * 60_000) / HOUR);
+  const lastHour = Math.floor((last - 7 * 60_000) / HOUR);
+  if (cadence.kind === "hourly") return Math.min(limit, 1 + lastHour - firstHour);
+
+  const clock = new Intl.DateTimeFormat("en-CA", {
+    timeZone: cadence.zone, dateStyle: "short", timeStyle: "short", hourCycle: "h23",
+  });
+  const found = new Set<string>();
+  for (let hour = lastHour; hour >= firstHour && found.size < limit; hour--) {
+    const at = hour * HOUR + 7 * 60_000;
+    const local = clock.format(at);
+    const hourOf = (ms: number) => Number(clock.formatToParts(ms).find(({ type }) => type === "hour")?.value);
+    const current = hourOf(at);
+    const previous = hourOf(at - HOUR);
+    const scheduled = cadence.hours.findLast((entry) => entry <= current);
+    // DST can skip a scheduled hour. The Worker polls when that local window first becomes due.
+    if (hour === firstHour || (scheduled !== undefined && (previous < scheduled || previous > current))) found.add(local);
+  }
+  return found.size;
+}
+
+export function ready(source: CoverageSource, now: number): boolean {
+  if (source.ok || source.mode === "manual" || !source.cadence || !source.error) return false;
+  const first = time(source.failedSince ?? source.lastAttemptedAt);
+  const last = time(source.lastAttemptedAt ?? source.failedSince);
+  const age = now - first;
+  if (!(age >= 0 && last >= first)) return false;
+
+  switch (failureOf(source)) {
+    case "rule-changed":
+    case "code": return true;
+    case "transport":
+    case "stale-http": return age >= DAY;
+    case "blocked": return age >= 3 * DAY;
+    case "parse": {
+      const hourly = source.cadence.kind === "hourly";
+      const required = hourly ? 3 : 2;
+      return (!hourly || age >= 3 * HOUR) && slots(source.cadence, first, last, required) >= required;
+    }
+    default: return slots(source.cadence, first, last, 2) >= 2;
+  }
+}
+
+export function terminal(status: Status): boolean {
+  return ["repaired", "recovered", "manual", "needs-sam"].includes(status);
+}
+
+function close(handoff: Handoff, status: Status, now: number, note?: string) {
+  Object.assign(handoff, { status, note, closedAt: iso(now) });
+}
+
+function reconcile(source: CoverageSource, old: Handoff | undefined, now: number, effects: PassEffects) {
+  if (old?.status === "accepted") return old;
+  if (source.mode === "manual" || source.ok) {
+    if (old && !terminal(old.status)) close(old, source.mode === "manual" ? "manual" : "recovered", now);
+    return old;
+  }
+  const { cadence, error } = source;
+  if (!cadence || !error) return old;
+  const failure = failureOf(source);
+  const hash = fingerprint(failure, error);
+  if (old?.fingerprint === hash && ["manual", "needs-sam"].includes(old.status)) return old;
+  if (old?.fingerprint === hash && !terminal(old.status)) {
+    Object.assign(old, { error, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
+      lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt });
+    if (old.status === "building" || old.status === "reviewing") {
+      old.status = "open";
+      old.note = "Previous pass interrupted";
+      if (old.attempts.length >= 3) old.attempts.pop();
+    }
+    return old;
+  }
+  const repeat = old?.status === "repaired" && old.fingerprint === hash &&
+    now - time(old.closedAt) <= 14 * DAY && time(source.lastAttemptedAt) > time(old.closedAt);
+  if (!repeat && !ready(source, now)) return old;
+
+  const { history = [], ...previous } = old ?? {};
+  const next: Handoff = {
+    schema: 1, key: `${source.id}:${hash}`, sourceId: source.id, state: source.state, mode: source.mode,
+    cadence, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, adapterFiles: effects.adapterFiles(source.id),
+    failure, error, fingerprint: hash, failedSince: source.failedSince ?? source.lastAttemptedAt ?? iso(now),
+    lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
+    openedAt: iso(now), status: "open", attempts: [], nextAttemptAt: iso(now),
+    history: old ? [...history, previous as Omit<Handoff, "history">] : [],
+  };
+  if (repeat) close(next, "needs-sam", now, "Same failure returned within 14 days of repair");
+  return next;
+}
+
+function verify(handoff: Handoff, source: CoverageSource, deploy: Deployment | undefined, now: number) {
+  if (handoff.status !== "accepted" || !deploy || time(deploy.at) <= time(handoff.acceptedAt)) return;
+  const checked = source.lastAttemptedAt;
+  if (!checked || time(checked) <= Math.max(time(deploy.at), time(handoff.acceptedAt))) return;
+  if (source.ok) {
+    close(handoff, "repaired", now);
+    return;
+  }
+  const checks = handoff.liveChecks ??= [];
+  if (!checks.includes(checked)) checks.push(checked);
+  if (checks.length < 2) return;
+  handoff.liveFailures = (handoff.liveFailures ?? 0) + 1;
+  handoff.liveChecks = [];
+  handoff.note = "Fix failed live";
+  if (handoff.liveFailures >= 2 || handoff.attempts.length >= 3) {
+    close(handoff, "needs-sam", now, handoff.note);
+  } else {
+    handoff.status = "open";
+    handoff.nextAttemptAt = iso(now + (BACKOFF[handoff.attempts.length - 1] ?? 6) * HOUR);
+  }
+}
+
+function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number) {
+  const lines: string[] = [];
+  for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
+    const { sourceId, status, commit, note, closedAt } = handoff;
+    if (status === "accepted" && commit) lines.push(`${sourceId}: accepted ${commit.slice(0, 12)}`);
+    if ((status === "needs-sam" && day(time(closedAt)) === day(now)) ||
+        note?.startsWith("Fix failed live") || note?.startsWith("mq2 ")) {
+      lines.push(`${sourceId}: ${note ?? status}`);
+    }
+  }
+  for (const source of sources) {
+    if (source.ok || source.mode !== "positive-only" || now - time(source.failedSince) <= 7 * DAY ||
+        handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status))) continue;
+    lines.push(`${source.id}: failed for over seven days`);
+  }
+  if (failures >= 6) lines.push("Coverage fetch failed for at least six consecutive passes");
+  return lines;
+}
+
+export async function runPass(options: PassOptions, effects: PassEffects) {
+  const started = effects.now();
+  const handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
+  let sources: CoverageSource[];
+  try {
+    sources = await effects.coverage();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const count = effects.coverageFailures(reason);
+    if (!options.dryRun) effects.digest(digestLines([...handoffs.values()], [], started, count));
+    throw error;
+  }
+  effects.coverageFailures();
+  effects.saveCoverage(sources);
+  if (options.source && !sources.some(({ id }) => id === options.source)) throw new Error(`Unknown coverage source: ${options.source}`);
+  const selected = options.source ? sources.filter(({ id }) => id === options.source) : sources;
+  const deployment = effects.deployment();
+  for (const source of selected) {
+    const handoff = reconcile(source, handoffs.get(source.id), started, effects);
+    if (!handoff) continue;
+    verify(handoff, source, deployment, started);
+    handoffs.set(source.id, handoff);
+    effects.save(handoff);
+  }
+  let regression: string | undefined;
+  if (deployment && started - time(deployment.at) <= 2 * HOUR) {
+    const baseline = new Set(deployment.healthy);
+    const newlyBroken = sources.find((source) => baseline.has(source.id) && !source.ok &&
+      time(source.lastAttemptedAt) > time(deployment.at) && failureOf(source) === "code");
+    const count = sources.filter((source) => source.mode !== "manual" && !source.ok).length;
+    if (newlyBroken) regression = `Deploy regression: ${newlyBroken.id} now fails with code`;
+    else if (count > deployment.failing.length + 5) regression = "Deploy regression: more than five additional sources are failing";
+    if (regression && !options.dryRun) effects.regression(regression);
+  }
+  const candidates = [...handoffs.values()].filter((entry) => entry.status === "open" &&
+    selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
+    time(entry.nextAttemptAt) <= started);
+  candidates.sort((left, right) => right.attempts.length - left.attempts.length ||
+    Number(right.mode === "full") - Number(left.mode === "full") || left.openedAt.localeCompare(right.openedAt));
+
+  let builds = 0;
+  for (const handoff of candidates) {
+    if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) break;
+    const triage = await effects.triage(handoff);
+    Object.assign(handoff, triage);
+    effects.save(handoff);
+    if (triage.localRun.ok) {
+      handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
+      effects.save(handoff);
+      effects.print(`${handoff.sourceId}: local run passed, waiting for another slot`);
+      continue;
+    }
+    if (triage.localRun.failure === "transport" && started - time(handoff.failedSince) < DAY) {
+      handoff.nextAttemptAt = iso(time(handoff.failedSince) + DAY);
+      effects.save(handoff);
+      effects.print(`${handoff.sourceId}: transport failure; waiting for 24 h`);
+      continue;
+    }
+    effects.print(`${handoff.sourceId}: ${options.dryRun ? "would build" : "build candidate"} (${handoff.failure})`);
+    if (options.dryRun) continue;
+    const latest = (await effects.coverage()).find(({ id }) => id === handoff.sourceId);
+    if (!latest) continue;
+    const refreshed = reconcile(latest, handoff, effects.now(), effects);
+    if (refreshed) {
+      handoffs.set(latest.id, refreshed);
+      effects.save(refreshed);
+    }
+    if (refreshed !== handoff || handoff.status !== "open" ||
+        fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
+
+    builds++;
+    const result = await effects.build(handoff);
+    const finished = effects.now();
+    switch (result.kind) {
+      case "accepted":
+      case "manual":
+        Object.assign(handoff, { commit: result.commit, acceptedAt: iso(finished), note: undefined });
+        if (result.kind === "manual") close(handoff, "manual", finished);
+        else handoff.status = "accepted";
+        break;
+      case "needs-sam": close(handoff, "needs-sam", finished, result.reason); break;
+      case "failed":
+      case "wait":
+        if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
+        else {
+          handoff.status = "open";
+          handoff.note = result.reason;
+          handoff.nextAttemptAt = iso(finished + (BACKOFF[Math.max(0, handoff.attempts.length - 1)] ?? 72) * HOUR);
+        }
+        break;
+    }
+    effects.save(handoff);
+  }
+  if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
+  if (options.dryRun) return;
+  const entries = [...handoffs.values()];
+  if (options.autoDeploy && !regression && entries.some((entry) =>
+    (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
+    (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
+  const lines = digestLines(entries, sources, effects.now(), 0);
+  if (regression) lines.push(regression);
+  effects.digest(lines);
+}
