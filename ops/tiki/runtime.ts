@@ -1595,11 +1595,32 @@ function status() {
   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now(), observedBuilder))} of ${maxPerDay}`);
 }
 
+function retry(id: string) {
+  if (!idPattern.test(id)) throw new Error("Invalid handoff ID");
+  const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
+  if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
+  const [handoff] = matches;
+  const receipt = recoverQueue();
+  const active = receipt?.job && "id" in receipt.stage && receipt.stage.id === id && isActive(jobStatus(receipt.job).state);
+  // An active legacy queue receipt cannot always be attributed to a handoff.
+  const legacyJob = read(jobFile)?.trim();
+  const legacy = load<{ id: string }>(builderReceipt);
+  if (active || (legacyJob && (!legacy || legacy.id === id))) throw new Error(`Cannot retry ${id} while its mq2 job is active`);
+  handoff.attempts = [];
+  handoff.nextAttemptAt = iso(Date.now());
+  if (handoff.status === "needs-sam" && !handoff.remoteCommit) {
+    Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
+  }
+  saveHandoff(handoff);
+  console.log(`Retry reset for ${id}`);
+}
+
 export async function main(args: string[]) {
   const [action, ...flags] = args;
   if (action === "status") return status();
   if (action === "selftest" && !flags.length) return selftest();
-  if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status or deploy");
+  if (action === "retry" && flags.length === 1) return retry(flags[0]);
+  if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status, selftest, retry ID or deploy");
   const forceReviewed = action === "deploy" && flags[0] === "--force-reviewed" ? flags[1] : undefined;
   if (action === "deploy" && flags.length && (flags.length !== 2 || !forceReviewed || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(forceReviewed))) {
     throw new Error("Use ops/tiki/repair deploy [--force-reviewed COMMIT]");
