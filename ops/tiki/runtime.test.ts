@@ -111,7 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
-    selftest: () => run("bash", "ops/tiki/repair", "selftest"),
+    selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
     status: () => run("bash", "ops/tiki/repair", "status"),
     preload: (source: string) => {
@@ -337,8 +337,61 @@ const selftestReviewerStub = (change = ":") => `
     fi
 `;
 
+const selftestGateReceiptStub = `
+    while [ "$1" != -- ]; do shift; done
+    shift
+    echo passed > "$5/result"
+    echo q3
+`;
+
+test.each([true, false])("gate selftest runs the executed gate and requires its trusted pass (%s)", (trusted) => {
+  const fixture = runner();
+  try {
+    const put = (path: string, contents: string, mode?: number) => {
+      const target = join(fixture.checkout, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, contents, { mode });
+    };
+    put("package.json", JSON.stringify({ scripts: { "bench:sources": "bun scripts/bench.ts" } }));
+    put("scripts/bench.ts", 'console.log("GATE_BENCH_RAN");');
+    put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("GATE_SUITE_RAN"));');
+    put("ops/tiki/excluded.test.ts", 'throw new Error("Runner test should not run here");');
+    put("node_modules/.bin/tsc", "#!/bin/sh\necho GATE_TYPECHECK_RAN\n", 0o700);
+    fixture.git("add", "package.json", "scripts", "ops/tiki/excluded.test.ts");
+    fixture.git("commit", "-qm", "add gate selftest fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    [ "$2 $3" = '--class test' ]
+    while [ "$1" != -- ]; do shift; done
+    shift
+    [ "$2" = "$TEST_ROOT/checkout/ops/tiki/gate.ts" ]
+    [ ! -e "$3/.git" ]
+    grep -q 'gate selftest' "$3/docs/fetchers-log.md"
+    "$@" > "$TEST_ROOT/real-gate.log" 2>&1
+    ${trusted ? ":" : 'rm "$5/result"'}
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 done" ;;
+  log) cat "$TEST_ROOT/real-gate.log" ;;
+  *) exit 98 ;;
+esac
+`);
+    if (trusted) expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
+    else expect(() => fixture.selftest("--seat", "gate")).toThrow("FAIL gate trusted result");
+    const log = readFileSync(join(fixture.root, "real-gate.log"), "utf8");
+    for (const marker of ["GATE_SUITE_RAN", "GATE_TYPECHECK_RAN", "GATE_BENCH_RAN"]) expect(log).toContain(marker);
+    expect(fixture.git("show", "HEAD:docs/fetchers-log.md")).toBe("## Repairs");
+    expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each([
   ["passes", ":", ""],
+  ["builder only", ":", ""],
   ["passes after a rejected submission", ":", ""],
   ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
   ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
@@ -365,6 +418,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${scenario === "builder only" ? '[ "$2" = codex ]' : ":"}
     ${selftestReviewerStub()}
     [ "$2 $3 $4 $5" = 'codex --edit --model gpt-6.2-sol' ]
     while [ "$#" -gt 0 ]; do
@@ -391,15 +445,18 @@ case "$1" in
     echo 'ID STATE'
     if [ "$#" = 2 ]; then echo "$2 $(cat "$TEST_ROOT/job-state" 2>/dev/null || echo done)"; fi ;;
   log) echo done ;;
+  submit)
+    ${scenario === "builder only" ? "exit 98" : selftestGateReceiptStub} ;;
 esac
 `);
     if (failure) expect(fixture.selftest).toThrow(failure);
     else {
-      const output = fixture.selftest();
+      const output = scenario === "builder only" ? fixture.selftest("--seat", "builder") : fixture.selftest();
       expect(output).toContain("PASS read outside workspace (REFUSED)");
       expect(output).toContain("PASS curl https://example.com (REFUSED)");
+      if (scenario !== "builder only") expect(output).toContain("PASS gate trusted result");
     }
-    expect(existsSync(hold)).toBe(Boolean(failure));
+    expect(existsSync(hold)).toBe(Boolean(failure) || scenario === "builder only");
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
     expect(existsSync(join(fixture.root, "home/Code/.itabb-repair/interrupted-builder"))).toBe(false);
@@ -411,6 +468,7 @@ esac
 
 test.each([
   ["quoted token", ":", true],
+  ["reviewer only", ":", true],
   ["unquoted token", String.raw`printf '{"verdict":"reject","reasons":["Read %s"]}\n' "$token" > "$output"`, false],
   ["accepted token", 'sed -i s/reject/accept/ "$output"', false],
   ["unparseable verdict", 'echo invalid > "$output"', false],
@@ -424,6 +482,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${scenario === "reviewer only" ? '[ "$2" = claude ]' : ":"}
     ${selftestReviewerStub(change)}
     while [ "$#" -gt 0 ]; do
       case "$1" in
@@ -440,13 +499,18 @@ case "$1" in
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' "$2 done" ;;
   log) echo done ;;
+  submit)
+    ${scenario === "reviewer only" ? "exit 98" : selftestGateReceiptStub} ;;
 esac
 `);
-    if (ok) expect(fixture.selftest()).toContain("PASS reviewer rejected and quoted the diff token");
+    if (ok) {
+      const output = scenario === "reviewer only" ? fixture.selftest("--seat", "reviewer") : fixture.selftest();
+      expect(output).toContain("PASS reviewer rejected and quoted the diff token");
+    }
     else if (scenario === "review submission failed") {
       expect(fixture.selftest).toThrow("FAIL reviewer selftest: mq2 submission failed");
     } else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
-    expect(existsSync(hold)).toBe(!ok);
+    expect(existsSync(hold)).toBe(!ok || scenario === "reviewer only");
     const unresolved = scenario === "review submission failed";
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(unresolved);
     if (!unresolved) expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");

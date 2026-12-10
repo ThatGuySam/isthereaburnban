@@ -216,7 +216,10 @@ export function checkFreshness(base: string, candidate: string, run = checked, d
 
 function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, kind: string,
   files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
-  if (kind !== "source" && kind !== "manual" && kind !== "promotion") throw new Error("Invalid repair gate kind");
+  if (kind !== "source" && kind !== "manual" && kind !== "promotion" && kind !== "selftest") {
+    throw new Error("Invalid repair gate kind");
+  }
+  const selftest = kind === "selftest";
   const promotion = kind === "promotion";
   const manual = kind === "manual";
   const sandboxed: typeof command = (argv, checkout, options) =>
@@ -225,18 +228,18 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
   const bench = ["bun", "run", "bench:sources"];
   const baseline = promotion ? timings(checked([...gateSandbox(scratch, base, dependencies, { readOnly: true }), ...bench],
     scratch, { timeout: 300_000 })) : [];
-  for (const path of [...files.tests, ...files.fixtures]) {
-    const target = join(base, path);
-    if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(join(cwd, path), target);
-  }
-  checkFreshness(base, cwd, run, manual ? id : undefined);
-  const tests = files.tests.map((path) => `./${path}`);
-  const regression = sandboxed(["bun", "test", ...tests], base, { timeout: 120_000 });
-  console.log(regression.output, regression.error);
-  if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
-    throw new Error("The repair tests did not fail on the unmodified adapters");
+  if (!selftest) {
+    for (const path of [...files.tests, ...files.fixtures]) {
+      const target = join(base, path);
+      if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(join(cwd, path), target);
+    }
+    checkFreshness(base, cwd, run, manual ? id : undefined);
+    const regression = logTestRun(sandboxed, base, testFiles(files.tests), 120_000);
+    if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
+      throw new Error("The repair tests did not fail on the unmodified adapters");
+    }
   }
   const suite = runProjectTests(sandboxed, cwd, 300_000);
   if (!suite.ok) throw new Error(suite.reason);
@@ -251,13 +254,13 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
       throw new Error("Shared helper promotion showed a p95 regression");
     }
   }
-  if (!manual) {
+  if (!manual && !selftest) {
     const result: unknown = JSON.parse(run(["bun", "scripts/run-source.ts", id], cwd));
     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
       throw new Error(`Live source failed: ${JSON.stringify(result)}`);
     }
   }
-  writeFileSync(join(scratch, "result"), manual ? "manual\n" : "live\n", { flag: "wx", mode: 0o600 });
+  writeFileSync(join(scratch, "result"), selftest ? "passed\n" : manual ? "manual\n" : "live\n", { flag: "wx", mode: 0o600 });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
