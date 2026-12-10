@@ -291,6 +291,94 @@ function queueBuilder(fixture: ReturnType<typeof runner>) {
   `);
 }
 
+function finishQueuedBuilder(fixture: ReturnType<typeof runner>) {
+  const marker = readFileSync(join(fixture.root, "launcher-path"), "utf8").trim();
+  writeFileSync(marker, "started\n");
+  writeFileSync(join(fixture.root, "q1.status"), "done\n");
+}
+
+test("a digest publishes while a builder queues and its candidate lands on the new base", () => {
+  const fixture = runner();
+  try {
+    const now = Date.parse("2026-12-10T20:00:00Z");
+    fixture.clock(0, now, 1);
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "config"), "DIGEST_HOUR=0\n");
+    writeFileSync(join(fixture.state, "digest/last-sent"), day(now));
+    queueBuilder(fixture);
+    fixture.pass(1);
+    expect(fixture.status()).toContain("mq2 q1 queued");
+    rmSync(join(fixture.state, "digest/last-sent"));
+
+    fixture.pass(0);
+    const ref = "refs/remotes/origin/v2-cloudflare";
+    expect(fixture.git("show", `${ref}:docs/repair-status.md`)).toContain("mq2 q1 queued");
+    expect(fixture.status()).toContain("mq2 q1 queued");
+    const digestCommit = fixture.git("rev-parse", ref);
+
+    finishQueuedBuilder(fixture);
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(false);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(fixture.git("rev-parse", `${ref}^`)).toBe(digestCommit);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("another session can fetch and add a worktree while a builder is queued", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    const other = join(fixture.root, "other-checkout");
+    fixture.git("worktree", "add", "--detach", other);
+    fixture.git("--git-dir", join(fixture.root, "remote"), "update-ref", "refs/heads/from-another-session",
+      fixture.git("rev-parse", "HEAD"));
+    fixture.git("-C", other, "fetch", "origin");
+    fixture.git("commit", "--allow-empty", "-qm", "advance local branch");
+
+    finishQueuedBuilder(fixture);
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(false);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(existsSync(other)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a real hook edit during a queued build holds repairs while coverage keeps running", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    queueBuilder(fixture);
+    fixture.pass(1);
+    const hook = join(fixture.checkout, ".git/hooks/post-checkout");
+    writeFileSync(hook, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+    finishQueuedBuilder(fixture);
+    fixture.pass(0);
+    expect(existsSync(join(fixture.state, "git-metadata-hold.json"))).toBe(true);
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+
+    const date = Number(readFileSync(join(fixture.root, "now"), "utf8")) + 3_600_000;
+    fixture.clock(0, date);
+    fixture.pass(1);
+    expect(existsSync(join(fixture.state, "coverage", `${iso(date)}.json`))).toBe(true);
+    expect(readFileSync(join(fixture.state, "passes", iso(date), "status.md"), "utf8")).toContain("Git metadata changed");
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+
+    writeFileSync(join(fixture.root, "bin/curl"), "#!/bin/sh\necho offline >&2\nexit 1\n");
+    fixture.clock(0, date + 3_600_000);
+    expect(() => fixture.pass(0)).toThrow("offline");
+    expect(JSON.parse(readFileSync(join(fixture.state, "coverage-failures.json"), "utf8")).count).toBe(1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a queued builder survives two passes without retriage or a budget charge and lands on adoption", () => {
   const fixture = runner();
   try {
