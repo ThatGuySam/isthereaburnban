@@ -300,13 +300,13 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()).toMatchObject({ status: "open", nextAttemptAt: iso(NOW), attempts: [] });
   });
 
-  test("automatic deploy waits when less than 30 minutes remain", async () => {
+  test("automatic deploy waits when the gate and deploy cannot both fit", async () => {
     const run = harness();
     run.result({ kind: "accepted", commit: "a".repeat(40) });
     const build = run.effects.build;
     run.effects.build = async (item) => {
       const result = await build(item);
-      run.delay(41 / 60);
+      run.delay(16 / 60);
       return result;
     };
     await run.run({ autoDeploy: true });

@@ -291,18 +291,37 @@ test.each([false, true])("a failed push retries on the next pass without another
   }
 });
 
-test("automatic deploy permits unrelated branch updates", () => {
+test("deploy uses a fresh worktree after the gate, including on unrelated tips", () => {
   const fixture = runner();
   try {
     fixture.mq(`#!/bin/sh
+set -eu
 case "$1" in
-  submit) echo q1 ;;
+  submit)
+    class=$3
+    deploy_path=$7
+    while [ "$1" != -- ]; do shift; done
+    shift
+    if [ "$class" = test ]; then
+      printf '%s' "$4" > "$TEST_ROOT/gated-path"
+      echo changed > "$4/package.json"
+      rm "$4/node_modules"
+      ln -s "$TEST_ROOT" "$4/node_modules"
+      echo passed > "$5/result"
+    else
+      [ ! -e "$(cat "$TEST_ROOT/gated-path")" ]
+      [ ! -e "$deploy_path/package.json" ]
+      [ "$(readlink "$deploy_path/node_modules")" = "$TEST_ROOT/checkout/node_modules" ]
+      touch "$TEST_ROOT/deployed"
+    fi
+    echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
   log) echo done ;;
 esac
 `);
     const deployed = join(fixture.state, "deploy/last.json");
     fixture.deploy(true);
+    expect(existsSync(join(fixture.root, "deployed"))).toBe(true);
     expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
     writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
     fixture.git("add", "unrelated.md");
@@ -310,6 +329,23 @@ esac
     fixture.git("push", "-q", "origin", "v2-cloudflare");
     fixture.deploy(true);
     expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy refuses a gate job without its trusted result", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+case "$1" in
+  submit) [ "$3" = test ] || touch "$TEST_ROOT/unexpected-deploy"; echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo passed ;;
+esac
+`);
+    expect(() => fixture.deploy()).toThrow("without a valid result file");
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
   } finally {
     fixture.cleanup();
   }
@@ -374,6 +410,8 @@ set -eu
 case "$1" in
   submit)
     if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
+    while [ "$1" != -- ]; do shift; done
+    echo passed > "$6/result"
     echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
     echo q1 ;;
   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;

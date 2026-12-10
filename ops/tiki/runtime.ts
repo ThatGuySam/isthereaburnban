@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
-import { gateSandbox, gateScratch } from "./gate-sandbox";
-import { BUILDER_MINUTES, DEPLOY_MINUTES, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, iso,
+import { gateScratch } from "./gate-sandbox";
+import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, iso,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -786,7 +786,7 @@ function regression(note: string) {
 }
 
 async function deploy(sources?: CoverageSource[]) {
-  if (!canStart(DEPLOY_MINUTES)) return;
+  if (!canStart(DEPLOY_WINDOW)) return;
   if (existsSync(metadataHold)) throw new Error(metadataReason);
   if (queueUnresolved()) throw new Error("mq2 previous job still active");
   const active = join(state, "deploy", "in-progress.json");
@@ -808,19 +808,29 @@ async function deploy(sources?: CoverageSource[]) {
     }
   }
   const path = join(worktrees, `deploy-${started}`);
+  const gatePath = `${path}-gate`;
   const log = join(pass, "deploy-gate.log");
+  const dependencies = realpathSync(join(repo, "node_modules"));
   mkdirSync(pass, { recursive: true, mode: 0o700 });
-  createWorktree(path, base);
+  createWorktree(gatePath, base);
   let scratch: string | undefined;
   try {
     scratch = gateScratch(pass);
-    const sandbox = gateSandbox(scratch, path, [path], realpathSync(join(repo, "node_modules")));
-    const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
-      "--", ...sandbox, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], GATE_MINUTES, log);
+    const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", repo,
+      "--", process.execPath, join(repo, "ops/tiki/gate.ts"), "--deploy", gatePath, scratch, dependencies], GATE_MINUTES, log,
+      { minutesAfter: DEPLOY_MINUTES });
     if (failure === budgetReason) return;
     if (failure) throw new Error(failure);
+    if (read(join(scratch, "result")) !== "passed\n") throw new Error("Deploy gate completed without a valid result file");
+    removeWorktree(gatePath);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
+    if (!canStart(DEPLOY_MINUTES)) return;
+    createWorktree(path, base);
+    const link = join(path, "node_modules");
+    if (readlinkSync(link) !== dependencies || realpathSync(link) !== dependencies) {
+      throw new Error("Deploy worktree has unexpected dependencies");
+    }
     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
       "--cwd", path, "--", "bun", "run", "deploy"], DEPLOY_MINUTES, join(pass, "deploy.log"), {
       beforeSubmit: () => { save(active, { at: iso(Date.now()), commit: base }); },
@@ -834,6 +844,7 @@ async function deploy(sources?: CoverageSource[]) {
   } finally {
     if (!queueUnresolved()) {
       if (scratch) rmSync(scratch, { recursive: true, force: true });
+      removeWorktree(gatePath);
       removeWorktree(path);
     }
   }
