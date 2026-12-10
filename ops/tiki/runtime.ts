@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
-import { day, failures, finishBuild, iso, runPass, terminal, verify, type BuildResult, type CoverageSource,
+import { day, failures, finishBuild, iso, PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource,
   type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
 
 const home = homedir();
@@ -21,6 +21,9 @@ const idPattern = /^[a-z0-9][a-z0-9-]*$/;
 const activeJobs = new Set(["queued", "starting", "running", "paused", "cancelling"]);
 const MINUTE = 60_000;
 const started = Date.now();
+const passDeadline = started + PASS_LIMIT;
+const inTime = () => Date.now() < passDeadline;
+const budgetReason = "Pass time budget reached";
 const pass = join(state, "passes", iso(started));
 const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
 
@@ -236,34 +239,49 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
 
 const jobFile = join(state, "job");
 function jobStatus(job: string) {
-  return checked(["mq2", "status", job], repo).split("\n")[1]?.trim().split(/\s+/)[1];
+  return checked(["mq2", "status", job], repo, { timeout: 5_000 }).split("\n")[1]?.trim().split(/\s+/)[1];
+}
+
+export async function waitForJob(deadline: number, effects: {
+  now(): number; status(): string; cancel(): void; sleep(ms: number): Promise<unknown>;
+}) {
+  let cancelDeadline: number | undefined;
+  while (true) {
+    const now = effects.now();
+    if (cancelDeadline && now >= cancelDeadline) return { expired: true };
+    const status = effects.status();
+    if (!activeJobs.has(status)) return { status, expired: cancelDeadline !== undefined || effects.now() >= deadline };
+    if (!cancelDeadline && effects.now() >= deadline) {
+      cancelDeadline = effects.now() + 30_000;
+      effects.cancel();
+    }
+    await effects.sleep(Math.max(0, Math.min(10_000, (cancelDeadline ?? deadline) - effects.now())));
+  }
 }
 
 async function queue(args: string[], minutes: number, log: string) {
-  const remaining = started + 76 * MINUTE - Date.now();
-  if (remaining < MINUTE) return "mq2 pass time budget reached";
-  const job = checked(["mq2", ...args], repo).trim();
+  if (passDeadline - Date.now() < MINUTE) return budgetReason;
+  const job = checked(["mq2", ...args], repo, { timeout: 10_000 }).trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
   write(jobFile, job + "\n");
-  const deadline = Date.now() + Math.min(minutes * MINUTE, remaining);
-  let expired = false;
-  while (true) {
-    const status = jobStatus(job);
-    if (!status) throw new Error(`mq2 returned no state for ${job}`);
-    if (!activeJobs.has(status)) {
-      const output = command(["mq2", "log", job], repo).output;
-      write(log, output);
-      rmSync(jobFile, { force: true });
-      if (status === "done" && !expired) return;
-      const limit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
-      return `mq2 ${job} ${limit ? "seat limit" : expired ? "time limit" : status}; see ${log}`;
-    }
-    if (!expired && Date.now() >= deadline) {
-      checked(["mq2", "cancel", job], repo);
-      expired = true;
-    }
-    await new Promise((done) => setTimeout(done, 10_000));
-  }
+  const deadline = Math.min(Date.now() + minutes * MINUTE, passDeadline);
+  const { status, expired } = await waitForJob(deadline, {
+    now: Date.now,
+    status: () => {
+      const status = jobStatus(job);
+      if (!status) throw new Error(`mq2 returned no state for ${job}`);
+      return status;
+    },
+    cancel: () => { command(["mq2", "cancel", job], repo, { timeout: 5_000 }); },
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+  });
+  if (!status) return `mq2 ${job} still active after the cancellation wait`;
+  const output = command(["mq2", "log", job], repo, { timeout: 5_000 }).output;
+  write(log, output);
+  rmSync(jobFile, { force: true });
+  if (status === "done" && !expired) return;
+  const limit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
+  return `mq2 ${job} ${limit ? "seat limit" : expired ? "time limit" : status}; see ${log}`;
 }
 
 function tip() {
@@ -525,11 +543,14 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
     }
+    if (!inTime()) return { kind: "wait", reason: budgetReason };
     if (tip() !== base) return { kind: "wait", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
+    if (!inTime()) return { kind: "wait", reason: budgetReason };
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
     if (!reviewedCommit(commit, pending)) throw new Error("Commit changed the reviewed tree or base");
+    if (!inTime()) return { kind: "wait", reason: budgetReason };
     save(pendingFile, { ...pending, commit });
     const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
       "--", ...pending.paths], candidate, { timeout: 180_000 });
@@ -574,7 +595,7 @@ async function recoverLandings() {
   }
 }
 
-async function promote(sources: CoverageSource[], builds: number) {
+async function promote(sources: CoverageSource[], builds: number, takeProbe: () => boolean) {
   const result: Handoff[] = [];
   const deployed = deployment();
   for (const file of promotionFiles()) {
@@ -607,8 +628,10 @@ async function promote(sources: CoverageSource[], builds: number) {
       item.status = "open";
       item.attempts.pop();
     }
+    if (!takeProbe()) break;
     builds++;
-    Object.assign(item, await triage(item));
+    Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
+    if (!inTime()) break;
     await finishBuild(item, build, Date.now);
     saveHandoff(item);
   }
@@ -626,6 +649,7 @@ function regression(note: string) {
 }
 
 async function deploy(sources?: CoverageSource[]) {
+  if (!inTime()) throw new Error(budgetReason);
   if (existsSync(metadataHold)) throw new Error(metadataReason);
   const active = join(state, "deploy", "in-progress.json");
   if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
@@ -640,6 +664,7 @@ async function deploy(sources?: CoverageSource[]) {
     if (failure) throw new Error(failure);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
+    if (passDeadline - Date.now() < MINUTE) throw new Error(budgetReason);
     save(active, { at: iso(Date.now()), commit: base });
     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
       "--cwd", path, "--", "bun", "run", "deploy"], 30, join(pass, "deploy.log"));
@@ -654,7 +679,7 @@ async function deploy(sources?: CoverageSource[]) {
 }
 
 function digest(lines: string[]) {
-  if (existsSync(metadataHold)) return;
+  if (!inTime() || existsSync(metadataHold)) return;
   const now = Date.now();
   const date = day(now);
   const folder = join(state, "digest");
@@ -678,11 +703,12 @@ function digest(lines: string[]) {
     return;
   }
   const checkout = join(worktrees, `digest-${started}`);
-  // A failed push leaves the local digest for inspection and avoids a second commit that day.
-  write(last, date + "\n");
   createWorktree(checkout, base);
   try {
     write(join(checkout, target), body);
+    if (!inTime()) return;
+    // A failed push leaves the local digest for inspection and avoids a second commit that day.
+    write(last, date + "\n");
     console.log(checked(["mq2", "commit", "-m", "docs: update repair status", "--branch", baseBranch,
       "--", target], checkout, { timeout: 180_000 }));
   } finally {
@@ -734,5 +760,5 @@ export async function main(args: string[]) {
     },
     triage, buildsToday, build, deployment, deploy, regression, promote, digest, print: console.log,
   };
-  await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects);
+  await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
 }
