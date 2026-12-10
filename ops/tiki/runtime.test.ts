@@ -733,7 +733,7 @@ test("retry validates the handoff and refuses its active mq2 job", () => {
   }
 });
 
-test("retry clears attempts and backoff on an exhausted handoff", () => {
+test("retry clears attempts, backoff and seat-limit retries on an exhausted handoff", () => {
   const fixture = runner();
   try {
     const now = Date.now();
@@ -743,6 +743,7 @@ test("retry clears attempts and backoff on an exhausted handoff", () => {
     Object.assign(handoff, {
       status: "needs-sam", note: "Repair attempt budget exhausted", closedAt: iso(now),
       nextAttemptAt: iso(now + 24 * 3_600_000),
+      seatLimitRetries: ["builder-retry-1", "reviewer-retry-2", "builder-retry-3"],
       attempts: [1, 2, 3].map((n) => ({ n, at: iso(now), builder: `builder-${n}`, gate: null, review: null })),
     });
     mkdirSync(join(fixture.state, "closed"));
@@ -752,6 +753,7 @@ test("retry clears attempts and backoff on an exhausted handoff", () => {
     const retried = fixture.handoff("handoffs");
     expect(retried).toMatchObject({ status: "open", attempts: [], nextAttemptAt: iso(now), key: handoff.key });
     expect(retried.closedAt).toBeUndefined();
+    expect(retried.seatLimitRetries).toBeUndefined();
     expect(existsSync(join(fixture.state, "closed", `${fixture.id}.json`))).toBe(false);
   } finally {
     fixture.cleanup();
@@ -1280,6 +1282,49 @@ test("six consecutive mq2 submission errors publish a queue hold until a success
     expect(fixture.status()).not.toContain("Hold: queue");
     expect(digest()).not.toContain("mq2 submission failed in 6 consecutive repair passes");
     expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(digest());
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["existing hold", "renewed failure"])("queue hold clears on a clean pass after 24 idle hours (%s)", (scenario) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    const idleLimit = 24 * 3_600_000;
+    const renewed = scenario === "renewed failure";
+    const heldAt = renewed ? now - idleLimit : now;
+    writeFileSync(join(fixture.state, "mq2-submission-failures.json"),
+      JSON.stringify({ count: 6, lastPass: heldAt, heldAt: iso(heldAt) }));
+    landCandidate(fixture, "exit 96", undefined, "exit 1");
+    if (renewed) {
+      fixture.clock(0, now);
+      heldPass(fixture, 1);
+    }
+
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources[0].ok = true;
+    const healthy = JSON.stringify(coverage);
+    writeFileSync(coveragePath, healthy);
+    fixture.clock(0, now + idleLimit - 60_000);
+    heldPass(fixture, 1);
+    expect(fixture.status()).toContain(`Hold: queue (started ${iso(heldAt)})`);
+
+    fixture.clock(0, now + idleLimit);
+    writeFileSync(coveragePath, "{}");
+    expect(() => fixture.pass(1)).toThrow("Invalid coverage response");
+    expect(fixture.status()).toContain("Hold: queue");
+
+    fixture.clock(0, now + idleLimit + 60_000);
+    writeFileSync(coveragePath, healthy);
+    fixture.pass(1);
+    expect(fixture.status()).not.toContain("Hold: queue");
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    expect(published).not.toContain("mq2 submission failed in 6 consecutive repair passes");
+    const agents = join(fixture.root, "agents");
+    if (renewed) expect(readFileSync(agents, "utf8")).toBe("codex\n");
+    else expect(existsSync(agents)).toBe(false);
   } finally {
     fixture.cleanup();
   }
