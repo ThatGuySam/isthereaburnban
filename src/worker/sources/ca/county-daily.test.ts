@@ -163,6 +163,20 @@ test("San Bernardino County Fire's explicit status table preserves its division 
   await expect(countyFire.parse(now, countyFire.raw.replace("You MUST obtain", "You can obtain"))).rejects.toThrow("missing permit policy");
 });
 
+test("San Bernardino County Fire reads its status table when the page is close to 3 MB", async () => {
+  const initialFetch = globalThis.fetch;
+  // Measured 2,828,462 bytes on 2026-12-09; the default 2 MB cap rejected it.
+  const body = `<!--${"x".repeat(2_900_000)}-->${countyFire.raw}`;
+  globalThis.fetch = async () => new Response(body, { headers: { "content-type": "text/html" } });
+  try {
+    const result = await sanBernardinoFire.fetch({ now: new Date("2026-12-09T20:00:00Z") });
+    expect(result.rows).toHaveLength(5);
+  } finally {
+    globalThis.fetch = initialFetch;
+  }
+});
+
+
 test("reviewed rules use recurring status, have a seasonal boundary, and reject changed evidence", async () => {
   for (const { source, parse } of localFixtures) {
     const isBackyardPermit = source.id === "ca-monterey-bay-backyard-permits";
