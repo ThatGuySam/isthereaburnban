@@ -5,7 +5,7 @@ import { COUNTY_BY_FIPS, countiesInState } from "../counties";
 import type { Env } from "../env";
 import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
-import { BlockedError, type Validators } from "./lib/http";
+import { BlockedError, HttpError, type Validators } from "./lib/http";
 import type { SourceInput } from "./merge";
 import { SOURCES } from "./registry";
 import { reviewCovers, RuleChangedError } from "./statutory-fallback";
@@ -183,7 +183,9 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
     }
   } catch (reason) {
     health.failure = classifyFailure(reason, source);
-    if (deferTransient && health.failure === "transport") return "deferred";
+    const rateLimited = reason instanceof HttpError ? reason.status === 429
+      : typeof reason === "string" && reason.endsWith(" -> HTTP 429");
+    if (deferTransient && health.failure === "transport" && !rateLimited) return "deferred";
     health.error = errorText(reason);
     // State adapters may reject a partial roster before returning normalized rows.
     const missing = source.mode === "full" && /full edition missing (\d+) counties/.exec(health.error);
