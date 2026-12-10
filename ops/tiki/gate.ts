@@ -164,10 +164,11 @@ export function checkFreshness(base: string, candidate: string, run = checked) {
 function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, promotion: boolean,
   files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
   const sandboxed: typeof command = (argv, checkout, options) =>
-    command([...gateSandbox(scratch, checkout, [cwd, base], dependencies), ...argv], scratch, options);
+    command([...gateSandbox(scratch, checkout, dependencies), ...argv], scratch, options);
   const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
   const bench = ["bun", "run", "bench:sources"];
-  const baseline = promotion ? timings(run(bench, base, { timeout: 300_000 })) : [];
+  const baseline = promotion ? timings(checked([...gateSandbox(scratch, base, dependencies, { readOnly: true }), ...bench],
+    scratch, { timeout: 300_000 })) : [];
   for (const path of [...files.tests, ...files.fixtures]) {
     const target = join(base, path);
     if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
@@ -210,7 +211,7 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--deploy") {
     const [, , , checkout, scratch, dependencies] = process.argv;
-    console.log(checked([...gateSandbox(scratch, checkout, [checkout], dependencies),
+    console.log(checked([...gateSandbox(scratch, checkout, dependencies, { linked: true }),
       "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], scratch, { timeout: 24 * 60_000 }));
     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
     process.exit(0);

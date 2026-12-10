@@ -8,7 +8,7 @@ export function gateScratch(folder: string) {
   return scratch;
 }
 
-export function gateSandbox(scratch: string, checkout: string, worktrees: string[], dependencies: string) {
+export function gateSandbox(scratch: string, checkout: string, dependencies: string, options?: { linked?: boolean; readOnly?: boolean }) {
   const home = join(scratch, "home");
   const temp = join(scratch, "tmp");
   const bunBin = dirname(process.execPath);
@@ -19,10 +19,8 @@ export function gateSandbox(scratch: string, checkout: string, worktrees: string
       "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/home", "--tmpfs", "/run/user", "--tmpfs", "/tmp",
       "--ro-bind", bunBin, bunBin, "--ro-bind", dependencies, dependencies,
       "--bind", home, home, "--bind", temp, temp,
-      ...worktrees.flatMap((worktree) => [
-        "--bind", worktree, worktree,
-        "--ro-bind", join(worktree, ".git"), join(worktree, ".git"),
-      ]),
+      options?.readOnly ? "--ro-bind" : "--bind", checkout, checkout,
+      ...(options?.linked ? ["--ro-bind", join(checkout, ".git"), join(checkout, ".git")] : []),
       "--chdir", checkout, "--",
   ];
 }
