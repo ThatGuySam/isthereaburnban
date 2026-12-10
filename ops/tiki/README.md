@@ -32,6 +32,8 @@ After fixing the launcher, run `ops/tiki/repair selftest` on Tiki. It submits th
 
 Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
 
+After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and make it eligible immediately. The runner refuses the reset while that handoff has an active mq2 job.
+
 ### Reviewed landing
 
 The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It verifies the local commit's tree and parent before pushing and checks the candidate's files on the remote tip afterward. Changes to those files that differ from the reviewed tree record the remote SHA and send the handoff to `needs-sam`. If the base moved before landing and every candidate path and the reviewed diff are unchanged, the runner keeps the review and runs the executed gate on the new base. A retry at the same base reuses the gate result. Recovery can find the reviewed commit after unrelated commits land on top. If the landing ends up on a different parent from the executed gate's base, the handoff records `deployGateRequired`. Every deploy, including automatic deploys and a manually approved override, must pass the deploy gate on the current remote tip.

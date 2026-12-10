@@ -112,6 +112,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     selftest: () => run("bash", "ops/tiki/repair", "selftest"),
+    retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
     status: () => run("bash", "ops/tiki/repair", "status"),
     preload: (source: string) => {
       put(join(root, "preload.ts"), source);
@@ -618,6 +619,46 @@ test("a builder queued over 24 hours is cancelled and reported without an attemp
     fixture.pass(0);
     expect(readFileSync(join(fixture.state, "digest", `${day(publish)}.md`), "utf8"))
       .toContain("cancelled after 24 hours in queue");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("retry validates the handoff and refuses its active mq2 job", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 1);
+    queueBuilder(fixture);
+    fixture.pass();
+    expect(() => fixture.retry("../outside")).toThrow("Usage: repair");
+    expect(() => fixture.retry("unknown")).toThrow("No unique readable handoff for unknown");
+    expect(() => fixture.retry(fixture.id)).toThrow("while its mq2 job is active");
+    expect(fixture.handoff("handoffs").status).toBe("building");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("retry clears attempts and backoff on an exhausted handoff", () => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    fixture.pass(0);
+    const handoff = fixture.handoff("handoffs");
+    Object.assign(handoff, {
+      status: "needs-sam", note: "Repair attempt budget exhausted", closedAt: iso(now),
+      nextAttemptAt: iso(now + 24 * 3_600_000),
+      attempts: [1, 2, 3].map((n) => ({ n, at: iso(now), builder: `builder-${n}`, gate: null, review: null })),
+    });
+    mkdirSync(join(fixture.state, "closed"));
+    writeFileSync(join(fixture.state, "closed", `${fixture.id}.json`), JSON.stringify(handoff));
+    rmSync(join(fixture.state, "handoffs", `${fixture.id}.json`));
+    expect(fixture.retry(fixture.id)).toContain(`Retry reset for ${fixture.id}`);
+    const retried = fixture.handoff("handoffs");
+    expect(retried).toMatchObject({ status: "open", attempts: [], nextAttemptAt: iso(now), key: handoff.key });
+    expect(retried.closedAt).toBeUndefined();
+    expect(existsSync(join(fixture.state, "closed", `${fixture.id}.json`))).toBe(false);
   } finally {
     fixture.cleanup();
   }
