@@ -51,7 +51,7 @@ export const nhMunicipalStatus = municipalities.map(({ id, sourceName, url, scop
     cadence: { kind: "hourly" }, pollGroup: "hourly-fire-status",
     async fetch({ now }) {
       const reply = await fetchSource(url, {
-        headers: { accept: "text/html", "cache-control": "no-cache" }, redirect: "error",
+        headers: { accept: "text/html", "cache-control": "no-cache" }, redirect: "manual",
         maxBytes: 150_000, maxResponseAgeMs: STALE_MS, attempts: 1,
       });
       if (reply.notModified) throw new Error(`${id}: unexpected 304 response`);

@@ -518,6 +518,18 @@ test("push enrollment and delivery enforce the provider boundary and subscriptio
   expect(requests).toHaveLength(0);
 });
 
+test("a push redirect is refused with a Workers-supported redirect mode", async () => {
+  const modes = [];
+  globalThis.fetch = async (_url, init) => {
+    if (init.redirect === "error") throw new TypeError("Invalid redirect value");
+    modes.push(init.redirect);
+    return new Response(null, { status: 302 });
+  };
+  const target = { endpoint: "https://fcm.googleapis.com/fcm/send/moved", p256dh: receiverKey, auth: authSecret };
+  expect(await sendPush(env, target, liveMessage)).toMatchObject({ result: "error", error: "Push HTTP 302" });
+  expect(modes).toEqual(["manual"]);
+});
+
 describe("dashboard boundary", () => {
   test("the page is hidden, uses private response headers, and rejects cross-origin or missing Origin", async () => {
     expect(validToken(SECRET, SECRET)).toBe(true);

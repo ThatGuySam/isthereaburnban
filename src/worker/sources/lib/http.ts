@@ -32,7 +32,9 @@ type SourceReply =
 
 export type HttpFetch = (url: string, init: RequestInit) => Promise<Response>;
 
-type Options = RequestInit & {
+type Options = Omit<RequestInit, "redirect"> & {
+  /** Workers rejects "error". With "manual", a 3xx is not followed and fails as an HttpError. */
+  redirect?: "follow" | "manual";
   validators?: Validators;
   timeoutMs?: number;
   attempts?: number;
