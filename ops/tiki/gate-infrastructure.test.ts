@@ -23,6 +23,10 @@ test.each(["shared outside repair", "candidate only", "same source directory"])
       mkdirSync(dependencies);
       for (const checkout of [candidate, base]) {
         put(checkout, "src/worker/sources/registry.ts", "export const SOURCES = [];");
+        put(checkout, "scripts/other.test.ts", `
+          import { test } from "bun:test";
+          test("other", () => console.log("OTHER " + process.cwd().split("/").at(-1)));
+        `);
         put(checkout, "src/worker/sources/ia/value.ts", `export const value = ${Number(checkout === candidate)};`);
         put(checkout, failure, `
           import { test, expect } from "bun:test";
@@ -43,6 +47,8 @@ test.each(["shared outside repair", "candidate only", "same source directory"])
       expect(log).toContain("BUDGET candidate");
       expect(log).not.toMatch(/^error: BASE_HAS_REPAIR$/m);
       expect(log.match(/^BUDGET base$/gm)?.length ?? 0).toBe(scenario === "same source directory" ? 0 : 1);
+      expect(log.match(/^OTHER base$/gm)?.length ?? 0).toBe(scenario === "same source directory" ? 0 : 1);
+      expect(log.match(/^OTHER candidate$/gm)).toHaveLength(2);
       expect(existsSync(join(scratch, "trusted/infrastructure"))).toBe(scenario === "shared outside repair");
       expect(existsSync(join(scratch, "result"))).toBe(false);
     } finally {

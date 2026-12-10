@@ -72,9 +72,8 @@ function runProjectTests(run: typeof command, cwd: string, timeout: number) {
   const first = logTestRun(run, cwd, projectTests, timeout);
   if (first.ok) return { ok: true } as const;
   const files = failingTestFiles(first);
-  if (!files.length) return { ok: false, files, reason: "Project test suite failed without identifiable test files" } as const;
-  console.log("Retrying failed project test files once");
-  const retry = logTestRun(run, cwd, testFiles(files), timeout);
+  console.log(`Retrying the full project test suite once (initial failures: ${files.join(", ") || "files unidentified"})`);
+  const retry = logTestRun(run, cwd, projectTests, timeout);
   if (retry.ok) return { ok: true } as const;
   const failedAgain = failingTestFiles(retry);
   return { ok: false, files: failedAgain, reason: failedAgain.length
@@ -97,7 +96,7 @@ export function agentInstructionPath(path: string) {
 }
 
 export function allowedPath(path: string) {
-  if (agentInstructionPath(path)) return false;
+  if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
   const relative = path.replace(/^src\/worker\/sources\//, "");
   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
     (relative !== path && !SHARED_CORE.has(relative) &&
@@ -240,7 +239,7 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
   if (!suite.ok) {
     if (!selftest && outsideChangedPaths(suite.files, files.paths)) {
       console.log("Checking repeated failures on the unmodified base");
-      const result = logTestRun(sandbox(gateScratch(scratch)), base, testFiles(suite.files), 300_000);
+      const result = logTestRun(sandbox(gateScratch(scratch)), base, projectTests, 300_000);
       const baseFailures = failingTestFiles(result);
       if (baseFailures.length === suite.files.length && suite.files.every((file) => baseFailures.includes(file))) {
         writeFileSync(gateInfrastructureFile(scratch), gateInfrastructureResult, { flag: "wx", mode: 0o600 });

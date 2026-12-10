@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { allowedPath } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 
 function withDeployGate(check: (put: (path: string, content: string) => void,
@@ -30,6 +31,12 @@ function withDeployGate(check: (put: (path: string, content: string) => void,
   }
 }
 
+test("allowlist rejects nested ops/tiki segments", () => {
+  expect(allowedPath("src/worker/sources/ops/tiki/x.test.ts")).toBe(false);
+  expect(allowedPath("src/worker/sources/ia/ops/tiki")).toBe(false);
+  expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
+});
+
 test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
   put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("PROJECT_TEST_RAN"));');
   put("ops/tiki/runner.test.ts", 'throw new Error("RUNNER_TEST_RAN");');
@@ -40,7 +47,7 @@ test("deploy gate runs project tests outside src and excludes ops/tiki", () => w
   expect(passed).toBe(true);
 }));
 
-test.each(["flaky", "persistent", "load error"])("gate reruns only failed files once (%s)", (kind) => withDeployGate((put, run) => {
+test.each(["flaky", "persistent", "load error"])("deploy gate reruns the full suite once (%s)", (kind) => withDeployGate((put, run) => {
   put("scripts/ok.test.ts", 'import { test } from "bun:test"; test("passes", () => console.log("OTHER_PROJECT_TEST"));');
   put("scripts/budget.test.ts", `
     import { test, expect } from "bun:test";
@@ -54,8 +61,8 @@ test.each(["flaky", "persistent", "load error"])("gate reruns only failed files 
   `);
   const { log, passed, code } = run();
   expect(log.match(/^BUDGET_TEST_RUN$/gm)).toHaveLength(2);
-  expect(log.match(/^OTHER_PROJECT_TEST$/gm)).toHaveLength(1);
-  expect(log).toContain("$ bun test ./scripts/budget.test.ts");
+  expect(log.match(/^OTHER_PROJECT_TEST$/gm)).toHaveLength(2);
+  expect(log.match(/^\$ bun test --path-ignore-patterns=ops\/tiki\/\*\*$/gm)).toHaveLength(2);
   expect(passed).toBe(kind === "flaky");
   expect(code).toBe(kind === "flaky" ? 0 : 1);
 }));
