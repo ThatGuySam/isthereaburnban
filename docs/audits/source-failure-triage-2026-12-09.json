@@ -1,0 +1,857 @@
+[
+  {
+    "id": "tx-bexar-county-issuer",
+    "class": "content-review",
+    "evidence": "The Nov 3 commissioners’ rescission still loads. The Fire Marshal page now recommends burning until 4:30 p.m. Dec 9, while the adapter requires the exact “Burning is [NOT] recommended today” sentence shape. Replay requests review of the current advisory or newer order.",
+    "repair": "Verify the current Fire Marshal advisory and any superseding signed order, then update the pinned evidence and keep the advisory window and unincorporated scope.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ak-fairbanks-air-alert",
+    "class": "seasonal-or-empty",
+    "evidence": "NWS Fairbanks returns an identified product index saying “None issued by this office recently.” The parser expects a single pre.glossaryProduct DEC air-quality relay.",
+    "repair": "Recognize this exact issuer empty state as absence of a current relay for this positive-only source.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Recognize an exact, reviewed issuer empty-state or permit-season closure marker on a positive-only source."
+  },
+  {
+    "id": "ak-juneau-woodsmoke-alert",
+    "class": "transient",
+    "evidence": "Production rejected a stale or invalid decision time. Replay verified the status icon and the December 9 17:39:53 Juneau update within the freshness limit, returning no active alert rows.",
+    "repair": "Recheck the same publisher once after a stale timestamp failure and accept only a fresh, fully validated edition.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Recheck a stale timestamp once and accept only a newly published edition that passes the same freshness guard."
+  },
+  {
+    "id": "ak-haines-borough-nixle",
+    "class": "code-bug",
+    "evidence": "Nixle returned HTTP 200 and replay accepted the empty alert list. Production rejected the fetch option redirect:error before parsing.",
+    "repair": "Use Workers-compatible manual redirect handling and reject all 3xx responses for this source.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Use manual redirect handling and reject 3xx when the adapter requires redirects to fail."
+  },
+  {
+    "id": "ak-skagway-nixle",
+    "class": "code-bug",
+    "evidence": "Nixle returned HTTP 200 and replay accepted the empty alert list. Production rejected the fetch option redirect:error before parsing.",
+    "repair": "Use Workers-compatible manual redirect handling and reject all 3xx responses for this source.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Use manual redirect handling and reject 3xx when the adapter requires redirects to fail."
+  },
+  {
+    "id": "ia-cedar-ema",
+    "class": "code-bug",
+    "evidence": "The Cedar adapter declared 19031 and replay returned exactly that county. Full-mode validation used all 99 Iowa counties because expectedFips was omitted.",
+    "repair": "Populate the full source roster from the already declared singleton FIPS in the county factory.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Set a full adapter’s expected roster from the same explicit county configuration that builds its rows."
+  },
+  {
+    "id": "ia-decatur-ema",
+    "class": "code-bug",
+    "evidence": "The Decatur adapter declared 19053 and replay returned exactly that county. Full-mode validation used all 99 Iowa counties because expectedFips was omitted.",
+    "repair": "Populate the full source roster from the already declared singleton FIPS in the county factory.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Set a full adapter’s expected roster from the same explicit county configuration that builds its rows."
+  },
+  {
+    "id": "ia-mills-ema",
+    "class": "code-bug",
+    "evidence": "The Mills adapter declared 19129 and replay returned exactly that county. Full-mode validation used all 99 Iowa counties because expectedFips was omitted.",
+    "repair": "Populate the full source roster from the already declared singleton FIPS in the county factory.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Set a full adapter’s expected roster from the same explicit county configuration that builds its rows."
+  },
+  {
+    "id": "ia-pottawattamie-ema",
+    "class": "code-bug",
+    "evidence": "The Pottawattamie adapter declared 19155 and replay returned exactly that county. Full-mode validation used all 99 Iowa counties because expectedFips was omitted.",
+    "repair": "Populate the full source roster from the already declared singleton FIPS in the county factory.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Set a full adapter’s expected roster from the same explicit county configuration that builds its rows."
+  },
+  {
+    "id": "fl-miami-dade-residential-burning",
+    "class": "blocked",
+    "evidence": "The county's residential-burning permit page reproduced the production Cloudflare 403. The original rule was unreadable.",
+    "repair": "Ask Miami-Dade Fire Rescue for an accessible public residential-burning rule. Its official open-burn permit form is a possible narrower lead (https://www.miamidade.gov/resources/fire/documents/open-burn-permit-application.pdf).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-colusa-burn-day",
+    "class": "stale-publisher-data",
+    "evidence": "HTTP 200 carried a December 8 decision marked BURN DAY when the district local date was December 9. The date guard correctly rejected it.",
+    "repair": "Obtain the current dated district decision or an official equivalent, and keep the same-day guard.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-feather-river-burn-day",
+    "class": "content-review",
+    "evidence": "The Feather River table retains its 11 zones. The Sutter zone 5 row pairs YES with N/A in the district permit-hour field, which the parser expects to be a time range.",
+    "repair": "Verify the meaning of N/A with the district, then handle that precise field combination without assuming permit hours.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-portola-wood-curtailment",
+    "class": "layout-drift",
+    "evidence": "The Portola page gives September 1 as the 2026–27 restart and groups December 8–9 restrictions for noncertified stoves. The parser's old season or Zone 1 scope marker is absent.",
+    "repair": "Review the new grouping and match its dates and explicitly stated device and geographic scope.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-san-bernardino-fire-divisions",
+    "class": "code-bug",
+    "evidence": "The decoded county fire page is 2,828,462 bytes, over the default 2,000,000-byte fetch cap. The production-era replay stopped at the cap. Passing the full live body directly to the parser validated all five divisions and yielded five permit restrictions.",
+    "repair": "Use a bounded per-source cap above 2,828,462 bytes and preserve the existing complete division table checks.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-tehama-burn-day",
+    "class": "seasonal-or-empty",
+    "evidence": "The live decision panel explicitly directs readers to check back after 8:30 a.m. because the page is outside permitted burn hours. The current capture lacks the dated daytime decisions required by the parser.",
+    "repair": "Recognize the reviewed standby message as pending and poll after the stated publication window. Keep the decision unknown until validated.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Defer on an exact, reviewed publisher pending marker until its normal publication slot and keep status unknown."
+  },
+  {
+    "id": "ca-monterey-bay-backyard-permits",
+    "class": "layout-drift",
+    "evidence": "MBARD still states the December 1–April 30 backyard season and its dual permit obligation on a new seasonal application block. The reviewed paragraph opening is still visible, and moved from a paragraph to an h4, outside the pinned #poc .body p selector.",
+    "repair": "Match the current backyard application region precisely and verify the reviewed text and separate San Lorenzo Valley guidance before updating the pin.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ca-siskiyou-local-permits",
+    "class": "gone",
+    "evidence": "The Siskiyou daily page, adjacent county permit pages checked, and two indexed agency PDFs returned 404. The county now serves CivicPlus pages, and its general Permits menu did not surface an equivalent APCD rule. The old search index still shows the local roster and district phone numbers. The old official domain alias also failed to connect.",
+    "repair": "Get the current APCD publication URL or confirm each municipality manually. Treat 530-842-8123 as an official contact lead.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mi-marshall-open-burning",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.28 s, and the existing parser emitted 1 restriction row (Open burning limited by permits, materials and weather). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "mi-east-lansing-fire-permits",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.23 s, and the existing parser emitted 2 restriction rows (Annual fire permit required in eligible residential zones). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "mi-ssesa-open-burning",
+    "class": "gone",
+    "evidence": "Perry Area Fire Rescue’s burning-regulations page and indexed public-education-2 path returned 404. Its linked public-education page returned 200 without the regulations. Antrim Township’s own official permit page remains accessible.",
+    "repair": "Confirm a replacement for the whole SSESA service area, or split into reviewed jurisdiction sources. The Antrim page covers Antrim only (https://antrimtownshipmi.gov/burn-permits/).",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mi-lawton-open-burning",
+    "class": "transient",
+    "evidence": "Production recorded a 403. The current endpoint served 200 with the project UA, and the existing parser emitted 1 restriction row (Open burning generally prohibited). The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mi-irving-daily-permits",
+    "class": "transient",
+    "evidence": "Production recorded a 403. The current endpoint served 200 with the project UA, and the existing parser emitted 1 restriction row (Daily permit required for covered burns). The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mi-battle-creek-burning",
+    "class": "layout-drift",
+    "evidence": "The Battle Creek page still states its recreational-fire and bonfire limits. The reviewed opening now inserts a Chapter 1610 parenthetical and the old region selection fails.",
+    "repair": "Match the unique current city rule section, reread its scope and link to Chapter 1610, then update the reviewed digest.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mi-frenchtown-outdoor-burning",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. The first probe returned a same-URL 302. The second returned the expected PDF in 0.11 s, and the existing parser emitted 1 restriction row (Seasonal yard-debris burning and permit limits). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "mi-port-huron-township-burning",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.47 s, and the existing parser emitted 1 restriction row (Outdoor and open burning restricted). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "nj-union-county-parks",
+    "class": "code-bug",
+    "evidence": "Both GET and HEAD return an ETag ending in -gzip. Its stem and May 7 Last-Modified match the pinned HEAD fixture. The fixture contains no PDF bytes, so decoded document identity remains unverified.",
+    "repair": "Request and test a stable identity representation. If unavailable, review the currently served PDF and pin its decoded digest.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "wi-adams-recycling-rule",
+    "class": "content-review",
+    "evidence": "The Adams County code loads and the selected local-rule digest fails. The live provision lists confidential papers, yard waste and clean wood as exceptions, subject to § 306-19C(2).",
+    "repair": "Reread the current ordinance section including its permit and recycling exceptions, then repin the reviewed text.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "wi-racine-city-burning-rule",
+    "class": "blocked",
+    "evidence": "The Legistar ordinance attachment reproduced the production 403. The city's accessible fire FAQ separately describes the citywide rule and potential campfire or training permits.",
+    "repair": "Use the city fire FAQ only after checking its scope against the adopted ordinance (https://cityofracinewi.gov/faqs/?departments=fire).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mn-dnr-burning-restrictions",
+    "class": "stale-publisher-data",
+    "evidence": "The Minnesota DNR JSON contained 92 features. Its newest last_update was November 24 at 10:12, and replay found zero mapped permit areas updated within 48 hours.",
+    "repair": "Use a newly dated area feed from the DNR or a reviewed winter edition with its own explicit validity. Preserve the current 48-hour guard on this feed.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mn-faribault-local-rule",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.77 s, and the existing parser emitted 1 restriction row (Local burn permit and daily dispatch call). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "mn-rice-northfield-local-rule",
+    "class": "transient",
+    "evidence": "Production recorded a 403. The current endpoint served 200 with the project UA, and the existing parser emitted 1 restriction row (Fire chief approval required for covered open burns). The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mn-waseca-local-rule",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. The first probe returned a same-URL 302. The second returned the expected PDF in 0.14 s, and the existing parser emitted 1 restriction row (Call dispatch before burning under the county general permit). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ga-hinesville-permit-status",
+    "class": "layout-drift",
+    "evidence": "The city page now links Residential-Burn-Permit-34. The form has the expected Residential Burn Permit title and Issuing a Burn Permit section, but lacks the literal “apply for a burn permit” phrase the parser requires.",
+    "repair": "Recognize this exact same-origin form and verified issuing section as a positive-only empty closure result. Keep the closed form as a separate verified branch.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ga-cordele-local-rule",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.30 s, and the existing parser emitted 1 restriction row (Cordele Fire Department burn permit required). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ga-hinesville-local-rule",
+    "class": "layout-drift",
+    "evidence": "The same Hinesville city page still requires a same-day residential yard-debris permit and describes Fire Marshal inspection for other permits. The pinned CivicPlus Residential Permits block selector no longer matches uniquely.",
+    "repair": "Match only the current residential text and verify city boundaries, permit timing and commercial wording before repinning.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ga-pickens-local-rule",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.24 s, and the existing parser emitted 1 restriction row (Pickens County bonfire permit and weather limits). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ga-waycross-local-rule",
+    "class": "transient",
+    "evidence": "Production followed a city error-page redirect and received HTTP 500. The current original fire safety URL returns 200 and replay verifies one reviewed city restriction.",
+    "repair": "Retry the original approved endpoint once after a 5xx and require the same local-text digest.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ga-waynesboro-local-rule",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.40 s, and the existing parser emitted 1 restriction row (Waynesboro open leaf burning prohibited). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "az-nps-grand-canyon",
+    "class": "stale-publisher-data",
+    "evidence": "The NPS Grand Canyon fire page says Last updated November 4, 2026. It exceeded the existing 30-day bulletin validity window at the audit.",
+    "repair": "Ask NPS for a dated current bulletin or a signed, still-effective park restriction. Keep the bulletin expiration.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "az-navajo-nation-stage",
+    "class": "blocked",
+    "evidence": "The Navajo Nation source redirects to an opvpsite.wordpress.com WordPress login flow that ends in HTTP 403, reproducing production. An indexed Navajo Nation mailing archive cites order 03-2026, but that alternate host timed out and the order predates the indexed amendment 05-2026.",
+    "repair": "Get the signed current order from Navajo Forestry at 928-729-4007 or an official public copy and verify any superseding order, boundaries and dates. Archive lead (https://nnemaildist.navajo-nsn.gov/Navajo-Word-of-the-Day-Archives/PgrID/437/PageID/19/pid/437/evl/0/categoryid/136/categoryname/2026).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "wa-benton-daily-burn-decision",
+    "class": "layout-drift",
+    "evidence": "Benton’s December 9 residential and agricultural decisions are in h3 headings, with nested p tags in the widget’s explanatory copy. The extraction helper reports nested grid cells.",
+    "repair": "Select the dated heading and the two unique decision headings without selecting nested explanatory paragraphs. Preserve the separate pending-decision guard.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "wa-grant-summer",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.74 s, and the existing parser accepted the source with zero positive restriction rows. A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "wa-snohomish-residential-permits",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.70 s, and the existing parser emitted 1 restriction row (Permit required for residential yard debris fires). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "co-cdphe-denver-air",
+    "class": "stale-publisher-data",
+    "evidence": "The Denver Metro edition was effective December 8 at 4 p.m. Mountain and explicitly expired December 9 at 4 p.m., several hours before both production capture and live replay.",
+    "repair": "Check for the next published forecast after its normal publication time. Preserve the exact start and end checks.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "co-cheyenne-notice",
+    "class": "stale-headers",
+    "evidence": "The current county index still links Resolution 2026-06 and the signed PDF reproduces its pinned ETag. The PDF advertises a 30-day cache life, while the Worker previously rejected its HTTP freshness headers. Replay currently verifies the ban.",
+    "repair": "Keep the current index freshness check, revalidate the linked document and accept only its verified strong identity while the index still cites it.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Revalidate the current index and require the linked signed document’s pinned identity or decoded digest."
+  },
+  {
+    "id": "co-grand-slash",
+    "class": "content-review",
+    "evidence": "The Grand County slash dashboard still includes the old permit paragraph, but has new winter and air-quality language and a changed local-rule digest.",
+    "repair": "Reread the current permit dates, pile thresholds, inspection and fee terms, then update the pinned rule.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "or-multnomah-wood-smoke",
+    "class": "layout-drift",
+    "evidence": "The Multnomah page combines “Wood burning status: No Restrictions” in a single bold element near the dated advisory. The parser expects a standalone status label and a separate decision element.",
+    "repair": "Read the exact combined status in the uniquely dated advisory region and keep the existing freshness requirement.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "or-umatilla-burn-day",
+    "class": "layout-drift",
+    "evidence": "Umatilla now uses a single “12/09/2026 is A BURN DAY” line and a separate dated update and BURN LINE. The adapter expects the previous separate decision and update layout.",
+    "repair": "Parse the new decision and update blocks together and require agreement on local date, with the same expiration.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ky-forestry-county-bans",
+    "class": "seasonal-or-empty",
+    "evidence": "The SharePoint page data loads with its JSON Accept header. Kentucky Forestry explicitly says it is “not aware of any active burn bans presently,” while the old empty-state expression expects “any local bans.”",
+    "repair": "Recognize the exact Forestry empty state in its verified section only if there are no conflicting county entries and retain positive-only semantics.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Recognize an exact, reviewed issuer empty-state or permit-season closure marker on a positive-only source."
+  },
+  {
+    "id": "id-bonneville-county-orders",
+    "class": "stale-headers",
+    "evidence": "Production rejected stale or undated headers. The current Bonneville resolutions response has a current Date and replays through the reviewed index parser successfully, with no verified active order rows.",
+    "repair": "Revalidate once without conditional validators, and accept only a response that passes the same freshness and order checks.",
+    "confidence": "medium",
+    "autoHealable": true,
+    "autoHealRule": "Revalidate a stale or undated mutable response once without conditional validators and reapply the same freshness guard."
+  },
+  {
+    "id": "id-coeur-dalene-fire-status",
+    "class": "layout-drift",
+    "evidence": "The Coeur d’Alene status copy still matches the verified Low / limited permit wording. A second .usn_cmp_alertbox for Christmas activities makes the section selector ambiguous.",
+    "repair": "Require a unique alert with the Fire Danger lead-in, then apply the existing complete permit-status patterns.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "id-gem-fire-2-orders",
+    "class": "stale-headers",
+    "evidence": "Production rejected stale or undated headers. The current district response has a current Date and replays through the existing orders checks with zero active rows.",
+    "repair": "Revalidate once without conditional validators and preserve the current freshness and order checks.",
+    "confidence": "medium",
+    "autoHealable": true,
+    "autoHealRule": "Revalidate a stale or undated mutable response once without conditional validators and reapply the same freshness guard."
+  },
+  {
+    "id": "id-franklin-permit-season",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.28 s, and the existing parser accepted the source with zero positive restriction rows. A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ak-dnr-permit-zones",
+    "class": "stale-publisher-data",
+    "evidence": "The Alaska Forestry ArcGIS features load, but metadata records dataLastEditDate 2026-09-15T18:15:15.435Z. That is far outside the 48-hour freshness limit.",
+    "repair": "Ask Forestry for a current zone edition or separately verified winter coverage. Keep stale feature attributes out of current status.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ak-denali-park-winter-fires",
+    "class": "content-review",
+    "evidence": "The Denali compendium HEAD serves a different strong ETag and modified timestamp from the header fixture. Current §2.13 describes automatic adoption of State or local bans and separate geographic campfire windows. The old fixture has no PDF text for comparison.",
+    "repair": "Review that section against the edition previously reviewed, then repin the verified document identity and scope.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ak-haines-fire-service-permit",
+    "class": "transient",
+    "evidence": "Production recorded a 403 Cloudflare challenge. The current endpoint served 200 with the project UA, and the existing parser emitted 1 restriction row (Haines requires annual burn permits in fire service areas). The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ak-hoonah-outdoor-waste",
+    "class": "slow-host",
+    "evidence": "Both independent 35-second requests timed out with zero response bytes after production also timed out. The current page and parser inputs were unreadable.",
+    "repair": "Check availability with the city or use its public responsive ordinance endpoint if available. A longer bounded timeout is worth testing only after the server begins responding.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-faulkner-county-orders",
+    "class": "content-review",
+    "evidence": "The homepage links Court Order 26-214. The signed scan explicitly rescinds 26-204 effective December 3, 2026. The banner’s date-bearing lift fails the current regex, which only knows the earlier pinned rescission.",
+    "repair": "Add an exact dated lift match and pin order 26-214 with its reviewed date and explicit rescission of 26-204 (https://www.faulknercountyar.gov/wp-content/uploads/2026/12/Bk2026Pg0649.pdf).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-faulkner-county-conway-daily-permits",
+    "class": "tls-error",
+    "evidence": "Production recorded Cloudflare HTTP 526. The original Conway permit host independently fails TLS certificate issuer validation. The public fire department page returns 200 and says it cannot retrieve current burn status.",
+    "repair": "Have Conway repair the permit host’s trust chain or verify a separately served official decision. Keep TLS validation (https://conwayarkansas.gov/conway-fire-department/).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-little-river-county-burn-status",
+    "class": "content-review",
+    "evidence": "Little River posts a December 7 lift. The adapter expects a reviewed November signed order and rejects the current evidence as unverified.",
+    "repair": "Read the signed current county order and confirm it rescinds the prior order, then add an exact lift case returning no active restriction for this source.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-lonoke-county-burn-status",
+    "class": "stale-publisher-data",
+    "evidence": "Lonoke served Age 69,726 s and 69,830 s after revalidation, above its 2-hour limit. The JSON itself says upstream evidence is unreadable and carries a December 5 last-confident status.",
+    "repair": "Restore the upstream document or have the county publish a new verified report. Keep the existing freshness guard and the publisher’s unknown state.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-union-county-burn-status",
+    "class": "content-review",
+    "evidence": "Union’s official site now says the ban was lifted effective December 7. The adapter’s current notice match only recognizes the active-order shape.",
+    "repair": "Verify the effective lift and scope and add a narrowly matched positive-only rescission path.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ar-paragould-rule",
+    "class": "content-review",
+    "evidence": "The old Paragould path routes to /183/Open-Burning-Requirements. The live official page groups updated requirements in bullets, including a 13 mph threshold and a 7 a.m.–sunset window with exceptions. The old reviewed region is missing.",
+    "repair": "Use the canonical page and reread the actual fire types, hours, wind threshold and exceptions before repinning.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ut-washington-municipal-permits",
+    "class": "transient",
+    "evidence": "The current Washington City page contains the exact centered status section production could not find, and replay returns one restriction. The production response body is unknown.",
+    "repair": "Retain the exact parser. Check the next scheduled response and capture the failed variant if the selector failure recurs.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ut-weber-fire-district-open-burn",
+    "class": "stale-headers",
+    "evidence": "Weber’s current Date passes the unchanged freshness check and the current fire district guidance replays as one restriction. Production recorded a stale or undated HTTP response.",
+    "repair": "Revalidate once without conditional validators and accept only a fresh response with matching reviewed guidance.",
+    "confidence": "medium",
+    "autoHealable": true,
+    "autoHealRule": "Revalidate a stale or undated mutable response once without conditional validators and reapply the same freshness guard."
+  },
+  {
+    "id": "ut-grand-open-burning-permit",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.44 s, and the existing parser emitted 1 restriction row (Open-burning permit required). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "ut-morgan-highlands-open-burning",
+    "class": "transient",
+    "evidence": "Production recorded a 403. The current endpoint served 200 with the project UA, and the existing parser emitted 1 restriction row (Highlands Subdivision open-burning restriction). The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ut-fayette-residential-burning-season",
+    "class": "transient",
+    "evidence": "Production recorded a 403 Cloudflare challenge. The current endpoint served 200 with the project UA, and the existing parser accepted the source with zero positive restriction rows. The reason access differed between requests is unverified.",
+    "repair": "Keep the normal schedule and exact validations. If the production block persists, ask the issuer for a public endpoint or switch to reviewed manual coverage.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mt-permit-silver-bow",
+    "class": "seasonal-or-empty",
+    "evidence": "The county-selected official portal returns “The burning season is now closed,” replacing the current-status panel. Last success was November 30.",
+    "repair": "Add the reviewed closure text to the county’s off-season branch. Preserve its positive-only and portal scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Recognize an exact, reviewed issuer empty-state or permit-season closure marker on a positive-only source."
+  },
+  {
+    "id": "mt-permit-missoula",
+    "class": "seasonal-or-empty",
+    "evidence": "The selected Missoula page says the 2026 season ended and replaces the status panel with an alert. Its reopening sentence still names March 2026.",
+    "repair": "Recognize only the verified 2026 closure clause and ignore the past reopening date. Never extrapolate winter authorization.",
+    "confidence": "medium",
+    "autoHealable": true,
+    "autoHealRule": "Recognize an exact, reviewed issuer empty-state or permit-season closure marker on a positive-only source."
+  },
+  {
+    "id": "mt-permit-ravalli",
+    "class": "seasonal-or-empty",
+    "evidence": "The Ravalli portal replaces the panel with an ended-season notice, states that burning is prohibited and directs winter burns through DEQ.",
+    "repair": "Confirm the prohibition’s scope and the separate DEQ route, then add the reviewed seasonal provision. Preserve any current positive restriction.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mt-permit-madison",
+    "class": "seasonal-or-empty",
+    "evidence": "Madison’s menu shows the 2025 closure and a past March 2026 reopening date. It directs winter burns to DEQ but lacks a current county status panel.",
+    "repair": "Confirm the current county schedule and exact winter scope with Madison before installing an off-season marker.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mt-permit-deer-lodge",
+    "class": "seasonal-or-empty",
+    "evidence": "The selected Anaconda–Deer Lodge page says the 2026 season ended and burning is prohibited. The status panel is absent and the reopening date still says March 2026.",
+    "repair": "Have the county confirm the current prohibition’s scope and reopening schedule, then add the reviewed seasonal branch.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mt-permit-mineral",
+    "class": "seasonal-or-empty",
+    "evidence": "Mineral’s menu advertises Hazard Reduction Agreements October 1–April 30 and has no ordinary county status panel. Whether that fully replaces ordinary winter permits is unclear.",
+    "repair": "Confirm the agreement scope with the county, then add an exact seasonal branch if supported.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "nd-bowman-county-notices",
+    "class": "content-review",
+    "evidence": "Bowman’s current notice fails the rule pin. The displayed resolution applies in incorporated cities and activates on High or higher Rangeland Fire Index or a Red Flag Warning.",
+    "repair": "Review the current signed resolution, confirm the trigger and exemptions, and refresh its reviewed notice binding.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "nv-tmfpd-pile-burning",
+    "class": "layout-drift",
+    "evidence": "Truckee Meadows now uses a “PILE BURN CODE” banner and “Pile Burning is PROHIBITED,” with a December 9 effective date. The old single-banner selector and OPEN/CLOSED literals no longer match.",
+    "repair": "Bind the current unique banner and date, explicitly map PROHIBITED, and keep pile versus districtwide fire restrictions distinct.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "mo-ozark-district-local-rule",
+    "class": "content-review",
+    "evidence": "Ozark’s current rule text is SOP 413 under the 2024 International Fire Code as locally amended by Resolution 2026.01. Its reviewed digest fails.",
+    "repair": "Reread the current SOP, authorization, exceptions and district boundaries before updating the digest.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "tn-hamilton-apcb-daily",
+    "class": "layout-drift",
+    "evidence": "The December 9 Hamilton widget says Yes and still requires a valid permit. It now says “Burning allowed from 9:00 a.m. until 3:30 p.m.” where the regex expects a range starting directly with a time and joined by “to.”",
+    "repair": "Match the specific current sentence as well as the reviewed legacy form and retain date, ordered hours and permit checks.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "tn-seasonal-burn-permits",
+    "class": "blocked",
+    "evidence": "Tennessee’s original endpoint was 403 in production and reset both local connections. The state’s other Safe Debris Burning and Wildland Fire URLs redirect to tn.gov, which blocked the project UA. Offline replay confirms the built-in seasonal fallback yields 92 qualified restrictions and still records the failure.",
+    "repair": "Ask Tennessee Forestry for an accessible public equivalent and verify all scope and date rules before replacing the endpoint. Keep the fallback explicitly qualified.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ny-chenango-permits",
+    "class": "blocked",
+    "evidence": "The county’s adopted local-law PDF reproduced the production Cloudflare 403. The local law was unreadable with the project UA.",
+    "repair": "Obtain the adopted PDF or an accessible authenticated county copy. The county DocumentCenter item 317 is the official document reference, and statewide DEC information covers a different scope.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ny-cortland-permits",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 3.22 s, and the existing parser emitted 1 restriction row (Cortland requires permits for covered open burning). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "va-james-city-local-rule",
+    "class": "blocked",
+    "evidence": "The jccalert permits route reproduced a Cloudflare 403. The alternate official James City County host also responded 403 at the same permits path.",
+    "repair": "Request an accessible county Fire Marshal permit page or verify the rule with that office manually (https://www.jamescitycountyva.gov/2710/Permits).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "va-roanoke-city-local-rule",
+    "class": "blocked",
+    "evidence": "Roanoke’s open burning and bonfire PDF reproduced a Cloudflare 403. The city’s open burning and outdoor fireplace guidance page is an official lead on the blocked host.",
+    "repair": "Ask Roanoke Fire-EMS to provide an accessible official copy (https://www.roanokeva.gov/3049/Open-Burning-and-Outdoor-Fireplace-Regul).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "va-waynesboro-local-rule",
+    "class": "blocked",
+    "evidence": "Waynesboro’s burn-policy PDF returned a Cloudflare 403 in both environments. The indexed Fire Code Permits page is on the same blocked city host.",
+    "repair": "Obtain an accessible Fire Marshal policy or verify the scope manually (https://www.waynesboro.va.us/910/Fire-Code-Permits).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "va-hampton-local-rule",
+    "class": "blocked",
+    "evidence": "The Hampton Legistar attachment reproduced the production 403. An alternate official city-hosted Open Burning Regulations and Fire Pits PDF also returned 403.",
+    "repair": "Obtain an accessible enacted ordinance or fire department copy, then verify its effective date and scope (https://www.hampton.gov/DocumentCenter/View/47194/New-Open-Burning-Regulations-and-Fire-Pits-2024-PDF).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "nm-nmed-open-burning",
+    "class": "blocked",
+    "evidence": "The New Mexico administrative register reproduced the production 403 on the state open-burning rule. NMED’s burn and smoke summaries returned 200 and cover part of the program.",
+    "repair": "Obtain an accessible official §20.2.60 NMAC or review a scoped separate NMED source (https://www.env.nm.gov/air-quality/burn-smoke-summaries/).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "nm-bernalillo-open-burning",
+    "class": "blocked",
+    "evidence": "Production reports a 403 on the Bernalillo rule. The same register host reproduced 403 on the state rule, so the local probe stopped before the Bernalillo path. Albuquerque’s Air Quality Program page returned 200.",
+    "repair": "Obtain accessible official §20.11.21 NMAC or verify equivalence and air-quality jurisdiction before adopting the Albuquerque program page (https://www.cabq.gov/airquality/air-quality-permits/open-burn-program).",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ct-deep-fire-danger",
+    "class": "transient",
+    "evidence": "The latest Connecticut DEEP bulletin contains one dated report cell and replays as MODERATE with zero restriction rows. Production had already retried once and missed the report cell twice. Its failed editions were unavailable.",
+    "repair": "Retain the parser and same-day retry. Recheck at the next publication and capture the response if the report cell goes missing again.",
+    "confidence": "medium",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "ct-trumbull-open-burning",
+    "class": "transient",
+    "evidence": "Production hit a request timeout. Project-UA fetch returned 200 in 0.42 s, and the existing parser emitted 1 restriction row (Trumbull brush burning requires a permit and inspection). A temporary path or server delay is the supported explanation.",
+    "repair": "Retry this read at the next eligible slot with the same rules for redirects, content identity and scope.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "nh-open-burning-permits",
+    "class": "transient",
+    "evidence": "The state RSA permit section returned 200 and replay emitted ten statewide permit-rule rows. The isolated production HTTP 520 indicates a publisher or edge failure at that request.",
+    "repair": "Retry once on the next eligible slot for 5xx responses, retaining all rule and seasonal checks.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Retry a timeout or 5xx once at the next eligible slot before escalating, with the same validation."
+  },
+  {
+    "id": "nh-nashua-burn-status",
+    "class": "code-bug",
+    "evidence": "Nashua’s Fluent permit site returned 200 and validated in replay. Production rejected redirect:error before reading the response.",
+    "repair": "Use manual redirect handling and reject 3xx explicitly so the no-redirect policy remains enforced.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Use manual redirect handling and reject 3xx when the adapter requires redirects to fail."
+  },
+  {
+    "id": "nh-hudson-burn-status",
+    "class": "code-bug",
+    "evidence": "Hudson’s Fluent permit site returned 200 and validated in replay. Production rejected redirect:error before reading the response.",
+    "repair": "Use manual redirect handling and reject 3xx explicitly so the no-redirect policy remains enforced.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Use manual redirect handling and reject 3xx when the adapter requires redirects to fail."
+  },
+  {
+    "id": "nh-portsmouth-streets-rule",
+    "class": "layout-drift",
+    "evidence": "Portsmouth’s Drupal page no longer has the article[data-history-node-id=244740] wrapper. The current page still has Online Burn Permitting and the protected street-segment list in its main content.",
+    "repair": "Anchor the street rule to the current unique main-content subsection and verify the exact street segments before updating the pin.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  },
+  {
+    "id": "sd-blm-fire-restrictions",
+    "class": "stale-headers",
+    "evidence": "The fresh BLM index identifies the same signed October 1 order. Its PDF advertises a seven-day cache life and matches the pinned decoded SHA-256. The unchanged replay yields ten restrictions.",
+    "repair": "Keep the current index freshness check and use the pinned, revalidated document bytes to establish signed order identity.",
+    "confidence": "high",
+    "autoHealable": true,
+    "autoHealRule": "Revalidate the current index and require the linked signed document’s pinned identity or decoded digest."
+  },
+  {
+    "id": "hi-cab-no-burn-periods",
+    "class": "content-review",
+    "evidence": "The current Clean Air Branch notice adds MAUI COUNTY with a noon HST December 10 deadline alongside Kona and Kau. Unrecognized Maui geography causes the current parser to reject all three entries.",
+    "repair": "Verify the notice’s covered geography and add the exact reviewed Maui area mapping with its deadline. Preserve Hawaiʻi Island district checks.",
+    "confidence": "high",
+    "autoHealable": false,
+    "autoHealRule": null
+  }
+]
