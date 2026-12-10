@@ -63,13 +63,15 @@ export type Handoff = {
   probe?: Probe; localRun?: LocalResult;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
+  remoteCommit?: string;
   liveFailures?: number; liveChecks?: string[]; promotion?: string;
 };
 
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
   | { kind: "accepted" | "manual"; commit: string }
-  | { kind: "wait" | "failed" | "needs-sam"; reason: string };
+  | { kind: "wait" | "failed"; reason: string }
+  | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
 export type PassEffects = {
   now(): number;
@@ -237,7 +239,10 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
       if (result.kind === "manual") close(handoff, "manual", finished);
       else handoff.status = "accepted";
       break;
-    case "needs-sam": close(handoff, "needs-sam", finished, result.reason); break;
+    case "needs-sam":
+      Object.assign(handoff, { remoteCommit: result.remoteCommit });
+      close(handoff, "needs-sam", finished, result.reason);
+      break;
     case "failed":
     case "wait":
       if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
