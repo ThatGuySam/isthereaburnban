@@ -93,12 +93,11 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
         : failures(head) >= 2 || (firstSeen.get(source.id) ?? now) <= overdue[1]
     );
     if (pastDue) {
-      if ((head?.slot ?? -1) < overdue[1]) {
-        if (isDue(source, overdue[1], head, clock)) {
-          stalled.push(overdue[1]);
-          if (!muted) alertableStalls.push(overdue[1]);
-        }
-      } else {
+      const ran = (head?.slot ?? -1) >= overdue[1];
+      if (!ran && isDue(source, overdue[1], head, clock)) {
+        stalled.push(overdue[1]);
+        if (!muted) alertableStalls.push(overdue[1]);
+      } else if (ran || head?.error) {
         const detail = `${source.id} failed two scheduled checks: ${failure}: ${head?.error ?? "No successful check recorded"}`;
         addIssue(`overdue/${source.id}`, detail, muted ? undefined : detail);
       }
