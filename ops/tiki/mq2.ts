@@ -35,7 +35,7 @@ export function readJobStatus(job: string, output: string, metadata: string): Jo
 
 export type StopReason = "time limit" | "queued for 24 hours" | "pass time limit" | "export size limit";
 type WaitResult =
-  | { kind: "pending"; reason?: StopReason }
+  | { kind: "pending"; state: ActiveState; reason?: StopReason }
   | { kind: "finished"; state: FinishedState; reason?: StopReason };
 
 export async function waitForJob(options: {
@@ -74,7 +74,7 @@ export async function waitForJob(options: {
       }
     }
     const deadline = cancellingUntil ?? options.deadline;
-    if (now >= deadline) return { kind: "pending", reason };
+    if (now >= deadline) return { kind: "pending", state, reason };
     const nextPoll = cancellingUntil === undefined
       ? Math.min(deadline, queueDeadline, running ? runtimeDeadline : Infinity) : deadline;
     await effects.sleep(Math.max(0, Math.min(10 * SECOND, nextPoll - effects.now())));
