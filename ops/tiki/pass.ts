@@ -260,21 +260,21 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
 function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number, deployed?: Deployment) {
   const lines: string[] = [];
   for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
-    const { sourceId, status, commit, note, closedAt, promotion } = handoff;
+    const { sourceId, status, failure, commit, note, closedAt, promotion } = handoff;
     const label = promotion ? `promote/${promotion}` : sourceId;
-    if ((status === "accepted" || status === "manual") && commit &&
-        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${label}: accepted ${commit.slice(0, 12)}`);
+    if ((status === "accepted" || status === "manual") && commit && /^[0-9a-f]{40,64}$/.test(commit) &&
+        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
     if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||
         note?.startsWith("Fix failed live") || note?.startsWith("mq2 ") || note?.startsWith("First repair awaits review")) {
-      lines.push(`${label}: ${note?.split("; see ")[0].split(". Diff: ")[0] ?? status}`);
+      lines.push(`${label}: ${status} (${failure})`);
     }
   }
   for (const source of sources) {
     if (source.ok || source.mode !== "positive-only" || now - time(source.failedSince) <= 7 * DAY ||
         handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status))) continue;
-    lines.push(`${source.id}: failed for over seven days`);
+    lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
   }
-  if (failures >= 6) lines.push("Coverage fetch failed for at least six consecutive passes");
+  if (failures >= 6) lines.push(`coverage: failed (${failures})`);
   return lines;
 }
 
@@ -369,7 +369,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
   if (!inTime()) return;
   const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
-  if (regression) lines.push(regression);
+  if (regression) lines.push("deploy: regression");
   effects.digest(lines);
 }
 
