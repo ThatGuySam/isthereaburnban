@@ -75,6 +75,8 @@ function harness(source = cedar()) {
     deploy: (at: number, healthy = [], failing = [id]) => { deployed = { at: iso(at), commit: "fix", healthy, failing }; },
     goesOffline: () => { offline = true; },
     afterCoverage: (next: CoverageSource[]) => { nextCoverage = next; },
+    setSources: (next: CoverageSource[]) => { sources = next; },
+    effects,
     item: () => saved.get(id),
     calls, digests, print,
   };
@@ -187,6 +189,44 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     run.set({ error: "Rule changed in latest notice" });
     await run.run();
     expect(run.item()?.status).toBe("needs-sam");
+  });
+
+  test("oldest probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
+    const run = harness();
+    const backlog = Array.from({ length: 12 }, (_, index) => cedar({
+      id: `new-${index}`, failedSince: iso(NOW - (4 + index) * HOUR),
+    }));
+    const probed: string[] = [];
+    run.effects.triage = async (item) => {
+      probed.push(item.sourceId);
+      return { localRun: { ok: true } };
+    };
+    run.setSources(backlog);
+    await run.run();
+    expect(probed).toEqual(backlog.slice(-6).reverse().map(({ id }) => id));
+
+    const expired = harness();
+    expired.effects.triage = async () => {
+      expired.delay(71 / 60);
+      return { localRun: { ok: false, failure: "roster", error: "Missing counties" } };
+    };
+    expired.effects.promote = async () => { expired.calls.push("promote"); return []; };
+    expired.effects.digest = () => expired.calls.push("digest");
+    await expired.run({ autoDeploy: true });
+    expect(expired.calls).toEqual(["snapshot"]);
+
+    const built = harness();
+    built.result({ kind: "accepted", commit: "fix" });
+    const build = built.effects.build;
+    built.effects.build = async (item) => {
+      const result = await build(item);
+      built.delay(71 / 60);
+      return result;
+    };
+    built.effects.digest = () => built.calls.push("digest");
+    await built.run({ autoDeploy: true });
+    expect(built.item()?.status).toBe("accepted");
+    expect(built.calls).toEqual(["snapshot", "triage", "build"]);
   });
 
   test("leaves a seat failure open and reports the reason", async () => {

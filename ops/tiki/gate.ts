@@ -7,7 +7,7 @@ export function command(argv: string[], cwd: string, options: { input?: string; 
   const [program, ...args] = argv;
   const result = spawnSync(program, args, {
     cwd, encoding: "utf8", maxBuffer: 32 * 1024 * 1024, timeout: options.timeout ?? 60_000,
-    input: options.input,
+    input: options.input, killSignal: "SIGKILL",
   });
   return {
     ok: result.status === 0, code: result.status, output: result.stdout ?? "",

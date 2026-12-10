@@ -36,6 +36,8 @@ export function classifyFailure(error: string, sourceUrl?: string): Failure {
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const BACKOFF = [6, 24, 72];
+export const PASS_LIMIT = 70 * 60_000;
+const MAX_PROBES = 6;
 export const iso = (ms: number) => new Date(ms).toISOString();
 const time = (date?: string | null) => date ? Date.parse(date) : NaN;
 export const day = (ms: number) => new Intl.DateTimeFormat("en-CA", {
@@ -60,7 +62,7 @@ export type Handoff = {
   failure: Failure; error: string; fingerprint: string; failedSince: string;
   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
-  probe?: Probe; localRun?: LocalResult;
+  probe?: Probe; localRun?: LocalResult; triagedAt?: string;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
   remoteCommit?: string;
@@ -87,7 +89,7 @@ export type PassEffects = {
   deployment(): Deployment | undefined;
   deploy(sources: CoverageSource[]): Promise<void>;
   regression(note: string): void;
-  promote?(sources: CoverageSource[], builds: number): Promise<Handoff[]>;
+  promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
 };
@@ -276,8 +278,14 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
   return lines;
 }
 
-export async function runPass(options: PassOptions, effects: PassEffects) {
-  const started = effects.now();
+export async function runPass(options: PassOptions, effects: PassEffects, started = effects.now()) {
+  const inTime = () => effects.now() < started + PASS_LIMIT;
+  let probes = 0;
+  const takeProbe = () => {
+    if (!inTime() || probes >= MAX_PROBES) return false;
+    probes++;
+    return true;
+  };
   const handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
   let sources: CoverageSource[];
   try {
@@ -285,7 +293,7 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const count = effects.coverageFailures(reason);
-    if (!options.dryRun) effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment()));
+    if (!options.dryRun && inTime()) effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment()));
     throw error;
   }
   effects.coverageFailures();
@@ -313,14 +321,16 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
   const candidates = [...handoffs.values()].filter((entry) => entry.status === "open" &&
     selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
     time(entry.nextAttemptAt) <= started);
-  candidates.sort((left, right) => right.attempts.length - left.attempts.length ||
-    Number(right.mode === "full") - Number(left.mode === "full") || left.openedAt.localeCompare(right.openedAt));
+  candidates.sort((left, right) =>
+    (left.triagedAt ?? left.probe?.at ?? "").localeCompare(right.triagedAt ?? right.probe?.at ?? "") ||
+    left.failedSince.localeCompare(right.failedSince) || left.openedAt.localeCompare(right.openedAt));
 
   let builds = 0;
   for (const handoff of candidates) {
     if (!options.dryRun && (builds >= options.maxPerPass || effects.buildsToday(effects.now()) >= options.maxPerDay)) break;
+    if (!takeProbe()) break;
     const triage = await effects.triage(handoff);
-    Object.assign(handoff, triage);
+    Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
     effects.save(handoff);
     if (triage.localRun.ok) {
       handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
@@ -335,7 +345,7 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
       continue;
     }
     effects.print(`${handoff.sourceId}: ${options.dryRun ? "would build" : "build candidate"} (${handoff.failure})`);
-    if (options.dryRun) continue;
+    if (options.dryRun || !inTime()) continue;
     const latest = (await effects.coverage()).find(({ id }) => id === handoff.sourceId);
     if (!latest) continue;
     const refreshed = reconcile(latest, handoff, effects.now(), effects);
@@ -343,7 +353,7 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
       handoffs.set(latest.id, refreshed);
       effects.save(refreshed);
     }
-    if (refreshed !== handoff || handoff.status !== "open" ||
+    if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
 
     builds++;
@@ -351,12 +361,13 @@ export async function runPass(options: PassOptions, effects: PassEffects) {
     effects.save(handoff);
   }
   if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
-  if (options.dryRun) return;
-  const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds) ?? [];
+  if (options.dryRun || !inTime()) return;
+  const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
-  if (options.autoDeploy && !regression && entries.some((entry) =>
+  if (inTime() && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
+  if (!inTime()) return;
   const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
   if (regression) lines.push(regression);
   effects.digest(lines);

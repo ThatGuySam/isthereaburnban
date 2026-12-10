@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { day, iso } from "./pass";
+import { waitForJob } from "./runtime";
 
 function runner() {
   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
@@ -182,4 +183,18 @@ test("crash recovery verifies the reviewed child of base after the remote advanc
   } finally {
     fixture.cleanup();
   }
+});
+
+test("an mq2 job still cancelling releases the pass after 30 seconds", async () => {
+  let now = 0;
+  const cancelled: number[] = [];
+  const result = await waitForJob(5_000, {
+    now: () => now,
+    status: () => cancelled.length ? "cancelling" : "queued",
+    cancel: () => { cancelled.push(now); },
+    sleep: async (ms) => { now += ms; },
+  });
+  expect(cancelled).toEqual([5_000]);
+  expect(now).toBe(35_000);
+  expect(result).toEqual({ expired: true });
 });
