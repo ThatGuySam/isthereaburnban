@@ -192,7 +192,40 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()?.status).toBe("needs-sam");
     run.set({ error: "Rule changed in latest notice" });
     await run.run();
+    expect(run.item()?.status).toBe("open");
+    expect(run.item()?.attempts).toHaveLength(1);
+  });
+
+  test("a failure more than 14 days after repair gets a fresh three-attempt budget", async () => {
+    const run = harness();
+    await run.run();
+    run.delay(6);
+    await run.run();
+    run.result({ kind: "accepted", commit: "fix" });
+    run.delay(24);
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(3);
+    run.deploy(NOW + 31 * HOUR);
+    run.delay(2);
+    run.set({ ok: true, lastAttemptedAt: iso(NOW + 32 * HOUR) });
+    await run.run();
+    expect(run.item()?.status).toBe("repaired");
+
+    const recurrence = NOW + (32 + 15 * 24) * HOUR;
+    run.delay(15 * 24);
+    run.set({ failedSince: iso(recurrence - 2 * HOUR), lastAttemptedAt: iso(recurrence) });
+    run.result({ kind: "failed", reason: "Still failing" });
+    await run.run();
+    expect(run.item()?.status).toBe("open");
+    expect(run.item()?.attempts.map(({ n }) => n)).toEqual([1]);
+    expect(run.item()?.history.at(-1)?.status).toBe("repaired");
+    run.delay(6);
+    await run.run();
+    expect(run.item()?.status).toBe("open");
+    run.delay(24);
+    await run.run();
     expect(run.item()?.status).toBe("needs-sam");
+    expect(run.item()?.attempts.map(({ n }) => n)).toEqual([1, 2, 3]);
   });
 
   test("oldest probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
