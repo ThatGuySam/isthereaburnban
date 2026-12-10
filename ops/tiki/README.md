@@ -28,7 +28,7 @@ Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap
 
 Queue errors can leave a handoff open with its receipt. Once a builder finishes, the runner counts the attempt and charges the daily budget for its dispatch date. A startup failure leaves the handoff open without either charge and records a `launcher` hold. Coverage monitoring continues. The digest and `repair status` show the first lines of launcher stderr.
 
-After fixing the launcher, run `ops/tiki/repair selftest` on Tiki. It submits the same restricted Codex launcher on a disposable export and checks the launch marker, job state, workspace write, hostname read and internet request. All five checks must pass to clear the hold. The hostname read and internet request must both be refused.
+Run `ops/tiki/repair selftest` on Tiki to check both mq2 seats. The builder must write a token inside its export and be denied a network request and a read of the main checkout's `package.json`. The read-only reviewer must reject and quote a token from a diff inside its export. The command prints PASS or FAIL for each check it runs and clears a launcher hold after both seats pass.
 
 Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes. The next builder prompt includes the previous attempt's reviewer reasons and gate summary. To add guidance for the builder, write `$STATE/notes/<id>.md` using the source ID or promotion tag. The prompt includes up to the first 8 KiB of that file.
 
