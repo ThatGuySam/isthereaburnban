@@ -297,6 +297,8 @@ const jobFile = join(state, "job");
 const submissionFile = join(state, "job-submission");
 const builderReceipt = join(state, "builder-in-progress.json");
 const queueFile = join(state, "mq2-job.json");
+const queueNoticesFile = join(state, "mq2-digest-notices.json");
+const queueNotices = () => load<string[]>(queueNoticesFile) ?? [];
 
 type RepairJob = { id: string; key: string; base: string } & (
   | { kind: "builder"; workspace: string; resultPath: string; snapshot: GitSnapshot }
@@ -425,7 +427,9 @@ async function pollJob(receipt: QueueReceipt, handoff?: Handoff): Promise<QueueR
   }
   if (outcome.reason === "queued for 24 hours") {
     const detail = outcome.state === "cancelled" ? "cancelled after 24 hours in queue" : `finished as ${outcome.state} during queue expiry`;
-    passNotes.add(`mq2 ${job} (${receipt.name}): ${detail}`);
+    const notice = `mq2 ${job} (${receipt.name}): ${detail}`;
+    save(queueNoticesFile, [...new Set([...queueNotices(), notice])]);
+    passNotes.add(notice);
   }
   const output = checked(["mq2", "log", job], repo, { timeout: 5_000 });
   write(log, output);
@@ -810,7 +814,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     if (pendingPhase(pending) === "review") {
       const previous = resume?.stage.kind === "review" ? resume.stage : undefined;
       const report = previous?.report ?? join(folder, "review.json");
-      let outcome = previous ? resumed : undefined;
+      let outcome: QueueResult | undefined = previous ? resumed : undefined;
       if (!outcome) {
         if (!canStart(reviewWindow)) return { kind: "defer", reason: budgetReason };
         if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
@@ -856,7 +860,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       if (manual && handoff.promotion) return { kind: "needs-sam", reason: "Shared helper promotion demoted the live source" };
       const baseTree = `${gatePath}-base`;
       let scratch = previous?.scratch;
-      let outcome = previous ? resumed : undefined;
+      let outcome: QueueResult | undefined = previous ? resumed : undefined;
       try {
         if (!outcome) {
           const dependencies = realpathSync(join(repo, "node_modules"));
@@ -1225,7 +1229,7 @@ function digest(lines: string[]) {
     .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   const interrupted = load<{ at: string }>(interruptedPass);
-  lines.push(...deployHolds(), ...passNotes);
+  lines.push(...deployHolds(), ...passNotes, ...queueNotices());
   if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
   if (!lines.length) return;
   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
@@ -1240,6 +1244,7 @@ function digest(lines: string[]) {
   if (current.output === body) {
     write(last, date + "\n");
     rmSync(interruptedPass, { force: true });
+    rmSync(queueNoticesFile, { force: true });
     return;
   }
   const checkout = join(worktrees, `digest-${started}`);
@@ -1251,6 +1256,7 @@ function digest(lines: string[]) {
       "--", target], checkout, { timeout: 180_000 }));
     write(last, date + "\n");
     rmSync(interruptedPass, { force: true });
+    rmSync(queueNoticesFile, { force: true });
   } finally {
     cleanWorktrees(checkout);
   }

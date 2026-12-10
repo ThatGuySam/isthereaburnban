@@ -346,6 +346,7 @@ test("a builder queued over 24 hours is cancelled and reported without an attemp
     fixture.pass();
     const workspace = readFileSync(join(fixture.root, "builder-path"), "utf8");
     const next = submitted + 24 * 60 * 60_000 + 1_000;
+    writeFileSync(join(fixture.state, "digest/last-sent"), day(next));
     writeFileSync(join(fixture.root, "now"), String(next));
     fixture.pass();
     expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
@@ -354,6 +355,15 @@ test("a builder queued over 24 hours is cancelled and reported without an attemp
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
     expect(existsSync(workspace)).toBe(false);
+
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "config"), "DIGEST_HOUR=0\n");
+    const publish = next + 24 * 60 * 60_000;
+    writeFileSync(join(fixture.root, "now"), String(publish));
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.state, "digest", `${day(publish)}.md`), "utf8"))
+      .toContain("cancelled after 24 hours in queue");
   } finally {
     fixture.cleanup();
   }
