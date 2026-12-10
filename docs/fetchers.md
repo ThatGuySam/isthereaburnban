@@ -120,7 +120,9 @@ The v1 compatibility data reflect the cutover point. Rolling back to a v1-only W
 
 The authenticated ops dashboard shows source check times, scheduled due times, roster counts, pending slots, dead letters, and automatic delivery backlog. Provision the `isthereaburnban-sources-dlq` Cloudflare queue before deploying the consumer configuration. The consumer stores exhausted messages in D1. Use **Replay** on the dashboard after correcting the underlying failure. Replays use the original source slot or publication ID.
 
-Operational alerts open after a full feed misses two scheduled checks, or a previously verified full feed falls below its expected roster. They go to canary devices registered on the ops dashboard and to `OPS_ALERT_EMAIL` if configured with Resend. They respect the alert pause. The dashboard records incidents even when a notification recipient has yet to be configured.
+Failed checks record a failure class in public coverage. A transport error gets one queue retry after four minutes. A stale HTTP response gets one immediate cache revalidation. After at least three failures and 72 hours of failure, a blocked source is polled at most daily.
+
+The monitor groups missing queue jobs into one stalled issue and lists publisher failures after two missed checks. It also tracks incomplete full rosters. Each notice combines new issues with any issues resolved since the last notice. Blocked and changed-rule sources stay visible on the dashboard without paging. Once per UTC day, a notice lists the count and up to 15 IDs and classes for non-full automated sources failing for more than seven days, when that list has changed. Ops notices go to registered canary devices and `OPS_ALERT_EMAIL` when configured. They respect the alert pause.
 
 ### California verification
 
