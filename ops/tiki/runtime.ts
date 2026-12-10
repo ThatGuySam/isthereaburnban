@@ -8,6 +8,7 @@ import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
+import { readJobStatus, waitForJob } from "./mq2";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
@@ -309,25 +310,10 @@ function recoverSubmission() {
   return !!row;
 }
 function jobStatus(job: string) {
-  return checked(["mq2", "status", job], repo, { timeout: 5_000 }).split("\n")[1]?.trim().split(/\s+/)[1];
-}
-
-export async function waitForJob(deadline: number, effects: {
-  now(): number; status(): string; cancel(): void; sleep(ms: number): Promise<unknown>;
-  shouldCancel?(status: string): boolean;
-}) {
-  let cancelDeadline: number | undefined;
-  while (true) {
-    const now = effects.now();
-    if (cancelDeadline && now >= cancelDeadline) return { expired: true };
-    const status = effects.status();
-    if (!activeJobs.has(status)) return { status, expired: cancelDeadline !== undefined || effects.now() >= deadline };
-    if (!cancelDeadline && (effects.now() >= deadline || effects.shouldCancel?.(status))) {
-      cancelDeadline = effects.now() + 30_000;
-      effects.cancel();
-    }
-    await effects.sleep(Math.max(0, Math.min(10_000, (cancelDeadline ?? deadline) - effects.now())));
-  }
+  if (!/^q\d+$/.test(job)) throw new Error("Invalid mq2 job ID");
+  const output = checked(["mq2", "status", job], repo, { timeout: 5_000 });
+  const mq2Root = process.env.MQ2_ROOT ?? join(home, ".local/state/machine-queue-v2");
+  return readJobStatus(job, output, read(join(mq2Root, "jobs", job, "meta")) ?? "");
 }
 
 async function queue(args: string[], minutes: number, log: string, options?: {
@@ -344,37 +330,31 @@ async function queue(args: string[], minutes: number, log: string, options?: {
   write(submissionFile, name + "\n");
   // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
   const prefix = options?.submissionPath ? ["/usr/bin/env", `PATH=${options.submissionPath}`, "mq2"] : ["mq2"];
+  const submittedAt = Date.now();
   const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
   write(jobFile, job + "\n");
   rmSync(submissionFile);
-  const deadline = Math.min(Date.now() + minutes * MINUTE, passDeadline);
   let exportError: string | undefined;
-  const { status, expired } = await waitForJob(deadline, {
+  const outcome = await waitForJob({ deadline: passDeadline, runtime: minutes * MINUTE, submittedAt, stopAtDeadline: true }, {
     now: Date.now,
-    status: () => {
-      const status = jobStatus(job);
-      if (!status) throw new Error(`mq2 returned no state for ${job}`);
-      return status;
-    },
-    shouldCancel: (status) => {
-      if (options?.builderExport && (status === "starting" || status === "running")) {
-        exportError = builderExportSizeError(options.builderExport, true);
-      }
+    status: () => jobStatus(job),
+    oversized: () => {
+      if (options?.builderExport) exportError = builderExportSizeError(options.builderExport, true);
       return exportError !== undefined;
     },
     cancel: () => { command(["mq2", "cancel", job], repo, { timeout: 5_000 }); },
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   });
-  if (!status && exportError) throw new BuilderOutputError(exportError);
-  if (!status) return `mq2 ${job} still active after the cancellation wait`;
+  if (outcome.kind === "pending" && exportError) throw new BuilderOutputError(exportError);
+  if (outcome.kind === "pending") return `mq2 ${job} still active after the cancellation wait`;
   const output = command(["mq2", "log", job], repo, { timeout: 5_000 }).output;
   write(log, output);
   rmSync(jobFile, { force: true });
   if (exportError) throw new BuilderOutputError(exportError);
-  if (status === "done" && !expired) return;
+  if (outcome.state === "done" && !outcome.reason) return;
   const limit = /usage limit|quota exceeded|rate.?limit|out of (?:credits|tokens)|hit your limit/i.test(output);
-  return `mq2 ${job} ${limit ? "seat limit" : expired ? "time limit" : status}; see ${log}`;
+  return `mq2 ${job} ${limit ? "seat limit" : outcome.reason ?? outcome.state}; see ${log}`;
 }
 
 function builderExportSizeError(path: string, running: boolean) {
