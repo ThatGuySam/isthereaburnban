@@ -175,11 +175,6 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
   if (old?.fingerprint === hash && !terminal(old.status)) {
     Object.assign(old, { error, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
       lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt });
-    if (old.status === "building" || old.status === "reviewing") {
-      old.status = "open";
-      old.note = "Previous pass interrupted";
-      if (old.attempts.length >= 3) old.attempts.pop();
-    }
     return old;
   }
   const repeat = old?.status === "repaired" && old.fingerprint === hash &&
