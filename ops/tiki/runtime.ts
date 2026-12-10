@@ -320,13 +320,17 @@ const queueFailuresFile = join(state, "mq2-submission-failures.json");
 const queueNoticesFile = join(state, "mq2-digest-notices.json");
 const queueNotices = () => load<string[]>(queueNoticesFile) ?? [];
 const queueHoldThreshold = 6;
-type QueueFailures = { count: number; lastPass: number; heldAt?: string };
+const queueHoldIdleLimit = 24 * 60 * MINUTE;
+type QueueFailures = { count: number; lastPass: number; heldAt?: string; lastFailureAt?: number };
 let trackSubmissionErrors = false;
 
 function recordSubmissionError() {
-  if (!trackSubmissionErrors) return;
   const prior = load<QueueFailures>(queueFailuresFile);
-  if (prior?.heldAt || prior?.lastPass === started) return;
+  if (prior?.heldAt) {
+    save(queueFailuresFile, { ...prior, lastFailureAt: Date.now() });
+    return;
+  }
+  if (!trackSubmissionErrors || prior?.lastPass === started) return;
   const count = (prior?.count ?? 0) + 1;
   save(queueFailuresFile, { count, lastPass: started,
     heldAt: count >= queueHoldThreshold ? iso(Date.now()) : undefined } satisfies QueueFailures);
@@ -341,6 +345,14 @@ function recordSuccessfulSubmission() {
 function finishSubmissionPass(passStarted: number) {
   const prior = load<QueueFailures>(queueFailuresFile);
   if (prior && !prior.heldAt && prior.lastPass !== passStarted) rmSync(queueFailuresFile, { force: true });
+}
+
+function clearIdleQueueHold() {
+  if (!trackSubmissionErrors || !inTime() || queueUnresolved() || coverageFailureCount() > 0) return;
+  const prior = load<QueueFailures>(queueFailuresFile);
+  if (prior?.heldAt && started - (prior.lastFailureAt ?? Date.parse(prior.heldAt)) >= queueHoldIdleLimit) {
+    rmSync(queueFailuresFile, { force: true });
+  }
 }
 
 type RepairJob = { id: string; key: string; base: string } & (
@@ -1911,6 +1923,7 @@ function retry(id: string) {
   const legacy = load<{ id: string }>(builderReceipt);
   if (active || (legacyJob && (!legacy || legacy.id === id))) throw new Error(`Cannot retry ${id} while its mq2 job is active`);
   handoff.attempts = [];
+  delete handoff.seatLimitRetries;
   handoff.nextAttemptAt = iso(Date.now());
   if (handoff.status === "needs-sam" && !handoff.remoteCommit) {
     Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
@@ -1977,7 +1990,11 @@ export async function main(args: string[]) {
         if (!workBlocked() && inTime()) await recoverLandings();
         return adoptedBuilds;
       },
-      promote, verifyPromotions, digest, print: console.log,
+      promote, verifyPromotions, print: console.log,
+      digest: (lines) => {
+        clearIdleQueueHold();
+        digest(lines);
+      },
     };
     await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
     if (!dryRun && !existsSync(join(pass, "status.md"))) digest([]);
