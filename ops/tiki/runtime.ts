@@ -395,7 +395,7 @@ function prompt(name: "builder" | "reviewer", handoff: Handoff, details = "") {
 }
 
 type Pending = {
-  key: string; base: string; tree: string; patch: string; manual: boolean; tag: string; paths: string[]; commit?: string;
+  key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
   remoteMismatch?: string; phase?: "review" | "gate" | "landing";
 };
 const pendingPath = (handoff: Handoff) => join(state, "pending", `${workId(handoff)}.json`);
@@ -403,7 +403,10 @@ function pendingFor(handoff: Handoff) {
   const pending = load<Pending>(pendingPath(handoff));
   return pending?.key === handoff.key ? pending : undefined;
 }
-const pendingPhase = (pending: Pending) => pending.phase ?? "landing";
+function pendingPhase(pending: Pending) {
+  if (pending.phase === "review" || pending.phase === "gate") return pending.phase;
+  return pending.verifiedManual === undefined ? "gate" : "landing";
+}
 const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
 const deployment = () => load<Deployment>(deployFile);
@@ -448,17 +451,26 @@ function isAncestor(ancestor: string, descendant: string) {
   throw new Error(result.error || "Cannot verify Git ancestry");
 }
 
-function completeLanding(handoff: Handoff, pending: Pending, commit: string): BuildResult {
+async function manualRepair(handoff: Handoff, pending: Pending) {
+  const registry = "src/worker/sources/registry.ts";
+  if (!pending.paths.includes(registry)) return false;
+  const { becameManual } = await import("./registry-diff");
+  return becameManual(repo, handoff.sourceId,
+    git(repo, "show", `${pending.base}:${registry}`), git(repo, "show", `${pending.tree}:${registry}`));
+}
+
+async function completeLanding(handoff: Handoff, pending: Pending, commit: string): Promise<BuildResult> {
+  const manual = pending.verifiedManual ?? await manualRepair(handoff, pending);
   if (!handoff.promotion) lesson(handoff, pending.tag, commit);
   if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
-  return { kind: pending.manual ? "manual" : "accepted", commit };
+  return { kind: manual ? "manual" : "accepted", commit };
 }
 
 function landingMismatch(remote: string): BuildResult {
   return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree for the candidate's files", remoteCommit: remote };
 }
 
-function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
+async function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
   if (pending.remoteMismatch) return landingMismatch(pending.remoteMismatch);
   if (!pending.commit || remote === pending.base) return;
   const range = `${pending.base}..${remote}`;
@@ -503,7 +515,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   let pending = pendingFor(handoff);
   const base = tip();
   if (pending) {
-    const recovered = recoverLanding(handoff, pending, base);
+    const recovered = await recoverLanding(handoff, pending, base);
     if (recovered) return recovered;
     if (pendingPhase(pending) === "landing" && !existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
@@ -596,7 +608,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         result.diff === checked(gitArgs("diff", "--no-ext-diff", "--no-textconv", "--no-renames", pending.base, pending.tree), candidate);
       const patch = join(folder, "candidate.patch");
       write(patch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames", base, tree), candidate));
-      pending = { key: handoff.key, base, tree, patch, manual: false, tag: result.lesson, paths: result.paths,
+      pending = { key: handoff.key, base, tree, patch, tag: result.lesson, paths: result.paths,
         phase: reviewed ? "gate" : "review" };
       save(pendingFile, pending);
     }
@@ -639,6 +651,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     }
     if (pendingPhase(pending) === "gate") {
       if (!canStart(GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
+      const manual = await manualRepair(handoff, pending);
+      if (manual && handoff.promotion) return { kind: "needs-sam", reason: "Shared helper promotion demoted the live source" };
       const baseTree = `${gatePath}-base`;
       const log = join(folder, "gate.log");
       let scratch: string | undefined;
@@ -654,7 +668,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
           "--cwd", repo, "--", process.execPath, script, gatePath, baseTree, scratch,
           dependencies, handoff.sourceId,
-          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], GATE_MINUTES, log);
+          handoff.promotion ? "promotion" : manual ? "manual" : "source", ...result.tests, ...result.fixtures], GATE_MINUTES, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
           if (failure === budgetReason) return { kind: "defer", reason: failure };
@@ -662,8 +676,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           return { kind: "failed", reason: failure };
         }
         outcome = read(join(scratch, "result"));
-        if (outcome !== "manual\n" && outcome !== "live\n") {
-          return { kind: "needs-sam", reason: "Executed gate completed without a valid result file" };
+        if (outcome !== (manual ? "manual\n" : "live\n")) {
+          return { kind: "needs-sam", reason: "Executed gate result did not match the registry diff" };
         }
       } finally {
         if (!queueUnresolved()) {
@@ -671,7 +685,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
           removeWorktree(baseTree);
         }
       }
-      pending = { ...pending, phase: "landing", manual: outcome === "manual\n" };
+      pending = { ...pending, phase: "landing", verifiedManual: manual };
       save(pendingFile, pending);
     }
     if (!existsSync(firstApproval) && read(approval)?.trim() !== pending.tree) {
@@ -689,7 +703,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     save(pendingFile, pending);
     const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
       "--", ...pending.paths], candidate, { timeout: 180_000 });
-    return recoverLanding(handoff, pending, tip()) ?? {
+    return await recoverLanding(handoff, pending, tip()) ?? {
       kind: "defer", reason: pushed.ok ? "Landing not visible; will retry" : "Landing push failed; will retry",
     };
   } catch (error) {
@@ -746,7 +760,7 @@ async function recoverLandings() {
     if (terminal(handoff.status) || handoff.status === "accepted") continue;
     const pending = load<Pending>(join(state, "pending", `${workId(handoff)}.json`));
     if (!pending?.commit || pending.key !== handoff.key) continue;
-    const recovered = recoverLanding(handoff, pending, remote ??= tip());
+    const recovered = await recoverLanding(handoff, pending, remote ??= tip());
     if (!recovered) continue;
     await finishBuild(handoff, async () => recovered, Date.now);
     saveHandoff(handoff);

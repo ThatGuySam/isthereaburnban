@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -264,16 +264,37 @@ test("a MANUAL line in the executed gate log cannot demote a live repair", () =>
   }
 });
 
-test.each(["manual", "missing"])("executed gate requires its own result file (%s)", (outcome) => {
+test.each(["manual", "missing"])("the trusted gate result must agree with the registry diff (%s)", (outcome) => {
   const fixture = runner();
   try {
     const original = fixture.git("rev-parse", "HEAD");
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
       outcome === "manual" ? 'echo manual > "$5/result"; echo q2' : "echo q2");
     fixture.pass();
-    expect(fixture.handoff("closed")).toMatchObject({ status: outcome === "manual" ? "manual" : "needs-sam" });
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: "Executed gate result did not match the registry diff" });
     const remote = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
-    expect(remote.startsWith(original)).toBe(outcome === "missing");
+    expect(remote.startsWith(original)).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a real registry demotion selects the manual gate and lands as manual", () => {
+  const fixture = runner();
+  try {
+    const registry = "src/worker/sources/registry.ts";
+    writeFileSync(join(fixture.checkout, registry), `export const SOURCES = [{id: "${fixture.id}", mode: "full"}];\n`);
+    fixture.git("add", registry);
+    fixture.git("commit", "-qm", "source registry");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    symlinkSync(dirname(fileURLToPath(import.meta.resolve("typescript/package.json"))), join(fixture.checkout, "node_modules/typescript"), "dir");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+      [ "$8" = manual ]
+      echo manual > "$5/result"
+      echo q2
+    `, undefined, `echo 'export const SOURCES = [{id: "${fixture.id}", mode: "manual", cadence: null, error: "Publisher retired"}];' > ${registry}`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "manual" });
   } finally {
     fixture.cleanup();
   }

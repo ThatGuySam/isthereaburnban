@@ -545,3 +545,11 @@ test("executed gate measures every registered staleMs before and after review", 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("the freshness gate exempts only the source demoted by the registry diff", () => {
+  const before = JSON.stringify([["cedar", 60], ["other", 60]]);
+  const after = JSON.stringify([["cedar", null], ["other", 60]]);
+  expect(() => checkFreshness("base", "candidate", (_, cwd) => cwd === "base" ? before : after, "cedar")).not.toThrow();
+  expect(() => checkFreshness("base", "candidate", (_, cwd) => cwd === "base" ? before : "[]", "cedar"))
+    .toThrow("Source other lost or increased staleMs");
+});

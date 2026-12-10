@@ -147,7 +147,7 @@ function timings(output: string) {
   return measurements;
 }
 
-export function checkFreshness(base: string, candidate: string, run = checked) {
+export function checkFreshness(base: string, candidate: string, run = checked, demoted?: string) {
   const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
     import { SOURCES } from "./src/worker/sources/registry";
     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
@@ -155,14 +155,17 @@ export function checkFreshness(base: string, candidate: string, run = checked) {
   const before = snapshot(base);
   const after = new Map(snapshot(candidate));
   for (const [id, staleMs] of before) {
-    if (staleMs === null) continue;
+    if (staleMs === null || id === demoted) continue;
     const next = after.get(id);
     if (next == null || next > staleMs) throw new Error(`Source ${id} lost or increased staleMs`);
   }
 }
 
-function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, promotion: boolean,
+function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, kind: string,
   files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  if (kind !== "source" && kind !== "manual" && kind !== "promotion") throw new Error("Invalid repair gate kind");
+  const promotion = kind === "promotion";
+  const manual = kind === "manual";
   const sandboxed: typeof command = (argv, checkout, options) =>
     command([...gateSandbox(scratch, checkout, dependencies), ...argv], scratch, options);
   const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
@@ -175,7 +178,7 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(cwd, path), target);
   }
-  checkFreshness(base, cwd, run);
+  checkFreshness(base, cwd, run, manual ? id : undefined);
   const tests = files.tests.map((path) => `./${path}`);
   const regression = sandboxed(["bun", "test", ...tests], base, { timeout: 120_000 });
   console.log(regression.output, regression.error);
@@ -195,10 +198,6 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
       throw new Error("Shared helper promotion showed a p95 regression");
     }
   }
-  const manual = run(["bun", "-e",
-    'import { SOURCES } from "./src/worker/sources/registry"; const source = SOURCES.find(({ id }) => id === process.argv[1]); console.log(source?.mode === "manual" && !!source.error.trim() ? "manual" : "active")',
-    id], cwd).trim() === "manual";
-  if (promotion && manual) throw new Error("Shared helper promotion demoted the live source");
   if (!manual) {
     const result: unknown = JSON.parse(run(["bun", "scripts/run-source.ts", id], cwd));
     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
@@ -217,7 +216,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
   const [, , cwd, base, scratch, dependencies, id, kind, ...inputs] = process.argv;
-  testGate(cwd, base, scratch, dependencies, id, kind === "promotion", {
+  testGate(cwd, base, scratch, dependencies, id, kind, {
     tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
   });
 }
