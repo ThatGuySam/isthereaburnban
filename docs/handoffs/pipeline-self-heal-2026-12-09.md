@@ -31,3 +31,7 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - 2026-12-09 (evening): quick fixes verified (885 tests, typecheck) and merged to `v2-cloudflare` (`29f07a4`). Triage and spec committed. Worker self-healing (`feat/self-heal-worker`) and the runner (`feat/repair-runner`) are in QA round 2.
 - 2026-12-09: Sam said agents should push and deploy work as it becomes ready. DEPLOY 1 STARTING: `bun run deploy` of `v2-cloudflare` with the quick fixes (no migration). Check the Worker version list before repeating.
 - DEPLOY 1 DONE: `0652dcd` deployed as Worker version `55007182-92b3-42c6-a5c5-6c58923703cf` (job q4965). Live verification of the nine repaired sources follows the next hourly run.
+- Deploy 1 verified live at 06:10 UTC on 2026-12-10: the two Alaska Nixle, two New Hampshire and three of four Iowa sources report ok (`ia-mills-ema` timed out that hour); San Bernardino waits for its 15:07 UTC slot. Failing automated sources: 95 to 91.
+- QA gate, Worker self-healing: Sonnet rejected `697d614`, accepted `343a00c` (round 2). Merged to `v2-cloudflare` as `1c24f4d`; source tree identical to the accepted commit.
+- QA gate, runner: Opus rejected `ae67976` and `6c03298`; fix round 2 running. Gate open.
+- DEPLOY 2 STARTING: `1c24f4d` (Worker self-healing and alerts, no migration), after `bun test` and typecheck on the merged tip in the same job.
