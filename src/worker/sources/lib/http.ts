@@ -137,12 +137,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
   if (safe && validators?.etag) headers.set("if-none-match", validators.etag);
   if (safe && validators?.lastModified) headers.set("if-modified-since", validators.lastModified);
 
-  for (let attempt = 0; ; attempt++) {
+  let revalidationHeaders: Headers | undefined;
+  for (let attempt = 0; ;) {
     let response: Response | undefined;
     try {
       const timeout = AbortSignal.timeout(timeoutMs);
       const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-      response = await fetchImpl(url, { ...init, headers, signal });
+      response = await fetchImpl(url, { ...init, headers: revalidationHeaders ?? headers, signal });
       const finalUrl = response.url || url;
       const blocked = blockedReason(response.status, response.headers);
       if (blocked) throw new BlockedError(finalUrl, response.status, blocked);
@@ -160,6 +161,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
         const sentAt = Date.parse(response.headers.get("date") ?? "");
         const age = response.headers.get("age") ?? "0";
         if (!Number.isFinite(sentAt) || !/^\d+$/.test(age) || Math.max(Date.now() - sentAt, Number(age) * 1000) > maxResponseAgeMs) {
+          if (safe && !revalidationHeaders && !init.signal?.aborted) {
+            await response.body?.cancel().catch(() => undefined);
+            revalidationHeaders = new Headers(headers);
+            revalidationHeaders.set("cache-control", "no-cache");
+            revalidationHeaders.set("pragma", "no-cache");
+            continue;
+          }
           throw new Error(`${finalUrl} -> stale or undated HTTP response`);
         }
       }
@@ -181,12 +189,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
       return { notModified: false, validators: received, response: body };
     } catch (error) {
       if (response?.body && !response.body.locked) await response.body.cancel().catch(() => undefined);
-      if (!safe || attempt + 1 >= attempts || init.signal?.aborted || error instanceof BlockedError) throw error;
+      if (!safe || revalidationHeaders || attempt + 1 >= attempts || init.signal?.aborted || error instanceof BlockedError) throw error;
       if (error instanceof HttpError && error.status !== 408 && error.status !== 429 && error.status < 500) throw error;
       const delay = retryDelay(response, attempt);
       // Leave long Retry-After windows to the caller's next scheduled poll.
       if (delay > 5000) throw error;
       await new Promise((resolve) => setTimeout(resolve, delay));
+      attempt++;
     }
   }
 }

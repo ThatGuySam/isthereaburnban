@@ -9,6 +9,7 @@ import { lookup, statusFor } from "../lookup";
 import { snapshotReader } from "../snapshot";
 import { ACTIVE_KEY, INDEX_KEY, stateKey } from "../snapshot-v2";
 import { US_ZONES } from "./lib/dates";
+import { BlockedError, HttpError } from "./lib/http";
 import { mergeSources, STALE_MS } from "./merge";
 import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
 import { advancePublication, currentRun } from "./publication";
@@ -34,6 +35,60 @@ const merge = async (box, sources, slot, delay = 120_000) => {
   await drain(box, sources, slot + delay);
   return result;
 };
+
+const timeout = () => new DOMException("Publisher timed out", "TimeoutError");
+
+test("a deferred timeout keeps the merge waiting, then publishes a successful retry", async () => {
+  const box = sandbox();
+  let calls = 0;
+  const src = source("or", async ({ now }) => {
+    if (++calls === 1) throw timeout();
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await enqueueSources(box.env, initial, { sources: [src] });
+  const [first, coordinator] = box.messages.splice(0);
+  await run(box, [src], first.body);
+  expect(await readHeads(box.env.DB)).toHaveProperty("size", 0);
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: src.id }]);
+  expect(await run(box, [src], coordinator.body, initial + 120_000)).toBe("waiting");
+  expect(box.messages).toEqual([{ body: { kind: "source", id: src.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
+  await run(box, [src], box.messages[0].body, initial + 240_000);
+  await merge(box, [src], initial, 240_000);
+  expect(box.catalog().sources[0]).toMatchObject({ ok: true });
+  expect(box.catalog().sources[0]).not.toHaveProperty("failure");
+  expect(box.snapshot().counties["41039"].status).toBe("ban");
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([]);
+});
+
+test("two timeouts write one failure and a duplicate retry skips the checked slot", async () => {
+  const box = sandbox();
+  let calls = 0;
+  const src = source("or", async () => { calls++; throw timeout(); });
+  await poll(box, src, initial);
+  expect((await readHeads(box.env.DB)).has(src.id)).toBe(false);
+  const retry = box.messages[0].body;
+  for (let i = 0; i < 2; i++) await run(box, [src], retry, initial + 240_000);
+  expect(calls).toBe(2);
+  expect(box.messages).toHaveLength(1);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
+});
+
+test("a group defers only its transport failure and records an access block immediately", async () => {
+  const box = sandbox();
+  const good = source("good", async ({ now }) => ({ rows: [row("ban", now.toISOString())] }), { pollGroup: "districts" });
+  const blocked = source("blocked", async () => { throw new BlockedError(good.sourceUrl, 403, "Forbidden"); }, { pollGroup: "districts" });
+  const busy = source("busy", async () => { throw new HttpError(good.sourceUrl, 503); }, { pollGroup: "districts" });
+  const sources = [good, blocked, busy];
+  await enqueueSources(box.env, initial, { sources });
+  const [group] = box.messages.splice(0);
+  await run(box, sources, group.body);
+  expect(box.messages).toEqual([{ body: { kind: "source", id: busy.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
+  const heads = await readHeads(box.env.DB);
+  expect(heads.get(good.id).lastGood).toBeDefined();
+  expect(heads.get(blocked.id)).toMatchObject({ failure: "blocked", consecutiveFailures: 1 });
+  expect(heads.has(busy.id)).toBe(false);
+  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: busy.id }]);
+});
 
 test("registry and states.json agree in both directions, and source IDs are unique", () => {
   const active = SOURCES.filter(isActive);
