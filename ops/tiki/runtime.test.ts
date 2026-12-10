@@ -24,7 +24,7 @@ function runner() {
       cwd: checkout,
       env: {
         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
-        ITABB_REPAIR_STATE: state, TEST_ROOT: root, CLOUDFLARE_TEST_SENTINEL: "fake",
+        ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
       },
       stdout: "pipe", stderr: "pipe",
     });
@@ -68,6 +68,18 @@ function runner() {
     root, checkout, state, id, git,
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
     pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
+    deploy: (automatic = false) => run("/usr/bin/env", `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "deploy"),
+    clock: (advanceOnCoverage = 0) => {
+      const now = Date.now();
+      put(join(root, "now"), String(now));
+      put(join(root, "clock.ts"), `import { readFileSync } from "node:fs";
+        Date.now = () => Number(readFileSync(${JSON.stringify(join(root, "now"))}, "utf8"));`);
+      put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/clock.ts" "$@"\n', 0o700);
+      if (advanceOnCoverage) put(join(bin, "curl"), `#!/bin/sh
+        echo ${now + advanceOnCoverage * 60_000} > "$TEST_ROOT/now"
+        exec cat "$TEST_ROOT/coverage.json"
+      `, 0o700);
+    },
     handoff: (directory: string) => JSON.parse(readFileSync(join(state, directory, `${id}.json`), "utf8")),
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
@@ -269,6 +281,46 @@ test("an mq2 job still cancelling releases the pass after 30 seconds", async () 
   expect(cancelled).toEqual([5_000]);
   expect(now).toBe(35_000);
   expect(result).toEqual({ expired: true });
+});
+
+test("a late builder stays due for the next pass without spending an attempt or seat", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(6);
+    fixture.mq('#!/bin/sh\ntouch "$TEST_ROOT/unexpected-job"\nexit 1\n');
+    fixture.pass();
+    const handoff = fixture.handoff("handoffs");
+    expect(handoff).toMatchObject({ status: "open", attempts: [], note: "Pass time budget reached" });
+    expect(handoff.nextAttemptAt).toBe(handoff.openedAt);
+    for (const file of ["seats.json", "builds.json"]) expect(existsSync(join(fixture.state, file))).toBe(false);
+    expect(existsSync(join(fixture.root, "unexpected-job"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("deploy rechecks the 30-minute window after its gate", () => {
+  const fixture = runner();
+  try {
+    fixture.clock();
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
+    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo done ;;
+esac
+`);
+    fixture.deploy();
+    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
+    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
+    expect(existsSync(join(fixture.state, "deploy/last.json"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
 });
 
 test("gate commands have read-only dependencies and cannot write the trusted result", () => {
