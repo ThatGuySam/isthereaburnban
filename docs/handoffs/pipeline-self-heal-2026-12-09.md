@@ -41,3 +41,4 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - Deploy 2 verified live at 07:14 UTC: failure classes publish, timeout retries ran at 07:13, all four Iowa sources ok. New real failure unrelated to the deploys: `ms` (statewide Mississippi) fails since 03:08 UTC with "rendered table does not confirm an empty edition".
 - QA gate, runner: Opus rejected `d1c775a` (round 3). Fix round 3 changes the design so the builder never shares a git directory with the runner. Gate open.
 - QA gate, runner: Opus rejected `3b90f60` (round 4) with two findings (a builder could wedge the runner; a symlink race in the file import). Fix round 4 running; it also adds automatic rollback under `AUTO_DEPLOY=1`. Gate open.
+- QA gate, runner: Opus rejected `82cfe3d` (round 5) with one finding: automatic rollback could fire on a stale baseline. Round 4 findings confirmed fixed. Fix round 5 running. Gate open.
