@@ -185,12 +185,13 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
   const resetUsed = old && history.some((item, index) =>
     item.fingerprint !== (history[index + 1] ?? old).fingerprint);
   const reset = old && old.fingerprint !== hash && !resetUsed;
-  const attempts = reset ? [] : old?.attempts ?? [];
+  const attempts = reset ? [] : old?.attempts.map((attempt) => ({ ...attempt })) ?? [];
   const next: Handoff = {
     schema: 1, key: `${source.id}:${hash}`, sourceId: source.id, state: source.state, mode: source.mode,
     cadence, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, adapterFiles: effects.adapterFiles(source.id),
     failure, error, fingerprint: hash, failedSince: source.failedSince ?? source.lastAttemptedAt ?? iso(now),
     lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
+    triagedAt: old?.triagedAt ?? old?.probe?.at,
     openedAt: iso(now), status: "open", attempts, nextAttemptAt: reset ? iso(now) : old?.nextAttemptAt ?? iso(now),
     history: old ? [...history, previous as Omit<Handoff, "history">] : [],
   };

@@ -177,10 +177,14 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     run.set({ error: "Invalid redirect value" });
     await run.run();
     expect(run.item()?.attempts).toHaveLength(1);
-    run.delay(6);
+    const lastProbe = run.item()?.triagedAt;
     run.set({ error: "Cannot read properties of undefined" });
+    await run.run({ dryRun: true });
+    expect(run.item()?.triagedAt).toBe(lastProbe);
+    run.delay(6);
     await run.run();
     expect(run.item()?.attempts).toHaveLength(2);
+    expect(run.item()?.history[1].attempts).toHaveLength(1);
     run.delay(24);
     run.set({ error: "Unexpected or duplicate county" });
     await run.run();
