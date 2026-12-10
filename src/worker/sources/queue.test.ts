@@ -90,6 +90,27 @@ test.each([408, 503, "timeout"])("a secondary host %s gets one deferred transpor
   expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
 });
 
+test("HTTP 429 records transport failure and retries at the next normal slot", async () => {
+  const box = sandbox();
+  let requests = 0;
+  const src = source("or", async ({ now }) => {
+    await fetchSource("https://data.example.net/feed", { fetchImpl: async () => ++requests === 1
+      ? new Response(null, { status: 429, headers: { "Retry-After": "3600" } })
+      : new Response(null) });
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await poll(box, src, initial);
+  expect(box.messages).toEqual([]);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport" });
+
+  await enqueueSources(box.env, nextHour, { sources: [src] });
+  const [next] = box.messages;
+  expect(next.body).toEqual({ kind: "source", id: src.id, slot: nextHour });
+  await run(box, [src], next.body);
+  expect(requests).toBe(2);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: nextHour, lastGood: new Date(nextHour).toISOString() });
+});
+
 test("a group defers only its transport failure and records an access block immediately", async () => {
   const box = sandbox();
   const good = source("good", async ({ now }) => ({ rows: [row("ban", now.toISOString())] }), { pollGroup: "districts" });
