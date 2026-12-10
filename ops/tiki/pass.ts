@@ -37,6 +37,10 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const BACKOFF = [6, 24, 72];
 export const PASS_LIMIT = 70 * 60_000;
+export const BUILDER_MINUTES = 30;
+export const REVIEWER_MINUTES = 10;
+export const GATE_MINUTES = 25;
+export const DEPLOY_MINUTES = 30;
 const MAX_PROBES = 6;
 export const iso = (ms: number) => new Date(ms).toISOString();
 const time = (date?: string | null) => date ? Date.parse(date) : NaN;
@@ -72,7 +76,7 @@ export type Handoff = {
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
   | { kind: "accepted" | "manual"; commit: string }
-  | { kind: "wait" | "failed"; reason: string }
+  | { kind: "wait" | "failed" | "defer"; reason: string }
   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
 export type PassEffects = {
@@ -173,7 +177,7 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
   const hash = fingerprint(failure, error);
   if (old?.fingerprint === hash && ["manual", "needs-sam"].includes(old.status)) return old;
   if (old?.fingerprint === hash && !terminal(old.status)) {
-    Object.assign(old, { error, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
+    Object.assign(old, { error, mode: source.mode, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
       lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt });
     return old;
   }
@@ -243,6 +247,9 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
       Object.assign(handoff, { remoteCommit: result.remoteCommit });
       close(handoff, "needs-sam", finished, result.reason);
       break;
+    case "defer":
+      Object.assign(handoff, { status: "open", note: result.reason });
+      break;
     case "failed":
     case "wait":
       if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
@@ -255,13 +262,18 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
   }
 }
 
-function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number, deployed?: Deployment) {
+function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number,
+  deployed: Deployment | undefined, manualDeploy: boolean) {
   const lines: string[] = [];
+  let awaitingDeploy = false;
   for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
     const { sourceId, status, failure, commit, note, closedAt, promotion } = handoff;
     const label = promotion ? `promote/${promotion}` : sourceId;
     if ((status === "accepted" || status === "manual") && commit && /^[0-9a-f]{40,64}$/.test(commit) &&
-        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
+        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) {
+      lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
+      awaitingDeploy = true;
+    }
     if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||
         note?.startsWith("Fix failed live") || note?.startsWith("mq2 ") || note?.startsWith("First repair awaits review")) {
       lines.push(`${label}: ${status} (${failure})`);
@@ -273,6 +285,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
   }
   if (failures >= 6) lines.push(`coverage: failed (${failures})`);
+  if (manualDeploy && awaitingDeploy) lines.push("Run `ops/tiki/repair deploy`");
   return lines;
 }
 
@@ -291,7 +304,9 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const count = effects.coverageFailures(reason);
-    if (!options.dryRun && inTime()) effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment()));
+    if (!options.dryRun && inTime()) {
+      effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment(), !options.autoDeploy));
+    }
     throw error;
   }
   effects.coverageFailures();
@@ -320,8 +335,10 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
     time(entry.nextAttemptAt) <= started);
   candidates.sort((left, right) =>
+    Number(right.mode === "full") - Number(left.mode === "full") ||
+    time(left.failedSince) - time(right.failedSince) ||
     (left.triagedAt ?? left.probe?.at ?? "").localeCompare(right.triagedAt ?? right.probe?.at ?? "") ||
-    left.failedSince.localeCompare(right.failedSince) || left.openedAt.localeCompare(right.openedAt));
+    left.openedAt.localeCompare(right.openedAt));
 
   let builds = 0;
   for (const handoff of candidates) {
@@ -362,11 +379,11 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   if (options.dryRun || !inTime()) return;
   const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
-  if (inTime() && options.autoDeploy && !regression && entries.some((entry) =>
+  if (started + PASS_LIMIT - effects.now() >= DEPLOY_MINUTES * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
   if (!inTime()) return;
-  const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
+  const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment(), !options.autoDeploy);
   if (regression) lines.push("deploy: regression");
   effects.digest(lines);
 }

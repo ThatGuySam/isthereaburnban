@@ -228,7 +228,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()?.attempts.map(({ n }) => n)).toEqual([1, 2, 3]);
   });
 
-  test("oldest probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
+  test("probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
     const run = harness();
     const backlog = Array.from({ length: 12 }, (_, index) => cedar({
       id: `new-${index}`, failedSince: iso(NOW - (4 + index) * HOUR),
@@ -264,6 +264,47 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     await built.run({ autoDeploy: true });
     expect(built.item()?.status).toBe("accepted");
     expect(built.calls).toEqual(["snapshot", "triage", "build"]);
+  });
+
+  test("sorts candidates by full coverage, oldest failure, then least recent probe", async () => {
+    const run = harness();
+    const probed: string[] = [];
+    run.effects.triage = async (item) => {
+      probed.push(item.sourceId);
+      return { localRun: { ok: false, failure: "roster", error: "Missing counties" } };
+    };
+    run.setSources([
+      cedar({ id: "positive-oldest", mode: "positive-only", failedSince: iso(NOW - 7 * HOUR) }),
+      cedar({ id: "full-recent-probe", failedSince: iso(NOW - 4 * HOUR) }),
+      cedar({ id: "full-older", failedSince: iso(NOW - 5 * HOUR) }),
+      cedar({ id: "full-unprobed", failedSince: iso(NOW - 4 * HOUR) }),
+    ]);
+    await run.run({ source: "full-recent-probe", dryRun: true });
+    probed.length = 0;
+    await run.run({ dryRun: true });
+    expect(probed).toEqual(["full-older", "full-unprobed", "full-recent-probe", "positive-oldest"]);
+  });
+
+  test("automatic deploy waits when less than 30 minutes remain", async () => {
+    const run = harness();
+    run.result({ kind: "accepted", commit: "a".repeat(40) });
+    const build = run.effects.build;
+    run.effects.build = async (item) => {
+      const result = await build(item);
+      run.delay(41 / 60);
+      return result;
+    };
+    await run.run({ autoDeploy: true });
+    expect(run.calls).not.toContain("deploy");
+    await run.run({ autoDeploy: true });
+    expect(run.calls).toContain("deploy");
+  });
+
+  test("the digest includes the command when a repair awaits manual deploy", async () => {
+    const run = harness();
+    run.result({ kind: "accepted", commit: "a".repeat(40) });
+    await run.run();
+    expect(run.digests).toEqual([[`${id}: accepted aaaaaaaaaaaa`, "Run `ops/tiki/repair deploy`"]]);
   });
 
   test("leaves a seat failure open and reports the reason", async () => {
