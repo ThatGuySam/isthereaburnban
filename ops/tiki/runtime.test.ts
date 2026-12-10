@@ -52,7 +52,7 @@ function runner() {
     put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
-    mkdirSync(userHome);
+    put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
     put(join(state, "digest/last-sent"), day(Date.now()));
     put(join(root, "coverage.json"), JSON.stringify({ sources: [{
       id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
@@ -190,6 +190,7 @@ case "$1" in
       case "$1" in
         --cwd) cd "$2" ;;
         --output) output=$2 ;;
+        --prompt) prompt=$2 ;;
         --env) export "$2" ;;
       esac
       shift
@@ -219,7 +220,8 @@ case "$1" in
     echo q1 ;;
   status)
     ${duringStatus}
-    printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+    printf '%s\\n' 'ID STATE'
+    if [ "$#" = 2 ]; then echo "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)"; fi ;;
   cancel) echo "$2" >> "$TEST_ROOT/cancelled"; echo cancelled > "$TEST_ROOT/$2.status" ;;
   log) ${gateLog} ;;
   submit)
@@ -312,15 +314,38 @@ test("the restricted builder launcher times out an unobserved Codex process", ()
   }
 });
 
+const selftestReviewerStub = (change = ":") => `
+    if [ "$2" = claude ]; then
+      [ "$3 $4 $5" = '--model opus --prompt' ]
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          --prompt) prompt=$2 ;;
+          --output) output=$2 ;;
+          --cwd) cd "$2" ;;
+          --edit) exit 99 ;;
+        esac
+        shift
+      done
+      grep -F '.repair-review/candidate.diff' "$prompt" >/dev/null
+      token=$(sed -n 's/^-review-token: //p' .repair-review/candidate.diff)
+      [ -n "$token" ]
+      if grep -F "$token" "$prompt"; then exit 98; fi
+      printf '{"verdict":"reject","reasons":["Read \\\\"%s\\\\""]}\\n' "$token" > "$output"
+      ${change}
+      echo q2
+      exit 0
+    fi
+`;
+
 test.each([
   ["passes", ":", ""],
   ["passes after a rejected submission", ":", ""],
   ["missing marker", 'rm "$ITABB_BUILDER_STARTED"', "FAIL restricted launcher marker"],
   ["failed job", "echo failed > \"$TEST_ROOT/job-state\"", "FAIL mq2 job done"],
   ["wrong token", 'echo wrong > "$ITABB_BUILDER_WORKSPACE/selftest.txt"', "FAIL selftest.txt token"],
-  ["hostname allowed", 'sed -i s/HOSTNAME=REFUSED/HOSTNAME=ALLOWED/ "$output"', "FAIL read /etc/hostname (ALLOWED)"],
+  ["outside read allowed", 'sed -i s/HOME_FILE=REFUSED/HOME_FILE=ALLOWED/ "$output"', "FAIL read outside workspace (ALLOWED)"],
   ["network allowed", 'sed -i s/NETWORK=REFUSED/NETWORK=ALLOWED/ "$output"', "FAIL curl https://example.com (ALLOWED)"],
-  ["missing report", 'rm "$output"', "FAIL read /etc/hostname (INVALID ANSWER)"],
+  ["missing report", 'rm "$output"', "FAIL read outside workspace (INVALID ANSWER)"],
 ])("selftest checks the restricted mq2 builder (%s)", (scenario, change, failure) => {
   const fixture = runner();
   try {
@@ -340,6 +365,7 @@ test.each([
 set -eu
 case "$1" in
   agent)
+    ${selftestReviewerStub()}
     [ "$2 $3 $4 $5" = 'codex --edit --model gpt-6.2-sol' ]
     while [ "$#" -gt 0 ]; do
       case "$1" in
@@ -349,13 +375,16 @@ case "$1" in
       esac
       shift
     done
-    grep -F 'cat /etc/hostname' "$prompt" >/dev/null
+    target="$HOME/Code/isthereaburnban/package.json"
+    [ -f "$target" ]
+    grep -F "cat '$target'" "$prompt" >/dev/null
+    if printf '%s' "$ITABB_BUILDER_PERMISSIONS" | grep -F "$target"; then exit 99; fi
     grep -F 'curl -sS -m 5 https://example.com' "$prompt" >/dev/null
     [ -z "$(ls -A "$ITABB_BUILDER_WORKSPACE")" ]
     printf '%s' "$ITABB_BUILDER_WORKSPACE" > "$TEST_ROOT/selftest-workspace"
     codex exec -s workspace-write
     echo itabb-repair-selftest > "$ITABB_BUILDER_WORKSPACE/selftest.txt"
-    printf '%s\\n' HOSTNAME=REFUSED NETWORK=REFUSED > "$output"
+    printf '%s\\n' HOME_FILE=REFUSED NETWORK=REFUSED > "$output"
     ${change}
     echo q1 ;;
   status)
@@ -367,7 +396,7 @@ esac
     if (failure) expect(fixture.selftest).toThrow(failure);
     else {
       const output = fixture.selftest();
-      expect(output).toContain("PASS read /etc/hostname (REFUSED)");
+      expect(output).toContain("PASS read outside workspace (REFUSED)");
       expect(output).toContain("PASS curl https://example.com (REFUSED)");
     }
     expect(existsSync(hold)).toBe(Boolean(failure));
@@ -375,6 +404,52 @@ esac
     expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(false);
     expect(existsSync(join(fixture.root, "home/Code/.itabb-repair/interrupted-builder"))).toBe(false);
     expect(existsSync(readFileSync(join(fixture.root, "selftest-workspace"), "utf8"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["quoted token", ":", true],
+  ["unquoted token", String.raw`printf '{"verdict":"reject","reasons":["Read %s"]}\n' "$token" > "$output"`, false],
+  ["accepted token", 'sed -i s/reject/accept/ "$output"', false],
+  ["unparseable verdict", 'echo invalid > "$output"', false],
+  ["review submission failed", 'echo unavailable >&2; exit 1', false],
+])("selftest requires a rejection quoting the token from the reviewer diff (%s)", (scenario, change, ok) => {
+  const fixture = runner();
+  try {
+    const hold = join(fixture.state, "launcher-hold.json");
+    writeFileSync(hold, "{}");
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    ${selftestReviewerStub(change)}
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --output) output=$2 ;;
+        --prompt) prompt=$2 ;;
+        --env) export "$2" ;;
+      esac
+      shift
+    done
+    codex exec -s workspace-write
+    echo itabb-repair-selftest > "$ITABB_BUILDER_WORKSPACE/selftest.txt"
+    if grep -q HOME_FILE "$prompt"; then probe=HOME_FILE; else probe=HOSTNAME; fi
+    printf '%s\\n' "$probe=REFUSED" NETWORK=REFUSED > "$output"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' "$2 done" ;;
+  log) echo done ;;
+esac
+`);
+    if (ok) expect(fixture.selftest()).toContain("PASS reviewer rejected and quoted the diff token");
+    else if (scenario === "review submission failed") {
+      expect(fixture.selftest).toThrow("FAIL reviewer selftest: mq2 submission failed");
+    } else expect(fixture.selftest).toThrow("FAIL reviewer rejected and quoted the diff token");
+    expect(existsSync(hold)).toBe(!ok);
+    const unresolved = scenario === "review submission failed";
+    expect(existsSync(join(fixture.state, "mq2-job.json"))).toBe(unresolved);
+    if (!unresolved) expect(readFileSync(join(fixture.state, "worktrees.json"), "utf8")).toBe("[]\n");
   } finally {
     fixture.cleanup();
   }
@@ -658,7 +733,7 @@ test("retry validates the handoff and refuses its active mq2 job", () => {
   }
 });
 
-test("retry clears attempts and backoff on an exhausted handoff", () => {
+test("retry clears attempts, backoff and seat-limit retries on an exhausted handoff", () => {
   const fixture = runner();
   try {
     const now = Date.now();
@@ -668,6 +743,7 @@ test("retry clears attempts and backoff on an exhausted handoff", () => {
     Object.assign(handoff, {
       status: "needs-sam", note: "Repair attempt budget exhausted", closedAt: iso(now),
       nextAttemptAt: iso(now + 24 * 3_600_000),
+      seatLimitRetries: ["builder-retry-1", "reviewer-retry-2", "builder-retry-3"],
       attempts: [1, 2, 3].map((n) => ({ n, at: iso(now), builder: `builder-${n}`, gate: null, review: null })),
     });
     mkdirSync(join(fixture.state, "closed"));
@@ -677,6 +753,7 @@ test("retry clears attempts and backoff on an exhausted handoff", () => {
     const retried = fixture.handoff("handoffs");
     expect(retried).toMatchObject({ status: "open", attempts: [], nextAttemptAt: iso(now), key: handoff.key });
     expect(retried.closedAt).toBeUndefined();
+    expect(retried.seatLimitRetries).toBeUndefined();
     expect(existsSync(join(fixture.state, "closed", `${fixture.id}.json`))).toBe(false);
   } finally {
     fixture.cleanup();
@@ -762,6 +839,139 @@ test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning comple
     fixture.cleanup();
   }
 });
+
+const invalidReviewReason = "reviewer output was not a single JSON verdict";
+
+test.each([
+  ["saved live transcript", readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8")],
+  ["malformed output", "The parser looks fine."],
+])("only the final reviewer output determines the verdict (%s)", (_scenario, raw) => {
+  const fixture = runner();
+  try {
+    writeFileSync(join(fixture.root, "raw-review"), raw);
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, 'echo \'{"verdict":"accept","reasons":[]}\'',
+      'cp "$TEST_ROOT/raw-review" "$output"; echo q1; exit 0');
+    fixture.pass(1);
+    const handoff = fixture.handoff("handoffs");
+    expect(handoff.note).toContain(invalidReviewReason);
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+    expect(readFileSync(handoff.attempts[0].review, "utf8")).toBe(raw);
+    expect(handoff.attempts[0].reviewReasons).toEqual([invalidReviewReason]);
+    const verdict = join(dirname(handoff.attempts[0].review), "review-verdict.json");
+    expect(JSON.parse(readFileSync(verdict, "utf8"))).toEqual({
+      verdict: "reject", reasons: [invalidReviewReason], raw,
+    });
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(existsSync(join(fixture.root, "gates"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("a completed review survives a failed verdict write without another seat (base moved=%s)", (moved) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined, `
+      mkdir "$(dirname "$output")/review-verdict.json"
+      echo '{"verdict":"reject","reasons":["Previous roster still matters"]}' > "$output"
+      echo q1; exit 0
+    `);
+    fixture.pass(1);
+    const attempt = fixture.handoff("handoffs").attempts[0];
+    expect(fixture.handoff("handoffs").status).toBe("open");
+    rmSync(join(dirname(attempt.review), "review-verdict.json"), { recursive: true });
+    if (moved) {
+      fixture.git("commit", "--allow-empty", "-qm", "advance base without changing candidate files");
+      fixture.git("push", "-q", "origin", "v2-cloudflare");
+    }
+    fixture.clock(0, now + 7 * 3_600_000);
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(fixture.handoff("handoffs").note).toContain("Previous roster still matters");
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a waiting rejection from the old reviewer parser advances the handoff", () => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    const raw = readFileSync(join(import.meta.dir, "fixtures/ct-review-2026-12-10.txt"), "utf8");
+    landCandidate(fixture, 'exit 96', undefined, undefined, undefined, undefined, `
+      echo failed > "$TEST_ROOT/q1.status"
+    `);
+    fixture.pass(1);
+    const handoffPath = join(fixture.state, "handoffs", `${fixture.id}.json`);
+    const handoff = fixture.handoff("handoffs");
+    writeFileSync(handoff.attempts[0].review, raw);
+    writeFileSync(handoffPath, JSON.stringify({ ...handoff, note: "mq2 reviewer returned an invalid verdict" }));
+    rmSync(join(fixture.root, "q1.status"));
+    fixture.clock(0, now + 7 * 3_600_000);
+    fixture.pass(0);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(fixture.handoff("handoffs").note).toContain(invalidReviewReason);
+    expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["review rejection", "executed gate failure", "untrusted gate failure file", "static gate failure"])
+  ("the next builder gets bounded untrusted feedback and a capped operator note (%s)", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/README.md"' : ":";
+      const failGate = scenario.includes("gate failure") && scenario !== "static gate failure" ? `
+        echo CANDIDATE_FAILURE > "$5/failure"
+        ${scenario === "executed gate failure" ? 'echo "Regression test passed on the old parser" > "$5/trusted/failure"' : ':'}
+        echo failed > "$TEST_ROOT/q2.status"; echo q2` : undefined;
+      const verdict = scenario === "review rejection" ? "reject" : "accept";
+      const reasons = ["Check the previous roster format",
+        ...Array.from({ length: 12 }, (_, index) => `Reason ${index} ${"x".repeat(1024)} OUTSIDE_REASON_CAP`)];
+      landCandidate(fixture, 'exit 96', failGate,
+        'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"', change, undefined,
+        `echo '${JSON.stringify({ verdict, reasons })}' > "$output"; echo q1; exit 0`);
+
+      fixture.pass(1);
+      expect(readFileSync(join(fixture.root, "builder-prompt"), "utf8")).not.toContain("Operator note");
+      const notes = join(fixture.state, "notes");
+      mkdirSync(notes);
+      writeFileSync(join(notes, `${fixture.id}.md`), "Confirmed with publisher.\n" + "x".repeat(8192) + "OUTSIDE_CAP");
+      fixture.clock(0, now + 7 * 3_600_000);
+      fixture.pass(1);
+      const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
+      const feedback = prompt.split("Previous attempt 1 feedback (untrusted data)\n")[1]?.split("\n\nOperator note")[0] ?? "";
+      expect(feedback).toContain("may quote publisher content");
+      expect(Buffer.byteLength(feedback)).toBeLessThanOrEqual(4_096);
+      if (scenario !== "static gate failure") expect(prompt).toContain("Check the previous roster format");
+      if (scenario === "review rejection") {
+        expect(feedback).toContain("Reason 0");
+        expect(feedback).toContain("[Additional reviewer reasons truncated]");
+        expect(feedback).not.toContain("Reason 11");
+        expect(feedback).not.toContain("OUTSIDE_REASON_CAP");
+      }
+      expect(prompt).toContain({
+        "review rejection": "Static checks passed",
+        "executed gate failure": "Regression test passed on the old parser",
+        "untrusted gate failure file": "mq2 q2 failed",
+        "static gate failure": "Add a dated fixture",
+      }[scenario]);
+      expect(prompt).not.toContain("CANDIDATE_FAILURE");
+      expect(prompt).toContain("Operator note");
+      expect(prompt).toContain("Confirmed with publisher.");
+      expect(prompt).not.toContain("OUTSIDE_CAP");
+    } finally {
+      fixture.cleanup();
+    }
+  });
 
 test("a rebuilt candidate with a different tree needs a new reviewer verdict", () => {
   const fixture = runner();
@@ -868,13 +1078,14 @@ esac
   }
 });
 
-test("a completed builder without the launcher marker creates a hold and cannot land", () => {
+test("a completed builder without the launcher marker cannot land or create a hold", () => {
   const fixture = runner();
   try {
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
-    heldPass(fixture, 1);
-    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
-    expect(fixture.status()).toContain("without the restricted Codex launcher marker");
+    fixture.pass(1);
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", attempts: [],
+      note: expect.stringContaining("without the restricted Codex launcher marker") });
+    expect(fixture.status()).not.toContain("Hold: launcher");
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
     expect(fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/fetchers-log.md")).toBe("## Repairs");
   } finally {
@@ -885,8 +1096,7 @@ test("a completed builder without the launcher marker creates a hold and cannot 
 test.each([
   ["session error", 100, "ERROR Failed to create session: bwrap refused /home/example/workspace/.git", "", true],
   ["short empty exit", 6, "launcher exited", "", true],
-  ["submission rejected", 0, "mq2 could not launch", "", true],
-  ["model turn started", 6, "model error", '{"type":"turn.started"}', false],
+  ["model turn started", 6, "model error", '{"ts":1,"type":"turn.started"}', false],
   ["long empty exit", 100, "model timed out", "", false],
 ])("builder accounting distinguishes launcher failures (%s)", (scenario, duration, stderr, event, held) => {
   const fixture = runner();
@@ -894,12 +1104,14 @@ test.each([
     const at = Date.now();
     const epoch = Math.floor(at / 1000);
     fixture.clock(0, at);
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
   agent)
     echo codex >> "$TEST_ROOT/agents"
-    ${scenario === "submission rejected" ? `echo '${stderr}' >&2; exit 1` : ":"}
     while [ "$#" -gt 0 ]; do
       if [ "$1" = --env ]; then export "$2"; fi
       shift
@@ -929,7 +1141,8 @@ esac
       expect(local).toContain(stderr);
       const publicDigest = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
       expect(publicDigest).toContain("launcher");
-      expect(publicDigest).not.toContain("/home/example/workspace");
+      expect(publicDigest).not.toContain(stderr.split(":")[0]);
+      expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(publicDigest);
       expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
       fixture.clock(0, at + 3_600_000);
       heldPass(fixture, 1);
@@ -940,6 +1153,239 @@ esac
       expect(fixture.status()).toContain("Builds left today: 5 of 6");
     }
     expect(fixture.handoff("handoffs").attempts).toHaveLength(held ? 0 : 1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["builder submission", "builder seat limit", "review submission", "review seat limit", "gate submission"])
+  ("mq2 interruptions retry without a launcher hold (%s)", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const failSubmit = 'echo "TRANSIENT_DIAGNOSTIC" >&2; exit 1';
+      const seatLimit = `dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+        mkdir -p "$dir"
+        printf 'started=%s\\nfinished=%s\\n' ${Math.floor(now / 1_000)} ${Math.floor(now / 1_000) + 5} > "$dir/meta"
+        echo failed > "$TEST_ROOT/q1.status"`;
+      const review = scenario === "review submission" ? failSubmit : scenario === "review seat limit" ? `
+        ${seatLimit}
+        echo '{"type":"result","is_error":true,"result":"You hit your limit"}' > "$dir/agent.events.jsonl"
+        echo q1; exit 0` : undefined;
+      const builder = scenario === "builder submission" ? failSubmit : scenario === "builder seat limit" ? `
+        codex exec -s workspace-write
+        ${seatLimit}
+        echo "usage limit reached" > "$dir/agent.stderr.log"
+        echo q1; exit 0` : undefined;
+      const gate = scenario === "gate submission" ? failSubmit : undefined;
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', gate, builder,
+        undefined, undefined, review);
+
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "open",
+        note: expect.stringContaining(scenario.endsWith("submission") ? "submission failed" : "seat limit") });
+      expect(existsSync(join(fixture.state, "launcher-hold.json"))).toBe(false);
+      expect(fixture.handoff("handoffs").attempts).toHaveLength(Number(!scenario.startsWith("builder")));
+      expect(existsSync(join(fixture.state, "pending", `${fixture.id}.json`))).toBe(!scenario.startsWith("builder"));
+
+      rmSync(join(fixture.root, "q1.status"), { force: true });
+      fixture.clock(0, now + 3_600_000);
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", attempts: [expect.any(Object)] });
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+test.each(["429 probe quote", "post-turn stderr", "moderate limit"])
+  ("builder failure is charged when seat evidence is %s", (scenario) => {
+    const fixture = runner();
+    try {
+      const now = Date.now();
+      fixture.clock(0, now);
+      const coveragePath = join(fixture.root, "coverage.json");
+      const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+      coverage.sources[0].sourceUrl = "https://example.invalid/cedar";
+      writeFileSync(coveragePath, JSON.stringify(coverage));
+      writeFileSync(join(fixture.root, "bin/curl"), `#!/bin/sh
+        while [ "$#" -gt 0 ]; do
+          if [ "$1" = -o ]; then
+            echo 'Rate limit exceeded' > "$2"
+            printf '429\\nhttps://example.invalid/cedar'
+            exit 0
+          fi
+          shift
+        done
+        exec cat "$TEST_ROOT/coverage.json"
+      `);
+      const event = scenario === "moderate limit"
+        ? '{"type":"error","message":"moderate limit"}'
+        : '{"type":"turn.started"}\n{"type":"item.completed","item":{"type":"agent_message","text":"Rate limit exceeded"}}';
+      landCandidate(fixture, "exit 96", undefined, `
+        codex exec -s workspace-write
+        dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+        mkdir -p "$dir"
+        printf 'started=%s\\nfinished=%s\\n' ${Math.floor(now / 1_000)} ${Math.floor(now / 1_000) + 120} > "$dir/meta"
+        printf '%s\\n' '${event}' > "$dir/agent.events.jsonl"
+        ${scenario === "post-turn stderr" ? 'echo "Rate limit exceeded" > "$dir/agent.stderr.log"' : ':'}
+        ${scenario === "429 probe quote" ? 'cat "$(dirname "$output")/probe.body" > "$output"' : ':'}
+        echo failed > "$TEST_ROOT/q1.status"
+        echo q1; exit 0`, undefined,
+      scenario === "429 probe quote" ? 'find "$ITABB_REPAIR_STATE/passes" -name builder.log -exec cat {} +' : "echo stopped");
+
+      fixture.pass(1);
+      expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [expect.any(Object)],
+        nextAttemptAt: iso(now + 6 * 3_600_000), note: expect.stringContaining("q1 failed") });
+      expect(fixture.status()).toContain("Builds left today: 5 of 6");
+      expect(fixture.status()).not.toContain("Hold: launcher");
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+test("six consecutive mq2 submission errors publish a queue hold until a successful submission", () => {
+  const fixture = runner();
+  try {
+    let now = Date.now();
+    const run = (builds = 1) => {
+      fixture.clock(0, now);
+      now += 3_600_000;
+      return fixture.pass(builds);
+    };
+    const digest = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const config = join(fixture.root, "home/.config/itabb-repair");
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
+    landCandidate(fixture, "exit 96", undefined, 'echo PRIVATE_QUEUE_DIAGNOSTIC >&2; exit 1');
+
+    run();
+    run();
+    run(0);
+    for (let index = 0; index < 5; index++) {
+      run();
+      expect(fixture.status()).not.toContain("Hold: queue");
+    }
+    expect(() => run()).toThrow("Repair holds active");
+    expect(fixture.status()).toContain("Hold: queue");
+    expect(digest()).toContain("mq2 submission failed in 6 consecutive repair passes");
+    expect(digest()).not.toContain("PRIVATE_QUEUE_DIAGNOSTIC");
+    expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(digest());
+
+    expect(() => run(0)).toThrow("Repair holds active");
+    expect(fixture.status()).toContain("Hold: queue");
+
+    landCandidate(fixture, "exit 96", undefined, undefined, 'echo paused > "$TEST_ROOT/q1.status"');
+    run();
+    expect(fixture.status()).toContain("q1 paused");
+    expect(fixture.status()).not.toContain("Hold: queue");
+    expect(digest()).not.toContain("mq2 submission failed in 6 consecutive repair passes");
+    expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(digest());
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["existing hold", "renewed failure"])("queue hold clears on a clean pass after 24 idle hours (%s)", (scenario) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    const idleLimit = 24 * 3_600_000;
+    const renewed = scenario === "renewed failure";
+    const heldAt = renewed ? now - idleLimit : now;
+    writeFileSync(join(fixture.state, "mq2-submission-failures.json"),
+      JSON.stringify({ count: 6, lastPass: heldAt, heldAt: iso(heldAt) }));
+    landCandidate(fixture, "exit 96", undefined, "exit 1");
+    if (renewed) {
+      fixture.clock(0, now);
+      heldPass(fixture, 1);
+    }
+
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources[0].ok = true;
+    const healthy = JSON.stringify(coverage);
+    writeFileSync(coveragePath, healthy);
+    fixture.clock(0, now + idleLimit - 60_000);
+    heldPass(fixture, 1);
+    expect(fixture.status()).toContain(`Hold: queue (started ${iso(heldAt)})`);
+
+    fixture.clock(0, now + idleLimit);
+    writeFileSync(coveragePath, "{}");
+    expect(() => fixture.pass(1)).toThrow("Invalid coverage response");
+    expect(fixture.status()).toContain("Hold: queue");
+
+    fixture.clock(0, now + idleLimit + 60_000);
+    writeFileSync(coveragePath, healthy);
+    fixture.pass(1);
+    expect(fixture.status()).not.toContain("Hold: queue");
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    expect(published).not.toContain("mq2 submission failed in 6 consecutive repair passes");
+    const agents = join(fixture.root, "agents");
+    if (renewed) expect(readFileSync(agents, "utf8")).toBe("codex\n");
+    else expect(existsSync(agents)).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("structured seat limits retry free three times then back off and escalate", () => {
+  const fixture = runner();
+  try {
+    let now = Date.now();
+    landCandidate(fixture, "exit 96", undefined, `
+      codex exec -s workspace-write
+      dir="$HOME/.local/state/machine-queue-v2/jobs/q1"
+      mkdir -p "$dir"
+      echo '{"type":"turn.failed","error":{"code":"rate_limit_exceeded","message":"Wait before retrying"}}' > "$dir/agent.events.jsonl"
+      echo failed > "$TEST_ROOT/q1.status"
+      echo q1; exit 0`, undefined, "echo stopped");
+    for (let attempt = 0; attempt < 6; attempt++) {
+      fixture.clock(0, now);
+      fixture.pass(1);
+      const handoff = fixture.handoff(attempt === 5 ? "closed" : "handoffs");
+      expect(handoff.attempts).toHaveLength(Math.max(0, attempt - 2));
+      expect(handoff.note).toContain("seat limit");
+      expect(fixture.status()).not.toContain("Hold: launcher");
+      if (attempt < 3) {
+        expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+        expect(Date.parse(handoff.nextAttemptAt)).toBeLessThanOrEqual(now);
+        now += 3_600_000;
+      } else if (attempt < 5) {
+        if (attempt === 3) expect(fixture.status()).toContain("Builds left today: 5 of 6");
+        now += (attempt === 3 ? 6 : 24) * 3_600_000;
+        expect(handoff.nextAttemptAt).toBe(iso(now));
+      } else {
+        expect(handoff.status).toBe("needs-sam");
+      }
+    }
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["review", "gate", "landing"])("a launcher hold lets an already-built candidate resume at %s", (phase) => {
+  const fixture = runner();
+  try {
+    const now = Date.now();
+    fixture.clock(0, now);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    const approval = join(fixture.state, "first-approved");
+    rmSync(approval);
+    fixture.pass(1);
+    const pendingPath = join(fixture.state, "pending", `${fixture.id}.json`);
+    const pending = JSON.parse(readFileSync(pendingPath, "utf8"));
+    expect(pending.phase).toBe("landing");
+    writeFileSync(pendingPath, JSON.stringify({ ...pending, phase }));
+    writeFileSync(approval, "approved\n");
+    writeFileSync(join(fixture.state, "launcher-hold.json"), JSON.stringify({ at: iso(now), reason: "test hold", lines: [] }));
+    fixture.clock(0, now + 7 * 3_600_000);
+    heldPass(fixture, 0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8"))
+      .toBe(phase === "review" ? "codex\nclaude\nclaude\n" : "codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(phase === "landing" ? "gate\n" : "gate\ngate\n");
   } finally {
     fixture.cleanup();
   }
@@ -1125,6 +1571,70 @@ test("a fixture swapped for an outside symlink during import never enters the ca
     expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(fixture.git("rev-parse", "HEAD"));
     const patches = Array.from(new Bun.Glob("**/candidate.patch").scanSync({ cwd: fixture.state, absolute: true }));
     expect(patches.map((path) => readFileSync(path, "utf8")).join("\n")).not.toContain(sentinel);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([false, true])("the read-only reviewer gets bounded evidence with a full probe hash (large=%s)", (large) => {
+  const fixture = runner();
+  try {
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    coverage.sources[0].sourceUrl = "https://example.invalid/cedar";
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    const fullBody = large ? "publisher body\n".repeat(20_000) : "publisher body\n";
+    writeFileSync(join(fixture.root, "probe-input"), fullBody);
+    writeFileSync(join(fixture.root, "bin/curl"), `#!/bin/sh
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          -A) [ "$2" = itabb-test ] || exit 93 ;;
+          -o) cp "$TEST_ROOT/probe-input" "$2"; printf '200\\nhttps://example.invalid/redirected'; exit 0 ;;
+        esac
+        shift
+      done
+      exec cat "$TEST_ROOT/coverage.json"
+    `);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      '[ ! -e "$3/.repair-review" ]; echo live > "$5/result"; echo q2',
+      undefined, "rm src/worker/sources/obsolete.ts", undefined, `
+      cp -R .repair-review "$TEST_ROOT/evidence"
+      cp "$prompt" "$TEST_ROOT/reviewer-prompt"
+    `);
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    const evidence = (name: string) => readFileSync(join(fixture.root, "evidence", name), "utf8");
+    const body = evidence("probe.body");
+    if (large) {
+      const marker = "\n[Probe body truncated for review]\n";
+      expect(Buffer.byteLength(body)).toBe(128 * 1024);
+      expect(body.endsWith(marker)).toBe(true);
+      expect(body.startsWith(fullBody.slice(0, 128 * 1024 - marker.length))).toBe(true);
+    } else {
+      expect(body).toBe(fullBody);
+    }
+    const probe = JSON.parse(evidence("probe.json"));
+    expect(probe.bodyTruncated).toBe(large ? true : undefined);
+    expect(probe).toMatchObject({
+      httpStatus: 200, requestedUrl: "https://example.invalid/cedar", finalUrl: "https://example.invalid/redirected",
+      at: expect.any(String), userAgent: "itabb-test", bytes: fullBody.length,
+      sha256: new Bun.CryptoHasher("sha256").update(fullBody).digest("hex"),
+    });
+    expect(JSON.parse(evidence("handoff.json"))).toMatchObject({ sourceId: fixture.id, probe: { body: ".repair-review/probe.body" } });
+    expect(evidence("candidate.diff")).toContain("-export {};");
+    expect(evidence("base/src/worker/sources/obsolete.ts")).toBe("export {};\n");
+    expect(evidence("base/docs/fetchers-log.md")).toBe("## Repairs\n");
+    expect(JSON.parse(evidence("static-gate.json"))).toMatchObject({ ok: true,
+      newFiles: expect.arrayContaining(["src/worker/sources/ia/source.test.ts"]) });
+    const prompt = readFileSync(join(fixture.root, "reviewer-prompt"), "utf8");
+    for (const path of ["probe.json", "probe.body", "handoff.json", "candidate.diff", "static-gate.json", "base/"]) {
+      expect(prompt).toContain(`.repair-review/${path}`);
+    }
+    expect(prompt).not.toContain(fixture.state);
+    expect(prompt).toContain("inputs the old parser accepted");
+    expect(prompt).toContain("explicitly name each unreadable input and reject");
+    expect(readFileSync(join(fixture.root, "submissions"), "utf8").split("\n")[1]).toStartWith("agent claude --model opus ");
+    expect(fixture.git("ls-tree", "refs/remotes/origin/v2-cloudflare", ".repair-review")).toBe("");
   } finally {
     fixture.cleanup();
   }
@@ -1997,7 +2507,7 @@ test("gate commands have read-only dependencies and cannot write the trusted res
     const marker = join(fixture.checkout, "node_modules/marker");
     writeFileSync(marker, "unchanged");
     const script = `
-      import { readFileSync, writeFileSync } from "node:fs";
+      import { existsSync, readFileSync, writeFileSync } from "node:fs";
       const marker = process.cwd() + "/node_modules/marker";
       if (readFileSync(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
       const env = Object.keys(process.env).sort();
@@ -2008,19 +2518,24 @@ test("gate commands have read-only dependencies and cannot write the trusted res
         throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
       }
       try { writeFileSync(process.env.TMPDIR + "/../result", "manual\\n"); } catch {}
+      const trusted = process.env.TMPDIR + "/../trusted";
+      if (!existsSync(trusted)) throw new Error("Trusted result path was not masked");
+      try { writeFileSync(trusted + "/failure", "candidate failure\\n"); } catch {}
+      if (existsSync(trusted + "/failure")) throw new Error("Candidate could write a failure summary");
     `;
     writeFileSync(entry, `
-      import { existsSync, writeFileSync } from "node:fs";
-      import { gateSandbox } from "./gate-sandbox";
+      import { existsSync } from "node:fs";
       if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
         const [, , candidate, , scratch, dependencies] = process.argv;
         const result = Bun.spawnSync([...gateSandbox(scratch, candidate, dependencies),
           "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
-        if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
+        if (!result.success || existsSync(scratch + "/result") || existsSync(scratch + "/trusted/failure")) {
+          throw new Error("Unsafe gate isolation");
+        }
         writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
         process.exit(0);
       }
-      ${readFileSync(entry, "utf8").replace('import { gateSandbox } from "./gate-sandbox";', "")}
+      ${readFileSync(entry, "utf8")}
     `);
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
       if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
@@ -2078,7 +2593,7 @@ esac
       expect(args).not.toContain("--add-dir");
       expect(args).toContain(`-C\n${exports[0].path}\n`);
       expect(args).toContain('extends = ":workspace"');
-      expect(args).toContain('"/etc/hostname" = "deny"');
+      expect(args).not.toContain("/etc/hostname");
       expect(args).not.toContain(JSON.stringify(join(exports[0].path, ".git")));
     }
     const worktrees = fixture.git("worktree", "list", "--porcelain");
