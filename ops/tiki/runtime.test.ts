@@ -16,7 +16,7 @@ const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringif
 const heldPass = (fixture: ReturnType<typeof runner>, builds = 0, automatic = false) =>
   expect(() => fixture.pass(builds, automatic)).toThrow("Repair holds active");
 
-function runner() {
+function runner(now = Date.now()) {
   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
   const checkout = join(root, "checkout");
   const state = join(root, "state");
@@ -53,10 +53,10 @@ function runner() {
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
     put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
-    put(join(state, "digest/last-sent"), day(Date.now()));
+    put(join(state, "digest/last-sent"), day(now));
     put(join(root, "coverage.json"), JSON.stringify({ sources: [{
       id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
-      failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
+      failedSince: iso(now - 10_800_000), lastAttemptedAt: iso(now - 1_000),
     }] }));
     put(join(root, "worker-history.json"), workerHistory(previousWorker));
     put(join(root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker));
@@ -586,9 +586,9 @@ function finishQueuedBuilder(fixture: ReturnType<typeof runner>) {
 }
 
 test("a digest publishes while a builder queues and its candidate lands on the new base", () => {
-  const fixture = runner();
+  const now = Date.parse("2026-12-10T20:00:00Z");
+  const fixture = runner(now);
   try {
-    const now = Date.parse("2026-12-10T20:00:00Z");
     fixture.clock(0, now, 1);
     const config = join(fixture.root, "home/.config/itabb-repair");
     mkdirSync(config, { recursive: true });
@@ -682,9 +682,9 @@ test.each([
 });
 
 test("a real hook edit during a queued build publishes the hold and fails after monitoring", () => {
-  const fixture = runner();
+  const start = Date.parse("2026-12-10T18:00:00Z");
+  const fixture = runner(start);
   try {
-    const start = Date.parse("2026-12-10T18:00:00Z");
     fixture.clock(0, start, 10);
     const config = join(fixture.root, "home/.config/itabb-repair");
     mkdirSync(config, { recursive: true });
