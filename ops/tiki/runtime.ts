@@ -1405,7 +1405,7 @@ function deployJobActive() {
 
 function repairHolds(): Hold[] {
   const directory = join(state, "deploy");
-  const holds = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
+  const holds: Hold[] = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
     .flatMap((file) => {
       const path = join(directory, file);
       if (path === activeDeploy && deployJobActive()) return [];
