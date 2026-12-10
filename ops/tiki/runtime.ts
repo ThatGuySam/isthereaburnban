@@ -890,8 +890,13 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
 function deployHolds() {
   const directory = join(state, "deploy");
   return entries(directory).filter((file) => file.endsWith(".json") && file !== "last.json").map((file) => {
-    const hold = load<{ note?: string; at?: string; commit?: string }>(join(directory, file));
-    return [`deploy/${file}`, hold?.note, hold?.commit, hold?.at].filter(Boolean).join(" ");
+    const label = `deploy/${file}`;
+    try {
+      const hold = load<{ note?: string; at?: string; commit?: string }>(join(directory, file));
+      return [label, hold?.note, hold?.commit, hold?.at].filter(Boolean).join(" ");
+    } catch {
+      return `${label} (unreadable)`;
+    }
   });
 }
 
@@ -985,7 +990,16 @@ export async function main(args: string[]) {
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
   if (source && !idPattern.test(source)) throw new Error("Invalid source ID");
   mkdirSync(pass, { recursive: true, mode: 0o700 });
-  if (!dryRun) await recoverLandings();
+  if (!dryRun) {
+    if (existsSync(interruptedPass)) {
+      try {
+        digest([]);
+      } catch (error) {
+        console.error(`Unable to publish the interrupted pass: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    await recoverLandings();
+  }
   const effects: PassEffects = {
     now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
     adapterFiles: (id) => {
