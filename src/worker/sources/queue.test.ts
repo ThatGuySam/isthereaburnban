@@ -9,7 +9,7 @@ import { lookup, statusFor } from "../lookup";
 import { snapshotReader } from "../snapshot";
 import { ACTIVE_KEY, INDEX_KEY, stateKey } from "../snapshot-v2";
 import { US_ZONES } from "./lib/dates";
-import { BlockedError, HttpError } from "./lib/http";
+import { BlockedError, fetchSource, HttpError } from "./lib/http";
 import { mergeSources, STALE_MS } from "./merge";
 import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
 import { advancePublication, currentRun } from "./publication";
@@ -69,6 +69,23 @@ test("two timeouts write one failure and a duplicate retry skips the checked slo
   const retry = box.messages[0].body;
   for (let i = 0; i < 2; i++) await run(box, [src], retry, initial + 240_000);
   expect(calls).toBe(2);
+  expect(box.messages).toHaveLength(1);
+  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
+});
+
+test.each([408, 503, "timeout"])("a secondary host %s gets one deferred transport retry", async (status) => {
+  const box = sandbox();
+  const src = source("or", async ({ now }) => {
+    await fetchSource("https://data.example.net/feed", { attempts: 1, fetchImpl: async () => {
+      if (status === "timeout") throw timeout();
+      return new Response(null, { status });
+    } });
+    return { rows: [row("ban", now.toISOString())] };
+  });
+  await poll(box, src, initial);
+  const retry = { kind: "source", id: src.id, slot: initial, retry: 1 };
+  expect(box.messages).toEqual([{ body: retry, delaySeconds: 240 }]);
+  await run(box, [src], retry, initial + 240_000);
   expect(box.messages).toHaveLength(1);
   expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
 });
