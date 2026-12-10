@@ -43,11 +43,12 @@ case "$action" in
       set +a
     fi
     mkdir -p -- "$state"
-    exec 9>"$state/lock"
+    exec 9<>"$state/lock"
     if ! flock --nonblock 9; then
       echo "A repair pass already holds the lock." >&2
       exit 0
     fi
+    printf '%s\n' "$$" >"$state/lock"
     if [[ -s $state/job ]]; then
       previous=$(<"$state/job")
       if [[ $previous =~ ^q[0-9]+$ ]]; then
@@ -95,7 +96,8 @@ case "$action" in
         timer_state=$(systemctl --user is-enabled "$timer" 2>/dev/null) || true
         printf 'Timer: %s\n' "${timer_state:-unavailable}"
         if [[ -f $state/lock ]] && ! flock --nonblock "$state/lock" true; then
-          printf 'Lock: held\n'
+          holder=$(<"$state/lock")
+          printf 'Lock: held (PID %s)\n' "${holder:-unknown}"
         else
           printf 'Lock: free\n'
         fi

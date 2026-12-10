@@ -274,3 +274,39 @@ describe("static gate with injected git diffs", () => {
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
   });
 });
+
+test("a new code failure after deploy records a regression and suppresses deployment", async () => {
+  const run = harness();
+  run.result({ kind: "accepted", commit: "fix" });
+  await run.run();
+  run.deploy(NOW + HOUR, [id], []);
+  run.delay(2);
+  run.set({ failure: "code", lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
+  await run.run({ autoDeploy: true });
+  expect(run.calls).toContain(`Deploy regression: ${id} now fails with code`);
+  expect(run.calls).not.toContain("deploy");
+});
+
+test("static gate rejects a raised staleness window", () => {
+  const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
+    ? ":100644 100644 111111 222222 M\0src/worker/sources/ia/county-status.ts\0"
+    : "@@ -1 +1 @@\n-  staleMs: 6 * 3_600_000,\n+  staleMs: 12 * 3_600_000,\n");
+  expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("staleMs") });
+});
+
+test("static gate passes a dated fixture, regression test and repair-log entry to the executed gate", () => {
+  const directory = "src/worker/sources/ia";
+  const paths = [
+    `${directory}/county-status.ts`, `${directory}/county-status.test.ts`,
+    `${directory}/fixtures/current-2026-12-10.html`, `${directory}/fixtures/README.md`,
+    "docs/fetchers-log.md",
+  ];
+  const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+    if (args.includes("--raw")) return paths.map((path, index) =>
+      `${index === 2 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
+    if (args.at(-1)?.endsWith("README.md")) return "+2026-12-10 https://county.example/current\n";
+    if (args.at(-1) === "docs/fetchers-log.md") return `+- 2026-12-10 ${id}: parser fix. lesson: roster\n`;
+    return "";
+  });
+  expect(result).toMatchObject({ ok: true, paths, tests: [paths[1]], fixtures: paths.slice(2, 4), lesson: "roster" });
+});
