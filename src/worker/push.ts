@@ -108,7 +108,7 @@ export async function sendPush(env: Env, target: PushTarget, notice: Notice, eve
   }
 
   try {
-    const res = await fetch(target.endpoint, { ...payload, redirect: "error", signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(target.endpoint, { ...payload, redirect: "manual", signal: AbortSignal.timeout(10_000) });
     if (res.ok) return { result: "accepted" };
     const error = `Push HTTP ${res.status}`;
     return { result: res.status === 404 || res.status === 410 ? "gone" : "error", error,
