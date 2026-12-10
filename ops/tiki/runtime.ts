@@ -1356,6 +1356,7 @@ async function deploy(forceReviewed?: string) {
       "--cwd", path, "--env", `WRANGLER_OUTPUT_FILE_PATH=${receipt}`, "--", "bun", "run", "deploy"],
     { kind: "deploy" }, join(pass, "deploy.log"));
     const outcome = await pollJob(job);
+    if (outcome.kind === "pending") return;
     if (outcome.kind !== "done") throw new Error(outcome.reason);
     const version = versionFromDeploy(read(receipt) ?? "");
     const history = workerCommands.deployments(path);
@@ -1375,7 +1376,7 @@ async function deploy(forceReviewed?: string) {
   }
 }
 
-type Hold = { kind: string; at: string; line: string };
+type Hold = { kind: string; at: string; line: string; localLine?: string };
 type DeployHold = { note?: string; at?: string; commit?: string };
 
 function readHold<T>(path: string) {
@@ -1386,11 +1387,23 @@ function readHold<T>(path: string) {
   }
 }
 
+function deployJobActive() {
+  try {
+    const receipt = queueReceipt();
+    if (receipt?.stage.kind !== "deploy") return false;
+    const job = receipt.job ?? findSubmission(receipt.name);
+    return !!job && isActive(jobStatus(job).state);
+  } catch {
+    return false;
+  }
+}
+
 function repairHolds(): Hold[] {
   const directory = join(state, "deploy");
   const holds = entries(directory).filter((file) => file.endsWith(".json") && !["last.json", "gate.json"].includes(file))
     .flatMap((file) => {
       const path = join(directory, file);
+      if (path === activeDeploy && deployJobActive()) return [];
       const stat = lstatSync(path, { throwIfNoEntry: false });
       if (!stat) return [];
       const kind = `deploy/${file}`;
@@ -1407,9 +1420,10 @@ function repairHolds(): Hold[] {
     const stale = hold && hold.version !== metadataVersion;
     const kind = "Git metadata hold";
     const remove = "rm -- '" + metadataHold.replaceAll("'", "'\\''") + "'";
-    const line = stale ? `${kind} (stale, started ${at}). Remove with: ${remove}`
+    const line = stale ? `${kind} (stale, started ${at}). See repair status for recovery instructions.`
       : `${kind} (started ${at}). ${metadataReason}`;
-    holds.unshift({ kind, at, line });
+    const localLine = stale ? `${kind} (stale, started ${at}). Remove with: ${remove}` : undefined;
+    holds.unshift({ kind, at, line, localLine });
   }
   const launcherStat = lstatSync(launcherHold, { throwIfNoEntry: false });
   if (launcherStat) {
@@ -1475,8 +1489,12 @@ function digest(lines: string[]) {
   const now = Date.now();
   const date = day(now);
   const folder = join(state, "digest");
-  const last = join(folder, "last-sent");
-  const [lastDate, lastHolds = "[]"] = read(last)?.trimEnd().split("\n", 2) ?? [];
+  const lastDaily = join(folder, "last-sent");
+  const lastHoldSet = join(folder, "last-holds");
+  const [priorDate, legacyHoldSet] = read(lastDaily)?.trimEnd().split("\n", 2) ?? [];
+  // The legacy record dated hold-only reports too, so its date is ambiguous.
+  const lastDate = legacyHoldSet === undefined ? priorDate : undefined;
+  const lastHolds = read(lastHoldSet)?.trim() ?? legacyHoldSet ?? "[]";
   const holds = repairHolds();
   const holdSet = JSON.stringify(holds.map(({ kind, at }) => [kind, at]));
   const holdsChanged = holdSet !== lastHolds;
@@ -1486,11 +1504,13 @@ function digest(lines: string[]) {
     .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
     .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   const interrupted = load<{ at: string }>(interruptedPass);
-  lines.push(...holds.map(({ line }) => line), ...passNotes, ...queueNotices());
+  lines.push(...passNotes, ...queueNotices());
   if (interrupted) lines.push(`pass: interrupted (${interrupted.at})`);
-  if (!lines.length && !holdsChanged) return;
+  if (!lines.length && !holds.length && !holdsChanged) return;
   const dated = holds.length ? `Report date ${date}\n\n` : "";
-  const body = "# Repair status\n\n" + dated + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
+  const bodyFor = (holdLines: string[]) => "# Repair status\n\n" + dated +
+    [...new Set([...lines, ...holdLines])].sort().map((line) => `- ${line}\n`).join("");
+  const body = bodyFor(holds.map(({ line, localLine }) => localLine ?? line));
   write(join(pass, "status.md"), body);
   const daily = Number(hour) >= digestHour && lastDate !== date && (inTime() || holds.length > 0);
   const reportInterruption = !holds.length && interrupted && coverageFailureCount() === 0 && inTime();
@@ -1498,12 +1518,24 @@ function digest(lines: string[]) {
   const path = join(folder, `${date}.md`);
   write(path, body);
   let published = false;
+  let publishFailed = false;
   try {
-    published = publishDigest(publicStatusLine(body));
+    published = publishDigest(publicStatusLine(bodyFor(holds.map(({ line }) => line))));
+  } catch (error) {
+    publishFailed = true;
+    throw error;
   } finally {
-    if (published || holdsChanged || holds.length) notifyDigest(path);
+    if (published || holdsChanged || holds.length) {
+      try {
+        notifyDigest(path);
+      } catch (error) {
+        if (!publishFailed) throw error;
+        console.error(`Unable to notify the repair digest: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
   }
-  write(last, `${date}\n${holdSet}\n`);
+  if (daily) write(lastDaily, `${date}\n`);
+  if (holdsChanged) write(lastHoldSet, `${holdSet}\n`);
   rmSync(interruptedPass, { force: true });
   rmSync(queueNoticesFile, { force: true });
 }
@@ -1561,7 +1593,7 @@ async function prepareWork() {
 }
 
 function status() {
-  for (const { line } of repairHolds()) console.log(`Hold: ${line}`);
+  for (const { line, localLine } of repairHolds()) console.log(`Hold: ${localLine ?? line}`);
   const counts = new Map<string, number>();
   const allHandoffs = [...handoffs(), ...promotionHandoffs()];
   for (const handoff of allHandoffs) counts.set(handoff.status, (counts.get(handoff.status) ?? 0) + 1);
