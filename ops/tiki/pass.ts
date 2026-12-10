@@ -183,15 +183,20 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
   if (!repeat && !ready(source, now)) return old;
 
   const { history = [], ...previous } = old ?? {};
+  const resetUsed = old && history.some((item, index) =>
+    item.fingerprint !== (history[index + 1] ?? old).fingerprint);
+  const reset = old && old.fingerprint !== hash && !resetUsed;
+  const attempts = reset ? [] : old?.attempts ?? [];
   const next: Handoff = {
     schema: 1, key: `${source.id}:${hash}`, sourceId: source.id, state: source.state, mode: source.mode,
     cadence, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, adapterFiles: effects.adapterFiles(source.id),
     failure, error, fingerprint: hash, failedSince: source.failedSince ?? source.lastAttemptedAt ?? iso(now),
     lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
-    openedAt: iso(now), status: "open", attempts: [], nextAttemptAt: iso(now),
+    openedAt: iso(now), status: "open", attempts, nextAttemptAt: reset ? iso(now) : old?.nextAttemptAt ?? iso(now),
     history: old ? [...history, previous as Omit<Handoff, "history">] : [],
   };
   if (repeat) close(next, "needs-sam", now, "Same failure returned within 14 days of repair");
+  else if (attempts.length >= 3) close(next, "needs-sam", now, "Repair attempt budget exhausted");
   return next;
 }
 

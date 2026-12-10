@@ -169,6 +169,26 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()?.status).toBe("needs-sam");
   });
 
+  test("a source gets only one reset across changing fingerprints", async () => {
+    const run = harness();
+    await run.run();
+    run.set({ error: "Invalid redirect value" });
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(1);
+    run.delay(6);
+    run.set({ error: "Cannot read properties of undefined" });
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(2);
+    run.delay(24);
+    run.set({ error: "Unexpected or duplicate county" });
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(3);
+    expect(run.item()?.status).toBe("needs-sam");
+    run.set({ error: "Rule changed in latest notice" });
+    await run.run();
+    expect(run.item()?.status).toBe("needs-sam");
+  });
+
   test("leaves a seat failure open and reports the reason", async () => {
     const run = harness();
     run.result({ kind: "wait", reason: "mq2 q123 seat limit" });
