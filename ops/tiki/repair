@@ -19,9 +19,7 @@ action=${1:-help}
 if (($#)); then shift; fi
 case "$action" in
   run|deploy)
-    scheduled=false
     if [[ $action == run && ${1:-} == --scheduled ]]; then
-      scheduled=true
       shift
       if (($#)); then usage >&2; exit 2; fi
     fi
@@ -55,20 +53,6 @@ case "$action" in
       exit 0
     fi
     printf '%s\n' "$$" >"$state/lock"
-    if [[ -s $state/job ]]; then
-      previous=$(<"$state/job")
-      if [[ $previous =~ ^q[0-9]+$ ]]; then
-        previous_state=$(mq2 status "$previous" 9>&- 2>/dev/null | awk 'NR == 2 { print $2 }' 9>&-) || previous_state=
-        case "$previous_state" in
-          queued|starting|running|paused|cancelling)
-            echo "Repair job $previous is already active." >&2
-            if "$scheduled"; then exit 0; fi
-            exit 1 ;;
-          done|failed|cancelled) rm -f -- "$state/job" 9>&- ;;
-          *) echo "Could not verify repair job $previous." >&2; exit 1 ;;
-        esac
-      fi
-    fi
     bun "$directory/pass.ts" "$action" "${args[@]}" 9>&-
     ;;
   attach|detach|status)
@@ -99,6 +83,7 @@ case "$action" in
           source "$config"
           set +a
         fi
+        bun "$directory/pass.ts" status
         timer_state=$(systemctl --user is-enabled "$timer" 2>/dev/null) || true
         printf 'Timer: %s\n' "${timer_state:-unavailable}"
         if [[ -f $state/lock ]] && ! flock --nonblock "$state/lock" true; then
@@ -107,8 +92,6 @@ case "$action" in
         else
           printf 'Lock: free\n'
         fi
-        if [[ -s $state/job ]]; then mq2 status "$(<"$state/job")" || true; fi
-        exec bun "$directory/pass.ts" status
         ;;
     esac
     ;;

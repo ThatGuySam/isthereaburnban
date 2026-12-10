@@ -78,7 +78,7 @@ export type Handoff = {
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
   | { kind: "accepted" | "manual"; commit: string; deployGateRequired?: true }
-  | { kind: "wait" | "failed" | "defer" | "late"; reason: string }
+  | { kind: "wait" | "failed" | "defer" | "late" | "active"; reason: string }
   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
 export type PassEffects = {
@@ -98,6 +98,9 @@ export type PassEffects = {
   deploy(): Promise<void>;
   regression(note: string, sourceIds: string[]): void | Promise<void>;
   verifyRollback?(sources: CoverageSource[]): void;
+  verifyPromotions?(sources: CoverageSource[], deployment: Deployment | undefined, now: number): void;
+  prepareWork?(): Promise<number>;
+  workBlocked?(): boolean;
   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
   digest(lines: string[]): void;
   print(line: string): void;
@@ -263,6 +266,9 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
       Object.assign(handoff, { remoteCommit: result.remoteCommit });
       close(handoff, "needs-sam", finished, result.reason);
       break;
+    case "active":
+      handoff.note = result.reason;
+      break;
     case "defer":
     case "late":
       Object.assign(handoff, { status: "open", note: result.reason });
@@ -333,7 +339,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     probes++;
     return true;
   };
-  const handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
+  let handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
   let sources: CoverageSource[];
   try {
     sources = await effects.coverage();
@@ -352,7 +358,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   const selected = options.source ? sources.filter(({ id }) => id === options.source) : sources;
   const deployment = effects.deployment();
   const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources) : undefined;
-  for (const source of selected) {
+  for (const source of options.dryRun ? selected : sources) {
     if (effects.handoffUnreadable?.(source.id)) continue;
     const handoff = reconcile(source, handoffs.get(source.id), started, effects);
     if (!handoff) continue;
@@ -361,7 +367,14 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     effects.save(handoff);
   }
   if (regression && !options.dryRun) await effects.regression(regression.note, regression.sourceIds);
-  const candidates = [...handoffs.values()].filter((entry) => entry.status === "open" &&
+  if (!regression && !options.dryRun) effects.verifyPromotions?.(sources, deployment, started);
+  let builds = 0;
+  if (effects.prepareWork) {
+    builds = await effects.prepareWork();
+    handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
+  }
+  const workBlocked = () => effects.workBlocked?.() === true;
+  const candidates = workBlocked() ? [] : [...handoffs.values()].filter((entry) => entry.status === "open" &&
     selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
     time(entry.nextAttemptAt) <= started);
   candidates.sort((left, right) =>
@@ -370,9 +383,8 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     (left.triagedAt ?? left.probe?.at ?? "").localeCompare(right.triagedAt ?? right.probe?.at ?? "") ||
     left.openedAt.localeCompare(right.openedAt));
 
-  let builds = 0;
   for (const handoff of candidates) {
-    if (!inTime()) break;
+    if (!inTime() || workBlocked()) break;
     if (!options.dryRun && effects.resume?.(handoff)) {
       await finishBuild(handoff, effects.build, effects.now);
       effects.save(handoff);
@@ -410,12 +422,12 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
     effects.save(handoff);
   }
-  if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
+  if (!candidates.length && !workBlocked()) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
   if (options.dryRun || (!inTime() && !regression)) return;
-  const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
+  const promoted = options.source || regression || workBlocked() ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
   const entries = [...handoffs.values(), ...promoted];
   let deployError: string | undefined;
-  if (started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
+  if (!workBlocked() && started + PASS_LIMIT - effects.now() >= DEPLOY_WINDOW * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
     try {
