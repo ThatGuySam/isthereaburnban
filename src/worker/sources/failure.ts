@@ -1,10 +1,17 @@
-import { getDomain, getHostname } from "tldts";
 import type { SourceFailure } from "../../shared/types";
 import { BlockedError, HttpError, isSourceUnavailable } from "./lib/http";
 import { RuleChangedError } from "./statutory-fallback";
 import type { Source } from "./types";
 
-const domain = (url: string) => getDomain(url, { allowPrivateDomains: true }) ?? getHostname(url) ?? url;
+function hasMoved(from: string, to: string): boolean {
+  try {
+    const original = new URL(from).hostname.replace(/^www\./, "");
+    const actual = new URL(to).hostname.replace(/^www\./, "");
+    return original !== actual && !original.endsWith(`.${actual}`) && !actual.endsWith(`.${original}`);
+  } catch {
+    return false;
+  }
+}
 
 export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl">): SourceFailure {
   const message = reason instanceof Error ? reason.message : String(reason);
@@ -13,7 +20,7 @@ export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl
   const saved = typeof reason === "string" && /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason);
   if (http || saved) {
     const url = http?.url ?? (saved ? saved[1] : source.sourceUrl);
-    if (domain(url) !== domain(source.sourceUrl)) return "moved";
+    if (hasMoved(source.sourceUrl, url)) return "moved";
     if (reason instanceof BlockedError || (saved && saved[2])) return "blocked";
     const status = http?.status ?? (saved ? Number(saved[4]) : 0);
     if (status === 404 || status === 410) return "gone";
