@@ -1,0 +1,228 @@
+import { spawnSync } from "node:child_process";
+import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gateSandbox } from "./gate-sandbox";
+
+export function command(argv: string[], cwd: string, options: { input?: string; timeout?: number } = {}) {
+  const [program, ...args] = argv;
+  const result = spawnSync(program, args, {
+    cwd, encoding: "utf8", maxBuffer: 32 * 1024 * 1024, timeout: options.timeout ?? 60_000,
+    input: options.input, killSignal: "SIGKILL",
+  });
+  return {
+    ok: result.status === 0, code: result.status, output: result.stdout ?? "",
+    error: (result.stderr || result.error?.message || "").trim(),
+  };
+}
+
+export function checked(argv: string[], cwd: string, options?: Parameters<typeof command>[2]) {
+  const result = command(argv, cwd, options);
+  return checkResult(argv, result);
+}
+
+function checkResult(argv: string[], result: ReturnType<typeof command>) {
+  if (!result.ok) throw new Error(`${argv.slice(0, 2).join(" ")}: ${result.error || result.output.trim() || result.code}`);
+  return result.output;
+}
+
+export const gitArgs = (...args: string[]) =>
+  ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args];
+const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd);
+const DIFF = ["diff", "--no-ext-diff", "--no-textconv", "--no-renames"];
+const VALIDATION = /throw\s+new|rejects\.toThrow|maxResponseAgeMs|expectedFips|reportingFips/;
+const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
+const FIXTURE = /\/fixtures\//;
+const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
+const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
+  "failure.ts", "lib/http.ts", "merge.ts"]);
+
+const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
+export function agentInstructionPath(path: string) {
+  return path.toLowerCase().split("/").some((part) => AGENT_INSTRUCTIONS.has(part) || part.startsWith(".cursor"));
+}
+
+export function allowedPath(path: string) {
+  if (agentInstructionPath(path)) return false;
+  const relative = path.replace(/^src\/worker\/sources\//, "");
+  return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
+    (relative !== path && !SHARED_CORE.has(relative) &&
+      /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
+}
+
+function changedLines(diff: string, prefix: string) {
+  return diff.split("\n").filter((line) => line.startsWith(prefix) && !line.startsWith(prefix.repeat(3)))
+    .map((line) => line.slice(1));
+}
+
+const FRESHNESS = /\b(?:maxResponseAgeMs|staleMs)\b/;
+const ARITHMETIC = /^[\w.$+*/()\s-]+$/;
+const identifiers = (text: string) => text.match(/\b[A-Za-z_]\w*\b/g) ?? [];
+
+// Guard edited text without trying to evaluate arbitrary adapter expressions.
+function touchesFreshness(source: string, changed: string[]) {
+  if (changed.some((line) => FRESHNESS.test(line))) return true;
+  const references = new Set<string>();
+  const fields = source.matchAll(/\b(?:maxResponseAgeMs|staleMs)\b([^,;}]*)/g);
+  for (const [, field] of fields) {
+    const expression = field.match(/^["']?\s*:\s*(.+)/s)?.[1].trim();
+    if (!expression || !ARITHMETIC.test(expression) || expression.includes("\n")) return true;
+    identifiers(expression).forEach((name) => references.add(name));
+  }
+  for (const name of references) {
+    const declarations = [...source.matchAll(new RegExp(`\\bconst ${name}\\s*=([^;]+);`, "g"))];
+    if (declarations.length !== 1 || !ARITHMETIC.test(declarations[0][1])) return true;
+    identifiers(declarations[0][1]).forEach((dependency) => references.add(dependency));
+    if (declarations[0][1].includes("\n") &&
+        declarations[0][1].split("\n").some((line) => changed.some((edit) => line.trim() === edit.trim()))) return true;
+  }
+  return changed.some((line) => identifiers(line).some((name) => references.has(name)));
+}
+
+export type StaticGate =
+  | { ok: true; paths: string[]; tests: string[]; fixtures: string[]; diff: string; lesson: string }
+  | { ok: false; reason: string; needsSam?: true };
+
+export function staticGate(cwd: string, base: string, candidate: string, id: string, readGit = git): StaticGate {
+  const raw = readGit(cwd, ...DIFF, "--raw", "-z", base, candidate).split("\0").filter(Boolean);
+  const paths: string[] = [];
+  const tests: string[] = [];
+  const fixtures: string[] = [];
+  const newFixtures: string[] = [];
+  const fixtureNotes: string[] = [];
+  for (let index = 0; index < raw.length; index += 2) {
+    const header = raw[index];
+    const path = raw[index + 1];
+    if (!path || !allowedPath(path)) return { ok: false, reason: `Path outside the allowlist: ${path}`, needsSam: true };
+    if (FIXTURE.test(path) && !FIXTURE_DATA.test(path)) {
+      return { ok: false, reason: `Fixture needs a data extension: ${path}`, needsSam: true };
+    }
+    const modes = header.slice(1).split(" ").slice(0, 2);
+    if (modes.some((mode) => mode !== "000000" && mode !== "100644")) {
+      return { ok: false, reason: `Unexpected file mode: ${path}` };
+    }
+    const state = header.split(" ").at(-1);
+    paths.push(path);
+    if (TEST.test(path)) {
+      if (state === "D") return { ok: false, reason: `Deleted test: ${path}` };
+      tests.push(path);
+    }
+    if (state !== "D" && FIXTURE.test(path) && /\/readme\.md$/i.test(path)) fixtureNotes.push(path);
+    if (state !== "D" && FIXTURE.test(path)) {
+      fixtures.push(path);
+      if (state === "A" && !/\/readme\.md$/i.test(path)) newFixtures.push(path);
+    }
+    if (FIXTURE.test(path)) continue;
+    const diff = readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", path);
+    if (/^Binary files .* differ$/m.test(diff)) return { ok: false, reason: `Binary change outside fixtures: ${path}` };
+    const added = changedLines(diff, "+");
+    const removed = changedLines(diff, "-");
+    if (modes.some((mode, index) => mode !== "000000" && touchesFreshness(
+      readGit(cwd, "show", `${index === 0 ? base : candidate}:${path}`), index === 0 ? removed : added))) {
+      return { ok: false, needsSam: true, reason: `Review freshness changes (maxResponseAgeMs or staleMs): ${path}` };
+    }
+    if ([...added, ...removed].some((line) => USER_AGENT.test(line))) {
+      return { ok: false, reason: `Changed User-Agent handling: ${path}` };
+    }
+    const validations = (lines: string[]) => lines.filter((line) =>
+      !/^\s*(?:\/\/|\/\*|\*)/.test(line) && VALIDATION.test(line)).length;
+    if (validations(removed) > validations(added)) {
+      return { ok: false, reason: `Removed validation: ${path}` };
+    }
+  }
+  if (!tests.length || !newFixtures.length || !fixtureNotes.some((path) => {
+    const additions = changedLines(readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", path), "+").join("\n");
+    return newFixtures.some((fixture) => dirname(path) === dirname(fixture)) &&
+      /\b\d{4}-\d{2}-\d{2}\b/.test(additions) && /https?:\/\//.test(additions);
+  })) return { ok: false, reason: "Add a dated fixture, its URL and capture date in the fixture README, and a test" };
+  const log = changedLines(readGit(cwd, ...DIFF, "--unified=0", base, candidate, "--", "docs/fetchers-log.md"), "+");
+  const repair = log.find((line) => /^- \d{4}-\d{2}-\d{2} /.test(line) && line.includes(` ${id}:`));
+  const lesson = repair?.match(/lesson: (timeout|selector-drift|date-format|off-season|moved|pinned-region|roster|body-size|other)\s*$/)?.[1];
+  if (!lesson) return { ok: false, reason: "Missing dated repair entry with an allowed lesson tag" };
+  return { ok: true, paths, tests, fixtures, lesson,
+    diff: readGit(cwd, ...DIFF, base, candidate) };
+}
+
+function timings(output: string) {
+  const measurements = output.split("\n").flatMap((line) => {
+    const match = line.match(/^(.+?)\s+p50 [\d.]+\s+p95 ([\d.]+)/);
+    return match ? [{ label: match[1].replace(/\([A-Z]{2}, max p95\)/, "(max p95)"), p95: Number(match[2]) }] : [];
+  });
+  if (!measurements.length) throw new Error("Source benchmark reported no p95 measurements");
+  return measurements;
+}
+
+export function checkFreshness(base: string, candidate: string, run = checked, demoted?: string) {
+  const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
+    import { SOURCES } from "./src/worker/sources/registry";
+    console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
+  `], cwd)) as [string, number | null][];
+  const before = snapshot(base);
+  const after = new Map(snapshot(candidate));
+  for (const [id, staleMs] of before) {
+    if (staleMs === null || id === demoted) continue;
+    const next = after.get(id);
+    if (next == null || next > staleMs) throw new Error(`Source ${id} lost or increased staleMs`);
+  }
+}
+
+function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, kind: string,
+  files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+  if (kind !== "source" && kind !== "manual" && kind !== "promotion") throw new Error("Invalid repair gate kind");
+  const promotion = kind === "promotion";
+  const manual = kind === "manual";
+  const sandboxed: typeof command = (argv, checkout, options) =>
+    command([...gateSandbox(scratch, checkout, dependencies), ...argv], scratch, options);
+  const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
+  const bench = ["bun", "run", "bench:sources"];
+  const baseline = promotion ? timings(checked([...gateSandbox(scratch, base, dependencies, { readOnly: true }), ...bench],
+    scratch, { timeout: 300_000 })) : [];
+  for (const path of [...files.tests, ...files.fixtures]) {
+    const target = join(base, path);
+    if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(join(cwd, path), target);
+  }
+  checkFreshness(base, cwd, run, manual ? id : undefined);
+  const tests = files.tests.map((path) => `./${path}`);
+  const regression = sandboxed(["bun", "test", ...tests], base, { timeout: 120_000 });
+  console.log(regression.output, regression.error);
+  if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
+    throw new Error("The repair tests did not fail on the unmodified adapters");
+  }
+  for (const argv of [["bun", "test"], ["bunx", "--bun", "--no-install", "tsc", "--noEmit"]]) {
+    console.log(`$ ${argv.join(" ")}`);
+    console.log(run(argv, cwd, { timeout: 300_000 }));
+  }
+  const report = run(bench, cwd, { timeout: 300_000 });
+  console.log(report);
+  if (promotion) {
+    const candidate = timings(report);
+    if (baseline.length !== candidate.length || baseline.some(({ label, p95 }, i) =>
+      label !== candidate[i].label || candidate[i].p95 > p95)) {
+      throw new Error("Shared helper promotion showed a p95 regression");
+    }
+  }
+  if (!manual) {
+    const result: unknown = JSON.parse(run(["bun", "scripts/run-source.ts", id], cwd));
+    if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
+      throw new Error(`Live source failed: ${JSON.stringify(result)}`);
+    }
+  }
+  writeFileSync(join(scratch, "result"), manual ? "manual\n" : "live\n", { flag: "wx", mode: 0o600 });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === "--deploy") {
+    const [, , , checkout, scratch, dependencies] = process.argv;
+    console.log(checked([...gateSandbox(scratch, checkout, dependencies, { linked: true }),
+      "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], scratch, { timeout: 24 * 60_000 }));
+    writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
+    process.exit(0);
+  }
+  const [, , cwd, base, scratch, dependencies, id, kind, ...inputs]: string[] = process.argv;
+  testGate(cwd, base, scratch, dependencies, id, kind, {
+    tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
+  });
+}
