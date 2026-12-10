@@ -6,7 +6,7 @@
 
 The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes worktrees and branches recorded in `$STATE/worktrees.json`, and reconciles any landing.
 
-Each pass has a 70-minute deadline. It probes at most six handoffs, starting with the least recently probed and then the oldest failure. It polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
+Each pass has a 70-minute deadline and probes at most six handoffs. It takes full sources first, then the oldest failures, with the least recently probed first when failure times match. A new builder requires 65 minutes for the builder, reviewer and gate. A deploy requires 30 minutes after its checks. Late jobs wait for the next pass. The runner polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
 
 ### Builder and test isolation
 
@@ -20,7 +20,7 @@ To inspect the hold, open `git-metadata-hold.json` for the common Git directory,
 
 The static gate allows data extensions under `fixtures/` and escalates edits to freshness expressions or their referenced constants. After the read-only reviewer accepts the diff, the executed gate compares registered `staleMs` limits and rejects increases or missing limits. It runs the regression test on the original adapter, the full `bun test` suite, TypeScript, the source benchmark and the live check. A documented manual demotion can skip the live check. Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the main dependency tree. The trusted gate writes its outcome in a scratch directory whose result file is outside the writable mounts. The full suite includes the runner tests that start a nested Bubblewrap sandbox on Tiki.
 
-Queue errors can leave a handoff open with its receipt. After a crash, an attempt counts once the launcher started Codex. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. A source can reset its attempt budget once when its error fingerprint changes.
+Queue errors can leave a handoff open with its receipt. After a crash, an attempt counts once the launcher started Codex. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
 
 ### Reviewed landing
 

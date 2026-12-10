@@ -8,8 +8,9 @@ import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateSandbox, gateScratch } from "./gate-sandbox";
-import { day, failures, finishBuild, iso, PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource,
-  type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
+import { BUILDER_MINUTES, DEPLOY_MINUTES, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, iso,
+  PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
+  type Handoff, type PassEffects, type Probe } from "./pass";
 
 const home = homedir();
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -24,6 +25,8 @@ const MINUTE = 60_000;
 const started = Date.now();
 const passDeadline = started + PASS_LIMIT;
 const inTime = () => Date.now() < passDeadline;
+const canStart = (minutes: number) => passDeadline - Date.now() >= minutes * MINUTE;
+const builderWindow = BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES;
 const budgetReason = "Pass time budget reached";
 const pass = join(state, "passes", iso(started));
 const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
@@ -290,14 +293,18 @@ export async function waitForJob(deadline: number, effects: {
   }
 }
 
-async function queue(args: string[], minutes: number, log: string, submissionPath?: string) {
-  if (passDeadline - Date.now() < MINUTE) return budgetReason;
+async function queue(args: string[], minutes: number, log: string, options?: {
+  submissionPath?: string; minutesAfter?: number; beforeSubmit?(): string | undefined;
+}) {
+  if (!canStart(minutes + (options?.minutesAfter ?? 0))) return budgetReason;
   if (queueUnresolved()) return "mq2 previous job still active";
+  const blocker = options?.beforeSubmit?.();
+  if (blocker) return blocker;
   const nameIndex = args.indexOf("--name") + 1;
   const name = args[nameIndex] += `-${started}`;
   write(submissionFile, name + "\n");
   // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
-  const prefix = submissionPath ? ["/usr/bin/env", `PATH=${submissionPath}`, "mq2"] : ["mq2"];
+  const prefix = options?.submissionPath ? ["/usr/bin/env", `PATH=${options.submissionPath}`, "mq2"] : ["mq2"];
   const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
   write(jobFile, job + "\n");
@@ -478,7 +485,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   try {
     if (!pending) {
       if (handoff.attempts.length >= 3) return { kind: "needs-sam", reason: "Repair attempt budget exhausted" };
-      if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
+      if (!canStart(builderWindow)) return { kind: "defer", reason: budgetReason };
       const n = handoff.attempts.length + 1;
       const slot = `${id}-${n}`;
       const name = existsSync(join(worktrees, slot)) || branchExists(`repair/${slot}`) ? `${slot}-${started}` : slot;
@@ -488,26 +495,30 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const resultPath = join(folder, "builder.log");
       mkdirSync(folder, { recursive: true, mode: 0o700 });
       const options = builderOptions(folder, resultPath);
-      const attempt = { n, at: iso(Date.now()), builder: resultPath, gate: null, review: null };
-      handoff.attempts.push(attempt);
-      handoff.status = "building";
-      saveHandoff(handoff);
-      const date = day(Date.now());
-      save(buildLedger, { ...load<Record<string, number>>(buildLedger), [date]: buildsToday(Date.now()) + 1 });
       const promotionTask = handoff.promotion
         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
         : "";
       const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
       const snapshot = { directory, builderPath, hash: gitMetadata(directory, builderPath), refs: protectedRefs() };
-      save(builderReceipt, { key: handoff.key, id, ...snapshot });
       let failure: string | undefined;
       try {
         failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
           "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
-          "--name", `itabb-repair-build-${id}`, ...options], 30, join(folder, "builder-job.log"),
-          `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
+          "--name", `itabb-repair-build-${id}`, ...options], BUILDER_MINUTES, join(folder, "builder-job.log"), {
+          submissionPath: `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`,
+          minutesAfter: REVIEWER_MINUTES + GATE_MINUTES,
+          beforeSubmit: () => {
+            if (!reserveSeat()) return "mq2 daily model session budget reached";
+            const at = Date.now();
+            handoff.attempts.push({ n, at: iso(at), builder: resultPath, gate: null, review: null });
+            handoff.status = "building";
+            saveHandoff(handoff);
+            save(buildLedger, { ...load<Record<string, number>>(buildLedger), [day(at)]: buildsToday(at) + 1 });
+            save(builderReceipt, { key: handoff.key, id, ...snapshot });
+          },
+        });
       } finally {
-        if (!metadataMatches(snapshot)) {
+        if (existsSync(builderReceipt) && !metadataMatches(snapshot)) {
           save(metadataHold, snapshot);
           rmSync(builderReceipt, { force: true });
           return { kind: "needs-sam", reason: metadataReason };
@@ -515,7 +526,8 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         if (!queueUnresolved()) rmSync(builderReceipt, { force: true });
       }
       if (failure) {
-        if (!queueUnresolved()) handoff.attempts.pop();
+        if (failure === budgetReason) return { kind: "defer", reason: failure };
+        if (handoff.status === "building" && !queueUnresolved()) handoff.attempts.pop();
         return { kind: "wait", reason: failure };
       }
       if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
@@ -554,6 +566,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       return { kind: "needs-sam", reason: "Promotion needs a shared adapter helper" };
     }
     if (pending?.base !== base || pending.tree !== tree) {
+      if (!canStart(REVIEWER_MINUTES + GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
       if (!reserveSeat()) {
         if (!pending) handoff.attempts.pop();
         return { kind: "wait", reason: "mq2 daily model session budget reached" };
@@ -570,10 +583,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const report = join(folder, "review.json");
       const failure = await queue(["agent", "claude", "--model", "opus",
         "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this worktree.`),
-        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], 10, join(folder, "review-job.log"));
+        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], REVIEWER_MINUTES,
+        join(folder, "review-job.log"), { minutesAfter: GATE_MINUTES });
       if (failure) {
         if (!pending) handoff.attempts.pop();
-        return { kind: "wait", reason: failure };
+        return { kind: failure === budgetReason ? "defer" : "wait", reason: failure };
       }
       let review: Record<string, unknown> | undefined;
       try {
@@ -603,9 +617,10 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
           "--cwd", repo, "--", process.execPath, script, candidate, baseTree, scratch,
           realpathSync(join(repo, "node_modules")), handoff.sourceId,
-          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], 25, log);
+          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], GATE_MINUTES, log);
         if (attempt) attempt.gate = failure ?? "Passed";
         if (failure) {
+          if (failure === budgetReason) return { kind: "defer", reason: failure };
           rmSync(pendingFile, { force: true });
           return { kind: "failed", reason: failure };
         }
@@ -759,7 +774,7 @@ function regression(note: string) {
 }
 
 async function deploy(sources?: CoverageSource[]) {
-  if (!inTime()) throw new Error(budgetReason);
+  if (!canStart(DEPLOY_MINUTES)) return;
   if (existsSync(metadataHold)) throw new Error(metadataReason);
   if (queueUnresolved()) throw new Error("mq2 previous job still active");
   const active = join(state, "deploy", "in-progress.json");
@@ -775,14 +790,16 @@ async function deploy(sources?: CoverageSource[]) {
     scratch = gateScratch(pass);
     const sandbox = gateSandbox(scratch, path, [path], realpathSync(join(repo, "node_modules")));
     const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
-      "--", ...sandbox, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], 25, log);
+      "--", ...sandbox, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], GATE_MINUTES, log);
+    if (failure === budgetReason) return;
     if (failure) throw new Error(failure);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
-    if (passDeadline - Date.now() < MINUTE) throw new Error(budgetReason);
-    save(active, { at: iso(Date.now()), commit: base });
     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
-      "--cwd", path, "--", "bun", "run", "deploy"], 30, join(pass, "deploy.log"));
+      "--cwd", path, "--", "bun", "run", "deploy"], DEPLOY_MINUTES, join(pass, "deploy.log"), {
+      beforeSubmit: () => { save(active, { at: iso(Date.now()), commit: base }); },
+    });
+    if (buildFailure === budgetReason) return;
     if (buildFailure) throw new Error(buildFailure);
     save(deployFile, { at: iso(Date.now()), commit: base,
       failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
