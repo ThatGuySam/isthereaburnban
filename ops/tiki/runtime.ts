@@ -9,6 +9,7 @@ import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
+import { parseReview } from "./reviewer";
 import { selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
@@ -1006,16 +1007,9 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
       }
       if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
       if (outcome.kind === "failed") return { kind: "wait", reason: outcome.reason };
-      let review: Record<string, unknown> | undefined;
-      try {
-        review = record(JSON.parse(read(report)?.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g, "") ?? ""));
-      } catch {
-        // The reviewer contract requires JSON.
-      }
-      if (!review || !Array.isArray(review.reasons) || !review.reasons.every((reason) => typeof reason === "string") ||
-          (review.contentChanged !== undefined && typeof review.contentChanged !== "boolean") || (review.verdict !== "accept" && review.verdict !== "reject")) {
-        return { kind: "wait", reason: "mq2 reviewer returned an invalid verdict" };
-      }
+      const raw = read(report) ?? "";
+      const review = parseReview(raw);
+      save(join(dirname(report), "review-verdict.json"), { ...review, raw });
       if (review.verdict === "reject" || review.contentChanged === true) {
         rmSync(pendingFile, { force: true });
         return { kind: review.contentChanged === true ? "needs-sam" : "failed",
