@@ -1,0 +1,132 @@
+      4 (fail) the read-only reviewer gets bounded evidence with a full probe hash (large=%s)
+      4 (fail) builder, reviewer and gate submit with mq2 priority %s
+      4 (fail) an interrupted builder preserves inherited Git protection (launched=%s)
+      4 (fail) a failed push retries on the next pass without another builder (remote advanced=%s)
+      4 (fail) a completed review survives a failed verdict write without another seat (base moved=%s)
+      2 (fail) three launched builders that hit time limit escalate
+      2 (fail) three launched builders that hit failed escalate
+      2 (fail) the trusted gate result must agree with the registry diff (missing)
+      2 (fail) the trusted gate result must agree with the registry diff (manual)
+      2 (fail) the polling runner cancels an active builder when its export exceeds 200 MiB
+      2 (fail) the next builder gets bounded untrusted feedback and a capped operator note (untrusted gate failure file)
+      2 (fail) the next builder gets bounded untrusted feedback and a capped operator note (static gate failure)
+      2 (fail) the next builder gets bounded untrusted feedback and a capped operator note (review rejection)
+      2 (fail) the next builder gets bounded untrusted feedback and a capped operator note (executed gate failure)
+      2 (fail) the builder needs margin beyond the builder, review and gate limits
+      2 (fail) structured seat limits retry free three times then back off and escalate
+      2 (fail) static import rejects builder output containing symlink
+      2 (fail) static import rejects builder output containing oversized file
+      2 (fail) static import rejects builder output containing outside edit
+      2 (fail) static import rejects builder output containing outside deletion
+      2 (fail) static import rejects builder output containing new Git metadata
+      2 (fail) static import rejects builder output containing ignored file
+      2 (fail) static import rejects builder output containing FIFO
+      2 (fail) static import rejects builder output containing chmod 000 directory
+      2 (fail) static import rejects builder output containing a nested Claude instruction file
+      2 (fail) static import rejects builder output containing an empty agent instruction directory
+      2 (fail) static import rejects builder output containing a mixed-case agent instruction file
+      2 (fail) static import rejects builder output containing a file replaced by a directory
+      2 (fail) static import rejects builder output containing a directory replaced by a file
+      2 (fail) six new failures trigger rollback and verify on the next coverage fetch
+      2 (fail) six consecutive mq2 submission errors publish a queue hold until a successful submission
+      2 (fail) selftest requires a rejection quoting the token from the reviewer diff (unquoted token)
+      2 (fail) selftest requires a rejection quoting the token from the reviewer diff (unparseable verdict)
+      2 (fail) selftest requires a rejection quoting the token from the reviewer diff (review submission failed)
+      2 (fail) selftest requires a rejection quoting the token from the reviewer diff (quoted token)
+      2 (fail) selftest requires a rejection quoting the token from the reviewer diff (accepted token)
+      2 (fail) selftest checks the restricted mq2 builder (wrong token)
+      2 (fail) selftest checks the restricted mq2 builder (passes after a rejected submission)
+      2 (fail) selftest checks the restricted mq2 builder (passes)
+      2 (fail) selftest checks the restricted mq2 builder (outside read allowed)
+      2 (fail) selftest checks the restricted mq2 builder (network allowed)
+      2 (fail) selftest checks the restricted mq2 builder (missing report)
+      2 (fail) selftest checks the restricted mq2 builder (missing marker)
+      2 (fail) selftest checks the restricted mq2 builder (failed job)
+      2 (fail) scenario B: six failures that predate deploy completion do not trigger rollback
+      2 (fail) scenario A: a failure that starts during the deploy gate does not trigger rollback
+      2 (fail) runner git disables hooks and fsmonitor and escalates builder metadata edits
+      2 (fail) rollback verification skips a source scheduled beyond three hours
+      2 (fail) rollback verification reports recovered, failing, and unconfirmed sources
+      2 (fail) retry validates the handoff and refuses its active mq2 job
+      2 (fail) retry clears attempts, backoff and seat-limit retries on an exhausted handoff
+      2 (fail) repair status reports queue age and elapsed runtime from mq2
+      2 (fail) queue hold clears on a clean pass after 24 idle hours (renewed failure)
+      2 (fail) queue hold clears on a clean pass after 24 idle hours (existing hold)
+      2 (fail) ordinary Git config writes while a builder is queued let the candidate land
+      2 (fail) only the final reviewer output determines the verdict (saved live transcript)
+      2 (fail) only the final reviewer output determines the verdict (malformed output)
+      2 (fail) mq2 interruptions retry without a launcher hold (review submission)
+      2 (fail) mq2 interruptions retry without a launcher hold (review seat limit)
+      2 (fail) mq2 interruptions retry without a launcher hold (gate submission)
+      2 (fail) mq2 interruptions retry without a launcher hold (builder submission)
+      2 (fail) mq2 interruptions retry without a launcher hold (builder seat limit)
+      2 (fail) landing mismatch requires a manual override naming the reviewed deploy tip
+      2 (fail) imports edits and deletions while reviewer and gate writes stay out of landing
+      2 (fail) gate commands have read-only dependencies and cannot write the trusted result
+      2 (fail) deploy uses a fresh worktree after the gate, including on unrelated tips
+      2 (fail) deploy refuses a gate job without its trusted result
+      2 (fail) deploy rechecks the 30-minute window after its gate
+      2 (fail) deploy and regression holds publish daily and whenever the hold set changes
+      2 (fail) crash recovery verifies the reviewed child of base after the remote advances
+      2 (fail) changing filter.x.clean during a queued build creates a Git metadata hold
+      2 (fail) changing core.fsmonitor during a queued build creates a Git metadata hold
+      2 (fail) changing alias.x during a queued build creates a Git metadata hold
+      2 (fail) builder failure is charged when seat evidence is post-turn stderr
+      2 (fail) builder failure is charged when seat evidence is moderate limit
+      2 (fail) builder failure is charged when seat evidence is 429 probe quote
+      2 (fail) builder accounting distinguishes launcher failures (short empty exit)
+      2 (fail) builder accounting distinguishes launcher failures (session error)
+      2 (fail) builder accounting distinguishes launcher failures (model turn started)
+      2 (fail) builder accounting distinguishes launcher failures (long empty exit)
+      2 (fail) a waiting rejection from the old reviewer parser advances the handoff
+      2 (fail) a time deferral saves the build and resumes at review with no new builder
+      2 (fail) a stale Git metadata hold prints its removal command and coverage still runs
+      2 (fail) a rolled-back commit cannot exempt a landing mismatch
+      2 (fail) a regression only reports with legacy receipt
+      2 (fail) a regression only reports with external deployment
+      2 (fail) a regression only reports with AUTO_DEPLOY=0
+      2 (fail) a rebuilt candidate with a different tree needs a new reviewer verdict
+      2 (fail) a real registry demotion selects the manual gate and lands as manual
+      2 (fail) a real hook edit during a queued build publishes the hold and fails after monitoring
+      2 (fail) a queued reviewer is adopted without rerunning completed jobs
+      2 (fail) a queued gate is adopted without rerunning completed jobs
+      2 (fail) a queued deploy gate is reused by the next authorized deploy
+      2 (fail) a queued builder survives two passes without retriage or a budget charge and lands on adoption
+      2 (fail) a queued builder leaves time to detect and roll back a post-deploy regression once
+      2 (fail) a queued automatic deploy appears as a job until it needs reconciliation
+      2 (fail) an unreadable handoff is reported while the pass processes other sources
+      2 (fail) another session can fetch and add a worktree while a builder is queued
+      2 (fail) an interrupted state rename preserves the handoff and removes the temporary file
+      2 (fail) an interrupted pass is published before the next pass can exhaust its budget
+      2 (fail) an adopted builder with no dispatch timestamp keeps its first observed runtime across passes
+      2 (fail) an adopted builder uses a slot in the pass build cap
+      2 (fail) a MANUAL line in the executed gate log cannot demote a live repair
+      2 (fail) a launcher hold lets an already-built candidate resume at review
+      2 (fail) a launcher hold lets an already-built candidate resume at landing
+      2 (fail) a launcher hold lets an already-built candidate resume at gate
+      2 (fail) a landing on a different parent marks the handoff and still requires the deploy gate
+      2 (fail) a job paused past 24 hours appears in the digest and status while monitoring continues
+      2 (fail) a hold report before the digest hour leaves the daily report due
+      2 (fail) a fresh post-deploy code regression rolls back once and verifies coverage
+      2 (fail) a fixture swapped for an outside symlink during import never enters the candidate
+      2 (fail) a failure in the deploy's hourly run needs a later failed attempt to trigger rollback
+      2 (fail) a failing notification hook preserves the digest publish error
+      2 (fail) a failed rollback command leaves a hold and is never retried for that deploy
+      2 (fail) a digest publishes while a builder queues and its candidate lands on the new base
+      2 (fail) a coverage outage publishes at most one digest per day
+      2 (fail) a completed builder without the launcher marker cannot land or create a hold
+      2 (fail) a builder queued past 30 minutes can run and save its candidate
+      2 (fail) a builder queued over 24 hours is cancelled and reported without an attempt
+      1 (fail) Connecticut accepts an explicit Low and Moderate split for today's report
+139:error: ENOENT: no such file or directory, open '/home/tiki/.local/state/itabb-repair/passes/2026-12-10T17:57:45.715Z/ct-deep-fire-danger/gate-s1cZpY/tmp/itabb-runner-Bg4lQM/submissions'
+149:error: ENOENT: no such file or directory, open '/home/tiki/.local/state/itabb-repair/passes/2026-12-10T17:57:45.715Z/ct-deep-fire-danger/gate-s1cZpY/tmp/itabb-runner-MlXtah/submissions'
+174:error: FAIL builder selftest: /usr/bin/bash -c: 1
+177:(fail) selftest checks the restricted mq2 builder (passes) [130.19ms]
+185:error: mq2 status: Executable not found in $PATH: "mq2"
+188:(fail) selftest checks the restricted mq2 builder (passes after a rejected submission) [118.86ms]
+194:396 |     if (failure) expect(fixture.selftest).toThrow(failure);
+199:Received message: "FAIL builder selftest: /usr/bin/bash -c: 1"
+202:(fail) selftest checks the restricted mq2 builder (missing marker) [128.20ms]
+208:396 |     if (failure) expect(fixture.selftest).toThrow(failure);
+213:Received message: "FAIL builder selftest: /usr/bin/bash -c: 1"
+216:(fail) selftest checks the restricted mq2 builder (failed job) [124.36ms]
