@@ -143,6 +143,8 @@ case "$1" in
       shift
     done
     if [ "$seat" = codex ]; then
+      queue_cwd=$PWD
+      cd "$ITABB_BUILDER_WORKSPACE"
       [ ! -e .git ]
       if git rev-parse --git-dir 2>/dev/null; then exit 98; fi
       printf '%s' "$PWD" > "$TEST_ROOT/builder-path"
@@ -155,6 +157,8 @@ case "$1" in
       echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
       echo 'builder completed' > "$output"
       ${afterBuild}
+      [ "$queue_cwd" != "$PWD" ]
+      if git -C "$queue_cwd" rev-parse --git-dir 2>/dev/null; then exit 98; fi
       touch "$TEST_ROOT/builder-finished"
     else
       ${duringReview}
@@ -676,7 +680,9 @@ esac
       expect(args).toContain('":root" = "deny"');
       expect(args).toContain("network = { enabled = false }");
       expect(args).not.toContain("sandbox_workspace_write.network_access=true");
-      expect(args).toContain("--add-dir");
+      expect(args).not.toContain("--add-dir");
+      expect(args).toContain(`-C\n${exports[0].path}\n`);
+      expect(args).toContain(`${JSON.stringify(join(exports[0].path, ".git"))} = "deny"`);
     }
     const worktrees = fixture.git("worktree", "list", "--porcelain");
     expect(worktrees).not.toContain(`repair/${fixture.id}-1`);
