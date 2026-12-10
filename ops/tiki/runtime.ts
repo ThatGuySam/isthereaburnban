@@ -702,13 +702,11 @@ function digest(lines: string[]) {
   const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(now);
   const promoted = new Map(promotionHandoffs().map((entry) => [entry.promotion, entry.status]));
   lines.push(...promotionFiles().map((file) => file.slice(0, -5))
-    .filter((tag) => promoted.get(tag) === "needs-sam" || !promoted.has(tag))
-    .map((tag) => `Review promotion handoff for ${tag}`));
+    .filter((tag) => idPattern.test(tag) && (promoted.get(tag) === "needs-sam" || !promoted.has(tag)))
+    .map((tag) => `promote/${tag}: ${promoted.get(tag) ?? "open"}`));
   if (!lines.length || Number(hour) < digestHour || read(last)?.trim() === date) return;
   const path = join(folder, `${date}.md`);
-  const body = "# Repair status\n\n" + [...new Set(lines)].sort()
-    .map((line) => `- ${line.replace(/[\r\n\u0000-\u001f]/g, " ").replace(/[<>]/g, "").slice(0, 600)}\n`).join("") +
-    (lines.some((line) => /: accepted /.test(line)) ? "\nTo deploy accepted repairs, run `ops/tiki/repair deploy` on Tiki.\n" : "");
+  const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
   write(path, body);
   const base = tip();
   const target = "docs/repair-status.md";

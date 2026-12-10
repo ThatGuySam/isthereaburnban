@@ -235,7 +235,17 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     await run.run();
     expect(run.item()?.status).toBe("open");
     expect(run.item()?.attempts).toHaveLength(0);
-    expect(run.digests).toEqual([[`${id}: mq2 q123 seat limit`]]);
+    expect(run.item()?.note).toBe("mq2 q123 seat limit");
+    expect(run.digests).toEqual([[`${id}: open (roster)`]]);
+  });
+
+  test("public repair status excludes the builder's free text", async () => {
+    const run = harness();
+    const detail = "builder text with arbitrary publisher content\nsecond line";
+    run.result({ kind: "needs-sam", reason: detail });
+    await run.run();
+    expect(run.item()?.note).toBe(detail);
+    expect(run.digests).toEqual([[`${id}: needs-sam (roster)`]]);
   });
 
   test("refreshes coverage before building and closes a recovered source", async () => {
