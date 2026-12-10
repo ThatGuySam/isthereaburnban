@@ -10,7 +10,7 @@ import { command, checked, gitArgs, staticGate } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
-import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, deploymentRegression, failures, finishBuild, iso,
+import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -465,12 +465,22 @@ const firstApproval = join(state, "first-approved");
 const deployFile = join(state, "deploy", "last.json");
 const activeDeploy = join(state, "deploy", "in-progress.json");
 const regressionFile = join(state, "deploy", "regression.json");
-type Rollback = { at: string; note: string; sourceIds: string[]; status: "started" | "coverage" | "verified" | "failed" | "skipped" };
+type Rollback = {
+  at: string; note: string; sourceIds: string[];
+  status: "started" | "coverage" | "verified" | "inconclusive" | "failed" | "skipped";
+};
 type RunnerDeployment = Deployment & {
+  baselineAt?: string;
   worker?: { previousVersion: string; current: WorkerDeployment };
   rollback?: Rollback;
+  rolledBack?: true;
 };
-const deployment = () => load<RunnerDeployment>(deployFile);
+const deploymentReceipt = () => load<RunnerDeployment>(deployFile);
+function deployment() {
+  const last = deploymentReceipt();
+  if (last?.rolledBack || last?.rollback?.status === "coverage" || last?.rollback?.status === "verified") return;
+  return last;
+}
 const workerCommands = wrangler(checked);
 const buildLedger = join(state, "builds.json");
 const seatLedger = join(state, "seats.json");
@@ -896,16 +906,35 @@ function recordRollback(current: RunnerDeployment, rollback: Rollback, detail: s
 }
 
 function verifyRollback(sources: CoverageSource[]) {
-  const current = deployment();
+  const current = deploymentReceipt();
   const rollback = current?.rollback;
   if (!current || rollback?.status !== "coverage") return;
   const at = Date.parse(rollback.at);
-  if (!rollback.sourceIds.every((id) => sources.some((source) => source.id === id && Date.parse(source.lastAttemptedAt ?? "") > at))) return;
-  if (deploymentRegression(current, sources)) {
-    recordRegression(current, `${rollback.note}; rollback live; fresh coverage still shows a regression`);
-  } else {
-    recordRollback(current, { ...rollback, status: "verified" }, `rollback verified by coverage (${current.worker?.previousVersion})`);
+  const deadline = at + 180 * MINUTE;
+  const now = Date.now();
+  const recovered: string[] = [];
+  const failing: string[] = [];
+  const unconfirmed: string[] = [];
+  for (const id of rollback.sourceIds) {
+    const source = sources.find((entry) => entry.id === id);
+    const attempted = Date.parse(source?.lastAttemptedAt ?? "");
+    if (source && attempted > at) {
+      (source.ok ? recovered : failing).push(id);
+    } else {
+      const due = source && source.mode !== "manual" &&
+        (!source.cadence || hasScheduledAttempt(source.cadence, at, deadline));
+      if (due && now < deadline) return;
+      unconfirmed.push(id);
+    }
   }
+  const verified = !failing.length && !unconfirmed.length;
+  const detail = [
+    verified ? `rollback verified by coverage (${current.worker?.previousVersion})` : "rollback live; coverage verification incomplete",
+    recovered.length && `recovered: ${recovered.join(", ")}`,
+    failing.length && `still failing: ${failing.join(", ")}`,
+    unconfirmed.length && `no fresh attempt within 3 hours: ${unconfirmed.join(", ")}`,
+  ].filter(Boolean).join("; ");
+  recordRollback({ ...current, rolledBack: true }, { ...rollback, status: verified ? "verified" : "inconclusive" }, detail);
 }
 
 function createDeployCheckout(path: string, commit: string, dependencies: string) {
@@ -927,6 +956,10 @@ async function regression(note: string, sourceIds: string[]) {
   }
   if (!autoDeploy || !current) return;
   const worker = current.worker;
+  if (!current.baselineAt) {
+    recordRegression(current, `${note}; automatic rollback skipped because the deploy has no fresh coverage baseline`);
+    return;
+  }
   if (!worker || existsSync(activeDeploy)) {
     recordRegression(current, `${note}; automatic rollback skipped because the active deploy could not be attributed to the runner`);
     return;
@@ -934,6 +967,7 @@ async function regression(note: string, sourceIds: string[]) {
   const path = join(worktrees, `rollback-${started}`);
   const rollback: Rollback = { at: iso(Date.now()), note, sourceIds, status: "started" };
   recordRollback(current, rollback, `rollback started for ${worker.previousVersion}; deploy held`);
+  let restoredAt: string;
   try {
     createDeployCheckout(path, current.commit, realpathSync(join(repo, "node_modules")));
     const message = `Repair runner rollback ${current.commit.slice(0, 12)} after a coverage regression`;
@@ -941,8 +975,7 @@ async function regression(note: string, sourceIds: string[]) {
       recordRollback(current, { ...rollback, status: "skipped" }, "rollback skipped because another Worker deployment is active");
       return;
     }
-    recordRollback(current, { ...rollback, at: iso(Date.now()), status: "coverage" },
-      `rollback applied (${worker.previousVersion}); awaiting fresh coverage`);
+    restoredAt = iso(Date.now());
   } catch (error) {
     console.error(`Rollback could not be confirmed: ${error instanceof Error ? error.message : String(error)}`);
     recordRollback(current, { ...rollback, status: "failed" }, "rollback could not be confirmed; deploy held");
@@ -950,6 +983,8 @@ async function regression(note: string, sourceIds: string[]) {
   } finally {
     cleanWorktrees(path);
   }
+  recordRollback({ ...current, rolledBack: true }, { ...rollback, at: restoredAt, status: "coverage" },
+    `rollback applied (${worker.previousVersion}); awaiting fresh coverage`);
   try {
     verifyRollback(await coverage());
   } catch (error) {
@@ -957,7 +992,7 @@ async function regression(note: string, sourceIds: string[]) {
   }
 }
 
-async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
+async function deploy(forceReviewed?: string) {
   if (!canStart(DEPLOY_WINDOW)) return;
   if (existsSync(metadataHold)) throw new Error(metadataReason);
   if (queueUnresolved()) throw new Error("mq2 previous job still active");
@@ -996,12 +1031,13 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
     if (read(join(scratch, "result")) !== "passed\n") throw new Error("Deploy gate completed without a valid result file");
     cleanWorktrees(gatePath);
     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
-    const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
     if (!canStart(DEPLOY_MINUTES)) return;
     createDeployCheckout(path, base, dependencies);
     const receipt = join(pass, "deploy-wrangler.jsonl");
     const previousWorker = workerCommands.deployments(path).at(-1);
     if (!previousWorker) throw new Error("Cannot identify a single active Worker version before deploy");
+    const baseline = (await coverage()).filter((entry) => entry.mode !== "manual");
+    const baselineAt = iso(Date.now());
     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
       "--cwd", path, "--env", `WRANGLER_OUTPUT_FILE_PATH=${receipt}`, "--", "bun", "run", "deploy"], DEPLOY_MINUTES, join(pass, "deploy.log"), {
       beforeSubmit: () => { save(activeDeploy, { at: iso(Date.now()), commit: base, previousWorker }); },
@@ -1014,7 +1050,7 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
     if (!current || current.version !== version || history.at(-2)?.id !== previousWorker.id) {
       throw new Error("Worker deployment history did not confirm the recorded before and after versions; reconcile the live deployment");
     }
-    save(deployFile, { at: iso(Date.now()), commit: base,
+    save(deployFile, { at: iso(Date.now()), commit: base, baselineAt,
       failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
       healthy: baseline.filter((entry) => entry.ok).map(({ id }) => id),
       worker: { previousVersion: previousWorker.version, current } } satisfies RunnerDeployment);
@@ -1130,7 +1166,7 @@ export async function main(args: string[]) {
   try {
     if (metadataBlocked() || recoverInterruptedBuilds()) throw new Error(metadataReason);
     sweepWorktrees();
-    if (action === "deploy") return await deploy(undefined, forceReviewed);
+    if (action === "deploy") return await deploy(forceReviewed);
     mkdirSync(pass, { recursive: true, mode: 0o700 });
     if (!dryRun) {
       if (existsSync(interruptedPass)) {

@@ -13,11 +13,22 @@ export function wrangler(run: CommandRunner) {
       throw new Error("Wrangler deployment history unavailable", { cause: error });
     }
     if (!Array.isArray(value)) throw new Error("Unexpected Wrangler deployment history");
-    // Wrangler lists deployments oldest first, with the active deployment last.
-    return value.map((entry) => {
-      if (!isId(entry?.id) || !Array.isArray(entry.versions) || entry.versions.length !== 1) return;
-      const version = entry.versions[0];
-      if (version?.percentage === 100 && isId(version.version_id)) return { id: entry.id, version: version.version_id };
+    const sorted = value.map((entry: unknown) => {
+      if (typeof entry !== "object" || entry === null || !("created_on" in entry) ||
+          typeof entry.created_on !== "string" || !Number.isFinite(Date.parse(entry.created_on))) {
+        throw new Error("Wrangler deployment history is missing a valid created_on timestamp");
+      }
+      return { at: Date.parse(entry.created_on), entry };
+    }).sort((left, right) => left.at - right.at);
+    if (sorted.some(({ at }, index) => at === sorted[index - 1]?.at)) {
+      throw new Error("Wrangler deployment history has ambiguous created_on timestamps");
+    }
+    return sorted.map(({ entry }) => {
+      if (!("id" in entry) || !isId(entry.id) || !("versions" in entry) ||
+          !Array.isArray(entry.versions) || entry.versions.length !== 1) return;
+      const [version]: unknown[] = entry.versions;
+      if (typeof version === "object" && version !== null && "percentage" in version && version.percentage === 100 &&
+          "version_id" in version && isId(version.version_id)) return { id: entry.id, version: version.version_id };
     });
   }
 
@@ -25,7 +36,7 @@ export function wrangler(run: CommandRunner) {
     const active = deployments(cwd).at(-1);
     if (active?.id !== current.id || active.version !== current.version) return false;
     if (!isId(previousVersion)) throw new Error("Invalid Worker rollback version");
-    run(["bunx", "wrangler", "rollback", previousVersion, "--message", message], cwd, { timeout: 60_000 });
+    run(["bunx", "wrangler", "rollback", previousVersion, "--message", message, "--yes"], cwd, { timeout: 60_000 });
     const rolledBack = deployments(cwd).at(-1);
     if (rolledBack?.version !== previousVersion || rolledBack.id === current.id) {
       throw new Error("Wrangler did not confirm the rollback version is live");

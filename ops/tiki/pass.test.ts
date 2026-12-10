@@ -475,7 +475,7 @@ test("a new code failure after deploy records a regression and suppresses deploy
   await run.run();
   run.deploy(NOW + HOUR, [id], []);
   run.delay(2);
-  run.set({ failure: "code", lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
+  run.set({ failure: "code", failedSince: iso(NOW + 1.5 * HOUR), lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
   await run.run({ autoDeploy: true });
   expect(run.calls).toContain(`Deploy regression: ${id} now fails with code`);
   expect(run.calls).not.toContain("deploy");

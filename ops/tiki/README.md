@@ -49,8 +49,15 @@ After the digest hour in America/Chicago, a pass with actionable changes writes 
 
 `repair deploy` verifies the remote `v2-cloudflare` tip in a sandboxed gate and runs `bun run deploy` from a fresh worktree at that commit. A recorded landing mismatch in the tip's history blocks deployment unless it was already present at the last successful deploy. After reviewing the current tip, an operator can run `repair deploy --force-reviewed <full-tip-commit>` to override that mismatch. Scheduled deploys have no override. Deploy errors appear in the pass digest. Accepted changes become repaired after coverage reports a successful post-deploy check.
 
-Before each deploy the runner records the single active Worker version with `bunx wrangler deployments list --json`. It checks the finished deploy's version receipt against the deployment history. A missing or inconsistent receipt leaves a deploy hold for reconciliation.
+Before each deploy the runner records the single active Worker version and fetches a fresh coverage baseline. It checks the finished deploy's version receipt against the deployment history. A missing or inconsistent receipt leaves a deploy hold for reconciliation.
 
-A regression within two hours records a deploy hold and escalates to `needs-sam`. With `AUTO_DEPLOY=1` and a matching live deployment ID, the runner uses a fresh checkout to run `bunx wrangler rollback <previous-version-id> --message <reason>` once. It confirms the restored version through Wrangler and checks the next coverage response. If source checks have yet to run since rollback, later passes continue coverage verification. `AUTO_DEPLOY=0` reports the regression and leaves the rollback to the operator. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
+A regression within two hours records a deploy hold and escalates to `needs-sam`. A source must be healthy in the fresh baseline and start failing after deploy. A failure from the hourly run in flight at deploy completion needs a second failed attempt in a later run. With `AUTO_DEPLOY=1` and a matching live deployment ID, the runner uses a fresh checkout to run `bunx wrangler rollback <previous-version-id> --message <reason> --yes` once. `AUTO_DEPLOY=0` reports the regression and leaves the rollback to the operator.
+
+Two Wrangler assumptions are covered by the runner:
+
+- The installed `deployments list --json` emits oldest first. The runner sorts by `created_on` and requires a single active version at 100% traffic.
+- The service runs without a terminal. The runner passes `--yes` to accept the default rollback confirmation and `--message` to supply the reason. Wrangler 4.167.0's local `rollback --help` documents `--yes`. [Wrangler rollback documentation](https://developers.cloudflare.com/workers/wrangler/commands/workers/#rollback)
+
+After Wrangler confirms the restored version, the digest reports which sources recovered, still fail, or could not be checked. Coverage verification waits at most three hours for scheduled checks. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
 
 `repair attach` links and enables the user units from `~/Code/isthereaburnban`. The timer runs at minute 40 each hour and catches missed runs after downtime. `repair detach` disables it.
