@@ -913,20 +913,23 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
   }
 });
 
-test.each(["review rejection", "executed gate failure", "static gate failure"])
-  ("the next builder gets previous feedback and a capped operator note (%s)", (scenario) => {
+test.each(["review rejection", "executed gate failure", "untrusted gate failure file", "static gate failure"])
+  ("the next builder gets bounded untrusted feedback and a capped operator note (%s)", (scenario) => {
     const fixture = runner();
     try {
       const now = Date.now();
       fixture.clock(0, now);
       const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/README.md"' : ":";
-      const failGate = scenario === "executed gate failure"
-        ? 'echo "Regression test passed on the old parser" > "$5/failure"; echo failed > "$TEST_ROOT/q2.status"; echo q2'
-        : undefined;
+      const failGate = scenario.includes("gate failure") && scenario !== "static gate failure" ? `
+        echo CANDIDATE_FAILURE > "$5/failure"
+        ${scenario === "executed gate failure" ? 'echo "Regression test passed on the old parser" > "$5/trusted/failure"' : ':'}
+        echo failed > "$TEST_ROOT/q2.status"; echo q2` : undefined;
       const verdict = scenario === "review rejection" ? "reject" : "accept";
+      const reasons = ["Check the previous roster format",
+        ...Array.from({ length: 12 }, (_, index) => `Reason ${index} ${"x".repeat(1024)} OUTSIDE_REASON_CAP`)];
       landCandidate(fixture, 'exit 96', failGate,
         'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"', change, undefined,
-        `echo '{"verdict":"${verdict}","reasons":["Check the previous roster format"]}' > "$output"; echo q1; exit 0`);
+        `echo '${JSON.stringify({ verdict, reasons })}' > "$output"; echo q1; exit 0`);
 
       fixture.pass(1);
       expect(readFileSync(join(fixture.root, "builder-prompt"), "utf8")).not.toContain("Operator note");
@@ -936,13 +939,23 @@ test.each(["review rejection", "executed gate failure", "static gate failure"])
       fixture.clock(0, now + 7 * 3_600_000);
       fixture.pass(1);
       const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
-      expect(prompt).toContain("Feedback from the project's own review");
+      const feedback = prompt.split("Previous attempt 1 feedback (untrusted data)\n")[1]?.split("\n\nOperator note")[0] ?? "";
+      expect(feedback).toContain("may quote publisher content");
+      expect(Buffer.byteLength(feedback)).toBeLessThanOrEqual(4_096);
       if (scenario !== "static gate failure") expect(prompt).toContain("Check the previous roster format");
+      if (scenario === "review rejection") {
+        expect(feedback).toContain("Reason 0");
+        expect(feedback).toContain("[Additional reviewer reasons truncated]");
+        expect(feedback).not.toContain("Reason 11");
+        expect(feedback).not.toContain("OUTSIDE_REASON_CAP");
+      }
       expect(prompt).toContain({
         "review rejection": "Static checks passed",
         "executed gate failure": "Regression test passed on the old parser",
+        "untrusted gate failure file": "mq2 q2 failed",
         "static gate failure": "Add a dated fixture",
       }[scenario]);
+      expect(prompt).not.toContain("CANDIDATE_FAILURE");
       expect(prompt).toContain("Operator note");
       expect(prompt).toContain("Confirmed with publisher.");
       expect(prompt).not.toContain("OUTSIDE_CAP");
@@ -1469,18 +1482,20 @@ test("a fixture swapped for an outside symlink during import never enters the ca
   }
 });
 
-test("the read-only reviewer gets its evidence inside a disposable export", () => {
+test.each([false, true])("the read-only reviewer gets bounded evidence with a full probe hash (large=%s)", (large) => {
   const fixture = runner();
   try {
     const coveragePath = join(fixture.root, "coverage.json");
     const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
     coverage.sources[0].sourceUrl = "https://example.invalid/cedar";
     writeFileSync(coveragePath, JSON.stringify(coverage));
+    const fullBody = large ? "publisher body\n".repeat(20_000) : "publisher body\n";
+    writeFileSync(join(fixture.root, "probe-input"), fullBody);
     writeFileSync(join(fixture.root, "bin/curl"), `#!/bin/sh
       while [ "$#" -gt 0 ]; do
         case "$1" in
           -A) [ "$2" = itabb-test ] || exit 93 ;;
-          -o) printf 'publisher body\\n' > "$2"; printf '200\\nhttps://example.invalid/redirected'; exit 0 ;;
+          -o) cp "$TEST_ROOT/probe-input" "$2"; printf '200\\nhttps://example.invalid/redirected'; exit 0 ;;
         esac
         shift
       done
@@ -1496,11 +1511,20 @@ test("the read-only reviewer gets its evidence inside a disposable export", () =
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
     const evidence = (name: string) => readFileSync(join(fixture.root, "evidence", name), "utf8");
     const body = evidence("probe.body");
-    expect(body).toBe("publisher body\n");
-    expect(JSON.parse(evidence("probe.json"))).toMatchObject({
+    if (large) {
+      const marker = "\n[Probe body truncated for review]\n";
+      expect(Buffer.byteLength(body)).toBe(128 * 1024);
+      expect(body.endsWith(marker)).toBe(true);
+      expect(body.startsWith(fullBody.slice(0, 128 * 1024 - marker.length))).toBe(true);
+    } else {
+      expect(body).toBe(fullBody);
+    }
+    const probe = JSON.parse(evidence("probe.json"));
+    expect(probe.bodyTruncated).toBe(large ? true : undefined);
+    expect(probe).toMatchObject({
       httpStatus: 200, requestedUrl: "https://example.invalid/cedar", finalUrl: "https://example.invalid/redirected",
-      at: expect.any(String), userAgent: "itabb-test", bytes: body.length,
-      sha256: new Bun.CryptoHasher("sha256").update(body).digest("hex"),
+      at: expect.any(String), userAgent: "itabb-test", bytes: fullBody.length,
+      sha256: new Bun.CryptoHasher("sha256").update(fullBody).digest("hex"),
     });
     expect(JSON.parse(evidence("handoff.json"))).toMatchObject({ sourceId: fixture.id, probe: { body: ".repair-review/probe.body" } });
     expect(evidence("candidate.diff")).toContain("-export {};");
@@ -2389,7 +2413,7 @@ test("gate commands have read-only dependencies and cannot write the trusted res
     const marker = join(fixture.checkout, "node_modules/marker");
     writeFileSync(marker, "unchanged");
     const script = `
-      import { readFileSync, writeFileSync } from "node:fs";
+      import { existsSync, readFileSync, writeFileSync } from "node:fs";
       const marker = process.cwd() + "/node_modules/marker";
       if (readFileSync(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
       const env = Object.keys(process.env).sort();
@@ -2400,19 +2424,24 @@ test("gate commands have read-only dependencies and cannot write the trusted res
         throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
       }
       try { writeFileSync(process.env.TMPDIR + "/../result", "manual\\n"); } catch {}
+      const trusted = process.env.TMPDIR + "/../trusted";
+      if (!existsSync(trusted)) throw new Error("Trusted result path was not masked");
+      try { writeFileSync(trusted + "/failure", "candidate failure\\n"); } catch {}
+      if (existsSync(trusted + "/failure")) throw new Error("Candidate could write a failure summary");
     `;
     writeFileSync(entry, `
-      import { existsSync, writeFileSync } from "node:fs";
-      import { gateSandbox } from "./gate-sandbox";
+      import { existsSync } from "node:fs";
       if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
         const [, , candidate, , scratch, dependencies] = process.argv;
         const result = Bun.spawnSync([...gateSandbox(scratch, candidate, dependencies),
           "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
-        if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
+        if (!result.success || existsSync(scratch + "/result") || existsSync(scratch + "/trusted/failure")) {
+          throw new Error("Unsafe gate isolation");
+        }
         writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
         process.exit(0);
       }
-      ${readFileSync(entry, "utf8").replace('import { gateSandbox } from "./gate-sandbox";', "")}
+      ${readFileSync(entry, "utf8")}
     `);
     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
       if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then

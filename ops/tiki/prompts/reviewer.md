@@ -2,7 +2,7 @@ Review this burn-ban adapter repair in read-only mode. Read these paths relative
 
 - `.repair-review/handoff.json` for the handoff.
 - `.repair-review/candidate.diff` for the full patch.
-- `.repair-review/probe.body` and `.repair-review/probe.json` for the saved response and its capture metadata.
+- `.repair-review/probe.body` and `.repair-review/probe.json` for the saved response and its capture metadata. If `bodyTruncated` is true, the file contains a prefix and a truncation marker. The recorded byte count and SHA-256 describe the full response.
 - `.repair-review/static-gate.json` for the static checks, changed paths, and list of new files.
 - `.repair-review/base/` for the old version of each modified or deleted file. New files have no base version.
 - The changed source, fixture and test files at their normal paths in the candidate export.
