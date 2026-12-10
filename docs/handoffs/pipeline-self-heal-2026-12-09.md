@@ -30,3 +30,4 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - 2026-12-09: evidence gathered, plan and wave 1 briefs written. Nothing deployed.
 - 2026-12-09 (evening): quick fixes verified (885 tests, typecheck) and merged to `v2-cloudflare` (`29f07a4`). Triage and spec committed. Worker self-healing (`feat/self-heal-worker`) and the runner (`feat/repair-runner`) are in QA round 2.
 - 2026-12-09: Sam said agents should push and deploy work as it becomes ready. DEPLOY 1 STARTING: `bun run deploy` of `v2-cloudflare` with the quick fixes (no migration). Check the Worker version list before repeating.
+- DEPLOY 1 DONE: `0652dcd` deployed as Worker version `55007182-92b3-42c6-a5c5-6c58923703cf` (job q4965). Live verification of the nine repaired sources follows the next hourly run.
