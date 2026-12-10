@@ -67,7 +67,6 @@ export function builderFiles(root: string, importing?: ImportEntries) {
         if (++count > MAX_ENTRIES) throw new BuilderOutputError("Builder export contains too many entries");
         const child = join(opened, item.name);
         entry(relative, () => {
-          if (importing && agentInstructionPath(relative)) throw new BuilderOutputError(`Agent instructions in builder output: ${relative}`);
           if (relative === "node_modules" && importing && item.isSymbolicLink() && readlinkSync(child) === importing.dependencies) {
             dependencyLink = true;
           } else if (item.isDirectory()) {
@@ -97,6 +96,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
   }
   let bytesChanged = 0;
   function change(path: string, bytes?: Buffer) {
+    if (bytes && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
     if (!allowedPath(path)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
     bytesChanged += (bytes?.length ?? 0) + (base.get(path)?.size ?? 0);
     if (bytesChanged > MAX_BYTES) throw new BuilderOutputError("Builder changes exceed 16 MiB");
@@ -106,6 +106,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
     dependencies,
     directory(path) {
       if (base.has(path)) throw new BuilderOutputError(`Builder entry changed from file to directory: ${path}`);
+      if (!directories.has(path) && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
     },
     file(path, bytes, file) {
       if (directories.has(path)) throw new BuilderOutputError(`Builder entry changed from directory to file: ${path}`);
