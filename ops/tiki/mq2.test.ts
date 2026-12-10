@@ -1,8 +1,19 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { readJobStatus, waitForJob } from "./mq2";
-import { BUILDER_MINUTES, GATE_MINUTES, REVIEWER_MINUTES } from "./pass";
+import { BUILDER_MINUTES, GATE_MINUTES, PASS_LIMIT, REVIEWER_MINUTES } from "./pass";
 
 const MINUTE = 60_000;
+
+test("gate and service budgets cover all checks with margin", () => {
+  // Count all three suite runs, two benches, typecheck, regression, two freshness checks and live check.
+  const repairChecks = 3 * 5 + 2 * 5 + 5 + 2 + 2 + 1;
+  expect(GATE_MINUTES).toBeGreaterThanOrEqual(repairChecks + 5);
+  expect(PASS_LIMIT / MINUTE).toBeGreaterThanOrEqual(BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES + 2);
+  const unit = readFileSync(new URL("./itabb-repair.service", import.meta.url), "utf8");
+  const serviceMinutes = Number(unit.match(/^TimeoutStartSec=(\d+)min$/m)?.[1]);
+  expect(serviceMinutes).toBeGreaterThanOrEqual(PASS_LIMIT / MINUTE + 5);
+});
 
 test.each([BUILDER_MINUTES, REVIEWER_MINUTES, GATE_MINUTES])(
   "a job queued beyond its %s-minute runtime can start and finish",
@@ -10,7 +21,7 @@ test.each([BUILDER_MINUTES, REVIEWER_MINUTES, GATE_MINUTES])(
     let now = 0;
     const start = (minutes + 1) * MINUTE;
     const finish = start + MINUTE;
-    const result = await waitForJob({ submittedAt: 0, deadline: 70 * MINUTE, runtime: minutes * MINUTE }, {
+    const result = await waitForJob({ submittedAt: 0, deadline: PASS_LIMIT, runtime: minutes * MINUTE }, {
       now: () => now,
       status: () => now < start ? { state: "queued" } :
         now < finish ? { state: "starting", startedAt: start } :
