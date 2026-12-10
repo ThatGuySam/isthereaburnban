@@ -1,10 +1,11 @@
 import { withReportDates } from "../report-dates";
 import { evidenceDeadline } from "../../shared/evidence";
-import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, StoredCountyStatus } from "../../shared/types";
+import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, SourceFailure, StoredCountyStatus } from "../../shared/types";
 import { COUNTY_BY_FIPS, countiesInState } from "../counties";
 import type { Env } from "../env";
+import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
-import { BlockedError, type Validators } from "./lib/http";
+import { BlockedError, HttpError, type Validators } from "./lib/http";
 import type { SourceInput } from "./merge";
 import { SOURCES } from "./registry";
 import { reviewCovers, RuleChangedError } from "./statutory-fallback";
@@ -14,6 +15,7 @@ type Health = {
   checked: string;
   lastGood?: string;
   error?: string;
+  failure?: SourceFailure;
   failedSince?: string;
   ruleReview?: RuleReview;
   ruleChanged?: true;
@@ -140,7 +142,7 @@ export async function importLegacyWeather(env: Env, head: SourceHead) {
   await env.DB.batch([...writes, env.DB.prepare("UPDATE source_refresh SET stored = 1 WHERE id = ? AND slot = ?").bind(head.id, head.slot)]);
 }
 
-export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date): Promise<void> {
+export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date, { deferTransient = false } = {}) {
   const current = await env.DB.prepare(`SELECT ${headColumns} FROM source_refresh WHERE id = ?`)
     .bind(source.id).first<StoredHead>();
   if (current && current.slot >= slot) return;
@@ -174,11 +176,16 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
       new Set(("rows" in result ? result.rows : result.fireWeather).map(({ fips }) => fips)).size;
     if ("fallback" in result && result.fallback) {
       const { reviewedAt, reviewBy, reason } = result.fallback;
-      health = { ...health, error: errorText(reason), failedSince, ruleReview: { reviewedAt, reviewBy }, validators: undefined };
+      health = { ...health, error: errorText(reason), failure: classifyFailure(reason, source),
+        failedSince, ruleReview: { reviewedAt, reviewBy }, validators: undefined };
     } else {
       health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined };
     }
   } catch (reason) {
+    health.failure = classifyFailure(reason, source);
+    const rateLimited = reason instanceof HttpError ? reason.status === 429
+      : typeof reason === "string" && reason.endsWith(" -> HTTP 429");
+    if (deferTransient && health.failure === "transport" && !rateLimited) return "deferred";
     health.error = errorText(reason);
     // State adapters may reject a partial roster before returning normalized rows.
     const missing = source.mode === "full" && /full edition missing (\d+) counties/.exec(health.error);
@@ -238,7 +245,7 @@ export function materialRevisions(sources: readonly Source[], heads: Map<string,
       : false;
     const reached = head.boundaries?.filter((boundary) => Date.parse(boundary) <= time).length ?? 0;
     return [...identity, weatherHashes?.get(source.id) ?? head.hash, head.ruleReview?.reviewBy, head.ruleChanged,
-      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached];
+      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : [])];
   });
 }
 
@@ -343,6 +350,7 @@ export function applySourceChecks(sources: SnapshotData["sources"], heads: Map<s
     source.lastSuccessfulAt = head.lastGood ?? null;
     source.ok = !head.error;
     source.error = head.error;
+    source.failure = head.error ? head.failure : undefined;
     source.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
     source.ruleReview = head.ruleReview;
     source.ruleChanged = head.ruleChanged;

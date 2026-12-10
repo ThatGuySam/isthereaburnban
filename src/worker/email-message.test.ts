@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { renderAlertEmail, renderConfirmationEmail } from "./email-message";
-import { countyBulletin, testNotice, transitionNotice } from "./notification-message";
+import { countyBulletin, pipelineNotice, testNotice, transitionNotice } from "./notification-message";
 
 const site = "https://isthereaburnban.example";
 const token = "00000000-0000-4000-8000-000000000001";
@@ -46,6 +46,14 @@ const examples = {
   "county-bulletin": renderAlertEmail(site, [countyBulletin(county)], token),
   "multiple-counties": renderAlertEmail(site, [ban, restrictions], token),
   "source-incident": renderAlertEmail(site, [ops], null),
+  "pipeline-alert": renderAlertEmail(site, [pipelineNotice({
+    opened: ["Queue did not run 2 source jobs (oldest slot 2026-11-24T15:07:00.000Z); check dead letters.",
+      "ok failed two scheduled checks: transport: Publisher timed out"],
+    resolved: ["OR roster coverage dropped. or mapped 1 of 2 expected counties."],
+  })], null),
+  "source-digest": renderAlertEmail(site, [pipelineNotice({ opened: [], resolved: [],
+    digest: { count: 2, sources: ["or-district (parse)", "wa-county (blocked)"] },
+  })], null),
   "operator-simulation": renderAlertEmail(site, [testNotice(county.fips, "test", transition)], token),
   "operator-sandbox": renderAlertEmail(site, [testNotice(county.fips, "test")], null),
   "scheduled-check": renderAlertEmail(site, [testNotice(county.fips, "canary")], null),
@@ -72,6 +80,8 @@ test("the HTML escapes notice and URL values while the text keeps the readable w
   expect(message.text).toContain('Source says <open> & "check".');
   expect(message.html).toContain("Source says &lt;open&gt; &amp; &quot;check&quot;.");
   expect(message.html).toContain("unsubscribe?token=a%2Bb%26c");
+  const pipeline = pipelineNotice({ opened: ['Publisher returned <title> & "invalid"'], resolved: [] });
+  expect(renderAlertEmail(site, [pipeline], null).html).toContain("&lt;title&gt; &amp; &quot;invalid&quot;");
 });
 
 test("conflicting or unknown reports never claim that a ban was lifted", () => {
