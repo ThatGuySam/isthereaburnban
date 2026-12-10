@@ -76,7 +76,7 @@ export type Handoff = {
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
   | { kind: "accepted" | "manual"; commit: string }
-  | { kind: "wait" | "failed" | "defer"; reason: string }
+  | { kind: "wait" | "failed" | "defer" | "late"; reason: string }
   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
 export type PassEffects = {
@@ -248,6 +248,7 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
       close(handoff, "needs-sam", finished, result.reason);
       break;
     case "defer":
+    case "late":
       Object.assign(handoff, { status: "open", note: result.reason });
       break;
     case "failed":
@@ -260,6 +261,7 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
       }
       break;
   }
+  return result.kind;
 }
 
 function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number,
@@ -371,8 +373,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
 
-    builds++;
-    await finishBuild(handoff, effects.build, effects.now);
+    if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
     effects.save(handoff);
   }
   if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");

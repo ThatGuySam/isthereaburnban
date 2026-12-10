@@ -499,7 +499,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   try {
     if (!pending) {
       if (handoff.attempts.length >= 3) return { kind: "needs-sam", reason: "Repair attempt budget exhausted" };
-      if (!canStart(builderWindow)) return { kind: "defer", reason: budgetReason };
+      if (!canStart(builderWindow)) return { kind: "late", reason: budgetReason };
       const n = handoff.attempts.length + 1;
       const slot = `${id}-${n}`;
       const name = existsSync(join(worktrees, slot)) || branchExists(`repair/${slot}`) ? `${slot}-${started}` : slot;
@@ -540,7 +540,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         if (!queueUnresolved()) rmSync(builderReceipt, { force: true });
       }
       if (failure) {
-        if (failure === budgetReason) return { kind: "defer", reason: failure };
+        if (failure === budgetReason) return { kind: "late", reason: failure };
         if (handoff.status === "building" && !queueUnresolved()) handoff.attempts.pop();
         return { kind: "wait", reason: failure };
       }
@@ -767,10 +767,9 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
     if (!saved) result.push(item);
     if (Date.parse(item.nextAttemptAt) > now) continue;
     if (!takeProbe()) break;
-    builds++;
     Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
     if (!inTime()) break;
-    await finishBuild(item, build, Date.now);
+    if (await finishBuild(item, build, Date.now) !== "late") builds++;
     saveHandoff(item);
   }
   return result;
