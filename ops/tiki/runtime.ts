@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync,
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   symlinkSync, writeFileSync, appendFileSync, accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
-import { command, checked, staticGate } from "./gate";
+import { command, checked, gitArgs, staticGate } from "./gate";
 import { day, failures, finishBuild, iso, runPass, terminal, verify, type BuildResult, type CoverageSource,
   type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -21,7 +21,7 @@ const activeJobs = new Set(["queued", "starting", "running", "paused", "cancelli
 const MINUTE = 60_000;
 const started = Date.now();
 const pass = join(state, "passes", iso(started));
-const git = (cwd: string, ...args: string[]) => checked(["git", ...args], cwd).trim();
+const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
 
 function read(path: string) {
   try {
@@ -51,6 +51,38 @@ function save(path: string, value: unknown) {
 
 function entries(path: string) {
   return existsSync(path) ? readdirSync(path).sort() : [];
+}
+
+function gitMetadata(directory: string) {
+  const hash = createHash("sha256");
+  const include = (path: string) => {
+    const stat = lstatSync(path, { throwIfNoEntry: false });
+    if (!stat) return;
+    hash.update(JSON.stringify([relative(directory, path), stat.mode]));
+    if (stat.isSymbolicLink()) hash.update(JSON.stringify(readlinkSync(path)));
+    else if (stat.isFile()) hash.update(createHash("sha256").update(readFileSync(path)).digest());
+    else if (stat.isDirectory()) entries(path).forEach((name) => include(join(path, name)));
+  };
+  include(join(directory, "config"));
+  include(join(directory, "config.worktree"));
+  include(join(directory, "hooks"));
+  for (const worktree of entries(join(directory, "worktrees"))) {
+    const path = join(directory, "worktrees", worktree);
+    if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
+    entries(path).filter((file) => file.startsWith("config")).forEach((file) => include(join(path, file)));
+  }
+  return hash.digest("hex");
+}
+
+const metadataHold = join(state, "git-metadata-hold.json");
+const metadataReason = "Git metadata changed during the builder; restore the Git config and hooks before resuming";
+
+function metadataBlocked() {
+  const hold = load<{ directory: string; hash: string }>(metadataHold);
+  if (!hold) return false;
+  if (gitMetadata(hold.directory) !== hold.hash) return true;
+  rmSync(metadataHold);
+  return false;
 }
 
 function handoffs() {
@@ -308,6 +340,7 @@ function lesson(handoff: Handoff, tag: string, commit: string) {
 }
 
 async function build(handoff: Handoff): Promise<BuildResult> {
+  if (existsSync(metadataHold)) return { kind: "wait", reason: metadataReason };
   const id = workId(handoff);
   const folder = sourceDir(handoff);
   const pendingFile = join(state, "pending", `${id}.json`);
@@ -318,7 +351,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
   if (pending?.key !== handoff.key) pending = undefined;
   if (pending) {
     const remoteTree = git(repo, "rev-parse", `${base}^{tree}`);
-    const landed = pending.commit && command(["git", "merge-base", "--is-ancestor", pending.commit, base], repo).ok
+    const landed = pending.commit && command(gitArgs("merge-base", "--is-ancestor", pending.commit, base), repo).ok
       ? pending.commit : remoteTree === pending.tree ? base : undefined;
     if (landed) {
       if (!handoff.promotion) lesson(handoff, pending.tag, landed);
@@ -353,9 +386,19 @@ async function build(handoff: Handoff): Promise<BuildResult> {
       const promotionTask = handoff.promotion
         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
         : "";
-      const failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
-        "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
-        "--name", `itabb-repair-build-${id}`], 30, join(folder, "builder-job.log"));
+      const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
+      const hash = gitMetadata(directory);
+      let failure: string | undefined;
+      try {
+        failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
+          "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
+          "--name", `itabb-repair-build-${id}`], 30, join(folder, "builder-job.log"));
+      } finally {
+        if (gitMetadata(directory) !== hash) {
+          save(metadataHold, { directory, hash });
+          return { kind: "needs-sam", reason: metadataReason };
+        }
+      }
       if (failure) {
         handoff.attempts.pop();
         return { kind: "wait", reason: failure };
@@ -383,10 +426,10 @@ async function build(handoff: Handoff): Promise<BuildResult> {
 
     createWorktree(candidate, base);
     candidateCreated = true;
-    const patch = pending ? read(pending.patch) : checked(["git", "diff", "--binary", "--no-ext-diff",
-      "--no-textconv", base, revision], candidate);
+    const patch = pending ? read(pending.patch) : checked(gitArgs("diff", "--binary", "--no-ext-diff",
+      "--no-textconv", base, revision), candidate);
     if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
-    checked(["git", "apply", "--index", "--3way", "-"], candidate, { input: patch });
+    checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
     const tree = git(candidate, "write-tree");
     const result = staticGate(candidate, base, tree, id);
     if (!result.ok) return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
@@ -455,7 +498,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
         return { kind: "needs-sam", reason: "Candidate changed during the test gate" };
       }
       const savedPatch = join(folder, "candidate.patch");
-      write(savedPatch, checked(["git", "diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree], candidate));
+      write(savedPatch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree), candidate));
       pending = { key: handoff.key, base, tree, patch: savedPatch, manual: /^MANUAL$/m.test(read(log) ?? ""),
         tag: result.lesson, paths: result.paths };
       save(pendingFile, pending);
@@ -479,7 +522,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
     if (!pending && handoff.attempts.length > 0 && /^mq2 (agent|status|cancel)/.test(reason)) handoff.attempts.pop();
     return { kind: "wait", reason };
   } finally {
-    if (!existsSync(jobFile)) {
+    if (!existsSync(jobFile) && !existsSync(metadataHold)) {
       if (candidateCreated) removeWorktree(candidate);
       if (builderPath && existsSync(builderPath)) removeWorktree(builderPath, branch);
     }
@@ -549,6 +592,7 @@ function regression(note: string) {
 }
 
 async function deploy(sources?: CoverageSource[]) {
+  if (existsSync(metadataHold)) throw new Error(metadataReason);
   const active = join(state, "deploy", "in-progress.json");
   if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
   if (existsSync(join(state, "deploy", "regression.json"))) throw new Error("Resolve the recorded deploy regression before deploying");
@@ -576,6 +620,7 @@ async function deploy(sources?: CoverageSource[]) {
 }
 
 function digest(lines: string[]) {
+  if (existsSync(metadataHold)) return;
   const now = Date.now();
   const date = day(now);
   const folder = join(state, "digest");
@@ -593,7 +638,7 @@ function digest(lines: string[]) {
   write(path, body);
   const base = tip();
   const target = "docs/repair-status.md";
-  const current = command(["git", "show", `${base}:${target}`], repo);
+  const current = command(gitArgs("show", `${base}:${target}`), repo);
   if (current.output === body) {
     write(last, date + "\n");
     return;
@@ -639,6 +684,7 @@ function status() {
 export async function main(args: string[]) {
   const [action, ...flags] = args;
   if (action === "status") return status();
+  if (metadataBlocked()) throw new Error(metadataReason);
   if (action === "deploy") return deploy();
   if (action !== "run") throw new Error("Use ops/tiki/repair run, status or deploy");
   const source = flags.includes("--source") ? flags[flags.indexOf("--source") + 1] : undefined;
@@ -648,7 +694,7 @@ export async function main(args: string[]) {
   const effects: PassEffects = {
     now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
     adapterFiles: (id) => {
-      const files = command(["git", "grep", "-lF", `"${id}"`, "--", "src/worker/sources"], repo);
+      const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
       return files.output.trim().split("\n").filter(Boolean);
     },
     triage, buildsToday, build, deployment, deploy, regression, promote, digest, print: console.log,

@@ -1,0 +1,103 @@
+import { expect, test } from "bun:test";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { day, iso } from "./pass";
+
+function runner() {
+  const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
+  const checkout = join(root, "checkout");
+  const state = join(root, "state");
+  const bin = join(root, "bin");
+  const userHome = join(root, "home");
+  const remote = join(root, "remote");
+  const id = "ia-cedar-ema";
+
+  const put = (path: string, content: string, mode?: number) => {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content, { mode });
+  };
+  const run = (...argv: string[]) => {
+    const result = Bun.spawnSync(argv, {
+      cwd: checkout,
+      env: {
+        HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+        ITABB_REPAIR_STATE: state, TEST_ROOT: root,
+      },
+      stdout: "pipe", stderr: "pipe",
+    });
+    if (!result.success) throw new Error(result.stderr.toString() || result.stdout.toString() || "Runner stopped");
+    return result.stdout.toString();
+  };
+  const git = (...args: string[]) => run("/usr/bin/git", ...args).trim();
+  mkdirSync(checkout);
+  try {
+    cpSync(dirname(fileURLToPath(import.meta.url)), join(checkout, "ops/tiki"), { recursive: true });
+    put(join(checkout, "src/worker/sources/lib/http.ts"), 'export const USER_AGENT = "itabb-test";');
+    put(join(checkout, "scripts/run-source.ts"),
+      'console.log(JSON.stringify({ok:false, failure:"roster", error:"missing counties"}));');
+    put(join(checkout, ".gitignore"), "/node_modules\n");
+    put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
+    mkdirSync(join(checkout, "node_modules"));
+    mkdirSync(userHome);
+    put(join(state, "digest/last-sent"), day(Date.now()));
+    put(join(root, "coverage.json"), JSON.stringify({ sources: [{
+      id, state: "IA", mode: "full", ok: false, failure: "roster", error: "missing counties", cadence: { kind: "hourly" },
+      failedSince: iso(Date.now() - 10_800_000), lastAttemptedAt: iso(Date.now() - 1_000),
+    }] }));
+    put(join(bin, "curl"), '#!/bin/sh\nexec cat "$TEST_ROOT/coverage.json"\n', 0o700);
+    put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nexec /usr/bin/git "$@"\n', 0o700);
+
+    git("init", "-q", "-b", "v2-cloudflare");
+    git("config", "user.email", "repair@example.invalid");
+    git("config", "user.name", "Repair test");
+    git("add", ".");
+    git("commit", "-qm", "base");
+    git("init", "--bare", "-q", remote);
+    git("remote", "add", "origin", remote);
+    git("push", "-q", "origin", "v2-cloudflare");
+  } catch (error) {
+    rmSync(root, { recursive: true, force: true });
+    throw error;
+  }
+
+  return {
+    root, checkout, state, id, git,
+    mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
+    pass: () => run("bash", "ops/tiki/repair", "run"),
+    handoff: (directory: string) => JSON.parse(readFileSync(join(state, directory, `${id}.json`), "utf8")),
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
+  const fixture = runner();
+  try {
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  agent)
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --cwd) cd "$2" ;;
+        --output) output=$2 ;;
+      esac
+      shift
+    done
+    /usr/bin/git config repair.probe changed
+    printf '%s\\n' 'NEEDS-SAM: builder response' > "$output"
+    echo q1 ;;
+  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+  log) echo completed ;;
+esac
+`);
+    fixture.pass();
+    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
+    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8").trim().split("\n");
+    expect(calls.length).toBeGreaterThan(3);
+    expect(calls.every((call) => call.startsWith("-c core.hooksPath=/dev/null -c core.fsmonitor=false "))).toBe(true);
+  } finally {
+    fixture.cleanup();
+  }
+});
