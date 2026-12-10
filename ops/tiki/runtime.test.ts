@@ -283,6 +283,156 @@ test("a builder queued past 30 minutes can run and save its candidate", () => {
   }
 });
 
+function queueBuilder(fixture: ReturnType<typeof runner>) {
+  landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, `
+    printf '%s\\n' "$ITABB_BUILDER_STARTED" > "$TEST_ROOT/launcher-path"
+    mv "$ITABB_BUILDER_STARTED" "$TEST_ROOT/launcher"
+    echo queued > "$TEST_ROOT/q1.status"
+  `);
+}
+
+test("a queued builder survives two passes without retriage or a budget charge and lands on adoption", () => {
+  const fixture = runner();
+  try {
+    const submitted = Date.now();
+    fixture.clock(0, submitted, 10);
+    queueBuilder(fixture);
+    const launches = join(fixture.root, "agents");
+    fixture.pass();
+    const original = fixture.handoff("handoffs");
+    const workspace = readFileSync(join(fixture.root, "builder-path"), "utf8");
+    expect(original).toMatchObject({ status: "building", attempts: [] });
+    expect(existsSync(workspace)).toBe(true);
+    expect(fixture.status()).toContain("mq2 q1 queued (70m 0s)");
+    expect(fixture.status()).toContain("Builds left today: 6 of 6");
+
+    fixture.pass();
+    expect(fixture.handoff("handoffs").triagedAt).toBe(original.triagedAt);
+    expect(readFileSync(launches, "utf8")).toBe("codex\n");
+    expect(existsSync(workspace)).toBe(true);
+    expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+
+    const started = Math.floor((submitted + 23 * 60 * 60_000) / 1000) * 1000;
+    writeFileSync(join(fixture.root, "now"), String(started + 60_000));
+    const meta = join(fixture.root, "home/.local/state/machine-queue-v2/jobs/q1");
+    mkdirSync(meta, { recursive: true });
+    writeFileSync(join(meta, "meta"), `started=${started / 1000}\nfinished=${(started + 60_000) / 1000}\n`);
+    writeFileSync(join(fixture.root, "q1.status"), "running\n");
+    const running = fixture.status();
+    expect(running).toContain("mq2 q1 running (1m 0s)");
+    expect(running).toContain("Builds left today: 5 of 6");
+    const marker = readFileSync(join(fixture.root, "launcher-path"), "utf8").trim();
+    writeFileSync(marker, "started\n");
+    writeFileSync(join(fixture.root, "q1.status"), "done\n");
+    fixture.pass(0);
+    const accepted = fixture.handoff("handoffs");
+    expect(accepted.status).toBe("accepted");
+    expect(accepted.attempts).toHaveLength(1);
+    expect(accepted.attempts[0].at).toBe(iso(started));
+    expect(fixture.status()).toContain("Builds left today: 5 of 6");
+    expect(readFileSync(launches, "utf8")).toBe("codex\nclaude\n");
+    expect(existsSync(workspace)).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a builder queued over 24 hours is cancelled and reported without an attempt", () => {
+  const fixture = runner();
+  try {
+    const submitted = Date.now();
+    fixture.clock(0, submitted, 10);
+    queueBuilder(fixture);
+    fixture.pass();
+    const workspace = readFileSync(join(fixture.root, "builder-path"), "utf8");
+    const next = submitted + 24 * 60 * 60_000 + 1_000;
+    writeFileSync(join(fixture.root, "now"), String(next));
+    fixture.pass();
+    expect(readFileSync(join(fixture.root, "cancelled"), "utf8")).toBe("q1\n");
+    expect(readFileSync(join(fixture.state, "passes", iso(next), "status.md"), "utf8")).toContain("cancelled after 24 hours in queue");
+    expect(fixture.handoff("handoffs").attempts).toHaveLength(0);
+    expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+    expect(existsSync(workspace)).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning completed jobs", (stage) => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+      stage === "gate" ? 'echo live > "$5/result"; echo queued > "$TEST_ROOT/q2.status"; echo q2' : undefined,
+      undefined, undefined, undefined, stage === "reviewer" ? 'echo queued > "$TEST_ROOT/q1.status"' : undefined);
+    fixture.pass();
+    const job = stage === "reviewer" ? "q1" : "q2";
+    expect(fixture.status()).toContain(`mq2 ${job} queued (70m 0s)`);
+    writeFileSync(join(fixture.root, `${job}.status`), "done\n");
+    fixture.pass(0);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
+    expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe("gate\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("repair status reports queue age and elapsed runtime from mq2", () => {
+  const fixture = runner();
+  try {
+    const now = Math.floor(Date.now() / 1_000) * 1_000;
+    fixture.clock(0, now);
+    writeFileSync(join(fixture.state, "job"), "q1\n");
+    const meta = join(fixture.root, "home/.local/state/machine-queue-v2/jobs/q1");
+    mkdirSync(meta, { recursive: true });
+    writeFileSync(join(meta, "meta"), `submitted=${now / 1_000 - 3_600}\nstarted=${now / 1_000 - 120}\n`);
+    fixture.mq('#!/bin/sh\nprintf "%s\\n" "ID STATE" "q1 $(cat "$TEST_ROOT/q1.status")"\n');
+    writeFileSync(join(fixture.root, "q1.status"), "queued\n");
+    expect(fixture.status()).toContain("mq2 q1 queued (60m 0s)");
+    writeFileSync(join(fixture.root, "q1.status"), "running\n");
+    expect(fixture.status()).toContain("mq2 q1 running (2m 0s)");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("a queued deploy gate is reused by the next authorized deploy", () => {
+  const fixture = runner();
+  try {
+    fixture.clock(0, Date.now(), 10);
+    fixture.mq(`#!/bin/sh
+set -eu
+case "$1" in
+  submit)
+    echo "$3" >> "$TEST_ROOT/deploy-jobs"
+    if [ "$3" = build ]; then
+      finish-test-deploy "$@"
+      echo q2
+    else
+      while [ "$1" != -- ]; do shift; done
+      echo passed > "$6/result"
+      echo queued > "$TEST_ROOT/q1.status"
+      echo q1
+    fi ;;
+  status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+  cancel) echo cancelled > "$TEST_ROOT/$2.status" ;;
+  log) echo done ;;
+esac
+`);
+    fixture.deploy();
+    expect(fixture.status()).toContain("mq2 q1 queued (70m 0s)");
+    expect(readFileSync(join(fixture.root, "deploy-jobs"), "utf8")).toBe("test\n");
+    writeFileSync(join(fixture.root, "q1.status"), "done\n");
+    fixture.deploy();
+    expect(existsSync(join(fixture.state, "deploy/last.json"))).toBe(true);
+    expect(readFileSync(join(fixture.root, "deploy-jobs"), "utf8")).toBe("test\nbuild\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("a completed builder without the restricted launcher marker cannot land", () => {
   const fixture = runner();
   try {

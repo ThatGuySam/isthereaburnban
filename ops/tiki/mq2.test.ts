@@ -42,5 +42,5 @@ test("an adopted running job gets only the remaining runtime before cancellation
   });
   expect(cancelled).toEqual([100 * MINUTE]);
   expect(now).toBe(100 * MINUTE + 30_000);
-  expect(result).toEqual({ kind: "pending", reason: "time limit" });
+  expect(result).toEqual({ kind: "pending", state: "cancelling", reason: "time limit" });
 });

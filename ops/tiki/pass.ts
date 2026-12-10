@@ -78,7 +78,7 @@ export type Handoff = {
 export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
 export type BuildResult =
   | { kind: "accepted" | "manual"; commit: string; deployGateRequired?: true }
-  | { kind: "wait" | "failed" | "defer" | "late"; reason: string }
+  | { kind: "wait" | "failed" | "defer" | "late" | "active"; reason: string }
   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
 
 export type PassEffects = {
@@ -262,6 +262,9 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
     case "needs-sam":
       Object.assign(handoff, { remoteCommit: result.remoteCommit });
       close(handoff, "needs-sam", finished, result.reason);
+      break;
+    case "active":
+      handoff.note = result.reason;
       break;
     case "defer":
     case "late":
