@@ -2,6 +2,8 @@
 
 `ops/tiki/repair run` reads public coverage, records handoffs, and probes eligible publishers with the project's User-Agent. It runs the existing Worker normalizer locally through `bun scripts/run-source.ts <id>`. When the local run succeeds, the runner waits for a later publisher slot. Use `repair run --dry-run --source ia-cedar-ema` to see this triage and any prospective build. Dry runs write local evidence and handoff state.
 
+New daily candidates can start from the first configured publication hour until local midnight in the publisher's time zone. A due handoff outside that window waits until the next opening. Saved candidates can resume review, gating, or landing at any hour.
+
 ## Queue and landing
 
 The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip a pass that already holds the lock. Each pass checks coverage, verifies accepted handoffs and watches for deployment regressions before adopting a saved mq2 job. The runner keeps the job's exports and scratch files until it reaches a terminal state. After an interruption, the runner checks the receipt before cleaning up recorded worktrees and branches or reconciling a landing.

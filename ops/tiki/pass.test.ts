@@ -204,8 +204,11 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     }), Date.parse(at));
     run.effects.resume = () => true;
     run.effects.build = async () => ({ kind: "accepted", commit: "fix" });
+    await run.run({ dryRun: true });
+    expect(run.item()?.nextAttemptAt).toBe(at);
+
     await run.run();
-    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.calls).toEqual(["snapshot", "snapshot"]);
     expect(run.item()).toMatchObject({ status: "accepted", commit: "fix", attempts: [] });
   });
 
