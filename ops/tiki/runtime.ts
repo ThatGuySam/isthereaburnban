@@ -759,8 +759,8 @@ function sweepWorktrees() {
 }
 
 function evidence(handoff: Handoff) {
-  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
-  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
+  const { sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
+  return JSON.stringify({ sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
 }
 
 function reviewFeedback({ n, reviewReasons = [], gate }: Attempt) {

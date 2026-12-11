@@ -1155,6 +1155,29 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
   }
 });
 
+test("the daily builder prompt requires a current local report and rejects clock rollback", () => {
+  const now = Date.parse("2026-12-12T02:40:00Z");
+  const fixture = runner(now);
+  try {
+    fixture.clock(0, now);
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    const cadence = { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] };
+    Object.assign(coverage.sources[0], { cadence, failure: "code" });
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    landCandidate(fixture, "exit 96", undefined, 'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"');
+
+    fixture.pass(1);
+    const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
+    expect(prompt).toContain("The probe must show the report for the source's local date at capture time");
+    expect(prompt).toContain("If the report is stale, missing, or undated, stop and return NEEDS-SAM");
+    expect(prompt).toContain("Do not move test clocks back to make a stale capture pass.");
+    expect(JSON.parse(prompt.split("\n\nHandoff data\n\n")[1]).cadence).toEqual(cadence);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each(["review rejection", "executed gate failure", "untrusted gate failure file", "static gate failure"])
   ("the next builder gets bounded untrusted feedback and a capped operator note (%s)", (scenario) => {
     const fixture = runner();
