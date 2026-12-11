@@ -5,16 +5,16 @@ import { closeSync, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, o
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { USER_AGENT } from "../../src/worker/sources/lib/http";
+import { USER_AGENT } from "../../src/worker/sources/lib/http.ts";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
-import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateScratch } from "./gate-sandbox";
+import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { parseReview } from "./reviewer";
 import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
-import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
+import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso, recordTriage,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Attempt, type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -283,6 +283,50 @@ function coverageFailures(error?: string) {
 const lastProbe = new Map<string, number>();
 const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
 const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
+let triageBase: string | undefined;
+const triageStarted = "repair-triage-started\n";
+
+function runTriageSource(base: string, folder: string, id: string) {
+  const scratch = gateScratch(folder);
+  const checkout = join(scratch, "source");
+  try {
+    const dependencies = realpathSync(join(repo, "node_modules"));
+    exportTree(repo, base, checkout);
+    symlinkSync(dependencies, join(checkout, "node_modules"), "dir");
+    // A marker written inside the sandbox distinguishes setup failures from adapter exits.
+    return command([...gateSandbox(scratch, checkout, dependencies, { readOnly: true }),
+      "/bin/sh", "-c", 'printf "%s" "$1"; shift; exec "$@"', "triage", triageStarted,
+      process.execPath, "scripts/run-source.ts", id], scratch);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+const localTransport = (error: string) => ({ ok: false, error, failure: "transport" } as const);
+const localInfrastructure = (error: string) => ({ ok: false, error, failure: "infrastructure" } as const);
+
+function localTriageResult(folder: string, id: string, base?: string) {
+  let run: ReturnType<typeof command>;
+  try {
+    run = runTriageSource(base ?? (triageBase ??= tip()), folder, id);
+  } catch (error) {
+    return localInfrastructure(`Local source sandbox setup failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (!run.output.startsWith(triageStarted)) return localInfrastructure(run.error || "Local source sandbox did not start");
+  if (!run.ok) return localTransport(run.error || "Local source process failed");
+
+  let result: Record<string, unknown> | undefined;
+  try {
+    result = record(JSON.parse(run.output.slice(triageStarted.length).trimEnd().split("\n").at(-1) ?? ""));
+  } catch {
+    return localTransport("Local source returned invalid JSON");
+  }
+  if (result?.ok === true) return { ok: true } as const;
+  if (result?.ok !== false || typeof result.error !== "string") return localTransport("Local source returned an invalid result");
+  return { ok: false as const, error: result.error,
+    failure: failures.find((failure) => failure === result.failure) ?? "transport" };
+}
+
 async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
   const folder = sourceDir(handoff);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -304,12 +348,7 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
       bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
       error: result.ok ? undefined : result.error };
   }
-  const run = command(["bun", "scripts/run-source.ts", handoff.sourceId], repo);
-  const result = run.ok ? record(JSON.parse(run.output)) : undefined;
-  const localRun = result?.ok === true ? { ok: true } as const : {
-    ok: false as const, error: String(result?.error ?? run.error ?? "Local source process failed"),
-    failure: failures.find((failure) => failure === result?.failure) ?? "transport" as const,
-  };
+  const localRun = localTriageResult(folder, handoff.sourceId);
   save(join(folder, "triage.json"), { sourceId: handoff.sourceId, probe, localRun });
   console.log(`${handoff.sourceId}: probe HTTP ${probe?.httpStatus ?? "unavailable"}, local ${localRun.ok ? "ok" : localRun.failure}`);
   return { probe, localRun };
@@ -759,8 +798,8 @@ function sweepWorktrees() {
 }
 
 function evidence(handoff: Handoff) {
-  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
-  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
+  const { sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
+  return JSON.stringify({ sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
 }
 
 function reviewFeedback({ n, reviewReasons = [], gate }: Attempt) {
@@ -1179,6 +1218,15 @@ async function startGateSelftest(folder: string, adopted: boolean) {
   return finishSelftest(receipt, adopted);
 }
 
+function triageSelftest() {
+  const folder = join(pass, "selftest-triage");
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const id = "nws-fire-weather";
+  const result = localTriageResult(folder, id);
+  if (!result.ok) throw new Error(`FAIL triage live source ${id}: ${result.error}`);
+  console.log(`PASS triage live source ${id}`);
+}
+
 async function selftest(seat?: SelftestSeat) {
   const queued = recoverQueue();
   const stage = queued?.stage;
@@ -1311,7 +1359,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     if (builderPath && baseFiles) {
       const paths = importBuilderFiles(builderPath, realpathSync(join(repo, "node_modules")), baseFiles, candidate);
       if (!paths.length) return { kind: "failed", reason: "Candidate patch is empty" };
-      git(candidate, "--literal-pathspecs", "add", "-A", "-f", "--", ...paths);
+      git(candidate, "--literal-pathspecs", "add", "--", ...paths);
     } else if (pending) {
       const patch = read(pending.patch);
       if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
@@ -1447,6 +1495,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     if (!inTime()) return { kind: "wait", reason: budgetReason };
     if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate saved for the new tip" };
     if (!inTime()) return { kind: "wait", reason: budgetReason };
+    if (git(candidate, "write-tree") !== pending.tree) throw new Error("Staged tree changed after review");
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
@@ -1566,7 +1615,11 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
     }
     if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
     if (!takeProbe()) continue;
-    Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
+    recordTriage(item, await triage(item), Date.now());
+    if (item.triageHeldAt) {
+      saveHandoff(item);
+      continue;
+    }
     if (!inTime()) break;
     if (await finishBuild(item, build, Date.now) !== "late") builds++;
     saveHandoff(item);
@@ -1830,6 +1883,13 @@ function repairHolds(): Hold[] {
     const line = `gate (started ${at}). ${gateHeld}`;
     holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
   }
+  for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
+    const { status, triageHeldAt: at, localRun } = handoff;
+    if (status !== "open" || !at || localRun?.ok !== false || localRun.failure !== "infrastructure") continue;
+    const id = workId(handoff);
+    const line = `${id}: triage infrastructure hold (started ${at})`;
+    holds.push({ kind: `triage/${id}`, at, line, localLine: `${line} | ${localRun.error.split("\n", 1)[0]}` });
+  }
   return holds;
 }
 
@@ -2034,6 +2094,8 @@ async function retry(id: string) {
   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
   const [handoff] = matches;
+  const pendingFile = pendingPath(id);
+  if (load<Pending>(pendingFile)?.commit) throw new Error(`Cannot retry ${id} while its candidate has an unconfirmed landing`);
   const receipt = recoverQueue();
   const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
   const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);
@@ -2051,7 +2113,7 @@ async function retry(id: string) {
       (handoff.status === "needs-sam" && !handoff.remoteCommit)) {
     Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
   }
-  rmSync(pendingPath(id), { force: true });
+  rmSync(pendingFile, { force: true });
   const hold = readHold<GateHold>(gateHold);
   const legacyId = !hold?.id && typeof hold?.log === "string" &&
     relative(join(state, "passes"), hold.log).match(/^[^/]+\/([^/]+)\/gate\.log$/)?.[1];
@@ -2066,10 +2128,11 @@ export async function main(args: string[]) {
   if (action === "selftest") {
     if (!flags.length) return selftest();
     const [option, seat] = flags;
-    if (flags.length === 2 && option === "--seat" && (seat === "builder" || seat === "reviewer" || seat === "gate")) {
-      return selftest(seat);
+    if (flags.length === 2 && option === "--seat") {
+      if (seat === "triage") return triageSelftest();
+      if (seat === "builder" || seat === "reviewer" || seat === "gate") return selftest(seat);
     }
-    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate]");
+    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate|triage]");
   }
   if (action === "retry" && flags.length === 1) return retry(flags[0]);
   if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status, selftest, retry ID or deploy");

@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { day, DEPLOY_MINUTES, iso, PASS_LIMIT } from "./pass";
+import { day, DEPLOY_MINUTES, fingerprint, iso, PASS_LIMIT } from "./pass";
 
 // These integration tests start local Git and runner subprocesses, including inside the gate.
 setDefaultTimeout(30_000);
@@ -35,6 +35,7 @@ function runner(now = Date.now()) {
       env: {
         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
         ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
+        TRIAGE_CANARY: "outside-triage-canary",
       },
       stdout: "pipe", stderr: "pipe",
     });
@@ -51,6 +52,7 @@ function runner(now = Date.now()) {
     put(join(checkout, ".gitignore"), "/node_modules\n");
     put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
+    put(join(checkout, "src/worker/sources/ia/cedar.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
     put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
     put(join(state, "digest/last-sent"), day(now));
@@ -110,6 +112,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
+    dryRun: () => run("bash", "ops/tiki/repair", "run", "--dry-run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
@@ -140,6 +143,154 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
 }
+
+test("triage imports the base adapter through the gate sandbox", () => {
+  const fixture = runner();
+  try {
+    const adapter = join(fixture.checkout, "src/worker/sources/triage-fixture.ts");
+    const script = join(fixture.checkout, "scripts/run-source.ts");
+    writeFileSync(adapter, `
+      import { existsSync, writeFileSync } from "node:fs";
+      import { join } from "node:path";
+      writeFileSync(join(process.env.HOME, "triage-marker"), "adapter imported");
+      function writable(path) {
+        try {
+          writeFileSync(path, "write probe");
+          return true;
+        } catch (error) {
+          if (error.code !== "EROFS") throw error;
+          return false;
+        }
+      }
+      export const evidence = [
+        "base adapter",
+        process.env.TRIAGE_CANARY ?? "canary absent",
+        existsSync(".dev.vars") ? "dev vars present" : "dev vars absent",
+        existsSync("uncommitted.txt") ? "uncommitted file present" : "uncommitted file absent",
+        writable("triage-marker") ? "checkout writable" : "checkout read-only",
+        writable("node_modules/triage-marker") ? "dependencies writable" : "dependencies read-only",
+      ].join(", ");
+    `);
+    writeFileSync(script, `
+      import { evidence } from "../src/worker/sources/triage-fixture";
+      console.log(JSON.stringify({ ok: false, failure: "roster", error: evidence }));
+    `);
+    fixture.git("add", "scripts/run-source.ts", "src/worker/sources/triage-fixture.ts");
+    fixture.git("commit", "-qm", "add fixture adapter");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    writeFileSync(adapter, readFileSync(adapter, "utf8").replace("base adapter", "uncommitted adapter"));
+    writeFileSync(join(fixture.checkout, ".dev.vars"), "TEST_ONLY=true\n");
+    writeFileSync(join(fixture.checkout, "uncommitted.txt"), "local only\n");
+
+    const output = fixture.dryRun();
+    expect(existsSync(join(fixture.root, "home", "triage-marker"))).toBe(false);
+    expect(output).not.toContain("outside-triage-canary");
+    expect(fixture.handoff("handoffs").localRun).toEqual({
+      ok: false, failure: "roster",
+      error: "base adapter, canary absent, dev vars absent, uncommitted file absent, checkout read-only, dependencies read-only",
+    });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["noisy", ["adapter diagnostic", '{"ok":true}', "   "], { ok: true }],
+  ["malformed", ['{"ok":true}', "trailing noise"], { ok: false, failure: "transport", error: "Local source returned invalid JSON" }],
+])("triage parses only the last non-empty line and continues (%s)", (_, lines, expected) => {
+  const fixture = runner();
+  try {
+    const coverage = join(fixture.root, "coverage.json");
+    const { sources } = JSON.parse(readFileSync(coverage, "utf8"));
+    const second = { ...sources[0], id: "second-source", failedSince: iso(Date.now() - 9_000_000) };
+    writeFileSync(coverage, JSON.stringify({ sources: [...sources, second] }));
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
+      if (process.argv[2] === ${JSON.stringify(fixture.id)}) {
+        for (const line of ${JSON.stringify(lines)}) console.log(line);
+      } else {
+        console.log('{"ok":true}');
+      }
+    `);
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "set triage fixture output");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+
+    expect(fixture.dryRun()).toContain("second-source: local run passed");
+    expect(fixture.handoff("handoffs").localRun).toEqual(expected);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each(["export", "sandbox"])("triage infrastructure failures hold and publish (%s)", (failure) => {
+  const fixture = runner();
+  try {
+    const broken = join(fixture.root, "triage-broken");
+    writeFileSync(broken, "");
+    queueBuilder(fixture);
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), 'throw new Error("fixture adapter crashed");');
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "set crashing adapter fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.preload(`import childProcess from "node:child_process";
+      import { existsSync } from "node:fs";
+      import { mock } from "bun:test";
+      const original = { ...childProcess };
+      mock.module("node:child_process", () => ({ ...original,
+        spawnSync(file, args, options) {
+          const triageStep = ${failure === "export"
+            ? 'file === "git" && args.includes("archive")'
+            : 'file === "/usr/bin/env" && args.includes("/usr/bin/bwrap")'};
+          if (triageStep && existsSync(${JSON.stringify(broken)})) {
+            return { status: 1, stdout: "", stderr: "simulated ${failure} failure" };
+          }
+          return original.spawnSync(file, args, options);
+        },
+      }));`);
+
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    heldPass(fixture, 1);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
+      ok: false, failure: "infrastructure", error: expect.stringContaining(`simulated ${failure} failure`),
+    } });
+    expect(fixture.status()).toContain(`Hold: ${fixture.id}: triage infrastructure`);
+    expect(published()).toContain(`${fixture.id}: triage infrastructure`);
+    expect(existsSync(join(fixture.root, "builder-finished"))).toBe(false);
+
+    rmSync(broken);
+    fixture.retry(fixture.id);
+    expect(fixture.pass(1)).toContain("transport failure; waiting for 24 h");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
+      ok: false, failure: "transport", error: expect.stringContaining("fixture adapter crashed"),
+    } });
+    expect(published()).not.toContain("triage infrastructure");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("triage selftest runs the source with a throwaway HOME", () => {
+  const fixture = runner();
+  try {
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
+      import { writeFileSync } from "node:fs";
+      import { join } from "node:path";
+      const home = process.env.HOME;
+      writeFileSync(join(home, "triage-selftest-marker"), "writable HOME");
+      const ok = home.startsWith(${JSON.stringify(join(fixture.state, "passes") + "/")}) &&
+        process.env.TRIAGE_CANARY === undefined && process.argv[2] === "nws-fire-weather";
+      console.log(JSON.stringify(ok ? { ok } : { ok, error: "Unexpected live probe environment" }));
+    `);
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "add triage selftest fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+
+    expect(fixture.selftest("--seat", "triage")).toContain("PASS triage live source nws-fire-weather");
+    expect(existsSync(join(fixture.root, "home", "triage-selftest-marker"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
 
 test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
   const fixture = runner();
@@ -205,7 +356,7 @@ case "$1" in
       folder=src/worker/sources/ia
       mkdir -p "$folder/fixtures"
       echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
-      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/README.md"
+      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/readme.md"
       echo 'export const caseName = "fixture";' > "$folder/source.test.ts"
       echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
       echo 'builder completed' > "$output"
@@ -947,6 +1098,31 @@ test("retry validates the handoff and refuses its active mq2 job", () => {
   }
 });
 
+test.each(["same fingerprint", "changed fingerprint"])("retry preserves an unconfirmed landing (%s)", (scenario) => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 96");
+    fixture.pass();
+    const path = join(fixture.state, "pending", `${fixture.id}.json`);
+    const pending = readFileSync(path, "utf8");
+    const handoff = fixture.handoff("handoffs");
+    expect(JSON.parse(pending)).toMatchObject({ key: handoff.key, commit: expect.stringMatching(/^[a-f0-9]{40}$/) });
+    const handoffPath = join(fixture.state, "handoffs", `${fixture.id}.json`);
+    if (scenario === "changed fingerprint") {
+      const error = "The publisher changed its report format";
+      const hash = fingerprint(handoff.failure, error);
+      writeFileSync(handoffPath, JSON.stringify({ ...handoff, error, fingerprint: hash, key: `${fixture.id}:${hash}` }));
+    }
+    const before = readFileSync(handoffPath, "utf8");
+
+    expect(() => fixture.retry(fixture.id)).toThrow("while its candidate has an unconfirmed landing");
+    expect(readFileSync(path, "utf8")).toBe(pending);
+    expect(readFileSync(handoffPath, "utf8")).toBe(before);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("retry clears attempts, backoff and seat-limit retries on an exhausted handoff", () => {
   const fixture = runner();
   try {
@@ -1136,13 +1312,47 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
   }
 });
 
+test("the builder prompt describes the candidate path grammar", () => {
+  const prompt = readFileSync(join(import.meta.dir, "prompts/builder.md"), "utf8");
+  expect(prompt).toContain("`^[a-z0-9][a-z0-9-]*$`");
+  expect(prompt).toContain("directories already in the base tree");
+  expect(prompt).toContain("directly under an existing adapter directory");
+  expect(prompt).toContain("`^[a-z0-9][a-z0-9._-]*$`");
+  expect(prompt).toContain("`package.json`, `tsconfig.json`, `jsconfig.json`, and `bunfig.toml`");
+  expect(prompt).toContain("Paths containing a `node_modules` segment are forbidden.");
+  expect(prompt).toContain("`src/data/states.json` and `docs/fetchers-log.md`");
+});
+
+test("the daily builder prompt requires a current local report and rejects clock rollback", () => {
+  const now = Date.parse("2026-12-12T02:40:00Z");
+  const fixture = runner(now);
+  try {
+    fixture.clock(0, now);
+    const coveragePath = join(fixture.root, "coverage.json");
+    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
+    const cadence = { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] };
+    Object.assign(coverage.sources[0], { cadence, failure: "code" });
+    writeFileSync(coveragePath, JSON.stringify(coverage));
+    landCandidate(fixture, "exit 96", undefined, 'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"');
+
+    fixture.pass(1);
+    const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
+    expect(prompt).toContain("The probe must show the report for the source's local date at capture time");
+    expect(prompt).toContain("If the report is stale, missing, or undated, stop and return NEEDS-SAM");
+    expect(prompt).toContain("Do not move test clocks back to make a stale capture pass.");
+    expect(JSON.parse(prompt.split("\n\nHandoff data\n\n")[1]).cadence).toEqual(cadence);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test.each(["review rejection", "executed gate failure", "untrusted gate failure file", "static gate failure"])
   ("the next builder gets bounded untrusted feedback and a capped operator note (%s)", (scenario) => {
     const fixture = runner();
     try {
       const now = Date.now();
       fixture.clock(0, now);
-      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/README.md"' : ":";
+      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/readme.md"' : ":";
       const failGate = scenario.includes("gate failure") && scenario !== "static gate failure" ? `
         echo CANDIDATE_FAILURE > "$5/failure"
         ${scenario === "executed gate failure" ? 'echo "Regression test passed on the old parser" > "$5/trusted/failure"' : ':'}
@@ -1607,6 +1817,7 @@ test.each(["review", "gate", "landing"])("a launcher hold lets an already-built 
 
 test.each([
   ["new Git metadata", 'mkdir .git; echo changed > .git/config', "outside the allowlist"],
+  ["a new source directory", 'mkdir src/worker/sources/newdir; touch src/worker/sources/newdir/a.ts', "outside the allowlist"],
   ["ignored file", 'echo scratch > .ignored', "outside the allowlist"],
   ["outside edit", 'echo changed >> ops/tiki/repair', "outside the allowlist"],
   ["outside deletion", 'rm ops/tiki/repair', "outside the allowlist"],
@@ -1926,6 +2137,43 @@ test("a real registry demotion selects the manual gate and lands as manual", () 
     `, undefined, `echo 'export const SOURCES = [{id: "${fixture.id}", mode: "manual", cadence: null, error: "Publisher retired"}];' > ${registry}`);
     fixture.pass();
     expect(fixture.handoff("closed")).toMatchObject({ status: "manual" });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("an ignored candidate file stops before review", () => {
+  const fixture = runner();
+  try {
+    const path = "src/worker/sources/ia/fixtures/2026-12-10.html";
+    writeFileSync(join(fixture.checkout, ".gitignore"), `/node_modules\n/${path}\n`);
+    fixture.git("add", ".gitignore");
+    fixture.git("commit", "-qm", "Ignore the candidate fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", note: expect.stringContaining("ignored") });
+    expect(fixture.handoff("handoffs").note).toContain(path);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("landing stops before committing if the staged tree changed after review", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 96", `
+      for candidate in "$HOME"/Code/.itabb-repair/*-candidate; do
+        echo 'changed after review' >> "$candidate/docs/fetchers-log.md"
+        git -C "$candidate" add -- docs/fetchers-log.md
+      done
+      echo live > "$5/result"
+      echo q2
+    `);
+    fixture.pass();
+    expect(existsSync(join(fixture.root, "local-sha"))).toBe(false);
+    expect(fixture.handoff("handoffs").note).toBe("Staged tree changed after review");
   } finally {
     fixture.cleanup();
   }

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
 
@@ -34,7 +34,7 @@ const VALIDATION = /throw\s+new|rejects\.toThrow|maxResponseAgeMs|expectedFips|r
 const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
 const FIXTURE = /\/fixtures\//;
 const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
-const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+const TEST = /\.test\.ts$/;
 const projectTests = ["bun", "test", "--path-ignore-patterns=ops/tiki/**"];
 const typecheck = ["bunx", "--bun", "--no-install", "tsc", "--noEmit"];
 
@@ -87,20 +87,61 @@ function outsideChangedPaths(files: string[], paths: string[]) {
   return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
 }
 
-const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
-  "failure.ts", "lib/http.ts", "merge.ts"]);
+export const SHARED_CORE = new Set(["lib/http.ts"]);
+const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", "schedule.ts", "monitor.ts",
+  "types.ts", "failure.ts", "merge.ts"]);
+const SOURCE_DIRECTORY = "src/worker/sources/";
+const MODULE_EXTENSION = /\.(?:[cm]?[jt]sx?|json5?|node|wasm)$/i;
+const NEW_CODE = /^([a-z0-9][a-z0-9-]*)(?:\.test)?\.ts$/;
+const FIXTURE_PART = /^[a-z0-9][a-z0-9._-]*$/;
+const FIXTURE_CONFIG = new Set(["package.json", "tsconfig.json", "jsconfig.json", "bunfig.toml"]);
+const stem = (path: string) => path.slice(0, path.length - extname(path).length);
+
+export function baseSourcePaths(paths: Iterable<string>) {
+  const files = new Set<string>();
+  const directories = new Set<string>();
+  for (const path of paths) {
+    if (!path.startsWith(SOURCE_DIRECTORY)) continue;
+    const relative = path.slice(SOURCE_DIRECTORY.length);
+    files.add(relative);
+    for (let directory = dirname(relative); directory !== "." && !directories.has(directory); directory = dirname(directory)) {
+      directories.add(directory);
+    }
+  }
+  const stems = new Set([...PROTECTED_SOURCE_FILES, ...files].filter((path) => MODULE_EXTENSION.test(path)).map(stem));
+  return { files, directories, stems };
+}
+
+const protectedSourcePaths = baseSourcePaths([]);
 
 const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
 export function agentInstructionPath(path: string) {
   return path.toLowerCase().split("/").some((part) => AGENT_INSTRUCTIONS.has(part) || part.startsWith(".cursor"));
 }
 
-export function allowedPath(path: string) {
-  if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
-  const relative = path.replace(/^src\/worker\/sources\//, "");
-  return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
-    (relative !== path && !SHARED_CORE.has(relative) &&
-      /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
+export function allowedPath(path: string, base = protectedSourcePaths) {
+  if (path.split("/").includes("node_modules") || agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
+  if (path === "src/data/states.json" || path === "docs/fetchers-log.md") return true;
+  if (!path.startsWith(SOURCE_DIRECTORY)) return false;
+  const relative = path.slice(SOURCE_DIRECTORY.length);
+  const parts = relative.split("/");
+  if (!/^[a-zA-Z0-9._/-]+$/.test(relative) || parts.some((part) => !part || part.startsWith(".") || part.startsWith("-"))) return false;
+  const fixture = FIXTURE.test(path);
+  if (fixture ? !FIXTURE_DATA.test(path) : !path.endsWith(".ts")) return false;
+  if (PROTECTED_SOURCE_FILES.has(relative) || base.directories.has(relative)) return false;
+  for (let directory = dirname(relative); directory !== "."; directory = dirname(directory)) {
+    if (base.stems.has(directory) || base.files.has(directory)) return false;
+  }
+  if (base.files.has(relative)) return true;
+  if (base.stems.has(stem(relative))) return false;
+
+  const name = parts[parts.length - 1];
+  if (fixture) {
+    return parts.length >= 3 && parts[1] === "fixtures" && base.directories.has(parts[0]) &&
+      !FIXTURE_CONFIG.has(name) && parts.slice(2).every((part) => FIXTURE_PART.test(part) && !part.includes(".."));
+  }
+  const code = NEW_CODE.exec(name);
+  return code !== null && code[1] !== "index" && (parts.length === 1 || base.directories.has(dirname(relative)));
 }
 
 function changedLines(diff: string, prefix: string) {
@@ -138,6 +179,7 @@ export type StaticGate =
 
 export function staticGate(cwd: string, base: string, candidate: string, id: string, readGit = git): StaticGate {
   const raw = readGit(cwd, ...DIFF, "--raw", "-z", base, candidate).split("\0").filter(Boolean);
+  const basePaths = baseSourcePaths(readGit(cwd, "ls-tree", "-r", "--name-only", "-z", base, "--", SOURCE_DIRECTORY).split("\0"));
   const paths: string[] = [];
   const tests: string[] = [];
   const fixtures: string[] = [];
@@ -146,9 +188,9 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
   for (let index = 0; index < raw.length; index += 2) {
     const header = raw[index];
     const path = raw[index + 1];
-    if (!path || !allowedPath(path)) return { ok: false, reason: `Path outside the allowlist: ${path}`, needsSam: true };
-    if (FIXTURE.test(path) && !FIXTURE_DATA.test(path)) {
-      return { ok: false, reason: `Fixture needs a data extension: ${path}`, needsSam: true };
+    if (!path || !allowedPath(path, basePaths)) {
+      const reason = path && FIXTURE.test(path) && !FIXTURE_DATA.test(path) ? "Fixture needs a data extension" : "Path outside the allowlist";
+      return { ok: false, reason: `${reason}: ${path}`, needsSam: true };
     }
     const modes = header.slice(1).split(" ").slice(0, 2);
     if (modes.some((mode) => mode !== "000000" && mode !== "100644")) {
@@ -207,7 +249,7 @@ function timings(output: string) {
 
 export function checkFreshness(base: string, candidate: string, run = checked, demoted?: string) {
   const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
-    import { SOURCES } from "./src/worker/sources/registry";
+    import { SOURCES } from "./src/worker/sources/registry.ts";
     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
   `], cwd)) as [string, number | null][];
   const before = snapshot(base);
