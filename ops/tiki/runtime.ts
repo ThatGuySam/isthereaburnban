@@ -14,7 +14,7 @@ import { parseReview } from "./reviewer";
 import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
 import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
 import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
-import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
+import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso, recordTriage,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Attempt, type Handoff, type PassEffects, type Probe } from "./pass";
 
@@ -284,6 +284,7 @@ const lastProbe = new Map<string, number>();
 const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
 const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
 let triageBase: string | undefined;
+const triageStarted = "repair-triage-started\n";
 
 function runTriageSource(base: string, folder: string, id: string) {
   const scratch = gateScratch(folder);
@@ -292,7 +293,9 @@ function runTriageSource(base: string, folder: string, id: string) {
     const dependencies = realpathSync(join(repo, "node_modules"));
     exportTree(repo, base, checkout);
     symlinkSync(dependencies, join(checkout, "node_modules"), "dir");
+    // A marker written inside the sandbox distinguishes setup failures from adapter exits.
     return command([...gateSandbox(scratch, checkout, dependencies, { readOnly: true }),
+      "/bin/sh", "-c", 'printf "%s" "$1"; shift; exec "$@"', "triage", triageStarted,
       process.execPath, "scripts/run-source.ts", id], scratch);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
@@ -300,19 +303,21 @@ function runTriageSource(base: string, folder: string, id: string) {
 }
 
 const localTransport = (error: string) => ({ ok: false, error, failure: "transport" } as const);
+const localInfrastructure = (error: string) => ({ ok: false, error, failure: "infrastructure" } as const);
 
 function localTriageResult(folder: string, id: string, base?: string) {
   let run: ReturnType<typeof command>;
   try {
     run = runTriageSource(base ?? (triageBase ??= tip()), folder, id);
   } catch (error) {
-    return localTransport(`Local source sandbox failed: ${error instanceof Error ? error.message : String(error)}`);
+    return localInfrastructure(`Local source sandbox setup failed: ${error instanceof Error ? error.message : String(error)}`);
   }
+  if (!run.output.startsWith(triageStarted)) return localInfrastructure(run.error || "Local source sandbox did not start");
   if (!run.ok) return localTransport(run.error || "Local source process failed");
 
   let result: Record<string, unknown> | undefined;
   try {
-    result = record(JSON.parse(run.output.trimEnd().split("\n").at(-1) ?? ""));
+    result = record(JSON.parse(run.output.slice(triageStarted.length).trimEnd().split("\n").at(-1) ?? ""));
   } catch {
     return localTransport("Local source returned invalid JSON");
   }
@@ -1609,7 +1614,11 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: () 
     }
     if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
     if (!takeProbe()) continue;
-    Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
+    recordTriage(item, await triage(item), Date.now());
+    if (item.triageHeldAt) {
+      saveHandoff(item);
+      continue;
+    }
     if (!inTime()) break;
     if (await finishBuild(item, build, Date.now) !== "late") builds++;
     saveHandoff(item);
@@ -1872,6 +1881,13 @@ function repairHolds(): Hold[] {
     const at = hold?.at ?? iso(gateStat.mtimeMs);
     const line = `gate (started ${at}). ${gateHeld}`;
     holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
+  }
+  for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
+    const { status, triageHeldAt: at, localRun } = handoff;
+    if (status !== "open" || !at || localRun?.ok !== false || localRun.failure !== "infrastructure") continue;
+    const id = workId(handoff);
+    const line = `${id}: triage infrastructure hold (started ${at})`;
+    holds.push({ kind: `triage/${id}`, at, line, localLine: `${line} | ${localRun.error.split("\n", 1)[0]}` });
   }
   return holds;
 }

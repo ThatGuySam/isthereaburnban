@@ -61,7 +61,7 @@ export type Probe = {
   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
   requestedUrl?: string; userAgent?: string; error?: string;
 };
-type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
+type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure | "infrastructure" };
 export type Handoff = {
   schema: 1; key: string; sourceId: string; state: string; mode: CoverageSource["mode"];
   cadence: Cadence; sourceUrl?: string; officialUrl?: string; adapterFiles: string[];
@@ -69,7 +69,7 @@ export type Handoff = {
   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
   seatLimitRetries?: string[];
-  probe?: Probe; localRun?: LocalResult; triagedAt?: string;
+  probe?: Probe; localRun?: LocalResult; triagedAt?: string; triageHeldAt?: string;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
   remoteCommit?: string;
@@ -112,6 +112,16 @@ export type PassEffects = {
 export type PassOptions = {
   source?: string; dryRun: boolean; autoDeploy: boolean; maxPerPass: number; maxPerDay: number;
 };
+
+export function recordTriage(handoff: Handoff, result: Awaited<ReturnType<PassEffects["triage"]>>, now: number) {
+  Object.assign(handoff, result, { triagedAt: iso(now) });
+  if (!result.localRun.ok && result.localRun.failure === "infrastructure") {
+    handoff.triageHeldAt ??= handoff.triagedAt;
+    handoff.nextAttemptAt = iso(now + HOUR);
+  } else {
+    delete handoff.triageHeldAt;
+  }
+}
 
 function failureOf(source: CoverageSource): Failure {
   return source.failure ?? classifyFailure(source.error ?? "", source.sourceUrl);
@@ -427,8 +437,12 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
         effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
     if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
-    Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
+    recordTriage(handoff, triage, effects.now());
     effects.save(handoff);
+    if (handoff.triageHeldAt) {
+      effects.print(`${handoff.sourceId}: triage infrastructure hold`);
+      continue;
+    }
     if (triage.localRun.ok) {
       handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
       effects.save(handoff);
