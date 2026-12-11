@@ -1359,7 +1359,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     if (builderPath && baseFiles) {
       const paths = importBuilderFiles(builderPath, realpathSync(join(repo, "node_modules")), baseFiles, candidate);
       if (!paths.length) return { kind: "failed", reason: "Candidate patch is empty" };
-      git(candidate, "--literal-pathspecs", "add", "-A", "-f", "--", ...paths);
+      git(candidate, "--literal-pathspecs", "add", "--", ...paths);
     } else if (pending) {
       const patch = read(pending.patch);
       if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
@@ -1495,6 +1495,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
     if (!inTime()) return { kind: "wait", reason: budgetReason };
     if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate saved for the new tip" };
     if (!inTime()) return { kind: "wait", reason: budgetReason };
+    if (git(candidate, "write-tree") !== pending.tree) throw new Error("Staged tree changed after review");
     const message = `fix(sources): ${id}: repair publisher parsing`;
     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
     const commit = git(candidate, "rev-parse", "HEAD");
