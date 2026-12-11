@@ -92,14 +92,24 @@ const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", 
   "types.ts", "failure.ts", "merge.ts"]);
 const SOURCE_DIRECTORY = "src/worker/sources/";
 const MODULE_EXTENSION = /\.(?:[cm]?[jt]sx?|json5?|node|wasm)$/i;
+const NEW_CODE = /^([a-z0-9][a-z0-9-]*)(?:\.test)?\.ts$/;
+const FIXTURE_PART = /^[a-z0-9][a-z0-9._-]*$/;
+const FIXTURE_CONFIG = new Set(["package.json", "tsconfig.json", "jsconfig.json", "bunfig.toml"]);
 const stem = (path: string) => path.slice(0, path.length - extname(path).length);
 
 export function baseSourcePaths(paths: Iterable<string>) {
-  const files = new Set(PROTECTED_SOURCE_FILES);
+  const files = new Set<string>();
+  const directories = new Set<string>();
   for (const path of paths) {
-    if (path.startsWith(SOURCE_DIRECTORY)) files.add(path.slice(SOURCE_DIRECTORY.length));
+    if (!path.startsWith(SOURCE_DIRECTORY)) continue;
+    const relative = path.slice(SOURCE_DIRECTORY.length);
+    files.add(relative);
+    for (let directory = dirname(relative); directory !== "." && !directories.has(directory); directory = dirname(directory)) {
+      directories.add(directory);
+    }
   }
-  return { files, stems: new Set([...files].filter((path) => MODULE_EXTENSION.test(path)).map(stem)) };
+  const stems = new Set([...PROTECTED_SOURCE_FILES, ...files].filter((path) => MODULE_EXTENSION.test(path)).map(stem));
+  return { files, directories, stems };
 }
 
 const protectedSourcePaths = baseSourcePaths([]);
@@ -110,17 +120,28 @@ export function agentInstructionPath(path: string) {
 }
 
 export function allowedPath(path: string, base = protectedSourcePaths) {
-  if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
+  if (path.split("/").includes("node_modules") || agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
   if (path === "src/data/states.json" || path === "docs/fetchers-log.md") return true;
   if (!path.startsWith(SOURCE_DIRECTORY)) return false;
   const relative = path.slice(SOURCE_DIRECTORY.length);
-  if (!/^[a-zA-Z0-9._/-]+$/.test(relative) || relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-"))) return false;
-  if (FIXTURE.test(path) ? !FIXTURE_DATA.test(path) : !path.endsWith(".ts")) return false;
-  if (PROTECTED_SOURCE_FILES.has(relative) || (!base.files.has(relative) && base.stems.has(stem(relative)))) return false;
+  const parts = relative.split("/");
+  if (!/^[a-zA-Z0-9._/-]+$/.test(relative) || parts.some((part) => !part || part.startsWith(".") || part.startsWith("-"))) return false;
+  const fixture = FIXTURE.test(path);
+  if (fixture ? !FIXTURE_DATA.test(path) : !path.endsWith(".ts")) return false;
+  if (PROTECTED_SOURCE_FILES.has(relative) || base.directories.has(relative)) return false;
   for (let directory = dirname(relative); directory !== "."; directory = dirname(directory)) {
     if (base.stems.has(directory) || base.files.has(directory)) return false;
   }
-  return true;
+  if (base.files.has(relative)) return true;
+  if (base.stems.has(stem(relative))) return false;
+
+  const name = parts[parts.length - 1];
+  if (fixture) {
+    return parts.length >= 3 && parts[1] === "fixtures" && base.directories.has(parts[0]) &&
+      !FIXTURE_CONFIG.has(name) && parts.slice(2).every((part) => FIXTURE_PART.test(part) && !part.includes(".."));
+  }
+  const code = NEW_CODE.exec(name);
+  return code !== null && code[1] !== "index" && (parts.length === 1 || base.directories.has(dirname(relative)));
 }
 
 function changedLines(diff: string, prefix: string) {

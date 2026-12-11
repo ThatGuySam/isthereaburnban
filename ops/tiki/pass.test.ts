@@ -553,6 +553,16 @@ describe("static gate with injected git diffs", () => {
     expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("data extension") });
   });
 
+  test("static gate rejects additions outside the base-tree path grammar", () => {
+    const path = "src/worker/sources/ct/fixtures/package.json";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return "src/worker/sources/ct/fire-danger.ts\0";
+      if (args.includes("--raw")) return `:000000 100644 000000 222222 A\0${path}\0`;
+      return "";
+    });
+    expect(result).toMatchObject({ ok: false, needsSam: true, reason: `Path outside the allowlist: ${path}` });
+  });
+
   test("static gate reserves module stems from the base tree", () => {
     const module = "src/worker/sources/lib/helper";
     const data = "src/worker/sources/ct/zone-data";
@@ -567,16 +577,22 @@ describe("static gate with injected git diffs", () => {
   });
 
   test("comments cannot replace validation", () => {
-    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-      ? raw + "src/worker/sources/ia/county-status.ts\0"
-      : "@@ -1 +1 @@\n-  throw new Error('missing table');\n+  // throw new Error('missing table');\n");
+    const path = "src/worker/sources/ia/county-status.ts";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
+      if (args.includes("--raw")) return raw + `${path}\0`;
+      return "@@ -1 +1 @@\n-  throw new Error('missing table');\n+  // throw new Error('missing table');\n";
+    });
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
   });
 
   test("rejects a per-file reduction in validation", () => {
-    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-      ? raw + "src/worker/sources/ia/county-status.ts\0"
-      : "@@ -1 +1 @@\n-  if (!required) throw new Error('missing table');\n+  if (!required) return [];\n");
+    const path = "src/worker/sources/ia/county-status.ts";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
+      if (args.includes("--raw")) return raw + `${path}\0`;
+      return "@@ -1 +1 @@\n-  if (!required) throw new Error('missing table');\n+  if (!required) return [];\n";
+    });
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
   });
 });
@@ -594,9 +610,12 @@ test("a new code failure after deploy records a regression and suppresses deploy
 });
 
 test("static gate rejects a raised staleness window", () => {
-  const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-    ? ":100644 100644 111111 222222 M\0src/worker/sources/ia/county-status.ts\0"
-    : "@@ -1 +1 @@\n-  staleMs: 6 * 3_600_000,\n+  staleMs: 12 * 3_600_000,\n");
+  const path = "src/worker/sources/ia/county-status.ts";
+  const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+    if (args[0] === "ls-tree") return `${path}\0`;
+    if (args.includes("--raw")) return `:100644 100644 111111 222222 M\0${path}\0`;
+    return "@@ -1 +1 @@\n-  staleMs: 6 * 3_600_000,\n+  staleMs: 12 * 3_600_000,\n";
+  });
   expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("staleMs") });
 });
 
@@ -604,14 +623,14 @@ test("static gate passes a dated fixture, regression test and repair-log entry t
   const directory = "src/worker/sources/ia";
   const paths = [
     `${directory}/county-status.ts`, `${directory}/county-status.test.ts`,
-    `${directory}/fixtures/current-2026-12-10.html`, `${directory}/fixtures/README.md`,
+    `${directory}/fixtures/current-2026-12-10.html`, `${directory}/fixtures/readme.md`,
     "docs/fetchers-log.md",
   ];
   const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
     if (args[0] === "ls-tree") return `${paths[0]}\0`;
     if (args.includes("--raw")) return paths.map((path, index) =>
-      `${index === 2 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
-    if (args.at(-1)?.endsWith("README.md")) return "+2026-12-10 https://county.example/current\n";
+      `${index >= 1 && index <= 3 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
+    if (args.at(-1)?.endsWith("readme.md")) return "+2026-12-10 https://county.example/current\n";
     if (args.at(-1) === "docs/fetchers-log.md") return `+- 2026-12-10 ${id}: parser fix. lesson: roster\n`;
     return "";
   });
@@ -629,6 +648,7 @@ test("static gate escalates changes to HTTP age and referenced constants", () =>
     const removed = before.split("\n").find((line) => !after.includes(line));
     const added = after.split("\n").find((line) => !before.includes(line));
     const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
       if (args.includes("--raw")) return `:100644 100644 111111 222222 M\0${path}\0`;
       if (args[0] === "show") return args[1].startsWith("base:") ? before : after;
       return `@@ -1 +1 @@\n-${removed}\n+${added}\n`;
