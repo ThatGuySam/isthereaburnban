@@ -5,7 +5,7 @@ import { closeSync, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, o
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { USER_AGENT } from "../../src/worker/sources/lib/http";
+import { USER_AGENT } from "../../src/worker/sources/lib/http.ts";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
 import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";

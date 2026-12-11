@@ -228,7 +228,7 @@ function timings(output: string) {
 
 export function checkFreshness(base: string, candidate: string, run = checked, demoted?: string) {
   const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
-    import { SOURCES } from "./src/worker/sources/registry";
+    import { SOURCES } from "./src/worker/sources/registry.ts";
     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
   `], cwd)) as [string, number | null][];
   const before = snapshot(base);
