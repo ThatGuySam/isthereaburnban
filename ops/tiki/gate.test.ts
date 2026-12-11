@@ -4,7 +4,7 @@ import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedPath, checkFreshness, SHARED_CORE } from "./gate";
+import { allowedPath, baseSourcePaths, checkFreshness, SHARED_CORE } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 
 function withDeployGate(check: (put: (path: string, content: string) => void,
@@ -50,6 +50,13 @@ test("allowlist accepts only TypeScript source and the existing fixture data ext
   for (const path of ["xx/new-source.ts", "xx/new-source.test.ts",
     ...["html", "json", "txt", "xml", "csv", "pdf", "md"].map((ext) => `xx/fixtures/page.${ext}`),
   ]) expect(allowedPath(sources + path), path).toBe(true);
+});
+
+test("allowlist preserves existing fixtures that share a module stem", () => {
+  const fixture = "src/worker/sources/lib/fixtures/wisconsin";
+  const base = baseSourcePaths([`${fixture}.json`, `${fixture}.csv`]);
+  expect(allowedPath(`${fixture}.csv`, base)).toBe(true);
+  expect(allowedPath(`${fixture}.html`, base)).toBe(false);
 });
 
 test("runner imports stay in approved locations, use explicit .ts under src, and keep shared core closed", () => {
