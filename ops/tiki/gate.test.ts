@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,7 +48,7 @@ test("runner runtime imports stay in ops/tiki, protected core, or packages", () 
     if (!file.endsWith(".ts") || /[._](?:test|spec)\.ts$/.test(file)) continue;
     for (const { path } of parser.scanImports(readFileSync(join(tiki, file), "utf8"))) {
       const target = Bun.resolveSync(path, tiki);
-      if (target.startsWith("node:") || target.startsWith("bun:")) continue;
+      if (isBuiltin(target)) continue;
       const resolved = realpathSync(target);
       if (resolved.startsWith(`${tiki}/`) || resolved.startsWith(`${packages}/`)) continue;
       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
