@@ -407,10 +407,13 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
 
   for (const handoff of candidates) {
     if (!inTime() || workBlocked()) break;
-    if (!options.dryRun && effects.resume?.(handoff)) {
-      await finishBuild(handoff, effects.build, effects.now);
-      effects.save(handoff);
-      continue;
+    if (effects.resume?.(handoff)) {
+      if (!options.dryRun) {
+        await finishBuild(handoff, effects.build, effects.now);
+        effects.save(handoff);
+        continue;
+      }
+      if (handoff.cadence.kind === "daily") continue;
     }
     if (deferUntilPublication(handoff)) continue;
     if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
