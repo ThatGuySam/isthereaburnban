@@ -299,6 +299,29 @@ function runTriageSource(base: string, folder: string, id: string) {
   }
 }
 
+const localTransport = (error: string) => ({ ok: false, error, failure: "transport" } as const);
+
+function localTriageResult(folder: string, id: string, base?: string) {
+  let run: ReturnType<typeof command>;
+  try {
+    run = runTriageSource(base ?? (triageBase ??= tip()), folder, id);
+  } catch (error) {
+    return localTransport(`Local source sandbox failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (!run.ok) return localTransport(run.error || "Local source process failed");
+
+  let result: Record<string, unknown> | undefined;
+  try {
+    result = record(JSON.parse(run.output.trimEnd().split("\n").at(-1) ?? ""));
+  } catch {
+    return localTransport("Local source returned invalid JSON");
+  }
+  if (result?.ok === true) return { ok: true } as const;
+  if (result?.ok !== false || typeof result.error !== "string") return localTransport("Local source returned an invalid result");
+  return { ok: false as const, error: result.error,
+    failure: failures.find((failure) => failure === result.failure) ?? "transport" };
+}
+
 async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
   const folder = sourceDir(handoff);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -320,12 +343,7 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
       bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
       error: result.ok ? undefined : result.error };
   }
-  const run = runTriageSource(triageBase ??= tip(), folder, handoff.sourceId);
-  const result = run.ok ? record(JSON.parse(run.output)) : undefined;
-  const localRun = result?.ok === true ? { ok: true } as const : {
-    ok: false as const, error: String(result?.error ?? run.error ?? "Local source process failed"),
-    failure: failures.find((failure) => failure === result?.failure) ?? "transport" as const,
-  };
+  const localRun = localTriageResult(folder, handoff.sourceId);
   save(join(folder, "triage.json"), { sourceId: handoff.sourceId, probe, localRun });
   console.log(`${handoff.sourceId}: probe HTTP ${probe?.httpStatus ?? "unavailable"}, local ${localRun.ok ? "ok" : localRun.failure}`);
   return { probe, localRun };
