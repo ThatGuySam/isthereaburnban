@@ -2034,6 +2034,7 @@ async function retry(id: string) {
   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
   const [handoff] = matches;
+  if (pendingFor(handoff)?.commit) throw new Error(`Cannot retry ${id} while its candidate has an unconfirmed landing`);
   const receipt = recoverQueue();
   const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
   const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);

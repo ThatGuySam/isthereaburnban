@@ -948,6 +948,24 @@ test("retry validates the handoff and refuses its active mq2 job", () => {
   }
 });
 
+test("retry preserves a pending candidate with an unconfirmed landing", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 96");
+    fixture.pass();
+    const path = join(fixture.state, "pending", `${fixture.id}.json`);
+    const pending = readFileSync(path, "utf8");
+    const handoff = fixture.handoff("handoffs");
+    expect(JSON.parse(pending)).toMatchObject({ key: handoff.key, commit: expect.stringMatching(/^[a-f0-9]{40}$/) });
+
+    expect(() => fixture.retry(fixture.id)).toThrow("while its candidate has an unconfirmed landing");
+    expect(readFileSync(path, "utf8")).toBe(pending);
+    expect(fixture.handoff("handoffs")).toEqual(handoff);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("retry clears attempts, backoff and seat-limit retries on an exhausted handoff", () => {
   const fixture = runner();
   try {
