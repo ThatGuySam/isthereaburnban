@@ -4,7 +4,7 @@ import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedPath, SHARED_CORE } from "./gate";
+import { allowedPath, checkFreshness, SHARED_CORE } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 
 function withDeployGate(check: (put: (path: string, content: string) => void,
@@ -52,18 +52,22 @@ test("allowlist accepts only TypeScript source and the existing fixture data ext
   ]) expect(allowedPath(sources + path), path).toBe(true);
 });
 
-test("runner runtime imports stay in ops/tiki, shared core, or packages and shared core stays closed", () => {
+test("runner imports stay in approved locations, use explicit .ts under src, and keep shared core closed", () => {
   const tiki = realpathSync(import.meta.dir);
-  const sources = join(tiki, "../../src/worker/sources");
-  const packages = realpathSync(join(tiki, "../../node_modules"));
+  const repo = join(tiki, "../..");
+  const src = join(repo, "src");
+  const sources = join(src, "worker/sources");
+  const packages = realpathSync(join(repo, "node_modules"));
   const parser = new Bun.Transpiler({ loader: "ts" });
   const unprotected: string[] = [];
+  const implicit = new Set<string>();
   for (const file of readdirSync(tiki)) {
     if (!file.endsWith(".ts") || /[._](?:test|spec)\.ts$/.test(file)) continue;
     for (const { path } of parser.scanImports(readFileSync(join(tiki, file), "utf8"))) {
       const target = Bun.resolveSync(path, tiki);
       if (isBuiltin(target)) continue;
       const resolved = realpathSync(target);
+      if (resolved.startsWith(`${src}/`) && !path.endsWith(".ts")) implicit.add(`${file} imports ${path}`);
       if (resolved.startsWith(`${tiki}/`) || resolved.startsWith(`${packages}/`)) continue;
       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
     }
@@ -76,7 +80,15 @@ test("runner runtime imports stay in ops/tiki, shared core, or packages and shar
       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`shared core ${file} imports ${path}`);
     }
   }
+  checkFreshness(repo, repo, ([, , script], cwd) => {
+    for (const { path } of parser.scanImports(script)) {
+      const resolved = Bun.resolveSync(path, cwd);
+      if (resolved.startsWith(`${src}/`) && !path.endsWith(".ts")) implicit.add(`gate.ts freshness probe imports ${path}`);
+    }
+    return "[]";
+  });
   expect(unprotected).toEqual([]);
+  expect([...implicit]).toEqual([]);
 });
 
 test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
