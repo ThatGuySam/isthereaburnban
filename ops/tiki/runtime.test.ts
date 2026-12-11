@@ -221,6 +221,53 @@ test.each([
   }
 });
 
+test.each(["export", "sandbox"])("triage infrastructure failures hold and publish (%s)", (failure) => {
+  const fixture = runner();
+  try {
+    const broken = join(fixture.root, "triage-broken");
+    writeFileSync(broken, "");
+    queueBuilder(fixture);
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), 'throw new Error("fixture adapter crashed");');
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "set crashing adapter fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.preload(`import childProcess from "node:child_process";
+      import { existsSync } from "node:fs";
+      import { mock } from "bun:test";
+      const original = { ...childProcess };
+      mock.module("node:child_process", () => ({ ...original,
+        spawnSync(file, args, options) {
+          const triageStep = ${failure === "export"
+            ? 'file === "git" && args.includes("archive")'
+            : 'file === "/usr/bin/env" && args.includes("/usr/bin/bwrap")'};
+          if (triageStep && existsSync(${JSON.stringify(broken)})) {
+            return { status: 1, stdout: "", stderr: "simulated ${failure} failure" };
+          }
+          return original.spawnSync(file, args, options);
+        },
+      }));`);
+
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    heldPass(fixture, 1);
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
+      ok: false, failure: "infrastructure", error: expect.stringContaining(`simulated ${failure} failure`),
+    } });
+    expect(fixture.status()).toContain(`Hold: ${fixture.id}: triage infrastructure`);
+    expect(published()).toContain(`${fixture.id}: triage infrastructure`);
+    expect(existsSync(join(fixture.root, "builder-finished"))).toBe(false);
+
+    rmSync(broken);
+    fixture.retry(fixture.id);
+    expect(fixture.pass(1)).toContain("transport failure; waiting for 24 h");
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
+      ok: false, failure: "transport", error: expect.stringContaining("fixture adapter crashed"),
+    } });
+    expect(published()).not.toContain("triage infrastructure");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("triage selftest runs the source with a throwaway HOME", () => {
   const fixture = runner();
   try {
