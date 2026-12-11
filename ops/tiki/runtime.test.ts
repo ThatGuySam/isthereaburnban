@@ -143,7 +143,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
   };
 }
 
-test("triage imports the base adapter with isolated HOME and environment", () => {
+test("triage imports the base adapter through the gate sandbox", () => {
   const fixture = runner();
   try {
     const adapter = join(fixture.checkout, "src/worker/sources/triage-fixture.ts");
@@ -152,11 +152,22 @@ test("triage imports the base adapter with isolated HOME and environment", () =>
       import { existsSync, writeFileSync } from "node:fs";
       import { join } from "node:path";
       writeFileSync(join(process.env.HOME, "triage-marker"), "adapter imported");
+      function writable(path) {
+        try {
+          writeFileSync(path, "write probe");
+          return true;
+        } catch (error) {
+          if (error.code !== "EROFS") throw error;
+          return false;
+        }
+      }
       export const evidence = [
         "base adapter",
         process.env.TRIAGE_CANARY ?? "canary absent",
         existsSync(".dev.vars") ? "dev vars present" : "dev vars absent",
         existsSync("uncommitted.txt") ? "uncommitted file present" : "uncommitted file absent",
+        writable("triage-marker") ? "checkout writable" : "checkout read-only",
+        writable("node_modules/triage-marker") ? "dependencies writable" : "dependencies read-only",
       ].join(", ");
     `);
     writeFileSync(script, `
@@ -174,7 +185,8 @@ test("triage imports the base adapter with isolated HOME and environment", () =>
     expect(existsSync(join(fixture.root, "home", "triage-marker"))).toBe(false);
     expect(output).not.toContain("outside-triage-canary");
     expect(fixture.handoff("handoffs").localRun).toEqual({
-      ok: false, failure: "roster", error: "base adapter, canary absent, dev vars absent, uncommitted file absent",
+      ok: false, failure: "roster",
+      error: "base adapter, canary absent, dev vars absent, uncommitted file absent, checkout read-only, dependencies read-only",
     });
   } finally {
     fixture.cleanup();
