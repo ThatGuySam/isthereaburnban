@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { SourceHealth } from "../../src/shared/types";
+import { localClock } from "../../src/worker/sources/lib/dates";
 import type { Cadence } from "../../src/worker/sources/types";
 
 export const failures = [
@@ -343,6 +344,23 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     probes++;
     return true;
   };
+  const deferUntilPublication = (handoff: Handoff) => {
+    const { cadence } = handoff;
+    if (cadence.kind !== "daily") return false;
+    const now = effects.now();
+    const firstMinute = cadence.hours[0] * 60;
+    if (localClock(new Date(now), cadence.zone).minute >= firstMinute) return false;
+
+    // Walk UTC minutes so a skipped or repeated local hour resolves to the first eligible instant.
+    const minuteMs = 60_000;
+    let opening = Math.floor(now / minuteMs) * minuteMs;
+    do {
+      opening += minuteMs;
+    } while (localClock(new Date(opening), cadence.zone).minute < firstMinute);
+    handoff.nextAttemptAt = iso(opening);
+    effects.save(handoff);
+    return true;
+  };
   let handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
   let sources: CoverageSource[];
   try {
@@ -394,6 +412,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       effects.save(handoff);
       continue;
     }
+    if (deferUntilPublication(handoff)) continue;
     if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
         effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
     if (!takeProbe()) continue;
@@ -423,6 +442,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     }
     if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
+    if (deferUntilPublication(handoff)) continue;
 
     if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
     effects.save(handoff);

@@ -20,8 +20,8 @@ function cedar(overrides: Partial<CoverageSource> = {}): CoverageSource {
   };
 }
 
-function harness(source = cedar()) {
-  let now = NOW;
+function harness(source = cedar(), initialTime = NOW) {
+  let now = initialTime;
   let sources = [source];
   let nextCoverage: CoverageSource[] | undefined;
   let buildResult: BuildResult = { kind: "failed", reason: "Test failed" };
@@ -130,6 +130,85 @@ describe("handoff eligibility", () => {
 });
 
 describe("a pass with injected coverage, git and mq2 effects", () => {
+  const publicationWindows: [string, number, string][] = [
+    ["2026-03-08T06:40:00Z", 8, "2026-03-08T12:00:00.000Z"],
+    ["2026-03-08T06:40:00Z", 2, "2026-03-08T07:00:00.000Z"],
+    ["2026-03-09T04:00:00Z", 8, "2026-03-09T12:00:00.000Z"],
+  ];
+  test.each(publicationWindows)("daily builds wait for the local publication window (%s, hour %i)", async (at, hour, opening) => {
+    const now = Date.parse(at);
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [hour, 11, 15] },
+      failedSince: at, lastAttemptedAt: at,
+    }), now);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.item()).toMatchObject({ status: "open", attempts: [], nextAttemptAt: opening });
+
+    run.delay((Date.parse(opening) - now) / HOUR);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "triage", "build"]);
+    expect(run.item()?.attempts).toHaveLength(1);
+  });
+
+  test("a daily backoff moves forward past fall-back and never runs early", async () => {
+    const now = Date.parse("2026-10-31T12:00:00Z");
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] },
+      failedSince: iso(now), lastAttemptedAt: iso(now),
+    }), now);
+    await run.run({ maxPerPass: 0 });
+    const handoff = run.item()!;
+    handoff.attempts = [1, 2].map((n) => ({ n, at: iso(now), builder: "builder.log", gate: null, review: null }));
+    handoff.nextAttemptAt = iso(now + 24 * HOUR);
+    run.effects.save(handoff);
+
+    run.delay(1);
+    await run.run();
+    expect(run.item()?.nextAttemptAt).toBe(handoff.nextAttemptAt);
+
+    run.delay(23);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "snapshot"]);
+    expect(run.item()).toMatchObject({
+      status: "open", attempts: handoff.attempts, nextAttemptAt: "2026-11-01T13:00:00.000Z",
+    });
+
+    run.delay(1);
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(3);
+  });
+
+  test("a daily builder waits when triage crosses local midnight", async () => {
+    const at = "2026-12-12T04:59:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+    const triage = run.effects.triage;
+    run.effects.triage = async (handoff) => {
+      run.delay(2 / 60);
+      return triage(handoff);
+    };
+
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "triage"]);
+    expect(run.item()).toMatchObject({ attempts: [], nextAttemptAt: "2026-12-12T13:00:00.000Z" });
+  });
+
+  test("an already built daily candidate can resume before publication", async () => {
+    const at = "2026-12-12T06:40:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+    run.effects.resume = () => true;
+    run.effects.build = async () => ({ kind: "accepted", commit: "fix" });
+    await run.run();
+    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.item()).toMatchObject({ status: "accepted", commit: "fix", attempts: [] });
+  });
+
   test("dry run records triage and explains the build without effects past triage", async () => {
     const run = harness();
     await run.run({ dryRun: true, autoDeploy: true, source: id });
