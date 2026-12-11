@@ -352,7 +352,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     const { cadence } = handoff;
     if (cadence.kind !== "daily") return false;
     const now = effects.now();
-    const firstMinute = cadence.hours[0] * 60;
+    const firstMinute = Math.min(...cadence.hours) * 60;
     const clock = new Intl.DateTimeFormat("sv-SE", {
       timeZone: cadence.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     });

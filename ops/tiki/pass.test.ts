@@ -151,6 +151,22 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.item()?.attempts).toHaveLength(1);
   });
 
+  test("daily builds open at the earliest listed hour", async () => {
+    const at = "2026-12-12T12:45:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [15, 8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+
+    await run.run();
+    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.item()?.nextAttemptAt).toBe("2026-12-12T13:00:00.000Z");
+
+    run.delay(0.25);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "triage", "build"]);
+  });
+
   test("a daily backoff moves forward past fall-back and never runs early", async () => {
     const now = Date.parse("2026-10-31T12:00:00Z");
     const run = harness(cedar({
