@@ -36,7 +36,7 @@ Run `ops/tiki/repair selftest` on Tiki to check the builder, reviewer, and execu
 
 Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes. The next builder prompt labels the previous attempt's reviewer reasons and gate summary as untrusted data. Each entry is limited to 512 characters and the feedback block is capped at 4 KiB. The runner takes executed-gate failure summaries from the trusted gate's result directory. To add guidance for the builder, write `$STATE/notes/<id>.md` using the source ID or promotion tag. The prompt includes up to the first 8 KiB of that file.
 
-After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and seat-limit retry count and make it eligible immediately. The runner refuses the reset while that handoff has an active mq2 job.
+After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and seat-limit retry count. The runner refuses the reset while that handoff has an active mq2 job or a candidate with an unconfirmed landing.
 
 ### Reviewed landing
 
