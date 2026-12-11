@@ -35,6 +35,7 @@ function runner(now = Date.now()) {
       env: {
         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
         ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
+        TRIAGE_CANARY: "outside-triage-canary",
       },
       stdout: "pipe", stderr: "pipe",
     });
@@ -110,6 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
+    dryRun: () => run("bash", "ops/tiki/repair", "run", "--dry-run", "--source", id),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
@@ -140,6 +142,44 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
 }
+
+test("triage imports the base adapter with isolated HOME and environment", () => {
+  const fixture = runner();
+  try {
+    const adapter = join(fixture.checkout, "src/worker/sources/triage-fixture.ts");
+    const script = join(fixture.checkout, "scripts/run-source.ts");
+    writeFileSync(adapter, `
+      import { existsSync, writeFileSync } from "node:fs";
+      import { join } from "node:path";
+      writeFileSync(join(process.env.HOME, "triage-marker"), "adapter imported");
+      export const evidence = [
+        "base adapter",
+        process.env.TRIAGE_CANARY ?? "canary absent",
+        existsSync(".dev.vars") ? "dev vars present" : "dev vars absent",
+        existsSync("uncommitted.txt") ? "uncommitted file present" : "uncommitted file absent",
+      ].join(", ");
+    `);
+    writeFileSync(script, `
+      import { evidence } from "../src/worker/sources/triage-fixture";
+      console.log(JSON.stringify({ ok: false, failure: "roster", error: evidence }));
+    `);
+    fixture.git("add", "scripts/run-source.ts", "src/worker/sources/triage-fixture.ts");
+    fixture.git("commit", "-qm", "add fixture adapter");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    writeFileSync(adapter, readFileSync(adapter, "utf8").replace("base adapter", "uncommitted adapter"));
+    writeFileSync(join(fixture.checkout, ".dev.vars"), "TEST_ONLY=true\n");
+    writeFileSync(join(fixture.checkout, "uncommitted.txt"), "local only\n");
+
+    const output = fixture.dryRun();
+    expect(existsSync(join(fixture.root, "home", "triage-marker"))).toBe(false);
+    expect(output).not.toContain("outside-triage-canary");
+    expect(fixture.handoff("handoffs").localRun).toEqual({
+      ok: false, failure: "roster", error: "base adapter, canary absent, dev vars absent, uncommitted file absent",
+    });
+  } finally {
+    fixture.cleanup();
+  }
+});
 
 test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
   const fixture = runner();

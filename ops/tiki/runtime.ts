@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { USER_AGENT } from "../../src/worker/sources/lib/http";
 import type { Cadence } from "../../src/worker/sources/types";
 import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
-import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateScratch } from "./gate-sandbox";
+import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
 import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
 import { parseReview } from "./reviewer";
 import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
@@ -283,6 +283,22 @@ function coverageFailures(error?: string) {
 const lastProbe = new Map<string, number>();
 const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
 const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
+let triageBase: string | undefined;
+
+function runTriageSource(base: string, folder: string, id: string) {
+  const scratch = gateScratch(folder);
+  const checkout = join(scratch, "source");
+  try {
+    const dependencies = realpathSync(join(repo, "node_modules"));
+    exportTree(repo, base, checkout);
+    symlinkSync(dependencies, join(checkout, "node_modules"), "dir");
+    return command([...gateSandbox(scratch, checkout, dependencies, { readOnly: true }),
+      process.execPath, "scripts/run-source.ts", id], scratch);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
 async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
   const folder = sourceDir(handoff);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -304,7 +320,7 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
       bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
       error: result.ok ? undefined : result.error };
   }
-  const run = command(["bun", "scripts/run-source.ts", handoff.sourceId], repo);
+  const run = runTriageSource(triageBase ??= tip(), folder, handoff.sourceId);
   const result = run.ok ? record(JSON.parse(run.output)) : undefined;
   const localRun = result?.ok === true ? { ok: true } as const : {
     ok: false as const, error: String(result?.error ?? run.error ?? "Local source process failed"),
