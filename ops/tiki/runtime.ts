@@ -2034,7 +2034,8 @@ async function retry(id: string) {
   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
   const [handoff] = matches;
-  if (pendingFor(handoff)?.commit) throw new Error(`Cannot retry ${id} while its candidate has an unconfirmed landing`);
+  const pendingFile = pendingPath(id);
+  if (load<Pending>(pendingFile)?.commit) throw new Error(`Cannot retry ${id} while its candidate has an unconfirmed landing`);
   const receipt = recoverQueue();
   const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
   const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);
@@ -2052,7 +2053,7 @@ async function retry(id: string) {
       (handoff.status === "needs-sam" && !handoff.remoteCommit)) {
     Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
   }
-  rmSync(pendingPath(id), { force: true });
+  rmSync(pendingFile, { force: true });
   const hold = readHold<GateHold>(gateHold);
   const legacyId = !hold?.id && typeof hold?.log === "string" &&
     relative(join(state, "passes"), hold.log).match(/^[^/]+\/([^/]+)\/gate\.log$/)?.[1];
