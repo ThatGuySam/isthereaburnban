@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedPath } from "./gate";
+import { allowedPath, SHARED_CORE } from "./gate";
 import { gateScratch } from "./gate-sandbox";
 
 function withDeployGate(check: (put: (path: string, content: string) => void,
@@ -35,6 +35,25 @@ test("allowlist rejects nested ops/tiki segments", () => {
   expect(allowedPath("src/worker/sources/ops/tiki/x.test.ts")).toBe(false);
   expect(allowedPath("src/worker/sources/ia/ops/tiki")).toBe(false);
   expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
+});
+
+test("runner runtime imports stay in ops/tiki, protected core, or packages", () => {
+  const tiki = realpathSync(import.meta.dir);
+  const sources = join(tiki, "../../src/worker/sources");
+  const packages = realpathSync(join(tiki, "../../node_modules"));
+  const parser = new Bun.Transpiler({ loader: "ts" });
+  const unprotected: string[] = [];
+  for (const file of readdirSync(tiki)) {
+    if (!file.endsWith(".ts") || /[._](?:test|spec)\.ts$/.test(file)) continue;
+    for (const { path } of parser.scanImports(readFileSync(join(tiki, file), "utf8"))) {
+      const target = Bun.resolveSync(path, tiki);
+      if (target.startsWith("node:") || target.startsWith("bun:")) continue;
+      const resolved = realpathSync(target);
+      if (resolved.startsWith(`${tiki}/`) || resolved.startsWith(`${packages}/`)) continue;
+      if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
+    }
+  }
+  expect(unprotected).toEqual([]);
 });
 
 test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
