@@ -111,7 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
-    dryRun: () => run("bash", "ops/tiki/repair", "run", "--dry-run", "--source", id),
+    dryRun: () => run("bash", "ops/tiki/repair", "run", "--dry-run"),
     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
     selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
@@ -176,6 +176,34 @@ test("triage imports the base adapter with isolated HOME and environment", () =>
     expect(fixture.handoff("handoffs").localRun).toEqual({
       ok: false, failure: "roster", error: "base adapter, canary absent, dev vars absent, uncommitted file absent",
     });
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test.each([
+  ["noisy", ["adapter diagnostic", '{"ok":true}', "   "], { ok: true }],
+  ["malformed", ['{"ok":true}', "trailing noise"], { ok: false, failure: "transport", error: "Local source returned invalid JSON" }],
+])("triage parses only the last non-empty line and continues (%s)", (_, lines, expected) => {
+  const fixture = runner();
+  try {
+    const coverage = join(fixture.root, "coverage.json");
+    const { sources } = JSON.parse(readFileSync(coverage, "utf8"));
+    const second = { ...sources[0], id: "second-source", failedSince: iso(Date.now() - 9_000_000) };
+    writeFileSync(coverage, JSON.stringify({ sources: [...sources, second] }));
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
+      if (process.argv[2] === ${JSON.stringify(fixture.id)}) {
+        for (const line of ${JSON.stringify(lines)}) console.log(line);
+      } else {
+        console.log('{"ok":true}');
+      }
+    `);
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "set triage fixture output");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+
+    expect(fixture.dryRun()).toContain("second-source: local run passed");
+    expect(fixture.handoff("handoffs").localRun).toEqual(expected);
   } finally {
     fixture.cleanup();
   }
