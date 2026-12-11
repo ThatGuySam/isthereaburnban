@@ -553,6 +553,19 @@ describe("static gate with injected git diffs", () => {
     expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("data extension") });
   });
 
+  test("static gate reserves module stems from the base tree", () => {
+    const module = "src/worker/sources/lib/helper";
+    const data = "src/worker/sources/ct/zone-data";
+    for (const path of [`${module}/index.ts`, `${data}.ts`, `${data}/nested/index.ts`]) {
+      const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+        if (args[0] === "ls-tree" && args.includes("base")) return `${module}.ts\0${data}.json\0`;
+        if (args.includes("--raw")) return `:000000 100644 000000 222222 A\0${path}\0`;
+        return "";
+      });
+      expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining(path) });
+    }
+  });
+
   test("comments cannot replace validation", () => {
     const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
       ? raw + "src/worker/sources/ia/county-status.ts\0"
@@ -595,6 +608,7 @@ test("static gate passes a dated fixture, regression test and repair-log entry t
     "docs/fetchers-log.md",
   ];
   const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+    if (args[0] === "ls-tree") return `${paths[0]}\0`;
     if (args.includes("--raw")) return paths.map((path, index) =>
       `${index === 2 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
     if (args.at(-1)?.endsWith("README.md")) return "+2026-12-10 https://county.example/current\n";

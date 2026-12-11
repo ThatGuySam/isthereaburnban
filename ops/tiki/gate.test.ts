@@ -38,6 +38,20 @@ test("allowlist rejects nested ops/tiki segments", () => {
   expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
 });
 
+test("allowlist accepts only TypeScript source and the existing fixture data extensions", () => {
+  const sources = "src/worker/sources/";
+  for (const path of [
+    "lib/http.tsx", "lib/http.jsx", "lib/http.js", "state.tsx", "lib/http/index.ts", "state/index.ts",
+    "ct/fire-danger.mjs", "ct/fire-danger.cjs", "ct/fire-danger.mts", "ct/fire-danger.cts",
+    "ct/fire-danger.json", "ct/fire-danger.json5", "ct/fire-danger.node", "ct/fire-danger.wasm",
+    "ct/fire-danger.sh", "ct/fire-danger", "xx/fixtures/helper.ts", "xx/fixtures/helper.js",
+    "xx/fixtures/page.json5", "xx/fixtures/page.svg",
+  ]) expect(allowedPath(sources + path), path).toBe(false);
+  for (const path of ["xx/new-source.ts", "xx/new-source.test.ts",
+    ...["html", "json", "txt", "xml", "csv", "pdf", "md"].map((ext) => `xx/fixtures/page.${ext}`),
+  ]) expect(allowedPath(sources + path), path).toBe(true);
+});
+
 test("runner runtime imports stay in ops/tiki, shared core, or packages and shared core stays closed", () => {
   const tiki = realpathSync(import.meta.dir);
   const sources = join(tiki, "../../src/worker/sources");

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync,
   rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { agentInstructionPath, allowedPath, checked, gitArgs } from "./gate";
+import { agentInstructionPath, allowedPath, baseSourcePaths, checked, gitArgs } from "./gate";
 
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_ENTRIES = 10_000;
@@ -89,6 +89,7 @@ export function builderFiles(root: string, importing?: ImportEntries) {
 export function importBuilderFiles(root: string, dependencies: string, base: Map<string, FileHash>, candidate: string) {
   const changes = new Map<string, Buffer | undefined>();
   const directories = new Set<string>();
+  const basePaths = baseSourcePaths(base.keys());
   for (const path of base.keys()) {
     for (let directory = dirname(path); directory !== "." && !directories.has(directory); directory = dirname(directory)) {
       directories.add(directory);
@@ -97,7 +98,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
   let bytesChanged = 0;
   function change(path: string, bytes?: Buffer) {
     if (bytes && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
-    if (!allowedPath(path)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
+    if (!allowedPath(path, basePaths)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
     bytesChanged += (bytes?.length ?? 0) + (base.get(path)?.size ?? 0);
     if (bytesChanged > MAX_BYTES) throw new BuilderOutputError("Builder changes exceed 16 MiB");
     changes.set(path, bytes);
