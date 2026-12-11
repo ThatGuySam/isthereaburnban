@@ -97,9 +97,9 @@ const stem = (path: string) => path.slice(0, path.length - extname(path).length)
 export function baseSourcePaths(paths: Iterable<string>) {
   const files = new Set(PROTECTED_SOURCE_FILES);
   for (const path of paths) {
-    if (path.startsWith(SOURCE_DIRECTORY) && MODULE_EXTENSION.test(path)) files.add(path.slice(SOURCE_DIRECTORY.length));
+    if (path.startsWith(SOURCE_DIRECTORY)) files.add(path.slice(SOURCE_DIRECTORY.length));
   }
-  return { files, stems: new Set([...files].map(stem)) };
+  return { files, stems: new Set([...files].filter((path) => MODULE_EXTENSION.test(path)).map(stem)) };
 }
 
 const protectedSourcePaths = baseSourcePaths([]);
