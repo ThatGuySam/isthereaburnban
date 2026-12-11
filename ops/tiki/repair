@@ -12,7 +12,7 @@ timer=itabb-repair.timer
 service=itabb-repair.service
 
 usage() {
-  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair selftest [--seat builder|reviewer|gate]' '       repair retry ID' '       repair deploy [--force-reviewed COMMIT]'
+  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair selftest [--seat builder|reviewer|gate|triage]' '       repair retry ID' '       repair deploy [--force-reviewed COMMIT]'
 }
 
 action=${1:-help}
@@ -20,7 +20,7 @@ if (($#)); then shift; fi
 case "$action" in
   run|deploy|selftest|retry)
     if [[ $action == selftest ]] && (($#)) &&
-        { (($# != 2)) || [[ $1 != --seat || ! $2 =~ ^(builder|reviewer|gate)$ ]]; }; then
+        { (($# != 2)) || [[ $1 != --seat || ! $2 =~ ^(builder|reviewer|gate|triage)$ ]]; }; then
       usage >&2; exit 2
     fi
     if [[ $action == run && ${1:-} == --scheduled ]]; then
