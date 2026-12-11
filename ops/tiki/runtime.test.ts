@@ -209,6 +209,29 @@ test.each([
   }
 });
 
+test("triage selftest runs the source with a throwaway HOME", () => {
+  const fixture = runner();
+  try {
+    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
+      import { writeFileSync } from "node:fs";
+      import { join } from "node:path";
+      const home = process.env.HOME;
+      writeFileSync(join(home, "triage-selftest-marker"), "writable HOME");
+      const ok = home.startsWith(${JSON.stringify(join(fixture.state, "passes") + "/")}) &&
+        process.env.TRIAGE_CANARY === undefined && process.argv[2] === "nws-fire-weather";
+      console.log(JSON.stringify(ok ? { ok } : { ok, error: "Unexpected live probe environment" }));
+    `);
+    fixture.git("add", "scripts/run-source.ts");
+    fixture.git("commit", "-qm", "add triage selftest fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+
+    expect(fixture.selftest("--seat", "triage")).toContain("PASS triage live source nws-fire-weather");
+    expect(existsSync(join(fixture.root, "home", "triage-selftest-marker"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
   const fixture = runner();
   try {

@@ -1213,6 +1213,15 @@ async function startGateSelftest(folder: string, adopted: boolean) {
   return finishSelftest(receipt, adopted);
 }
 
+function triageSelftest() {
+  const folder = join(pass, "selftest-triage");
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const id = "nws-fire-weather";
+  const result = localTriageResult(folder, id);
+  if (!result.ok) throw new Error(`FAIL triage live source ${id}: ${result.error}`);
+  console.log(`PASS triage live source ${id}`);
+}
+
 async function selftest(seat?: SelftestSeat) {
   const queued = recoverQueue();
   const stage = queued?.stage;
@@ -2102,10 +2111,11 @@ export async function main(args: string[]) {
   if (action === "selftest") {
     if (!flags.length) return selftest();
     const [option, seat] = flags;
-    if (flags.length === 2 && option === "--seat" && (seat === "builder" || seat === "reviewer" || seat === "gate")) {
-      return selftest(seat);
+    if (flags.length === 2 && option === "--seat") {
+      if (seat === "triage") return triageSelftest();
+      if (seat === "builder" || seat === "reviewer" || seat === "gate") return selftest(seat);
     }
-    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate]");
+    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate|triage]");
   }
   if (action === "retry" && flags.length === 1) return retry(flags[0]);
   if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status, selftest, retry ID or deploy");
