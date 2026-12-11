@@ -2142,6 +2142,43 @@ test("a real registry demotion selects the manual gate and lands as manual", () 
   }
 });
 
+test("an ignored candidate file stops before review", () => {
+  const fixture = runner();
+  try {
+    const path = "src/worker/sources/ia/fixtures/2026-12-10.html";
+    writeFileSync(join(fixture.checkout, ".gitignore"), `/node_modules\n/${path}\n`);
+    fixture.git("add", ".gitignore");
+    fixture.git("commit", "-qm", "Ignore the candidate fixture");
+    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    fixture.pass();
+    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", note: expect.stringContaining("ignored") });
+    expect(fixture.handoff("handoffs").note).toContain(path);
+    expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\n");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("landing stops before committing if the staged tree changed after review", () => {
+  const fixture = runner();
+  try {
+    landCandidate(fixture, "exit 96", `
+      for candidate in "$HOME"/Code/.itabb-repair/*-candidate; do
+        echo 'changed after review' >> "$candidate/docs/fetchers-log.md"
+        git -C "$candidate" add -- docs/fetchers-log.md
+      done
+      echo live > "$5/result"
+      echo q2
+    `);
+    fixture.pass();
+    expect(existsSync(join(fixture.root, "local-sha"))).toBe(false);
+    expect(fixture.handoff("handoffs").note).toBe("Staged tree changed after review");
+  } finally {
+    fixture.cleanup();
+  }
+});
+
 test("landing mismatch requires a manual override naming the reviewed deploy tip", () => {
   const fixture = runner();
   try {
