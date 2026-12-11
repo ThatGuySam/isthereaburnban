@@ -77,3 +77,11 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 - Fix 14 (`6fd8287..7fd199e`). Opus round 15 ACCEPT on `7fd199e` (`38-qa15-wp-c.out.md`). Tests: runner 223 pass, filtered suite 910 pass, tsc clean. Live selftest all seats PASS on `7fd199e`.
 - Merged `0623fe9` into `v2-cloudflare`, pushed. `repair attach` done; a pass started 21:13 UTC. Builds left today 0/6, so only the pending CT candidate (approved tree `bc9080fd`) can move: gate → landing → AUTO_DEPLOY.
 - Open non-blocking: refuse `retry` while `pending.commit` is set (QA15 note 1); held tree keeps refund (note 2).
+
+### 2026-12-11 08:30 UTC — runner rounds 16–20, accepted and merged
+- First live build (CT, 06:40 UTC = 01:40 ET) rejected by the real reviewer: page still showed the previous day's report. Fix 15: daily sources build only from their earliest cadence hour in their zone; builder must report stale captures.
+- Rounds 16–19 each found a real way for a landed candidate to get code run unsandboxed or loaded instead of reviewed code: runner import from `lib/dates.ts` (fix 16), triage running adapters unsandboxed (fix 17, now in `gateSandbox` on an export), `lib/http.tsx` shadowing (fix 18, confirmed on Tiki), planted `src/worker/sources/node_modules/zod` (confirmed). Fix 19 replaced the denylist with a positive path grammar and dropped `git add -f`.
+- Opus round 20 ACCEPT on `3a6cba9` (`48-qa20-wp-c.out.md`); tests 249 / 910 / tsc clean; live selftest all seats PASS. Merged `86219ab` into `v2-cloudflare` and pushed; timer still attached.
+- Live: AK `ak-dnr-permit-zones` escalated needs-Sam by its builder (page identical to Nov 24 fixture, layer edited Sep 15, beyond 48 h freshness; no explicit current statement). MS also needs Sam. CT open, attempt 2 of 3; next attempt 2026-12-12 06:47 UTC is deferred by the window to 13:00 UTC (08:00 ET).
+- First landing still needs the tree approval in `$STATE/approve/<id>`; orchestrator approves once a candidate passes review and gate (Sam authorized deploys).
+- Non-blocking from round 20: reject `dist` fixture segment; reserve base directory stems for new files; mention top-level code files in the prompt.
