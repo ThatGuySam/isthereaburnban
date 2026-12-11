@@ -38,7 +38,7 @@ test("allowlist rejects nested ops/tiki segments", () => {
   expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
 });
 
-test("runner runtime imports stay in ops/tiki, protected core, or packages", () => {
+test("runner runtime imports stay in ops/tiki, shared core, or packages and shared core stays closed", () => {
   const tiki = realpathSync(import.meta.dir);
   const sources = join(tiki, "../../src/worker/sources");
   const packages = realpathSync(join(tiki, "../../node_modules"));
@@ -52,6 +52,14 @@ test("runner runtime imports stay in ops/tiki, protected core, or packages", () 
       const resolved = realpathSync(target);
       if (resolved.startsWith(`${tiki}/`) || resolved.startsWith(`${packages}/`)) continue;
       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
+    }
+  }
+  for (const file of SHARED_CORE) {
+    const source = join(sources, file);
+    for (const { path } of parser.scanImports(readFileSync(source, "utf8"))) {
+      if (!path.startsWith(".")) continue;
+      const resolved = realpathSync(Bun.resolveSync(path, dirname(source)));
+      if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`shared core ${file} imports ${path}`);
     }
   }
   expect(unprotected).toEqual([]);

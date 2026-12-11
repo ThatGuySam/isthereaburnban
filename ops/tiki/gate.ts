@@ -87,8 +87,9 @@ function outsideChangedPaths(files: string[], paths: string[]) {
   return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
 }
 
-export const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
-  "failure.ts", "lib/http.ts", "merge.ts"]);
+export const SHARED_CORE = new Set(["lib/http.ts"]);
+const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", "schedule.ts", "monitor.ts",
+  "types.ts", "failure.ts", "merge.ts"]);
 
 const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
 export function agentInstructionPath(path: string) {
@@ -99,7 +100,7 @@ export function allowedPath(path: string) {
   if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
   const relative = path.replace(/^src\/worker\/sources\//, "");
   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
-    (relative !== path && !SHARED_CORE.has(relative) &&
+    (relative !== path && !PROTECTED_SOURCE_FILES.has(relative) &&
       /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
 }
 
