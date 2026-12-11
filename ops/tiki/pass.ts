@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { SourceHealth } from "../../src/shared/types";
-import { localClock } from "../../src/worker/sources/lib/dates";
 import type { Cadence } from "../../src/worker/sources/types";
 
 export const failures = [
@@ -155,6 +154,11 @@ function slots(cadence: Cadence, first: number, last: number, limit: number, inc
 export function hasScheduledAttempt(cadence: Cadence, after: number, through: number) {
   const nextRun = (hourlyRun(after) + 1) * HOUR + CRON_OFFSET;
   return slots(cadence, nextRun, through, 1, false) > 0;
+}
+
+function localMinute(clock: Intl.DateTimeFormat, at: number) {
+  const [hour, minute] = clock.format(at).split(":").map(Number);
+  return hour * 60 + minute;
 }
 
 export function ready(source: CoverageSource, now: number): boolean {
@@ -349,14 +353,17 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     if (cadence.kind !== "daily") return false;
     const now = effects.now();
     const firstMinute = cadence.hours[0] * 60;
-    if (localClock(new Date(now), cadence.zone).minute >= firstMinute) return false;
+    const clock = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: cadence.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    if (localMinute(clock, now) >= firstMinute) return false;
 
     // Walk UTC minutes so a skipped or repeated local hour resolves to the first eligible instant.
     const minuteMs = 60_000;
     let opening = Math.floor(now / minuteMs) * minuteMs;
     do {
       opening += minuteMs;
-    } while (localClock(new Date(opening), cadence.zone).minute < firstMinute);
+    } while (localMinute(clock, opening) < firstMinute);
     handoff.nextAttemptAt = iso(opening);
     effects.save(handoff);
     return true;

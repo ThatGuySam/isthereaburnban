@@ -87,7 +87,7 @@ function outsideChangedPaths(files: string[], paths: string[]) {
   return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
 }
 
-const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
+export const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
   "failure.ts", "lib/http.ts", "merge.ts"]);
 
 const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
