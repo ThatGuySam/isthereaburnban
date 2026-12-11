@@ -52,6 +52,7 @@ function runner(now = Date.now()) {
     put(join(checkout, ".gitignore"), "/node_modules\n");
     put(join(checkout, "docs/fetchers-log.md"), "## Repairs\n");
     put(join(checkout, "src/worker/sources/obsolete.ts"), "export {};\n");
+    put(join(checkout, "src/worker/sources/ia/cedar.ts"), "export {};\n");
     mkdirSync(join(checkout, "node_modules"));
     put(join(userHome, "Code/isthereaburnban/package.json"), "{}\n");
     put(join(state, "digest/last-sent"), day(now));
@@ -355,7 +356,7 @@ case "$1" in
       folder=src/worker/sources/ia
       mkdir -p "$folder/fixtures"
       echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
-      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/README.md"
+      echo '2026-12-10 https://example.invalid/cedar' > "$folder/fixtures/readme.md"
       echo 'export const caseName = "fixture";' > "$folder/source.test.ts"
       echo '- 2026-12-10 ia-cedar-ema: parser repair. lesson: roster' >> docs/fetchers-log.md
       echo 'builder completed' > "$output"
@@ -1311,6 +1312,17 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
   }
 });
 
+test("the builder prompt describes the candidate path grammar", () => {
+  const prompt = readFileSync(join(import.meta.dir, "prompts/builder.md"), "utf8");
+  expect(prompt).toContain("`^[a-z0-9][a-z0-9-]*$`");
+  expect(prompt).toContain("directories already in the base tree");
+  expect(prompt).toContain("directly under an existing adapter directory");
+  expect(prompt).toContain("`^[a-z0-9][a-z0-9._-]*$`");
+  expect(prompt).toContain("`package.json`, `tsconfig.json`, `jsconfig.json`, and `bunfig.toml`");
+  expect(prompt).toContain("Paths containing a `node_modules` segment are forbidden.");
+  expect(prompt).toContain("`src/data/states.json` and `docs/fetchers-log.md`");
+});
+
 test("the daily builder prompt requires a current local report and rejects clock rollback", () => {
   const now = Date.parse("2026-12-12T02:40:00Z");
   const fixture = runner(now);
@@ -1340,7 +1352,7 @@ test.each(["review rejection", "executed gate failure", "untrusted gate failure 
     try {
       const now = Date.now();
       fixture.clock(0, now);
-      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/README.md"' : ":";
+      const change = scenario === "static gate failure" ? 'rm "$folder/fixtures/readme.md"' : ":";
       const failGate = scenario.includes("gate failure") && scenario !== "static gate failure" ? `
         echo CANDIDATE_FAILURE > "$5/failure"
         ${scenario === "executed gate failure" ? 'echo "Regression test passed on the old parser" > "$5/trusted/failure"' : ':'}
@@ -1805,6 +1817,7 @@ test.each(["review", "gate", "landing"])("a launcher hold lets an already-built 
 
 test.each([
   ["new Git metadata", 'mkdir .git; echo changed > .git/config', "outside the allowlist"],
+  ["a new source directory", 'mkdir src/worker/sources/newdir; touch src/worker/sources/newdir/a.ts', "outside the allowlist"],
   ["ignored file", 'echo scratch > .ignored', "outside the allowlist"],
   ["outside edit", 'echo changed >> ops/tiki/repair', "outside the allowlist"],
   ["outside deletion", 'rm ops/tiki/repair', "outside the allowlist"],

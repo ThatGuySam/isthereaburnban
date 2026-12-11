@@ -33,23 +33,45 @@ function withDeployGate(check: (put: (path: string, content: string) => void,
 }
 
 test("allowlist rejects nested ops/tiki segments", () => {
-  expect(allowedPath("src/worker/sources/ops/tiki/x.test.ts")).toBe(false);
-  expect(allowedPath("src/worker/sources/ia/ops/tiki")).toBe(false);
-  expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
+  const base = baseSourcePaths(["src/worker/sources/ops/tiki/base.ts", "src/worker/sources/ia/ops/source.ts"]);
+  expect(allowedPath("src/worker/sources/ops/tiki/x.test.ts", base)).toBe(false);
+  expect(allowedPath("src/worker/sources/ia/ops/tiki", base)).toBe(false);
+  expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts", base)).toBe(true);
 });
 
 test("allowlist accepts only TypeScript source and the existing fixture data extensions", () => {
   const sources = "src/worker/sources/";
+  const base = baseSourcePaths([sources + "xx/source.ts"]);
   for (const path of [
     "lib/http.tsx", "lib/http.jsx", "lib/http.js", "state.tsx", "lib/http/index.ts", "state/index.ts",
     "ct/fire-danger.mjs", "ct/fire-danger.cjs", "ct/fire-danger.mts", "ct/fire-danger.cts",
     "ct/fire-danger.json", "ct/fire-danger.json5", "ct/fire-danger.node", "ct/fire-danger.wasm",
     "ct/fire-danger.sh", "ct/fire-danger", "xx/fixtures/helper.ts", "xx/fixtures/helper.js",
     "xx/fixtures/page.json5", "xx/fixtures/page.svg",
-  ]) expect(allowedPath(sources + path), path).toBe(false);
+  ]) expect(allowedPath(sources + path, base), path).toBe(false);
   for (const path of ["xx/new-source.ts", "xx/new-source.test.ts",
     ...["html", "json", "txt", "xml", "csv", "pdf", "md"].map((ext) => `xx/fixtures/page.${ext}`),
-  ]) expect(allowedPath(sources + path), path).toBe(true);
+  ]) expect(allowedPath(sources + path, base), path).toBe(true);
+});
+
+test("allowlist enforces the base-tree path grammar for new files", () => {
+  const sources = "src/worker/sources/";
+  const base = baseSourcePaths(["ct/fire-danger.ts", "ct/fixtures/README.md", "ct/nested/Fire.ts",
+    "ia/cedar.ts", "ct/node_modules/existing.ts", "ct/zone-data.json"].map((path) => sources + path));
+  const rejected = [
+    "node_modules/zod/index.ts", "node_modules/zod.ts", "ct/node_modules/x/index.ts", "ct/node_modules/existing.ts",
+    "xx/fixtures/package.json", "ct/fixtures/package.json", "ct/fixtures/nested/tsconfig.json",
+    "ct/fixtures/jsconfig.json", "ct/fixtures/bunfig.toml", "xx/fixtures/page.html",
+    "x.d.ts", "ct/index.ts", "ct/index.test.ts", "newdir/a.ts", "ct/Fire.ts",
+    "ct/fixtures/README-new.md", "ct/fixtures/day..old.html", "ct/fixtures/a..b/day.html",
+    "ct/nested/fixtures/capture.html", "ct/nested/newdir/a.ts", "ct/zone-data.ts",
+  ];
+  expect(rejected.filter((path) => allowedPath(sources + path, base))).toEqual([]);
+  for (const path of [
+    "ct/fire-danger.ts", "ct/fire-danger-split.ts", "ct/fire-danger-split.test.ts", "ct/nested/split.ts",
+    "ct/nested/Fire.ts", "ct/fixtures/README.md", "ct/fixtures/fire-danger-2026-12-11.html",
+    "ia/fixtures/county_1/day.2/cedar-2026-12-11.html", "ia/fixtures/readme.md",
+  ]) expect(allowedPath(sources + path, base), path).toBe(true);
 });
 
 test("allowlist preserves existing fixtures that share a module stem", () => {
