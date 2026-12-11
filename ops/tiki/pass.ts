@@ -61,7 +61,7 @@ export type Probe = {
   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
   requestedUrl?: string; userAgent?: string; error?: string;
 };
-type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
+type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure | "infrastructure" };
 export type Handoff = {
   schema: 1; key: string; sourceId: string; state: string; mode: CoverageSource["mode"];
   cadence: Cadence; sourceUrl?: string; officialUrl?: string; adapterFiles: string[];
@@ -69,7 +69,7 @@ export type Handoff = {
   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
   seatLimitRetries?: string[];
-  probe?: Probe; localRun?: LocalResult; triagedAt?: string;
+  probe?: Probe; localRun?: LocalResult; triagedAt?: string; triageHeldAt?: string;
   history: Omit<Handoff, "history">[];
   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
   remoteCommit?: string;
@@ -113,6 +113,16 @@ export type PassOptions = {
   source?: string; dryRun: boolean; autoDeploy: boolean; maxPerPass: number; maxPerDay: number;
 };
 
+export function recordTriage(handoff: Handoff, result: Awaited<ReturnType<PassEffects["triage"]>>, now: number) {
+  Object.assign(handoff, result, { triagedAt: iso(now) });
+  if (!result.localRun.ok && result.localRun.failure === "infrastructure") {
+    handoff.triageHeldAt ??= handoff.triagedAt;
+    handoff.nextAttemptAt = iso(now + HOUR);
+  } else {
+    delete handoff.triageHeldAt;
+  }
+}
+
 function failureOf(source: CoverageSource): Failure {
   return source.failure ?? classifyFailure(source.error ?? "", source.sourceUrl);
 }
@@ -154,6 +164,11 @@ function slots(cadence: Cadence, first: number, last: number, limit: number, inc
 export function hasScheduledAttempt(cadence: Cadence, after: number, through: number) {
   const nextRun = (hourlyRun(after) + 1) * HOUR + CRON_OFFSET;
   return slots(cadence, nextRun, through, 1, false) > 0;
+}
+
+function localMinute(clock: Intl.DateTimeFormat, at: number) {
+  const [hour, minute] = clock.format(at).split(":").map(Number);
+  return hour * 60 + minute;
 }
 
 export function ready(source: CoverageSource, now: number): boolean {
@@ -343,6 +358,26 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     probes++;
     return true;
   };
+  const deferUntilPublication = (handoff: Handoff) => {
+    const { cadence } = handoff;
+    if (cadence.kind !== "daily") return false;
+    const now = effects.now();
+    const firstMinute = Math.min(...cadence.hours) * 60;
+    const clock = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: cadence.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    if (localMinute(clock, now) >= firstMinute) return false;
+
+    // Walk UTC minutes so a skipped or repeated local hour resolves to the first eligible instant.
+    const minuteMs = 60_000;
+    let opening = Math.floor(now / minuteMs) * minuteMs;
+    do {
+      opening += minuteMs;
+    } while (localMinute(clock, opening) < firstMinute);
+    handoff.nextAttemptAt = iso(opening);
+    effects.save(handoff);
+    return true;
+  };
   let handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
   let sources: CoverageSource[];
   try {
@@ -389,17 +424,25 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
 
   for (const handoff of candidates) {
     if (!inTime() || workBlocked()) break;
-    if (!options.dryRun && effects.resume?.(handoff)) {
-      await finishBuild(handoff, effects.build, effects.now);
-      effects.save(handoff);
-      continue;
+    if (effects.resume?.(handoff)) {
+      if (!options.dryRun) {
+        await finishBuild(handoff, effects.build, effects.now);
+        effects.save(handoff);
+        continue;
+      }
+      if (handoff.cadence.kind === "daily") continue;
     }
+    if (deferUntilPublication(handoff)) continue;
     if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
         effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
     if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
-    Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
+    recordTriage(handoff, triage, effects.now());
     effects.save(handoff);
+    if (handoff.triageHeldAt) {
+      effects.print(`${handoff.sourceId}: triage infrastructure hold`);
+      continue;
+    }
     if (triage.localRun.ok) {
       handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
       effects.save(handoff);
@@ -423,6 +466,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
     }
     if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
+    if (deferUntilPublication(handoff)) continue;
 
     if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
     effects.save(handoff);

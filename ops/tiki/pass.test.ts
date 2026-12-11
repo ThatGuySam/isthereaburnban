@@ -20,8 +20,8 @@ function cedar(overrides: Partial<CoverageSource> = {}): CoverageSource {
   };
 }
 
-function harness(source = cedar()) {
-  let now = NOW;
+function harness(source = cedar(), initialTime = NOW) {
+  let now = initialTime;
   let sources = [source];
   let nextCoverage: CoverageSource[] | undefined;
   let buildResult: BuildResult = { kind: "failed", reason: "Test failed" };
@@ -130,6 +130,104 @@ describe("handoff eligibility", () => {
 });
 
 describe("a pass with injected coverage, git and mq2 effects", () => {
+  const publicationWindows: [string, number, string][] = [
+    ["2026-03-08T06:40:00Z", 8, "2026-03-08T12:00:00.000Z"],
+    ["2026-03-08T06:40:00Z", 2, "2026-03-08T07:00:00.000Z"],
+    ["2026-03-09T04:00:00Z", 8, "2026-03-09T12:00:00.000Z"],
+  ];
+  test.each(publicationWindows)("daily builds wait for the local publication window (%s, hour %i)", async (at, hour, opening) => {
+    const now = Date.parse(at);
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [hour, 11, 15] },
+      failedSince: at, lastAttemptedAt: at,
+    }), now);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.item()).toMatchObject({ status: "open", attempts: [], nextAttemptAt: opening });
+
+    run.delay((Date.parse(opening) - now) / HOUR);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "triage", "build"]);
+    expect(run.item()?.attempts).toHaveLength(1);
+  });
+
+  test("daily builds open at the earliest listed hour", async () => {
+    const at = "2026-12-12T12:45:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [15, 8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+
+    await run.run();
+    expect(run.calls).toEqual(["snapshot"]);
+    expect(run.item()?.nextAttemptAt).toBe("2026-12-12T13:00:00.000Z");
+
+    run.delay(0.25);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "triage", "build"]);
+  });
+
+  test("a daily backoff moves forward past fall-back and never runs early", async () => {
+    const now = Date.parse("2026-10-31T12:00:00Z");
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] },
+      failedSince: iso(now), lastAttemptedAt: iso(now),
+    }), now);
+    await run.run({ maxPerPass: 0 });
+    const handoff = run.item()!;
+    handoff.attempts = [1, 2].map((n) => ({ n, at: iso(now), builder: "builder.log", gate: null, review: null }));
+    handoff.nextAttemptAt = iso(now + 24 * HOUR);
+    run.effects.save(handoff);
+
+    run.delay(1);
+    await run.run();
+    expect(run.item()?.nextAttemptAt).toBe(handoff.nextAttemptAt);
+
+    run.delay(23);
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot", "snapshot"]);
+    expect(run.item()).toMatchObject({
+      status: "open", attempts: handoff.attempts, nextAttemptAt: "2026-11-01T13:00:00.000Z",
+    });
+
+    run.delay(1);
+    await run.run();
+    expect(run.item()?.attempts).toHaveLength(3);
+  });
+
+  test("a daily builder waits when triage crosses local midnight", async () => {
+    const at = "2026-12-12T04:59:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+    const triage = run.effects.triage;
+    run.effects.triage = async (handoff) => {
+      run.delay(2 / 60);
+      return triage(handoff);
+    };
+
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "triage"]);
+    expect(run.item()).toMatchObject({ attempts: [], nextAttemptAt: "2026-12-12T13:00:00.000Z" });
+  });
+
+  test("an already built daily candidate can resume before publication", async () => {
+    const at = "2026-12-12T06:40:00.000Z";
+    const run = harness(cedar({
+      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
+      failedSince: at, lastAttemptedAt: at,
+    }), Date.parse(at));
+    run.effects.resume = () => true;
+    run.effects.build = async () => ({ kind: "accepted", commit: "fix" });
+    await run.run({ dryRun: true });
+    expect(run.item()?.nextAttemptAt).toBe(at);
+
+    await run.run();
+    expect(run.calls).toEqual(["snapshot", "snapshot"]);
+    expect(run.item()).toMatchObject({ status: "accepted", commit: "fix", attempts: [] });
+  });
+
   test("dry run records triage and explains the build without effects past triage", async () => {
     const run = harness();
     await run.run({ dryRun: true, autoDeploy: true, source: id });
@@ -455,17 +553,46 @@ describe("static gate with injected git diffs", () => {
     expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("data extension") });
   });
 
+  test("static gate rejects additions outside the base-tree path grammar", () => {
+    const path = "src/worker/sources/ct/fixtures/package.json";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return "src/worker/sources/ct/fire-danger.ts\0";
+      if (args.includes("--raw")) return `:000000 100644 000000 222222 A\0${path}\0`;
+      return "";
+    });
+    expect(result).toMatchObject({ ok: false, needsSam: true, reason: `Path outside the allowlist: ${path}` });
+  });
+
+  test("static gate reserves module stems from the base tree", () => {
+    const module = "src/worker/sources/lib/helper";
+    const data = "src/worker/sources/ct/zone-data";
+    for (const path of [`${module}/index.ts`, `${data}.ts`, `${data}/nested/index.ts`]) {
+      const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+        if (args[0] === "ls-tree" && args.includes("base")) return `${module}.ts\0${data}.json\0`;
+        if (args.includes("--raw")) return `:000000 100644 000000 222222 A\0${path}\0`;
+        return "";
+      });
+      expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining(path) });
+    }
+  });
+
   test("comments cannot replace validation", () => {
-    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-      ? raw + "src/worker/sources/ia/county-status.ts\0"
-      : "@@ -1 +1 @@\n-  throw new Error('missing table');\n+  // throw new Error('missing table');\n");
+    const path = "src/worker/sources/ia/county-status.ts";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
+      if (args.includes("--raw")) return raw + `${path}\0`;
+      return "@@ -1 +1 @@\n-  throw new Error('missing table');\n+  // throw new Error('missing table');\n";
+    });
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
   });
 
   test("rejects a per-file reduction in validation", () => {
-    const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-      ? raw + "src/worker/sources/ia/county-status.ts\0"
-      : "@@ -1 +1 @@\n-  if (!required) throw new Error('missing table');\n+  if (!required) return [];\n");
+    const path = "src/worker/sources/ia/county-status.ts";
+    const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
+      if (args.includes("--raw")) return raw + `${path}\0`;
+      return "@@ -1 +1 @@\n-  if (!required) throw new Error('missing table');\n+  if (!required) return [];\n";
+    });
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Removed validation") });
   });
 });
@@ -483,9 +610,12 @@ test("a new code failure after deploy records a regression and suppresses deploy
 });
 
 test("static gate rejects a raised staleness window", () => {
-  const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
-    ? ":100644 100644 111111 222222 M\0src/worker/sources/ia/county-status.ts\0"
-    : "@@ -1 +1 @@\n-  staleMs: 6 * 3_600_000,\n+  staleMs: 12 * 3_600_000,\n");
+  const path = "src/worker/sources/ia/county-status.ts";
+  const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+    if (args[0] === "ls-tree") return `${path}\0`;
+    if (args.includes("--raw")) return `:100644 100644 111111 222222 M\0${path}\0`;
+    return "@@ -1 +1 @@\n-  staleMs: 6 * 3_600_000,\n+  staleMs: 12 * 3_600_000,\n";
+  });
   expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("staleMs") });
 });
 
@@ -493,13 +623,14 @@ test("static gate passes a dated fixture, regression test and repair-log entry t
   const directory = "src/worker/sources/ia";
   const paths = [
     `${directory}/county-status.ts`, `${directory}/county-status.test.ts`,
-    `${directory}/fixtures/current-2026-12-10.html`, `${directory}/fixtures/README.md`,
+    `${directory}/fixtures/current-2026-12-10.html`, `${directory}/fixtures/readme.md`,
     "docs/fetchers-log.md",
   ];
   const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+    if (args[0] === "ls-tree") return `${paths[0]}\0`;
     if (args.includes("--raw")) return paths.map((path, index) =>
-      `${index === 2 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
-    if (args.at(-1)?.endsWith("README.md")) return "+2026-12-10 https://county.example/current\n";
+      `${index >= 1 && index <= 3 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
+    if (args.at(-1)?.endsWith("readme.md")) return "+2026-12-10 https://county.example/current\n";
     if (args.at(-1) === "docs/fetchers-log.md") return `+- 2026-12-10 ${id}: parser fix. lesson: roster\n`;
     return "";
   });
@@ -517,6 +648,7 @@ test("static gate escalates changes to HTTP age and referenced constants", () =>
     const removed = before.split("\n").find((line) => !after.includes(line));
     const added = after.split("\n").find((line) => !before.includes(line));
     const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
+      if (args[0] === "ls-tree") return `${path}\0`;
       if (args.includes("--raw")) return `:100644 100644 111111 222222 M\0${path}\0`;
       if (args[0] === "show") return args[1].startsWith("base:") ? before : after;
       return `@@ -1 +1 @@\n-${removed}\n+${added}\n`;
