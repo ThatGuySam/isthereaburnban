@@ -43,3 +43,9 @@ Pushed `2bf681f` to `v2-cloudflare`. The committed code and fixture diff against
 Sam specified orchestration and left model selection open. Codex coordinated and integrated, two Sol builders used Codex CLI and Claude Sonnet 5.5 used Claude Code for the read-only gate. Recheck usage before resuming.
 
 Automatic approval review stopped the production deploy before execution because changing live reporting needs explicit approval. No deployment or live recovery verified in this run. After approval, check the remote tip and deployment history, run the existing gated release, record its receipt, then compare fresh Worker attempts against this list. Keep the 15 unresolved cases and Mississippi under review.
+
+### Approved deployment
+
+Sam explicitly approved the gated production release. Starting from remote tip 9fcda9d, which differs from 2bf681f only in this handoff. Check the runner receipt and Cloudflare history before retrying.
+
+Cloudflare confirmed release of commit `9fcda9d` at 2026-12-12 04:02:48 UTC. The previous Worker was `6c028c0a-7c1f-4341-a7e3-2b77d2f0c6da`. The new Worker is `7a6d2188-e21c-417e-9409-c7268fdfa2f6`, deployment `a8888fac-54a6-4af3-9113-159ca73f0593`. Gate q8263 passed all 927 tests on automatic retry after one Iowa CPU timing failure, then passed typecheck. Build and deploy q8264 completed. Homepage returned 200 and the public coverage endpoint showed 1,116 automated sources, 1,040 healthy and 76 failing, unchanged before the first poll. All 38 tracked IDs were present. Do not repeat the deploy.
