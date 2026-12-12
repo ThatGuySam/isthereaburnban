@@ -94,3 +94,10 @@ test("NH county-pass fixtures parse below 4 ms p95 thread CPU per publisher", as
   }
   console.log(`NH county fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
 });
+
+test("Portsmouth no longer needs Drupal history metadata but still requires a unique street list", async () => {
+  const { parse, fixture } = nhLocalRules.find(({ source }) => source.id === "nh-portsmouth-streets-rule");
+  const page = (await file(fixture).text()).replace('data-history-node-id="244740"', "");
+  expect(await parse(new Response(page), now)).toMatchObject([{ status: "restricted", scope: "part" }]);
+  await expect(parse(new Response(page + page), now)).rejects.toThrow();
+});

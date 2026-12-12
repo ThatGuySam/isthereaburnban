@@ -1,5 +1,5 @@
 import type { CountyStatus } from "../../../shared/types";
-import { localClock, parseLocalDateTime, reportWindow, US_ZONES } from "../lib/dates";
+import { localClock, parseLocalDateTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
@@ -22,11 +22,15 @@ const ISSUE = {
   url: `${HOME}wp-content/uploads/2026/11/Faulkner-County-Court-Order-26-204.pdf`,
   sha256: "134f5211a35d1009b59469b2e4f59637acd2ae3478ddfba1f6d6915fdba6c075",
 };
-const LIFT = {
+const LIFTS = [{
   id: "26-202", effectiveDay: "2026-11-03", rescinds: "26-170",
   url: `${HOME}wp-content/uploads/2026/11/Burn-Ban-Rescind-26-202.pdf`,
   sha256: "d9dc49bc427429701782efee2a23cf05389706e5aaf03ffff8735fe61595366e",
-};
+}, {
+  id: "26-214", effectiveDay: "2026-12-03", rescinds: "26-204", datedBanner: true,
+  url: `${HOME}wp-content/uploads/2026/12/Bk2026Pg0649.pdf`,
+  sha256: "aba8698b2fc0404a3c93f9fdf9ea40be8dfc3745ca78b1ab2b309f0faa6b7ff5",
+}];
 
 type ReadOrder = (url: string) => Promise<{ sha256: string }>;
 
@@ -36,14 +40,19 @@ export async function parseFaulknerBan(input: Response | string, now: Date, read
   const [decision, link] = banner;
   const id = /^Court Order (\d{2}-\d+)$/i.exec(link.text)?.[1];
   const issue = /^Faulkner County is under a Burn Ban effective (\d{1,2}:\d{2} [ap]\.m\.) (\d{1,2}\/\d{1,2}\/\d{4})\. until further notice\.$/i.exec(decision.text);
+  const today = localClock(now, ZONE).date;
   if (!issue) {
-    const lift = /^(?:The )?(?:Faulkner County burn ban|burn ban (?:in|for) Faulkner County) (?:has been|is) (?:lifted|rescinded)\.?$/i.test(decision.text);
-    if (!lift) throw new Error("Faulkner: unrecognized burn-ban decision");
-    if (id !== LIFT.id || link.href !== LIFT.url) throw new Error("Faulkner: unverified rescission");
-    if (localClock(now, ZONE).date < LIFT.effectiveDay || (LIFT.rescinds !== ISSUE.id && now.toISOString() >= ISSUE.effective)) {
+    const notice = /^(?:The )?(?:Faulkner County burn ban|burn ban (?:in|for) Faulkner County) (?:has been|is) (?:lifted|rescinded)(?: as of (.+?))?\.?$/i.exec(decision.text);
+    if (!notice) throw new Error("Faulkner: unrecognized burn-ban decision");
+    const lift = LIFTS.find((entry) => entry.id === id && entry.url === link.href);
+    if (!lift) throw new Error("Faulkner: unverified rescission");
+    if (notice[1] ? parseUsDate(notice[1]) !== lift.effectiveDay : lift.datedBanner) {
+      throw new Error("Faulkner: banner date differs from the verified rescission");
+    }
+    if (today < lift.effectiveDay || (lift.rescinds !== ISSUE.id && now.toISOString() >= ISSUE.effective)) {
       throw new Error("Faulkner: rescission does not apply to the current order");
     }
-    if ((await readOrder(LIFT.url)).sha256 !== LIFT.sha256) throw new Error("Faulkner: rescission PDF changed");
+    if ((await readOrder(lift.url)).sha256 !== lift.sha256) throw new Error("Faulkner: rescission PDF changed");
     return [];
   }
 
@@ -52,6 +61,9 @@ export async function parseFaulknerBan(input: Response | string, now: Date, read
   if (validFrom !== ISSUE.effective) throw new Error("Faulkner: effective date differs from the verified order");
   const window = reportWindow(validFrom, now, MAX_ORDER_AGE);
   if (!window) throw new Error("Faulkner: future or stale order");
+  if (LIFTS.some((lift) => lift.rescinds === id && today >= lift.effectiveDay)) {
+    throw new Error("Faulkner: issuance conflicts with a verified rescission");
+  }
   if ((await readOrder(ISSUE.url)).sha256 !== ISSUE.sha256) throw new Error("Faulkner: burn-ban PDF changed");
 
   return [{

@@ -22,7 +22,7 @@ const META = {
 const HOUR = 3_600_000;
 const MAX_EDITION_AGE = 30 * 24 * HOUR;
 const INTRO = /^The following is a list of counties and\/or cities with a burn ban in effect\./i;
-const EMPTY = /^The Division of Forestry is not aware of any local bans\b/i;
+const EMPTY = /^The Division of Forestry is not aware of any (?:local bans\b|active burn bans presently\.(?: As always, anyone burning must have taken all reasonable care and precaution to prevent the escape or spread of fire to lands\. More information can be found at the Kentucky Division of Air Quality's Open Burning website)?$)/i;
 
 // Exact incorporated-city and county name collisions using Kentucky's city points layer.
 const AMBIGUOUS = new Set([

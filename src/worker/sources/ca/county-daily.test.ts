@@ -152,6 +152,17 @@ test("Portola avoids applying dated municipal curtailment to the whole county", 
   await expect(portola.parse(now, portola.raw.replace("11/25, 11/26", "11/32, 11/26"))).rejects.toThrow("invalid curtailment date");
 });
 
+test("Portola rejects a dated curtailment table when the accompanying notice omits its scope", async () => {
+  const html = `<h3>Wood Stove Curtailment Status</h3>
+    <p>CURTAILMENT STATUS:<br>Wood burning curtailment for the 26/27 season resumes 9/1/2026.
+    12/7 is not a curtailment day however, 12/11 and 12/12 are not curtailment days.
+    12/13, and 12/14 will be curtailment days. Using an uncertified wood stove and outdoor residential burning
+    will be prohibited at this time.</p>
+    <table><tr><th>DATE</th><th>CURTAILMENT DAY?</th></tr>
+    <tr><th>12/11, 12/12</th><td>NO</td></tr><tr><th>12/13, 12/14</th><td>YES</td></tr></table>`;
+  await expect(portola.parse(new Date("2026-12-13T20:00Z"), html)).rejects.toThrow("missing season or scope");
+});
+
 test("San Bernardino County Fire's explicit status table preserves its division boundaries and permit rule", async () => {
   const rows = await countyFire.parse();
   expect(rows).toHaveLength(5);
@@ -192,6 +203,18 @@ test("reviewed rules use recurring status, have a seasonal boundary, and reject 
   expect(await permits.parse()).toEqual([]);
   expect(await permits.parse(new Date("2026-12-01T08:00Z"))).toHaveLength(3);
   await expect(monterey.parse(now, "<h4>Backyard Burning is the burning of green waste material</h4>")).rejects.toThrow(/reviewed/i);
+});
+
+test("Monterey Bay accepts the same reviewed permit sentence as a heading", async () => {
+  const { parse } = caLocalBurningRules.find(({ source }) => source.id === "ca-monterey-bay-backyard-permits");
+  const html = readFileSync(new URL("./fixtures/county/mbard-permits-rule.html", import.meta.url), "utf8");
+  const heading = html.replace("<p>", "<h4>").replace("</p>", "</h4>");
+  const at = new Date("2026-12-11T15:00Z");
+  await expect(parse(new Response(heading), at)).resolves.toEqual(await parse(new Response(html), at));
+  await expect(parse(new Response(heading.replace("prior to any burning", "after burning")), at))
+    .rejects.toThrow("reviewed local burning rule changed");
+  await expect(parse(new Response(heading.replace("</h4>", "</h4>" + html.match(/<p>.*<\/p>/)[0])), at))
+    .rejects.toThrow("Expected one reviewed HTML rule region");
 });
 
 test("the county pass produces scoped restrictions in all 58 California counties through the normal merge", async () => {

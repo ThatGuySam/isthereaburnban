@@ -15,6 +15,7 @@ function hasMoved(from: string, to: string): boolean {
 
 export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl">): SourceFailure {
   const message = reason instanceof Error ? reason.message : String(reason);
+  if (message.startsWith("Expired publisher report: ")) return "stale-report";
   // Fallbacks and older heads carry the HTTP helper's message without its error type.
   const http = reason instanceof BlockedError || reason instanceof HttpError ? reason : undefined;
   const saved = typeof reason === "string"

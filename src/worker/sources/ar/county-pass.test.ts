@@ -42,7 +42,9 @@ const pollers = [
 ] as const;
 
 const ruleFixtures = await Promise.all(arLocalRules.map(async ({ source, parse }) => {
-  const content = await html(source.id.slice(3));
+  const content = source.id === "ar-paragould-rule"
+    ? await Bun.file(new URL("./fixtures/paragould-rule-2026-12-11.html", import.meta.url)).text()
+    : await html(source.id.slice(3));
   return [source, () => parse(new Response(content), captured)] as const;
 }));
 

@@ -78,6 +78,62 @@ test("Hinesville's linked form reports a city closure and expires it at Eastern 
     .rejects.toThrow("current Fire Department");
 });
 
+test("Hinesville's residential rule survives the CivicPlus editor layout change", async () => {
+  const updated = `<div id="moduleContent"><div id="page"><h1 id="versionHeadLine">Burn Permits</h1>
+    <div class="pageContent"><div class="widget editor"><div class="fr-view">
+    <h2>Commercial Permits</h2>The fire marshal must issue a permit prior to any type of burning.
+    <h2><br>Residential Permits</h2>
+    Burning yard debris in the city limits of Hinesville requires that a burn permit be obtained from the Hinesville Fire Department on the day you intend to burn.
+    To obtain a permit you must complete the online <a href="/FormCenter/Fire-Department-3/Residential-Burn-Permit-34">Residential Burn Permit Form</a>.
+    If you are having trouble completing the form or have questions, call (912) 876-4143 during normal business hours (Monday through Friday from 8 a.m. to 5 p.m.) on the day you intend to burn to determine if permits are being issued.
+    This online permit is for citizens that live within the corporate limits of the City of Hinesville.&nbsp;
+    If you live outside the limits of the City of Hinesville, please contact Georgia Forestry at (912) 884-3331.&nbsp;<br>
+    <a href="/249"><br></a><br></div></div></div></div></div>`;
+  const parse = (html) => parseGaLocalRule(new Response(html), now, "hinesville");
+  await expect(parse(updated)).resolves.toEqual(await parse(hinesvillePage));
+  await expect(hinesvilleFormLink(updated)).resolves.toBe("https://www.cityofhinesville.org/FormCenter/Fire-Department-3/Residential-Burn-Permit-34");
+  await expect(parse(updated.replace("the day you intend to burn", "the week you intend to burn")))
+    .rejects.toThrow("reviewed burn rules changed");
+  await expect(parse(updated.replace("<h2><br>Residential Permits</h2>", "<h2>Residential Permits</h2><h2>Residential Permits</h2>")))
+    .rejects.toThrow("expected one reviewed residential permit section");
+});
+
+test("Hinesville's verified application form yields no closure or all-clear", async () => {
+  const instructions = [
+    ["Residential Burn Permit Authorization", `Permits are issued to burn only natural items like pine straw, limbs, leaves, and grass that have been cut and put in a small pile.
+      This online permit is for citizens that live within the corporate limits of the City of Hinesville only.
+      If you live outside the limits of the City of Hinesville, please contact Georgia Forestry at (912) 884-3331.`],
+    ["Issuing a Burn Permit", `A permit is issued and accepted on the condition of compliance with all ordinance provisions in effect.
+      This permit does not replace any license required by law and is non-transferable. Any change in use or occupancy of the premises shall require a new permit.
+      This permit must at all times be posted on the premises. This permit is only accepted for the day it was obtained.`],
+    ["Restrictions", `The following restrictions apply to burning:
+      • Burning shall be limited to piles no higher than four feet, nor longer than eight feet.
+      • Tree limbs larger than four inches or longer than two feet, or tree stumps may not be burned.
+      • Burning of yards is prohibited in the City of Hinesville.
+      • No person shall leave a fire which has been lawfully started out of doors while the same is still burning, but shall remain in the vicinity of the fire until it has been extinguished.
+      • The fire shall be under observation at all times while it is burning by a competent person starting the same or someone specifically designated to do so. No person under the age of 18 years shall be deemed competent.
+      • Tools needed to control the fire must be with the person attending the fire at all times. A charged water hose that will reach beyond the burning pile shall be maintained at all times while burning is being conducted.
+      • All fires shall be extinguished before sunset on the day of the burning.
+      • No household trash may be burned.
+      • No material or substance which emits noxious or poisonous gasses may be burned within the City of Hinesville. For example: rubber tires, batteries, PVC, clothing, sawn lumber, pressure treated lumber, etc. can not be burned.
+      • Gasoline, deisel fuel, and kerosene may not be used to ignite the fires.`],
+    ["Permit Location Address", "Please fill in the permit location information below."],
+    ["Signature", "By typing my name in the signature box below, I acknowledge that this will serve as my true signature and that I will comply with the above restrictions for this residential burn permit."],
+    ["Obtaining Your Burn Permit", `In order to obtain your burn permit authorization, click "Submit and Print".
+      Once your permit application is displayed, choose "File" and "Print" from your Internet browser.
+      If you are not able to find "File", look on your keyboard to press "Ctrl" and "P" at the same time to bring up your print dialogue box.
+      You can also have your burn permit emailed to you by typing in your email address below.`],
+  ].map(([label, text]) => `<li class="HeaderInstructions"><span class="label">${label}</span><div class="tip">${text}</div></li>`).join("");
+  const form = `<div id="formWrap"><div class="formHeader"><h2>Residential Burn Permit</h2></div>
+    <ol>${instructions}</ol><a href="#" id="btnFormSubmitPrint"><span>Submit and Print</span></a></div>`;
+  const rows = await parseHinesvilleClosure(form, now);
+  expect(rows).toEqual([]);
+  expect(mergeSources(null, [{ source: gaHinesvilleClosure, rows, checked }], now).snapshot.counties["13179"]).toBeUndefined();
+  await expect(parseHinesvilleClosure(form.replace('id="btnFormSubmitPrint"', ""), now)).rejects.toThrow("unrecognized");
+  await expect(parseHinesvilleClosure(form.replace("Permits are issued", "Permits have been suspended"), now))
+    .rejects.toThrow("unrecognized");
+});
+
 test("reviewed local rules move previously unknown counties to a scoped restriction", async () => {
   const baseline = parseEpdSeasonal(await extractHtml(html("epd-non-summer")), now, "nonSummer");
   const original = mergeSources(null, [{ source: gaEpdNonSummer, rows: baseline, checked }], now).snapshot;

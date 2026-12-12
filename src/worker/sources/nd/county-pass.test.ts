@@ -6,7 +6,7 @@ import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import {
-  mortonCountyBulletin, ndBowmanBulletin, ndMortonBulletin, ndNorthCentralBulletin, ndRoletteBulletin, northCentralCountyBulletin,
+  bowmanCountyBulletin, mortonCountyBulletin, ndBowmanBulletin, ndMortonBulletin, ndNorthCentralBulletin, ndRoletteBulletin, northCentralCountyBulletin,
 } from "./county-bulletins";
 import { ndLocalBurningRules } from "./local-rules";
 import { ndDesRestrictions, parseNdRestrictions } from "./restrictions";
@@ -167,4 +167,22 @@ test("ND county fixture parsing stays below 5 ms p95 thread CPU", async () => {
   }
   console.log(`ND county fixture parse p95 max ${slowest.elapsed.toFixed(3)} ms thread CPU (${slowest.id})`);
   expect(slowest.elapsed).toBeLessThan(5);
+});
+
+test("Bowman requires the reviewed replacement and a current weather trigger", async () => {
+  const html = fixture("bowman-conditional.html").toString();
+  const at = new Date("2026-12-11T19:00Z");
+  const warning = { ...mortonWarning, county: "Bowman County", RFW_Status: null, Script_Update_Date: Date.parse("2026-12-11T12:00Z") };
+  const parse = (level, row = warning, page = html) => bowmanCountyBulletin(async () => ({
+    ratings: feature({ ...mortonRating, CNTY_FIPS: "011", FireIndex: level, DatePublished: Date.parse("2026-12-11T04:00Z") }),
+    warnings: feature(row),
+  })).parse(new Response(page), at);
+  expect(await parse(2)).toEqual([]);
+  expect(await parse(3)).toMatchObject([{ fips: "38011", status: "ban", scope: "part",
+    scopeNote: expect.stringContaining("including incorporated cities"), validUntil: "2026-12-12T06:00:00.000Z" }]);
+  expect(await parse(1, { ...warning, RFW_Status: "RFW", rfw_effective_Date: "2026-12-11T12:00:00-06:00",
+    rfw_expiration_date: "2026-12-11T13:30:00-06:00" })).toMatchObject([{ validUntil: "2026-12-11T19:30:00.000Z" }]);
+  await expect(parse(null)).rejects.toThrow("missing current fire index");
+  await expect(parse(3, warning, html.replace("High,", "Moderate,"))).rejects.toThrow("changed burn");
+  await expect(parse(3, warning, bowman)).rejects.toThrow("changed burn");
 });

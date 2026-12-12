@@ -1,0 +1,37 @@
+# December 11 source digest
+
+The two recent digests reported 35 and 38 affected non-full sources. The intervening alert reported 36. The emails showed only 15 names each. Public coverage captured at 01:07 UTC on December 12 had 38 active failures older than seven days. Yankton EMA, Mills EMA and San Bernardino had recovered. No alert receipt or source health was reset.
+
+## Verification
+
+Run `bun scripts/run-source.ts ID` for each ID below. These are live publisher reads from Tiki. They do not write production state. A successful response with zero rows from a positive-only adapter cannot confirm unrestricted burning. Confirm recovery only when [coverage](https://isthereaburnban.com/api/v1/coverage) shows a new successful attempt after deployment.
+
+| Captured failure or change | Source IDs | Local result and next check |
+| --- | --- | --- |
+| Unstable HEAD validator | ak-denali-park-winter-fires | Verified the season and geography on page 5 of the NPS compendium. GET and hash the reviewed bytes. |
+| Revised local rules | ar-paragould-rule, mo-ozark-district-local-rule | Re-read commercial clearing requirements and the Ozark authorization and Fremont Hills clauses. Pinned both December 11 regions. |
+| Signed rescission | ar-faulkner-county-orders | Order 26-214 supersedes 26-204. Verify banner, date, URL and PDF. Reject old issuance. |
+| Heading or widget changed | ca-monterey-bay-backyard-permits, ga-hinesville-local-rule, mi-battle-creek-burning, nh-portsmouth-streets-rule | Existing rule text verified. Retain unique-region checks. Battle Creek now normalizes block spacing before hashing. |
+| Form, list or geography changed | ga-hinesville-permit-status, ky-forestry-county-bans, ct-deep-fire-danger | Verified application instructions, explicit empty list and named counties with an explicit remainder. |
+| Winter menus | mt-permit-ravalli, mt-permit-silver-bow | Verify county identity, exact winter notice, local date and menu options. Limit result to seasonal permits. |
+| Replacement order | nd-bowman-county-notices | [County notice](https://bowmannd.com/county/notices/) now includes cities and depends on current fire danger or warning. Reject replay of the September total ban. |
+| Inline decisions | or-umatilla-burn-day, or-multnomah-wood-smoke | Parse the new date and status layouts alongside prior layouts. Keep local expiration. |
+| Origin differs by request | fl-miami-dade-residential-burning, nh-open-burning-permits, ny-chenango-permits, ut-fayette-residential-burning-season, va-james-city-local-rule, va-roanoke-city-local-rule, va-waynesboro-local-rule | Unmodified adapters passed the final local replay. Some were intermittent. Wait for Worker evidence. |
+| Expired publication | ak-dnr-permit-zones, az-nps-grand-canyon, mn-dnr-burning-restrictions | September 15 layer edit, November 4 bulletin and November 24 latest area stamp. Require a newer publication. |
+| Missing or inconsistent winter notices | mt-permit-mineral, mt-permit-deer-lodge, mt-permit-madison, mt-permit-missoula | Mineral warning blank. Other three have contradictory or prior season dates. Keep unknown until corrected. |
+| Scope missing | ca-portola-wood-curtailment | New table gives dates but omits the reviewed Zone 1 outdoor boundary. Require explicit scope. |
+| Access or TLS | ak-haines-fire-service-permit, tn-seasonal-burn-permits, ar-faulkner-county-conway-daily-permits | Challenge, rejected connection and invalid issuer respectively. Keep certificate validation and normal backoff. |
+| Removed pages | ca-siskiyou-local-permits, mi-ssesa-open-burning | HTTP 404. Search still pointed to the removed pages. Verify successor text before changing URLs. |
+| Edition unavailable | nj-union-county-parks, wi-adams-recycling-rule | Union PDF GET returned 404. Adams returned a challenge. Neither had verifiable updated text. |
+
+The unrelated full Mississippi source remains unknown on an unconfirmed empty table. See the [earlier handoff](pipeline-self-heal-2026-12-09.md). Do not publish 82 all-clears from an empty array.
+
+## Shared fixes
+
+The Worker reports all overdue IDs in the private digest and still hashes the sorted set to suppress repeats. An expired, parseable publisher date can now yield `stale-report`. Missing, invalid and future dates do not qualify. When both the Worker and local check agree on that failure for a positive-only source, the runner retries tomorrow without using a builder. Scheduled polls and expiry remain unchanged.
+
+## Release
+
+Sol builders through mq2 jobs q8199 and q8200, with integration by Codex. The first read-only review could not access Git. The second received the staged diff and captures in its own directory. Next verify the reviewer verdict, run the production deploy gate and record the Worker receipt. No change to the repair runner's first automatic landing approval.
+
+Read-only Claude Sonnet 5.5 accepted staged code SHA-256 `5421270576587dd968175e070b3f5327fdeac41fbaae1ecf0c33c0b8b8630948` in q8214. Codex verified 61 runner tests, the final affected-state checks (92 passed), TypeScript, the live replay and the source benchmark. Replay showed 16 changed sources and 7 unchanged sources passing, 15 still failing. Next run the full Worker suite and typecheck in the gated deployment from this remote tip. Check the deployment history before repeating this action.

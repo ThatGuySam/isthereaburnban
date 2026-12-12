@@ -128,3 +128,14 @@ for (const [source, parse] of [[kyForestryCountyBans, () => parseKentuckyCountyB
     expect(samples[113]).toBeLessThan(5);
   });
 }
+
+test("December's explicit empty county list does not authorize burning or override a listed order", async () => {
+  const message = "The Division of Forestry is not aware of any active burn bans presently.";
+  const read = (text) => parseCountyBans(captured, () => ({
+    ...JSON.parse(sharePoint).value[0],
+    Main_x0020_Content: archivedEmpty.split('<p class="agencyElement-p-alert">')[0] + "<p>" + text + "</p>",
+  }));
+  expect(await read(message)).toEqual([]);
+  await expect(read(message + "</p><p>Edmonson")).rejects.toThrow("conflicting");
+  await expect(read(message.replace("presently", "except Edmonson"))).rejects.toThrow();
+});

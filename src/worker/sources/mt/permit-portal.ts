@@ -24,11 +24,13 @@ type CountyPermitPage = {
   portalName: string;
   officialUrl: string;
   offSeasonNotice?: string;
+  winterMenuNotice?: string;
 };
 
 // County codes come from the portal's public county selector.
 const roster: readonly CountyPermitPage[] = [
-  { code: 1, fips: "30093", portalName: "Butte-Silver Bow", officialUrl: "https://www.bsbmt.gov/2075/Burning-Permits" },
+  { code: 1, fips: "30093", portalName: "Butte-Silver Bow", officialUrl: "https://www.bsbmt.gov/2075/Burning-Permits",
+    winterMenuNotice: "The burning season is now closed." },
   { code: 2, fips: "30013", portalName: "Cascade", officialUrl: "https://www.cascadecountymt.gov/201/Burn-Permits" },
   { code: 3, fips: "30111", portalName: "Yellowstone", officialUrl: "https://www.yellowstonecountymt.gov/des/BurnPermits/burn.asp" },
   { code: 4, fips: "30063", portalName: "Missoula", officialUrl: "https://www.missoulacounty.gov/9652" },
@@ -37,7 +39,10 @@ const roster: readonly CountyPermitPage[] = [
   { code: 8, fips: "30027", portalName: "Fergus", officialUrl: "https://fergusmt.gov/departments/fire-warden" },
   { code: 9, fips: "30075", portalName: "Powder River", officialUrl: "https://prco.mt.gov/" },
   { code: 12, fips: "30041", portalName: "Hill", officialUrl: "https://www.hillcounty.us/departments/disaster_and_emergency_services.php" },
-  { code: 13, fips: "30081", portalName: "Ravalli", officialUrl: "https://ravallicounty.gov/501/Burning-Permits" },
+  { code: 13, fips: "30081", portalName: "Ravalli", officialUrl: "https://ravallicounty.gov/501/Burning-Permits",
+    winterMenuNotice: "The current burn season has ended. Burning is currently prohibited within the county. " +
+      "The new burn season will begin on March 1st at 8am. You may purchase your new burn permit starting January 1st. " +
+      "For Winter Open Burning Season, December 1 - February 28/29, burners must submit a burn request through the DEQ website." },
   { code: 14, fips: "30017", portalName: "Custer", officialUrl: "https://custercountymt.gov/emergency-enforcement/fire/" },
   { code: 17, fips: "30085", portalName: "Roosevelt", officialUrl: "https://www.rooseveltcountymt.gov/burn-permit/" },
   { code: 18, fips: "30001", portalName: "Beaverhead", officialUrl: "https://beaverheadcountymt.gov/fire-warden-burn-permits/" },
@@ -87,7 +92,7 @@ function permitRestriction(county: string, line: string, kind: "district" | "zon
   throw new Error(`${county}: unrecognized permit ${kind} restriction`);
 }
 
-async function portalRestrictions(input: Response | string, county: CountyPermitPage): Promise<PermitRestriction[]> {
+async function portalRestrictions(input: Response | string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction[]> {
   const body = typeof input === "string" ? input : await input.text();
   const [identity, panel, ...extra] = await extractHtmlGrid(body, {
     row: ".county-identity, section.burn-status",
@@ -100,6 +105,20 @@ async function portalRestrictions(input: Response | string, county: CountyPermit
   if (!panel && county.offSeasonNotice) {
     const [notice] = await htmlStatusBlocks(body, "main .card-body", ".alert-warning[role='status']");
     if (notice?.startsWith(county.offSeasonNotice)) return [];
+  }
+  if (!panel && county.winterMenuNotice && ["12", "01", "02"].includes(localDate.slice(5, 7))) {
+    const [menu, ...otherCards] = await extractHtmlGrid(body, {
+      row: "main .card-body",
+      cell: ".page-title, .alert-warning[role='status'], .option-choice-title",
+      spaceLineBreaks: true,
+    });
+    // These verified winter menus offer only county selection. Report only the permit season closure.
+    if (!otherCards.length && menu?.length === 3 && menu[0].text === "Main Menu" &&
+        menu[1].text === county.winterMenuNotice && menu[2].text === "Select a different county") return [{
+      label: "County burn permit season closed",
+      scopeNote: `Seasonal burn permits in ${county.portalName} County`,
+      note: county.winterMenuNotice + " " + BURN_SITE_NOTE,
+    }];
   }
   const [title, ...blocks] = panel ?? [];
   if (title?.text !== "Current Burning Status" || !blocks.length) {
@@ -151,9 +170,10 @@ export const mtPermitPortals = roster.map((entry, index) => {
     sourceUrl: MT_PERMIT_PORTAL, officialUrl: entry.officialUrl,
   } as const;
   async function parse(input: Response | string, now: Date): Promise<CountyStatus[]> {
-    const restrictions = await portalRestrictions(input, entry);
+    const { date } = localClock(now, ZONE);
+    const restrictions = await portalRestrictions(input, entry, date);
     if (!restrictions.length) return [];
-    const validUntil = localDayWindow(localClock(now, ZONE).date, ZONE).validUntil;
+    const validUntil = localDayWindow(date, ZONE).validUntil;
     return restrictions.map((decision) => ({
       ...decision, fips, county: name, state: meta.state, status: "restricted", scope: meta.scope,
       checked: now.toISOString(), sourceUpdated: null, since: null, expires: null, validUntil,

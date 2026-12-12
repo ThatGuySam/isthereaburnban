@@ -227,7 +227,7 @@ const rules: readonly LocalRule[] = [
     sourceName: "Ozark Fire Protection District",
     sourceUrl: "https://www.ozarkfire.org/openburningrequirements",
     review: { kind: "html", selector: "#comp-mvpjmtol1",
-      digest: "71a82ce644b722cec7735a55ff74fcc5a58f5a3a8c1e6c28164772d7ac2ddf91" },
+      digest: "2bbddcf7fb21144c31da2b7eb61bb10aa0385ca52f149c175bef62d0c958a5bd" },
     label: "Open-burning authorization and material limits",
     scopeNote: "Ozark Fire Protection District",
     note: "The district limits open burning to authorized activities and materials. The district may require a permit or advance authorization for listed burns. Fremont Hills has a separate open-burning prohibition.",

@@ -85,7 +85,7 @@ const rules: LocalRule[] = [
     label: "Denali park additions limit campfires to the April–September season",
     note: "The park superintendent’s compendium authorizes campfires in the 1980 additions from April 15 through September 30, except at Kantishna Airstrip. The former Mount McKinley National Park follows a separate schedule.",
     seasons: [["10-01", "04-14"]],
-    review: { kind: "pdf-etag", etag: '"359e9c5ac62cdc1:0"' },
+    review: { kind: "pdf", digest: "02b34b1ef17c05b8ba776e4bd4280d38501b672fbcc044c87c331a90db041774" },
   },
   {
     id: "dillingham-open-burning", fips: "02070", stack: "eCode360", sourceName: "City of Dillingham",

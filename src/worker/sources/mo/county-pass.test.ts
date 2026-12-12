@@ -21,7 +21,7 @@ const lake = read("lake-ozark-day-2026-11-24.html").toString();
 const mountain = read("mountain-view-alerts-2026-11-24.html").toString();
 
 const local = moLocalCalendars.map(({ id, fips, kind, source, parse }) => {
-  const fixture = read(`rule-${id}-2026-11-24.${kind}`);
+  const fixture = read(`rule-${id}-${id === "ozark-district" ? "2026-12-11" : "2026-11-24"}.${kind}`);
   return { id, fips, source, parse, fixture, rows: () => parse(new Response(fixture), now) };
 });
 

@@ -67,7 +67,7 @@ const rules: readonly LocalRule[] = [
     id: "monterey-bay-backyard-permits", counties: ["Monterey", "San Benito", "Santa Cruz"],
     sourceName: "Monterey Bay Air Resources District", stack: "Streamline / HTML",
     url: "https://www.mbard.org/burn-permits", fixture: "mbard-permits-rule.html",
-    review: { kind: "html", selector: "#poc .body p", startsWith: "In addition to the MBARD permit, Backyard Burners", digest: "2eb13b3e1fe6b9c5d67fc2cde2791a69f4604433fb8de51cd2fa3e1cfacf97c8" },
+    review: { kind: "html", selector: "#poc .body p, #poc .body h4", startsWith: "In addition to the MBARD permit, Backyard Burners", digest: "2eb13b3e1fe6b9c5d67fc2cde2791a69f4604433fb8de51cd2fa3e1cfacf97c8" },
     seasons: [["12-01", "04-30"]], label: "Backyard burning requires a district permit",
     scopeNote: "Monterey Bay Air Resources District, eligible backyard green-waste burning",
     note: "During the district's December through April season, eligible backyard burners need the air district permit and any required fire agency permits. Check for burn-day restrictions and applicable fire orders.",

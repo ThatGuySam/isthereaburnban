@@ -91,8 +91,9 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://www.battlecreekmi.gov/485/BurningBonfire-Permits",
     label: "Open debris burning prohibited",
     note: "Battle Creek prohibits open debris burning in city limits. Qualifying recreational fires and permitted bonfires have separate city requirements.",
-    review: { kind: "html", selector: "#divEditoraa8c9752-bb95-4767-be7e-052d53c8f807 .fr-view",
-      digest: "e1014827ff701ebc85c4d17014c1c8887f11beec6128cc7a1fae82fef8998c0e" },
+    review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
+      spaceBlocks: true, startsWith: "Neighbors who live inside Battle Creek city limits",
+      digest: "e76c25755a906b7c046cc467e0da2b33c9e51a890e7fc6015fcc18ee0f068127" },
   },
   {
     id: "cassopolis-open-burning", counties: ["Cass"], scopeNote: "Village of Cassopolis",

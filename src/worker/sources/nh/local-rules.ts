@@ -3,7 +3,7 @@ import { US_ZONES } from "../lib/dates";
 import { reviewedLocalCalendar, type LocalCalendarEvidence } from "../lib/local-calendar";
 
 const CIVIC_PLUS = "#moduleContent #page .pageContent .fr-view";
-const PORTSMOUTH = 'article[data-history-node-id="244740"]';
+const PORTSMOUTH = 'article.page.full';
 const STATE = "NH";
 
 type LocalRule = {

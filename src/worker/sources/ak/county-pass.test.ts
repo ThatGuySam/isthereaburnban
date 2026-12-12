@@ -162,3 +162,12 @@ test("Alaska county fixtures parse below 5 ms p95 thread CPU", async () => {
   console.log(`AK county fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
   expect(slowest.p95).toBeLessThan(5);
 });
+
+test("Denali verifies the actual compendium despite ETag changes", async () => {
+  const denali = akLocalRules.find(({ source }) => source.id === "ak-denali-park-winter-fires");
+  const sample = await fixtureInput(denali.fixture);
+  const response = sample();
+  response.headers.set("etag", '"new-edge"');
+  expect(await denali.parse(response, audit)).toHaveLength(2);
+  await expect(denali.parse(new Response("%PDF-1.7 changed"), audit)).rejects.toThrow("rule changed");
+});

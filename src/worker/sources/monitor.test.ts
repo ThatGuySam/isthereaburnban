@@ -129,7 +129,7 @@ test("cross-host block backoff neither resolves nor pages the same issue twice",
   ]);
 });
 
-test("the daily ops digest compares the whole list and caps the displayed list at 15", async () => {
+test("the daily ops digest shows every overdue source and compares the whole list", async () => {
   const box = sandbox();
   box.env.OPS_ALERT_EMAIL = "ops@example.test";
   box.sqlite.run(`INSERT INTO push_subscriptions (endpoint, p256dh, auth, fips_json, created, is_test, is_canary)
@@ -148,7 +148,7 @@ test("the daily ops digest compares the whole list and caps the displayed list a
   expect(await check(box, sources, 0)).toBe(true);
   const first = notices(box)[0];
   expect(first.pipeline).toEqual({ opened: ["full failed two scheduled checks: parse: Changed markup"], resolved: [],
-    digest: { count: 16, sources: overdue.slice(0, 15).map(({ id }) => `${id} (parse)`) } });
+    digest: { count: 16, sources: overdue.map(({ id }) => `${id} (parse)`) } });
   expect(notices(box, "push")).toEqual([first]);
   expect(box.sqlite.query("SELECT recipient FROM notification_outbox WHERE channel = 'push'").all()).toEqual([{ recipient: "canary" }]);
 
@@ -157,7 +157,7 @@ test("the daily ops digest compares the whole list and caps the displayed list a
   expect(await check(box, sources, 1)).toBe(false);
   const active = overdue;
   expect(await check(box, active, 24)).toBe(true);
-  expect(notices(box)[1].pipeline.digest).toEqual(first.pipeline.digest);
+  expect(notices(box)[1].pipeline.digest.sources).toEqual([...first.pipeline.digest.sources.slice(0, 15), "local-15 (gone)"]);
   expect(await check(box, [...active].reverse(), 48)).toBe(false);
   expect(await check(box, [], 49)).toBe(true);
   expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 0, sources: [] });

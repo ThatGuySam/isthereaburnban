@@ -48,9 +48,13 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const blocks = await htmlStatusBlocks(input, "main#page-content", ".well > h2, .well > p");
   const heading = "UMATILLA COUNTY BURN INFO";
   const start = blocks.indexOf(heading);
-  const [dateText, decision, update] = blocks.slice(start + 1, start + 4);
+  const [dateText, second, third] = blocks.slice(start + 1, start + 4);
+  // Single days can combine the numeric date and decision in one heading.
+  const single = /^(\d{1,2}\/\d{1,2}\/\d{4}) (.+)$/.exec(dateText ?? "");
+  const decision = single ? single[2] : second;
+  const update = single ? second : third;
   const year = dateText && /, (\d{4})$/.exec(dateText);
-  const dates = year && dateText.slice(0, -year[0].length).split(/\s+(?:&|and|through|–)\s+/i)
+  const dates = single ? [parseUsDate(single[1])] : year && dateText.slice(0, -year[0].length).split(/\s+(?:&|and|through|–)\s+/i)
     .map((day) => parseWeekdayDate(day, Number(year[1])));
   const updated = /^Updated on (.+?) BURN LINE:/i.exec(update ?? "");
   const sourceUpdated = updated && parseLocalDateTime(updated[1], zone);
@@ -58,7 +62,7 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const first = dates && dates[0];
   const last = dates && dates.at(-1);
   const inclusiveRange = /\s+(?:through|–)\s+/i.test(dateText ?? "");
-  if (start < 0 || blocks.lastIndexOf(heading) !== start || !first || !last || dates.some((day) => !day) ||
+  if (start < 0 || blocks.lastIndexOf(heading) !== start || blocks.filter((line) => /^Updated on /i.test(line)).length !== 1 || !first || !last || dates.some((day) => !day) ||
       dates.length > 2 || last < first || last > shiftDay(first, 4) ||
       !(inclusiveRange ? today >= first && today <= last : dates.includes(today)) ||
       !sourceUpdated || sourceUpdated > now.toISOString() || sourceUpdated < localDayWindow(first, zone).validFrom) {
@@ -140,8 +144,11 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
 export async function parseMultnomahWoodSmoke(input: string | Response, now: Date) {
   const panel = blockAfterHeading((await extractHtml(input)).blocks, "Can I Burn Today?", { requireUnique: true });
   const updates = panel.map(({ text }) => /^Last update:\s+(.+)$/i.exec(text)).filter(Boolean);
-  const marker = panel.findIndex(({ text }) => text === "Wood burning status:");
-  const decision = panel[marker + 1]?.text ?? "";
+  const label = "Wood burning status:";
+  const markers = panel.filter(({ text }) => text.startsWith(label));
+  const marker = markers[0];
+  const inline = marker?.text.slice(label.length).trim();
+  const decision = inline || panel[panel.indexOf(marker) + 1]?.text || "";
   const today = localClock(now, zone).date;
   const yesterday = shiftDay(today, -1);
   const stamp = updates[0]?.[1];
@@ -149,7 +156,7 @@ export async function parseMultnomahWoodSmoke(input: string | Response, now: Dat
     const instant = parseLocalDateTime(stamp, zone, Number(day.slice(0, 4)));
     return instant && localClock(new Date(instant), zone).date === day ? instant : null;
   }).find(Boolean);
-  if (updates.length !== 1 || marker < 0 || panel.findLastIndex(({ text }) => text === "Wood burning status:") !== marker ||
+  if (updates.length !== 1 || markers.length !== 1 ||
       !sourceUpdated || sourceUpdated > now.toISOString()) {
     throw new Error("Multnomah: missing or stale wood-burning advisory");
   }
@@ -158,6 +165,9 @@ export async function parseMultnomahWoodSmoke(input: string | Response, now: Dat
   const validUntil = atLocalTime(shiftDay(date, 1), 720, zone)!;
   if (validUntil <= now.toISOString() || sourceUpdated >= validUntil) {
     throw new Error("Multnomah: expired wood-burning advisory");
+  }
+  if (inline && !/^(?:No Restrictions|Voluntary (?:Wood[- ]Burning )?(?:Restriction|Advisory)|Yellow Day|Red Day|Red Advisory|Mandatory (?:Wood[- ]Burning )?Restriction)$/i.test(inline)) {
+    throw new Error("Multnomah: unrecognized wood-burning advisory");
   }
   if (/^(?:No Restrictions\b|Voluntary (?:Wood[- ]Burning )?(?:Restriction|Advisory)\b|Yellow Day\b)/i.test(decision)) return [];
   if (!/^(?:(?:Red Day|Red Advisory)\b|Mandatory (?:Wood[- ]Burning )?Restriction\b)/i.test(decision)) {
