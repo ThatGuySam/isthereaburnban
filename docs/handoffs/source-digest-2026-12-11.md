@@ -1,5 +1,24 @@
 # December 11 source digest
 
+Start here for the December 11 source alerts and the Minnesota recovery. As of December 12, 2026, both releases are live. The release holds and deployment steps below are historical. See the December 12 verification in `cb2154e` before considering another deploy.
+
+## Read next
+
+- [Live coverage](https://isthereaburnban.com/api/v1/coverage) shows the latest attempt and last success for each ID in the table below.
+- [Digest monitor](../../src/worker/sources/monitor.ts) and [repair runner](../../ops/tiki/pass.ts) contain the shared changes from `2bf681f` for complete digests and expired reports.
+- [Minnesota adapter](../../src/worker/sources/mn/restrictions.ts) and [map checks](../../src/worker/sources/mn/daily-map.ts) show when `33b2c4c` accepts a separately dated map.
+
+## Thread
+
+**Burn-ban digest and Minnesota recovery** (Codex, `01a267c9-b3e1-7371-b8cb-f8c055c53626`) records Sam’s standing approval to deploy reviewed source corrections through the existing production gate and his request to apply lessons across the updater.
+
+## Next
+
+1. Check `nd-bowman-county-notices` for a fresh fire index and compare the remaining digest IDs with their last successful polls. Keep missing evidence unknown.
+2. Check the December 13 Minnesota poll against the [DNR map](https://maps.dnr.state.mn.us/for/fire_maps/maps/burning_restrictions_large.png). The printed 3 is the first digit outside the original capture.
+
+## Original incident
+
 The two recent digests reported 35 and 38 affected non-full sources. The intervening alert reported 36. The emails showed only 15 names each. Public coverage captured at 01:07 UTC on December 12 had 38 active failures older than seven days. Yankton EMA, Mills EMA and San Bernardino had recovered. No alert receipt or source health was reset.
 
 ## Verification
