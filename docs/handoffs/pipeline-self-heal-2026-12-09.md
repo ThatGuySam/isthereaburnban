@@ -4,6 +4,38 @@ Start here for the work Sam asked for on 2026-12-09: fix the real source pipelin
 
 Status: in progress (orchestrated by Claude Code, session of 2026-12-09).
 
+## Where things stand (parked 2026-12-12 20:20 UTC)
+
+The alert causes are fixed and deployed (Worker self-heal merge `1c24f4d`, quick fixes `29f07a4`; live versions `55007182` then `6c028c0a`). The local repair runner (`ops/tiki/`) passed 20 Opus QA rounds, was merged at `86219ab` on 2026-12-11, and runs from the systemd user timer at :40 each hour with `AUTO_DEPLOY=1`. As of 2026-12-12 20:17 UTC, `ops/tiki/repair status` shows 31 recovered, 43 open and 10 needs-Sam. No repair has landed yet (no `~/.local/state/itabb-repair/first-approved`). All 12 builds so far ended as reported needs-Sam: the page is gone, blocked or stale, or the change needs a policy decision. The public digest is [`docs/repair-status.md`](../repair-status.md).
+
+### Read next
+
+- [`docs/self-heal-spec.md`](../self-heal-spec.md): the design and its amendments. Read this before changing the runner.
+- [`ops/tiki/README.md`](../../ops/tiki/README.md): runner commands, state layout and first-landing approval.
+- The progress log below: what happened, round by round.
+- [`docs/briefs/self-heal-2026-12-09/48-qa20-wp-c.out.md`](../briefs/self-heal-2026-12-09/48-qa20-wp-c.out.md): the accepting review. Its non-blocking notes are still open.
+
+### Threads
+
+- The Claude Code orchestration session for this work. Session `97d7c1af-1716-532d-827d-5ff234fa8a03`; reopen with `claude --resume 97d7c1af-1716-532d-827d-5ff234fa8a03`. It holds the full QA history and Sam's instruction to push and deploy as work becomes ready.
+
+### Not written down elsewhere
+
+- Sam authorized agents to push and deploy as work becomes ready (2026-12-10). The orchestrator is therefore expected to write the first-landing approval, `$STATE/approve/<id>` containing the tree hash, once a candidate passes review and the executed gate. The file `approve/ct-deep-fire-danger` is stale: its tree `bc9080fd` belongs to the discarded first candidate. Replace it; don't reuse it.
+- **Connecticut is starved.** Its daily window opens at 13:00 UTC (08:00 ET). By then, each Chicago day's 6 builds have already gone to other sources built after the 06:00 UTC reset. CT is open at attempt 2 of 3, and its `nextAttemptAt` of 2026-12-12 13:00 passed without a build. Options: reserve a build for window-gated handoffs, or sort due daily handoffs first.
+- Decisions for Sam:
+  - **MS:** should an empty table that persists about 6 h count as a real "no bans"? The alternative is to keep the status unknown.
+  - **AK DNR permit zones:** use an off-season freshness window, or keep it stale? The page is unchanged since Nov 24 and the layer was last edited Sep 15.
+  - **The other needs-Sam handoffs** (`repair status`, `docs/repair-status.md`) are gone, blocked or parse cases the builders refused to guess. Each needs a new URL, a manual mode or retirement.
+- Lesson from 20 rounds: running the real tools found defects that code reading missed. `repair selftest` (all seats) must pass before any runner change merges.
+
+### Next
+
+1. Check `ops/tiki/repair status` and `journalctl --user -u itabb-repair.service`.
+2. Fix the CT starvation in the runner. Brief Sol, run Opus QA on the new hash, run `repair selftest`, then merge.
+3. When a candidate reaches review accept and the gate passes, write its tree hash to `approve/<id>`. Watch it land and auto-deploy, then confirm the source shows ok on `/api/v1/coverage`.
+4. Bring Sam the MS and AK decisions and the needs-Sam list.
+
 ## What the evidence says
 
 - 14 alert emails from Nov 25 to Dec 10: IA (5, Nov 25), SD (5, Nov 26 to 30), IN (3, Dec 1), TX (1, Dec 10 00:22 UTC).
@@ -23,7 +55,7 @@ Briefs and agent reports: [`docs/briefs/self-heal-2026-12-09/`](../briefs/self-h
 
 ## Limits found
 
-- This session may not query or migrate the production D1 database, and has not deployed. Deploys and remote migrations stay with Sam unless he grants them.
+- This session may not query or migrate the production D1 database. Deploys were later authorized by Sam (2026-12-10); see "Where things stand".
 
 ## Progress log
 
