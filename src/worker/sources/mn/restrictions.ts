@@ -1,7 +1,9 @@
 import { z } from "zod";
 import type { CountyStatus } from "../../../shared/types";
-import { countyByName } from "../../counties";
+import { countiesInState, countyByName } from "../../counties";
 import { parseLocalDateTime, expiredReport, reportWindow, US_ZONES } from "../lib/dates";
+import { fetchPermitMap, MAP_URL } from "./daily-map";
+import { sha256 } from "../lib/hash";
 import { parseJson } from "../lib/feeds";
 import { getText } from "../lib/http";
 import type { ActiveSource } from "../types";
@@ -56,7 +58,7 @@ const SPLIT_AREAS = new Map([
   ["Roseau East County", ["Roseau", "Roseau East"]],
 ]);
 
-export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatus[] {
+function readAreas(text: string, now: Date, map?: Awaited<ReturnType<typeof fetchPermitMap>>) {
   const data = parseJson(text, (value): value is z.infer<typeof feed> => feed.safeParse(value).success);
   const { features } = data.result.burning_restrictions;
   const seen = new Set<string>();
@@ -78,7 +80,7 @@ export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatu
     const stamp = parseLocalDateTime(last_update, US_ZONES.Central);
     if (!stamp || stamp > checked) validDates = false;
     else if (!latest || stamp > latest) latest = stamp;
-    const window = reportWindow(stamp, now, MAX_REPORT_AGE);
+    const window = map ?? reportWindow(stamp, now, MAX_REPORT_AGE);
     if (!window) continue;
     hasRecentReport = true;
 
@@ -88,23 +90,42 @@ export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatu
     rows.push({
       ...decision, ...window, fips: county.fips, county: county.name, state: META.state,
       scope: META.scope, scopeNote: `${areaName} DNR permit area`, sourceId: META.id,
-      sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
+      sourceName: META.sourceName, sourceUrl: map ? MAP_URL : META.sourceUrl, officialUrl: META.officialUrl,
       checked, since: null, expires: null,
     });
   }
 
-  if (!hasRecentReport) throw expiredReport(validDates ? latest : null, now, MAX_REPORT_AGE, "Minnesota DNR: no mapped permit areas updated within 48 hours");
-  return rows;
+  const error = expiredReport(validDates ? latest : null, now, MAX_REPORT_AGE,
+    "Minnesota DNR: no mapped permit areas updated within 48 hours" + (validDates && latest ? " (latest " + latest + ")" : ""));
+  return { rows, hasRecentReport, error, seen, eligible: validDates && seen.size === 92 &&
+    features.length === 92 && features.every(area => area.status === 2) };
+}
+
+export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatus[] {
+  const result = readAreas(text, now);
+  if (!result.hasRecentReport) throw result.error;
+  return result.rows;
+}
+
+// A dated map is a separate publication. Never refresh a stale area from the
+// browser-generated heading or combine an old map with a newly edited area.
+export async function resolveMinnesota(text: string, now: Date, loadMap = fetchPermitMap) {
+  const result = readAreas(text, now);
+  if (result.hasRecentReport) return result.rows;
+  if (!result.eligible || await sha256([...result.seen].sort().join("\n")) !==
+      "570cc3e03b5270a205c9472384692de3ec7209fc17ed9db143ef732fe196b6a9") throw result.error;
+  return readAreas(text, now, await loadMap(now)).rows;
 }
 
 export const mnRestrictions: ActiveSource = {
   ...META,
   coverage: "restrictions",
+  reportingFips: countiesInState("MN").map(county => county.fips),
   mode: "positive-only",
   // The public map refreshes throughout the day and orders may change between daily map exports.
   cadence: { kind: "hourly" },
   async fetch({ now }) {
     const body = await getText(META.sourceUrl, { headers: { accept: "application/json" }, maxBytes: 64_000 });
-    return { rows: parseMinnesotaRestrictions(body, now) };
+    return { rows: await resolveMinnesota(body, now) };
   },
 };

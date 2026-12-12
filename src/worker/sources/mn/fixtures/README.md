@@ -74,3 +74,9 @@ These responses were captured on November 24, 2026 Central time. The timestamps 
 | `olmsted-news-2026-11-24.html.gz` | [Sheriff's Office News](https://www.olmstedcounty.gov/government/county-departments/sheriffs-office/sheriffs-office-news) | 2026-11-25T04:37:48+00:00 |
 | `olmsted-ban-2026-11-24.html.gz` | [Sheriff's Office News](https://www.olmstedcounty.gov/government/county-departments/sheriffs-office/sheriffs-office-news/burn-ban-olmsted-county-effective-immediately) | 2026-11-25T04:37:49+00:00 |
 | `olmsted-lift-2026-11-24.html.gz` | [Sheriff's Office News](https://www.olmstedcounty.gov/government/county-departments/sheriffs-office/sheriffs-office-news/burn-ban-olmsted-county-ended-800-am-thursday-september-7-2023) | 2026-11-25T04:38:25+00:00 |
+
+## December 11 daily map
+
+The JSON and [DNR restrictions PNG](https://maps.dnr.state.mn.us/for/fire_maps/maps/burning_restrictions_large.png) were captured on December 11 Central time. The PNG returned Last-Modified `Sat, 12 Dec 2026 05:30:02 GMT` and printed `2026-12-11`. All 92 permit areas reported code 2. The latest edit was November 24. The reviewed map showed the same permits-required color throughout Minnesota.
+
+Use the dated map only when all area edits have expired and the complete normalized roster and unanimous code still match. Confirm the printed date against the current Central day and the export timestamp. The fixed-layout digit masks are approximate, so reject ambiguous readings. Only the date rectangle is excluded from the reviewed pixel digest. Recheck the entire map and legend before changing the digest. Never use the browser-generated page heading as evidence. Map rows expire at Central midnight and remain partial permit guidance.

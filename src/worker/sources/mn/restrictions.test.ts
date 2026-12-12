@@ -2,7 +2,10 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { mergeSources } from "../merge";
-import { mnRestrictions, parseMinnesotaRestrictions } from "./restrictions";
+import { deflateSync, inflateSync } from "node:zlib";
+import { statusFor } from "../../lookup";
+import { MAP_URL, permitMapWindow } from "./daily-map";
+import { mnRestrictions, parseMinnesotaRestrictions, resolveMinnesota } from "./restrictions";
 
 const fixture = readFileSync(new URL("./fixtures/restrictions-2026-11-24.json", import.meta.url), "utf8");
 const legend = JSON.parse(readFileSync(new URL("./fixtures/legend-2026-11-24.json", import.meta.url), "utf8"));
@@ -87,4 +90,96 @@ test("Minnesota parses its real CGI fixture well within the Worker CPU budget", 
     return performance.now() - start;
   }).sort((a, b) => a - b);
   expect(samples[113]).toBeLessThan(5);
+});
+
+
+const december = readFileSync(new URL("./fixtures/restrictions-2026-12-11.json", import.meta.url), "utf8");
+const png = readFileSync(new URL("./fixtures/restrictions-2026-12-11.png", import.meta.url));
+const modified = "Sat, 12 Dec 2026 05:30:02 GMT";
+const evening = new Date("2026-12-12T05:30:18Z");
+
+test("only a separately dated, matching map restores the expired 92-area publication", async () => {
+  expect(() => parseMinnesotaRestrictions(december, evening)).toThrow("2026-11-24T16:12:00.000Z");
+  const rows = await resolveMinnesota(december, evening, now => permitMapWindow(png, modified, now));
+  expect(rows).toHaveLength(92);
+  expect(new Set(rows.map(row => row.fips)).size).toBe(87);
+  expect(rows.every(row => row.status === "restricted" && row.scope === "part" && row.sourceUrl === MAP_URL &&
+    row.sourceUpdated === "2026-12-12T05:30:02.000Z" && row.validUntil === "2026-12-12T06:00:00.000Z")).toBe(true);
+  expect(merge(rows, evening).counties["27137"].orders).toHaveLength(2);
+  expect(merge(rows, new Date("2026-12-12T06:00:00Z")).counties["27137"]).toBeUndefined();
+});
+
+test("a missing, future, prior-day or re-stamped publication cannot renew the map", async () => {
+  for (const stamp of ["", "invalid", "Sat, 12 Dec 2026 05:31:02 GMT", "Fri, 11 Dec 2026 05:30:02 GMT"]) {
+    await expect(permitMapWindow(png, stamp, evening)).rejects.toThrow("outdated");
+  }
+  await expect(permitMapWindow(png, "Sat, 12 Dec 2026 06:01:00 GMT", new Date("2026-12-12T06:02Z")))
+    .rejects.toThrow("date mismatch");
+  await expect(permitMapWindow(png.subarray(0, 300), modified, evening)).rejects.toThrow();
+});
+
+test("changed, incomplete, malformed or newly reported areas never use a uniform map", async () => {
+  const list = JSON.parse(december).result.burning_restrictions.features;
+  let calls = 0;
+  const reject = () => { calls++; throw new Error("unexpected map"); };
+  for (const changed of [list.slice(1), [...list, list[0]], ...[area("Todd County", 3), area("Todd County", 2, "invalid"),
+    area("Todd County", 2, "2026-12-12 12:00"), area("Aitkin County: East", 2)].map(x => [x, ...list.slice(1)])]) {
+    await expect(resolveMinnesota(dataWith(...changed), evening, reject)).rejects.toThrow();
+  }
+  const live = dataWith(area("Todd County", 3, "2026-12-11 23:00"), ...list.slice(1));
+  expect(await resolveMinnesota(live, evening, reject)).toMatchObject([{ status: "ban", fips: "27153" }]);
+  expect(calls).toBe(0);
+});
+
+function alterMap(change) {
+  const parts = [];
+  for (let i = 33; i < png.length - 12; i += 12 + png.readUInt32BE(i)) {
+    parts.push(png.subarray(i + 8, i + 8 + png.readUInt32BE(i)));
+  }
+  const pixels = inflateSync(Buffer.concat(parts));
+  change(pixels);
+  const data = deflateSync(pixels);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  return Buffer.concat([png.subarray(0, 33), length, Buffer.from("IDAT"), data, Buffer.alloc(4), png.subarray(-12)]);
+}
+
+test("a map or legend change cannot borrow the date from an otherwise matching export", async () => {
+  const changed = alterMap(pixels => { pixels[200 * 1531 + 301] ^= 255; });
+  await expect(permitMapWindow(changed, modified, evening)).rejects.toThrow("permit map changed");
+});
+
+test("a DNR outage remains visible after the dated rows expire", () => {
+  const at = evening.toISOString();
+  const snapshot = mergeSources(null, [{ source: mnRestrictions, rows: [], checked: at, error: "expired" }], evening).snapshot;
+  expect(statusFor(snapshot, "27001", +evening)).toMatchObject({
+    status: "unknown", sourceCheckFailed: true, sourceId: mnRestrictions.id,
+  });
+});
+
+test("the map may be exported in flight, but never after receipt or across Central midnight", async () => {
+  const start = new Date("2026-12-12T05:30:00Z");
+  expect((await permitMapWindow(png, modified, start, evening)).sourceUpdated).toBe("2026-12-12T05:30:02.000Z");
+  await expect(permitMapWindow(png, modified, start, start)).rejects.toThrow("outdated");
+  await expect(permitMapWindow(png, modified, evening, new Date("2026-12-12T06:00Z"))).rejects.toThrow("outdated");
+});
+
+test("read all ten day digits at two held-out subpixel positions and reject the adjacent day", async () => {
+  // Nimbus Sans Bold, FreeType unhinted 16px, −0.375 and −0.125px, threshold 128.
+  const samples = [
+    ["007c66e7c3c3c3c3c3e77e3c", "000c3c7c1c1c1c1c1c1c1c1c", "007e67e743070e1c3060ffff", "107ee6c6061c1e0703e77e7e", "000e1e3e266646ceff0e0606", "007e7e60687ee70703c7fe7c", "083e7760c0fee7e3c3677e3c", "00ffff060e0c181838303030", "007e66c3667e7ee7c3e7ff7e", "107c66c7c3e77f7f03467e7c"],
+    ["083e7663e3e3e3e3e3637e3e", "000c3c7c0c0c0c0c0c0c0c0c", "083e676343070e1c38707fff", "187e6767060e1e0703e37f3e", "000e1e1e362666ceff0f0606", "003f7e60687e670303e37e3e", "083e776060fef7e363637f3e", "00ff7f07060c1c1818383030", "083e6763633e7e63e3e37f3e", "003e66e3e3e77f3f03677e3c"],
+  ];
+  for (const set of samples) for (const [digit, mask] of set.entries()) {
+    const stamp = new Date(Date.UTC(2026, 11, 10 + digit, 18));
+    const sample = alterMap(pixels => {
+      for (const [y, row] of Buffer.from(mask, "hex").entries()) for (let x = 0; x < 8; x++) {
+        const i = (72 + y) * 1531 + 1 + (371 + x) * 3;
+        pixels.fill(row & (128 >> x) ? 0 : 255, i, i + 3);
+      }
+    });
+    expect((await permitMapWindow(sample, stamp.toUTCString(), stamp)).sourceUpdated).toBe(stamp.toISOString());
+    const tomorrow = new Date(+stamp + 86400000);
+    await expect(permitMapWindow(sample, tomorrow.toUTCString(), tomorrow)).rejects.toThrow("date mismatch");
+  }
 });
