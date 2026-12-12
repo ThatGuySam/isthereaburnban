@@ -8,6 +8,19 @@ import { mtPermitPortals } from "./permit-portal";
 const now = new Date("2026-11-26T07:40:00Z");
 const fixture = (name) => readFileSync(new URL(`./fixtures/permit-${name}-2026-11-26.html`, import.meta.url), "utf8");
 const entry = (name) => mtPermitPortals.find(({ source }) => source.id === `mt-permit-${name}`);
+const winter = new Date("2026-12-12T01:10:00Z");
+
+// Relevant markup from the county-selected menus captured December 11 Mountain time.
+const winterMenu = (county, notice) => `
+  <div class="county-identity"><span class="county-identity-name">${county} County</span></div>
+  <main><div class="card-body">
+    <h2 class="page-title">Main Menu</h2>
+    <div class="alert alert-warning" role="status"><p class="mb-0">${notice}</p></div>
+    <form><label for="option-county"><span class="option-choice-title">Select a different county</span></label></form>
+  </div></main>`;
+const silverBowWinter = winterMenu("Butte-Silver Bow", "The burning season is now closed.");
+const ravalliWinter = winterMenu("Ravalli",
+  'The current burn season has ended. Burning is currently prohibited within the county. The new burn season will begin on March 1st at 8am. You may purchase your new burn permit starting January 1st. For Winter Open Burning Season, December 1 - February 28/29, burners must submit a burn request through the <a href="https://deq.mt.gov/air/Programs/burning">DEQ website</a>.');
 
 test("the county closure, fire zone and fire district remain scoped to county permit burning", async () => {
   const examples = [
@@ -36,6 +49,46 @@ test("explicit open and recognized off-season portal notices give no countywide 
     expect(source.mode).toBe("positive-only");
     expect(source.reportingFips).toHaveLength(1);
     expect(await parse(fixture(id), now)).toEqual([]);
+  }
+});
+
+test("verified winter menus close only the seasonal county permit program", async () => {
+  for (const [id, html] of [["silver-bow", silverBowWinter], ["ravalli", ravalliWinter]]) {
+    const { parse, source } = entry(id);
+    const rows = await parse(html, winter);
+    expect(rows).toMatchObject([{ status: "restricted", scope: "part", label: "County burn permit season closed" }]);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: winter.toISOString() }], winter);
+    expect(statusFor(snapshot, source.reportingFips[0], winter.getTime()).status).toBe("restricted");
+    expect(statusFor(snapshot, source.reportingFips[0], Date.parse(rows[0].validUntil)).status).toBe("unknown");
+  }
+});
+
+test("the winter fallback rejects changes, other permit choices and menus outside local winter", async () => {
+  const { parse } = entry("silver-bow");
+  await expect(parse(silverBowWinter.replace("closed.", "closed. A new emergency order applies."), winter))
+    .rejects.toThrow("missing current status");
+  await expect(parse(silverBowWinter.replace("<form>", '<form><span class="option-choice-title">Activate a permit</span>'), winter))
+    .rejects.toThrow("missing current status");
+  await expect(parse(silverBowWinter.replace("</main>", '<section class="burn-status"></section></main>'), winter))
+    .rejects.toThrow("missing current status");
+  await expect(parse(silverBowWinter, new Date("2026-12-01T06:59:00Z"))).rejects.toThrow("missing current status");
+  await expect(parse(silverBowWinter, new Date("2027-03-01T07:00:00Z"))).rejects.toThrow("missing current status");
+  await expect(parse(ravalliWinter, winter)).rejects.toThrow("invalid county");
+  await expect(parse('<div class="county-identity"></div><main><h2>Select County</h2></main>', winter))
+    .rejects.toThrow("invalid county");
+});
+
+test("blank, stale and inconsistent county menus still fail closed", async () => {
+  const mineral = winterMenu("Mineral", "")
+    .replace("<form>", '<form><span class="option-choice-title">Hazard Reduction Agreements</span>');
+  await expect(entry("mineral").parse(mineral, winter)).rejects.toThrow("missing current status");
+  const examples = [
+    ["madison", "Madison", "The 2025 burn season has ended. The 2026 burn season will begin on March 1, 2026. You may purchase your 2026 burn permit starting January 1, 2026. When burning between December 1st through February 28/29th, you must follow the Winter Burn Instructions from the Montana Department of Environmental Quality (DEQ) prior to burning."],
+    ["missoula", "Missoula", "The 2026 burn season has ended. The 2026 burn season will begin on March 1, 2026. You may purchase your 2026 burn permit starting January 1, 2026."],
+    ["deer-lodge", "Anaconda-Deer Lodge", "The 2026 burn season has ended. Burning is currently prohibited within the county. The 2026 burn season will begin on March 1, 2026 at 6am. You may purchase your 2026 burn permit starting March 1, 2026."],
+  ];
+  for (const [id, county, notice] of examples) {
+    await expect(entry(id).parse(winterMenu(county, notice), winter)).rejects.toThrow("missing current status");
   }
 });
 

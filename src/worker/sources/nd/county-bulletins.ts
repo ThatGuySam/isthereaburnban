@@ -1,6 +1,7 @@
 import { arcgisLocalDate, arcgisRows, arcgisUrl } from "../lib/arcgis";
 import { countyStatusBulletin, datedLocalOrder, requirePublishedOrderLink, scopedStatusBulletin } from "../lib/county-bulletin";
 import { localClock, localDayWindow, reportWindow, US_ZONES } from "../lib/dates";
+import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml } from "../lib/html";
 import { pacedTextReader } from "../lib/http";
 import { ND_DECLARATION_LAYER } from "./declarations";
@@ -12,34 +13,54 @@ const bowmanUrl = "https://bowmannd.com/county/notices/";
 const bowmanHeading = "BURN RESTRICTIONS IN PLACE:";
 const bowmanBan = "TOTAL ban on open / controlled burning of anything to include garbage, campfires, aerial / ground fireworks, tree / wood piles and / or combustibles of any kind.";
 
-export const ndBowmanBulletin = countyStatusBulletin({
-  id: "nd-bowman-county-notices", state: "ND", county: "Bowman", sourceName: "Bowman County Commission",
-  sourceUrl: bowmanUrl, officialUrl: bowmanUrl, stack: "WordPress / HTML current notices",
-  scopeNote: "Unincorporated Bowman County",
-  cadence: { kind: "hourly" }, pollGroup: "nd-hourly", staleMs: 4 * HOUR,
-  async read(input, now) {
-    const { blocks } = await extractHtml(input);
-    if (blocks.filter(({ tag, text }) => tag === "h1" && text === "Notices").length !== 1) {
-      throw new Error("Bowman County: missing county notices page");
-    }
-    const headings = blocks.filter(({ tag, text }) => tag === "h3" && text === bowmanHeading);
-    if (!headings.length) return;
-    const notice = blockAfterHeading(blocks, bowmanHeading, { requireUnique: true, headingTag: "h3" });
-    const text = notice.map((block) => block.text);
-    if (headings.length !== 1 || !text.some((line) => line.includes("Board of Bowman County Commissioners have instituted")) ||
-        !text.some((line) => line.startsWith(bowmanBan)) ||
-        !text.some((line) => line.startsWith("EXCEPTION: Responsible use of propane / gas / electric grills")) ||
-        !text.includes("These restrictions are valid until further notice.")) {
-      throw new Error("Bowman County: review the changed burn restrictions notice");
-    }
-    const since = "2026-09-15";
-    if (localClock(now, US_ZONES.Mountain).date < since) return;
-    return {
-      status: "ban", since, label: "Total open-burning ban",
-      note: "Bowman County prohibits open and controlled burning in the areas covered by its September 15 order. Propane, gas and electric grills are excepted when used safely away from combustibles. Check separately with incorporated cities.",
-    };
-  },
-});
+const bowman = { name: "Bowman", code: "011" };
+export function bowmanCountyBulletin(readConditions = countyWeatherReader([bowman])) {
+  return countyStatusBulletin({
+    id: "nd-bowman-county-notices", state: "ND", county: "Bowman", sourceName: "Bowman County Commission",
+    sourceUrl: bowmanUrl, officialUrl: bowmanUrl, stack: "WordPress / HTML current notices",
+    scopeNote: "Unincorporated Bowman County",
+    cadence: { kind: "hourly" }, pollGroup: "nd-hourly", staleMs: 4 * HOUR,
+    async read(input, now) {
+      const { blocks } = await extractHtml(input);
+      if (blocks.filter(({ tag, text }) => tag === "h1" && text === "Notices").length !== 1) {
+        throw new Error("Bowman County: missing county notices page");
+      }
+      const headings = blocks.filter(({ tag, text }) => tag === "h3" && text === bowmanHeading);
+      if (!headings.length) return;
+      const notice = blockAfterHeading(blocks, bowmanHeading, { requireUnique: true, headingTag: "h3" });
+      const text = notice.map((block) => block.text);
+      // December's resolution is weather-dependent. Pin the complete notice,
+      // including the exception and geography, before using the DES feeds.
+      if (headings.length === 1 && await sha256(text.join("\n")) === "e4a8d86bbb059b5d01083b2caf7bb7eb05df973f4b0350a18c78f3dbfb8467ff") {
+        const { rating, dayEnd, warningEnd } = countyFireConditions(await readConditions(), bowman, now);
+        const validUntil = rating !== undefined && rating >= 3 ? dayEnd : warningEnd;
+        if (!validUntil) {
+          if (rating === undefined) throw new Error("Bowman County: missing current fire index");
+          return;
+        }
+        return {
+          status: "ban", validUntil, label: "Weather-triggered open-burning prohibition",
+          scopeNote: "Open burning in Bowman County, including incorporated cities",
+          note: "The county restricts open burning at High or greater fire danger or during a Red Flag Warning. See the county notice for the gas grill exception.",
+        };
+      }
+      if (localClock(now, US_ZONES.Mountain).date >= "2026-12-11" || headings.length !== 1 || !text.some((line) => line.includes("Board of Bowman County Commissioners have instituted")) ||
+          !text.some((line) => line.startsWith(bowmanBan)) ||
+          !text.some((line) => line.startsWith("EXCEPTION: Responsible use of propane / gas / electric grills")) ||
+          !text.includes("These restrictions are valid until further notice.")) {
+        throw new Error("Bowman County: review the changed burn restrictions notice");
+      }
+      const since = "2026-09-15";
+      if (localClock(now, US_ZONES.Mountain).date < since) return;
+      return {
+        status: "ban", since, label: "Total open-burning ban",
+        note: "Bowman County prohibits open and controlled burning in the areas covered by its September 15 order. Propane, gas and electric grills are excepted when used safely away from combustibles. Check separately with incorporated cities.",
+      };
+    },
+  });
+}
+
+export const ndBowmanBulletin = bowmanCountyBulletin();
 
 const roletteUrl = "https://rolettecountynd.gov/fire/";
 const roletteOrderUrl = new URL("/__static/jdj5jdewjdbtsdbwrvhvwwg0mdvodzhi/2026-Rolette-County_Fire-Emergency-and-Burn-Restriction-Declaration.pdf", roletteUrl).href;

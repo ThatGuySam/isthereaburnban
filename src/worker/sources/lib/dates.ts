@@ -138,6 +138,12 @@ export function localDayWindow(date: string, zone: string) {
   return { validFrom, validUntil };
 }
 
+/** Distinguish a known expired publication from missing, malformed or future evidence. */
+export function expiredReport(stamp: string | null | undefined, now: Date, limit: number, detail: string) {
+  return new Error(stamp && Date.parse(stamp) + limit <= now.getTime()
+    ? `Expired publisher report: ${detail}` : detail);
+}
+
 /** Expire a report from its publisher timestamp, independently of when it was fetched. */
 export function reportWindow(sourceUpdated: string | null, now: Date, maxAgeMs: number) {
   if (!sourceUpdated) return;

@@ -4,12 +4,13 @@ import type { SourceHealth } from "../../src/shared/types";
 import type { Cadence } from "../../src/worker/sources/types";
 
 export const failures = [
-  "transport", "blocked", "moved", "gone", "stale-http",
+  "transport", "blocked", "moved", "gone", "stale-http", "stale-report",
   "too-large", "rule-changed", "roster", "code", "parse",
 ] as const;
 export type Failure = typeof failures[number];
 
 export function classifyFailure(error: string, sourceUrl?: string): Failure {
+  if (error.startsWith("Expired publisher report: ")) return "stale-report";
   const response = error.match(/(https?:\/\/[^\s]+)\s*->\s*(?:blocked \()?HTTP \d+/i);
   if (response && sourceUrl) {
     try {
@@ -182,6 +183,7 @@ export function ready(source: CoverageSource, now: number): boolean {
     case "rule-changed":
     case "code": return true;
     case "transport":
+    case "stale-report":
     case "stale-http": return age >= DAY;
     case "blocked": return age >= 3 * DAY;
     case "parse": {
@@ -324,7 +326,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
   }
   for (const source of sources) {
     if (source.ok || source.mode !== "positive-only" || now - time(source.failedSince) <= 7 * DAY ||
-        handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status))) continue;
+        (failureOf(source) !== "stale-report" && handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status)))) continue;
     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
   }
   if (failures) lines.push(`coverage unreachable (${failures} consecutive ${failures === 1 ? "failure" : "failures"})`);
@@ -447,6 +449,14 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
       effects.save(handoff);
       effects.print(`${handoff.sourceId}: local run passed, waiting for another slot`);
+      continue;
+    }
+    // A working parser cannot make an expired upstream report current.
+    if (handoff.mode === "positive-only" && handoff.failure === "stale-report" &&
+        triage.localRun.failure === "stale-report") {
+      handoff.nextAttemptAt = iso(effects.now() + DAY);
+      effects.save(handoff);
+      effects.print(`${handoff.sourceId}: publisher report expired, checking again tomorrow`);
       continue;
     }
     if (triage.localRun.failure === "transport" && started - time(handoff.failedSince) < DAY) {

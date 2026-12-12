@@ -260,3 +260,24 @@ for (const [source, parse] of [...jobs, ...districtJobs, ...localJobs.map(({ sou
     expect(p95).toBeLessThan(5);
   });
 }
+
+test("Umatilla single-day headings require a matching date, decision and update", async () => {
+  const day = new Date("2026-12-11T18:00Z");
+  const html = '<main id="page-content"><div class="well"><h2>UMATILLA COUNTY BURN INFO</h2>' +
+    '<h2>12/11/2026 is NOT a BURN DAY</h2><p>Updated on 12/11/2026 at 05:46 A.M.<br>BURN LINE: 541-278-6397</p></div></main>';
+  expect(await parseUmatillaBurnDay(html, day)).toMatchObject([{ status: "ban", scope: "part", validUntil: "2026-12-12T08:00:00.000Z" }]);
+  expect((await parseUmatillaBurnDay(html.replace("NOT ", ""), day))[0].status).toBe("restricted");
+  for (const bad of [html.replace("12/11", "12/10"), html.replace("05:46", "11:46"), html.replace("NOT", "possibly")]) {
+    await expect(parseUmatillaBurnDay(bad, day)).rejects.toThrow();
+  }
+});
+
+test("Multnomah accepts one inline decision and rejects conflicting or expired notices", async () => {
+  const html = "<h2>Can I Burn Today?</h2><p>Last update: December 11, 8:40 am</p><p>Wood burning status: No Restrictions</p>";
+  const day = new Date("2026-12-11T21:00Z");
+  expect(await parseMultnomahWoodSmoke(html, day)).toEqual([]);
+  expect(await parseMultnomahWoodSmoke(html.replace("No Restrictions", "Red Day"), day)).toMatchObject([{ status: "restricted" }]);
+  await expect(parseMultnomahWoodSmoke(html + "<p>Wood burning status: Red Day</p>", day)).rejects.toThrow();
+  await expect(parseMultnomahWoodSmoke(html.replace("No Restrictions", "No Restrictions / Red Day"), day)).rejects.toThrow();
+  await expect(parseMultnomahWoodSmoke(html, new Date("2026-12-12T20:00Z"))).rejects.toThrow("expired");
+});

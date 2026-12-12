@@ -145,3 +145,13 @@ test("typed errors distinguish publisher moves, outages and adapter failures", (
   expect(classifyFailure(new RuleChangedError("Pinned region differs"), source)).toBe("rule-changed");
   expect(classifyFailure(new Error("unexpected or duplicate county"), source)).toBe("roster");
 });
+
+test("only a known expired publisher timestamp distinguishes stale data from parser failures", async () => {
+  const { expiredReport } = await import("./lib/dates");
+  const now = new Date("2026-12-11T12:00Z");
+  for (const stamp of [null, "invalid", "2026-12-12T12:00Z", "2026-12-11T11:59:59.999Z", "2026-12-11T11:59:59Z"]) {
+    const error = expiredReport(stamp, now, 1000, "unavailable");
+    const expected = stamp === "2026-12-11T11:59:59Z" ? "stale-report" : "parse";
+    for (const reason of [error, error.message]) expect(classifyFailure(reason, { sourceUrl: "https://example.com" })).toBe(expected);
+  }
+});

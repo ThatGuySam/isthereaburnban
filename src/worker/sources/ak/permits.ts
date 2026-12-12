@@ -1,7 +1,7 @@
 import type { CountyStatus } from "../../../shared/types";
 import { COUNTY_BY_FIPS } from "../../counties";
 import { arcgisUrl, codedDomains, dataLastEditDate, layerMetadata, queryArcgis, type LayerMetadata } from "../lib/arcgis";
-import { reportWindow, US_ZONES } from "../lib/dates";
+import { expiredReport, reportWindow, US_ZONES } from "../lib/dates";
 import { pacedTextReader } from "../lib/http";
 import type { ActiveSource } from "../types";
 import zoneCounties from "./zone-counties.json";
@@ -35,7 +35,7 @@ export function parseAlaskaPermitZones(metadata: LayerMetadata, features: Record
   // The publisher exposes a layer edit date and no per-zone decision timestamp.
   const edited = dataLastEditDate(metadata);
   const report = reportWindow(edited, now, MAX_EDIT_AGE_MS);
-  if (!report) throw new Error(`Alaska Forestry: stale or undated permit zone report${edited ? ` (layer edit ${edited})` : ""}. Check your area Forestry office.`);
+  if (!report) throw expiredReport(edited, now, MAX_EDIT_AGE_MS, `Alaska Forestry: stale or undated permit zone report${edited ? ` (layer edit ${edited})` : ""}. Check your area Forestry office.`);
 
   const checked = now.toISOString();
   const seen = new Set<number>();

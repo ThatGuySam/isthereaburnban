@@ -86,7 +86,7 @@ function harness(source = cedar(), initialTime = NOW) {
 describe("handoff eligibility", () => {
   const cases: [Failure, number, number][] = [
     ["rule-changed", 0, 0], ["code", 0, 0], ["moved", 1, 1], ["gone", 1, 1], ["roster", 1, 1],
-    ["too-large", 1, 1], ["parse", 3, 2], ["transport", 24, 0], ["stale-http", 24, 0], ["blocked", 72, 0],
+    ["too-large", 1, 1], ["parse", 3, 2], ["transport", 24, 0], ["stale-http", 24, 0], ["stale-report", 24, 0], ["blocked", 72, 0],
   ];
   test.each(cases)("%s opens at the hourly threshold", (failure, age, checkGap) => {
     const start = NOW - age * HOUR;
@@ -689,4 +689,18 @@ test("the freshness gate exempts only the source demoted by the registry diff", 
   expect(() => checkFreshness("base", "candidate", (_, cwd) => cwd === "base" ? before : after, "cedar")).not.toThrow();
   expect(() => checkFreshness("base", "candidate", (_, cwd) => cwd === "base" ? before : "[]", "cedar"))
     .toThrow("Source other lost or increased staleMs");
+});
+
+test("confirmed expired positive-only publications stay visible without spending builds", async () => {
+  const error = "Expired publisher report: old bulletin";
+  expect(classifyFailure(error)).toBe("stale-report");
+  const run = harness(cedar({ mode: "positive-only", error, failedSince: iso(NOW - 9 * 24 * HOUR) }));
+  run.effects.triage = async () => ({ localRun: { ok: false, failure: "stale-report", error } });
+  await run.run();
+  expect(run.calls).not.toContain("build");
+  expect(run.item()?.nextAttemptAt).toBe(iso(NOW + 24 * HOUR));
+  expect(run.digests.at(-1)).toContain(id + ": failed (stale-report, 9d)");
+  run.set({ ok: true, error: undefined });
+  await run.run();
+  expect(run.item()?.status).toBe("recovered");
 });

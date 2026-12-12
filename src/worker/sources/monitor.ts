@@ -143,7 +143,7 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     if (overdue.length || lastDigest) {
       const hash = await sha256(JSON.stringify(overdue));
       if (hash !== lastDigest?.hash) {
-        digest = { count: overdue.length, sources: overdue.slice(0, 15) };
+        digest = { count: overdue.length, sources: overdue };
         lastDigest = { day, hash };
       }
     }

@@ -738,7 +738,7 @@ const arSalem = arCountyHtml("salem-status");
 const arUnion = arCountyHtml("union-status");
 const arVanBuren = arCountyJson("van-buren-status");
 const arRuleFixtures = arLocalRules.map(({ source, parse }) => {
-  const html = arCountyHtml(source.id.slice(3));
+  const html = source.id === "ar-paragould-rule" ? utf8("ar/fixtures/paragould-rule-2026-12-11.html") : arCountyHtml(source.id.slice(3));
   return { source, parse: () => parse(new Response(html), arCountyCaptured) };
 });
 const scCaptured = new Date("2026-11-24T10:50:00Z");
@@ -803,7 +803,7 @@ const parseMoCapeDay = () => parseCapeGirardeauDay(moCapeDay, moCountyCaptured);
 const parseMoLakeDay = () => parseLakeOzarkDay(moLakeDay, moCountyCaptured);
 const parseMoMountainAlerts = () => parseMountainViewAlerts(moMountainAlerts, moCountyCaptured);
 const moLocalFixtures = moLocalCalendars.map(({ id, kind, source, parse }) => {
-  const body = raw(`mo/fixtures/rule-${id}-2026-11-24.${kind}`);
+  const body = raw(`mo/fixtures/rule-${id}-${id === "ozark-district" ? "2026-12-11" : "2026-11-24"}.${kind}`);
   return { source, parse: () => parse(new Response(body), moCountyCaptured) };
 });
 const tnCaptured = new Date("2026-11-24T12:31:02Z");

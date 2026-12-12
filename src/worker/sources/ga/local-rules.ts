@@ -6,6 +6,7 @@ import { reviewedHtmlDigest } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import { manualPdf } from "../lib/pdf";
 import type { ActiveSource } from "../types";
+import { hinesvilleResidentialRuleDigest } from "./hinesville";
 
 type RuleSite = Pick<CalendarRule, "label" | "note" | "scope" | "scopeNote" | "seasons"> & {
   counties: readonly string[];
@@ -147,7 +148,7 @@ export const GA_LOCAL_RULES = {
     counties: ["Liberty"], scope: "part", scopeNote: "City of Hinesville",
     sourceName: "Hinesville Fire Department", stack: "CivicPlus / guidance and calendar",
     url: "https://www.cityofhinesville.org/123/Burn-Permits",
-    kind: "html", selector: "#moduleContent #page .pageContent .textLayoutStylesOne", startsWith: "Residential Permits", digest: "a8fabb8ebeb9894b5ec5a1de0e1b061e539c4dbca9a600c2e37e64580e689f65",
+    kind: "html", selector: "#moduleContent #page .pageContent .widget.editor > .fr-view", digest: "a8fabb8ebeb9894b5ec5a1de0e1b061e539c4dbca9a600c2e37e64580e689f65",
     label: "Hinesville same-day yard-debris burn permit required",
     note: "Hinesville requires a city fire department permit on the day of a yard-debris burn. The Fire Marshal also lists commercial permit and inspection requirements.",
   },
@@ -264,7 +265,8 @@ export async function parseGaLocalRule(input: Response, now: Date, key: LocalRul
   switch (site.kind) {
     case "pdf": digest = (await manualPdf(input)).sha256; break;
     case "scan": digest = await sha256(await input.arrayBuffer()); break;
-    case "html": digest = await reviewedHtmlDigest(input, site.selector, site.startsWith); break;
+    case "html": digest = key === "hinesville" ? await hinesvilleResidentialRuleDigest(input, site.selector)
+      : await reviewedHtmlDigest(input, site.selector, site.startsWith); break;
   }
   if (digest !== site.digest) throw new Error(`${site.sourceName}: reviewed burn rules changed`);
   const meta = metadata(key);

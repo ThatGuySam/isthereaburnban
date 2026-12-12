@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
-import { parseLocalDateTime, reportWindow, US_ZONES } from "../lib/dates";
+import { parseLocalDateTime, expiredReport, reportWindow, US_ZONES } from "../lib/dates";
 import { parseJson } from "../lib/feeds";
 import { getText } from "../lib/http";
 import type { ActiveSource } from "../types";
@@ -63,6 +63,8 @@ export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatu
   const checked = now.toISOString();
   const rows: CountyStatus[] = [];
   let hasRecentReport = false;
+  let latest: string | null = null;
+  let validDates = true;
 
   for (const { name, status, last_update } of features) {
     const area = name.trim().replace(/\s+/g, " ");
@@ -74,6 +76,8 @@ export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatu
     seen.add(area);
 
     const stamp = parseLocalDateTime(last_update, US_ZONES.Central);
+    if (!stamp || stamp > checked) validDates = false;
+    else if (!latest || stamp > latest) latest = stamp;
     const window = reportWindow(stamp, now, MAX_REPORT_AGE);
     if (!window) continue;
     hasRecentReport = true;
@@ -89,7 +93,7 @@ export function parseMinnesotaRestrictions(text: string, now: Date): CountyStatu
     });
   }
 
-  if (!hasRecentReport) throw new Error("Minnesota DNR: no mapped permit areas updated within 48 hours");
+  if (!hasRecentReport) throw expiredReport(validDates ? latest : null, now, MAX_REPORT_AGE, "Minnesota DNR: no mapped permit areas updated within 48 hours");
   return rows;
 }
 

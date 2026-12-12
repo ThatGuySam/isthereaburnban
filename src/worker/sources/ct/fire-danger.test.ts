@@ -97,3 +97,16 @@ test("Connecticut's dated HTML parser stays below 4 ms p95 thread CPU", async ()
   samples.sort((a, b) => a - b);
   expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
 });
+
+test("Connecticut splits named counties from an explicit remainder without filling gaps", async () => {
+  const page = fixture.replaceAll("HIGH", "MODERATE").replace("All counties MODERATE",
+    "Litchfield, Hartford, Tolland counties LOW, all other counties MODERATE");
+  expect(await parseCtFireDanger(page, captured)).toEqual([]);
+  const high = page.replace("counties LOW", "counties HIGH");
+  const rows = await parseCtFireDanger(high, captured);
+  expect(rows.map((row) => row.fips).sort()).toEqual(["09003", "09005", "09013"]);
+  for (const bad of [high.replace("Hartford", "Hartford town"), high.replace("Hartford", "Tolland"),
+    high.replace("all other counties MODERATE", "all other counties HIGH")]) {
+    await expect(parseCtFireDanger(bad, captured)).rejects.toThrow("county split");
+  }
+});

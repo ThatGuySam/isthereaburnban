@@ -1,6 +1,6 @@
 import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
-import { atLocalTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
+import { atLocalTime, parseUsDate, expiredReport, reportWindow, US_ZONES } from "../lib/dates";
 import { extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
@@ -16,8 +16,9 @@ const RIM_STAGE = /^(North Rim|South Rim): (?:Stage ([12]) Fire Restrictions|No 
 export function parseGrandCanyonFire(parts: HtmlParts, now: Date): CountyStatus[] {
   const stamps = parts.blocks.filter(({ tag, text }) => tag === "p" && /^Last updated: /i.test(text));
   const day = stamps.length === 1 ? parseUsDate(stamps[0].text.replace(/^Last updated: /i, "")) : null;
-  const window = reportWindow(day && atLocalTime(day, 0, US_ZONES.Arizona), now, MAX_BULLETIN_AGE_MS);
-  if (!day || !window) throw new Error("Grand Canyon fire bulletin: missing, future or stale update date");
+  const stamp = day && atLocalTime(day, 0, US_ZONES.Arizona);
+  const window = reportWindow(stamp, now, MAX_BULLETIN_AGE_MS);
+  if (!day || !window) throw expiredReport(stamp, now, MAX_BULLETIN_AGE_MS, "Grand Canyon fire bulletin: missing, future or stale update date");
 
   const seen = new Set<string>();
   const rows: CountyStatus[] = [];

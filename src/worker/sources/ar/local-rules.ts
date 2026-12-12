@@ -40,9 +40,8 @@ const rules: readonly Rule[] = [
   {
     id: "paragould-rule", area: "Greene", scopeNote: "City of Paragould", stack: "CivicPlus / HTML",
     sourceName: "Paragould Fire Department", sourceUrl: "https://www.paragouldcityar.gov/183/OPEN-BURNING-REQUIREMENTS",
-    review: { kind: "html", selector: "#divEditor6704a47c-c6be-4e5c-a3a5-ea3cfefb0c41 .fr-view > p",
-      startsWith: "Open burning is allowed in the City of Paragould",
-      digest: "80a7ba62eadc24e7a5949475deab56b3a79cfb3632c70d87921ef15e56ec4339" },
+    review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
+      digest: "2c9499a2f17752b232dcf6b1fd8cbf8a8c9832d50364176821b3ec0af12c9072" },
     label: "Paragould requires fire department review for commercial vegetation burning",
     note: "Contact the Paragould Fire Department before burning natural vegetation for commercial clearing. A fire official inspects the site and gives instructions. Small residential fires follow separate rules.",
   },

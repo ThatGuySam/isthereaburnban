@@ -33,23 +33,32 @@ export async function parseCtFireDanger(input: Response | string, now: Date): Pr
   if (parseWeekdayDate(stamp) !== date) throw new Error("Connecticut DEEP: expected today's Eastern report");
   if ((rating === "LOW" || rating === "MODERATE") && !areas) return [];
 
-  // The headline alone cannot establish geography. Some reports have exceptions
-  // keyed to roads or towns, and must be read on the official page.
+  // Accept a complete named group and its explicit complement. Towns, roads
+  // and partial lists are not county decisions.
+  const byCounty = new Map(COUNTIES.map(({ name }) => [name.replace(/ County$/, ""), rating]));
   if (areas?.toUpperCase() !== `ALL COUNTIES ${rating}`) {
-    throw new Error("Connecticut DEEP: expected an explicit, uniform all-counties rating");
+    const split = /^([A-Za-z ]+(?:, [A-Za-z ]+)*) counties (LOW|MODERATE|HIGH|VERY HIGH|EXTREME), all other counties (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)$/i.exec(areas ?? "");
+    const names = split?.[1].split(", ") ?? [];
+    if (!split || split[3].toUpperCase() !== rating || names.length >= byCounty.size ||
+        names.some((name) => !byCounty.has(name)) || new Set(names).size !== names.length) {
+      throw new Error("Connecticut DEEP: expected an explicit all-counties rating or complete county split");
+    }
+    for (const name of names) byCounty.set(name, split[2].toUpperCase());
   }
-  if (rating === "LOW" || rating === "MODERATE") return [];
-
   const window = localDayWindow(date, ZONE);
   const checked = now.toISOString();
-  return COUNTIES.map(({ fips, name }) => ({
-    ...window, fips, county: name, state: META.state, sourceId: META.id, status: "restricted",
-    scope: META.scope, scopeNote: "Brush burning within 100 feet of woodland or grassland",
-    label: `Brush burning restricted by ${rating.toLowerCase()} fire danger`,
-    note: "DEEP's rating limits brush burning within 100 feet of woodland or grassland even with a permit. Ask your town's open-burning official or fire marshal about your permit, air quality and other local restrictions.",
-    sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl,
-    checked, sourceUpdated: date, since: null, expires: null,
-  }));
+  return COUNTIES.flatMap(({ fips, name }) => {
+    const local = byCounty.get(name.replace(/ County$/, ""))!;
+    if (local === "LOW" || local === "MODERATE") return [];
+    return [{
+      ...window, fips, county: name, state: META.state, sourceId: META.id, status: "restricted",
+      scope: META.scope, scopeNote: "Brush burning within 100 feet of woodland or grassland",
+      label: `Brush burning restricted by ${local.toLowerCase()} fire danger`,
+      note: "DEEP's rating limits brush burning within 100 feet of woodland or grassland even with a permit. Ask your town's open-burning official or fire marshal about your permit, air quality and other local restrictions.",
+      sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl,
+      checked, sourceUpdated: date, since: null, expires: null,
+    } satisfies CountyStatus];
+  });
 }
 
 export const CT_DAILY_POLL_GROUP = "ct-daily";

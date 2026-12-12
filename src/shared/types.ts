@@ -91,7 +91,7 @@ export type FireWeatherReport = {
   orders?: Omit<FireWeatherOrder, "checked">[];
 };
 
-export type SourceFailure = "transport" | "blocked" | "moved" | "gone" | "stale-http" | "too-large" | "rule-changed" | "roster" | "code" | "parse";
+export type SourceFailure = "transport" | "blocked" | "moved" | "gone" | "stale-http" | "stale-report" | "too-large" | "rule-changed" | "roster" | "code" | "parse";
 
 export type SourceHealth = {
   id: string; // "ok", "tx", ...

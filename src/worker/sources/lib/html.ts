@@ -366,7 +366,7 @@ export async function reviewedAnchoredHtmlDigest(input: Response | string, {
 }
 
 /** Fingerprint one reviewed rule region so changed wording requires a fresh review. */
-export async function reviewedHtmlDigest(input: Response | string, selector: string, startsWith = ""): Promise<string> {
+export async function reviewedHtmlDigest(input: Response | string, selector: string, startsWith = "", spaceBlocks = false): Promise<string> {
   const regions: string[] = [];
   let text: string | undefined;
   const rewriter = new HTMLRewriter()
@@ -383,6 +383,10 @@ export async function reviewedHtmlDigest(input: Response | string, selector: str
       },
       text(chunk) { if (text !== undefined) text += chunk.text; },
     });
+  // Opt in per reviewed fingerprint. Keep inline spans contiguous.
+  if (spaceBlocks) rewriter.on("p, ul, ol, li, br, h1, h2, h3, h4, h5, h6", {
+    element() { if (text !== undefined) text += " "; },
+  });
   const response = rewriter.transform(typeof input === "string" ? new Response(input) : input);
   if (response.body) await response.body.pipeTo(new WritableStream({ write() {} }));
   if (regions.length !== 1 || text !== undefined) throw new Error("Expected one reviewed HTML rule region");
