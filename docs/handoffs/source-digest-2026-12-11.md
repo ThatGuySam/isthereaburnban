@@ -35,3 +35,11 @@ The Worker reports all overdue IDs in the private digest and still hashes the so
 Sol builders through mq2 jobs q8199 and q8200, with integration by Codex. The first read-only review could not access Git. The second received the staged diff and captures in its own directory. Next verify the reviewer verdict, run the production deploy gate and record the Worker receipt. No change to the repair runner's first automatic landing approval.
 
 Read-only Claude Sonnet 5.5 accepted staged code SHA-256 `5421270576587dd968175e070b3f5327fdeac41fbaae1ecf0c33c0b8b8630948` in q8214. Codex verified 61 runner tests, the final affected-state checks (92 passed), TypeScript, the live replay and the source benchmark. Replay showed 16 changed sources and 7 unchanged sources passing, 15 still failing. Next run the full Worker suite and typecheck in the gated deployment from this remote tip. Check the deployment history before repeating this action.
+
+### Final checks and release hold
+
+Pushed `2bf681f` to `v2-cloudflare`. The committed code and fixture diff against `5fb30d2` matched the accepted SHA-256 above. Job q8215 passed 927 Worker tests, typecheck and 61 repair-runner tests. In q8217 an offline render of the captured 38 IDs included every ID in HTML and plain text. The push body contained only the count and age summary. No email or push was sent.
+
+Sam specified orchestration and left model selection open. Codex coordinated and integrated, two Sol builders used Codex CLI and Claude Sonnet 5.5 used Claude Code for the read-only gate. Recheck usage before resuming.
+
+Automatic approval review stopped the production deploy before execution because changing live reporting needs explicit approval. No deployment or live recovery verified in this run. After approval, check the remote tip and deployment history, run the existing gated release, record its receipt, then compare fresh Worker attempts against this list. Keep the 15 unresolved cases and Mississippi under review.
