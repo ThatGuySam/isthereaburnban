@@ -98,6 +98,7 @@ export type PassEffects = {
   resume?(handoff: Handoff): boolean;
   build(handoff: Handoff): Promise<BuildResult>;
   deployment(): Deployment | undefined;
+  previousDayCoverage?(attempt: number): CoverageSource[];
   deploy(): Promise<void>;
   regression(note: string, sourceIds: string[]): void | Promise<void>;
   verifyRollback?(sources: CoverageSource[]): void;
@@ -334,7 +335,20 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
   return lines;
 }
 
-export function deploymentRegression(deployment: Deployment, sources: CoverageSource[]) {
+// A midnight poll can precede the publisher's first dated decision. Only discount
+// the first poll when yesterday's same scheduled run failed identically and recovered.
+function midnightGap(source: CoverageSource) {
+  const { cadence, id, error, sourceUrl } = source;
+  const at = time(source.lastAttemptedAt);
+  return source.ok === false && source.mode === "positive-only" && sourceUrl &&
+    cadence?.kind === "daily" && cadence.zone === "America/Los_Angeles" && cadence.hours.includes(0) &&
+    time(source.failedSince) === at && Number.isFinite(at) && failureOf(source) === "parse" &&
+    error === id + ": no current dated decisions" &&
+    new Intl.DateTimeFormat("en-US", { timeZone: cadence.zone, hour: "2-digit", hourCycle: "h23" }).format(at) === "00";
+}
+
+export function deploymentRegression(deployment: Deployment, sources: CoverageSource[],
+  previousDayCoverage?: PassEffects["previousDayCoverage"]) {
   const deployedAt = time(deployment.at);
   const deployRun = hourlyRun(deployedAt);
   const healthy = new Set(deployment.healthy);
@@ -346,9 +360,17 @@ export function deploymentRegression(deployment: Deployment, sources: CoverageSo
   });
   const broken = failing.filter((source) => failureOf(source) === "code");
   if (broken.length) return { note: `Deploy regression: ${broken[0].id} now fails with code`, sourceIds: broken.map(({ id }) => id) };
-  if (failing.length > 5) {
+  if (failing.length <= 5) return;
+  const midnight = failing.find(midnightGap);
+  const history = midnight && previousDayCoverage?.(time(midnight.lastAttemptedAt));
+  const unexpected = failing.filter((source) => !history || !midnightGap(source) ||
+    !history.some((prior) => prior.id === source.id && midnightGap(prior) &&
+      prior.sourceUrl === source.sourceUrl && prior.officialUrl === source.officialUrl &&
+      hourlyRun(time(prior.lastAttemptedAt)) === hourlyRun(time(source.lastAttemptedAt)) - 24 &&
+      time(source.lastSuccessfulAt) > time(prior.lastAttemptedAt) && time(source.lastSuccessfulAt) <= deployedAt));
+  if (unexpected.length > 5) {
     return { note: "Deploy regression: more than five additional sources are failing",
-      sourceIds: failing.map(({ id }) => id) };
+      sourceIds: unexpected.map(({ id }) => id) };
   }
 }
 
@@ -398,7 +420,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   if (options.source && !sources.some(({ id }) => id === options.source)) throw new Error(`Unknown coverage source: ${options.source}`);
   const selected = options.source ? sources.filter(({ id }) => id === options.source) : sources;
   const deployment = effects.deployment();
-  const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources) : undefined;
+  const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources, effects.previousDayCoverage) : undefined;
   for (const source of options.dryRun ? selected : sources) {
     if (effects.handoffUnreadable?.(source.id)) continue;
     const handoff = reconcile(source, handoffs.get(source.id), started, effects);
