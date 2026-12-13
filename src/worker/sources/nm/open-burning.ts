@@ -4,9 +4,14 @@ import { US_ZONES } from "../lib/dates";
 import { decodeFeed } from "../lib/feeds";
 import { sha256 } from "../lib/hash";
 import { extractHtml, numberedRuleSection } from "../lib/html";
-import { fetchSource } from "../lib/http";
+import { fetchSource, isSourceUnavailable } from "../lib/http";
+import { monitorPdf } from "../lib/pdf";
+import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
+const STATE_COPY = "https://www.env.nm.gov/air-quality/wp-content/uploads/sites/2/2019/10/20_2_60nmac_123103.pdf";
+const STATE_DIGEST = "3a241b02c7c6f3d7b71819602550e7bddcb0513ecc39556ebbf0506a12b2ca04";
+const STATE_REVIEWED = "2026-11-24T13:56:17.000Z";
 const COUNTIES = countiesInState("NM");
 const BASE_RULE = {
   state: "NM", zone: US_ZONES.Mountain, status: "restricted", scope: "part",
@@ -56,7 +61,7 @@ export async function parseNmOpenBurning(bytes: ArrayBuffer, jurisdiction: keyof
   const parts = await extractHtml(decodeFeed(bytes, "windows-1252"));
   const sections = publisher.sections.map((section) => numberedRuleSection(parts, section));
   if (sections.some((section) => !section.length) || await sha256(sections.flat().join("\n")) !== publisher.reviewed) {
-    throw new Error(`${publisher.sourceName}: reviewed open-burning rule changed or is missing`);
+    throw new RuleChangedError(`${publisher.sourceName}: reviewed open-burning rule changed or is missing`);
   }
   return calendarStatusRows(publisher.rule, publisher.counties, publisher, now, { includeTomorrow: true });
 }
@@ -69,11 +74,25 @@ function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
     recurring: true,
     cadence: { kind: "daily", zone: rule.zone, hours: [hour] },
     async fetch({ now }) {
-      const reply = await fetchSource(sourceUrl, {
-        headers: { accept: "text/html" }, maxBytes: 200_000, maxResponseAgeMs: 48 * 3_600_000,
-      });
-      if (reply.notModified) throw new Error(`${sourceName}: unexpected 304`);
-      return { rows: await parseNmOpenBurning(await reply.response.arrayBuffer(), jurisdiction, now) };
+      let bytes: ArrayBuffer;
+      try {
+        const reply = await fetchSource(sourceUrl, {
+          headers: { accept: "text/html" }, maxBytes: 200_000, maxResponseAgeMs: 48 * 3_600_000,
+        });
+        if (reply.notModified) throw new Error(`${sourceName}: unexpected 304`);
+        bytes = await reply.response.arrayBuffer();
+      } catch (reason) {
+        // The state PDF has no authority over Bernalillo's separate code.
+        if (jurisdiction !== "state" || !isSourceUnavailable(reason)) throw reason;
+        const copy = await monitorPdf(STATE_COPY);
+        if (copy.notModified || copy.document.sha256 !== STATE_DIGEST) {
+          throw new RuleChangedError("NMED: reviewed open-burning PDF changed");
+        }
+        const state = RULES.state;
+        const rows = calendarStatusRows(state.rule, state.counties, state, now, { includeTomorrow: true });
+        return reviewedRuleFallback(rows, STATE_REVIEWED, now, reason);
+      }
+      return { rows: await parseNmOpenBurning(bytes, jurisdiction, now) };
     },
   };
 }

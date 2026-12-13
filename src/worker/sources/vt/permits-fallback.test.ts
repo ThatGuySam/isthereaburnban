@@ -1,4 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
+import { RuleChangedError } from "../statutory-fallback";
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { extractHtml } from "../lib/html";
@@ -69,6 +70,6 @@ test("Vermont's fallback ends with the review window and never covers a changed 
   const changed = statute.replace("(e) Nothing in this section", "(e) Nothing in this amended section");
   expect(changed).not.toBe(statute);
   await withFetch(() => new Response(changed, { headers: { "content-type": "text/html", date: new Date().toUTCString() } }), async () => {
-    await expect(vtOpenBurningPermits.fetch({ now })).rejects.toThrow("reviewed open-burning statute changed or is missing");
+    await expect(vtOpenBurningPermits.fetch({ now })).rejects.toThrow(RuleChangedError);
   });
 });

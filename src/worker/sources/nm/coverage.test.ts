@@ -109,3 +109,33 @@ for (const [name, parse] of [
     expect(samples[Math.ceil(0.95 * samples.length) - 1]).toBeLessThan(4);
   });
 }
+
+test("a blocked New Mexico code needs the matching agency PDF and cannot cover Bernalillo", async () => {
+  const pdf = readFileSync(new URL("./fixtures/nmed-2026-12-13.pdf", import.meta.url));
+  const now = new Date("2026-12-13T15:00Z");
+  const original = globalThis.fetch;
+  let copy = pdf;
+  let code;
+  let reads = 0;
+  globalThis.fetch = async url => {
+    if (String(url).includes("www.env.nm.gov")) {
+      reads++;
+      return new Response(copy, { headers: { "content-type": "application/pdf" } });
+    }
+    return code ? new Response(code, { headers: { date: new Date().toUTCString() } }) : new Response("Forbidden", { status: 403 });
+  };
+  try {
+    const reply = await nmOpenBurning.fetch({ now });
+    expect(reply.fallback.reviewedAt).toBe("2026-11-24T13:56:17.000Z");
+    expect(reply.rows).toHaveLength(32);
+    expect(reply.rows.every(r => r.fips !== "35001" && r.status === "restricted" && r.note.includes("could not be verified"))).toBe(true);
+    await expect(nmBernalilloOpenBurning.fetch({ now })).rejects.toThrow("403");
+    expect(reads).toBe(1);
+    await expect(nmOpenBurning.fetch({ now: new Date(reply.fallback.reviewBy) })).rejects.toThrow("outside its review window");
+    copy = Buffer.concat([pdf, Buffer.from("changed")]);
+    await expect(nmOpenBurning.fetch({ now })).rejects.toThrow("PDF changed");
+    code = bernalilloCode;
+    await expect(nmOpenBurning.fetch({ now })).rejects.toThrow("rule changed or is missing");
+    expect(reads).toBe(3);
+  } finally { globalThis.fetch = original; }
+});
