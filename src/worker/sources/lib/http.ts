@@ -50,6 +50,11 @@ export function blockedReason(status: number, headers: Headers, prefix = ""): st
   if (headers.get("cf-mitigated") === "challenge" || /\/cdn-cgi\/challenge-platform\/|\bcf-chl-|_cf_chl_opt\b/i.test(prefix)) {
     return "Cloudflare challenge";
   }
+  // A widget on a normal publisher page is insufficient evidence of a challenge.
+  if (/<title[^>]*>\s*(?:Attention Required!\s*\|\s*Cloudflare|Just a moment\.\.\.|Verify (?:you are human|your identity)|Security Verification|Captcha)\s*<\/title>/i.test(prefix)
+    && /challenges\.cloudflare\.com\/turnstile\/|\bcf-turnstile\b|\bg-recaptcha\b|\bh-captcha\b|\bcf-error-details\b/i.test(prefix)) {
+    return "Publisher verification challenge";
+  }
   if (headers.get("x-datadome-traffic-rule-response") === "block" || /\bgeo\.captcha-delivery\.com\b/i.test(prefix)) {
     return "DataDome challenge";
   }

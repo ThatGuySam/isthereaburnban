@@ -6,7 +6,7 @@ import { sha256 } from "./hash";
 import { htmlStatusBlocks, reviewedAnchoredHtmlDigest, reviewedHeadingDigest, reviewedHtmlDigest } from "./html";
 import { fetchSource } from "./http";
 import { manualPdf, matchesPdfEtag } from "./pdf";
-import { statutoryFailover, RuleChangedError } from "../statutory-fallback";
+import { statutoryFailover, RuleChangedError, type VerifiedCopyPath } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
 import type { ActiveSource } from "../types";
 
@@ -32,6 +32,8 @@ type ReviewedLocalCalendar = {
   zone: string;
   hour: number;
   standing?: true;
+  // An alternate publisher statement may support less than the full ordinance.
+  secondary?: VerifiedCopyPath & { label: string; note: string };
 };
 
 async function matchesReview(input: Response, review: LocalCalendarEvidence): Promise<boolean> {
@@ -65,7 +67,7 @@ const pins: Record<string, readonly string[]> = reviews;
 
 /** Poll the reviewed document before applying the standing local restriction. */
 export function reviewedLocalCalendar({
-  publisher, counties, rule, additionalRules = [], review, zone, hour, standing,
+  publisher, counties, rule, additionalRules = [], review, zone, hour, standing, secondary,
 }: ReviewedLocalCalendar) {
   const rules = [rule, ...additionalRules];
   const accept = review.kind === "json-apptegy-form" ? "application/json"
@@ -106,12 +108,15 @@ export function reviewedLocalCalendar({
       return statutoryFailover({
         now, monitorRoutes, reviewedAt,
         primary: { id: "publisher", fetch: read, parse: input => parse(input, now) },
+        secondary,
         tertiary: { id: "reviewed-local-rule", identity: publisher.officialUrl },
-        async reviewedRows() {
+        async reviewedRows(identity) {
           // Never reuse a dated review after a change to its geography, evidence or calendar.
           const scope = JSON.stringify({ publisher, counties, rules, review, zone, standing });
           if (await sha256(scope) !== fingerprint) throw new RuleChangedError(publisher.id + ": local review no longer matches");
-          return rowsAt(now);
+          const rows = rowsAt(now);
+          if (!secondary || identity !== secondary.identity) return rows;
+          return rows.map(row => ({ ...row, sourceUrl: identity, label: secondary.label, note: secondary.note }));
         },
       });
     },

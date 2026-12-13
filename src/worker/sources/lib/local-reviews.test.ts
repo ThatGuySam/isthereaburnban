@@ -24,7 +24,9 @@ test("every local backup reproduces its publisher capture with restricted rows a
       fetch.mockImplementation(blocked);
       const held = await source.fetch({ now });
       expect(held.fallback, id).toMatchObject({ reviewedAt, reason: expect.stringContaining("403") });
-      expect(held.routes, id).toEqual([{ id: "publisher", status: "unavailable" }, { id: "reviewed-local-rule", status: "reviewed" }]);
+      expect(held.routes, id).toEqual([{ id: "publisher", status: "unavailable" },
+        ...(id === "wi-racine-city-burning-rule" ? [{ id: "racine-fire-faq", status: "unavailable" }] : []),
+        { id: "reviewed-local-rule", status: "reviewed" }]);
       expect(held.rows, id).toEqual(live.rows.map(row => ({
         ...row, status: "restricted", note: expect.stringContaining(row.note + " Current guidance could not be verified."),
       })));
