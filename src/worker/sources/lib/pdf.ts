@@ -19,8 +19,8 @@ export async function manualPdf(response: Response) {
   };
 }
 
-export async function monitorPdf(url: string, validators?: Validators) {
-  const reply = await fetchSource(url, { validators, maxBytes: 2_000_000, headers: { accept: "application/pdf" } });
+export async function monitorPdf(url: string, validators?: Validators, signal?: AbortSignal) {
+  const reply = await fetchSource(url, { validators, signal, maxBytes: 2_000_000, headers: { accept: "application/pdf" } });
   if (reply.notModified) return reply;
   return { notModified: false as const, validators: reply.validators, document: await manualPdf(reply.response) };
 }

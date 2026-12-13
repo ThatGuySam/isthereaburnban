@@ -1,3 +1,5 @@
+import { observePoll } from "./structure";
+import type { RouteHealth } from "../../shared/types";
 import { withReportDates } from "../report-dates";
 import { evidenceDeadline } from "../../shared/evidence";
 import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, SourceFailure, StoredCountyStatus } from "../../shared/types";
@@ -12,6 +14,9 @@ import { reviewCovers, RuleChangedError } from "./statutory-fallback";
 import { isActive, type ActiveSource, type Source, type SourceResult } from "./types";
 
 type Health = {
+  routes?: RouteHealth[];
+  structure?: string;
+  structureChangedAt?: string;
   checked: string;
   lastGood?: string;
   error?: string;
@@ -150,14 +155,17 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
   const expected = previous?.slot ?? -1;
   const checked = now.toISOString();
   let hash = previous?.hash ?? null;
-  let health: Health = { checked, lastGood: previous?.lastGood, validators: previous?.validators,
+  let health: Health = { checked, structure: previous?.structure, structureChangedAt: previous?.structureChangedAt,
+    lastGood: previous?.lastGood, validators: previous?.validators,
     boundaries: previous?.boundaries, ruleReview: previous?.ruleReview, ruleChanged: previous?.ruleChanged };
   let incoming: ReturnType<typeof normalize> | undefined;
   let mappedCount: number | undefined;
   const failedSince = previous?.error ? previous.failedSince ?? previous.checked : checked;
 
   try {
-    const result = await source.fetch({ now, validators: hash ? health.validators : undefined, lastSuccessfulAt: previous?.lastGood });
+    const { result, signature } = await observePoll(() =>
+      source.fetch({ now, monitorRoutes: routes => { health.routes = routes; },
+        validators: hash ? health.validators : undefined, lastSuccessfulAt: previous?.lastGood }));
     if ("notModified" in result) {
       if (!hash || previous?.ruleReview || previous?.ruleChanged) throw new Error("Source returned 304 without a verified current revision");
     } else {
@@ -172,6 +180,8 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
       }
       incoming = normalize(source, result, now);
     }
+    if ("rows" in result) health.routes = result.routes;
+    if ("notModified" in result) health.routes = previous?.routes;
     mappedCount ??= "notModified" in result ? previous?.mappedCount :
       new Set(("rows" in result ? result.rows : result.fireWeather).map(({ fips }) => fips)).size;
     if ("fallback" in result && result.fallback) {
@@ -179,7 +189,15 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
       health = { ...health, error: errorText(reason), failure: classifyFailure(reason, source),
         failedSince, ruleReview: { reviewedAt, reviewBy }, validators: undefined };
     } else {
+      if (signature && !("notModified" in result)) {
+        if (previous?.structure && signature !== previous.structure) health.structureChangedAt = checked;
+        health.structure = signature;
+      }
       health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined };
+      // A mismatched backup does not invalidate the live primary, but disables
+      // pinned guidance until the copy can be verified again.
+      const backup = health.routes?.[1];
+      if (backup?.status === "changed" || (backup?.status === "unavailable" && previous?.ruleChanged)) health.ruleChanged = true;
     }
   } catch (reason) {
     health.failure = classifyFailure(reason, source);
@@ -354,6 +372,8 @@ export function applySourceChecks(sources: SnapshotData["sources"], heads: Map<s
     source.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
     source.ruleReview = head.ruleReview;
     source.ruleChanged = head.ruleChanged;
+    source.routes = head.routes;
+    source.structureChangedAt = head.structureChangedAt;
   }
 }
 

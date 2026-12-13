@@ -4,9 +4,9 @@ import { US_ZONES } from "../lib/dates";
 import { decodeFeed } from "../lib/feeds";
 import { sha256 } from "../lib/hash";
 import { extractHtml, numberedRuleSection } from "../lib/html";
-import { fetchSource, isSourceUnavailable } from "../lib/http";
+import { fetchSource } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
-import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const STATE_COPY = "https://www.env.nm.gov/air-quality/wp-content/uploads/sites/2/2019/10/20_2_60nmac_123103.pdf";
@@ -73,26 +73,32 @@ function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
     stack: "Administrative code / legacy HTML and calendar", mode: "positive-only", coverage: "restrictions",
     recurring: true,
     cadence: { kind: "daily", zone: rule.zone, hours: [hour] },
-    async fetch({ now }) {
-      let bytes: ArrayBuffer;
-      try {
+    async fetch({ now, monitorRoutes }) {
+      const fetchCode = async () => {
         const reply = await fetchSource(sourceUrl, {
           headers: { accept: "text/html" }, maxBytes: 200_000, maxResponseAgeMs: 48 * 3_600_000,
         });
         if (reply.notModified) throw new Error(`${sourceName}: unexpected 304`);
-        bytes = await reply.response.arrayBuffer();
-      } catch (reason) {
-        // The state PDF has no authority over Bernalillo's separate code.
-        if (jurisdiction !== "state" || !isSourceUnavailable(reason)) throw reason;
-        const copy = await monitorPdf(STATE_COPY);
-        if (copy.notModified || copy.document.sha256 !== STATE_DIGEST) {
-          throw new RuleChangedError("NMED: reviewed open-burning PDF changed");
-        }
-        const state = RULES.state;
-        const rows = calendarStatusRows(state.rule, state.counties, state, now, { includeTomorrow: true });
-        return reviewedRuleFallback(rows, STATE_REVIEWED, now, reason);
-      }
-      return { rows: await parseNmOpenBurning(bytes, jurisdiction, now) };
+        return reply.response.arrayBuffer();
+      };
+      // The state PDF has no authority over Bernalillo's separate code, so Bernalillo has no failover.
+      if (jurisdiction !== "state") return { rows: await parseNmOpenBurning(await fetchCode(), jurisdiction, now) };
+      const state = RULES.state;
+      return statutoryFailover({
+        now, monitorRoutes, reviewedAt: STATE_REVIEWED,
+        primary: { id: "nm-srca-html", fetch: fetchCode, parse: (bytes) => parseNmOpenBurning(bytes, "state", now) },
+        // Required live copy: no tertiary, so an unavailable or unmatched PDF ends the poll.
+        secondary: {
+          id: "nm-nmed-pdf", identity: state.rule.officialUrl,
+          changedMessage: "NMED: reviewed open-burning PDF changed",
+          async verify(signal) {
+            const copy = await monitorPdf(STATE_COPY, undefined, signal);
+            if (copy.notModified) return "unverified";
+            return copy.document.sha256 === STATE_DIGEST ? "match" : "differs";
+          },
+        },
+        reviewedRows: () => calendarStatusRows(state.rule, state.counties, state, now, { includeTomorrow: true }),
+      });
     },
   };
 }

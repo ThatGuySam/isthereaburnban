@@ -17,6 +17,7 @@ import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
 import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso, recordTriage,
   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
   type Attempt, type Handoff, type PassEffects, type Probe } from "./pass";
+import { indexHelpers, patternHints } from "./patterns";
 
 const home = homedir();
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -845,6 +846,7 @@ function builderPrompt(handoff: Handoff, details: string) {
   const parts = [readFileSync(join(repo, "ops/tiki/prompts/builder.md"), "utf8"), details];
   const previous = handoff.attempts.at(-1);
   if (previous) parts.push(reviewFeedback(previous));
+  if (!handoff.promotion) parts.push(patternHints(handoffs().filter(({ sourceId }) => sourceId !== handoff.sourceId).concat(handoff), handoff, Date.now()));
   const notePath = join(state, "notes", `${workId(handoff)}.md`);
   if (lstatSync(notePath, { throwIfNoEntry: false })?.isFile()) {
     parts.push(`Operator note\n\n${readPrefix(notePath, 8_192)}`);
@@ -2210,6 +2212,8 @@ export async function main(args: string[]) {
         digest(lines);
       },
     };
+    const imports = command(gitArgs("grep", "-F", "/lib/", "--", "src/worker/sources/*.ts"), repo);
+    indexHelpers(imports.ok ? imports.output : "");
     await runPass({ source, dryRun, autoDeploy, maxPerPass, maxPerDay }, effects, started);
     if (!dryRun && !existsSync(join(pass, "status.md"))) digest([]);
     if (!dryRun) rmSync(activePass, { force: true });

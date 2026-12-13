@@ -93,7 +93,11 @@ export type FireWeatherReport = {
 
 export type SourceFailure = "transport" | "blocked" | "moved" | "gone" | "stale-http" | "stale-report" | "too-large" | "rule-changed" | "roster" | "code" | "parse";
 
+export type RouteHealth = { id: string; status: "ok" | "unavailable" | "changed" | "reviewed" | "invalid" };
 export type SourceHealth = {
+  routes?: RouteHealth[];
+  structureChangedAt?: string;
+  conflictsWith?: string[];
   id: string; // "ok", "tx", ...
   state: string;
   ok: boolean;

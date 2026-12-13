@@ -1,3 +1,4 @@
+import { discrepancies } from "./discrepancies";
 import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth } from "../../shared/types";
 import { countyDecision, isScopedBan, storeCountyReports } from "../county-decision";
 import { checkDeadline, evidenceInEffect } from "../../shared/evidence";
@@ -83,6 +84,13 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
     }
     sources.push({ id: source.id, state: source.state, mode: source.mode, scope: source.scope,
       officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: bans.size });
+  }
+
+  // Compare before county precedence collapses reports. This never changes an answer.
+  const peers = discrepancies([...groups.values()].flat(), now);
+  for (const health of sources) {
+    const conflicts = peers.get(health.id);
+    if (conflicts) health.conflictsWith = conflicts;
   }
 
   // A verified standing rule can run until local midnight after a warning ends.

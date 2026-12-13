@@ -1,3 +1,4 @@
+import { observeFields } from "../structure";
 import { decodeEntities, cleanText } from "./html";
 
 // Inventory: Wisconsin DNR JSON/CSV, TX XML RSS, Iowa State Fire Marshal RSS/Atom,
@@ -5,6 +6,7 @@ import { decodeEntities, cleanText } from "./html";
 export function parseJson<T>(text: string, accepts: (value: unknown) => value is T): T {
   const value: unknown = JSON.parse(text.replace(/^\ufeff/, ""));
   if (!accepts(value)) throw new Error("Unexpected JSON feed shape");
+  observeFields("json", Array.isArray(value) ? value[0] : value);
   return value;
 }
 

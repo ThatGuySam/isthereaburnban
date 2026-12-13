@@ -48,6 +48,10 @@ The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked pa
 
 For the first repair, approve the precise tree by placing its full hash on one line in `$STATE/approve/<id>`. The handoff note has the patch path and tree hash. A successful first landing writes `$STATE/first-approved`. Repeated lesson tags across three sources in 30 days open a promotion handoff. Shared helper candidates go through the same gate and a base-to-candidate p95 comparison. Worker infrastructure changes go to Sam with a brief.
 
+### Learned patterns
+
+`patterns.ts` groups repaired and self-recovered handoffs (including their history) from the last 90 days by failure class and stack. The stack is the set of shared helpers under `src/worker/sources/lib/` imported by the git-derived adapter files, or `custom`. Only trusted fields are used: the failure enum, validated source IDs, hex commits, adapter paths, statuses and timestamps. Error text, probes, notes and reviewer reasons never enter a hint. The builder prompt gets up to three matching patterns with counts, earlier fix commits and related files. The digest lists up to three `pattern:` lines for groups that repeat across two or more sources.
+
 ## Configuration and state
 
 The runner reads shell assignments from `~/.config/itabb-repair/config`.

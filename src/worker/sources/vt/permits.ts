@@ -2,8 +2,8 @@ import { countiesInState } from "../../counties";
 import { CALENDAR_RULES, calendarStatusRows } from "../lib/calendar";
 import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
-import { fetchSource, isSourceUnavailable } from "../lib/http";
-import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
+import { fetchSource } from "../lib/http";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.VT;
@@ -40,26 +40,26 @@ export async function parseVermontPermits(parts: HtmlParts, now: Date) {
 export const vtOpenBurningPermits: ActiveSource = {
   ...META, recurring: true, coverage: "restrictions", mode: "positive-only",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
-  async fetch({ now }) {
-    let reply: Awaited<ReturnType<typeof fetchSource>>;
-    try {
-      reply = await fetchSource(META.sourceUrl, {
-        headers: { accept: "text/html" }, maxBytes: 128_000, maxResponseAgeMs: 24 * 3_600_000,
-      });
-    } catch (reason) {
-      if (!isSourceUnavailable(reason)) throw reason;
-      return reviewedRuleFallback(permitRows(now), RULE_REVIEWED, now, reason);
-    }
-    if (reply.notModified) throw new Error("Unexpected Vermont statute 304");
-    // fetchSource buffers only the first bytes. The statute sits about 40 KB into the page, so a
-    // stalled body is still an unreachable page. A complete page whose text differs fails below.
-    let html: string;
-    try {
-      html = await reply.response.text();
-    } catch (reason) {
-      if (!isSourceUnavailable(reason)) throw reason;
-      return reviewedRuleFallback(permitRows(now), RULE_REVIEWED, now, reason);
-    }
-    return { rows: await parseVermontPermits(await extractHtml(html), now) };
+  async fetch({ now, monitorRoutes }) {
+    return statutoryFailover({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED,
+      primary: {
+        id: "vt-legislature-html",
+        async fetch() {
+          const reply = await fetchSource(META.sourceUrl, {
+            headers: { accept: "text/html" }, maxBytes: 128_000, maxResponseAgeMs: 24 * 3_600_000,
+          });
+          // A plain Error, so it is not unavailability and never fails over.
+          if (reply.notModified) throw new Error("Unexpected Vermont statute 304");
+          // fetchSource buffers only the first bytes. The statute sits about 40 KB into the page, so a
+          // stalled body is still an unreachable page. A complete page whose text differs fails in parse.
+          return reply.response.text();
+        },
+        parse: async (html) => parseVermontPermits(await extractHtml(html), now),
+      },
+      // Scoped: the pinned review covers only this § 2645 calendar, at the Legislature's URL.
+      tertiary: { id: "vt-pinned-review", identity: META.officialUrl },
+      reviewedRows: () => permitRows(now),
+    });
   },
 };

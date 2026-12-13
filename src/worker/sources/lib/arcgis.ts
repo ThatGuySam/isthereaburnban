@@ -1,3 +1,4 @@
+import { observeFields } from "../structure";
 import { parseIsoTimestamp, parseLocalDateTime, parseUsDate, reportWindow } from "./dates";
 import { getText } from "./http";
 
@@ -36,10 +37,12 @@ export function arcgisRows(json: unknown, { allowEmpty = false, requireComplete 
   if (!Array.isArray(json.features) || (!allowEmpty && !json.features.length)) {
     throw new Error("ArcGIS returned no features");
   }
-  return json.features.map((feature: unknown) => {
+  const rows = json.features.map((feature: unknown) => {
     if (!isRecord(feature) || !isRecord(feature.attributes)) throw new Error("ArcGIS feature has no attributes");
     return feature.attributes;
   });
+  observeFields("arcgis", rows[0]);
+  return rows;
 }
 
 export function msToIso(v: unknown): string | null {

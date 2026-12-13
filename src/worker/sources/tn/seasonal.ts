@@ -5,7 +5,7 @@ import { US_ZONES } from "../lib/dates";
 import { extractHtml, type HtmlParts } from "../lib/html";
 import { getText } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
-import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 import { tennesseeZone } from "./zones";
 
@@ -46,18 +46,26 @@ export function parseTennesseePermitSeason({ blocks }: HtmlParts, now: Date): Co
 export const tnSeasonalBurnPermits: ActiveSource = {
   ...META, recurring: true, mode: "positive-only", coverage: "restrictions", keepRowLinks: true,
   cadence: { kind: "daily", zone: US_ZONES.Eastern, hours: [0] },
-  async fetch({ now }) {
-    let html: string;
-    try {
-      html = await getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 256_000 });
-    } catch (reason) {
-      const copy = await monitorPdf(STATUTE).catch(() => null);
-      if (copy && !copy.notModified && copy.document.sha256 !== STATUTE_HASH) {
-        throw new RuleChangedError("Tennessee: reviewed statutory PDF changed");
-      }
-      const reference = copy && !copy.notModified ? STATUTE : PINNED_RULE;
-      return reviewedRuleFallback(seasonRows(now, reference), RULE_REVIEWED, now, reason);
-    }
-    return { rows: parseTennesseePermitSeason(await extractHtml(html), now) };
+  async fetch({ now, monitorRoutes }) {
+    return statutoryFailover({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED,
+      primary: {
+        id: "tn-forestry-html",
+        fetch: () => getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 256_000 }),
+        parse: async (html) => parseTennesseePermitSeason(await extractHtml(html), now),
+      },
+      // A matching UT copy is cited; a differing copy rejects; an unreachable copy falls to the pinned rule.
+      secondary: {
+        id: "tn-mtas-statute-pdf", identity: STATUTE,
+        changedMessage: "Tennessee: reviewed statutory PDF changed",
+        async verify(signal) {
+          const copy = await monitorPdf(STATUTE, undefined, signal);
+          if (copy.notModified) return "unverified";
+          return copy.document.sha256 === STATUTE_HASH ? "match" : "differs";
+        },
+      },
+      tertiary: { id: "tn-pinned-rule", identity: PINNED_RULE },
+      reviewedRows: (reference) => seasonRows(now, reference),
+    });
   },
 };
