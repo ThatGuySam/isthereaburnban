@@ -27,3 +27,7 @@ q9449 and q9459 accepted Tennessee and Little River. Shipping the Tennessee code
 q9470 accepted all three adapters after the prior success timestamp change. q9468 passed 61 tests plus typecheck. q9473 also verified the D1 path and exact equality, retaining the populated edition. q9471 replayed with production last-success times, returning 82 Mississippi records, zero positive Little River orders and 92 Tennessee fallback rows linked to UT. The seasonal guidance check remains degraded when using the backup.
 
 Next run the approved production gate once from this tip. Check the runner receipt and Cloudflare history before retrying. Last recorded version 1f4fb955-4457-482a-bad0-9876fea2aaba. Verify the next normal attempts separately from release health.
+
+## Live release
+
+Cloudflare deployed 1ef7b3f at 07:53:58 UTC December 13. Deployment 4765be07-1cff-4ae3-9ecd-68204babdb1f moved from 1f4fb955-4457-482a-bad0-9876fea2aaba to c4b70880-7b4f-4403-861f-fe1fc4a42cea. Gate q9477 passed all 940 tests and typecheck. Build q9480 completed. Homepage returned 200 and coverage still reflected pre-release attempts, including unknown status in Covington. Do not repeat the deploy. Check Mississippi after 08:07 UTC, Little River after 10:07 UTC, and the Tennessee season after 05:07 UTC December 14.
