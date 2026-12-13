@@ -101,3 +101,33 @@ test("a changed standby cannot supply a later outage until reverified with the p
   expect(backup.ruleReview).toBeDefined();
   expect(backup.error).toContain("503");
 });
+
+test("a removed local ordinance revokes a held rule until the publisher matches again", async () => {
+  const { spyOn } = await import("bun:test");
+  const { SOURCES } = await import("./registry");
+  const { readFileSync } = await import("node:fs");
+  const reviews = (await import("./lib/local-reviews.json")).default;
+  const src = SOURCES.find(s => s.id === "tn-madison-rule");
+  const html = readFileSync(new URL("./" + reviews[src.id][2], import.meta.url));
+  const box = sandbox();
+  let status = 403;
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(status === 200 ? html : "", { status }));
+  const poll = async n => {
+    const at = Date.parse("2026-12-13T12:00Z") + n * 3600000;
+    await pollSource(box.env, src, at, new Date(at));
+    return (await readHeads(box.env.DB)).get(src.id);
+  };
+  try {
+    expect((await poll(0)).ruleReview).toBeDefined();
+    status = 404;
+    const removed = await poll(1);
+    expect(removed.failure).toBe("gone");
+    expect(removed.ruleReview.reviewBy).toBe(removed.checked);
+    status = 403;
+    expect((await poll(2)).error).toContain("needs review");
+    status = 200;
+    expect((await poll(3)).ruleChanged).toBeUndefined();
+    status = 403;
+    expect(Date.parse((await poll(4)).ruleReview.reviewBy)).toBeGreaterThan(Date.parse(removed.checked));
+  } finally { fetch.mockRestore(); }
+});

@@ -9,7 +9,6 @@ type LocalRule = LocalCalendarRule & {
   stack: string;
   url: string;
   officialUrl?: string;
-  lastReviewed?: string;
   countyScopeNotes?: Readonly<Record<string, string>>;
   fixture: string;
   review: LocalCalendarEvidence;
@@ -76,7 +75,6 @@ const rules: readonly LocalRule[] = [
     id: "sacramento-rural-yard-burning", counties: ["Sacramento"],
     sourceName: "Sacramento Metropolitan Air Quality Management District", stack: "SharePoint / HTML",
     url: "https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)", fixture: "sac-rule-rule.html",
-    lastReviewed: "2026-11-25",
     review: { kind: "html", selector: "#WebPartWPQ3 .ms-rtestate-field", startsWith: "Open burning is illegal in most parts of Sacramento County", digest: "5c0c49dfc8847e39a732ecc6d0273310645f68ffaa4bf0299a28ccaf9340dac6" },
     label: "Yard burning limited to permitted rural areas",
     scopeNote: "Sacramento County, rural yard and open vegetation burning under Rule 407",
@@ -253,7 +251,7 @@ export const caLocalBurningRules = rules.map(({ counties: names, ...rule }, inde
       id: `ca-${rule.id}`, state: "CA", scope: "part", stack: rule.stack, sourceName: rule.sourceName,
       sourceUrl: rule.url, officialUrl: rule.officialUrl ?? rule.url,
     },
-    counties, rule, review: rule.review, zone: PACIFIC, hour: 5 + index % 4, standing: true, lastReviewed: rule.lastReviewed,
+    counties, rule, review: rule.review, zone: PACIFIC, hour: 5 + index % 4, standing: true,
   });
   return {
     ...reviewed,

@@ -71,6 +71,35 @@ test("Maine rejects bad dates, incomplete feeds, unknown codes and changed statu
   await expect(parseMaineOpenBurning(statute.replace("leaves, brush", "leaves"), now)).rejects.toThrow("statute changed");
 });
 
+test("a Maine Legislature outage serves only the pinned statute inside its review window", async () => {
+  const { RuleChangedError } = await import("../statutory-fallback");
+  const later = new Date("2026-12-13T15:00Z");
+  const original = globalThis.fetch;
+  let reply = () => new Response("Forbidden", { status: 403 });
+  globalThis.fetch = async () => reply();
+  try {
+    const routes = [];
+    const held = await meOpenBurningPermits.fetch({ now: later, monitorRoutes: (list) => { routes.push(list); } });
+    expect(held.fallback.reviewedAt).toBe("2026-11-24T15:02:16.000Z");
+    expect(held.rows).toHaveLength(16);
+    expect(held.rows.every((row) => row.status === "restricted" && row.note.includes("could not be verified") &&
+      row.officialUrl === "https://legislature.maine.gov/statutes/12/title12sec9325.html")).toBe(true);
+    expect(routes[0]).toEqual([{ id: "me-legislature-html", status: "unavailable" }, { id: "me-alternate-html", status: "unavailable" }, { id: "me-pinned-statute", status: "reviewed" }]);
+    await expect(meOpenBurningPermits.fetch({ now: new Date(held.fallback.reviewBy) })).rejects.toThrow("outside its review window");
+    await expect(meOpenBurningPermits.fetch({ now: new Date("2026-11-24T15:02:15Z") })).rejects.toThrow("outside its review window");
+
+    reply = () => new Response("Not found", { status: 404 });
+    await expect(meOpenBurningPermits.fetch({ now: later })).rejects.toThrow("404");
+    reply = () => new Response(statute.replace("leaves, brush", "leaves"));
+    await expect(meOpenBurningPermits.fetch({ now: later })).rejects.toBeInstanceOf(RuleChangedError);
+    reply = () => new Response(statute);
+    const live = await meOpenBurningPermits.fetch({ now: later });
+    expect(live.fallback).toBeUndefined();
+    expect(live.rows).toHaveLength(16);
+    expect(live.rows.every((row) => !row.note.includes("could not be verified"))).toBe(true);
+  } finally { globalThis.fetch = original; }
+});
+
 test("Maine fixture parsers stay below 4 ms p95 thread CPU", async () => {
   for (const parse of [() => parseMaineTownPermits(classes, now), () => parseMaineOpenBurning(statute, now)]) {
     for (let i = 0; i < 10; i++) await parse();

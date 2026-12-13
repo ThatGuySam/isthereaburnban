@@ -9,7 +9,6 @@ type LocalRule = LocalCalendarRule & Pick<ActiveSource, "sourceName" | "sourceUr
   scope?: "county" | "part";
   officialUrl?: string;
   review: LocalCalendarEvidence;
-  reviewedAt?: string;
 };
 
 const html = (selector: string, startsWith: string, digest: string): LocalCalendarEvidence =>
@@ -100,7 +99,6 @@ const rules: LocalRule[] = [
     label: "Haines requires annual burn permits in fire service areas",
     note: "Haines Borough Code §15.08.080 requires an annual written permit for covered outdoor burning in fire service areas. Campfires and barbecue grills are exempt from this permit rule. Check with the district for permitted hours and current suspensions.",
     review: { kind: "html-blocks", section: 'article[data-cite="HBC 15.08.080"]', blocks: "p", digest: "9ccff28d87c4da22eb62f626cd490e8f432143bb5c0048dcd1d5b1c96984edbd" },
-    reviewedAt: "2026-11-26T10:44:32.000Z",
   },
   {
     id: "hoonah-outdoor-waste", fips: "02105", stack: "eLaws / HTML municipal code", sourceName: "City of Hoonah",
@@ -212,7 +210,7 @@ const rules: LocalRule[] = [
 ];
 
 export const akLocalRules = rules.map(({ id, fips, stack, scope = "part", sourceName, sourceUrl,
-  officialUrl = sourceUrl, review, reviewedAt, ...rule }) => {
+  officialUrl = sourceUrl, review, ...rule }) => {
   const countyFips = typeof fips === "string" ? [fips] : fips;
   const counties = countyFips.map((code) => {
     const county = COUNTY_BY_FIPS.get(code);
@@ -224,7 +222,7 @@ export const akLocalRules = rules.map(({ id, fips, stack, scope = "part", source
   const pollGroup = early ? AK_CALENDAR_POLL_GROUP : AK_PERMIT_POLL_GROUP;
   const { source, parse } = reviewedLocalCalendar({
     publisher: { id: `ak-${id}`, state: "AK", scope, stack, sourceName, sourceUrl, officialUrl },
-    counties, rule, review, reviewedAt, zone: US_ZONES.Alaska, hour: early ? 1 : 6, standing: true,
+    counties, rule, review, zone: US_ZONES.Alaska, hour: early ? 1 : 6, standing: true,
   });
   const extension = review.kind === "pdf-etag" ? "headers.json" : review.kind === "pdf" ? "pdf.gz" : "html";
   return { source: { ...source, pollGroup, reportingFips: countyFips }, parse, fixture: `${id}.${extension}` };

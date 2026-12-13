@@ -1,6 +1,6 @@
 import { shortDate } from "../../shared/render";
 import type { RouteHealth, CountyStatus, RuleReview } from "../../shared/types";
-import { isSourceUnavailable } from "./lib/http";
+import { HttpError, isSourceUnavailable } from "./lib/http";
 
 const REVIEW_INTERVAL_MS = 180 * 86_400_000;
 
@@ -59,7 +59,7 @@ export type StatutoryFailover<T> = {
   secondary?: VerifiedCopyPath;
   tertiary?: PinnedReviewPath;
   /** Rows for the reviewed rule, citing the identity of the path that served them. */
-  reviewedRows: (identity: string) => CountyStatus[];
+  reviewedRows: (identity: string) => CountyStatus[] | Promise<CountyStatus[]>;
 };
 
 export type FailoverResult = ReturnType<typeof reviewedRuleFallback> | { rows: CountyStatus[]; fallback?: undefined };
@@ -80,6 +80,10 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
     live = { kind: "fetched", data: await primary.fetch() };
   } catch (error) {
     if (!isSourceUnavailable(error)) {
+      if (error instanceof HttpError && (error.status === 404 || error.status === 410)) {
+        routes.push({ id: primary.id, status: "invalid" });
+        throw new RuleChangedError(error.message, { cause: error });
+      }
       routes.push({ id: primary.id, status: error instanceof RuleChangedError ? "changed" : "unavailable" });
       throw error;
     }
@@ -99,7 +103,9 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
       return { rows, routes };
     } catch (error) {
       routes.push({ id: primary.id, status: error instanceof RuleChangedError ? "changed" : "invalid" });
-      throw error;
+      // A later outage must not reinstate a rule after an unreadable live edition.
+      if (error instanceof RuleChangedError) throw error;
+      throw new RuleChangedError(error instanceof Error ? error.message : String(error), { cause: error });
     }
   }
   routes.push({ id: primary.id, status: "unavailable" });
@@ -121,7 +127,7 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
       throw new RuleChangedError(secondary.changedMessage);
     }
     if (verdict === "match") {
-      const result = reviewedRuleFallback(reviewedRows(secondary.identity), reviewedAt, now, reason);
+      const result = reviewedRuleFallback(await reviewedRows(secondary.identity), reviewedAt, now, reason);
       routes.push({ id: secondary.id, status: "reviewed" });
       return { ...result, routes };
     }
@@ -130,7 +136,7 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
   }
 
   if (!tertiary) throw new Error(`${primary.id}: no path left after an unavailable primary`, { cause: reason });
-  const result = reviewedRuleFallback(reviewedRows(tertiary.identity), reviewedAt, now, reason);
+  const result = reviewedRuleFallback(await reviewedRows(tertiary.identity), reviewedAt, now, reason);
   routes.push({ id: tertiary.id, status: "reviewed" });
   return { ...result, routes };
 }

@@ -3,7 +3,8 @@ import { countiesInState } from "../../counties";
 import { CALENDAR_RULES, calendarDayWindows } from "../lib/calendar";
 import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
-import { fetchSource } from "../lib/http";
+import { getText } from "../lib/http";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.OH;
@@ -16,14 +17,19 @@ const META = {
 
 // Pinned to the reviewed text of (C) and (D). Amendments need a review of the calendar and scope.
 const RULE_TEXT_HASH = "495447551c7dc6b9e75a6b0b9ba64f32efd5f81ff96a193506c46ea1c7a5d5f5";
+// Capture time of the reviewed statute in fixtures/README.md.
+const RULE_REVIEWED = "2026-11-24T05:45:33.000Z";
 
 export async function parseOhioSeasonal(parts: HtmlParts, now: Date): Promise<CountyStatus[]> {
   const clauses = blockAfterHeading(parts.blocks, /^Section 1503\.18 \| Kindled fires\.$/)
     .filter(({ tag, text }) => tag === "p" && /^\([CD]\) /.test(text));
   if (clauses.length !== 2 || await sha256(clauses.map(({ text }) => text).join("\n")) !== RULE_TEXT_HASH) {
-    throw new Error("Ohio Revised Code § 1503.18: expected (C) and (D) text changed or missing");
+    throw new RuleChangedError("Ohio Revised Code § 1503.18: expected (C) and (D) text changed or missing");
   }
+  return seasonRows(now);
+}
 
+function seasonRows(now: Date): CountyStatus[] {
   const checked = now.toISOString();
   return calendarDayWindows(RULE, now).filter(({ validUntil }) => validUntil > checked).flatMap((window) =>
     COUNTIES.map(({ fips, name }) => ({
@@ -40,9 +46,16 @@ export const ohSeasonal: ActiveSource = {
   mode: "positive-only",
   coverage: "restrictions",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
-  async fetch({ now }) {
-    const reply = await fetchSource(META.sourceUrl, { headers: { accept: "text/html" } });
-    if (reply.notModified) throw new Error("Unexpected Ohio statute 304");
-    return { rows: await parseOhioSeasonal(await extractHtml(reply.response), now) };
+  async fetch({ now, monitorRoutes }) {
+    return statutoryFailover({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED,
+      primary: {
+        id: "oh-revised-code-html",
+        fetch: () => getText(META.sourceUrl, { headers: { accept: "text/html" } }),
+        parse: async (html) => parseOhioSeasonal(await extractHtml(html), now),
+      },
+      tertiary: { id: "oh-pinned-statute", identity: META.officialUrl },
+      reviewedRows: () => seasonRows(now),
+    });
   },
 };

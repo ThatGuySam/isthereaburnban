@@ -38,7 +38,7 @@ test("reviewed rules keep a stale-verification note during outages and reject ch
     fetch.mockImplementation(async () => { throw Object.assign(new Error("Connection reset"), { code: "ECONNRESET" }); });
     const { rows } = await source.fetch({ now: captured });
     expect(rows[0]).toMatchObject({ fips: "47113", scope: "part", status: "restricted" });
-    expect(rows[0].note).toContain("Online verification is stale");
+    expect(rows[0].note).toContain("Current guidance could not be verified");
 
     const changed = (await fixtureFor("madison", "html").text()).replace("A permit will be required", "A permit will be optional");
     expect(changed).toContain("A permit will be optional");

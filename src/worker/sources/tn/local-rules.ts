@@ -330,7 +330,7 @@ export const tnLocalCalendars = rules.map(({ id, fips, scope = "part", stack, so
     id, kind: review.kind,
     ...reviewedLocalCalendar({
       publisher: { id: `tn-${id}-rule`, state: "TN", scope, stack, sourceName, sourceUrl, officialUrl },
-      counties, rule, review, zone, hour, lastReviewed: "November 24, 2026",
+      counties, rule, review, zone, hour,
     }),
   };
 });
