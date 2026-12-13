@@ -17,3 +17,7 @@ Run the existing production gate after review, then check the active version and
 The local network replay returned 92 Tennessee and 32 New Mexico rows via reviewed copies with the primary failures visible. Vermont returned 14 primary rows, South Dakota five and Mississippi 82. A read-only scan of 47 closed handoffs found 21 groups, including recurring daily HTML parser failures across three sources.
 
 The runner passed 260 tests. The application passed 989 tests before review. The final focused pass ran 132 tests and typecheck, including the new sequence with a changed backup, an intervening outage and eventual revalidation. Standby checks have a four-second abort signal. A copy that cannot be verified is distinct from a changed document. Next run the full gate and record its receipt.
+
+## Production
+
+The 990-test production suite and typecheck passed. The runner deployed ab4ce14 at 16:04:39 UTC. Wrangler confirmed 100% of traffic on 4593890e-5218-4858-a072-75b621fdf886. Verify the 16:07 UTC publication and later daily polls. The first successful observation establishes the baseline, so structural changes require a later observation.
