@@ -60,3 +60,9 @@ The gate passed 960 tests and typecheck. At 15:23:26 UTC the runner deployed f3c
 The 47 other local checks in q9719 succeeded for seven sources. Umatilla and Mendocino had newer decisions when rechecked. Across the original 66, 25 local fetches succeeded, including results with zero matching rows. Production recovery still requires a fresh successful Worker attempt.
 
 Next, gate a New Mexico state backup and a Vermont statute-change safeguard. Keep the original review deadlines. A changed statute must prevent later outages from restoring superseded guidance. The two Albuquerque documents reviewed differ from the captured Bernalillo rule, so leave that source unresolved.
+
+## Follow-up release
+
+q9729 passed 20 focused tests and typecheck. q9739 returned 32 marked fallback rows after the New Mexico primary returned HTTP 403. Bernalillo was absent. The review expires May 23, 2027 at 13:56:17 UTC. q9741 passed 961 tests and typecheck. q9763 deployed b73414b at 15:30:04 UTC. Wrangler confirmed 100% of traffic on 36bbe1c7-b530-470e-8145-4503e15fea2c.
+
+Public coverage after deployment still reflected attempts through 15:12:55 UTC, with 65 automated failures among 1,178 sources. Compare the 16:07 and 17:07 UTC runs and the next scheduled daily attempts. Verify published county rows separately from source health. The local breakdown was 25 passes, one verified backup with a blocked primary and 40 unresolved. Five Cloudflare challenges have specific document requests in the review.
