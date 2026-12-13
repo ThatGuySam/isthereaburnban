@@ -54,6 +54,35 @@ test("Nebraska rejects changed statute and stale or unknown effective dates", as
   }
 });
 
+test("a Nebraska Legislature outage serves only the pinned statute inside its review window", async () => {
+  const { RuleChangedError } = await import("../statutory-fallback");
+  const later = new Date("2026-12-13T15:00Z");
+  const original = globalThis.fetch;
+  let reply = () => new Response("Forbidden", { status: 403 });
+  globalThis.fetch = async () => reply();
+  try {
+    const routes = [];
+    const held = await neOpenBurningLaw.fetch({ now: later, monitorRoutes: (list) => { routes.push(list); } });
+    expect(held.fallback.reviewedAt).toBe("2026-11-24T16:31:48.000Z");
+    expect(held.rows).toHaveLength(93);
+    expect(held.rows.every((row) => row.status === "restricted" && row.note.includes("could not be verified") &&
+      row.officialUrl === "https://nebraskalegislature.gov/laws/statutes.php?statute=81-520.01")).toBe(true);
+    expect(routes[0]).toEqual([{ id: "ne-legislature-html", status: "unavailable" }, { id: "ne-alternate-html", status: "unavailable" }, { id: "ne-pinned-statute", status: "reviewed" }]);
+    await expect(neOpenBurningLaw.fetch({ now: new Date(held.fallback.reviewBy) })).rejects.toThrow("outside its review window");
+    await expect(neOpenBurningLaw.fetch({ now: new Date("2026-11-24T16:31:47Z") })).rejects.toThrow("outside its review window");
+
+    reply = () => new Response("Not found", { status: 404 });
+    await expect(neOpenBurningLaw.fetch({ now: later })).rejects.toThrow("404");
+    reply = () => new Response(statute.replace("may waive the open burning ban in the local", "may not waive the open burning ban in the local"));
+    await expect(neOpenBurningLaw.fetch({ now: later })).rejects.toBeInstanceOf(RuleChangedError);
+    reply = () => new Response(statute);
+    const live = await neOpenBurningLaw.fetch({ now: later });
+    expect(live.fallback).toBeUndefined();
+    expect(live.rows).toHaveLength(93);
+    expect(live.rows.every((row) => !row.note.includes("could not be verified"))).toBe(true);
+  } finally { globalThis.fetch = original; }
+});
+
 test("Lincoln-Lancaster rejects changed rules and missing jurisdiction headings", async () => {
   for (const changed of [
     lincolnAir.replace("within 100 yards", "within 200 yards"),

@@ -3,7 +3,8 @@ import { countiesInState } from "../../counties";
 import { CALENDAR_RULES, calendarStatusRows } from "../lib/calendar";
 import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
-import { fetchSource } from "../lib/http";
+import { statuteHtml } from "../lib/statute-html";
+import { RuleChangedError } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.VA;
@@ -16,6 +17,9 @@ const META = {
 
 // Verify the reviewed seasonal scope, dates and exceptions on each poll.
 const RULE_TEXT_HASH = "2784099267a211ccade8b2f17f141237cdaa8776dc6888895cfca9d22ded16de";
+// Capture time of the reviewed statute in fixtures/README.md.
+const RULE_REVIEWED = "2026-11-24T12:59:56.000Z";
+const seasonRows = (now: Date) => calendarStatusRows(RULE, COUNTIES, META, now, { includeTomorrow: true });
 
 export async function parseVirginiaSeasonal({ blocks }: HtmlParts, now: Date): Promise<CountyStatus[]> {
   const clauses = blockAfterHeading(blocks, /^§ 10\.1-1142\. Regulating the burning of woods, brush, etc\.; penalties\.$/)
@@ -23,17 +27,22 @@ export async function parseVirginiaSeasonal({ blocks }: HtmlParts, now: Date): P
   const start = clauses.findIndex((text) => text.startsWith("B. "));
   const end = clauses.findIndex((text) => text.startsWith("D. "));
   if (start < 0 || end <= start || await sha256(clauses.slice(start, end).join("\n")) !== RULE_TEXT_HASH) {
-    throw new Error("Virginia Code § 10.1-1142: seasonal burning clauses changed or are missing");
+    throw new RuleChangedError("Virginia Code § 10.1-1142: seasonal burning clauses changed or are missing");
   }
-  return calendarStatusRows(RULE, COUNTIES, META, now, { includeTomorrow: true });
+  return seasonRows(now);
 }
 
 export const vaSeasonal: ActiveSource = {
-  ...META, recurring: true, mode: "positive-only", coverage: "restrictions",
+  ...META, keepRowLinks: true, recurring: true, mode: "positive-only", coverage: "restrictions",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
-  async fetch({ now }) {
-    const reply = await fetchSource(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 128_000 });
-    if (reply.notModified) throw new Error("Unexpected Virginia statute 304");
-    return { rows: await parseVirginiaSeasonal(await extractHtml(reply.response), now) };
+  async fetch({ now, monitorRoutes }) {
+    return statuteHtml({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED, maxBytes: 128_000,
+      primary: { id: "va-lis-statute-html", url: META.sourceUrl },
+      alternate: { id: "va-alternate-html", url: "https://law.lis.virginia.gov/vacode/10.1-1142/" },
+      archive: "va-pinned-statute",
+      parse: async html => parseVirginiaSeasonal(await extractHtml(html), now),
+      rows: () => seasonRows(now),
+    });
   },
 };

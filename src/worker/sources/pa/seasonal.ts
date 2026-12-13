@@ -3,7 +3,8 @@ import { countiesInState } from "../../counties";
 import { CALENDAR_RULES, calendarDayWindows } from "../lib/calendar";
 import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
-import { fetchSource } from "../lib/http";
+import { statuteHtml } from "../lib/statute-html";
+import { RuleChangedError } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.PA;
@@ -23,14 +24,19 @@ const FOREST_COUNTIES = new Set([
 ]);
 const COUNTIES = countiesInState(RULE.state).filter(({ fips }) => FOREST_COUNTIES.has(fips));
 const RULE_TEXT_HASH = "1e5da27750065e66acd5c57f5cf7ca5795f5731295676b056900ab32ceca8e72";
+// Capture time of the reviewed rule in fixtures/README.md, which records it to the minute.
+const RULE_REVIEWED = "2026-11-24T08:10Z";
 
 export async function parsePaStateForestSpring(parts: HtmlParts, now: Date): Promise<CountyStatus[]> {
   const clauses = blockAfterHeading(parts.blocks, /^§ 21\.118\. Fires\.$/)
     .filter(({ tag, text }) => tag === "p" && /^\([a-f12]\) /.test(text));
   if (clauses.length !== 8 || await sha256(clauses.map(({ text }) => text).join("\n")) !== RULE_TEXT_HASH) {
-    throw new Error("Pennsylvania State Forest rule: § 21.118 text changed or is missing");
+    throw new RuleChangedError("Pennsylvania State Forest rule: § 21.118 text changed or is missing");
   }
+  return seasonRows(now);
+}
 
+function seasonRows(now: Date): CountyStatus[] {
   const checked = now.toISOString();
   return calendarDayWindows(RULE, now).flatMap((window) =>
     COUNTIES.map(({ fips, name }) => ({
@@ -42,11 +48,16 @@ export async function parsePaStateForestSpring(parts: HtmlParts, now: Date): Pro
 }
 
 export const paStateForestSpring: ActiveSource = {
-  ...META, recurring: true, coverage: "restrictions", mode: "positive-only",
+  ...META, keepRowLinks: true, recurring: true, coverage: "restrictions", mode: "positive-only",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
-  async fetch({ now }) {
-    const reply = await fetchSource(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 100_000 });
-    if (reply.notModified) throw new Error("Unexpected Pennsylvania Code 304");
-    return { rows: await parsePaStateForestSpring(await extractHtml(reply.response), now) };
+  async fetch({ now, monitorRoutes }) {
+    return statuteHtml({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED, maxBytes: 100_000,
+      primary: { id: "pa-code-html", url: META.sourceUrl },
+      alternate: { id: "pa-alternate-html", url: "https://pacodeandbulletin.gov/secure/pacode/data/017/chapter21/s21.118.html" },
+      archive: "pa-pinned-rule",
+      parse: async html => parsePaStateForestSpring(await extractHtml(html), now),
+      rows: () => seasonRows(now),
+    });
   },
 };

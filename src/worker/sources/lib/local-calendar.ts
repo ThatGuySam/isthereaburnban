@@ -4,9 +4,10 @@ import { civicPlusPageParagraphs } from "./civicplus";
 import { reviewedEcode360Digest } from "./ecode360";
 import { sha256 } from "./hash";
 import { htmlStatusBlocks, reviewedAnchoredHtmlDigest, reviewedHeadingDigest, reviewedHtmlDigest } from "./html";
-import { fetchSource, isSourceUnavailable } from "./http";
+import { fetchSource } from "./http";
 import { manualPdf, matchesPdfEtag } from "./pdf";
-import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
+import { statutoryFailover, RuleChangedError } from "../statutory-fallback";
+import reviews from "./local-reviews.json";
 import type { ActiveSource } from "../types";
 
 export type LocalCalendarRule = Pick<CalendarRule, "label" | "note" | "scopeNote" | "seasons" | "hours" | "hoursByDay" | "effectiveDates">;
@@ -30,8 +31,6 @@ type ReviewedLocalCalendar = {
   review: LocalCalendarEvidence;
   zone: string;
   hour: number;
-  lastReviewed?: string;
-  reviewedAt?: string;
   standing?: true;
 };
 
@@ -62,54 +61,59 @@ async function matchesReview(input: Response, review: LocalCalendarEvidence): Pr
   }
 }
 
-export function staleVerificationNote(note: string, lastReviewed: string) {
-  return `${note} Online verification is stale. The published rule was last manually verified on ${lastReviewed}.`;
-}
+const pins: Record<string, readonly string[]> = reviews;
 
 /** Poll the reviewed document before applying the standing local restriction. */
 export function reviewedLocalCalendar({
-  publisher, counties, rule, additionalRules = [], review, zone, hour, lastReviewed, reviewedAt, standing,
+  publisher, counties, rule, additionalRules = [], review, zone, hour, standing,
 }: ReviewedLocalCalendar) {
   const rules = [rule, ...additionalRules];
   const accept = review.kind === "json-apptegy-form" ? "application/json"
     : review.kind.startsWith("html") ? "text/html" : "application/pdf";
 
-  function rowsAt(now: Date, staleReviewDate?: string) {
+  const pin = review.kind === "pdf-etag" || rules.some(r => r.effectiveDates) ? undefined : pins[publisher.id];
+
+  function rowsAt(now: Date) {
     const rows = rules.flatMap((entry) => calendarStatusRows({
       ...entry, zone, state: publisher.state, scope: publisher.scope, officialUrl: publisher.officialUrl, status: "restricted",
-      note: staleReviewDate ? staleVerificationNote(entry.note, staleReviewDate) : entry.note,
     }, counties, publisher, now, { includeTomorrow: true, includeSeasonDates: true }));
     return standing ? rows.map((row) => ({ ...row, standing })) : rows;
   }
 
   async function parse(input: Response, now: Date) {
     if (!await matchesReview(input, review)) {
-      const message = `${publisher.id}: reviewed local burning rule changed`;
-      throw reviewedAt ? new RuleChangedError(message) : new Error(message);
+      throw new RuleChangedError(publisher.id + ": reviewed local burning rule changed");
     }
     return rowsAt(now);
+  }
+
+  async function read() {
+    const reply = await fetchSource(publisher.sourceUrl, {
+      method: review.kind === "pdf-etag" ? "HEAD" : "GET",
+      headers: { accept },
+    });
+    if (reply.notModified) throw new Error("Unexpected " + publisher.id + " 304");
+    return reply.response;
   }
 
   const source: ActiveSource = {
     ...publisher, mode: "positive-only", coverage: "restrictions", recurring: true,
     keepRowLinks: counties.some(({ officialUrl }) => officialUrl !== undefined) || undefined,
     cadence: { kind: "daily", zone, hours: [hour] },
-    async fetch({ now }) {
-      let reply;
-      try {
-        reply = await fetchSource(publisher.sourceUrl, {
-          method: review.kind === "pdf-etag" ? "HEAD" : "GET",
-          headers: { accept },
-        });
-      } catch (error) {
-        if (isSourceUnavailable(error)) {
-          if (reviewedAt) return reviewedRuleFallback(rowsAt(now), reviewedAt, now, error);
-          if (lastReviewed) return { rows: rowsAt(now, lastReviewed) };
-        }
-        throw error;
-      }
-      if (reply.notModified) throw new Error(`Unexpected ${publisher.id} 304`);
-      return { rows: await parse(reply.response, now) };
+    async fetch({ now, monitorRoutes }) {
+      if (!pin) return { rows: await parse(await read(), now) };
+      const [reviewedAt, fingerprint] = pin;
+      return statutoryFailover({
+        now, monitorRoutes, reviewedAt,
+        primary: { id: "publisher", fetch: read, parse: input => parse(input, now) },
+        tertiary: { id: "reviewed-local-rule", identity: publisher.officialUrl },
+        async reviewedRows() {
+          // Never reuse a dated review after a change to its geography, evidence or calendar.
+          const scope = JSON.stringify({ publisher, counties, rules, review, zone, standing });
+          if (await sha256(scope) !== fingerprint) throw new RuleChangedError(publisher.id + ": local review no longer matches");
+          return rowsAt(now);
+        },
+      });
     },
   };
   return { source, parse };

@@ -4,6 +4,7 @@ import { CALENDAR_RULES, calendarDayWindows } from "../lib/calendar";
 import { US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
 import { manualPdf } from "../lib/pdf";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.KY;
@@ -14,6 +15,8 @@ const META = {
   officialUrl: RULE.officialUrl,
 } as const;
 const STATUTE_SHA256 = "e571c700af72e0b7547131c79c355ba5f6fea026c657ae14d27125ce34518730";
+// Capture time of the reviewed statute PDF in fixtures/README.md.
+const RULE_REVIEWED = "2026-11-24T07:30:08.000Z";
 
 // The DOT boundary in 49 CFR 71.5(c) follows county lines across Kentucky.
 const CENTRAL = new Set([
@@ -30,8 +33,11 @@ const ZONES = [
 
 export async function parseKentuckySeasonal(response: Response, now: Date): Promise<CountyStatus[]> {
   const document = await manualPdf(response);
-  if (document.sha256 !== STATUTE_SHA256) throw new Error("Kentucky KRS 149.400 PDF changed and needs review");
+  if (document.sha256 !== STATUTE_SHA256) throw new RuleChangedError("Kentucky KRS 149.400 PDF changed and needs review");
+  return seasonRows(now);
+}
 
+function seasonRows(now: Date): CountyStatus[] {
   const checked = now.toISOString();
   return ZONES.flatMap(({ rule, counties }) =>
     calendarDayWindows(rule, now).filter(({ validUntil }) => validUntil > checked).flatMap((window) =>
@@ -50,9 +56,20 @@ export const kySeasonal: ActiveSource = {
   coverage: "restrictions",
   // After Central midnight both zones can publish windows for the same local date.
   cadence: { kind: "daily", zone: US_ZONES.Central, hours: [0] },
-  async fetch({ now }) {
-    const reply = await fetchSource(META.sourceUrl, { headers: { accept: "application/pdf" }, maxBytes: 64_000 });
-    if (reply.notModified) throw new Error("Unexpected Kentucky statute 304");
-    return { rows: await parseKentuckySeasonal(reply.response, now) };
+  async fetch({ now, monitorRoutes }) {
+    return statutoryFailover({
+      now, monitorRoutes, reviewedAt: RULE_REVIEWED,
+      primary: {
+        id: "ky-legislature-statute-pdf",
+        async fetch() {
+          const reply = await fetchSource(META.sourceUrl, { headers: { accept: "application/pdf" }, maxBytes: 64_000 });
+          if (reply.notModified) throw new Error("Unexpected Kentucky statute 304");
+          return reply.response;
+        },
+        parse: (response) => parseKentuckySeasonal(response, now),
+      },
+      tertiary: { id: "ky-pinned-statute", identity: META.sourceUrl },
+      reviewedRows: () => seasonRows(now),
+    });
   },
 };
