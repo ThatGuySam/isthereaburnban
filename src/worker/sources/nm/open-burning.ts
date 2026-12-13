@@ -3,8 +3,8 @@ import { calendarStatusRows, type CalendarRule } from "../lib/calendar";
 import { US_ZONES } from "../lib/dates";
 import { decodeFeed } from "../lib/feeds";
 import { sha256 } from "../lib/hash";
-import { extractHtml, numberedRuleSection } from "../lib/html";
-import { fetchSource } from "../lib/http";
+import { extractHtml, numberedRuleSection, reviewedHtmlDigest } from "../lib/html";
+import { fetchSource, getText } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
 import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
@@ -66,6 +66,30 @@ export async function parseNmOpenBurning(bytes: ArrayBuffer, jurisdiction: keyof
   return calendarStatusRows(publisher.rule, publisher.counties, publisher, now, { includeTomorrow: true });
 }
 
+// Public reprints of the county code, compared with the SRCA fixture on Dec 13.
+// Each hash covers the full statutory body, excluding site navigation and history.
+const COUNTY_COPY = "https://www.law.cornell.edu/regulations/new-mexico/";
+const COUNTY_DIGESTS: Record<string, string> = {
+  "20.11.21.2": "7ad0f0984e567a7b904c8121d9a155f79138c3f703ab230cc27f61134fddf1ae",
+  "20.11.21.12": "d3521af23b1e42027c2553fdec8aa382b4472c41dfd9d13ce350bb0544e97f80",
+  "20.11.21.13": "3c16d3424364fad717bf1ca756efc1cf0ff829f057d2b8ee7c68a725b34fb3aa",
+  "20.11.21.14": "994aef4661c54f1e38508d0b65122b781a5590baeeb62b1638b54529533aff10",
+};
+
+async function verifyCountyCode(signal = AbortSignal.timeout(8000)) {
+  const results = await Promise.allSettled(RULES.bernalillo.sections.map(async (section) => {
+    const page = await getText(COUNTY_COPY + section.replaceAll(".", "-") + "-NMAC", {
+      headers: { accept: "text/html" }, signal, attempts: 1, maxBytes: 100_000,
+    });
+    return await reviewedHtmlDigest(page, ".codesec") === await sha256(section)
+      && await reviewedHtmlDigest(page, ".statereg-text") === COUNTY_DIGESTS[section];
+  }));
+  // A simultaneous outage on another page must not hide a known change.
+  if (results.some(result => result.status === "fulfilled" && !result.value)) return "differs" as const;
+  for (const result of results) if (result.status === "rejected") throw result.reason;
+  return "match" as const;
+}
+
 function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
   const { id, rule, hour, sourceUrl, sourceName } = RULES[jurisdiction];
   return {
@@ -81,8 +105,19 @@ function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
         if (reply.notModified) throw new Error(`${sourceName}: unexpected 304`);
         return reply.response.arrayBuffer();
       };
-      // The state PDF has no authority over Bernalillo's separate code, so Bernalillo has no failover.
-      if (jurisdiction !== "state") return { rows: await parseNmOpenBurning(await fetchCode(), jurisdiction, now) };
+      if (jurisdiction === "bernalillo") {
+        const county = RULES.bernalillo;
+        return statutoryFailover({
+          now, monitorRoutes, reviewedAt: "2026-11-24T13:57:35.000Z",
+          primary: { id: "nm-srca-html", fetch: fetchCode, parse: (bytes) => parseNmOpenBurning(bytes, jurisdiction, now) },
+          secondary: {
+            id: "nm-bernalillo-lii", identity: COUNTY_COPY + "20-11-21-12-NMAC",
+            changedMessage: "Bernalillo open-burning code copy changed", verify: verifyCountyCode,
+          },
+          reviewedRows: (sourceUrl) => calendarStatusRows(rule, county.counties, { id, sourceName, sourceUrl }, now,
+            { includeTomorrow: true }),
+        });
+      }
       const state = RULES.state;
       return statutoryFailover({
         now, monitorRoutes, reviewedAt: STATE_REVIEWED,

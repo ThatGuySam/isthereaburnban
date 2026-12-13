@@ -1,0 +1,71 @@
+// @ts-nocheck -- bun test types are not installed.
+import { afterEach, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { SOURCES } from "./registry";
+import { blockedReason } from "./lib/http";
+import sections from "./nm/fixtures/bernalillo-sections-2026-12-13.json";
+import { RuleChangedError } from "./statutory-fallback";
+
+const original = globalThis.fetch;
+afterEach(() => { globalThis.fetch = original; });
+const now = new Date("2026-12-13T17:00:00Z");
+const poll = (id, time = now) => SOURCES.find(s => s.id === id).fetch({ now: time });
+const widget = '<div class="cf-turnstile"></div>';
+const challenge = () => new Response("<title>Verify you are human</title>" + widget,
+  { headers: { date: new Date().toUTCString() } });
+const miami = "fl-miami-dade-residential-burning";
+const county = "nm-bernalillo-open-burning";
+function copy(url, suffix = "") {
+  const k = String(url).match(/21-(\d+)-NMAC$/)[1];
+  return new Response(`<span class="codesec">20.11.21.${k}</span><div class="statereg-text">${sections[k]}${suffix}</div>`);
+}
+
+test("a normal form widget alone never selects a fallback", () => {
+  expect(blockedReason(200, new Headers(), "<title>Burn Permit</title>" + widget)).toBeUndefined();
+});
+
+test("challenged publishers retain only scoped, time-limited restrictions", async () => {
+  const pdf = readFileSync(new URL("./nm/fixtures/nmed-2026-12-13.pdf", import.meta.url));
+  globalThis.fetch = async url => {
+    if (String(url).includes("www.law.cornell.edu")) return copy(url);
+    if (String(url).includes("www.env.nm.gov")) return new Response(pdf, { headers: { "content-type": "application/pdf" } });
+    return challenge();
+  };
+  for (const id of [
+    miami, county, "nm-nmed-open-burning", "tn-seasonal-burn-permits", "wi-racine-city-burning-rule",
+    "ak-haines-fire-service-permit", "ut-fayette-residential-burning-season", "ny-chenango-permits",
+    "va-james-city-local-rule", "va-roanoke-city-local-rule", "va-waynesboro-local-rule", "va-hampton-local-rule",
+  ]) {
+    const result = await poll(id);
+    expect(result.routes[0].status).toBe("unavailable");
+    expect(result.fallback.reason).toContain("verification challenge");
+    expect(result.rows.every(row => row.status === "restricted" && row.note.includes("could not be verified"))).toBe(true);
+    if (id === county || id === miami) {
+      expect(result.rows.map(row => row.fips)).toEqual([id === county ? "35001" : "12086"]);
+      await expect(poll(id, new Date(result.fallback.reviewBy))).rejects.toThrow("outside its review window");
+    }
+  }
+  await expect(poll("az-navajo-nation-stage")).rejects.toThrow("blocked");
+});
+
+test("changed or missing Miami-Dade guidance revokes the review", async () => {
+  for (const status of [200, 404, 410]) {
+    globalThis.fetch = async () => new Response("Withdrawn", { status });
+    await expect(poll(miami)).rejects.toBeInstanceOf(RuleChangedError);
+  }
+});
+
+test("a changed Bernalillo section takes precedence over a concurrent outage", async () => {
+  globalThis.fetch = async url => {
+    if (!String(url).includes("cornell.edu") || String(url).includes("21-2-")) return challenge();
+    return copy(url, String(url).includes("21-14-") ? "amended" : "");
+  };
+  await expect(poll(county)).rejects.toThrow("code copy changed");
+});
+
+test("a changed Racine FAQ cannot fall back to the older ordinance review", async () => {
+  globalThis.fetch = async url => String(url).includes("faqs")
+    ? new Response('<div aria-label="Can I burn leaves or rubbish within the city limits? Answer"><div class="accordion-body">Amended</div></div>')
+    : challenge();
+  await expect(poll("wi-racine-city-burning-rule")).rejects.toThrow("burning guidance changed");
+});

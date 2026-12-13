@@ -1,4 +1,6 @@
 import { countyByName } from "../../counties";
+import { reviewedHtmlDigest } from "../lib/html";
+import { getText } from "../lib/http";
 import { US_ZONES } from "../lib/dates";
 import { reviewedLocalCalendar, type LocalCalendarEvidence, type LocalCalendarRule } from "../lib/local-calendar";
 
@@ -11,6 +13,10 @@ type Rule = LocalCalendarRule & {
   officialUrl?: string;
   review: LocalCalendarEvidence;
 };
+
+const racineFaq = "https://cityofracinewi.gov/faqs/?departments=fire";
+const racineAnswer = '[aria-label="Can I burn leaves or rubbish within the city limits? Answer"] .accordion-body';
+const racineDigest = "43581e9d7b124eb0a2900e9afa2bc6a6e5149a97e73422de404e8cdb9db564bd";
 
 const rules: readonly Rule[] = [
   {
@@ -612,6 +618,16 @@ export const wiLocalRules = rules.map(({ id, counties, sourceName, stack, source
   });
   const { source, parse } = reviewedLocalCalendar({
     publisher: { id: `wi-${id}`, state: "WI", scope: "part", stack, sourceName, sourceUrl, officialUrl: officialUrl ?? sourceUrl },
+    secondary: id === "racine-city-burning-rule" ? {
+      id: "racine-fire-faq", identity: racineFaq,
+      label: "Burning leaves or rubbish prohibited",
+      note: "The city fire department says leaves and rubbish may not be burned within Racine city limits. Check separately for other fires.",
+      changedMessage: "Racine fire department burning guidance changed",
+      async verify(signal) {
+        const page = await getText(racineFaq, { signal, attempts: 1, maxBytes: 1_200_000 });
+        return await reviewedHtmlDigest(page, racineAnswer) === racineDigest ? "match" : "differs";
+      },
+    } : undefined,
     counties: areas, rule, review, zone: US_ZONES.Central, hour: 7 + index % 6,
   });
   return {
