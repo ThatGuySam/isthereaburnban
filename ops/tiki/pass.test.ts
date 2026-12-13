@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { allowedPath, checkFreshness, staticGate } from "./gate";
-import { classifyFailure, fingerprint, iso, PASS_LIMIT, ready, runPass, type BuildResult, type CoverageSource,
+import { deploymentRegression, classifyFailure, fingerprint, iso, PASS_LIMIT, ready, runPass, type BuildResult, type CoverageSource,
   type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
 
 const HOUR = 3_600_000;
@@ -703,4 +703,24 @@ test("confirmed expired positive-only publications stay visible without spending
   run.set({ ok: true, error: undefined });
   await run.run();
   expect(run.item()?.status).toBe("recovered");
+});
+
+test("only a recovered, identical midnight gap gets one poll of rollback grace", () => {
+  const at = Date.parse("2026-12-13T08:08:00Z");
+  const gap = cedar({ id: "ca-imperial-burn-day", mode: "positive-only", state: "CA",
+    cadence: { kind: "daily", hours: [0, 9], zone: "America/Los_Angeles" },
+    error: "ca-imperial-burn-day: no current dated decisions", failedSince: iso(at),
+    lastAttemptedAt: iso(at), lastSuccessfulAt: iso(at - 6 * HOUR) });
+  const prior = { ...gap, lastAttemptedAt: iso(at - 24 * HOUR), failedSince: iso(at - 24 * HOUR) };
+  const others = Array.from({ length: 5 }, (_, i) => cedar({ id: "other-" + i, lastAttemptedAt: iso(at), failedSince: iso(at) }));
+  const deploy = { at: iso(at - HOUR), healthy: [gap, ...others].map(s => s.id), failing: [], commit: "release" };
+  const check = (current = gap, history = [prior]) => deploymentRegression(deploy, [...others, current], () => history);
+  expect(check()).toBeUndefined();
+  expect(check(gap, [])).toBeDefined();
+  expect(check(gap, [{ ...prior, sourceUrl: "https://other.example/" }])).toBeDefined();
+  expect(check(gap, [{ ...prior, error: "unknown" }])).toBeDefined();
+  expect(check({ ...gap, mode: "full" })).toBeDefined();
+  expect(check({ ...gap, lastSuccessfulAt: null })).toBeDefined();
+  expect(check({ ...gap, lastAttemptedAt: iso(at + HOUR) })).toBeDefined();
+  expect(check({ ...gap, failure: "code" })?.sourceIds).toEqual([gap.id]);
 });

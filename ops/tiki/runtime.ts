@@ -266,6 +266,22 @@ function coverage() {
   return Promise.resolve(coverageSources(JSON.parse(coverageSnapshot)));
 }
 
+function previousDayCoverage(attempt: number): CoverageSource[] {
+  const folder = join(state, "coverage");
+  const target = attempt - 24 * 60 * MINUTE;
+  try {
+    const file = entries(folder).find((name) => {
+      if (!name.endsWith(".json")) return false;
+      const stamp = Date.parse(name.slice(0, -5));
+      return stamp >= target && stamp < target + 60 * MINUTE;
+    });
+    if (file) return coverageSources(load(join(folder, file)));
+  } catch {
+    console.warn("Prior coverage unavailable, applying normal rollback threshold");
+  }
+  return [];
+}
+
 function saveCoverage() {
   const folder = join(state, "coverage");
   write(join(folder, `${iso(started)}.json`), coverageSnapshot);
@@ -2181,7 +2197,7 @@ export async function main(args: string[]) {
         const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
         return files.output.trim().split("\n").filter(Boolean);
       },
-      triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, verifyRollback,
+      triage, buildsToday, build, resume: (handoff) => !!pendingFor(handoff), deployment, deploy, regression, verifyRollback, previousDayCoverage,
       workBlocked, buildersBlocked,
       prepareWork: dryRun ? undefined : async () => {
         const adoptedBuilds = await prepareWork();
