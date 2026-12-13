@@ -17,3 +17,5 @@ The [Navajo Nation order index](https://opvp.navajo-nsn.gov/executive-orders/) r
 ## Release
 
 Deploy the checked revision through ops/tiki/repair deploy. Verify the active Worker version and coverage endpoint. Compare route health after normal scheduled polls. No forced refresh or credentialed access.
+
+Deployed b6c3939 at 17:44:59 UTC after 1,013 tests and TypeScript passed. Cloudflare reported 100% of traffic on version 48b0a4de-98a5-44cd-986d-6c47427e0f9b. The public coverage endpoint returned 1,178 entries from the 17:14 UTC snapshot. All 13 last attempts predated deployment. Check the next daily results for backup route status separately from the primary failure.
