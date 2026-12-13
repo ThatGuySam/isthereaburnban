@@ -152,3 +152,20 @@ test("each Arkansas county status and rule fixture parses under 4 ms p95 thread 
     if (p95 >= 4) throw new Error(`${source.id} used ${p95.toFixed(2)} ms CPU p95`);
   }
 });
+
+test("Little River verifies the December repeal without publishing an all-clear", async () => {
+  const fixture = (ext: string) => Bun.file(new URL(`./fixtures/little-river-lift-2026-12-13.${ext}`, import.meta.url));
+  const lift = await fixture("html").text();
+  const now = new Date("2026-12-13T07:30Z");
+  const read = async (url: string) => {
+    expect(url).toContain("CO-2026-65R");
+    return manualPdf(new Response(await fixture("pdf").arrayBuffer()));
+  };
+  await expect(parseLittleRiverStatus(lift, now, read)).resolves.toEqual([]);
+  await expect(parseLittleRiverStatus(lift, captured, read)).rejects.toThrow("unverified");
+  await expect(parseLittleRiverStatus(lift, now, readLittleRiverOrder)).rejects.toThrow("PDF changed");
+  for (const page of [littleRiver, lift.replace("December 7", "December 8"),
+    lift.replace("While outdoor", "A new burn ban applies. While outdoor")]) {
+    await expect(parseLittleRiverStatus(page, now, read)).rejects.toThrow("unverified");
+  }
+});
