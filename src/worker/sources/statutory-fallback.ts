@@ -1,5 +1,6 @@
 import { shortDate } from "../../shared/render";
-import type { CountyStatus, RuleReview } from "../../shared/types";
+import type { RouteHealth, CountyStatus, RuleReview } from "../../shared/types";
+import { isSourceUnavailable } from "./lib/http";
 
 const REVIEW_INTERVAL_MS = 180 * 86_400_000;
 
@@ -20,4 +21,116 @@ export function reviewedRuleFallback(rows: CountyStatus[], reviewedAt: string, n
     rows: rows.map((row) => ({ ...row, note: [row.note, note].filter(Boolean).join(" ") })),
     fallback: { reviewedAt, reviewBy, reason: reason instanceof Error ? reason.message : String(reason) },
   };
+}
+
+/** The live official source. Only `fetch` failures that are source unavailability fail over. */
+export type LivePath<T> = {
+  id: string;
+  fetch: () => Promise<T>;
+  /** Runs outside the failover boundary: a parse error or changed rule never fails over. */
+  parse: (data: T) => Promise<CountyStatus[]> | CountyStatus[];
+};
+
+/** Result of checking an independent copy against its reviewed digest. */
+export type CopyVerdict = "match" | "differs" | "unverified";
+
+/**
+ * A reviewed copy fetched live and compared to its pinned digest. `match` serves the reviewed rule
+ * with `identity` as the reference, `differs` rejects, and `unverified` (or unavailability) moves to
+ * the tertiary path. With no tertiary, an unavailable copy rethrows its error.
+ */
+export type VerifiedCopyPath = {
+  id: string;
+  identity: string;
+  verify: (signal?: AbortSignal) => Promise<CopyVerdict>;
+  changedMessage: string;
+};
+
+/** The pinned review with no live check. Valid only inside its review window. */
+export type PinnedReviewPath = { id: string; identity: string };
+
+export type StatutoryFailover<T> = {
+  now: Date;
+  /** Scheduled polls also check backup availability when the primary succeeds. */
+  monitorRoutes?: (routes: RouteHealth[]) => void;
+  /** When the pinned rule was last read. Expiry is this plus the review interval. */
+  reviewedAt: string;
+  primary: LivePath<T>;
+  secondary?: VerifiedCopyPath;
+  tertiary?: PinnedReviewPath;
+  /** Rows for the reviewed rule, citing the identity of the path that served them. */
+  reviewedRows: (identity: string) => CountyStatus[];
+};
+
+export type FailoverResult = ReturnType<typeof reviewedRuleFallback> | { rows: CountyStatus[]; fallback?: undefined };
+
+/**
+ * Tries the primary, then the secondary, then the tertiary path, in order. Only source
+ * unavailability moves to the next path. A changed rule or changed copy always throws, and every
+ * reviewed result must fall inside the review window.
+ */
+export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<FailoverResult & { routes: RouteHealth[] }> {
+  const { now, reviewedAt, primary, secondary, tertiary, reviewedRows } = plan;
+  if (!secondary && !tertiary) throw new Error(`${primary.id}: statutory failover needs a secondary or tertiary path`);
+  const routes: RouteHealth[] = [];
+
+  plan.monitorRoutes?.(routes);
+  let live: { kind: "fetched"; data: T } | { kind: "unavailable"; reason: unknown };
+  try {
+    live = { kind: "fetched", data: await primary.fetch() };
+  } catch (error) {
+    if (!isSourceUnavailable(error)) {
+      routes.push({ id: primary.id, status: error instanceof RuleChangedError ? "changed" : "unavailable" });
+      throw error;
+    }
+    live = { kind: "unavailable", reason: error };
+  }
+  if (live.kind === "fetched") {
+    try {
+      const rows = await primary.parse(live.data);
+      routes.push({ id: primary.id, status: "ok" });
+      if (plan.monitorRoutes && secondary) {
+        // A failed probe must never discard a verified primary result.
+        let verdict: CopyVerdict;
+        try { verdict = await secondary.verify(AbortSignal.timeout(4000)); }
+        catch (error) { verdict = error instanceof RuleChangedError ? "differs" : "unverified"; }
+        routes.push({ id: secondary.id, status: verdict === "match" ? "ok" : verdict === "differs" ? "changed" : "unavailable" });
+      }
+      return { rows, routes };
+    } catch (error) {
+      routes.push({ id: primary.id, status: error instanceof RuleChangedError ? "changed" : "invalid" });
+      throw error;
+    }
+  }
+  routes.push({ id: primary.id, status: "unavailable" });
+  const { reason } = live;
+
+  if (secondary) {
+    let verdict: CopyVerdict;
+    try {
+      verdict = await secondary.verify();
+    } catch (error) {
+      if (!isSourceUnavailable(error) || !tertiary) {
+        routes.push({ id: secondary.id, status: error instanceof RuleChangedError ? "changed" : "unavailable" });
+        throw error;
+      }
+      verdict = "unverified";
+    }
+    if (verdict === "differs") {
+      routes.push({ id: secondary.id, status: "changed" });
+      throw new RuleChangedError(secondary.changedMessage);
+    }
+    if (verdict === "match") {
+      const result = reviewedRuleFallback(reviewedRows(secondary.identity), reviewedAt, now, reason);
+      routes.push({ id: secondary.id, status: "reviewed" });
+      return { ...result, routes };
+    }
+    routes.push({ id: secondary.id, status: "unavailable" });
+    if (!tertiary) throw new Error(secondary.id + ": required copy could not be verified", { cause: reason });
+  }
+
+  if (!tertiary) throw new Error(`${primary.id}: no path left after an unavailable primary`, { cause: reason });
+  const result = reviewedRuleFallback(reviewedRows(tertiary.identity), reviewedAt, now, reason);
+  routes.push({ id: tertiary.id, status: "reviewed" });
+  return { ...result, routes };
 }

@@ -1,5 +1,6 @@
 // Inventory shapes HTML table and HTML text/list across Sitecore, Drupal, WordPress, SharePoint,
 // CivicPlus, Granicus, WebForms and PHP. Publishers still supply the selectors and interpretation.
+import { observeHtml } from "../structure";
 import { sha256 } from "./hash";
 
 export { atLocalTime, localClock, parseEndDate, parseLocalDateTime, parseUsDate, US_ZONES } from "./dates";
@@ -33,13 +34,31 @@ export type Block = { tag: string; text: string; links?: Link[] };
 export type Link = { href: string; text: string };
 export type HtmlParts = { blocks: Block[]; tables: Table[]; links: Link[] };
 
-/** Require one identified table with the expected heading and nonempty, fixed-width rows. */
+const CONTROL_ID = /^[A-Za-z][A-Za-z0-9]*$/;
+const CONTAINER_PATH = /^(?:ctl[0-9]+_)?(?:MainContent|ContentPlaceHolder[0-9]+)$/;
+
+/**
+ * WebForms prefixes a control's ID with its naming containers when a page moves under a master page
+ * or content placeholder (`gvConditions` becomes `ctl00_MainContent_gvConditions`). Accept only that
+ * exact form: the whole reviewed ID after a recognized content container.
+ */
+function isTableId(found: string | undefined, id: string): boolean {
+  if (found === id) return true;
+  if (!found || !CONTROL_ID.test(id) || !found.endsWith(`_${id}`)) return false;
+  return CONTAINER_PATH.test(found.slice(0, -id.length - 1));
+}
+
+/**
+ * Require one identified table with the expected heading and nonempty, fixed-width rows.
+ * The reviewed ID and its container-qualified form count as the same table, so a page that carries
+ * both, or a leftover table beside its replacement, is rejected instead of choosing between them.
+ */
 export function statusTableRows(parts: HtmlParts, { id, heading, columns }: {
   id: string; heading: string; columns: readonly string[];
 }): string[][] {
-  const [table, ...duplicates] = parts.tables.filter((entry) => entry.id === id);
+  const [table, ...duplicates] = parts.tables.filter((entry) => entry.id === id || (CONTROL_ID.test(id) && entry.id?.endsWith("_" + id)));
   const [header, ...rows] = table?.rows ?? [];
-  if (duplicates.length || table?.heading !== heading ||
+  if (duplicates.length || !isTableId(table?.id, id) || table?.heading !== heading ||
       header?.length !== columns.length || columns.some((column, index) => header[index] !== column) ||
       !rows.length || rows.some((row) => row.length !== columns.length || row.some((cell) => !cell))) {
     throw new Error(`Missing or changed HTML status table: ${id}`);
@@ -154,6 +173,7 @@ function collector({ links: includeLinks = false, blockLinks = false, tableHeadi
       while (tables.length) finishRow(tables.pop()!);
       finishLink();
       parts.blocks = parts.blocks.filter(({ text }) => text);
+      observeHtml(parts);
       return parts;
     },
   };
@@ -302,8 +322,12 @@ export function blockAfterHeading(
   { requireUnique = false, headingTag }: { requireUnique?: boolean; headingTag?: `h${1 | 2 | 3 | 4 | 5 | 6}` } = {},
 ): Block[] {
   const match = typeof pattern === "string" ? undefined : new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ""));
+  // For unique literal headings tolerate typography changes only. Include
+  // equivalent copies when checking uniqueness, even beside an exact match.
+  const normalize = (text: string) => requireUnique ? cleanText(text).toLowerCase().replace(/\s*:$/, "") : text;
+  const literal = typeof pattern === "string" ? normalize(pattern) : undefined;
   const isHeading = ({ tag, text }: Block) =>
-    (headingTag ? tag === headingTag : HEAD.test(tag)) && (match ? match.test(text) : text === pattern);
+    (headingTag ? tag === headingTag : HEAD.test(tag)) && (match ? match.test(text) : normalize(text) === literal);
   const start = blocks.findIndex(isHeading);
   if (start < 0 || (requireUnique && blocks.findLastIndex(isHeading) !== start)) return [];
   const end = blocks.findIndex(({ tag }, index) => index > start && HEAD.test(tag) && tag <= blocks[start].tag);

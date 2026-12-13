@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { SourceHealth } from "../../src/shared/types";
 import type { Cadence } from "../../src/worker/sources/types";
+import { repeatPatternLines } from "./patterns";
 
 export const failures = [
   "transport", "blocked", "moved", "gone", "stale-http", "stale-report",
@@ -330,6 +331,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
         (failureOf(source) !== "stale-report" && handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status)))) continue;
     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
   }
+  lines.push(...repeatPatternLines(handoffs, now));
   if (failures) lines.push(`coverage unreachable (${failures} consecutive ${failures === 1 ? "failure" : "failures"})`);
   if (manualDeploy && awaitingDeploy) lines.push("Run `ops/tiki/repair deploy`");
   return lines;

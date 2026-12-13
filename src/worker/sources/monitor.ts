@@ -40,6 +40,7 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
       return {
         id: source.id, state: source.state, mode: source.mode, lastAttempt: head?.checked ?? null,
         lastSuccess: head?.lastGood ?? null, nextDue, consecutiveFailures: failures(head),
+        routes: head?.routes, structureChangedAt: head?.structureChangedAt,
         mapped: head?.mappedCount ?? (head?.error ? null : roster.get(source.id) ?? null),
         expected: expectedCount(source), publishedMapped: roster.get(source.id) ?? null,
         error: head?.error ?? (!isActive(source) ? source.error : null),
@@ -78,6 +79,25 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     issues.set(id, { id, openedAt: previousById.get(id)?.openedAt ?? now, detail: existing ? `${existing.detail} ${detail}` : detail });
     if (alert) alertDetails.set(id, [alertDetails.get(id), alert].filter(Boolean).join(" "));
   };
+  // Operator-only signals. A template change is not a failed source or a public alert.
+  for (const source of sources) {
+    if (!isActive(source)) continue;
+    const head = heads.get(source.id);
+    for (const route of head?.routes?.slice(1) ?? []) {
+      if (route.status === "unavailable" || route.status === "changed") {
+        addIssue(`backup/${source.id}/${route.id}`, `${source.id} backup ${route.id} is ${route.status}.`);
+      }
+    }
+    const changed = head?.structureChangedAt;
+    if (changed && now - Date.parse(changed) < 2 * DAY_MS) {
+      addIssue(`structure/${source.id}`, `${source.id} parsed a different layout or field set at ${changed}. Compare the publisher and fixture.`);
+    }
+  }
+  for (const source of published?.catalog.sources ?? []) {
+    for (const peer of source.conflictsWith ?? []) {
+      if (source.id < peer) addIssue(`conflict/${source.id}/${peer}`, `${source.id} and ${peer} reported opposing county decisions. Verify issuer and effective dates.`);
+    }
+  }
   const stalled: number[] = [];
   const alertableStalls: number[] = [];
   const clock = cachedLocalClock();

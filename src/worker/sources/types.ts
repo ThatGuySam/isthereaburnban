@@ -1,4 +1,4 @@
-import type { CountyStatus, Coverage, FireWeatherReport, RuleReview, SourceHealth } from "../../shared/types";
+import type { RouteHealth, CountyStatus, Coverage, FireWeatherReport, RuleReview, SourceHealth } from "../../shared/types";
 import type { Validators } from "./lib/http";
 
 export type Cadence =
@@ -20,7 +20,7 @@ type Metadata = {
 };
 
 export type SourceResult =
-  | { rows: CountyStatus[]; validators?: Validators; fallback?: RuleReview & { reason: string } }
+  | { rows: CountyStatus[]; routes?: RouteHealth[]; validators?: Validators; fallback?: RuleReview & { reason: string } }
   | { fireWeather: FireWeatherReport[]; validators?: Validators }
   | { notModified: true; validators: Validators };
 
@@ -36,7 +36,7 @@ export type ActiveSource = Metadata & {
   reportingFips?: readonly string[];
   /** Default 48 hours. Use a shorter window and row validity for daily permit decisions. */
   staleMs?: number;
-  fetch(context: { now: Date; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
+  fetch(context: { now: Date; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
 };
 
 export type ManualSource = Metadata & {

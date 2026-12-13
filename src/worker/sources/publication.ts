@@ -156,6 +156,8 @@ export function buildCatalog(run: Pick<Run, "id" | "generated">, states: Publish
       row.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
       row.ruleReview = head.ruleReview;
       row.ruleChanged = head.ruleChanged;
+      row.routes = head.routes;
+      row.structureChangedAt = head.structureChangedAt;
       if (!head.ruleReview && head.hash && head.hash === sourceVersions[id]) index.orderChecks[id] = head.lastGood ?? head.checked;
       if (row.product === "fire-weather" && head.hash) index.weatherChecked = head.lastGood ?? head.checked;
     }
