@@ -31,3 +31,11 @@ Next run the approved production gate once from this tip. Check the runner recei
 ## Live release
 
 Cloudflare deployed 1ef7b3f at 07:53:58 UTC December 13. Deployment 4765be07-1cff-4ae3-9ecd-68204babdb1f moved from 1f4fb955-4457-482a-bad0-9876fea2aaba to c4b70880-7b4f-4403-861f-fe1fc4a42cea. Gate q9477 passed all 940 tests and typecheck. Build q9480 completed. Homepage returned 200 and coverage still reflected pre-release attempts, including unknown status in Covington. Do not repeat the deploy. Check Mississippi after 08:07 UTC, Little River after 10:07 UTC, and the Tennessee season after 05:07 UTC December 14.
+
+## First production check and rollback risk
+
+Mississippi passed at 08:07:35 UTC. The 08:09:38 publication reports 82 counties and zero listed bans. Covington, Humphreys and Chickasaw each returned “No county burn ban listed” with a permit edit at 08:06:35.537 UTC and expiry at 10:06:35.537 UTC. This is a listing result, not permission. Arkansas and Tennessee seasonal have not had their scheduled polls yet.
+
+The 08:07 run also recorded seven fresh parse errors relative to the release baseline. The old release (33b2c4c, q9544) independently reproduced every one against live publishers. Feather River, Imperial, Mendocino, South Coast and Yolo-Solano had no current dated decisions. Tehama lacked a unique dated decision. Kootenai reported a stale or unexpected Coeur d’Alene forecast. No California or Idaho parser changed. All six California sources were also down at 08:40 UTC December 11, though two errors then had different wording.
+
+The runner counts more than five new failures as a regression. If these persist the 08:40 UTC pass may automatically revert the deployment. Sam was asked about changing this rule. No rollback configuration or guard was altered. Check the deployment receipt, active version and coverage again before any further release. Prefer comparing the same live input on the old version to attributing errors from counts alone.
