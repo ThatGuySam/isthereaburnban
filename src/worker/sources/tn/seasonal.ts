@@ -4,12 +4,16 @@ import { CALENDAR_RULES, calendarStatusRows } from "../lib/calendar";
 import { US_ZONES } from "../lib/dates";
 import { extractHtml, type HtmlParts } from "../lib/html";
 import { getText } from "../lib/http";
+import { monitorPdf } from "../lib/pdf";
 import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 import { tennesseeZone } from "./zones";
 
 const RULE = CALENDAR_RULES.TN;
 const PINNED_RULE = "https://publications.tnsosfiles.com/rules/0080/0080-07/0080-07-05.20140729.pdf";
+// UT's copy corroborates the statute, but cannot confirm a State Forester season change.
+const STATUTE = "https://www.mtas.tennessee.edu/system/files/mrln/mknowledge/reference/TCA%2039%2014%20306%20Forestry%20Burn%20Permits.pdf";
+const STATUTE_HASH = "157866afa12131c07c3e0f52a70116eee8083654bcda996971667bfba126c2a5";
 const RULE_REVIEWED = "2026-11-24T12:28:47.000Z";
 const META = {
   id: "tn-seasonal-burn-permits", state: RULE.state, scope: RULE.scope, stack: "Adobe AEM HTML / statute and calendar",
@@ -47,7 +51,12 @@ export const tnSeasonalBurnPermits: ActiveSource = {
     try {
       html = await getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 256_000 });
     } catch (reason) {
-      return reviewedRuleFallback(seasonRows(now, PINNED_RULE), RULE_REVIEWED, now, reason);
+      const copy = await monitorPdf(STATUTE).catch(() => null);
+      if (copy && !copy.notModified && copy.document.sha256 !== STATUTE_HASH) {
+        throw new RuleChangedError("Tennessee: reviewed statutory PDF changed");
+      }
+      const reference = copy && !copy.notModified ? STATUTE : PINNED_RULE;
+      return reviewedRuleFallback(seasonRows(now, reference), RULE_REVIEWED, now, reason);
     }
     return { rows: parseTennesseePermitSeason(await extractHtml(html), now) };
   },

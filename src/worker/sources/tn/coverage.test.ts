@@ -157,3 +157,23 @@ test("the real Tennessee JSON, calendar and Hamilton bulletin parse below 4 ms p
   samples.sort((a, b) => a - b);
   expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
 });
+
+test("Tennessee verifies the UT statute copy without resetting the review date or masking a changed rule", async () => {
+  const pdf = readFileSync(new URL("./fixtures/mtas-permits-2026-12-13.pdf", import.meta.url));
+  const fetch = spyOn(globalThis, "fetch");
+  try {
+    let document = pdf;
+    fetch.mockImplementation(async url => String(url).startsWith("https://www.mtas.tennessee.edu/")
+      ? new Response(document) : new Response("Forbidden", { status: 403 }));
+    const result = await tnSeasonalBurnPermits.fetch({ now: captured });
+    expect(result.rows).toHaveLength(92);
+    expect(result.rows.every(row => row.officialUrl.includes("mtas.tennessee.edu") && row.status === "restricted")).toBe(true);
+    expect(result.fallback.reviewedAt).toContain("2026-11-24");
+    expect(result.fallback.reason).toContain("403");
+    await expect(tnSeasonalBurnPermits.fetch({ now: new Date("2027-06-02T12:00Z") })).rejects.toThrow("review window");
+    document = Buffer.concat([pdf, Buffer.from("changed")]);
+    await expect(tnSeasonalBurnPermits.fetch({ now: captured })).rejects.toThrow("PDF changed");
+  } finally {
+    fetch.mockRestore();
+  }
+});
