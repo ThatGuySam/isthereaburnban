@@ -52,6 +52,27 @@ test("SWCAA requires the named county and a recognized decision in its dated sta
   await expect(clark.parse(new Response(original.replace("October 2, 2026", "January 2, 2027")), now)).rejects.toThrow("effective date");
 });
 
+test("Yakima's December 13 slide layout reads only the air agency's area and decision", async () => {
+  const slides = await Bun.file(new URL("county-status/yakima-air-2026-12-13.html", root)).text();
+  const at = new Date("2026-12-13T17:07:00Z");
+  // The agency’s permit season and the fire marshal’s notice are separate from the air-quality stage.
+  const season = expect.objectContaining({ fips: "53077", status: "restricted", expires: "2027-03-14",
+    scopeNote: expect.stringContaining("nonagricultural") });
+  expect(await waYakimaAir.parse(new Response(slides), at)).toEqual([season]);
+  await expect(waYakimaAir.parse(new Response(slides.replace("October 15", "October 18")), at)).rejects.toThrow("inconsistent");
+  expect(await waYakimaAir.parse(new Response(slides), new Date("2027-03-15T07:00Z"))).toEqual([]);
+  expect(await waYakimaAir.parse(new Response(slides.replace("<h6>No air pollution burn ban in effect", "<h6>Stage 2 Burn Ban in effect")), at))
+    .toEqual([expect.objectContaining({ fips: "53077", scopeNote: "Upper Yakima County air-quality area", status: "ban" }), season]);
+  await expect(waYakimaAir.parse(new Response(slides.replace("<h6>No air pollution burn ban in effect", "<h6>Status unavailable")), at))
+    .rejects.toThrow("unknown status for Upper Yakima County");
+  await expect(waYakimaAir.parse(new Response(slides.replace("<h6>No air pollution burn ban in effect</h6>", "")), at))
+    .rejects.toThrow("Unexpected status row");
+  await expect(waYakimaAir.parse(new Response(slides.replace("<h5>Lower Yakima County</h5>", "<h5>Upper Yakima County</h5>")), at))
+    .rejects.toThrow("Unexpected status row");
+  await expect(waYakimaAir.parse(new Response(slides.replace("<h5>Upper Yakima County</h5>", "<h5>Upper Yakima County</h5><h5>Notice</h5>")), at))
+    .rejects.toThrow("Unexpected status row");
+});
+
 test("two air agencies and the Kittitas district grid retain the issuing subarea", async () => {
   const yakima = await statusHtml(waYakimaAir.source.id);
   const nw = await statusHtml(waNorthwestAir.source.id);

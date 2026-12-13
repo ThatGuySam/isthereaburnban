@@ -106,6 +106,12 @@ export const idBannockStatus = countyStatusBulletin({
   },
 });
 
+const CDA_CHOICES = [
+  ["limited", /^Fire Danger: (?:Low|Moderate) — No Restrictions\. Burn Permits being issued for fires 5' x 5' and smaller\. Larger piles need to be broken into 5' x 5' piles\.$/i],
+  ["suspended", /^Fire Danger: (?:High|Very High|Extreme) — (?:No Burn Permits (?:are )?being issued|Burn Permits (?:are )?not being issued)\.$/i],
+] as const;
+const CDA_FIRE_TERMS = /fire|burn|flame|restrict|permit|\bbans?\b|smoke|red flag|emergenc|prohibit|closure|stage \d/i;
+
 export const idCoeurDAleneStatus = countyStatusBulletin({
   id: "id-coeur-dalene-fire-status", state: "ID", county: "Kootenai",
   stack: "Umbraco uSkinned / fire status callout", sourceName: "City of Coeur d’Alene Fire Department",
@@ -114,13 +120,22 @@ export const idCoeurDAleneStatus = countyStatusBulletin({
   cadence: { kind: "daily", zone: US_ZONES.Pacific, hours: [3, 9, 15, 21] },
   staleMs: 12 * HOUR, scopeNote: "City of Coeur d’Alene",
   async read(input) {
-    const { status } = await matchHtmlStatus(input, {
-      section: ".content-col > .usn_cmp_alertbox", blocks: ".alert .info > p",
-      choices: [
-        ["limited", /^Fire Danger: (?:Low|Moderate) — No Restrictions\. Burn Permits being issued for fires 5' x 5' and smaller\. Larger piles need to be broken into 5' x 5' piles\.$/im],
-        ["suspended", /^Fire Danger: (?:High|Very High|Extreme) — (?:No Burn Permits (?:are )?being issued|Burn Permits (?:are )?not being issued)\.$/im],
-      ],
-    });
+    const section = ".content-col > .usn_cmp_alertbox";
+    // The city stacks unrelated announcements (a holiday box on 2026-12-13) in the same callout component.
+    // Read every box in full: exactly one may carry the fire danger statement, and no other box may mention fire or burning.
+    const boxes = (await extractHtmlGrid(input, { row: section, cell: ".alert .info > *", spaceLineBreaks: true }))
+      .map((cells) => cells.filter(({ text }) => text));
+    const isStatus = (cells: (typeof boxes)[number]) => cells.some(({ text }) => /fire danger/i.test(text));
+    const statusBoxes = boxes.filter(isStatus);
+    if (statusBoxes.length !== 1 || statusBoxes[0].some(({ tag }) => tag !== "p") ||
+        boxes.some((cells) => !cells.length || (!isStatus(cells) && cells.some(({ text }) => CDA_FIRE_TERMS.test(text))))) {
+      throw new Error(`Expected one status section matching ${section}`);
+    }
+    // As before, the status box's paragraphs must contain exactly one recognized statement.
+    const matches = statusBoxes[0].flatMap(({ text }) => CDA_CHOICES.filter(([, pattern]) => pattern.test(text)));
+    if (matches.length > 1 || statusBoxes[0].length !== 1) throw new Error(`Ambiguous status in ${section}`);
+    if (!matches.length) throw new Error(`Unrecognized status in ${section}`);
+    const [[status]] = matches;
     return status === "limited" ? {
       status: "restricted", label: "City burn permits limited to smaller piles",
       note: "The city reports no fire-stage restrictions in this notice and issues burn permits for piles up to five feet by five feet. Check the city’s in-person slash-pile inspection rules.",

@@ -63,6 +63,29 @@ test("Gwinnett's real BURN DAY heading is advisory and expires at Eastern midnig
   expect(() => parseDaily(gwinnett.replace(/<h2[^>]+>Monday[^]*?<\/h2>/, ""))).toThrow("expected one dated");
 });
 
+test("Gwinnett's standing Sunday notice restricts Sunday and never replays Saturday's burn day", () => {
+  const page = readFileSync(new URL("./fixtures/gwinnett-sunday-2026-12-13.html", import.meta.url), "utf8");
+  const sunday = new Date("2026-12-13T14:07:00Z");
+  expect(parseDaily(page, sunday)).toMatchObject([{
+    fips: "13135", status: "restricted", scope: "part", since: "2026-12-13", expires: "2026-12-13",
+    label: "Gwinnett Fire Marshal: Sunday is not a burn day",
+    validFrom: "2026-12-13T05:00:00.000Z", validUntil: "2026-12-14T05:00:00.000Z",
+    sourceUrl: "https://www.gwinnettcounty.gov/government/departments/fire-emergency/outdoor-burning-information",
+  }]);
+  // Saturday's own decision still parses on Saturday and is rejected from Monday on.
+  expect(parseDaily(page, new Date("2026-12-12T16:00:00Z"))).toMatchObject([{ status: "unknown", since: "2026-12-12" }]);
+  expect(() => parseDaily(page, new Date("2026-12-14T14:00:00Z"))).toThrow("decision date does not match 2026-12-14 Eastern");
+  // Without the exact notice, or with an older heading, Sunday stays a date failure.
+  for (const html of [
+    page.replace(/<h3[^>]*>.*?<\/h3>/, ""),
+    page.replace("is a BURN DAY", "is a NO BURN DAY"),
+    page.replace("Sunday is not a Burn Day", "Sunday is a Burn Day"),
+    page.replace("Saturday, December 12th", "Friday, December 11th"),
+    page.replace("Saturday, December 12th", "Saturday, December 5th"),
+  ]) expect(() => parseDaily(html, sunday)).toThrow("decision date does not match 2026-12-13 Eastern");
+  expect(() => parseDaily(page.replace("BURN DAY in", "CHECK CONDITIONS in"), sunday)).toThrow("expected one dated");
+});
+
 test("Gwinnett's explicit no-burn decision stays scoped and survives alongside the county EPD restriction", () => {
   const rows = parseDaily(gwinnett.replace("a BURN DAY in", "a NO BURN DAY in"));
   expect(rows[0]).toMatchObject({ status: "ban", scope: "part" });

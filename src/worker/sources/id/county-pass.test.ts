@@ -140,6 +140,31 @@ test("North Idaho status panels verify the page and distinguish permit limits fr
     .rejects.toThrow("Unrecognized status");
 });
 
+test("Coeur d'Alene tolerates an unrelated announcement box but not a second or competing fire notice", async () => {
+  const page = readFileSync(new URL("./fixtures/id-coeur-dalene-fire-status-2026-12-13.html", import.meta.url), "utf8");
+  const at = new Date("2026-12-13T17:07:00Z");
+  const parse = (html: string) => idCoeurDAleneStatus.parse(new Response(html), at);
+  expect(await parse(page))
+    .toEqual([expect.objectContaining({ label: "City burn permits limited to smaller piles", status: "restricted", scope: "part" })]);
+  expect(await parse(page.replace(/<p>Fire Danger:[^<]+<\/p>/, "<p>Fire Danger: High — No Burn Permits being issued.</p>")))
+    .toEqual([expect.objectContaining({ label: "City burn permit issuance suspended", status: "restricted" })]);
+  const box = (inner: string) => `<section class="content component usn_cmp_alertbox"><div class="alert"><div class="info">${inner}</div></div></section>`;
+  const add = (inner: string) => page.replace(/<\/div>\n$/, box(inner) + "</div>\n");
+  expect(add("<p>x</p>")).not.toBe(page);
+  // A status box alone is never implied: removing it, duplicating it or adding a fire-related box all fail.
+  await expect(parse(page.replace(/<p>Fire Danger:[^<]+<\/p>/, "<p>Station tours resume in January.</p>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(add("<p>Fire Danger: High — No Burn Permits being issued.</p>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(add("<h2>Burn Ban</h2><p>All outdoor burning is prohibited.</p>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(add("<ul><li>Red Flag Warning today</li></ul>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(add("<p>Campfires prohibited in parks</p>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(page.replace("</p></div>", "</p><p>Ban starts Friday</p></div>"))).rejects.toThrow("Ambiguous status");
+  await expect(parse(add(""))).rejects.toThrow("Expected one status section");
+  await expect(parse(page.replace("</p></div>", "</p><p>Fire Danger: High — No Burn Permits being issued.</p></div>"))).rejects.toThrow("Ambiguous status");
+  await expect(parse(page.replace("</p></div>", "</p><h2>Fire Danger update</h2></div>"))).rejects.toThrow("Expected one status section");
+  await expect(parse(page.replaceAll("5' x 5'", "4' x 4'"))).rejects.toThrow("Unrecognized status");
+  await expect(parse(page.replace("Fire Danger: Low", "Fire Danger: Unknown"))).rejects.toThrow("Unrecognized status");
+});
+
 test("Idaho permit rules are recurring, check changed evidence, and honor local seasons", async () => {
   for (const { source } of idCountyCalendars) expect(source.recurring).toBe(true);
   const washington = entries.find(({ source }) => source.id === "id-washington-season");

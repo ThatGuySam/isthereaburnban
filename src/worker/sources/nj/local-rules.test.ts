@@ -96,3 +96,12 @@ test("every NJ county rule fixture parses under 5 ms p95 thread CPU", async () =
   }
   console.log(`NJ standing rule fixture p95 max ${maxP95.toFixed(3)} ms thread CPU (${slowest})`);
 });
+
+test("Union park rules require the exact PDF even when the ETag matches", async () => {
+  const union = jobs.find(({ source }) => source.id === "nj-union-county-parks")!;
+  const altered = Uint8Array.from(union.bytes);
+  altered[100] ^= 1;
+  await expect(union.parse(new Response(altered, {
+    headers: { "content-type": "application/pdf", etag: '"17acf5-6513cc8062f00"' },
+  }), audit)).rejects.toThrow("rule changed");
+});

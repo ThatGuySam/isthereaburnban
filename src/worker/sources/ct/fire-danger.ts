@@ -75,6 +75,10 @@ export const ctDeepFireDanger: ActiveSource = {
     const read = async (headers: HeadersInit) => {
       const html = await getText(META.sourceUrl, { headers, maxBytes: 64_000, attempts: 1 });
       if (/the requested URL was rejected/i.test(html)) throw new Error("Connecticut DEEP: origin rejected the report request");
+      // The gateway also adds its script to real reports. Only a page without the report is a challenge.
+      if (!html.includes(HEADING) && /\/TSPD\/|<APM_DO_NOT_TOUCH>/i.test(html)) {
+        throw new Error("Connecticut DEEP: gateway returned a script challenge without the report");
+      }
       return parseCtFireDanger(html, now);
     };
     try {

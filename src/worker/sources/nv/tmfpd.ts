@@ -15,8 +15,11 @@ const META = {
 
 const BANNER = {
   row: "section#section-737-190",
-  cell: "h4#headline-739-190, #code_block-857-190 p, #text_block-19-3379",
+  // The district rebuilt the headline block on 2026-12-13 (new element id, "PILE BURN CODE /" prefix),
+  // so match the section's only h4 by class. Any extra h4 fails the cell count or the status pattern.
+  cell: "h4.ct-headline, #code_block-857-190 p, #text_block-19-3379",
 };
+const DECISION = /^(?:PILE BURN CODE \/ )?Pile Burning is (OPEN|CLOSED)$/i;
 
 export async function parseTmfpdPileBurning(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const [banner, ...others] = await extractHtmlGrid(input, BANNER);
@@ -24,7 +27,7 @@ export async function parseTmfpdPileBurning(input: Response | string, now: Date)
     throw new Error("Truckee Meadows: expected one daily pile-burning banner");
   }
   const [decision, effective, terms] = banner.map(({ text }) => text);
-  const value = /^Pile Burning is (OPEN|CLOSED)$/i.exec(decision)?.[1].toUpperCase();
+  const value = DECISION.exec(decision)?.[1].toUpperCase();
   if (!value) throw new Error("Truckee Meadows: unrecognized pile-burning status");
 
   const dateText = /^Effective Date:\s*(.+)$/i.exec(effective)?.[1];

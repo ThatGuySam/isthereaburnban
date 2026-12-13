@@ -136,15 +136,39 @@ export const colusaBurnDay = californiaDailySource({
       const base = { date, county: "Colusa", scopeNote: "Open burning covered by the Colusa County air district" };
       if (decision === "BURN DAY" || decision === "PERMISSIVE BURN DAY") return allowed(base);
       if (decision === "NO BURN DAY") return noBurn(base, "Air district no-burn day", "The county air district lists a no-burn day. Call its burn line for applicable exceptions and current limits.");
+      // Observed 2026-12-12 with forecast north winds gusting above 20 mph.
+      if (decision === "BURNING SUSPENDED") return noBurn(base, "Air district burning suspended", "The county air district lists burning as suspended. Call its burn line for applicable exceptions and current limits.");
       throw new Error("Colusa: unrecognized burn decision");
     });
   },
 });
 
-const venturaPage = "https://www.vcapcd.org/Forecast.aspx";
+// The former /Forecast.aspx address redirects here (HTTP 301 observed 2026-12-13).
+const venturaPage = "https://www.vcapcd.org/forecast-report/";
 const venturaPeriods = ["Early Morning (7 am - 10 am)", "Late Morning (10 am - noon)", "Afternoon (noon - 4 pm)"];
 const venturaRegions = new Set(["1", "2", "3", "4", "5", "6 < 3k ft", "6 > 3k ft"]);
 const venturaHeading = "Agricultural Burn Status for ";
+
+/**
+ * One weekday-checked date, or a short "Saturday, December 12 through Monday, December 14, 2026"
+ * span that the district posts ahead of weekends and holidays. Every day in the span is stated by
+ * the publisher; nothing outside it is implied.
+ */
+function venturaDates(stamp: string): string[] | null {
+  const single = parseWeekdayDate(stamp);
+  if (single) return [single];
+  const span = /^([A-Za-z]+, [A-Za-z]+ \d{1,2}) through ([A-Za-z]+, [A-Za-z]+ \d{1,2}, (\d{4}))$/.exec(stamp);
+  if (!span) return null;
+  const end = parseWeekdayDate(span[2]);
+  const year = Number(span[3]);
+  // The first date has no year of its own. A span may cross New Year, so try the prior year too.
+  const start = [year, year - 1].map((candidate) => parseWeekdayDate(span[1], candidate))
+    .find((day) => day && end && day < end && shiftDay(day, 4) >= end);
+  if (!start || !end) return null;
+  const days = [start];
+  while (days[days.length - 1] < end) days.push(shiftDay(days[days.length - 1], 1));
+  return days;
+}
 
 export const venturaAgriculturalBurn = californiaDailySource({
   publisher: {
@@ -155,18 +179,22 @@ export const venturaAgriculturalBurn = californiaDailySource({
   async read(input) {
     const parts = await extractHtml(input);
     const table = oneTable(parts.tables, ({ id }) => id === "table-forecast-burn-3", "Ventura");
-    const date = table.heading.startsWith(venturaHeading) ? parseWeekdayDate(table.heading.slice(venturaHeading.length)) : null;
+    const dates = table.heading.startsWith(venturaHeading) ? venturaDates(table.heading.slice(venturaHeading.length)) : null;
     const rows = statusTableRows(parts, { id: "table-forecast-burn-3", heading: table.heading, columns: ["Burn Region", ...venturaPeriods] });
-    if (!date || rows.length !== venturaRegions.size) throw new Error("Ventura: missing date or incomplete burn regions");
-    return rows.map(([region, ...codes]) => {
-      if (!venturaRegions.has(region) || codes.some((code) => code !== "Yes" && code !== "No")) {
+    if (!dates || rows.length !== venturaRegions.size) throw new Error("Ventura: missing date or incomplete burn regions");
+    const seen = new Set<string>();
+    for (const [region, ...codes] of rows) {
+      if (!venturaRegions.has(region) || seen.has(region) || codes.some((code) => code !== "Yes" && code !== "No")) {
         throw new Error("Ventura: unknown burn region or code");
       }
+      seen.add(region);
+    }
+    return dates.flatMap((date) => rows.map(([region, ...codes]) => {
       const base = { date, county: "Ventura", scopeNote: `Ventura air district burn region ${region}, agricultural burning` };
       if (codes.every((code) => code === "No")) return noBurn(base, "Agricultural no-burn day", "The district lists no agricultural burning in this region during any of its published burn windows.");
       const permitHours = venturaPeriods.filter((_, index) => codes[index] === "Yes").join(", ");
       return limited(base, "Agricultural burning limited to approved hours", `The district lists: ${permitHours}. Confirm authorization and permit requirements before burning.`);
-    });
+    }));
   },
 });
 

@@ -70,3 +70,9 @@ test("each reviewed local rule parses its fixture in under 6 ms p95", async () =
   console.log(`WI local rule parsing p95 max ${slowest.p95.toFixed(3)} ms (${slowest.id})`);
   expect(slowest.p95).toBeLessThan(6);
 });
+
+test("Adams County still requires the reviewed burning subsection after the littering amendment", async () => {
+  const adams = fixtures.find(({ source }) => source.id === "wi-adams-recycling-rule");
+  const changed = adams.bytes.toString().replace("No person shall burn garbage", "A person may burn garbage");
+  await expect(adams.parse(new Response(changed), captured)).rejects.toThrow("rule changed");
+});

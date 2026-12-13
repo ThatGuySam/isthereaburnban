@@ -136,6 +136,21 @@ test("reviewed standing rules report the covered activity, and a changed rule fa
   await expect(rule.parse(new Response(changed), nov25)).rejects.toThrow("rule changed");
 });
 
+test("Grand County slash rule tracks the December 13 pile threshold and rejects other editions", async () => {
+  const grand = coLocalBurningRules.find(({ source }) => source.id === "co-grand-slash");
+  const html = text(grand.fixture);
+  expect(html).toContain("3&rsquo;x3&rsquo;x2&rsquo;");
+  const rows = await grand.parse(new Response(html), nov25);
+  expect(rows).toEqual([expect.objectContaining({ fips: "08049", status: "restricted", scope: "part", standing: true,
+    note: expect.stringContaining("larger than 3 feet by 3 feet by 2 feet") })]);
+  const earlier = html.replace("3&rsquo;x3&rsquo;x2&rsquo;", "3&rsquo;x3&rsquo;x3&rsquo;");
+  await expect(grand.parse(new Response(earlier), nov25)).rejects.toThrow("co-grand-slash: reviewed local burning rule changed");
+  await expect(grand.parse(new Response(html.replace("winter months only", "winter and spring months")), nov25))
+    .rejects.toThrow("co-grand-slash: reviewed local burning rule changed");
+  await expect(grand.parse(new Response(html.replace("Permits are required", "Permits are recommended")), nov25))
+    .rejects.toThrow("co-grand-slash: reviewed local burning rule changed");
+});
+
 test("county-pass fixture replay moves restricted areas only and creates no countywide ban or all-clear", async () => {
   const inputs = await Promise.all([...currentFixtures, ...calendarFixtures].map(async ({ source, parse }) => fresher(source, await parse())));
   const { counties: projected } = mergeSources(null, inputs, nov25).snapshot;

@@ -420,7 +420,8 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://www.springlaketwp.org/9/How-Do-I",
     label: "Brush burning limited to designated Saturdays",
     note: "Spring Lake Township limits brush burning to the third Saturday of March, May, July, September and November with an annual permit. Leaf burning is prohibited. Check the township for eligible locations and current hours.",
-    review: { kind: "html", selector: "#divEditorf5f2fd18-eb9a-41aa-8dcf-8f1fc79d1749 .fr-view",
+    review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
+      startsWith: "There are several ways to connect with Township services",
       digest: "60d451aec26848e868cd09d155b2db3bb16e8ba2d7eb6a7be67d2bd172439edf" },
   },
   {

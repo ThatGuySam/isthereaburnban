@@ -20,7 +20,7 @@ const rules: readonly Rule[] = [
     label: "Local approval required to burn covered residential yard waste",
     note: "Adams County Code §§306-7 and 306-19 require local approval and any applicable permits to burn small amounts of eligible residential yard waste, clean wood, or confidential papers on the property where they were generated. The rule covers 16 towns and the Village of Friendship. Check the code for the listed municipalities and exceptions.",
     review: { kind: "html", selector: "[id=\"36178582_content\"]",
-      digest: "dd6779f25f8d0519e5b3b9039f66a8060cb9272a4cec6c470470dc4b5e1b07bc" },
+      digest: "cdacca5dc4a87e681594ea42973e0d15449e9d64639994cc749fa81eeaa433ce" },
   },
   {
     id: "bayfield-city-ordinance", counties: ["Bayfield"], scopeNote: "City of Bayfield",

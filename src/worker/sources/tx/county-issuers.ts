@@ -60,7 +60,7 @@ export async function parseBexarRescission(notice: string, advisory: string, now
   }
   const { blocks, links } = await extractHtml(advisory, { links: true });
   const statements = blocks.flatMap(({ tag, text }) => {
-    const match = tag === "p" && /^Burning is (?:NOT )?recommended today, (.+)\.$/i.exec(text);
+    const match = tag === "p" && /^Burning is (?:NOT )?recommended(?: until (?:1[0-2]|[1-9]):[0-5]\d [ap]m)? today, (.+)\.$/i.exec(text);
     return match ? [parseWeekdayDate(match[1])] : [];
   });
   if (!blocks.some(({ tag, text }) => tag === "h1" && text === "Fire Marshal") ||
