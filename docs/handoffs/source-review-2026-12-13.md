@@ -6,7 +6,7 @@ At 14:40 UTC, 66 automated sources were failing. These are investigation results
 | --- | --- | --- | --- |
 | [ak-dnr-permit-zones](https://dnr.alaska.gov/burn/fireareas) | stale-report | Confirm a new Forestry layer edition | Failed |
 | [ak-fairbanks-air-alert](https://forecast.weather.gov/product.php?issuedby=AFG&product=AQA&site=NWS) | parse | NWS has no recent relay. Need a dated DEC decision | Failed |
-| [ak-haines-fire-service-permit](https://hainesborough.borough.codes/HBC/15.08.080) | blocked | Verify public equivalent or request issuer document | Failed |
+| [ak-haines-fire-service-permit](https://hainesborough.borough.codes/HBC/15.08.080) | blocked | Cloudflare challenge. Verify current HBC 15.08.080 text and effective date | Failed |
 | [ak-hoonah-outdoor-waste](https://hoonah-ak.elaws.us/code/coor_title13_ch13.08_sec13.08.050) | transport | Retry from Worker and compare origin availability | Failed |
 | [ar-faulkner-county-conway-daily-permits](https://bp.conwayarkansas.gov/logon.html) | transport | Origin certificate failed. Wait for publisher repair | Failed |
 | [ar-little-river-county-burn-status](https://lrcounty.org/) | parse | Restore signed order verification | Passed |
@@ -31,7 +31,7 @@ At 14:40 UTC, 66 automated sources were failing. These are investigation results
 | [co-fremont-current](https://fremontcountyco.gov/) | parse | December 12 notice. Check for current edition | Failed |
 | [co-grand-slash](https://www.co.grand.co.us/142/Open-Burning) | rule-changed | Correct pile size to 3 by 3 by 2 feet | Passed |
 | [ct-deep-fire-danger](https://portal.ct.gov/deep/forestry/forest-fire/forest-fire-danger-report) | parse | Diagnose gateway-only replies. Confirm actual Worker response | Passed |
-| [fl-miami-dade-residential-burning](https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214) | blocked | Verify public equivalent or request issuer document | Failed |
+| [fl-miami-dade-residential-burning](https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214) | blocked | Cloudflare challenge. Verify residential exceptions and ordinance link. The [commercial form](https://www.miamidade.gov/resources/fire/documents/open-burn-permit-application.pdf) cannot establish them | Failed |
 | [ga-gwinnett-daily](https://www.gwinnettcounty.com/government/departments/fire-emergency/outdoor-burning-information) | parse | Use the explicit Sunday restriction with the prior Saturday heading | Passed |
 | [ia-rule-area-air-code](https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf#page=19) | rule-changed | Reviewed both editions. Seven scopes preserved on page 20 | Passed |
 | [id-bonneville-county-orders](https://www.bonnevillecountyidaho.gov/page/resolutions) | stale-http | Compare Date and Age from Worker with publisher response | Failed |
@@ -50,7 +50,7 @@ At 14:40 UTC, 66 automated sources were failing. These are investigation results
 | [nh-open-burning-permits](https://gc.nh.gov/rsa/html/XIX-A/227-L/227-L-17.htm) | transport | Retry from Worker and compare origin availability | Passed |
 | [nj-union-county-parks](https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227) | rule-changed | Verify PDF bytes for section 115-7 instead of relying on HEAD | Passed |
 | [nm-bernalillo-open-burning](https://www.cabq.gov/airquality/air-quality-permits/open-burn-program) | blocked | City copies conflict with the reviewed code | Failed |
-| [nm-nmed-open-burning](https://www.env.nm.gov/air-quality/burn-smoke-summaries/) | blocked | Check the state agency PDF with a bounded review window | Failed |
+| [nm-nmed-open-burning](https://www.env.nm.gov/air-quality/burn-smoke-summaries/) | blocked | Primary blocked. Agency PDF fallback returned 32 scoped records excluding Bernalillo | Fallback only |
 | [nv-tmfpd-pile-burning](https://tmfpd.us/outdoor-burning/?burn-status-check=1) | parse | Verify the rebuilt banner with its permit season and date | Passed |
 | [ny-chenango-permits](https://www.chenangocountyny.gov/DocumentCenter/View/317#page=19) | blocked | Verify public equivalent or request issuer document | Passed |
 | [or-umatilla-burn-day](https://umatillacounty.gov/departments/community-development/agricultural-and-residential-burning) | parse | Recheck the next production bulletin | Passed |
@@ -61,9 +61,9 @@ At 14:40 UTC, 66 automated sources were failing. These are investigation results
 | [ut-fayette-residential-burning-season](https://fayetteutah.gov/council-ordinances) | blocked | Verify public equivalent or request issuer document | Passed |
 | [ut-weber-fire-district-open-burn](https://www.weberfiredistrict.com/burning-info) | stale-http | Compare Date and Age from Worker with publisher response | Failed |
 | [va-hampton-local-rule](https://hampton.legistar.com/LegislationDetail.aspx?GUID=2E61CEBC-5FC8-4513-9FD3-8EB3A3A7C04C&ID=6824825&Options=&Search=) | blocked | Verify public equivalent or request issuer document | Failed |
-| [va-james-city-local-rule](https://www.jccalert.org/2710/Permits) | blocked | Verify public equivalent or request issuer document | Failed |
-| [va-roanoke-city-local-rule](https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire) | blocked | Verify public equivalent or request issuer document | Failed |
-| [va-waynesboro-local-rule](https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId=) | blocked | Verify public equivalent or request issuer document | Failed |
+| [va-james-city-local-rule](https://www.jccalert.org/2710/Permits) | blocked | Cloudflare challenge. Verify the current open-burning permit section and linked order | Failed |
+| [va-roanoke-city-local-rule](https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire) | blocked | Cloudflare challenge. Request the dated city open-burning and bonfire document | Failed |
+| [va-waynesboro-local-rule](https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId=) | blocked | Cloudflare challenge. Request the dated city burn policy | Failed |
 | [vt-open-burning-permits](https://legislature.vermont.gov/statutes/section/10/083/02645) | transport | Mark temporary statutory fallback with original review deadline | Passed |
 | [wa-yakima-air](https://www.yakimacleanair.org/) | parse | Separate air status from seasonal announcements | Passed |
 | [wi-adams-recycling-rule](https://ecode360.com/36178521#36178582) | rule-changed | Verified unchanged burning text after new littering subsection | Passed |
