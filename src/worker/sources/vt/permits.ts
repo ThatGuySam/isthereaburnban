@@ -3,7 +3,7 @@ import { CALENDAR_RULES, calendarStatusRows } from "../lib/calendar";
 import { sha256 } from "../lib/hash";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource, isSourceUnavailable } from "../lib/http";
-import { reviewedRuleFallback } from "../statutory-fallback";
+import { reviewedRuleFallback, RuleChangedError } from "../statutory-fallback";
 import type { ActiveSource } from "../types";
 
 const RULE = CALENDAR_RULES.VT;
@@ -22,12 +22,17 @@ const RULE_REVIEWED = "2026-11-24T13:39:19.000Z";
 const permitRows = (now: Date) => calendarStatusRows(RULE, COUNTIES, META, now, { includeTomorrow: true });
 
 export async function parseVermontPermits(parts: HtmlParts, now: Date) {
-  const paragraphs = blockAfterHeading(parts.blocks, /^Subchapter 004\s*:\s*Forest Fires and Fire Prevention$/, { requireUnique: true })
-    .filter(({ tag }) => tag === "p").map(({ text }) => text);
+  let section;
+  try {
+    section = blockAfterHeading(parts.blocks, /^Subchapter 004\s*:\s*Forest Fires and Fire Prevention$/, { requireUnique: true });
+  } catch (cause) {
+    throw new RuleChangedError("Vermont § 2645: statute heading changed or is missing", { cause });
+  }
+  const paragraphs = section.filter(({ tag }) => tag === "p").map(({ text }) => text);
   const start = paragraphs.indexOf("§ 2645. Open burning; permits");
   const end = paragraphs.findIndex((text) => text.startsWith("(e) Nothing in this section"));
   if (start < 0 || end <= start || await sha256(paragraphs.slice(start, end + 1).join("\n")) !== REVIEWED_SECTION) {
-    throw new Error("Vermont § 2645: reviewed open-burning statute changed or is missing");
+    throw new RuleChangedError("Vermont § 2645: reviewed open-burning statute changed or is missing");
   }
   return permitRows(now);
 }
