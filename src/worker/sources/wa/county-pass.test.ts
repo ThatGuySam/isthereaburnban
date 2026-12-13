@@ -200,3 +200,13 @@ test("Washington county fixture parsing stays below 5 ms p95 thread CPU per publ
   }
   console.info(`WA county fixture parse p95 max ${max.ms.toFixed(3)} ms thread CPU (${max.id})`);
 });
+
+test("Benton preserves separate decisions inside an edition with nested paragraph wrappers", async () => {
+  const html = await Bun.file(new URL("county-status/benton-2026-12-13.html",root)).text();
+  const read = (page, at = "2026-12-13T16:00Z") => parseBentonDaily(new Response(page), new Date(at));
+  expect((await read(html)).map(r => r.label)).toEqual(["Residential no-burn day", "Agricultural no-burn day"]);
+  await expect(read(html, "2026-12-14T08:00Z")).rejects.toThrow("stale");
+  await expect(read(html.replace("<p><p>", "<p><p>residential: Burn Day</p><p>"))).rejects.toThrow("unknown residential");
+  await expect(read(html.replace("<p><p>", "<p>other text<p>"))).rejects.toThrow("Nested status");
+  await expect(read(html.replace("<p><p>", "<p><p>Unfortunately, a burn decision has not yet been made for 12/13/2026.</p><p>"))).rejects.toThrow("conflicting pending");
+});

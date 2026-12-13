@@ -1,6 +1,6 @@
 // Inventory shapes HTML table and HTML text/list across Sitecore, Drupal, WordPress, SharePoint,
 // CivicPlus, Granicus, WebForms and PHP. Publishers still supply the selectors and interpretation.
-import { observeHtml } from "../structure";
+import { observeGrid, observeHtml } from "../structure";
 import { sha256 } from "./hash";
 
 export { atLocalTime, localClock, parseEndDate, parseLocalDateTime, parseUsDate, US_ZONES } from "./dates";
@@ -233,8 +233,9 @@ export async function extractHtml(input: Response | string, options: HtmlOptions
 
 /** Read CSS-selected status cells. Legacy portals can publish a direct URL outside the href. */
 export async function extractHtmlGrid(input: Response | string, selectors: {
-  row: string; cell: string; linkAttribute?: string; spaceLineBreaks?: boolean;
+  row: string; cell: string; linkAttribute?: string; spaceLineBreaks?: boolean; allowParagraphWrapper?: boolean;
 }) {
+  let wrapped = false;
   const rows: { tag: string; text: string; className: string; id?: string; href?: string; src?: string }[][] = [];
   let row: (typeof rows)[number] | undefined;
   let cell: (typeof rows)[number][number] | undefined;
@@ -250,7 +251,13 @@ export async function extractHtmlGrid(input: Response | string, selectors: {
     .on(selectors.cell, {
       element(element) {
         if (!row) return;
-        if (cell) throw new Error("Nested status grid cells");
+        // Some WordPress panels wrap a sequence of paragraphs in an empty p.
+        // Keep every inner paragraph distinct, and reject any mixed outer text.
+        const parent = cell;
+        if (parent) wrapped = true;
+        if (parent && !(selectors.allowParagraphWrapper && parent.tag === "p" && element.tagName === "p" && !parent.text.trim())) {
+          throw new Error("Nested status grid cells");
+        }
         const selected: (typeof rows)[number][number] = {
           tag: element.tagName, text: "", className: element.getAttribute("class") ?? "",
         };
@@ -266,8 +273,10 @@ export async function extractHtmlGrid(input: Response | string, selectors: {
         if (href) selected.href = decodeEntities(href);
         cell = selected;
         element.onEndTag(() => {
-          if (cell) cell.text = cleanText(decodeEntities(cell.text));
-          cell = undefined;
+          if (cell !== selected) throw new Error("Incomplete status grid cell");
+          selected.text = cleanText(decodeEntities(selected.text));
+          if (row && row.at(-1) !== selected && selected.text) throw new Error("Mixed paragraph wrapper text");
+          cell = parent;
         });
       },
       text(chunk) {
@@ -278,12 +287,13 @@ export async function extractHtmlGrid(input: Response | string, selectors: {
   const response = rewriter.transform(typeof input === "string" ? new Response(input) : input);
   if (response.body) await response.body.pipeTo(new WritableStream({ write() {} }));
   if (row || cell) throw new Error("Incomplete status grid");
+  observeGrid(rows, wrapped);
   return rows;
 }
 
 /** Read text from selected blocks within one recognized status section. */
-export async function htmlStatusBlocks(input: Response | string, section: string, blocks: string): Promise<string[]> {
-  const [cells, ...extra] = await extractHtmlGrid(input, { row: section, cell: blocks, spaceLineBreaks: true });
+export async function htmlStatusBlocks(input: Response | string, section: string, blocks: string, options: { allowParagraphWrapper?: boolean } = {}): Promise<string[]> {
+  const [cells, ...extra] = await extractHtmlGrid(input, { row: section, cell: blocks, spaceLineBreaks: true, allowParagraphWrapper: options.allowParagraphWrapper });
   if (!cells || extra.length) throw new Error(`Expected one status section matching ${section}`);
   return cells.map(({ text }) => text).filter(Boolean);
 }
