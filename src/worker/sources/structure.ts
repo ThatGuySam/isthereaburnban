@@ -14,6 +14,13 @@ export function observeHtml(parts: HtmlParts) {
   set.add("html:" + [...tags].sort().join(",") + "/" + widths.sort().join(","));
 }
 
+export function observeGrid(rows: { tag: string }[][], wrapped: boolean) {
+  const set = shapes.getStore();
+  if (!set || set.size >= 32) return;
+  const tags = new Set(rows.slice(0, 8).flatMap(row => row.slice(0, 64).map(cell => cell.tag)));
+  set.add("grid:" + Number(wrapped) + "/" + [...tags].sort().join(","));
+}
+
 export function observeFields(kind: "json" | "arcgis", record: unknown) {
   const set = shapes.getStore();
   if (!set || set.size >= 32 || !record || typeof record !== "object" || Array.isArray(record)) return;

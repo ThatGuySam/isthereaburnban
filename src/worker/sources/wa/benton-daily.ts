@@ -16,14 +16,16 @@ if (!county) throw new Error("Missing Benton County");
 
 export async function parseBentonDaily(input: Response, now: Date) {
   const [heading, ...bulletin] = await htmlStatusBlocks(input, "#post-485",
-    ".wp-block-rhzm-aqi-burn-date h2, .wp-block-rhzm-aqi-burn-status h3, .wp-block-rhzm-aqi-burn-status p");
+    ".wp-block-rhzm-aqi-burn-date h2, .wp-block-rhzm-aqi-burn-status h3, .wp-block-rhzm-aqi-burn-status p",
+    { allowParagraphWrapper: true });
   const day = heading && parseUsDate(heading);
   if (!day || day !== localClock(now, ZONE).date) throw new Error("Benton Clean Air: stale or missing burn decision date");
   const pending = /^Unfortunately, a burn decision has not yet been made for (\d{1,2}\/\d{1,2}\/\d{4})\./.exec(bulletin[0]);
   if (pending && bulletin.length === 1 && parseUsDate(pending[1]) === day) return [];
 
+  if (bulletin.some(text => /burn decision has not yet been made/i.test(text))) throw new Error("Benton Clean Air: conflicting pending decision");
   const decisions: DailyDecision[] = ["Residential", "Agricultural"].map((kind) => {
-    const [decision, ...duplicates] = bulletin.filter((text) => text.startsWith(`${kind}:`));
+    const [decision, ...duplicates] = bulletin.filter((text) => text.toLowerCase().startsWith(kind.toLowerCase() + ":"));
     const match = /^(?:Residential|Agricultural): (No Burn Day|Burn Day)\.?$/i.exec(decision);
     if (!match || duplicates.length) throw new Error(`Benton Clean Air: unknown ${kind.toLowerCase()} decision`);
     const base = {

@@ -21,3 +21,9 @@ The runner passed 260 tests. The application passed 989 tests before review. The
 ## Production
 
 The 990-test production suite and typecheck passed. The runner deployed ab4ce14 at 16:04:39 UTC. Wrangler confirmed 100% of traffic on 4593890e-5218-4858-a072-75b621fdf886. Verify the 16:07 UTC publication and later daily polls. The first successful observation establishes the baseline, so structural changes require a later observation.
+
+## First scheduled verification and Benton follow-up
+
+The 16:09:47 UTC publication included 133 recent attempts. Mississippi, Ventura, Little River and Union (Arkansas) recovered. Mississippi published all 82 rows. A sample lookup in Hinds County reflected that check. Both Arkansas issuer adapters contributed zero active orders and the county API left the answer unknown. Benton County, Washington was newly failing, bringing automated failures to 62.
+
+The unchanged pre-release parser and deployed parser both rejected the December 13 Benton markup with the same nested-cell error. The agency wraps explanatory paragraphs in an empty paragraph. Gate an opt-in wrapper reader for this feed, preserving the distinct decisions, dates and duplicate checks. Include the presence of wrappers in grid change monitoring. Verify the release version and compare the next scheduled Benton check at 17:07 UTC.
