@@ -157,7 +157,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
   const failedSince = previous?.error ? previous.failedSince ?? previous.checked : checked;
 
   try {
-    const result = await source.fetch({ now, validators: hash ? health.validators : undefined });
+    const result = await source.fetch({ now, validators: hash ? health.validators : undefined, lastSuccessfulAt: previous?.lastGood });
     if ("notModified" in result) {
       if (!hash || previous?.ruleReview || previous?.ruleChanged) throw new Error("Source returned 304 without a verified current revision");
     } else {
@@ -319,7 +319,7 @@ export async function sourceInputs(sources: readonly Source[], prev: SnapshotDat
     }
     const last = prev?.sources.find(({ id }) => id === source.id);
     try {
-      const result = await source.fetch({ now });
+      const result = await source.fetch({ now, lastSuccessfulAt: last?.lastSuccessfulAt ?? undefined });
       if ("notModified" in result) throw new Error("Unexpected 304 without stored validators");
       const fallback = "fallback" in result ? result.fallback : undefined;
       if (fallback && last?.ruleChanged) throw new Error(RULE_CHANGED);

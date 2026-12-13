@@ -23,3 +23,7 @@ The [public fiResponse map](https://tn.firesponse.com/burn-permit/public-restric
 q9450 passed 101 affected tests and typecheck. q9458 passed all three revised Mississippi tests, typecheck and a live 82-county replay. q9446 ran the benchmark with six CPU review flags outside the three adapters. q9440 confirmed the current Arkansas repeal with no positive order. Next check the final review, gated release receipt and normal scheduled attempts.
 
 q9449 and q9459 accepted Tennessee and Little River. Shipping the Tennessee code to the branch now. Mississippi remains under review because matching cache editions could still predate a previously confirmed ban. Require a strictly newer edit before accepting the empty path. No production deployment yet.
+
+q9470 accepted all three adapters after the prior success timestamp change. q9468 passed 61 tests plus typecheck. q9473 also verified the D1 path and exact equality, retaining the populated edition. q9471 replayed with production last-success times, returning 82 Mississippi records, zero positive Little River orders and 92 Tennessee fallback rows linked to UT. The seasonal guidance check remains degraded when using the backup.
+
+Next run the approved production gate once from this tip. Check the runner receipt and Cloudflare history before retrying. Last recorded version 1f4fb955-4457-482a-bad0-9876fea2aaba. Verify the next normal attempts separately from release health.

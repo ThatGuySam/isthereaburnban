@@ -27,6 +27,12 @@ bun run check-links
 
 Set `state` and `fixture_url` for the publisher you are adding. The link checker deduplicates state and registry URLs and external anchors and iframes in `dist/` HTML when present. It reports access blocks separately and exits nonzero for other HTTP failures, DNS, and TLS failures.
 
+### Confirming empty reports
+
+An empty list or a configured empty-table message cannot establish that a ban ended. Check an explicit decision from the publishing authority for every expected jurisdiction. Match the data response to its edition metadata and expire the evidence from the publisher timestamp. A freshly served older edition can still predate a known order. Both queued and local checks pass the prior successful check time as `lastSuccessfulAt`. Use it when a backup must be newer than the last verified report. Test that replaying older evidence preserves the prior report and sends no lift notification.
+
+For [Mississippi](../src/worker/adapters/ms.ts), the primary table and permit layer must agree before treating an empty edition as a complete listing. The [December 13 source map](handoffs/secondary-sources-2026-12-13.md) also shows how to keep Tennessee's statutory fallback distinct from current guidance and how a verified Arkansas rescission retires only the named local order.
+
 ### Scope and dates
 
 Give each town, city, fire or air district, tribal authority, or land manager a `scope: "part"` row with a precise `scopeNote`. Multiple part rows can share a county FIPS. The merge preserves those rows in `orders` and references them in `note`. A county or statewide answer supplies the main status. With local evidence alone, a ban or active restriction produces a scoped `restricted` summary. A local permissive day leaves countywide status `unknown`. A statewide or countywide source can also report `restricted` for limits on specific activities.

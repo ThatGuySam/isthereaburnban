@@ -12,7 +12,7 @@ export type Adapter = {
   officialUrl: string;
   /** true if rows may carry their own per-county official link (e.g. a signed order) */
   keepRowLinks?: boolean;
-  fetch(now?: Date): Promise<CountyStatus[]>;
+  fetch(now?: Date, lastSuccessfulAt?: string): Promise<CountyStatus[]>;
 };
 
 export type Meta = Pick<Adapter, "state" | "sourceName" | "sourceUrl" | "officialUrl">;

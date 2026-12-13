@@ -36,7 +36,7 @@ export type ActiveSource = Metadata & {
   reportingFips?: readonly string[];
   /** Default 48 hours. Use a shorter window and row validity for daily permit decisions. */
   staleMs?: number;
-  fetch(context: { now: Date; validators?: Validators }): Promise<SourceResult>;
+  fetch(context: { now: Date; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
 };
 
 export type ManualSource = Metadata & {
