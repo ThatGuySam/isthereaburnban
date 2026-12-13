@@ -234,12 +234,29 @@ const LITTLE_RIVER_ORDER = {
   sha256: "281201736fc9e9415e0e8f079fa1dcda3cb809b89852c68d9e416d7f4ec28482",
 };
 
+// CO-2026-65R specifically repeals the November 16 order. Never replay it after the lift.
+const LITTLE_RIVER_LIFT = {
+  effective: "2026-12-07T06:00:00Z",
+  url: "https://lrcounty.org/wp-content/uploads/2026/12/20261207-Court-Order-CO-2026-65R-Order-Lifting-Little-River-County-Burn-Ban.pdf",
+  sha256: "7b373ba920303857b3ab10e5b6a86c3ca70e5a3770e9c713d04b1deb42f795ea",
+};
+
 export async function parseLittleRiverStatus(input: Response | string, now: Date,
   readOrder: (url: string) => Promise<{ sha256: string }>) {
   const section = "#OurMission .ourmission-text > .container";
   const notices = await htmlStatusBlocks(input, section, `${section} > p`);
   const relevant = notices.filter((notice) => /\bburn ban\b/i.test(notice));
   if (!relevant.length) return [];
+  if (now.getTime() >= Date.parse(LITTLE_RIVER_LIFT.effective)) {
+    const lift = "Please note that Little River County has lifted the burn ban as of December 7, 2026.";
+    if (relevant.length !== 1 || !relevant[0].includes(lift) || (relevant[0].match(/burn ban/gi) ?? []).length !== 1) {
+      throw new Error("Little River: stale or unverified burn-ban notice");
+    }
+    if ((await readOrder(LITTLE_RIVER_LIFT.url)).sha256 !== LITTLE_RIVER_LIFT.sha256) {
+      throw new Error("Little River: lift PDF changed");
+    }
+    return [];
+  }
   const issue = /\bPlease note that Little River County has issued a burn ban as of ([^.]+)\./i.exec(relevant[0]);
   if (relevant.length !== 1 || !issue || parseUsDate(issue[1]) !== LITTLE_RIVER_ORDER.date) {
     throw new Error("Little River: unverified burn-ban order");
