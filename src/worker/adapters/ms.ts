@@ -1,8 +1,10 @@
 import type { CountyStatus } from "../../shared/types";
+import { fetchSource } from "../sources/lib/http";
+import { arcgisEditWindow, arcgisRows, arcgisUrl } from "../sources/lib/arcgis";
 import { localDayWindow, parseUsDate, US_ZONES } from "../sources/lib/dates";
 import { ninjaTablesUrl } from "../sources/lib/wordpress";
 import { countiesInState } from "../counties";
-import { type Adapter, countyByName, getJson, getText, toStatuses } from "./common";
+import { type Adapter, countyByName, getText, toStatuses } from "./common";
 
 const TABLE = 1775;
 const meta = {
@@ -22,7 +24,17 @@ export function msEditionIds(html: string): Set<number> {
   if ([...html.matchAll(table)].length !== 1 || blocks.length !== 1) throw new Error("MS: unexpected burn ban table identity");
   const marker = new RegExp(`#footable_${TABLE}\\.ninja_footable\\.ninja_table_pro tbody tr\\.nt_row_id_(\\d+)\\s*\\{`, "g");
   const ids = [...blocks[0][1].matchAll(marker)].map((match) => Number(match[1]));
-  if (!ids.length) throw new Error("MS: rendered table does not confirm an empty edition");
+  if (!ids.length) {
+    const configs = [...html.matchAll(/window\['ninja_table_instance_0'\] = (.+);/g)];
+    const config = configs.length === 1 ? JSON.parse(configs[0][1]) : null;
+    const empty = "There are no current burn bans.";
+    if (config?.table_id !== String(TABLE) || config.title !== "Burn Bans" ||
+        config.settings?.i18n?.no_result_text !== empty || config.init_config?.empty !== empty ||
+        !Array.isArray(config.columns) || config.columns.map((c: { name: string }) => c.name).join(",") !== "counties,issued,expires,exemptions" ||
+        !blocks[0][1].includes("#footable_1775") || /nt_row_id_/i.test(html)) {
+      throw new Error("MS: unverified empty table configuration");
+    }
+  }
   if (new Set(ids).size !== ids.length) throw new Error("MS: duplicate rendered table row IDs");
   return new Set(ids);
 }
@@ -85,12 +97,53 @@ export function parse(data: unknown, checked: string, expectedIds: ReadonlySet<n
   return toStatuses(meta, rows, checked, true);
 }
 
+const PERMIT_LAYER = "https://services5.arcgis.com/hE6urTTXj32LRUqx/arcgis/rest/services/MFC_Burn_Permits_County_Boundaries/FeatureServer/0";
+const FLAGS = arcgisUrl(PERMIT_LAYER, ["NAME", "county_name_csv_match", "hasCountyBan", "hasMFCBan"]);
+const MAX_AGE = 2 * 60 * 60 * 1000;
+
+// The WordPress empty message is static. Require explicit negatives in the permit system too.
+export function confirmEmptyEdition(layer: { serviceItemId?: string; editingInfo?: { dataLastEditDate?: number }; error?: unknown },
+  flags: unknown, now: Date, modified: string | undefined) {
+  const window = arcgisEditWindow(layer?.editingInfo?.dataLastEditDate, now, MAX_AGE);
+  if (layer?.error || layer?.serviceItemId !== "dcb1866143464373a0626966bdd3e2fc" || !window) {
+    throw new Error("MS: stale or unexpected permit layer");
+  }
+  // ArcGIS reports HTTP Last-Modified at whole-second precision. Reject mixed cache editions.
+  if (!modified || new Date(window.sourceUpdated).toUTCString() !== modified) {
+    throw new Error("MS: permit flags and layer editions differ");
+  }
+  const roster = new Map(countiesInState("MS").map(county => [county.name.replace(/ County$/, ""), county]));
+  const rows = arcgisRows(flags, { requireComplete: true }).map(row => {
+    const name = row.NAME;
+    const county = typeof name === "string" ? roster.get(name) : undefined;
+    const key = row.county_name_csv_match;
+    if (!county || typeof key !== "string" || key.replace(/_MS$/, "").replaceAll("_", " ").toLowerCase() !== String(name).toLowerCase() ||
+        row.hasCountyBan !== 0 || row.hasMFCBan !== 0) throw new Error("MS: permit flags do not confirm empty edition");
+    return { county, status: "none" as const, label: "No county burn ban listed", ...window };
+  });
+  return toStatuses(meta, rows, now.toISOString(), true);
+}
+
 export const ms: Adapter = {
   id: "ms",
   mode: "full",
   ...meta,
-  async fetch(now = new Date()) {
-    const [data, html] = await Promise.all([getJson(meta.sourceUrl), getText(meta.officialUrl)]);
-    return parse(data, now.toISOString(), msEditionIds(html));
+  async fetch(now = new Date(), lastSuccessfulAt) {
+    const read = (url: string) => getText(url, { maxResponseAgeMs: MAX_AGE });
+    const fresh = async (url: string) => JSON.parse(await read(url));
+    const [data, html] = await Promise.all([fresh(meta.sourceUrl), read(meta.officialUrl)]);
+    const ids = msEditionIds(html);
+    if (!ids.size && Array.isArray(data) && data.length === 0) {
+      const options = { maxResponseAgeMs: 5 * 60 * 1000 };
+      const [layer, flags] = await Promise.all([getText(PERMIT_LAYER + "?f=json", options), fetchSource(FLAGS, options)]);
+      if (flags.notModified) throw new Error("MS: missing permit flag snapshot");
+      const rows = confirmEmptyEdition(JSON.parse(layer), await flags.response.json(), now, flags.validators.lastModified);
+      // A matching but older permit edition cannot supersede the last verified table.
+      if (lastSuccessfulAt !== undefined && !(Date.parse(rows[0].sourceUpdated!) > Date.parse(lastSuccessfulAt))) {
+        throw new Error("MS: permit edition does not postdate the last successful check");
+      }
+      return rows;
+    }
+    return parse(data, now.toISOString(), ids);
   },
 };

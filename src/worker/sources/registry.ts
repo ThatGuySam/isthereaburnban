@@ -181,8 +181,8 @@ export const SOURCES: readonly Source[] = [
     scope: "county" as const, coverage: "live" as const,
     stack: adapter.id === "ms" ? "WordPress / Ninja Tables" : adapter.id === "tx" ? "ArcGIS / UTF-16 text" : "ArcGIS",
     cadence: { kind: "hourly" } as const,
-    async fetch({ now }) {
-      return { rows: await adapter.fetch(now) };
+    async fetch({ now, lastSuccessfulAt }) {
+      return { rows: await adapter.fetch(now, lastSuccessfulAt) };
     },
   } satisfies ActiveSource)),
   txArcherCountyIssuer,
