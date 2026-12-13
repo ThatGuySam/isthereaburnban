@@ -15,7 +15,9 @@ const read = (file: string, extension: string) =>
   readFileSync(new URL(`./fixtures/${file}-2026-11-24.${extension}`, import.meta.url));
 const ruleEvidence = iaLocalCalendars.map((entry) => {
   const metadataOnly = entry.kind === "pdf-etag";
-  const fixture = read(`rule-${entry.id}`, metadataOnly ? "json" : entry.kind);
+  const fixture = entry.id === "area-air-code"
+    ? readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-13.pdf", import.meta.url))
+    : read(`rule-${entry.id}`, metadataOnly ? "json" : entry.kind);
   const init = metadataOnly ? JSON.parse(fixture.toString()) : undefined;
   return { ...entry, fixture, load: () => new Response(metadataOnly ? null : fixture, init) };
 });
@@ -102,4 +104,13 @@ test("reviewed Iowa rule fixtures fit the source CPU budget", async () => {
     const p95 = samples[37];
     if (p95 >= 5) throw new Error(`${source.id} fixture used ${p95.toFixed(2)} ms CPU p95`);
   }
+});
+
+test("Iowa's December edition keeps seven scoped links on page 20 and rejects the old PDF", async () => {
+  const area = ruleEvidence.find(({ id }) => id === "area-air-code");
+  const date = new Date("2026-12-13T14:00Z");
+  const rows = await area.parse(area.load(), date);
+  expect(rows).toHaveLength(7);
+  for (const row of rows) expect(row.officialUrl).toEndWith("#page=20");
+  await expect(area.parse(new Response(read("rule-area-air-code", "pdf")), date)).rejects.toThrow("rule changed");
 });

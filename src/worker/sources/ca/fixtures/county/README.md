@@ -22,6 +22,8 @@ Captured on November 25, 2026. Times below are UTC. The dates in forecast filena
 | valley-2026-11-25.json | 20:10:26 | [Valley Air second forecast](https://valleyair.org/aqinfo/WebPageForecast01.json) |
 | ventura-2026-11-25.html | 20:09:31 | [Ventura County APCD forecast redirect](https://www.vcapcd.org/Forecast.aspx) |
 | yolo-2026-11-25.html | 20:09:47 | [Yolo-Solano AQMD homepage](https://www.ysaqmd.org/) |
+| colusa-2026-12-12.html | December 13 | [Colusa County APCD](https://countyofcolusaca.gov/461/Air-Pollution-Control-District), status block only, showing "BURNING SUSPENDED" |
+| ventura-2026-12-12.html | December 13 | [Ventura County APCD forecast report](https://www.vcapcd.org/forecast-report/), heading and table only, showing a Saturday through Monday heading |
 
 Placer's Experience configuration identifies the public decision layer and its metadata identifies the status codes. The query returns epoch milliseconds at Pacific midnight. The three fixed city rows carry no daily dates and have a separate reviewed rule. [Experience item data](https://www.arcgis.com/sharing/rest/content/items/572b2af789e94b2f888c5e0c2b88a589/data?f=json) · [Layer metadata](https://services9.arcgis.com/NENkjkswKTzMfG3A/arcgis/rest/services/Burn_Day_Status_Public/FeatureServer/0?f=pjson)
 

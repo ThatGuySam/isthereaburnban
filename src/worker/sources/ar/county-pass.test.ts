@@ -153,6 +153,27 @@ test("each Arkansas county status and rule fixture parses under 4 ms p95 thread 
   }
 });
 
+test("Union accepts only the dated December lift and publishes no all-clear", async () => {
+  const lift = await Bun.file(new URL("./fixtures/union-lift-2026-12-13.html", import.meta.url)).text();
+  const now = new Date("2026-12-13T15:00Z");
+  await expect(parseUnionStatus(lift, now)).resolves.toEqual([]);
+  await expect(parseUnionStatus(lift, new Date("2027-01-07T15:00Z"))).rejects.toThrow("stale report");
+  // The lift cannot take effect before its own date, and the weekday must agree with the date.
+  await expect(parseUnionStatus(lift, captured)).rejects.toThrow("future or undated lift");
+  await expect(parseUnionStatus(lift.replace("Monday", "Tuesday"), now)).rejects.toThrow("future or undated lift");
+  for (const page of [
+    lift.replace("<p>&nbsp;</p>", "<p>Outdoor burning is prohibited starting Friday.</p>"),
+    lift.replace("has been lifted", "has not been lifted"),
+    lift.replace("for Union County", "for part of Union County"),
+    lift.replace("Please take", "A new burn ban starts Friday. Please take"),
+    lift.replace("<p>&nbsp;</p>", "<p>Union County is under a burn ban.</p>"),
+  ]) {
+    await expect(parseUnionStatus(page, now)).rejects.toThrow("unrecognized or ambiguous");
+  }
+  // The earlier ban notice still reports a ban while it is current.
+  await expect(parseUnionStatus(union, captured)).resolves.toMatchObject([{ status: "ban" }]);
+});
+
 test("Little River verifies the December repeal without publishing an all-clear", async () => {
   const fixture = (ext: string) => Bun.file(new URL(`./fixtures/little-river-lift-2026-12-13.${ext}`, import.meta.url));
   const lift = await fixture("html").text();

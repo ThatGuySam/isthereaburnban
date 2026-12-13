@@ -43,6 +43,25 @@ test("unknown status, duplicate banners and changed permit terms never yield a r
   await expect(parseTmfpdPileBurning(fixture.replace("11/1/26", "11/25/26"), captured)).rejects.toThrow("permit");
 });
 
+test("the December 13 rebuilt headline (new id, PILE BURN CODE prefix) still needs a known status, today's date and one banner", async () => {
+  const rebuilt = await Bun.file(new URL("./fixtures/tmfpd-pile-burning-2026-12-13.html", import.meta.url)).text();
+  const at = new Date("2026-12-13T17:07:00Z");
+  const rows = await parseTmfpdPileBurning(rebuilt, at);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({
+    fips: "32031", status: "restricted", scope: "part", since: "2026-12-13",
+    validFrom: "2026-12-13T08:00:00.000Z", validUntil: "2026-12-14T08:00:00.000Z",
+  });
+  const closed = await parseTmfpdPileBurning(rebuilt.replace(">OPEN</span>", ">CLOSED</span>"), at);
+  expect(closed[0]).toMatchObject({ status: "ban", scope: "part" });
+  await expect(parseTmfpdPileBurning(rebuilt.replace(">OPEN</span>", ">STANDBY</span>"), at)).rejects.toThrow("status");
+  await expect(parseTmfpdPileBurning(rebuilt.replace("PILE BURN CODE /", "RED FLAG /"), at)).rejects.toThrow("status");
+  await expect(parseTmfpdPileBurning(rebuilt.replace("<h4 ", '<h4 class="ct-headline">Notice</h4><h4 '), at)).rejects.toThrow();
+  await expect(parseTmfpdPileBurning(rebuilt, new Date("2026-12-14T08:00:00Z"))).rejects.toThrow("effective date");
+  await expect(parseTmfpdPileBurning(rebuilt.replace("4/30/27", "12/1/26"), at)).rejects.toThrow("permit");
+  await expect(parseTmfpdPileBurning(rebuilt + rebuilt, at)).rejects.toThrow("banner");
+});
+
 test("a last good report cannot extend into the next local date", async () => {
   const rows = await parseTmfpdPileBurning(fixture, captured);
   const { snapshot } = mergeSources(null, [

@@ -6,6 +6,10 @@ The report for Tuesday, November 24, 2026 says **HIGH** and **All counties HIGH*
 
 The [Forest Fire Warden's separate authority](https://cga.ct.gov/current/PUB/chap_449.htm#sec_23-49a) applies to qualifying open-air fire near woodland, brushland or adjacent dried grass during a declaration, subject to statutory exceptions and special permits. The Governor can issue separate orders under § 23-50 as amended by section 14 of Public Act 26-124. DEEP can issue orders for its public lands. Municipalities issue residential permits and may impose further limits. For an individual burn, check the [town's open-burning official](https://portal.ct.gov/government/cities-and-towns), [DEEP air quality forecast](https://portal.ct.gov/deep/air/forecasting/aqi/air-quality-index) and the land manager.
 
+## December 13 gateway capture
+
+The coordinator's GET on 2026-12-13 returned HTTP 200 with the same report layout for Sunday, December 13, 2026: **MODERATE** and **All counties MODERATE**. The gateway now injects an `APM_DO_NOT_TOUCH` script block and a `/TSPD/` script into the head of the real report. `fire-danger-2026-12-13.html` keeps those elements with the script body and path token removed, plus the heading, table and permit paragraph. The parser reads it unchanged and returns no rows, which is not an all-clear. A gateway script without the report now fails with its own message. The scheduled failure needs a Worker capture to confirm its cause.
+
 ## November 24 inventory checks
 
 All eight URLs returned HTTP 200 to a direct GET with the project User-Agent. The Legislature chapter URL had a certificate-chain error on direct curl and was checked through web search. It is a legal reference.

@@ -8,7 +8,7 @@ import {
 import { mendocinoDaily, parseSacramentoWoodSmoke, parseValleyBurnDeclarations, sacramentoWoodSmoke, sacramentoWoodSmokeUrl, valleyAirBurnDeclarations } from "./district-json";
 import { placerBurnMap, southCoastWoodSmoke } from "./district-maps";
 import { sanBernardinoFire, parseSanBernardinoFire } from "./fire-district";
-import { portolaCurtailment } from "./portola";
+import { portolaCurtailment, portolaSource } from "./portola";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -99,6 +99,53 @@ test("district tables and notices keep activity and zone boundaries", async () =
   ]);
   await expect(ventura.parse(now, ventura.raw.replace(/6\s*(?:\ventura.raw.replace("6 &gt; 3k ft", "8")gt;|>)\s*3k ft/, "8"))).rejects.toThrow("unknown burn region or code");
   await expect(tehama.parse(now, tehama.raw.replace("Pruning’s only agricultural burn day", "unknown decision"))).rejects.toThrow("unrecognized daily decision");
+});
+
+test("Colusa publishes a dated burning suspension as a no-burn decision and never replays it", async () => {
+  const raw = read("colusa", "html", "2026-12-12");
+  const parse = (clock, input = raw) => colusaBurnDay.parse(new Response(input), clock);
+  expect(await parse(new Date("2026-12-12T20:00Z"))).toMatchObject([
+    { fips: "06011", status: "ban", scope: "part", label: "Air district burning suspended", expires: "2026-12-12" },
+  ]);
+  await expect(parse(new Date("2026-12-13T08:07Z"))).rejects.toThrow("no current dated decisions");
+  await expect(parse(new Date("2026-12-12T20:00Z"), raw.replace("BURNING SUSPENDED", "BURNING SUSPENDED UNTIL NOON")))
+    .rejects.toThrow("unrecognized burn decision");
+  await expect(parse(new Date("2026-12-12T20:00Z"), raw.replace("BURNING SUSPENDED", "SUSPENSION LIFTED")))
+    .rejects.toThrow("unrecognized burn decision");
+});
+
+test("Ventura applies a weekend status table to each day its heading names and to no other day", async () => {
+  const raw = read("ventura", "html", "2026-12-12");
+  const parse = (clock, input = raw) => venturaAgriculturalBurn.parse(new Response(input), clock);
+  const heading = "Saturday, December 12 through Monday, December 14, 2026";
+  expect(raw).toContain(heading);
+  expect(venturaAgriculturalBurn.source.sourceUrl).toBe("https://www.vcapcd.org/forecast-report/");
+  const sunday = await parse(new Date("2026-12-13T20:00Z"));
+  expect(sunday).toHaveLength(14);
+  expect(sunday.every(({ fips, status, scope }) => fips === "06111" && status === "ban" && scope === "part")).toBe(true);
+  expect([...new Set(sunday.map(({ expires }) => expires))]).toEqual(["2026-12-13", "2026-12-14"]);
+  expect(new Set((await parse(new Date("2026-12-12T20:00Z"))).map(({ expires }) => expires))).toEqual(new Set(["2026-12-12", "2026-12-13"]));
+  expect(new Set((await parse(new Date("2026-12-14T20:00Z"))).map(({ expires }) => expires))).toEqual(new Set(["2026-12-14"]));
+  const mixed = await parse(new Date("2026-12-13T20:00Z"), raw.replace(">No<", ">Yes<"));
+  expect(mixed.filter(row => row.status === "restricted").map(row => row.expires)).toEqual(["2026-12-13", "2026-12-14"]);
+  await expect(parse(new Date("2026-12-15T08:00Z"))).rejects.toThrow("no current dated decisions");
+  await expect(parse(new Date("2026-12-16T20:00Z"))).rejects.toThrow("no current dated decisions");
+  const at = new Date("2026-12-13T20:00Z");
+  for (const changed of [
+    "Friday, December 12 through Monday, December 14, 2026",
+    "Saturday, December 12 through Tuesday, December 14, 2026",
+    "Saturday, December 12 through Monday, December 21, 2026",
+    "Monday, December 14 through Saturday, December 12, 2026",
+    "Saturday, December 12 through Saturday, December 12, 2026",
+    "Saturday, December 12 through Monday, December 14",
+    "Saturday, December 12 until further notice",
+  ]) {
+    await expect(parse(at, raw.replace(heading, changed))).rejects.toThrow("missing date or incomplete burn regions");
+  }
+  const newYear = raw.replace(heading, "Thursday, December 31 through Saturday, January 2, 2027");
+  expect(new Set((await parse(new Date("2027-01-01T20:00Z"), newYear)).map(({ expires }) => expires)))
+    .toEqual(new Set(["2027-01-01", "2027-01-02"]));
+  await expect(parse(at, raw.replace(">2<", ">1<"))).rejects.toThrow("unknown burn region or code");
 });
 
 test("South Coast wood smoke returns only scoped prohibitions", async () => {
@@ -253,4 +300,17 @@ test("CA county publishers parse their fixtures below 6 ms p95", async () => {
   }
   console.log(`CA daily fixture parse p95 max ${slowest.p95.toFixed(3)} ms (${slowest.id})`);
   expect(slowest.p95).toBeLessThan(6);
+});
+
+test("Portola short notice needs a matching table and the adopted Zone 1 rule", async () => {
+  const html = read("portola", "html", "2026-12-13");
+  const rule = readFileSync(new URL("./fixtures/county/rule231-2026-12-13.pdf", import.meta.url));
+  const verified = portolaSource(async () => new Bun.CryptoHasher("sha256").update(rule).digest("hex"));
+  const today = new Date("2026-12-13T17:00Z");
+  const rows = await verified.parse(new Response(html), today);
+  expect(rows.map(r => r.expires)).toEqual(["2026-12-13", "2026-12-13", "2026-12-14", "2026-12-14"]);
+  for (const row of rows) expect(row).toMatchObject({ scope: "part", scopeNote: expect.stringContaining("Zone 1") });
+  await expect(verified.parse(new Response(html.replace(">YES<", ">NO<")), today)).rejects.toThrow("conflicting");
+  await expect(portolaSource(async () => "changed").parse(new Response(html), today)).rejects.toThrow("rule changed");
+  await expect(verified.parse(new Response(html), new Date("2026-12-15T08:01Z"))).rejects.toThrow("no current");
 });

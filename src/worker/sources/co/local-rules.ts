@@ -81,9 +81,9 @@ const rules: readonly Rule[] = [
     stack: "CivicPlus / HTML", scopeNote: "Private-property slash burning in Grand County",
     sourceUrl: "https://www.co.grand.co.us/142/Open-Burning",
     label: "Large slash piles require a winter-season permit",
-    note: "Grand County permits slash piles larger than three feet in each dimension only in the winter burn season, with sufficient snow cover and daily authorization.",
+    note: "Grand County requires a permit for slash piles larger than 3 feet by 3 feet by 2 feet and allows them only in the winter burn season, with sufficient snow cover and daily authorization.",
     review: { kind: "html", selector: "p", startsWith: "Grand County offers open burn permits",
-      digest: "becab5e538162e43f6d11910503879c7963bf9c1d5bb37aad46c46dd41667939" },
+      digest: "7bf5b7873a36735c22e4bf5b652dcddb22dc4b00dba4573f079ea99af86ff331" },
   },
   {
     id: "co-durango-open-fire", compressedFixture: true, county: "La Plata", sourceName: "Durango Fire Protection District",

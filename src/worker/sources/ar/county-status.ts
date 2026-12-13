@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
-import { atLocalTime, localClock, localDayWindow, parseIsoTimestamp, parseLocalDateTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
+import { atLocalTime, localClock, localDayWindow, parseIsoTimestamp, parseLocalDateTime, parseUsDate, parseWeekdayDate, reportWindow, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid, htmlStatusBlocks, htmlText } from "../lib/html";
 import { fetchSource, getText } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
@@ -179,8 +179,17 @@ const UNION = publisher("Union", "County site / HTML", "Union County Government"
 
 export async function parseUnionStatus(input: Response | string, now: Date) {
   const notices = await htmlStatusBlocks(input, "#noticezone", "#noticezone > p");
-  const relevant = notices.filter((notice) => /\bburn ban\b/i.test(notice));
+  const relevant = notices.filter((notice) => /burn|fire|\bbans?\b/i.test(notice));
   if (!relevant.length) return [];
+  // An explicit dated lift ends the county notice. It contributes no order and is not an all-clear.
+  const lift = /^The burn ban has been lifted for Union County effective ([a-z]+,\s+[a-z]+\s+\d{1,2},\s+\d{4})\.\s+Please take precautions while burning\.$/i
+    .exec(relevant[0]);
+  if (relevant.length === 1 && lift) {
+    const lifted = parseWeekdayDate(lift[1].replace(/\s+/g, " "));
+    const effective = lifted && atLocalTime(lifted, 0, ZONE);
+    if (!reportWindow(effective, now, 30 * DAY)) throw new Error("Union: future or undated lift notice, or stale report");
+    return [];
+  }
   const issue = /^Due to the extended dry conditions, Union County continues to be under a burn ban as of (.+)\.$/i.exec(relevant[0]);
   if (relevant.length !== 1 || !issue) throw new Error("Union: unrecognized or ambiguous burn-ban notice");
   const day = parseUsDate(issue[1]);

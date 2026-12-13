@@ -198,7 +198,7 @@ const rules: readonly ReviewedRule[] = [
     officialUrl: "https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227",
     label: "Open fires limited to designated fireplaces in county parks",
     note: "Union County Code § 115-7 limits open fires on county park and recreation property to designated fireplaces and regulates grills, setbacks and supervision.",
-    review: { kind: "pdf-etag", etag: '"17acf5-6513cc8062f00"' },
+    review: { kind: "pdf", digest: "222b6e12256b20b35f8c1b6c19deadff6f10f6f377eba2e8d0e7d8dc9c922963" },
   },
   {
     id: "warren-liberty-burning", county: "Warren", scopeNote: "Township of Liberty",

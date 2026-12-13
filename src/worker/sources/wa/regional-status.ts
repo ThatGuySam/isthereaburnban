@@ -1,4 +1,4 @@
-import { countyStatusBulletin, namedStatusRows, scopedStatusBulletin } from "../lib/county-bulletin";
+import { datedLocalOrder, countyStatusBulletin, namedStatusRows, scopedStatusBulletin } from "../lib/county-bulletin";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml, extractHtmlGrid, htmlStatusBlocks } from "../lib/html";
 import type { Cadence } from "../types";
@@ -83,20 +83,43 @@ export const waYakimaAir = scopedStatusBulletin({
   id: "wa-yakima-air", state: "WA", counties: ["Yakima"], stack: "HTML / regional status panels",
   sourceName: "Yakima Regional Clean Air Agency", sourceUrl: YAKIMA, officialUrl: YAKIMA,
   ...aggregators,
-  async read(input) {
-    const panels = await extractHtmlGrid(input, { row: ".burnban .bxslider > li", cell: ".burnban h4, .burnban h5" });
+  async read(input, now) {
+    const body = await input.text();
+    // By 2026-12-13 each slide gained a notice column with its own h4s and a county fire marshal box.
+    // The area and decision moved to h5/h6 directly under .current-status; the older slides had h4/h5 under .notice.
+    const panels = await extractHtmlGrid(body, {
+      row: ".burnban .bxslider > li",
+      cell: ".burnban .notice > h4, .burnban .notice > h5, .burnban .current-status > h5, .burnban .current-status > h6",
+    });
     const areas = namedStatusRows(panels.map((panel) => panel.map(({ text }) => text)),
       ["Upper Yakima County", "Lower Yakima County"], 2);
-    return [...areas].flatMap(([scopeNote, [report]]) => {
+    const stages = [...areas].flatMap(([scopeNote, [report]]) => {
       if (/^No air pollution burn ban in effect\.?$/i.test(report)) return [];
       const stage = /^(?:Air Pollution )?(?:Stage|Level) ([12]) (?:Air Pollution )?Burn Ban(?: in effect)?\.?$/i.exec(report)?.[1];
       if (!stage) throw new Error(`Yakima Clean Air: unknown status for ${scopeNote}`);
       return [{
-        county: "Yakima", scopeNote: `${scopeNote} air-quality area`, status: "ban",
+        county: "Yakima", scopeNote: `${scopeNote} air-quality area`, status: "ban" as const,
         label: `Stage ${stage} air pollution burn ban`,
         note: "The air agency prohibits outdoor burning during this stage and limits wood heating. See its burn ban information for heating exemptions.",
       }];
     });
+
+    // The permit season is independent of the air-quality stage. Both slides must agree.
+    const window = datedLocalOrder({ kind: "dates", from: "2026-10-16", through: "2027-03-14" }, US_ZONES.Pacific, now);
+    if (!window || !body.includes("Outdoor Burning Season Ends")) return stages;
+    const notices = await extractHtmlGrid(body, {
+      row: ".burnban .bxslider > li .special-notice", cell: ".special-notice > h4, .special-notice > p",
+    });
+    const notice = "The outdoor burning season closed on October 15 and all 2026 burn permits (except agricultural permits) have expired. Outdoor burning resumes March 15, 2027 (with a new permit).";
+    if (notices.length !== 2 || notices.some(cells => {
+      const title = cells.findIndex(cell => cell.text === "Outdoor Burning Season Ends");
+      return title < 0 || cells[title + 1]?.text !== notice;
+    })) throw new Error("Yakima Clean Air: inconsistent permit season notices");
+    return [...stages, {
+      ...window, county: "Yakima", scopeNote: "Yakima Regional Clean Air Agency nonagricultural outdoor burn permits",
+      status: "restricted" as const, label: "Outdoor burn permit season closed",
+      note: "The agency says its 2026 outdoor burn permits have expired, except agricultural permits. A new permit is required when the season resumes March 15, 2027.",
+    }];
   },
 });
 

@@ -74,6 +74,32 @@ test("Connecticut retries a rejected 200 with the current report's public embed 
   }
 });
 
+test("Connecticut reads the December 13 report behind the gateway's injected scripts without an all-clear", async () => {
+  const page = readFileSync(new URL("./fixtures/fire-danger-2026-12-13.html", import.meta.url), "utf8");
+  const polled = new Date("2026-12-13T13:05:00Z");
+  expect(page).toContain("/TSPD/");
+  expect(await parseCtFireDanger(page, polled)).toEqual([]);
+  const high = await parseCtFireDanger(page.replaceAll("MODERATE", "HIGH"), polled);
+  expect(high).toHaveLength(8);
+  expect(high[0]).toMatchObject({ status: "restricted", sourceUpdated: "2026-12-13", validUntil: "2026-12-14T05:00:00.000Z" });
+  await expect(parseCtFireDanger(page, new Date("2026-12-14T05:00:00Z"))).rejects.toThrow("today's Eastern report");
+  await expect(parseCtFireDanger(page.replace("All counties MODERATE", "All counties HIGH"), polled)).rejects.toThrow("all-counties rating");
+});
+
+test("a Connecticut gateway challenge without the report fails as a challenge on both attempts", async () => {
+  const challenge = '<html><head><script type="text/javascript" src="/TSPD/REDACTED?type=9"></script>' +
+    "<noscript>Please enable JavaScript to view the page content.</noscript></head><body></body></html>";
+  const original = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = async () => (requests++, new Response(challenge));
+  try {
+    await expect(ctDeepFireDanger.fetch({ now: captured })).rejects.toThrow("script challenge without the report");
+    expect(requests).toBe(2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("an unavailable Connecticut report shows check failure even on the first poll", () => {
   const { snapshot } = mergeSources(null, [{
     source: ctDeepFireDanger, rows: [], checked: captured.toISOString(), error: "Origin rejected the request",
