@@ -101,6 +101,11 @@ import { nhTownHallRoad } from "./nh/town-hall-road";
 import { njLocalBurnRules } from "./nj/local-rules";
 import { njRestrictions } from "./nj/restrictions";
 import { nmAngelFirePermits } from "./nm/angel-fire";
+import { forestAlerts } from "./lib/forest-alerts";
+import { brunswick } from "./nc/brunswick";
+import { orSouthwestOdfDistrict } from "./or/southwest";
+import { hays } from "./tx/hays";
+import { nmIsleta } from "./nm/isleta";
 import { nmBernalilloOpenBurning, nmOpenBurning } from "./nm/open-burning";
 import { nmStateParks } from "./nm/state-parks";
 import { nvCentralLyonBurnStatus } from "./nv/central-lyon";
@@ -172,8 +177,13 @@ import { wvForestryFireSeason } from "./wv/seasonal";
 import { wyCountyOrders } from "./wy/county-orders";
 import { wyStateLands } from "./wy/state-lands";
 
+export const agencySources: readonly ActiveSource[] = [
+  brunswick, hays, nmIsleta, orSouthwestOdfDistrict, ...forestAlerts,
+].map(source => ({ ...source, recoveryCheck: true as const }));
+
 /** The scheduled publishers and known manual sources. Candidates stay in the research inventory. */
 export const SOURCES: readonly Source[] = [
+  ...agencySources,
   ...ADAPTERS.map((adapter) => ({
     id: adapter.id, state: adapter.state, mode: adapter.mode,
     sourceName: adapter.sourceName, sourceUrl: adapter.sourceUrl, officialUrl: adapter.officialUrl,
@@ -185,8 +195,8 @@ export const SOURCES: readonly Source[] = [
       return { rows: await adapter.fetch(now, lastSuccessfulAt) };
     },
   } satisfies ActiveSource)),
-  txArcherCountyIssuer,
-  txBexarCountyIssuer,
+  { ...txArcherCountyIssuer, pollGroup: "tx-county-issuers" },
+  { ...txBexarCountyIssuer, pollGroup: "tx-county-issuers" },
   // One existing hourly queue slot, with independent checks and evidence for each publisher.
   ...[nwsFireWeather, akFairbanksAirAlert, akJuneauWoodsmoke, ...akNixleNotices]
     .map((source) => ({ ...source, pollGroup: "hourly-fire-status" })),
@@ -233,7 +243,7 @@ export const SOURCES: readonly Source[] = [
   azNavajoNationStage.source,
   azSaintDavidPermitStatus.source,
   ...azLocalBurnRules.map(({ source }) => source),
-  waEcologyAir,
+  { ...waEcologyAir, pollGroup: "pacific-agency-bulletins" },
   waPugetSoundAir,
   waKingFireSafety,
   waBentonDaily,
@@ -315,7 +325,7 @@ export const SOURCES: readonly Source[] = [
   ...nvLocalBurningRules.map(({ source }) => source),
   ...scfcDebris,
   scAirQuality,
-  ncForestOrders,
+  { ...ncForestOrders, pollGroup: "nc-fire-orders" },
   ncAirHours,
   ncPermits,
   moShowMeFireBans,

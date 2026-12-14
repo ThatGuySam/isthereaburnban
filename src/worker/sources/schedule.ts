@@ -14,6 +14,12 @@ export function isDue(source: ActiveSource, slot: number, lastCheck?: number | S
       slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - head.slot < 24 * HOUR_MS) return false;
   const cadence = source.cadence;
   if (cadence.kind === "hourly") return true;
+  // Don't accelerate persistent blocks, rate limits, or unreviewed orders.
+  // Never delay a normal poll. Repeated failures resume the usual cadence.
+  if (source.recoveryCheck && head?.consecutiveFailures === 1 && !head.blocked &&
+      (head.failure === "stale-http" || head.failure === "parse" ||
+       (head.failure === "transport" && !/HTTP 429/.test(head.error ?? ""))) &&
+      slot - head.slot >= 2 * HOUR_MS) return true;
   const { date, minute } = clock(new Date(slot), cadence.zone);
   const latest = cadence.hours.findLast((hour) => minute >= hour * 60);
   if (latest === undefined) return false;

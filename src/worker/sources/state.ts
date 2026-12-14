@@ -14,6 +14,7 @@ import { reviewCovers, RuleChangedError } from "./statutory-fallback";
 import { isActive, type ActiveSource, type Source, type SourceResult } from "./types";
 
 type Health = {
+  pendingReview?: { key: string; detail: string };
   routes?: RouteHealth[];
   structure?: string;
   structureChangedAt?: string;
@@ -155,7 +156,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
   const expected = previous?.slot ?? -1;
   const checked = now.toISOString();
   let hash = previous?.hash ?? null;
-  let health: Health = { checked, structure: previous?.structure, structureChangedAt: previous?.structureChangedAt,
+  let health: Health = { checked, pendingReview: previous?.pendingReview, structure: previous?.structure, structureChangedAt: previous?.structureChangedAt,
     lastGood: previous?.lastGood, validators: previous?.validators,
     boundaries: previous?.boundaries, ruleReview: previous?.ruleReview, ruleChanged: previous?.ruleChanged };
   let incoming: ReturnType<typeof normalize> | undefined;
@@ -180,7 +181,10 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
       }
       incoming = normalize(source, result, now);
     }
-    if ("rows" in result) health.routes = result.routes;
+    if ("rows" in result) {
+      health.routes = result.routes;
+      health.pendingReview = result.pendingReview;
+    }
     if ("notModified" in result) health.routes = previous?.routes;
     mappedCount ??= "notModified" in result ? previous?.mappedCount :
       new Set(("rows" in result ? result.rows : result.fireWeather).map(({ fips }) => fips)).size;
