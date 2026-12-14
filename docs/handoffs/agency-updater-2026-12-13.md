@@ -20,4 +20,6 @@ Review signed terms, amendments, rescissions and mapped boundaries before enabli
 
 Claude Code ran three separate Opus 5.5 builders through mq2 (q10765, q10766, q10767). Integration and the Isleta adapter were handled separately. Local database replay and public live reads succeeded for all nine sources (q10805). The reads produced four Isleta permit rows, zero other status rows and four forest review sets. These results describe the test run only. The final schedule shares existing queue messages to stay within budget.
 
-Pending independent Opus QA and final registry regression checks. No deployment performed.
+TypeScript and 1,046 tests across 142 files passed in q10818. The test command excluded ops/tiki. All five order PDFs and four separate maps linked in the review CSV returned HTTP 200 with expected content types. Review their actual terms before mapping.
+
+Independent Opus review pending. No deployment performed.
