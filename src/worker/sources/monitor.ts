@@ -83,6 +83,19 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
   for (const source of sources) {
     if (!isActive(source)) continue;
     const head = heads.get(source.id);
+    if (source.recoveryCheck && head) {
+      if (head.pendingReview) {
+        const { key, detail } = head.pendingReview;
+        addIssue(`orders/${source.id}/${key}`, detail, detail);
+      }
+      const primary = head.routes?.[0];
+      if (!head.error && primary?.status === "unavailable" && head.routes?.some(route => route.status === "ok")) {
+        addIssue(`failover/${source.id}`, `${source.id} is using an alternate while ${primary.id} is unavailable.`);
+      }
+      if (head.error && (head.failure === "rule-changed" || failures(head) >= 2)) {
+        addIssue(`review/${source.id}`, `${source.id} needs review: ${head.error}`);
+      }
+    }
     for (const route of head?.routes?.slice(1) ?? []) {
       if (route.status === "unavailable" || route.status === "changed") {
         addIssue(`backup/${source.id}/${route.id}`, `${source.id} backup ${route.id} is ${route.status}.`);

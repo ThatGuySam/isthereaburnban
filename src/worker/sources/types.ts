@@ -20,7 +20,7 @@ type Metadata = {
 };
 
 export type SourceResult =
-  | { rows: CountyStatus[]; routes?: RouteHealth[]; validators?: Validators; fallback?: RuleReview & { reason: string } }
+  | { rows: CountyStatus[]; pendingReview?: { key: string; detail: string }; routes?: RouteHealth[]; validators?: Validators; fallback?: RuleReview & { reason: string } }
   | { fireWeather: FireWeatherReport[]; validators?: Validators }
   | { notModified: true; validators: Validators };
 
@@ -30,6 +30,8 @@ export type ActiveSource = Metadata & {
   cadence: Cadence;
   /** Co-schedule small publishers with the same cadence in one queue message. */
   pollGroup?: string;
+  /** One early recovery check after a transient failure on a daily feed. */
+  recoveryCheck?: true;
   /** Full sources cover the state roster unless the publisher defines a smaller one. */
   expectedFips?: readonly string[];
   /** County footprints of a positive-only check, even when no restrictions were published. */

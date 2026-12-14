@@ -109,6 +109,7 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
 
 export const nmStateParks: ActiveSource = {
   ...META, mode: "positive-only", coverage: "restrictions",
+  pollGroup: "nm-land-managers",
   cadence: { kind: "daily", zone: ZONE, hours: [7, 15] }, staleMs: 24 * 3_600_000,
   async fetch({ now }) {
     const reply = await fetchSource(URL, {
