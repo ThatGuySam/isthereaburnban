@@ -22,4 +22,6 @@ Claude Code ran three separate Opus 5.5 builders through mq2 (q10765, q10766, q1
 
 TypeScript and 1,046 tests across 142 files passed in q10818. The test command excluded ops/tiki. All five order PDFs and four separate maps linked in the review CSV returned HTTP 200 with expected content types. Review their actual terms before mapping.
 
-Independent Opus review pending. No deployment performed.
+Independent read-only Claude Code Opus 5.5 review q10817 accepted code manifest e849be6511690c174809d41b1d02b28c01a5cbd21dab0c420e42ffce90557050. The reviewer saw source and reduced fixtures. Integration verified the raw captures and live reads separately. No production deployment performed.
+
+Follow up on edits limited to the summary or end date of an already reviewed forest card. The reviewed identity uses the path, level, title, start and order number. A Hays statement without a date has no age cutoff beyond HTTP freshness. A prior season lift in Oregon RSS may hold a newly active page for review. Brunswick may wait until the following day for timed decisions. The existing New Mexico State Parks parser can drop changed notices without an error. Only its scheduling group changed here.
