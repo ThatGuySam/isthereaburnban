@@ -27,7 +27,10 @@ export async function parseCtFireDanger(input: Response | string, now: Date): Pr
   const text = report.rows[0][0].slice(prefix.length);
   const match = /^(.+?) is (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)(?: (.+))?$/i.exec(text);
   if (!match) throw new Error("Connecticut DEEP: unrecognized fire danger rating");
-  const [, stamp, rawRating, areas] = match;
+  const [, stamp, rawRating, rawAreas] = match;
+  // DEEP sometimes adds an outlook such as "until it rains" (December 14). It
+  // names no place, and each report only covers its own date, so drop it.
+  const areas = rawAreas?.replace(/ until (?:it rains|further notice)$/i, "");
   const rating = rawRating.toUpperCase();
   const date = localClock(now, ZONE).date;
   if (parseWeekdayDate(stamp) !== date) throw new Error("Connecticut DEEP: expected today's Eastern report");
