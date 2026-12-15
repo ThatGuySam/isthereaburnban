@@ -72,3 +72,10 @@ HTML fixtures retain the actual notice panel, carousel or reviewed rule region. 
 | `rule-winchester-2026-11-24.pdf` | 21:35:38 | [Official request](https://www.winchesterva.gov/files/assets/public/v/2/fire/documents/fire-marshal/ccg-001-controlled-open-burning-application-and-guideline.pdf) |
 | `rule-wintergreen-2026-11-24.html` | 21:34:32 | [Official request](https://www.wtgfireresq.org/recreational-fires) |
 | `rule-york-2026-11-24.html` | 21:35:11 | [Official request](https://www.yorkcounty.gov/402/Open-Burning-Regulations) |
+
+## Backup copies, December 15
+
+| Fixture | HTTP Date | Request |
+| --- | --- | --- |
+| `jcc-code-9-3-2026-12-15.html` | 05:00:34 | [James City County Code § 9-3 on enCode Plus](https://online.encodeplus.com/regs/jamescitycounty-va/doc-viewer.aspx?secid=1332) (fetched as `doc-view.aspx?ajax=0&secid=1332`; the digest covers `#secid-1332` only) |
+| `roanoke-parks-burning-2026-12-15.pdf` | 05:00:34 | [City of Roanoke open-burning guidance](https://www.playroanoke.com/wp-content/uploads/2023/05/Open-burning-and-Outdoor-Fireplace-Regulations.pdf) on the Parks and Recreation site (PDF modified May 17, 2023) |
