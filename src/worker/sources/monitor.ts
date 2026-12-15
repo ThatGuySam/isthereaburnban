@@ -8,6 +8,7 @@ import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
 import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
 import { headDropDeadline, readHeads, type SourceHead } from "./state";
+import { reminderKeys, reviewInventory, reviewPacket } from "./review-inventory";
 import { reviewCovers } from "./statutory-fallback";
 import { isActive, type Source } from "./types";
 
@@ -40,6 +41,7 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
   const clock = cachedLocalClock();
   return {
+    reviews: reviewInventory(sources, heads, now).map(({ review, ...entry }) => ({ ...entry, ...review })),
     oldestPendingSlot: pending,
     deadLetters: dead.results,
     issues: issues.results,
@@ -64,6 +66,17 @@ export const servingReviewedBackup = (head: SourceHead, now: number) => !!head.r
   reviewCovers(head.ruleReview, now) && !!head.routes?.some(({ status }) => status === "reviewed");
 /** Whole days left before a failing source leaves public reporting, for the digest and dashboard. */
 export const dropCountdown = (drops: number, now: number) => `${Math.max(1, Math.ceil((drops - now) / DAY_MS))}d`;
+/** At-risk reviews get a full packet; reviews whose primaries are healthy collapse into one line. */
+function reviewDigest(due: ReturnType<typeof reviewInventory>) {
+  const idle = due.filter(({ atRisk }) => !atRisk);
+  const shown = idle.slice(0, 15).map(({ id, dueAt }) => `${id} (${dueAt.slice(0, 10)})`).join(", ");
+  return {
+    count: due.length, next: due[0]!.dueAt.slice(0, 10),
+    packets: due.filter(({ atRisk }) => atRisk).map(reviewPacket),
+    ...(idle.length && { idle: `${idle.length} reviewed backup${idle.length === 1 ? "" : "s"} with a healthy primary ${
+      idle.length === 1 ? "is" : "are"} due for review: ${shown}${idle.length > 15 ? `, and ${idle.length - 15} more` : ""}. The dashboard lists each review packet.` }),
+  };
+}
 const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? (head?.error ? 1 : 0);
 const failureClass = (source: Source, head?: SourceHead) =>
   head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
@@ -206,15 +219,21 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     overdue.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     onBackup.sort();
     dropped.sort();
-    if (overdue.length || onBackup.length || dropped.length || lastDigest) {
+    // Every reviewed backup within 60 days of its due date, failing or not.
+    const due = reviewInventory(sources, heads, now).filter(({ reminder }) => reminder !== null);
+    const reviews = reminderKeys(due);
+    if (overdue.length || onBackup.length || dropped.length || reviews.length || lastDigest) {
       // Hash the stable list, not the countdown, so an unchanged digest is not resent each day.
+      // Review reminders hash their crossed threshold, so a new threshold sends and an unchanged one does not.
       const failing = overdue.map(([entry]) => entry);
-      const hash = await sha256(JSON.stringify(onBackup.length || dropped.length
-        ? { overdue: failing, ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}) } : failing));
+      const hash = await sha256(JSON.stringify(onBackup.length || dropped.length || reviews.length
+        ? { overdue: failing, ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}),
+          ...(reviews.length ? { reviews } : {}) } : failing));
       if (hash !== lastDigest?.hash) {
         digest = { count: overdue.length, sources: overdue.map(([entry, drops]) =>
           Number.isFinite(drops) ? `${entry} — drops in ${dropCountdown(drops, now)}` : entry),
-          ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}) };
+          ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}),
+          ...(due.length ? { reviews: reviewDigest(due) } : {}) };
         lastDigest = { day, hash };
       }
     }

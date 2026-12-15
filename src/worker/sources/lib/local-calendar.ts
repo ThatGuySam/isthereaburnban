@@ -65,6 +65,20 @@ async function matchesReview(input: Response, review: LocalCalendarEvidence): Pr
 
 const pins: Record<string, readonly string[]> = reviews;
 
+/** Plain description of the pinned evidence for a review packet. */
+function describeEvidence(review: LocalCalendarEvidence) {
+  if (review.kind === "pdf-etag") return `PDF ETag ${review.etag}`;
+  const where = "selector" in review ? ` of ${review.selector}${"startsWith" in review && review.startsWith ? ` starting "${review.startsWith}"` : ""}`
+    : "title" in review ? ` of the "${review.title}" page`
+    : "sections" in review ? ` of ${review.sections.join(", ")}`
+    : "section" in review && typeof review.section === "string" ? ` of section ${review.section}` : "";
+  return `${review.kind} SHA-256 ${review.digest.slice(0, 16)}…${where}`;
+}
+
+/** Seasons only bound the rule when every rule is seasonal; a year-round rule keeps the plain expiry. */
+const reviewSeasons = (rules: readonly LocalCalendarRule[]) =>
+  rules.every(({ seasons }) => seasons?.length) ? rules.flatMap(({ seasons }) => seasons!) : undefined;
+
 /** Poll the reviewed document before applying the standing local restriction. */
 export function reviewedLocalCalendar({
   publisher, counties, rule, additionalRules = [], review, zone, hour, standing, secondary,
@@ -100,6 +114,17 @@ export function reviewedLocalCalendar({
 
   const source: ActiveSource = {
     ...publisher, mode: "positive-only", coverage: "restrictions", recurring: true,
+    ...(pin && {
+      review: {
+        reviewedAt: pin[0],
+        pinned: `${rules.map(({ label }) => label).join("; ")}: ${describeEvidence(review)}`,
+        urls: [...new Set([publisher.sourceUrl, publisher.officialUrl, ...(secondary ? [secondary.identity] : [])])],
+        file: "lib/local-reviews.json",
+        ...(secondary && { copy: { id: secondary.id, required: false } }),
+        ...(pin[2] && { fixture: pin[2] }),
+        ...(reviewSeasons(rules) && { seasons: reviewSeasons(rules), zone }),
+      },
+    }),
     keepRowLinks: counties.some(({ officialUrl }) => officialUrl !== undefined) || undefined,
     cadence: { kind: "daily", zone, hours: [hour] },
     async fetch({ now, monitorRoutes }) {
