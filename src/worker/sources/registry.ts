@@ -81,6 +81,7 @@ import { moMountainView } from "./mo/mountain-view";
 import { moShowMeFireBans } from "./mo/show-me-fire";
 import { moYardWaste } from "./mo/yard-waste";
 import { mtDeqFall } from "./mt/deq-fall";
+import { mtDeqWinter } from "./mt/deq-winter";
 import { mtDnrcRestrictions } from "./mt/dnrc";
 import { mtGallatinOpenBurning } from "./mt/gallatin";
 import { mtLocalBurningRules } from "./mt/local-rules";
@@ -309,6 +310,7 @@ export const SOURCES: readonly Source[] = [
   ...[utClosedFireSeason, ...utLocalRules.map(({ source }) => source)]
     .map((source) => ({ ...source, pollGroup: "ut-burning-calendars" })),
   mtDeqFall,
+  mtDeqWinter,
   mtDnrcRestrictions,
   mtGallatinOpenBurning,
   mtMissoulaSeasons,
