@@ -1,0 +1,166 @@
+// @ts-nocheck -- bun test types are not installed; this file runs under Bun.
+import { expect, test } from "bun:test";
+import { ctDeepFireDanger } from "./fire-danger";
+import { confirmationCookie, listservReviews, listservRows, messageText, receiveListservMail, reportSentence, verifySender } from "./listserv";
+
+// Synthetic messages. No real DEEP_ForestFireDanger post has been captured yet (the list mainly
+// broadcasts in fire season); replace these with a real fixture once one arrives.
+const received = new Date("2027-03-16T11:40:00Z"); // 7:40 a.m. EDT, Tuesday
+const AUTH = "ARC-Authentication-Results: i=1; mx.cloudflare.net; dkim=pass header.d=ct.gov header.s=s1 header.b=abc; dmarc=pass header.from=ct.gov; spf=pass (mx.cloudflare.net: domain of owner-deep_forestfiredanger@list.ct.gov designates 159.247.104.215 as permitted sender) smtp.mailfrom=owner-deep_forestfiredanger@LIST.CT.GOV";
+const LIST_ENVELOPE = "owner-DEEP_FORESTFIREDANGER@LIST.CT.GOV";
+
+function kv() {
+  const values = new Map();
+  const metadata = new Map();
+  return {
+    values,
+    get: async (key, type) => {
+      const value = values.get(key);
+      return value == null ? null : type === "json" ? JSON.parse(value) : value;
+    },
+    put: async (key, value, options) => { values.set(key, value); metadata.set(key, options?.metadata); },
+    list: async ({ prefix }) => ({ keys: [...values.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name, metadata: metadata.get(name) })) }),
+  };
+}
+
+function mail(raw, { from = LIST_ENVELOPE, to = "ct-deep@isthereaburnban.com" } = {}) {
+  const bytes = new TextEncoder().encode(raw);
+  const rejected = [];
+  return {
+    from, to, rawSize: bytes.length, rejected,
+    raw: new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }),
+    setReject: (reason) => rejected.push(reason),
+  };
+}
+
+const post = (body, { auth = AUTH, date = "Tue, 16 Mar 2027 07:35:00 -0400", id = "<report-1@ct.gov>", headers = "" } = {}) => [
+  auth,
+  "Received: from mxa-005c2f01.gslb.pphosted.com by mx.cloudflare.net",
+  `Date: ${date}`,
+  "From: DEEP Forestry <DEEP.Forestry@ct.gov>",
+  "Sender: DEEP Forest Fire Danger <DEEP_FORESTFIREDANGER@LIST.CT.GOV>",
+  "Subject: Forest Fire Danger Report",
+  `Message-ID: ${id}`,
+  "MIME-Version: 1.0",
+  headers || "Content-Type: text/plain; charset=us-ascii",
+  "",
+  body,
+].join("\r\n");
+
+const HIGH = "The Forest Fire Danger Level for Tuesday, March 16, 2027 is HIGH All counties HIGH.\r\n\r\nPredictions are for 1:00 PM.";
+
+test("a verified dated listserv report becomes today's CT evidence and feeds the blocked poller", async () => {
+  const store = kv();
+  const outcome = await receiveListservMail(mail(post(HIGH)), { kv: store, now: received });
+  expect(outcome).toEqual({ kind: "report", date: "2027-03-16", rows: 8 });
+  const today = await listservRows(store, new Date("2027-03-16T12:05:00Z"));
+  expect(today.rows).toHaveLength(8);
+  expect(today.rows[0]).toMatchObject({ status: "restricted", sourceUpdated: "2027-03-16", sourceId: "ct-deep-fire-danger",
+    sourceUrl: ctDeepFireDanger.officialUrl, validUntil: "2027-03-17T04:00:00.000Z" });
+  // The next Eastern day has no report: the old one is never reused.
+  expect(await listservRows(store, new Date("2027-03-17T04:00:00Z"))).toBeNull();
+
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response("<html><head><title>Page Not Found</title></head></html>");
+  try {
+    const result = await ctDeepFireDanger.fetch({ now: new Date("2027-03-16T12:05:00Z"), kv: store });
+    expect(result.rows).toHaveLength(8);
+    expect(result.routes).toEqual([{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }]);
+    // No mailed report: the original blocked failure stands; silence is not "low".
+    await expect(ctDeepFireDanger.fetch({ now: new Date("2027-03-18T12:05:00Z"), kv: store })).rejects.toThrow("Page Not Found");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("listserv reports reuse the web validation and never turn silence or LOW into rows", async () => {
+  const store = kv();
+  expect(await receiveListservMail(mail(post(HIGH.replaceAll("HIGH", "LOW"), { id: "<low@ct.gov>" })), { kv: store, now: received }))
+    .toEqual({ kind: "report", date: "2027-03-16", rows: 0 });
+  const bad = await receiveListservMail(mail(post(HIGH.replace("All counties HIGH", "All counties HIGH except Litchfield"), { id: "<x@ct.gov>" })),
+    { kv: store, now: received });
+  expect(bad.kind).toBe("archived");
+  expect(bad.review).toContain("all-counties rating");
+  const yesterday = await receiveListservMail(mail(post(HIGH.replace("Tuesday, March 16", "Monday, March 15"), { id: "<y@ct.gov>" })),
+    { kv: store, now: received });
+  expect(yesterday.review).toContain("today's Eastern report");
+  const reviews = await listservReviews(store);
+  expect(reviews).toHaveLength(2);
+  expect(reviews[0].detail).toContain("needs review");
+});
+
+test("unknown wording is archived and flagged, not guessed", async () => {
+  const store = kv();
+  const outcome = await receiveListservMail(mail(post("Fire danger today is elevated statewide. Use caution.")), { kv: store, now: received });
+  expect(outcome).toEqual({ kind: "archived", review: "unrecognized fire danger message format" });
+  const [archived] = [...store.values.entries()].filter(([key]) => key.includes(":message:"));
+  expect(JSON.parse(archived[1])).toMatchObject({ subject: "Forest Fire Danger Report", raw: expect.stringContaining("elevated statewide") });
+  expect(await listservRows(store, received)).toBeNull();
+});
+
+test("only the dedicated address and list.ct.gov are accepted; spoofed auth and replays are not evidence", async () => {
+  const store = kv();
+  const other = mail(post(HIGH), { to: "alerts@isthereaburnban.com" });
+  expect((await receiveListservMail(other, { kv: store, now: received })).kind).toBe("rejected");
+  expect(other.rejected).toEqual(["Unknown recipient"]);
+  const stranger = mail(post(HIGH), { from: "someone@example.com" });
+  expect((await receiveListservMail(stranger, { kv: store, now: received })).kind).toBe("rejected");
+  expect(store.values.size).toBe(0);
+
+  // A forged result lower in the header block does not count; the topmost one must be Cloudflare's pass.
+  const forged = post(HIGH, { auth: "Authentication-Results: mx.cloudflare.net; spf=fail smtp.mailfrom=list.ct.gov\r\n" + AUTH, id: "<f@ct.gov>" });
+  const spoof = await receiveListservMail(mail(forged), { kv: store, now: received });
+  expect(spoof).toMatchObject({ kind: "archived", review: expect.stringContaining("unverified sender") });
+  expect(await listservRows(store, received)).toBeNull();
+
+  const stale = await receiveListservMail(mail(post(HIGH, { date: "Sat, 13 Mar 2027 07:35:00 -0500", id: "<old@ct.gov>" })), { kv: store, now: received });
+  expect(stale.review).toContain("outside 36 hours");
+  expect(await receiveListservMail(mail(post(HIGH, { id: "<old@ct.gov>" })), { kv: store, now: received })).toEqual({ kind: "duplicate" });
+  expect(await listservRows(store, received)).toBeNull();
+});
+
+test("sender verification needs list.ct.gov envelope plus Cloudflare SPF or ct.gov DKIM", () => {
+  const headers = (value) => [["arc-authentication-results", value]];
+  expect(verifySender(headers(AUTH.slice(AUTH.indexOf(":") + 2)), LIST_ENVELOPE)).toBeNull();
+  expect(verifySender([["authentication-results", "mx.cloudflare.net; spf=pass smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE)).toBeNull();
+  expect(verifySender([["authentication-results", "mx.cloudflare.net; dkim=pass header.d=evil.example; spf=softfail smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE))
+    .toContain("neither");
+  expect(verifySender([["authentication-results", "mx.example.net; spf=pass smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE)).toContain("not Cloudflare's");
+  expect(verifySender([["authentication-results", "mx.cloudflare.net; spf=pass smtp.mailfrom=list.ct.gov"]], "x@ct.gov.example.com")).toContain("envelope");
+});
+
+test("quoted-printable and HTML-only bodies yield the same single report sentence", () => {
+  const qp = post("The Forest Fire Danger Level for Tuesday, March 16, 2027 is =\r\nVERY HIGH All counties VERY HIGH=2E", {
+    headers: "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable" });
+  expect(reportSentence(messageText(qp))).toBe("Tuesday, March 16, 2027 is VERY HIGH All counties VERY HIGH");
+  const html = post([
+    "--b1", "Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "",
+    btoa("<p><strong>The Forest Fire Danger Level for <font>Tuesday,&nbsp;March 16, 2027</font> is</strong> <b>HIGH</b>&nbsp; All counties HIGH</p><p>Thank you</p>"),
+    "--b1--", ""].join("\r\n"), { headers: 'Content-Type: multipart/alternative; boundary="b1"' });
+  expect(reportSentence(messageText(html))).toBe("Tuesday, March 16, 2027 is HIGH All counties HIGH");
+  expect(reportSentence(`${HIGH}\r\n\r\n${HIGH}`)).toBeNull();
+});
+
+test("a LISTSERV subscription confirmation for this list is answered once with its OK cookie", async () => {
+  const body = [
+    "Your command:", "", "    SUBSCRIBE DEEP_FORESTFIREDANGER Is There A Burn Ban", "",
+    "requires confirmation. To confirm the execution of your command, simply point your browser to the following URL:",
+    "", "   https://list.ct.gov/scripts/wa.exe?OK=8C3A1F2E&L=DEEP_FORESTFIREDANGER", "",
+    "Alternatively, if you have no WWW access, please send an e-mail message to LISTSERV@LIST.CT.GOV, with no subject and the following line in the body:",
+    "", "   OK 8C3A1F2E",
+  ].join("\r\n");
+  const raw = [AUTH.replace(/owner-deep_forestfiredanger/gi, "LISTSERV"), "Date: Tue, 16 Mar 2027 07:35:00 -0400",
+    "From: \"L-Soft list server at LIST.CT.GOV (1.8e)\" <LISTSERV@LIST.CT.GOV>",
+    "Subject: Command confirmation request (8C3A1F2E)", "Message-ID: <confirm-1@list.ct.gov>", "", body].join("\r\n");
+  expect(confirmationCookie(body, "Command confirmation request (8C3A1F2E)")).toBe("8C3A1F2E");
+  const store = kv();
+  const sent = [];
+  const outcome = await receiveListservMail(mail(raw, { from: "LISTSERV@LIST.CT.GOV" }), { kv: store, now: received, send: async (m) => sent.push(m) });
+  expect(outcome).toEqual({ kind: "confirmation", cookie: "8C3A1F2E", sent: true });
+  expect(sent).toEqual([{ to: "LISTSERV@LIST.CT.GOV", subject: "Confirm", text: "OK 8C3A1F2E\n" }]);
+  expect(await receiveListservMail(mail(raw, { from: "LISTSERV@LIST.CT.GOV" }), { kv: store, now: received, send: async (m) => sent.push(m) }))
+    .toEqual({ kind: "duplicate" });
+  expect(sent).toHaveLength(1);
+  // Another list's confirmation is not answered.
+  expect(confirmationCookie(body.replaceAll("DEEP_FORESTFIREDANGER", "OTHER_LIST"), "")).toBeNull();
+});

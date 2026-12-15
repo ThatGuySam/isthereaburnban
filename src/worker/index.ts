@@ -13,6 +13,7 @@ import { handlePage, handleSitemap } from "./pages";
 import { readJsonBody, RequestBodyError } from "./request-body";
 import { subscribePush, unsubscribePush } from "./push";
 import { refresh, snapshotReader } from "./snapshot";
+import { LISTSERV_ADDRESS, receiveListservMail } from "./sources/ct/listserv";
 import { consumeSourceQueue, enqueueSources, type SourceMessage } from "./sources/queue";
 import { recordUsage } from "./usage";
 
@@ -179,5 +180,14 @@ export default {
         : refresh(env, undefined, controller.scheduledTime));
   },
   queue: consumeSourceQueue,
+
+  // Email Routing sends only ct-deep@isthereaburnban.com here: Connecticut DEEP's fire danger list.
+  async email(message, env) {
+    const outcome = await receiveListservMail(message, {
+      kv: env.KV,
+      send: env.EMAIL && env.EMAIL_TRANSPORT === "cloudflare" ? (mail) => env.EMAIL!.send({ from: LISTSERV_ADDRESS, ...mail }) : undefined,
+    });
+    console.log("listserv mail", JSON.stringify(outcome));
+  },
 } satisfies ExportedHandler<Env, SourceMessage>;
 

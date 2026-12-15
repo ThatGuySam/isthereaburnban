@@ -3,6 +3,7 @@ import type { Env } from "../env";
 import { pipelineNotice } from "../notification-message";
 import { enqueueOpsNotice } from "../notification-outbox";
 import { readPublication } from "../snapshot-store";
+import { listservReviews } from "./ct/listserv";
 import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
 import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
@@ -120,6 +121,8 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
       addIssue(`structure/${source.id}`, `${source.id} parsed a different layout or field set at ${changed}. Compare the publisher and fixture.`);
     }
   }
+  // Listserv mail the CT parser could not finish (sources/ct/listserv.ts) stays open until its review key expires.
+  for (const { id, detail } of await listservReviews(env.KV).catch(() => [])) addIssue(id, detail, detail);
   for (const source of published?.catalog.sources ?? []) {
     for (const peer of source.conflictsWith ?? []) {
       if (source.id < peer) addIssue(`conflict/${source.id}/${peer}`, `${source.id} and ${peer} reported opposing county decisions. Verify issuer and effective dates.`);

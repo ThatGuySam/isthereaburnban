@@ -165,7 +165,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
 
   try {
     const { result, signature } = await observePoll(() =>
-      source.fetch({ now, monitorRoutes: routes => { health.routes = routes; },
+      source.fetch({ now, kv: env.KV, monitorRoutes: routes => { health.routes = routes; },
         validators: hash ? health.validators : undefined, lastSuccessfulAt: previous?.lastGood }));
     if ("notModified" in result) {
       if (!hash || previous?.ruleReview || previous?.ruleChanged) throw new Error("Source returned 304 without a verified current revision");
