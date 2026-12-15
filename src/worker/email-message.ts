@@ -115,6 +115,8 @@ function renderOpsEmail(site: string, notice: Notice): EmailMessage {
       ...(opened.length ? [{ heading: "New issues", paragraphs: opened }] : []),
       ...(resolved.length ? [{ heading: "Resolved issues", paragraphs: resolved }] : []),
       ...(digest ? [{ heading: `${digest.count} non-full sources failing for more than 7 days`, paragraphs: digest.sources }] : []),
+      ...(digest?.onBackup?.length ? [{ heading: `${digest.onBackup.length} primaries failing for more than 7 days while a reviewed backup serves`,
+        paragraphs: digest.onBackup }] : []),
       { paragraphs: ["Open your private dashboard bookmark and check the Source pipeline section."],
         link: { label: "View public coverage data", url: new URL(notice.url, site).href } },
     ], "This address is configured to receive operational alerts.");
