@@ -13,7 +13,6 @@ import { parseCtFireDangerText, REPORT_PREFIX } from "./fire-danger";
 
 export const LISTSERV_ADDRESS = "ct-deep@isthereaburnban.com";
 export const LISTSERV_NAME = "DEEP_FORESTFIREDANGER";
-const LIST_HOST = "list.ct.gov";
 const LISTSERV_COMMANDS = "LISTSERV@LIST.CT.GOV";
 const KEY = "listserv:ct-deep:";
 export const REVIEW_PREFIX = `${KEY}review:`;
@@ -118,16 +117,15 @@ export function messageText(binary: string): string {
 // ---------------------------------------------------------------- sender verification
 
 const domainOf = (address: string) => /@([^>\s]+)>?\s*$/.exec(address.trim())?.[1].toLowerCase() ?? "";
-const fromList = (domain: string) => domain === LIST_HOST;
 const ctGov = (domain: string) => domain === "ct.gov" || domain.endsWith(".ct.gov");
 
 /**
- * The envelope sender must be list.ct.gov, and the topmost authentication result must be
- * Cloudflare's own (mx.cloudflare.net) with SPF pass for list.ct.gov or DKIM pass for ct.gov.
+ * The envelope sender must be ct.gov (normally list.ct.gov), and the topmost authentication result must be
+ * Cloudflare's own (mx.cloudflare.net) with SPF or DKIM pass for a ct.gov domain.
  * Cloudflare prepends its results, so a forged header further down cannot be the topmost one.
  */
 export function verifySender(headers: Header[], envelopeFrom: string): string | null {
-  if (!fromList(domainOf(envelopeFrom))) return `envelope sender ${domainOf(envelopeFrom) || "missing"} is not ${LIST_HOST}`;
+  if (!ctGov(domainOf(envelopeFrom))) return `envelope sender ${domainOf(envelopeFrom) || "missing"} is not ct.gov`;
   const first = headers.find(([name, value]) => name === "authentication-results" ||
     (name === "arc-authentication-results" && /^\s*i=1\s*;/i.test(value)));
   if (!first) return "no authentication results";
@@ -135,8 +133,8 @@ export function verifySender(headers: Header[], envelopeFrom: string): string | 
   if (!/^mx\.cloudflare\.net\b/i.test(value.trim())) return "topmost authentication results are not Cloudflare's";
   const spf = /\bspf=pass\b[^;]*?\bsmtp\.mailfrom=([^\s;]+)/i.exec(value);
   const dkim = [...value.matchAll(/\bdkim=pass\b[^;]*?\bheader\.d=([^\s;]+)/gi)].map((m) => m[1].toLowerCase());
-  if ((spf && fromList(domainOf(spf[1].includes("@") ? spf[1] : `x@${spf[1]}`))) || dkim.some(ctGov)) return null;
-  return "neither SPF for list.ct.gov nor DKIM for ct.gov passed";
+  if ((spf && ctGov(domainOf(spf[1].includes("@") ? spf[1] : `x@${spf[1]}`))) || dkim.some(ctGov)) return null;
+  return "neither SPF nor DKIM passed for ct.gov";
 }
 
 // ---------------------------------------------------------------- report extraction
@@ -205,7 +203,7 @@ export async function receiveListservMail(message: InboundMail, { kv, send, now 
   const { headers } = splitMessage(binary);
   const unverified = verifySender(headers, message.from);
   // Mail from anyone but the list is not stored: there is nothing to audit, and storage would be abusable.
-  if (unverified && !fromList(domainOf(message.from))) return reject("Sender not accepted");
+  if (unverified && !ctGov(domainOf(message.from))) return reject("Sender not accepted");
 
   const receivedAt = now.toISOString();
   const messageId = header(headers, "message-id") ?? "";
