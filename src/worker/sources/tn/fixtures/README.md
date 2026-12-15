@@ -61,3 +61,7 @@ The 04:19 UTC replay on November 25 used the full captured pages and documents. 
 | `rule-white-house-2026-11-24.html` | 2026-11-25 04:09:53 | [White House Fire Department](https://www.whitehousetn.gov/214/Burn-Permits) |
 | `rule-gallatin-2026-11-24.html` | 2026-11-25 04:09:53 | [Gallatin Fire Department](https://gallatintn.gov/269/Burn-Permits) |
 | `rule-tiptonville-2026-11-24.pdf` | 2026-11-26 07:01:34 | [Tiptonville code, Title 7, via University of Tennessee MTAS](https://www.mtas.tennessee.edu/system/files/codes/tipton_t-7.pdf). Title 7 replaces the complete code fixture and contains the same open-burning chapter. |
+
+## December 14 permit-system season capture
+
+From a temporary Cloudflare Worker on 2026-12-15 near 05:00 UTC, `www.tn.gov` returned an nginx HTTP 403 and `tn.gov` returned HTTP 525. Production had logged HTTP 525 since Nov 29. The same Worker read TDF's burn permit system, `tn.firesponse.com`, with HTTP 200. `permit-system-page-2026-12-14.html` is the public restrictions page as served at 05:01 UTC. `permit-system-config-2026-12-14.js.txt` is an excerpt of its app chunk `/burn-permit/_nuxt/0f9f6f1.js`, from the `CONFIG` object for "Tennessee Division of Forestry" through `voluntaryPeriod:{start:{month:5,day:16},end:{month:10,day:14}}`. That is the October 15 to May 15 permit season of T.C.A. § 39-14-306. The `.txt` suffix keeps TypeScript from parsing the excerpt.

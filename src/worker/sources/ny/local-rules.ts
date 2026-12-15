@@ -91,13 +91,13 @@ const rules: readonly CountyRule[] = [
   },
   {
     id: "chenango-permits", counties: ["Chenango"], scopeNote: "Municipalities served by Chenango County Code Enforcement",
-    stack: "CivicPlus / county local law PDF", sourceName: "Chenango County Code Enforcement",
-    sourceUrl: "https://www.chenangocountyny.gov/DocumentCenter/View/317/Local-Law-No-1-of-2023---A-Local-Law-Providing-for-the-Administration-and-Enforcement-of-the-New-York-State-Uniform-Fire-Prevention-and-Build",
-    officialUrl: "https://www.chenangocountyny.gov/DocumentCenter/View/317#page=19",
+    stack: "NYS Department of State / filed local law PDF", sourceName: "Chenango County Local Law 1 of 2026 (NYS Department of State filing)",
+    sourceUrl: "https://itswebny.widen.net/content/ehwsy4gndq/pdf/09021343803c878b.pdf?u=ocgj46&x.share=t",
+    officialUrl: "https://itswebny.widen.net/content/ehwsy4gndq/pdf/09021343803c878b.pdf?u=ocgj46&x.share=t#page=18",
     label: "County operating permit required for covered open burning",
-    note: "Local Law 1 of 2023 requires an operating permit for covered open burning where the county enforces the fire code. The permit clause excludes recreational fires and portable outdoor fireplaces. Municipalities that enforce their own code have separate authorities.",
+    note: "Local Law 1 of 2026 requires an operating permit for covered open burning where the county enforces the fire code. The permit clause excludes recreational fires and portable outdoor fireplaces. Municipalities that enforce their own code have separate authorities.",
     review: { kind: "pdf",
-      digest: "4e6ca21f9024f86e3280f0c8b52029750b0295f46b38fa95b2a2c51a6f2621df" },
+      digest: "bd08cb86817ec59f69c7af92c5a14e8b3cdda96fbd5b5abb1b125a7c93996e03" },
   },
   {
     id: "hudson-burning", counties: ["Columbia"], scopeNote: "City of Hudson",
