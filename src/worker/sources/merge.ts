@@ -1,14 +1,14 @@
 import { discrepancies } from "./discrepancies";
 import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth } from "../../shared/types";
 import { countyDecision, isScopedBan, storeCountyReports } from "../county-decision";
-import { checkDeadline, evidenceInEffect } from "../../shared/evidence";
+import { checkDeadline, evidenceInEffect, reportDropped } from "../../shared/evidence";
 export { STALE_MS } from "../county-decision";
 import { orderTracker } from "./alert-orders";
 import type { Transition } from "../notification-message";
 import type { ActiveSource, Source } from "./types";
 
 export type SourceInput = {
-  source: Pick<Source, "id" | "state" | "mode" | "product"> & Partial<Pick<ActiveSource, "scope" | "officialUrl" | "recurring" | "staleMs">>;
+  source: Pick<Source, "id" | "state" | "mode" | "product"> & Partial<Pick<ActiveSource, "scope" | "officialUrl" | "recurring" | "staleMs" | "dropAfterMs">>;
   rows: (Omit<CountyStatus, "checked"> & Partial<Pick<CountyStatus, "checked">>)[];
   fireWeather?: FireWeatherReport[];
   lastGood?: string;
@@ -49,13 +49,16 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
     const successful = lastGood ?? (error ? null : checked);
     const attempted = source.mode !== "manual" && error !== "Awaiting first source refresh";
     const outage = error && attempted ? failedSince ?? checked : undefined;
+    const { dropAfterMs } = source;
     const health = { checked, lastAttemptedAt: attempted ? checked : null,
-      lastSuccessfulAt: successful, ok: !error, error, failedSince: outage, staleMs, ruleReview, ruleChanged };
-    const timing: Partial<Pick<EvidenceTiming, "staleMs" | "ruleReview" | "sourceCheckFailed" | "sourceFailedSince" | "lastAttemptedAt">> = {};
+      lastSuccessfulAt: successful, ok: !error, error, failedSince: outage, staleMs, ruleReview, ruleChanged,
+      ...(dropAfterMs !== undefined ? { dropAfterMs } : {}) };
+    const timing: Partial<Pick<EvidenceTiming, "staleMs" | "dropAfterMs" | "ruleReview" | "sourceCheckFailed" | "sourceFailedSince" | "lastAttemptedAt">> = {};
     if (staleMs !== undefined) timing.staleMs = staleMs;
+    if (dropAfterMs !== undefined) timing.dropAfterMs = dropAfterMs;
     if (ruleReview) timing.ruleReview = ruleReview;
     if (outage) Object.assign(timing, { sourceCheckFailed: true, sourceFailedSince: outage, lastAttemptedAt: checked });
-    const overrideTiming = staleMs !== undefined || ruleReview || outage;
+    const overrideTiming = staleMs !== undefined || dropAfterMs !== undefined || ruleReview || outage;
     if (source.product === "fire-weather") {
       weatherChecked = successful ?? undefined;
       for (const { fips, alerts, orders } of reports ?? []) {
@@ -76,6 +79,11 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
         checked: ruleReview ? successful : lastGood ?? value.checked ?? successful,
         scope: value.scope ?? source.scope, sourceId: source.id };
       if (overrideTiming) Object.assign(row, timing);
+      // Past the public reporting cutoff: stop carrying the report (shared/evidence.ts).
+      if (reportDropped(row, clock)) {
+        ended.add(value.fips);
+        continue;
+      }
       mapped.add(row.fips);
       if (row.status === "ban" && row.scope !== "part" && evidenceInEffect(row, clock)) bans.add(row.fips);
       const group = groups.get(row.fips);

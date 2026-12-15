@@ -38,6 +38,8 @@ export type ActiveSource = Metadata & {
   reportingFips?: readonly string[];
   /** Default 48 hours. Use a shorter window and row validity for daily permit decisions. */
   staleMs?: number;
+  /** Public reporting cutoff after the last successful check. Default 14 days, capped at the 180-day review limit. */
+  dropAfterMs?: number;
   fetch(context: { now: Date; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
 };
 
