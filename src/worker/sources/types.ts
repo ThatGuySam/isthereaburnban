@@ -40,7 +40,7 @@ export type ActiveSource = Metadata & {
   staleMs?: number;
   /** Public reporting cutoff after the last successful check. Default 14 days, capped at the 180-day review limit. */
   dropAfterMs?: number;
-  fetch(context: { now: Date; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
+  fetch(context: { now: Date; /** Worker KV, for a source's mailed second route. */ kv?: KVNamespace; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
 };
 
 export type ManualSource = Metadata & {
