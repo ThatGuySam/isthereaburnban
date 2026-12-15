@@ -358,13 +358,14 @@ const rules: readonly ScopedMichiganRule[] = [
   },
   {
     id: "ssesa-open-burning", counties: ["Shiawassee"],
-    scopeNote: "City of Perry, Village of Morrice and participating townships in the Southwest Shiawassee Emergency Services Alliance",
+    scopeNote: "City of Perry, Perry Township, Village of Morrice and the parts of Antrim and Bennington townships served by the Southwest Shiawassee Emergency Services Alliance",
     stack: "WordPress / HTML", sourceName: "Southwest Shiawassee Emergency Services Alliance",
-    sourceUrl: "https://perryareafirerescue.com/burning-regulations/",
+    // The 2026 site redesign removed /burning-regulations/; the rule moved to the Burn Permits section.
+    sourceUrl: "https://perryareafirerescue.com/services/",
     label: "Fire authority permit required for covered burning",
-    note: "The alliance requires a permit for open burning covered by its guidance. Check its linked local ordinances and the separate rules for small recreational fires.",
-    review: { kind: "html", selector: "p", startsWith: "A valid burn permit is required",
-      digest: "25404978f08f561d7a0423fa4b1a7d42e3a3be21eae0970b58a01b6022419e42" },
+    note: "The alliance requires a permit for brush, yard waste, agricultural and land-clearing open burning. Small recreational fires need no permit. Check the member municipality's linked burn ordinance before applying.",
+    review: { kind: "html", selector: "p", startsWith: "Recreational fire (no permit needed):", spaceBlocks: true,
+      digest: "1ed8adefb3325427ece4c4af698a4527fae4dcd86f395875f4b7e2a954cc0654" },
   },
   {
     id: "marine-city-area-permits", counties: ["St. Clair"],
