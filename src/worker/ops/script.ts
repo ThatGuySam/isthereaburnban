@@ -87,8 +87,10 @@ async function loadPipeline() {
   el("source-health").replaceChildren(...pipeline.sources.map((source) => {
     const row = element("tr", "");
     const counts = (source.mapped ?? "—") + " / " + (source.expected ?? "—");
+    const left = source.dropsAt && Math.max(1, Math.ceil((Date.parse(source.dropsAt) - Date.now()) / 86400000));
+    const reporting = source.dropped ? "Dropped" : left ? "Drops in " + left + "d" : "—";
     for (const value of [source.id, stamp(source.lastAttempt), stamp(source.lastSuccess), stamp(source.nextDue),
-      source.consecutiveFailures, counts, source.error || "—"]) row.append(element("td", value));
+      source.consecutiveFailures, counts, reporting, source.error || "—"]) row.append(element("td", value));
     return row;
   }));
   el("dead-letters").replaceChildren(...pipeline.deadLetters.map((dead) => {

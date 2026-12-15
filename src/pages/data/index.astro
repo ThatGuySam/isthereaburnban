@@ -107,7 +107,7 @@ const jsonLd = [
 
     <h2 id="updates">Update cadence</h2>
     <p>
-      An hourly job schedules sources when they are due. A failed check can leave an earlier report visible through its freshness or validity window.
+      An hourly job schedules sources when they are due. A failed check can leave an earlier report visible through its freshness or validity window. After that it reads as unconfirmed. A source with no successful check for 14 days (or its own longer limit) is left out of every answer, list and count until it succeeds again.
       <code>checked</code> is our last successful source check and is null for a directory-only result. <code>generated</code> is the publication time.
       <code>sourceUpdated</code> is a publisher timestamp when available. <code>since</code> is the effective date supplied by the publisher.
       <code>firstSeenAt</code> and <code>statusChangedAt</code> are dates recorded by this service.

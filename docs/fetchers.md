@@ -130,6 +130,18 @@ Failed checks record a failure class in public coverage. A transport error gets 
 
 The monitor groups missing queue jobs into one stalled issue and lists publisher failures after two missed checks. It also tracks incomplete full rosters. Each notice combines new issues with any issues resolved since the last notice. Blocked and changed-rule sources stay visible on the dashboard without paging. Once per UTC day, a notice lists the count and up to 15 IDs and classes for non-full automated sources failing for more than seven days, when that list has changed. Ops notices go to registered canary devices and `OPS_ALERT_EMAIL` when configured. They respect the alert pause.
 
+### Public reporting cutoff
+
+Each source has a countdown that starts at its last successful check (or at its first failure if it never succeeded). The rule lives in `src/shared/evidence.ts` (`dropWindow`, `dropDeadline`, `sourceDropDeadline`, `reportingSources`).
+
+- **Fresh.** Inside `staleMs` (default 48 hours) reports are published as current.
+- **Stale.** After `staleMs`, a county answer from that source shows as unconfirmed, still attributed to the source with its last successful check.
+- **Dropped.** After the cutoff, the source is dropped from public reporting. The default cutoff is 14 days. A source can set `dropAfterMs`. The cutoff is never shorter than the source's `staleMs` and never longer than the 180-day statutory review limit. A reviewed statutory fallback serves until its own `reviewBy`.
+
+A dropped source's reports, "last known" status, dates and links leave county pages, lookups, `/api/v1/*`, MCP tools, the map, state and national ban lists and their counts. Its health also leaves coverage and the "source checks failed" count, and outage notes stop naming it. A county with no other current report reads "No confirmed county report", never `none`. The merge stops carrying the dropped reports forward, and materialRevisions marks the source as dropped, so its state is merged again when the cutoff passes. Alerts follow the county decision. Because a stale ban already reads unknown before the cutoff, dropping a source cannot send a lift alert. The next successful check restores the source with fresh reports.
+
+The daily digest shows each failing non-full source with its countdown (for example `ak-haines-fire-service-permit (blocked) — drops in 3d`). Sources already past the cutoff, full feeds included, collapse into one "Dropped from public reporting" list. The repeat check hashes the IDs, failure classes and dropped list, not the countdown, so an unchanged list is not sent again each day. The dashboard's **Public reporting** column shows `Drops in Nd` or `Dropped` for each failing source.
+
 ### California verification
 
 On November 23 Pacific time, the local cron and delayed merge loaded all seven existing sources and mapped CARB's November 24 decisions to 31 California counties. The Lake County page displayed the upcoming agricultural and prescribed burn day and left countywide status unconfirmed. CAL FIRE returned an Akamai 403 and its listing remains manual. PFIRS polls after Pacific midnight and again after the deadline for deferred morning decisions. [CARB PFIRS](https://ssl.arb.ca.gov/pfirs/cb3/cb3.php), [CARB decision rules](https://ww2.arb.ca.gov/our-work/programs/agricultural-prescribed-burning/about).
