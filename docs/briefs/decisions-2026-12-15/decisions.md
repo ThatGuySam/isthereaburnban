@@ -1,0 +1,9 @@
+# Decisions, December 15, 2026
+
+Sam asked Astra (GPT-6.3 Astra) and Neon (Gemini 4 Neon) to advise on five open decisions (`brief.md`, answers in `astra.md` and `neon.md`), then to go with the best ideas.
+
+1. **Legistar User-Agent (Racine, Hampton).** Astra: keep the User-Agent and ask Granicus and the city clerks for access. Neon: drop the URL from the User-Agent for Legistar hosts only. **Chosen: Astra.** Changing an identifying header to get past a filter aimed at self-identifying bots is too close to evading bot protection. The reviewed backups keep serving meanwhile. Outreach is drafted in Sam's Gmail.
+2. **Connecticut DEEP.** Both: no tiki relay, no NWS or WFAS substitute, contact DEEP, and use DEEP's official `DEEP_ForestFireDanger` email list. **Chosen: both.** An inbound Cloudflare Email Worker is being built. Outreach to `deep.forestry@ct.gov` is drafted.
+3. **Montana winter notices.** Astra: a secondary source for Missoula. Neon: Missoula is already covered by `mt-missoula-outdoor-burning-seasons`; add a statewide DEQ winter open-burning source instead and accept unknown for the four portal counties. **Chosen: Neon**, if DEQ's page states the rule explicitly. One defect report to Tyler and the counties is drafted.
+4. **Reviewed-backup expiries.** Both: reminders before expiry, with human renewal. Neon also proposed a 90-day cap for fallbacks that are only a pinned review. **Chosen: reminders at 60, 30, 14 and 7 days with a review packet; 90 days for pinned-review-only fallbacks; 180 days where a live secondary copy is verified on each poll.**
+5. **Navajo Nation.** Astra: keep polling and show scoped unknown. Neon: switch to a manual source. **Chosen: Astra.** Daily polling recovers automatically if the order index reopens. Outreach asking for a public order register is drafted.
