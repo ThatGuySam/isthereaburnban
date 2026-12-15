@@ -50,6 +50,12 @@ Root cause: Worker egress gets a 403 challenge from CivicPlus/Cloudflare (James 
 - **Hampton and Waynesboro:** no unchallenged official copy found (Municode, American Legal, the Legistar API and the city mirrors are all challenged). Both stay on the dated review, which expires 2027-05-23.
 - **Monitor:** a source served by a verified backup shows `publisher: unavailable` plus `<backup>: reviewed` with `fallback` set, the same shape as Racine and Bernalillo. Group F owns the digest classification.
 
+### Group H (NY/UT/WI)
+
+- **ny-chenango-permits: fixed.** The blocked county PDF was the repealed Local Law 1 of 2023. The primary now reads the NYS Department of State filed copy of Local Law 1 of 2026 (CloudFront, no challenge), with a byte digest. The permit rule, exclusions and county service area are unchanged. Dated review re-pinned to Dec 14.
+- **ut-fayette-residential-burning-season: still on the dated review.** No unblocked official copy exists. The town PDF digest matched from tiki on Dec 14, so the review date moved to Dec 14 (expires 2027-06-12). The restricted season starts June 1, so the backup covers only June 1–11 of 2027 unless the town site unblocks Worker egress or someone re-reviews it.
+- **wi-racine-city-burning-rule: no source change.** Legistar rejects User-Agents that contain a URL; Municode is challenged. The verified city fire FAQ backup is serving. Sam may ask the city to allow the project User-Agent, or decide whether a different self-identifying User-Agent is acceptable for Legistar.
+
 ### D Montana permits (2026-12-14)
 
 - Root cause: winter county menus with no status panel. Deer Lodge and Missoula name the 2026 season as both ended and starting March 1, 2026; Madison still names the 2025 season; Mineral's notice is blank. Missoula County's own page says burning reopens March 1, 2027.
