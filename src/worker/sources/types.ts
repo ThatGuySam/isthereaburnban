@@ -42,7 +42,7 @@ export type ActiveSource = Metadata & {
   dropAfterMs?: number;
   /** Dated human review behind this source's reviewed fallback, inventoried for expiry reminders (`review-inventory.ts`). */
   review?: ReviewDeclaration;
-  fetch(context: { now: Date; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
+  fetch(context: { now: Date; /** Worker KV, for a source's mailed second route. */ kv?: KVNamespace; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
 };
 
 /**

@@ -4,9 +4,11 @@ import { localClock, localDayWindow, parseWeekdayDate, US_ZONES } from "../lib/d
 import { extractHtml } from "../lib/html";
 import { BlockedError, getText } from "../lib/http";
 import type { ActiveSource } from "../types";
+import { listservRows } from "./listserv";
 
 const ZONE = US_ZONES.Eastern;
 const HEADING = "Daily Forest Fire Danger Report";
+export const REPORT_PREFIX = "The Forest Fire Danger Level for ";
 const COUNTIES = countiesInState("CT");
 const META = {
   id: "ct-deep-fire-danger", state: "CT", scope: "part", stack: "ASP.NET Razor / HTML table (Sitecore embed)",
@@ -17,14 +19,25 @@ const META = {
 
 export async function parseCtFireDanger(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const { tables } = await extractHtml(input);
-  const prefix = "The Forest Fire Danger Level for ";
+  const prefix = REPORT_PREFIX;
   const reports = tables.filter(({ heading, rows }) => heading === HEADING && rows[0]?.[0]?.startsWith(prefix));
   const [report] = reports;
   if (reports.length !== 1 || report.rows.length !== 1 || report.rows[0].length !== 1) {
     throw new Error("Connecticut DEEP: expected one daily fire danger report cell");
   }
 
-  const text = report.rows[0][0].slice(prefix.length);
+  return parseCtFireDangerText(report.rows[0][0].slice(prefix.length), now);
+}
+
+/** Where a validated report came from. The listserv copy links to DEEP's public report page. */
+type ReportOrigin = "web" | "listserv";
+
+/**
+ * Validate the text after "The Forest Fire Danger Level for ": a weekday date for today in
+ * Eastern time, a rating, and either no geography, all counties, or a complete county split.
+ * Shared by the web report and DEEP's email distribution list.
+ */
+export function parseCtFireDangerText(text: string, now: Date, origin: ReportOrigin = "web"): CountyStatus[] {
   const match = /^(.+?) is (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)(?: (.+))?$/i.exec(text);
   if (!match) throw new Error("Connecticut DEEP: unrecognized fire danger rating");
   const [, stamp, rawRating, rawAreas] = match;
@@ -58,7 +71,9 @@ export async function parseCtFireDanger(input: Response | string, now: Date): Pr
       scope: META.scope, scopeNote: "Brush burning within 100 feet of woodland or grassland",
       label: `Brush burning restricted by ${local.toLowerCase()} fire danger`,
       note: "DEEP's rating limits brush burning within 100 feet of woodland or grassland even with a permit. Ask your town's open-burning official or fire marshal about your permit, air quality and other local restrictions.",
-      sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl,
+      sourceName: META.sourceName, ...(origin === "web"
+        ? { sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl }
+        : { sourceUrl: META.officialUrl, officialUrl: META.officialUrl }),
       checked, sourceUpdated: date, since: null, expires: null,
     } satisfies CountyStatus];
   });
@@ -74,7 +89,7 @@ export const ctDeepFireDanger: ActiveSource = {
   cadence: { kind: "daily", zone: ZONE, hours: CT_DAILY_POLL_HOURS },
   pollGroup: CT_DAILY_POLL_GROUP,
   staleMs: 24 * 3_600_000,
-  async fetch({ now }) {
+  async fetch({ now, kv }) {
     const read = async (headers: HeadersInit) => {
       const html = await getText(META.sourceUrl, { headers, maxBytes: 64_000, attempts: 1 });
       const blocked = (reason: string) => new BlockedError(META.sourceUrl, 200, `Connecticut DEEP: ${reason}`);
@@ -96,6 +111,9 @@ export const ctDeepFireDanger: ActiveSource = {
       try {
         return { rows: await read({ accept: "text/html, application/xhtml+xml;q=0.9", referer: META.officialUrl, "cache-control": "no-cache" }) };
       } catch (second) {
+        // DEEP's email list is the second official route. Only a verified report for today counts.
+        const mailed = kv ? await listservRows(kv, now) : null;
+        if (mailed) return { rows: mailed.rows, routes: [{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }] };
         const detail = `report unavailable after same-day retry (${String(first)}; ${String(second)})`;
         if (first instanceof BlockedError && second instanceof BlockedError) throw new BlockedError(META.sourceUrl, 200, `Connecticut DEEP ${detail}`);
         throw new Error(`Connecticut DEEP ${detail}`);
