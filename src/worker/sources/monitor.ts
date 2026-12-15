@@ -6,7 +6,7 @@ import { readPublication } from "../snapshot-store";
 import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
 import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
-import { readHeads, type SourceHead } from "./state";
+import { headDropDeadline, readHeads, type SourceHead } from "./state";
 import { reviewCovers } from "./statutory-fallback";
 import { isActive, type Source } from "./types";
 
@@ -18,6 +18,13 @@ const LAST_NOTICE = "@monitor";
 
 type Issue = { id: string; openedAt: number; detail: string };
 type Receipt = { open: Issue[]; digest?: { day: number; hash: string } };
+
+/** Countdown to the public reporting cutoff for a failing source (shared/evidence.ts). */
+function publicReporting(source: Source, head: SourceHead | undefined, now: number) {
+  const drops = head?.error ? headDropDeadline(source, head) : Infinity;
+  if (drops === Infinity) return { dropsAt: null, dropped: false };
+  return { dropsAt: Number.isFinite(drops) ? new Date(drops).toISOString() : null, dropped: now >= drops };
+}
 
 export async function pipelineStatus(env: Env, sources: readonly Source[], now = Date.now()) {
   const [heads, published, pending, dead, issues] = await Promise.all([
@@ -45,6 +52,7 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
         mapped: head?.mappedCount ?? (head?.error ? null : roster.get(source.id) ?? null),
         expected: expectedCount(source), publishedMapped: roster.get(source.id) ?? null,
         error: head?.error ?? (!isActive(source) ? source.error : null),
+        ...publicReporting(source, head, now),
       };
     }),
   };
@@ -53,6 +61,8 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
 /** The last poll served rows from a reviewed backup that is inside its review window and unchanged. */
 export const servingReviewedBackup = (head: SourceHead, now: number) => !!head.ruleReview && !head.ruleChanged &&
   reviewCovers(head.ruleReview, now) && !!head.routes?.some(({ status }) => status === "reviewed");
+/** Whole days left before a failing source leaves public reporting, for the digest and dashboard. */
+export const dropCountdown = (drops: number, now: number) => `${Math.max(1, Math.ceil((drops - now) / DAY_MS))}d`;
 const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? (head?.error ? 1 : 0);
 const failureClass = (source: Source, head?: SourceHead) =>
   head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
@@ -171,23 +181,37 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
   let digest;
   let lastDigest = receipt.digest;
   if (!lastDigest || day > lastDigest.day) {
-    const overdue: string[] = [];
+    const overdue: [entry: string, drops: number][] = [];
     // A failed primary whose reviewed backup served the last poll keeps its own line, not the failing list.
     const onBackup: string[] = [];
+    // Sources past the public reporting cutoff collapse into one list instead of repeating as live problems.
+    const dropped: string[] = [];
     for (const source of sources) {
-      if (!isActive(source) || source.mode === "full") continue;
+      if (!isActive(source)) continue;
       const head = heads.get(source.id);
-      if (!head?.error || now - Date.parse(head.failedSince ?? head.checked) <= 7 * DAY_MS) continue;
+      if (!head?.error) continue;
+      const drops = headDropDeadline(source, head);
+      if (now >= drops) {
+        dropped.push(source.id);
+        continue;
+      }
+      if (source.mode === "full" || now - Date.parse(head.failedSince ?? head.checked) <= 7 * DAY_MS) continue;
       const entry = `${source.id} (${failureClass(source, head)})`;
       if (servingReviewedBackup(head, now)) onBackup.push(`${entry}; review expires ${head.ruleReview!.reviewBy.slice(0, 10)}`);
-      else overdue.push(entry);
+      else overdue.push([entry, drops]);
     }
-    overdue.sort();
+    overdue.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     onBackup.sort();
-    if (overdue.length || onBackup.length || lastDigest) {
-      const hash = await sha256(JSON.stringify(onBackup.length ? { overdue, onBackup } : overdue));
+    dropped.sort();
+    if (overdue.length || onBackup.length || dropped.length || lastDigest) {
+      // Hash the stable list, not the countdown, so an unchanged digest is not resent each day.
+      const failing = overdue.map(([entry]) => entry);
+      const hash = await sha256(JSON.stringify(onBackup.length || dropped.length
+        ? { overdue: failing, ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}) } : failing));
       if (hash !== lastDigest?.hash) {
-        digest = { count: overdue.length, sources: overdue, ...(onBackup.length ? { onBackup } : {}) };
+        digest = { count: overdue.length, sources: overdue.map(([entry, drops]) =>
+          Number.isFinite(drops) ? `${entry} — drops in ${dropCountdown(drops, now)}` : entry),
+          ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}) };
         lastDigest = { day, hash };
       }
     }

@@ -8,8 +8,12 @@ export type Transition = { fips: string; oldStatus: BanStatus; newStatus: BanSta
 export type PipelineReport = {
   opened: string[];
   resolved: string[];
-  /** `onBackup`: primaries failing over 7 days while a reviewed backup still serves rows. */
-  digest?: { count: number; sources: string[]; onBackup?: string[] };
+  /**
+   * `sources`: failing over 7 days, each with its countdown to the public reporting cutoff.
+   * `onBackup`: primaries failing over 7 days while a reviewed backup still serves rows.
+   * `dropped`: source IDs past the cutoff, no longer shown publicly until they succeed again.
+   */
+  digest?: { count: number; sources: string[]; onBackup?: string[]; dropped?: string[] };
 };
 
 export type Notice = {
@@ -30,6 +34,7 @@ export function pipelineNotice(pipeline: PipelineReport): Notice {
     resolved.length ? `${resolved.length} resolved.` : "",
     digest ? `${digest.count} non-full sources failing for more than 7 days.` : "",
     digest?.onBackup?.length ? `${digest.onBackup.length} more on a reviewed backup.` : "",
+    digest?.dropped?.length ? `${digest.dropped.length} dropped from public reporting.` : "",
   ].filter(Boolean).join(" ");
   return { kind: "ops", fips: "", title: opened.length ? "Burn ban pipeline alert" : "Burn ban source digest",
     body, url: "/api/v1/coverage", pipeline };

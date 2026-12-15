@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, test } from "bun:test";
+import { expect, setSystemTime, test } from "bun:test";
 import worker from "../index";
 import { HttpError } from "./lib/http";
 import { row, sandbox, source } from "./pipeline-test-fixtures";
@@ -24,6 +24,8 @@ test("failure is stored, published, and cleared; only a class change republishes
   };
   const run = async (offset) => {
     const slot = initial + offset * hour;
+    // Public coverage applies the reporting cutoff against the clock.
+    setSystemTime(new Date(slot + 120_000));
     await pollSource(box.env, src, slot, new Date(slot));
     const options = { sources: [src], now: new Date(slot + 120_000), sendNotices: box.sendNotices };
     await consumeSourceMessage(box.env, { kind: "merge", slot, due: [src.id] }, options);
@@ -51,4 +53,5 @@ test("failure is stored, published, and cleared; only a class change republishes
   const recovered = await coverage();
   expect(recovered.ok).toBe(true);
   expect(recovered).not.toHaveProperty("failure");
+  setSystemTime();
 });

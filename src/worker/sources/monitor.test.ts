@@ -148,7 +148,7 @@ test("the daily ops digest shows every overdue source and compares the whole lis
   expect(await check(box, sources, 0)).toBe(true);
   const first = notices(box)[0];
   expect(first.pipeline).toEqual({ opened: ["full failed two scheduled checks: parse: Changed markup"], resolved: [],
-    digest: { count: 16, sources: overdue.map(({ id }) => `${id} (parse)`) } });
+    digest: { count: 16, sources: overdue.map(({ id }) => `${id} (parse) — drops in 6d`) } });
   expect(notices(box, "push")).toEqual([first]);
   expect(box.sqlite.query("SELECT recipient FROM notification_outbox WHERE channel = 'push'").all()).toEqual([{ recipient: "canary" }]);
 
@@ -157,7 +157,9 @@ test("the daily ops digest shows every overdue source and compares the whole lis
   expect(await check(box, sources, 1)).toBe(false);
   const active = overdue;
   expect(await check(box, active, 24)).toBe(true);
-  expect(notices(box)[1].pipeline.digest.sources).toEqual([...first.pipeline.digest.sources.slice(0, 15), "local-15 (gone)"]);
+  expect(notices(box)[1].pipeline.digest.sources).toEqual([...overdue.slice(0, 15).map(({ id }) => `${id} (parse) — drops in 5d`),
+    "local-15 (gone) — drops in 5d"]);
+  // The countdown moves daily, but an unchanged list is not resent.
   expect(await check(box, [...active].reverse(), 48)).toBe(false);
   expect(await check(box, [], 49)).toBe(true);
   expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 0, sources: [] });
@@ -180,14 +182,45 @@ test("a blocked primary served by a reviewed backup gets its own digest line, an
   await poll(box, pinned, at(-1));
   expect(await check(box, [pinned, plain], 0)).toBe(true);
   const reviewBy = new Date(at(-9 * 24) + 180 * 86_400_000).toISOString().slice(0, 10);
-  expect(notices(box)[0].pipeline.digest).toEqual({ count: 1, sources: ["plain (parse)"],
+  expect(notices(box)[0].pipeline.digest).toEqual({ count: 1, sources: ["plain (parse) — drops in 6d"],
     onBackup: [`pinned (blocked); review expires ${reviewBy}`] });
 
   backup = false;
   await poll(box, pinned, at(23));
   expect(await check(box, [pinned, plain], 24)).toBe(true);
   const { digest } = notices(box)[1].pipeline;
-  expect(digest).toEqual({ count: 2, sources: [expect.stringMatching(/^pinned \(/), "plain (parse)"] });
+  expect(digest).toEqual({ count: 2, sources: [expect.stringMatching(/^pinned \(/), "plain (parse) — drops in 5d"] });
+});
+
+test("the digest counts down to the public cutoff, collapses dropped sources and restores them on success", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  let recovered = false;
+  const dead = source("dead", async ({ now }) => {
+    if (!recovered) throw new BlockedError("https://www.example.gov/feed", 403, "Forbidden");
+    return { rows: [row("ban", now.toISOString())] };
+  }, { mode: "positive-only" });
+  const dying = source("dying", async () => { throw new Error("Changed markup"); }, { mode: "positive-only" });
+  const deadFull = feed("dead-full", () => new Error("Changed markup"));
+  await poll(box, dead, at(-15 * 24));
+  await poll(box, deadFull, at(-20 * 24));
+  await poll(box, dying, at(-8 * 24));
+  const sources = [dead, dying, deadFull];
+  await check(box, sources, 0);
+  expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 1, sources: ["dying (parse) — drops in 6d"], dropped: ["dead", "dead-full"] });
+  expect((await pipelineStatus(box.env, sources, at(0))).sources).toMatchObject([
+    { id: "dead", dropped: true }, { id: "dying", dropped: false, dropsAt: new Date(at(6 * 24)).toISOString() }, { id: "dead-full", dropped: true },
+  ]);
+  // The countdown moves, but the same list is not resent.
+  const sent = notices(box).length;
+  await check(box, sources, 24);
+  expect(notices(box).slice(sent).filter(({ pipeline }) => pipeline.digest)).toEqual([]);
+
+  recovered = true;
+  await poll(box, dead, at(47));
+  await check(box, sources, 48);
+  expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 1, sources: ["dying (parse) — drops in 4d"], dropped: ["dead-full"] });
+  expect((await pipelineStatus(box.env, sources, at(48))).sources[0]).toMatchObject({ id: "dead", dropped: false, dropsAt: null });
 });
 
 test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {

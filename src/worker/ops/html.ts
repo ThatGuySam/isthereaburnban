@@ -84,7 +84,7 @@ export function dashboardHtml(nonce: string): string {
   <ul id="source-issues"></ul>
   <div class="scroll" role="region" aria-label="Source checks" tabindex="0">
   <table>
-    <thead><tr><th>Source</th><th>Last attempt</th><th>Last success</th><th>Next due</th><th>Consecutive failures</th><th>Mapped / expected</th><th>Latest error</th></tr></thead>
+    <thead><tr><th>Source</th><th>Last attempt</th><th>Last success</th><th>Next due</th><th>Consecutive failures</th><th>Mapped / expected</th><th>Public reporting</th><th>Latest error</th></tr></thead>
     <tbody id="source-health"></tbody>
   </table>
   </div>

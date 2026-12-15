@@ -4,9 +4,13 @@ Burn ban source digest
 
 2 non-full sources failing for more than 7 days
 
-or-district (parse)
+or-district (parse) — drops in 3d
 
-wa-county (blocked)
+wa-county (blocked) — drops in 6d
+
+Dropped from public reporting: 2
+
+ak-haines-fire-service-permit, va-hampton-local-rules
 
 Open your private dashboard bookmark and check the Source pipeline section.
 
