@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { syncfusionGridRows, webFormsPost } from "./aspnet";
 import { arcgisDateOnly, arcgisDistinctUrl, arcgisEditWindow, arcgisLocalDate, arcgisRows, arcgisTimestampOffset, codedDomains, codedSubtypes, dataLastEditDate, findOperationalLayers, queryArcgis } from "./arcgis";
-import { activeRule, calendarDayWindows, calendarStatusRows, CALENDAR_RULES } from "./calendar";
+import { activeRule, calendarDayWindows, calendarStatusRows, CALENDAR_RULES, offSeasonSince } from "./calendar";
 import { civicPlusAlertDetails, civicPlusNotices, civicPlusPageParagraphs, civicPlusPageText, civicPlusUrl } from "./civicplus";
 import { localDayWindow, parseLocalIsoTimestamp, parseWeekdayDate, reportWindow, weekdayOnOrAfter } from "./dates";
 import { decodeFeed, parseCsv, parseDotNetJsonDate, parseFeed, parseJson } from "./feeds";
@@ -787,4 +787,14 @@ test("Link checker reads external anchors and separates access walls from missin
   expect((await checkLink(url, async () => new Response("", { status: 404 }))).kind).toBe("failed");
   expect(await checkLink(url, async () => { throw Object.assign(new Error("TLS verification failed"), { code: "CERT_HAS_EXPIRED" }); }))
     .toMatchObject({ kind: "failed", detail: expect.stringContaining("CERT_HAS_EXPIRED") });
+});
+
+test("offSeasonSince gives the latest local season start between seasons and null within one", () => {
+  const { AK, AK_WINTER } = CALENDAR_RULES;
+  expect(offSeasonSince(AK, new Date("2026-12-15T05:00:00Z"))).toBe("2026-04-01T08:00:00.000Z");
+  expect(offSeasonSince(AK, new Date("2027-03-15T05:00:00Z"))).toBe("2026-04-01T08:00:00.000Z");
+  expect(offSeasonSince(AK, new Date("2027-04-01T08:00:00Z"))).toBeNull();
+  expect(offSeasonSince(AK, new Date("2026-09-01T07:59:59Z"))).toBeNull();
+  expect(offSeasonSince(AK_WINTER, new Date("2026-06-01T12:00:00Z"))).toBe("2025-11-01T08:00:00.000Z");
+  expect(offSeasonSince({ ...AK, seasons: undefined }, new Date("2026-12-15T05:00:00Z"))).toBeNull();
 });

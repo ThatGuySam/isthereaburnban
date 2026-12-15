@@ -22,10 +22,25 @@ const parseZones = (features = zones(), layer = JSON.parse(metadata), time = nea
 const parseWinter = (time = now) => parseAlaskaWinterBurning(winterRule, winterAreas, time);
 const parseSummer = (time = summer) => parseAlaskaFireSeason(fireSeason, permitRule, time);
 
-test("the captured DNR layer is stale in November, and its open or empty codes never imply countywide clearance", () => {
-  expect(() => parseZones(zones(), JSON.parse(metadata), now)).toThrow("stale or undated");
+test("the captured DNR layer is dormant between seasons, and its open or empty codes never imply countywide clearance", () => {
+  // Off season, a layer kept during the 2026 season with no closure or suspension has nothing to publish.
+  expect(parseZones(zones(), JSON.parse(metadata), now)).toEqual([]);
+  expect(parseZones(zones(), JSON.parse(metadata), new Date("2027-04-01T07:59:59Z"))).toEqual([]);
   expect(parseZones()).toEqual([]);
   expect(() => parseZones(zones(), JSON.parse(metadata), new Date("2026-09-15T18:15:15Z"))).toThrow("stale or undated");
+  // The next season needs a fresh edit, and a dormant closure code is never published or dropped.
+  expect(() => parseZones(zones(), JSON.parse(metadata), new Date("2027-04-01T08:00:00Z"))).toThrow("stale or undated");
+  const closed = zones();
+  closed.find(({ Name }) => Name === "Kodiak").Status = 1;
+  expect(() => parseZones(closed, JSON.parse(metadata), now)).toThrow("stale or undated");
+  // A layer last edited before the latest season began was not maintained in it.
+  const abandoned = JSON.parse(metadata);
+  abandoned.editingInfo.dataLastEditDate = Date.parse("2026-03-31T12:00:00Z");
+  expect(() => parseZones(zones(), abandoned, now)).toThrow("stale or undated");
+  const undated = JSON.parse(metadata);
+  delete undated.editingInfo;
+  delete undated.dataLastEditDate;
+  expect(() => parseZones(zones(), undated, now)).toThrow("stale or undated");
 });
 
 test("fresh DNR closures and suspensions retain their zone, activity and county intersections", () => {

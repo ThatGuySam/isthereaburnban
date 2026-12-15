@@ -25,3 +25,8 @@ run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/r
 Each agent appends its result below.
 
 ## Results
+
+### Group A Alaska
+
+- **ak-dnr-permit-zones (stale-report).** Seasonal. DNR's map still uses the same FeatureServer layer, last edited September 15 after the April 1–August 31 permit season, with no closure or suspension codes. Between seasons the adapter now returns no rows (positive-only, never a clearance) when the layer was edited since the latest season start and shows no restriction. A dormant restriction code, an abandoned or undated layer, or any stale layer in season still fails. The 48-hour limit is unchanged. New shared helper `offSeasonSince` in `lib/calendar.ts`. Live read: `{"ok":true,"rows":[]}`.
+- **ak-haines-fire-service-permit (blocked).** No code change. borough.codes challenges non-browser TLS clients (Bun and Workers) regardless of user agent. The borough's new Munibit website dropped the old permit page and ordinance PDFs (404), and no other official copy of HBC 15.08.080 exists. A December 14 copy still matched the reviewed digest. The dated review (due May 25, 2027) keeps the standing rule published with a warning and the primary failure visible, as designed. Needs Sam only if he wants the digest to stop listing reviewed-fallback sources; that is a shared policy choice.
