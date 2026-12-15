@@ -179,6 +179,36 @@ test("Navajo Nation's signed Stage 1 applies only to tribal lands and yields to 
   await expect(read(navajoNation.replaceAll('class="published"', 'class="unrecognized"'))).rejects.toThrow("changed");
 });
 
+test("a private Navajo Nation order index yields scoped unknowns, while other failures still fail", async () => {
+  const original = globalThis.fetch;
+  const login = "https://wordpress.com/log-in?redirect_to=https%3A%2F%2Fopvpsite.wordpress.com%2Fwp-admin%2F";
+  const reply = (url: string, status = 403) => {
+    const response = new Response("Forbidden", { status, headers: { date: new Date().toUTCString() } });
+    Object.defineProperty(response, "url", { value: url });
+    return response;
+  };
+  try {
+    globalThis.fetch = async () => reply(login);
+    const result = await azNavajoNationStage.source.fetch({ now: captured });
+    if (!("rows" in result)) throw new Error("Expected rows");
+    const { rows } = result;
+    expect(rows.map(({ fips }) => fips)).toEqual(["04001", "04005", "04017"]);
+    for (const row of rows) expect(row).toMatchObject({
+      status: "unknown", scope: "part", scopeNote: expect.stringContaining("Navajo Nation lands"),
+      note: expect.stringContaining("required a login"), sourceUpdated: null,
+    });
+    for (const url of [
+      "https://wordpress.com/log-in?redirect_to=https%3A%2F%2Fanother.wordpress.com%2Fwp-admin%2F",
+      "https://opvp.navajo-nsn.gov/executive-orders/",
+    ]) {
+      globalThis.fetch = async () => reply(url);
+      await expect(azNavajoNationStage.source.fetch({ now: captured })).rejects.toThrow("blocked");
+    }
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("Mohave tracks its own notice, partial lift, and final rescission without a countywide all-clear", async () => {
   expect(SOURCES).toContain(azMohaveOrders);
   const requested: string[] = [];

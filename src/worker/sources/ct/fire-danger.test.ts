@@ -3,6 +3,8 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderStatusHtml } from "../../../shared/render";
 import { resultSentence, statusFor } from "../../lookup";
+import { classifyFailure } from "../failure";
+import { BlockedError } from "../lib/http";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { ctDeepFireDanger, parseCtFireDanger } from "./fire-danger";
@@ -95,6 +97,23 @@ test("Connecticut reads the December 14 report with an 'until it rains' outlook 
   expect(high[0]).toMatchObject({ sourceUpdated: "2026-12-14", validUntil: "2026-12-15T05:00:00.000Z" });
   await expect(parseCtFireDanger(page.replace("until it rains", "until it rains in Litchfield"), polled)).rejects.toThrow("all-counties rating");
   await expect(parseCtFireDanger(page.replace("until it rains", "except Hartford"), polled)).rejects.toThrow("all-counties rating");
+});
+
+test("the gateway's Page Not Found reply to Worker egress fails as blocked, not as a parse error", async () => {
+  // Head of the HTTP 200 body a Cloudflare Worker received on 2026-12-15 at 05:00 UTC.
+  const decoy = '<!doctype html>\r\n<html lang="en">\r\n<head>\r\n    <meta charset="utf-8">\r\n    <title>Page Not Found</title>\r\n</head><body><h1>Page Not Found</h1></body></html>';
+  const original = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = async () => (requests++, new Response(decoy));
+  try {
+    const failure = await ctDeepFireDanger.fetch({ now: captured }).catch((error) => error);
+    expect(failure).toBeInstanceOf(BlockedError);
+    expect(failure.message).toContain("Page Not Found page instead of the report");
+    expect(classifyFailure(failure, ctDeepFireDanger)).toBe("blocked");
+    expect(requests).toBe(2);
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("a Connecticut gateway challenge without the report fails as a challenge on both attempts", async () => {
