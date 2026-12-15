@@ -8,7 +8,7 @@ import { RuleChangedError } from "./statutory-fallback";
 
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
-const now = new Date("2026-12-13T17:00:00Z");
+const now = new Date("2026-12-14T17:00:00Z");
 const poll = (id, time = now) => SOURCES.find(s => s.id === id).fetch({ now: time });
 const widget = '<div class="cf-turnstile"></div>';
 const challenge = () => new Response("<title>Verify you are human</title>" + widget,
