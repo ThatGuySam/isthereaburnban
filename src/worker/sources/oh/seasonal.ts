@@ -46,6 +46,12 @@ export const ohSeasonal: ActiveSource = {
   mode: "positive-only",
   coverage: "restrictions",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "oh/seasonal.ts",
+    pinned: `${RULE.label}: Ohio Revised Code § 1503.18 (C) and (D) SHA-256 ${RULE_TEXT_HASH.slice(0, 16)}…`,
+    urls: [META.sourceUrl, META.officialUrl],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statutoryFailover({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED,

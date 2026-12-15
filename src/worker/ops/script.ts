@@ -93,6 +93,37 @@ async function loadPipeline() {
       source.consecutiveFailures, counts, reporting, source.error || "—"]) row.append(element("td", value));
     return row;
   }));
+  const reviews = pipeline.reviews || [];
+  const reminders = reviews.filter((review) => review.reminder !== null);
+  el("review-summary").textContent = reviews.length + " dated reviews · " + reminders.length + " within 60 days" +
+    (reviews.length ? " · next due " + reviews[0].dueAt.slice(0, 10) : "") + ". Renewal is manual.";
+  const repo = "https://github.com/ThatGuySam/isthereaburnban/blob/v2-cloudflare/src/worker/sources/";
+  const link = (label, url) => {
+    const anchor = element("a", label);
+    anchor.href = url;
+    anchor.rel = "noreferrer";
+    return anchor;
+  };
+  el("review-inventory").replaceChildren(...reviews.map((review) => {
+    const row = element("tr", "");
+    const due = review.dueAt.slice(0, 10) + (review.seasonStart ? " (season start; expires " + review.reviewBy.slice(0, 10) + ")" : "");
+    const reminder = review.reminder === null ? review.daysLeft + "d" : review.reminder === "overdue" ? "Overdue"
+      : review.reminder + "-day · " + review.daysLeft + "d left";
+    const now = review.serving ? "Serving backup" : review.primaryError ? "Primary failing" : "Primary healthy";
+    for (const value of [review.id, due, reminder, review.reviewedAt.slice(0, 10), now]) row.append(element("td", value));
+    const packet = element("td", "");
+    const details = element("details", "");
+    details.append(element("summary", review.pinned));
+    const links = element("p", "");
+    for (const url of review.urls) links.append(link(url, url), " ");
+    if (review.file) links.append(link("Review record", repo + review.file), " ");
+    if (review.fixture) links.append(link("Fixture", repo + review.fixture));
+    details.append(links);
+    if (review.primaryError) details.append(element("p", "Primary error: " + review.primaryError));
+    packet.append(details);
+    row.append(packet);
+    return row;
+  }));
   el("dead-letters").replaceChildren(...pipeline.deadLetters.map((dead) => {
     const row = element("li", stamp(dead.receivedAt) + " · " + dead.kind + (dead.subject ? " · " + dead.subject : "") + " ");
     const button = element("button", "Replay");

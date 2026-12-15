@@ -56,6 +56,12 @@ export const kySeasonal: ActiveSource = {
   coverage: "restrictions",
   // After Central midnight both zones can publish windows for the same local date.
   cadence: { kind: "daily", zone: US_ZONES.Central, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "ky/seasonal.ts",
+    pinned: `${RULE.label}: KRS 149.400 statute PDF SHA-256 ${STATUTE_SHA256.slice(0, 16)}…`,
+    urls: [META.sourceUrl, META.officialUrl],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statutoryFailover({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED,

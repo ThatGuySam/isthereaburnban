@@ -108,6 +108,20 @@ test("reviewed results expire with the review window", async () => {
   }
 });
 
+test("a verified copy keeps the review for 180 days; the pinned review alone lasts 90", async () => {
+  const at = new Date("2027-03-01T12:00:00Z");
+  const { plan: verified } = plan({ now: at, primary: { id: "live", fetch: down, parse: () => [] } });
+  expect((await statutoryFailover(verified)).fallback).toMatchObject({ reviewedAt, reviewBy: "2027-05-23T12:00:00.000Z" });
+  const { plan: pinned } = plan({ primary: { id: "live", fetch: down, parse: () => [] }, secondary: undefined });
+  expect((await statutoryFailover(pinned)).fallback).toMatchObject({ reviewedAt, reviewBy: "2027-02-22T12:00:00.000Z" });
+  // An unverifiable copy falls to the pinned review, which carries the shorter cap.
+  const { plan: unverified } = plan({ primary: { id: "live", fetch: down, parse: () => [] },
+    secondary: { id: "copy", identity: "copy-ref", changedMessage: "copy changed", verify: async () => "unverified" } });
+  expect((await statutoryFailover(unverified)).fallback.reviewBy).toBe("2027-02-22T12:00:00.000Z");
+  await expect(statutoryFailover({ ...unverified, now: at })).rejects.toThrow("outside its review window");
+  await expect(statutoryFailover({ ...pinned, now: new Date("2027-02-22T12:00:00Z") })).rejects.toThrow("outside its review window");
+});
+
 test("a plan with no fallback path is refused", async () => {
   const { plan: p } = plan({ secondary: undefined, tertiary: undefined });
   await expect(statutoryFailover(p)).rejects.toThrow("needs a secondary or tertiary path");
