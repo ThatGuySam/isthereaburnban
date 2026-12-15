@@ -8,7 +8,8 @@ export type Transition = { fips: string; oldStatus: BanStatus; newStatus: BanSta
 export type PipelineReport = {
   opened: string[];
   resolved: string[];
-  digest?: { count: number; sources: string[] };
+  /** `onBackup`: primaries failing over 7 days while a reviewed backup still serves rows. */
+  digest?: { count: number; sources: string[]; onBackup?: string[] };
 };
 
 export type Notice = {
@@ -28,6 +29,7 @@ export function pipelineNotice(pipeline: PipelineReport): Notice {
     opened.length === 1 ? opened[0] : opened.length > 1 ? `${opened.length} new source pipeline issues.` : "",
     resolved.length ? `${resolved.length} resolved.` : "",
     digest ? `${digest.count} non-full sources failing for more than 7 days.` : "",
+    digest?.onBackup?.length ? `${digest.onBackup.length} more on a reviewed backup.` : "",
   ].filter(Boolean).join(" ");
   return { kind: "ops", fips: "", title: opened.length ? "Burn ban pipeline alert" : "Burn ban source digest",
     body, url: "/api/v1/coverage", pipeline };

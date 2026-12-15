@@ -1,0 +1,453 @@
+
+    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+    <html>
+    <head>
+
+        <title>Code of Ordinances</title>
+        <link type="text/css" rel="Stylesheet" href="jqueryui/css/jqueryui.css" media="all" />
+        <link type="text/css" rel="Stylesheet" href="css/ui.css" media="all" />
+        <link type="text/css" rel="Stylesheet" href="css/customui.css" media="all" />
+        <link type="text/css" rel="Stylesheet" href="css/document.css" media="all" />
+        <link type="text/css" rel="Stylesheet" href="css/customdoc.css" media="all" />
+        <link type="text/css" rel="Stylesheet" href="tablestyles.aspx" media="all" />
+        <link rel="StyleSheet" type="text/css" href="/common/font-awesome/css/all.min.css">
+        <link type="text/css" rel="Stylesheet" href="css/docprint.css" media="print" />
+        <link type="text/css" rel="Stylesheet" href="css/printlandscape.css" media="print" />
+        <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
+        <script type="text/javascript" src="jqueryui/js/jquery-ui-1.8.21.custom.min.js"></script>
+        <script type="text/javascript" src="js/doc-view.js?_t=348"></script>
+        <script type="text/javascript" src="js/tabletools.js"></script>
+        <script type="text/javascript" src="js/tabs.js"></script>
+        <script type="text/javascript">
+            var iframeReady = false;
+        </script>
+        
+    </head>
+    <body class='doc-view'>
+        <script type="text/javascript">
+            $(document).ready(function () {
+                ZP.DocView.InitDef();
+                ZP.DocView.OpenDefinitionPage = null;
+                ZP.DocView.OpenDefinitionMode = '_self';
+                ZP.DocView.OpenXRefPage = 'doc-viewer.aspx#$2-';
+                ZP.DocView.OpenXRefMode = '_blank';
+                $(window).bind('hashchange', ZP.DocView.HashChanged);
+        
+        if (typeof ZP.DocView.ZoomClasses == 'undefined') {
+            ZP.DocView.ZoomClasses = ["Unzoom1", "", "Zoom1", "Zoom2", "Zoom3", "Zoom4"];
+        }
+        ZP.DocView.InitializeZoom();
+        EC.SortedTable.Init(".ord-tbl, .stat-tbl", ".sortable");
+        EC.Tabs.PositionLeftTabs();
+    });
+
+
+        </script>
+
+
+    <div id="doc-viewer">
+        
+
+<div id="doc-view">
+    <div id="doc-view-content">
+        
+<div id="pageControls">
+<script type="text/javascript" >
+    function clearEffDate() {
+        jQuery.get("doc-view-helper.aspx?task=currentversion", function () {
+            window.location.reload();
+        });
+        return false;
+    }
+</script>
+     <div class="pageControls psuedoTable" role="navigation" aria-label="Document Navigation">  
+        <div class="psuedoTableBody" >     
+            <div class="psuedoTableRow">         
+                <div class="pageControls_outer" ></div>
+                <div class="pageControls_inner left">
+                    <a id='button1' onclick='ZP.DocView.PrintDoc("001.008.001.003",false);return false;' href="#" title="Print" role="button"> 
+                        <img alt="Print" src="resources/btn-print-white.png" /></a>
+                    <a id='Button2' onclick='ZP.DocView.OpenPDF("001.008.001.003",false);return false;' href="#" title="Export PDF" role="button">
+                        <img alt="Generate PDF" src="resources/btn-makepdf-white.png" /></a>
+                        <a class="popup" params="toobar=0,menubar=0,scrollbars=1,height=436,width=626" href="https://www.facebook.com/sharer/sharer.php?s=100&p[title]=Code+of+Ordinances&p[summary]=James+City+County%2c+VA+Code+of+Ordinances&p[url]=https%3a%2f%2fonline.encodeplus.com%2fregs%2fjamescitycounty-va%2fdoc-viewer.aspx%3fsecid%3d5" title="Click to Share this page" style="text-decoration:none;border:none;" ><img src="resources/share-icon-white.png" alt="Click to Share this page on facebook" /></a>     
+                </div>
+                <div  class="pageControls_inner breadCrumbs" title="Navigation 'breadcrumbs'">
+                     <div class='breadCrumbs'><a href='/regs/jamescitycounty-va/doc-viewer.aspx?tocid=001' >Code of Ordinances</a> &gt; <a href='/regs/jamescitycounty-va/doc-viewer.aspx?tocid=001.008' >Chapter 9 FIRE PROTECTION AND EMERGENCY SERVICES</a> &gt; <a href='/regs/jamescitycounty-va/doc-viewer.aspx?tocid=001.008.001' > ARTICLE I. FIRE PREVENTION CODE</a> &gt; <a href='/regs/jamescitycounty-va/doc-viewer.aspx?tocid=001.008.001.003' >Sec. 9-3. Amendments to the SFPC.</a></div>
+                </div>
+                 <div  class="pageControls_inner right">       
+                     <ul >  
+                         <li>
+                            <a id='button3' class="nav" onclick="ZP.DocView.LoadPrevDoc('001.008.001.003');return false;" href="#"  title="Previous Section" accesskey="," role="button"><img alt="Go to Previous Section" src="resources/btn-back-white.png" /></a>
+                         </li>  
+                         <li>
+                             <a id='Button4'  class="nav" onclick="ZP.DocView.LoadNextDoc('001.008.001.003');return false;" href="#"  title="Next Section" accesskey="." role="button"> <img alt="Go to Next Section" src="resources/btn-forward-white.png" /></a>
+                         </li>   
+                         <li>
+                             <a id="pageControls-overflow" onclick="ZP.DocView.PgCntrlOverflowClick(event);return false;" href="#" title="Click for more options" role="button" >
+                            <img src="resources/overflow-btn-white.png" alt="Click for more options" /></a>
+                               
+  <ul class="submenu" role="dialog">
+            <li><a href="/regs/jamescitycounty-va/doc-viewer.aspx?secid=5" onclick="javascript:alert('Right click this icon and select \'add to favorites\' or \'Bookmark this Link\' to bookmark this page');return false;" title="Bookmark this page" >Bookmark</a></li>
+            <li>
+                                        
+                <a id="zoomMinus" onclick="ZP.DocView.DecreaseZoom();return false;" href="#" title="Decrease Zoom" class="zoomLink glyphicon" >&#x2212;</a>
+                <a onclick="ZP.DocView.DefaultZoom();return false;"  href="#" title="Default Zoom"  class="zoomLink" >100%</a>
+                <a id="zoomPlus" onclick="ZP.DocView.IncreaseZoom();return false;" href="#" title="Increase Zoom"  class="zoomLink glyphicon" > &#x2b; </a>
+            </li>
+           
+                           
+                
+                <li><a id="subscribe-btn" onclick="ZP.DocView.OpenSubscribeDlg();return false;" title="Subscribe to Notifications" href="subscribe.aspx" role="button">Subscribe</a></li>
+                <li><a id="unsubscribe-btn" onclick="ZP.DocView.OpenUnsubscribeDlg();return false;" title="Cancel Notifications Subscription" href="unsubscribe.aspx" role="button" >Unsubscribe</a></li>
+                
+</ul>
+                         </li>        
+                        
+                        </ul>   
+                </div>
+                <div class="pageControls_outer"></div>
+            </div>
+        </div>
+    </div> 
+    <div id="subscribe-dialog" title="" aria-live="polite" >
+        <div id="sub-message"></div>
+        <div id="sub-form-cntr"></div>
+    </div>
+</div>
+
+
+        <div id="thePage-outer" >
+            <div id="thePage-wrap" class="thePage-wrap ">
+                <div id="outer-doc-banner"></div>
+                <div id="thePage-border">
+                    <div id="thePage" class="textPage " tocid="001.008.001.003" secid="1332" role="region" aria-label="Document text">
+                        <img id="sectionBanner" title="Document text banner" src="resources/docbanner.png" width="720" valign="Top" alt="Document text banner">
+                        
+                        <section id='secid-5' class='secLvl1 _001' tabindex='-1' data-secid='5'> 
+<h1>Code of Ordinances</h1>
+
+
+
+
+</section> 
+<section id='secid-1317' class='secLvl2 _001 _001-008' tabindex='-1' data-secid='1317'> 
+<h2>Chapter 9&nbsp;FIRE PROTECTION AND EMERGENCY SERVICES<sup>1</sup></h2>
+
+<p><strong>Contents:</strong></p>
+
+
+
+
+<p><em><strong><sup>1</sup>Cross reference&mdash;</strong> Fire protection requirements in subdivisions, &sect; 19-63.</em>&nbsp;</p>
+
+
+</section> 
+<section id='secid-1318' class='secLvl3 _001 _001-008 _001-008-001' tabindex='-1' data-secid='1318'> 
+<h3>ARTICLE I.&nbsp;FIRE PREVENTION CODE<sup>2</sup></h3>
+
+<p><em><strong><sup>2</sup>Editor&#39;s note&mdash;</strong> Ord. No. 9A-19, adopted May 11, 2021, repealed the former Art. I, &sect;&sect; 9-1&mdash;9-4, and enacted a new Art. I as set out herein. The former Art. I pertained to similar subject matter and derived from Ord. No. 9A-3, adopted Nov. 6, 1989; Ord. No. 9A-4, adopted Sept. 9, 1991; Ord. No. 9A-5, adopted May 4, 1992; Ord. No. 9A-6, adopted May 4, 1992; Ord. No. 9A-7, adopted Aug. 16, 1993; Ord. No. 9A-9, adopted Dec. 10, 1996; Ord. No. 9A-10, adopted June 24, 1997; Ord. No. 9A-11, adopted April 27, 1999; Ord. No. 9A-12, adopted Oct. 14, 2003; Ord. No. 9A-13, adopted June 14, 2005; Ord. No. 9A-14, adopted Oct. 11, 2005; and Ord. No. 9A-15, adopted Feb. 27, 2007.</em></p>
+
+
+</section> 
+<section id='secid-1332' class='secLvl4 _001 _001-008 _001-008-001 _001-008-001-003' tabindex='-1' data-secid='1332'> 
+<h4>Sec. 9-3.&nbsp;Amendments to the SFPC.</h4>
+
+<p>The fire prevention code is amended, modified and changed as set out in the following subsections.</p>
+
+<ol class="list-v2" style="list-style-type:none">
+	<li style="list-style-type: none;">
+	<div class="li-num">&nbsp;</div>
+
+	<div class="li-cont">
+	<ol class="list-v2" data-unlistid="44117706">
+		<li>
+		<div class="li-num">(1)</div>
+
+		<div class="li-cont"><em>Permits (amendments to SFPC Section 107.2).</em>
+
+		<ol class="list-v2" data-unlistid="58485049">
+			<li>
+			<div class="li-num">a.</div>
+
+			<div class="li-cont">Permits shall be obtained, when required, from the fire official. Permits shall be available at all times on the premises designated in the permit for inspection of the fire official. Fees for such permits, and for inspections, shall be in such amounts as are from time to time established by resolution of the board of supervisors.</div>
+			</li>
+			<li>
+			<div class="li-num">b.</div>
+
+			<div class="li-cont"><em><em>In addition to mandatory permits for explosives and blasting agents, the county shall require fees and permits issued as a part of the Statewide Fire Prevention Code for the following:</em></em>
+
+			<ol data-txtindent="1.8em">
+				<li data-custnum="1.">
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">1.</div>
+
+				<div class="li-cont">Fireworks&mdash;$100.00 per event or $200.00 per calendar year (at same site with similar displays) for fireworks.</div>
+				</li>
+				<li data-custnum="2.">
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">2.</div>
+
+				<div class="li-cont">Open burning of debris waste as a result of land clearing&mdash;$50.00 for each permit.</div>
+				</li>
+				<li data-custnum="3.">
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">3.</div>
+
+				<div class="li-cont">Open burning of refuse as a result of agricultural and forestal management practices&mdash;$50.00 for each permit.</div>
+				</li>
+				<li data-custnum="4.">
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">4.</div>
+
+				<div class="li-cont">Bonfires&mdash;$25.00 for each permit.</div>
+				</li>
+				<li data-custnum="5.">
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">5.</div>
+
+				<div class="li-cont">Explosives and blasting agents&mdash;$250.00 for each permit.</div>
+				</li>
+			</ol>
+			</div>
+			</li>
+		</ol>
+		</div>
+		</li>
+		<li>
+		<div class="li-num">(2)</div>
+
+		<div class="li-cont"><em>Recreational Fires and Open Burning.</em></div>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li style="list-style-type: none;">
+	<div class="li-num">&nbsp;</div>
+
+	<div class="li-cont">
+	<ol class="list-v2" data-unlistid="51108227" style="list-style-type:none">
+		<li style="list-style-type: none;">
+		<div class="li-num">&nbsp;</div>
+
+		<div class="li-cont">
+		<ol class="list-v2" data-unlistid="62454001">
+			<li data-unlistid="92982630">
+			<div class="li-num">a.</div>
+
+			<div class="li-cont"><em>Recreational Fires.</em> Recreational fires are permitted in the county but shall not be conducted within 25 feet of a structure or combustible material.</div>
+			</li>
+			<li data-unlistid="92982630">
+			<div class="li-num">b.</div>
+
+			<div class="li-cont"><em>Yard Waste (amendment to SFPC Section 307.1.1).</em> Burning of yard waste is prohibited within the county except in those areas zoned A-1, General Agriculture; provided, however, even within areas zoned A-1, yard waste shall not be burned in platted subdivisions, excluding family subdivisions, or in manufactured home parks. Yard waste shall be burned in piles no larger than five feet by five feet by five feet.&nbsp;</div>
+			</li>
+			<li data-custnum="" data-unlistid="92982630">
+			<div class="li-num"></div>
+
+			<div class="li-cont">Open burning of yard waste shall be allowed for farming activities and pursuant to a permit for forest management and agriculture practices and open burning for disposal of land clearing debris when conducted in accordance with regulations concerning open burning issued by the Virginia Department of Environmental Quality.</div>
+			</li>
+			<li data-custnum="c." data-unlistid="92982630">
+			<div class="li-num">c.</div>
+
+			<div class="li-cont"><em>Household Debris (amendment to SFPC Section 307.1.1).</em> Burning of household debris is permitted in the county but shall not be conducted within 25 feet of a structure or combustible material. Burning of household debris shall be contained in a burn barrel or a similar apparatus. The quantity of material to be burned shall not exceed two feet in any dimension, and the fuel shall be chosen to minimize the generation and emission of air contaminants. Open burning shall not be used for waste disposal purposes.</div>
+			</li>
+			<li data-custnum="d." data-unlistid="92982630">
+			<div class="li-num">d.</div>
+
+			<div class="li-cont"><em>Land Clearing Debris (amendment to SFPC Section 307.1.1).</em> Burning of land clearing debris is prohibited within the county unless permitted by the fire official. A permit shall be obtained from the fire official for the burning of land clearing debris.&nbsp;The location of any open burning for the disposal of land clearing debris waste which has been permitted in accordance with the regulations concerning open burning issued by the Virginia Department of Environmental Quality shall not be less than 1,000 feet from an occupied dwelling or commercial building, when burning outside the PSA, and shall not be less than 2,000 feet from an occupied dwelling or commercial building when burning inside the PSA. A reduction in the burn distance from an occupied dwelling or commercial building inside the PSA and outside the PSA may be permitted by the fire official where written permission of the dwelling occupant or commercial building is obtained by the applicant for the open burn. No open burning for the disposal of land clearing debris waste shall be permitted unless the open burn is conducted in a pit approved by the fire official, with an incineration device which shall reduce smoke and ash, such as an air curtain destructor or other such incineration device as approved by the fire official.</div>
+			</li>
+			<li data-custnum="" data-unlistid="92982630">
+			<div class="li-num"></div>
+
+			<div class="li-cont">Exception: In the event of a declaration of local emergency, pursuant to Title 44, Military and Emergency Laws, of the Code of Virginia, the fire marshal may issue a permit to allow the burning of land clearing debris waste in order to protect the health, safety and welfare of the public.</div>
+			</li>
+			<li data-custnum="e." data-unlistid="92982630">
+			<div class="li-num">e.</div>
+
+			<div class="li-cont"><em>Construction Waste (amendment to SFPC Section 3304.3).</em> Burning of construction waste, demolition waste, refuse or any other type of waste is prohibited when located at a construction or demolition site. The removal of such waste from a construction or demolition site and the subsequent burning of the same at another location in the county is also prohibited.</div>
+			</li>
+			<li data-custnum="f." data-unlistid="92982630">
+			<div class="li-num">f.</div>
+
+			<div class="li-cont"><em>Bonfires.</em> Bonfires are prohibited within the county unless permitted by the fire official. A permit shall be obtained from the fire official for a bonfire. Recreational fires as defined in the article are not bonfires.</div>
+			</li>
+			<li data-custnum="g." data-unlistid="92982630">
+			<div class="li-num">g.</div>
+
+			<div class="li-cont"><em>Hazardous conditions (amendment to SFPC Section 307.1.1).Burning is prohibited within the county when atmospheric conditions or local circumstances make such fires hazardous. In all cases, the fire official may order the extinguishment of fires that create or contribute to a hazardous or objectionable condition.</em></div>
+			</li>
+			<li data-custnum="h." data-unlistid="92982630">
+			<div class="li-num">h.</div>
+
+			<div class="li-cont"><em>Restrictions (amendment to SFPC Section 307.1.1 in accordance with Va. Code section 10.1-1142).</em>
+
+			<ol style="list-style-type:decimal">
+				<li data-unlistid="62454001">
+				<div class="li-num">1.</div>
+
+				<div class="li-cont">It shall be unlawful for any owner or lessee of land to set fire to, or to procure another to set fire to, any woods, brush, logs, leaves, grass, debris, or other inflammable material upon such land unless he previously has taken all reasonable care and precaution, by having cut and piled the same or carefully cleared around the same, to prevent the spread of such fire to lands other than those owned or leased by him. It shall also be unlawful for any employee of any such owner or lessee of land to set fire to or to procure another to set fire to any woods, brush, logs, leaves, grass, debris, or other inflammable material, upon such land unless he has taken similar precautions to prevent the spread of such fire to any other land.</div>
+				</li>
+				<li data-unlistid="62454001">
+				<div class="li-num">2.</div>
+
+				<div class="li-cont">During the period beginning February 15 and ending April 30 of each year it shall be unlawful in this county for any person to set fire to, or to procure another to set fire to, any brush, leaves, grass, debris or field containing dry grass or other inflammable material capable of spreading fire located in or within 300 feet of any woodland, brushland or field containing dry grass or other inflammable material, except between the hours of 4:00 p.m. and 12:00 midnight.</div>
+				</li>
+				<li data-custnum="" data-unlistid="62454001">
+				<div class="li-num"></div>
+
+				<div class="li-cont">The provisions of this subsection shall not apply to any fires which may be set to prevent damage to orchards or vineyards by frost or freezing temperatures or be set on federal lands.</div>
+				</li>
+				<li data-custnum="3.">
+				<div class="li-num">3.</div>
+
+				<div class="li-cont">Subsection B shall not apply to any fire set during the period beginning February 15 through April 30 of each year, if:
+				<ol class="list-v2" data-unlistid="89766048">
+					<li data-custnum="i.">
+					<div class="li-num">i.</div>
+
+					<div class="li-cont">The fire is set for &quot;prescribed burning&quot; that is conducted in accordance with a &quot;prescription&quot; and managed by a &quot;certified prescribed burn manager&quot; as those terms are defined in section 10.1-1150.1;</div>
+					</li>
+					<li data-custnum="ii.">
+					<div class="li-num">ii.</div>
+
+					<div class="li-cont">The burn is conducted in accordance with Code of Va. section 10.1-1150.4;</div>
+					</li>
+					<li data-custnum="iii.">
+					<div class="li-num">iii.</div>
+
+					<div class="li-cont">The State Forester has, prior to February 1, approved the prescription for the burn; and</div>
+					</li>
+					<li data-custnum="iv.">
+					<div class="li-num">iv.</div>
+
+					<div class="li-cont">The burn is being conducted for one of the following purposes: (i) control of exotic and invasive plant species that cannot be accomplished at other times of the year, (ii) wildlife habitat establishment and maintenance that cannot be accomplished at other times of the year or, (iii) management necessary for natural heritage resources.</div>
+					</li>
+					<li data-custnum="">
+					<div class="li-num"></div>
+
+					<div class="li-cont"><span style="color:inherit; font-family:inherit; font-size:inherit; font-weight:inherit; text-align:inherit; text-indent:0in">The State Forester may on the day of any burn planned to be conducted pursuant to this subsection revoke his approval of the prescription for the burn if hazardous fire conditions exist. The State Forester may revoke the certification of any certified prescribed burn manager who violates any provision of this subsection.</span></div>
+					</li>
+				</ol>
+				</div>
+				</li>
+				<li data-custnum="4.">
+				<div class="li-num">4.</div>
+
+				<div class="li-cont">Any person who builds afire in the open air, or uses afire built by another in the open air, within 150 feet of any woodland, brushland or field containing dry grass or other inflammable material shall totally extinguish the fire before leaving the area and shall not leave the fire unattended.</div>
+				</li>
+				<li>
+				<div class="li-num">6.</div>
+
+				<div class="li-cont">
+				<p>Any person violating any provisions of this section shall be guilty of a Class 3 misdemeanor for each separate offense. If any forest fire originates as a result of the violation by any person of any provision of this section, such person shall, in addition to the above penalty, be liable to the Commonwealth for the full amount of all expenses incurred by the Commonwealth in suppressing such fire. Such amounts shall be recoverable by action brought by the State Forester in the name of the Commonwealth on behalf of the Commonwealth and credited to the Forestry Operations Fund.</p>
+				</div>
+				</li>
+			</ol>
+			</div>
+			</li>
+		</ol>
+		</div>
+		</li>
+		<li data-custnum="(3)">
+		<div class="li-num">(3)</div>
+
+		<div class="li-cont">
+		<p><em>Appeals (amendment to SFPC Section 112.1).</em></p>
+
+		<ol class="list-v2" data-unlistid="69101563">
+			<li>
+			<div class="li-num">a.</div>
+
+			<div class="li-cont">The James City County Board of Building Code Appeals is hereby constituted as and shall serve as the James City County Board of Fire Prevention Code Appeals.</div>
+			</li>
+			<li>
+			<div class="li-num">b.</div>
+
+			<div class="li-cont">The chairman of the James City County Board of Building Code Appeals shall also serve as chairman of the James City County Board of Fire Prevention Code Appeals.</div>
+			</li>
+		</ol>
+		</div>
+		</li>
+		<li data-custnum="(4)">
+		<div class="li-num">(4)</div>
+
+		<div class="li-cont"><em>Fireworks (amendments to SFPC Chapter 56).</em>
+
+		<ol class="list-v2" data-unlistid="80970156">
+			<li>
+			<div class="li-num">a.</div>
+
+			<div class="li-cont">Permit required (amendment to SFPC Section 5601.2).
+			<ol data-txtindent="1.8em" style="list-style-type:decimal">
+				<li>
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">1.</div>
+
+				<div class="li-cont">Except as otherwise provided in this section it shall be unlawful for any person to transport, manufacture, assemble, store, sell, offer or display for sale, or to buy, use, possess, ignite or explode any fireworks without a permit from the fire official.&nbsp;</div>
+				</li>
+				<li>
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">2.</div>
+
+				<div class="li-cont">The provision of this section shall not be applicable to any organization or group of individuals which has been granted a permit by the fire official for the public or private display of fireworks, provided that such fireworks are stored, handled, transported and used in compliance with the terms and conditions of such permit.</div>
+				</li>
+				<li>
+				<div class="li-num" style="max-width:1.8em; min-width:1.8em">3.</div>
+
+				<div class="li-cont">A permit shall be obtained from the fire official for the display or discharge of fireworks. Upon written application by an organization or association representing a fair or amusement park or by any administrator, organization or group of individuals to the county fire department, a permit may be issued for the display of fireworks; provided, that such display shall be held under proper supervision and at a location safe to persons and property. Such application shall include a description of the types of fireworks to be displayed and the location to be used to ensure the safety of those in attendance. A permit, when issued, shall be for a stated time period. No such permit shall be issued by the fire official to any organization or association or group of individuals unless the fire official is satisfied that the display will be held at an appropriate site. A member of the fire department shall, prior to the issuance of such a permit, inspect the scene for its appropriateness for the display of fireworks. An authorized member of the fire department may revoke any such permit during the display if such is conducted in any manner not in keeping with the application or in compliance with this section and the display shall thereupon be immediately stopped.</div>
+				</li>
+			</ol>
+			</div>
+			</li>
+			<li>
+			<div class="li-num">b.</div>
+
+			<div class="li-cont"><em>Bond for fireworks display (amendment to SFPC Section 5601.2.4)</em>. The permit holder shall furnish a bond or certificate of insurance at a minimum amount of $1,000,000.00 for the payment of all potential damage caused by either to the person or property due to the permitted display, and arising from any acts of the permit holder, employees, or agent of the permit holder. The property owner shall agree in writing to the bond or certificate of insurance amount prior to the permit being issued.</div>
+			</li>
+			<li>
+			<div class="li-num">c.</div>
+
+			<div class="li-cont"><em>Seizure (amendment to SFPC Section 5601.7).</em> The fire marshal or any law enforcement officer shall be authorized to seize, take, remove or cause to be removed, at the expense of the owner, all fireworks offered or exposed for display or sale, stored, possessed or held in violation of this section. Violation of this chapter is a class 1 misdemeanor.</div>
+			</li>
+			<li>
+			<div class="li-num">d.</div>
+
+			<div class="li-cont">​​​​​​​The possession, manufacture, storage, sale, handling and use of fireworks specified in SFPC Section 5601.1.3, Exception 4, including whirligigs, sparklers, etc., is prohibited within the county (amendment to SFPC Section 5601.1.3).</div>
+			</li>
+		</ol>
+		</div>
+		</li>
+	</ol>
+	</div>
+	</li>
+</ol>
+
+<p>(Ord. No. 9A-19, 5-11-2021)</p>
+
+<p><strong>State law reference&mdash;</strong> 13 Virginia Administrative Code 5-51-Virginia Statewide Fire Prevention Code.</p>
+
+<p class='archiveNotice nullValue '></p>
+</section> 
+
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- hidden div below is for definition popup -->
+<div id="defFrame">
+    <img alt='loading progress' src="resources/progress.gif" /></div>
+<!-- hidden div below is for ajax loading progress-->
+<div id='progress-template' style='display: none;'>
+    <div class="progress" style='padding: 100px;'>
+        <div style='margin: auto; display: block; width: 200px; border: 1px solid #ccc; background-color: #eee; padding: 10px;'>
+            <img alt='loading progress' src='resources/progress.gif' style='margin: auto; display: block;' />
+            <br />
+            <span style='margin: auto; display: block; width: 75px; padding-left: 10px;'>Loading...</span>
+        </div>
+    </div>
+</div>
+<iframe style="width: 1px; height: 1px" src="" id="printiframe" name="printiframe" onload="ZP.DocView.IFrameReady();" title="Print frame" aria-hidden="true" role="presentation"></iframe>
+
+    </div>
+
+
+    </body>
+</html>
