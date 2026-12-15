@@ -1,4 +1,4 @@
-import { DEFAULT_STALE_MS, evidenceDeadline, evidenceInEffect, fireWeatherDeadline, nextEvidenceBoundary } from "../shared/evidence";
+import { DEFAULT_STALE_MS, dropDeadline, evidenceDeadline, evidenceInEffect, fireWeatherDeadline, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import type { ConflictReport, CountyReport, CountyStatus, ScopedOrder, StoredCountyStatus } from "../shared/types";
 
 export { DEFAULT_STALE_MS as STALE_MS };
@@ -42,6 +42,20 @@ function currentReport<T extends Report>(report: T, now: number, start = report.
   return report;
 }
 
+/** Label of a county whose every report came from sources past the public reporting cutoff. */
+export const NO_CURRENT_REPORT = "No current report from a source we check";
+
+/** Honest unknown that carries nothing from a dropped source: no status, dates, links or attribution. */
+export function noCurrentReport(base: Pick<CountyStatus, "fips" | "state" | "county" | "alerts" | "firstSeenAt" | "statusChangedAt">): CountyStatus {
+  const { fips, state, county, alerts, firstSeenAt, statusChangedAt } = base;
+  return { fips, state, county, alerts, firstSeenAt, statusChangedAt, status: "unknown", label: NO_CURRENT_REPORT,
+    since: null, expires: null, sourceUpdated: null, checked: null, sourceName: "", sourceUrl: "", officialUrl: "" };
+}
+
+export function isNoCurrentReport(row: Pick<CountyStatus, "status" | "label" | "sourceName">): boolean {
+  return row.status === "unknown" && row.label === NO_CURRENT_REPORT && !row.sourceName;
+}
+
 function toCountyReport(row: StoredCountyStatus): CountyReport {
   const { fips: _fips, state: _state, county: _county, firstSeenAt: _first, statusChangedAt: _change,
     countywide: _broad, orders: _orders, alerts: _alerts, candidates: _candidates, conflict: _conflict,
@@ -78,7 +92,13 @@ function issuerDisagreement(issuers: CountyReport[], reports: Report[], now: num
   }
 }
 
-function selectReports(base: CountyStatus, reports: Report[], now: number, saveDecision?: (row: CountyStatus) => void): CountyStatus {
+function selectReports(base: CountyStatus, all: Report[], now: number, saveDecision?: (row: CountyStatus) => void): CountyStatus {
+  const reports = all.filter((report) => !reportDropped(report, now));
+  if (!reports.length) {
+    const empty = noCurrentReport(base);
+    saveDecision?.(empty);
+    return empty;
+  }
   let broad: Report | undefined;
   let local: Report | undefined;
   let localBan: Report | undefined;
@@ -200,13 +220,21 @@ function oldDecision(row: CountyStatus, now: number): CountyStatus {
 }
 
 export function countyDecision(row: StoredCountyStatus, now: number): CountyStatus {
-  return row.candidates ? selectReports(row, [...row.candidates, ...(row.orders ?? [])], now) : oldDecision(row, now);
+  if (row.candidates) return selectReports(row, [...row.candidates, ...(row.orders ?? [])], now);
+  // A single stored report (or an older shape) whose source passed the cutoff keeps only its surviving orders.
+  if (reportDropped(row, now)) return selectReports(row, row.orders ?? [], now);
+  return oldDecision(row, now);
+}
+
+function nextBoundary(report: CountyStatus | Report, now: number): number {
+  const drop = dropDeadline(report.checked, report);
+  return Math.min(nextEvidenceBoundary(report, now), drop > now ? drop : Infinity);
 }
 
 export function countyBoundary(row: StoredCountyStatus, now: number): number {
-  let next = nextEvidenceBoundary(row, now);
-  for (const report of row.candidates ?? []) next = Math.min(next, nextEvidenceBoundary(report, now));
-  for (const report of row.orders ?? []) next = Math.min(next, nextEvidenceBoundary(report, now));
+  let next = nextBoundary(row, now);
+  for (const report of row.candidates ?? []) next = Math.min(next, nextBoundary(report, now));
+  for (const report of row.orders ?? []) next = Math.min(next, nextBoundary(report, now));
   for (const alert of row.alerts ?? []) {
     const end = fireWeatherDeadline(alert);
     if (end > now) next = Math.min(next, end);

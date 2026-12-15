@@ -1,7 +1,7 @@
 import { observePoll } from "./structure";
 import type { RouteHealth } from "../../shared/types";
 import { withReportDates } from "../report-dates";
-import { evidenceDeadline } from "../../shared/evidence";
+import { evidenceDeadline, sourceDropDeadline } from "../../shared/evidence";
 import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, SourceFailure, StoredCountyStatus } from "../../shared/types";
 import { COUNTY_BY_FIPS, countiesInState } from "../counties";
 import type { Env } from "../env";
@@ -253,6 +253,13 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
 
 }
 
+/** Public reporting cutoff of a polled source (shared/evidence.ts), from its stored head. */
+export function headDropDeadline(source: Source, head: SourceHead | undefined): number {
+  if (!head || !isActive(source)) return Infinity;
+  return sourceDropDeadline({ ok: !head.error, mode: source.mode, lastSuccessfulAt: head.lastGood ?? null,
+    failedSince: head.failedSince ?? head.checked, staleMs: source.staleMs, dropAfterMs: source.dropAfterMs, ruleReview: head.ruleReview });
+}
+
 export function materialRevisions(sources: readonly Source[], heads: Map<string, SourceHead>, now: Date, weatherHashes?: Map<string, string>) {
   const time = now.getTime();
   return sources.map((source) => {
@@ -266,8 +273,11 @@ export function materialRevisions(sources: readonly Source[], heads: Map<string,
       ? time >= evidenceDeadline({ checked: head.lastGood ?? null, staleMs: source.staleMs, ruleReview: head.ruleReview })
       : false;
     const reached = head.boundaries?.filter((boundary) => Date.parse(boundary) <= time).length ?? 0;
+    // Re-merge once when a failing source passes its public reporting cutoff, so its stored reports are pruned.
+    const dropped = time >= headDropDeadline(source, head);
     return [...identity, weatherHashes?.get(source.id) ?? head.hash, head.ruleReview?.reviewBy, head.ruleChanged,
-      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : [])];
+      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : []),
+      ...(dropped ? ["dropped"] : [])];
   });
 }
 
@@ -382,6 +392,7 @@ export function applySourceChecks(sources: SnapshotData["sources"], heads: Map<s
 }
 
 const STALE_BY_SOURCE = new Map(SOURCES.filter(isActive).map(({ id, staleMs }) => [id, staleMs]));
+const DROP_BY_SOURCE = new Map(SOURCES.filter(isActive).map(({ id, dropAfterMs }) => [id, dropAfterMs]));
 
 export function reportChecks(snapshot: Pick<SnapshotData, "sources" | "sourceVersions">, heads: Map<string, SourceHead>,
   published: Record<string, string> = {}) {
@@ -398,6 +409,8 @@ export function reportChecks(snapshot: Pick<SnapshotData, "sources" | "sourceVer
       ? head.error ? head.failedSince ?? head.checked : undefined
       : source && !source.ok ? source.failedSince ?? source.lastAttemptedAt ?? undefined : undefined;
     const policy: Partial<EvidenceTiming> = { staleMs: source?.staleMs ?? STALE_BY_SOURCE.get(id) };
+    const dropAfterMs = source?.dropAfterMs ?? DROP_BY_SOURCE.get(id);
+    if (dropAfterMs !== undefined) policy.dropAfterMs = dropAfterMs;
     if (head?.ruleChanged && head.ruleReview && head.hash === snapshot.sourceVersions?.[id]) policy.ruleReview = head.ruleReview;
     const checked = latest ?? published[id];
     if (checked) policy.checked = checked;

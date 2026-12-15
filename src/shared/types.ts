@@ -24,6 +24,7 @@ export type RuleReview = { reviewedAt: string; reviewBy: string };
 export type EvidenceTiming = {
   checked: string | null; // last successful source check, if known
   staleMs?: number; // publisher-specific maximum time since that check
+  dropAfterMs?: number; // publisher-specific public reporting cutoff (see shared/evidence.ts)
   ruleReview?: RuleReview; // reviewed recurring rule used during a live-source outage
   validFrom?: string; // start instant for a dated or scheduled decision
   validUntil?: string; // exclusive end instant for that decision
@@ -106,6 +107,7 @@ export type SourceHealth = {
   lastSuccessfulAt?: string | null;
   failedSince?: string;
   staleMs?: number;
+  dropAfterMs?: number;
   ruleReview?: RuleReview;
   ruleChanged?: true;
   error?: string;

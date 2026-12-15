@@ -1,7 +1,8 @@
 import type { CountyStatus, LookupResult, SnapshotData, SourceOutage } from "../shared/types";
 import { cityRulesUrl } from "../shared/city-rules";
 import { DEPENDS_SENTENCE, locationConfirmation, placeName, placeStatus, statusSentence, statusTheme, unknownStatus } from "../shared/render";
-import { countyDecision } from "./county-decision";
+import { reportingSources } from "../shared/evidence";
+import { countyDecision, isNoCurrentReport } from "./county-decision";
 import { COUNTY_BY_FIPS, countyPath, STATE_DIR_BY_ABBR } from "./counties";
 import type { Env } from "./env";
 import { resolveCity } from "./places";
@@ -20,9 +21,10 @@ export class LookupError extends Error {
 
 const ACTIVE_SOURCES = new Map(SOURCES.filter(isActive).map((source) => [source.id, source]));
 
-function outagesFor(snapshot: SnapshotData, fips: string, state: string, decision?: CountyStatus): SourceOutage[] {
+function outagesFor(snapshot: SnapshotData, fips: string, state: string, now: number, decision?: CountyStatus): SourceOutage[] {
   const outages: SourceOutage[] = [];
-  for (const health of snapshot.sources) {
+  // A source past the public reporting cutoff is not named, even as an outage.
+  for (const health of reportingSources(snapshot.sources, now)) {
     if (health.ok || health.state !== state || health.mode === "manual" || !health.lastAttemptedAt) continue;
     const source = ACTIVE_SOURCES.get(health.id);
     const fipsList = health.mode === "full" ? source?.expectedFips : source?.reportingFips;
@@ -41,18 +43,18 @@ function outagesFor(snapshot: SnapshotData, fips: string, state: string, decisio
 /** Status for one county. Never defaults to "none": anything we can't vouch for is "unknown". */
 export function statusFor(snapshot: SnapshotData, fips: string, now = Date.now()): CountyStatus {
   const hit = snapshot.counties[fips];
-  if (hit) {
-    const decision = countyDecision(withReportDates(hit), now);
+  const decision = hit && countyDecision(withReportDates(hit), now);
+  if (decision && !isNoCurrentReport(decision)) {
     const checked = decision.sourceUrl ? decision.checked : null;
     const health = decision.sourceId ? snapshot.sources.find((s) => s.id === decision.sourceId) : undefined;
-    const outages = outagesFor(snapshot, fips, hit.state, decision);
+    const outages = outagesFor(snapshot, fips, hit.state, now, decision);
     return { ...decision, checked, lastAttemptedAt: decision.lastAttemptedAt ?? health?.lastAttemptedAt ?? undefined,
       ...(outages.length ? { sourceOutages: outages } : {}) };
   }
   const c = COUNTY_BY_FIPS.get(fips);
   if (!c) throw new LookupError(`unknown county FIPS ${fips}`, 404);
   const dir = STATE_DIR_BY_ABBR.get(c.state);
-  const [unavailable, ...outages] = outagesFor(snapshot, fips, c.state);
+  const [unavailable, ...outages] = outagesFor(snapshot, fips, c.state, now);
   return {
     fips,
     state: c.state,
@@ -74,6 +76,7 @@ export function statusFor(snapshot: SnapshotData, fips: string, now = Date.now()
     sourceCheckFailed: unavailable ? true : undefined,
     sourceFailedSince: unavailable?.sourceFailedSince,
     ...(outages.length ? { sourceOutages: outages } : {}),
+    ...(decision?.alerts?.length ? { alerts: decision.alerts } : {}),
   };
 }
 

@@ -1,6 +1,62 @@
-import type { EvidenceTiming, FireWeatherAlert } from "./types";
+import type { EvidenceTiming, FireWeatherAlert, RuleReview, SourceHealth } from "./types";
 
-export const DEFAULT_STALE_MS = 48 * 3_600_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+export const DEFAULT_STALE_MS = 48 * HOUR_MS;
+
+/**
+ * Hard cutoff for public reporting. A source's countdown starts at its last
+ * successful check. Inside its freshness window (`staleMs`) its reports are
+ * current. After that they show as unconfirmed. Once the cutoff passes without
+ * a successful check, the source is dropped: none of its reports, last known
+ * status or health appears on any public surface, and it counts toward no
+ * totals. A reviewed statutory fallback keeps serving until its own review
+ * deadline. The next successful check restores the source.
+ */
+export const DEFAULT_DROP_MS = 14 * DAY_MS;
+/** Same limit as a reviewed statutory fallback (`statutory-fallback.ts`). No cutoff may run longer. */
+export const MAX_DROP_MS = 180 * DAY_MS;
+
+export type DropPolicy = { staleMs?: number; dropAfterMs?: number; ruleReview?: RuleReview };
+
+/** Time allowed after the last successful check. Never shorter than the freshness window or longer than the review limit. */
+export function dropWindow({ staleMs, dropAfterMs }: Pick<DropPolicy, "staleMs" | "dropAfterMs">): number {
+  return Math.min(MAX_DROP_MS, Math.max(dropAfterMs ?? DEFAULT_DROP_MS, staleMs ?? DEFAULT_STALE_MS));
+}
+
+/** Instant a source (or one of its reports) leaves public reporting. -Infinity when it never succeeded. */
+export function dropDeadline(checked: string | null | undefined, policy: DropPolicy): number {
+  const live = checkDeadline(checked, dropWindow(policy));
+  const review = policy.ruleReview ? Date.parse(policy.ruleReview.reviewBy) : NaN;
+  return Number.isFinite(review) ? Math.max(live, review) : live;
+}
+
+/** A report whose source has gone too long without a successful check. */
+export function reportDropped(report: Pick<EvidenceTiming, "checked" | "staleMs" | "dropAfterMs" | "ruleReview">, now: number): boolean {
+  return now >= dropDeadline(report.checked, report);
+}
+
+type HealthTiming = Pick<SourceHealth, "ok" | "mode" | "lastSuccessfulAt" | "failedSince" | "staleMs" | "dropAfterMs" | "ruleReview">;
+
+/**
+ * Instant a failing source leaves public reporting, or Infinity while it is healthy, a manual
+ * reference or still awaiting its first check. A source that never succeeded counts from its first failure.
+ */
+export function sourceDropDeadline(source: HealthTiming): number {
+  if (source.ok || source.mode === "manual") return Infinity;
+  const anchor = source.lastSuccessfulAt ?? source.failedSince;
+  return anchor || source.ruleReview ? dropDeadline(anchor, source) : Infinity;
+}
+
+export function sourceDropped(source: HealthTiming, now: number): boolean {
+  return now >= sourceDropDeadline(source);
+}
+
+/** Source health that may appear publicly: dropped sources are omitted from lists, counts and outage notes. */
+export function reportingSources<T extends HealthTiming>(sources: readonly T[], now: number): T[] {
+  return sources.filter((source) => !sourceDropped(source, now));
+}
 
 export function checkDeadline(checked: string | null | undefined, staleMs = DEFAULT_STALE_MS): number {
   const time = checked ? Date.parse(checked) : NaN;
