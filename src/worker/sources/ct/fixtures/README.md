@@ -10,6 +10,10 @@ The [Forest Fire Warden's separate authority](https://cga.ct.gov/current/PUB/cha
 
 The coordinator's GET on 2026-12-13 returned HTTP 200 with the same report layout for Sunday, December 13, 2026: **MODERATE** and **All counties MODERATE**. The gateway now injects an `APM_DO_NOT_TOUCH` script block and a `/TSPD/` script into the head of the real report. `fire-danger-2026-12-13.html` keeps those elements with the script body and path token removed, plus the heading, table and permit paragraph. The parser reads it unchanged and returns no rows, which is not an all-clear. A gateway script without the report now fails with its own message. The scheduled failure needs a Worker capture to confirm its cause.
 
+## December 14 outlook capture
+
+The Dec 14 digest failed with a parse error. The 23:57 Eastern GET through the adapter's client returned HTTP 200 with the same layout for Monday, December 14, 2026: **MODERATE** and **All counties MODERATE until it rains**. The trailing outlook names no place, and each report covers only its own date, so the parser drops only the exact phrases "until it rains" or "until further notice". Any other trailing text still fails as uncertain geography. `fire-danger-2026-12-14.html` is the December 13 redacted capture with that date and line changed to match the live page. A bare curl GET without the project client got the gateway's "requested URL was rejected" page.
+
 ## November 24 inventory checks
 
 All eight URLs returned HTTP 200 to a direct GET with the project User-Agent. The Legislature chapter URL had a certificate-chain error on direct curl and was checked through web search. It is a legal reference.
