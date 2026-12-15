@@ -34,6 +34,46 @@ function seasonRows(now: Date, officialUrl = META.officialUrl) {
   }, now, { includeTomorrow: true }));
 }
 
+// TDF's own burn permit system. tn.gov refuses Cloudflare Worker egress (HTTP 403 or 525 since
+// Nov 29), but this host answers. Its public app config marks permits voluntary from May 16
+// through October 14, which is the statutory October 15 through May 15 season.
+const PERMIT_SYSTEM = "https://tn.firesponse.com/burn-permit/public-restrictions/";
+const PERMIT_CONFIG = /\bCONFIG:\{countyCode:"TN",name:"Tennessee Division of Forestry",[\s\S]{0,8000}?\bvoluntaryPeriod:\{start:\{month:(\d{1,2}),day:(\d{1,2})\},end:\{month:(\d{1,2}),day:(\d{1,2})\}\}/;
+type VoluntaryPeriod = { start: [number, number]; end: [number, number] };
+type SeasonEvidence = { kind: "guidance"; html: string } | { kind: "permit-system"; period: VoluntaryPeriod };
+
+/** Read the voluntary (no permit) period from the permit app's bundled config. */
+export function parsePermitSystemPeriod(script: string): VoluntaryPeriod | undefined {
+  if (script.split("voluntaryPeriod:").length !== 2) return undefined;
+  const match = PERMIT_CONFIG.exec(script);
+  return match ? { start: [+match[1], +match[2]], end: [+match[3], +match[4]] } : undefined;
+}
+
+async function readPermitSystemPeriod(): Promise<VoluntaryPeriod> {
+  const page = await getText(PERMIT_SYSTEM, { headers: { accept: "text/html" }, maxBytes: 64_000 });
+  const scripts = [...page.matchAll(/<script\b[^>]*\bsrc="(\/burn-permit\/_nuxt\/[\w.-]+\.js)"/g)].map(([, path]) => path);
+  // Nuxt lists the app chunk, which holds the config, after the runtime and vendor chunks.
+  for (const path of scripts.reverse()) {
+    let script: string;
+    try {
+      script = await getText(new URL(path, PERMIT_SYSTEM).href, { maxBytes: 1_500_000, attempts: 1 });
+    } catch (error) {
+      if (error instanceof Error && /exceeded \d+ bytes/.test(error.message)) continue;
+      throw error;
+    }
+    const period = parsePermitSystemPeriod(script);
+    if (period) return period;
+  }
+  throw new Error("Tennessee permit system: season config not found");
+}
+
+export function parseTennesseePermitSystemSeason({ start, end }: VoluntaryPeriod, now: Date): CountyStatus[] {
+  if (start.join("/") !== "5/16" || end.join("/") !== "10/14") {
+    throw new RuleChangedError("Tennessee permit system: the voluntary permit period changed");
+  }
+  return seasonRows(now);
+}
+
 export function parseTennesseePermitSeason({ blocks }: HtmlParts, now: Date): CountyStatus[] {
   const hasHeading = blocks.some(({ tag, text }) => tag === "h1" && /^Get a burn permit$/i.test(text));
   const hasRule = blocks.some(({ tag, text }) => tag === "p" &&
@@ -51,8 +91,15 @@ export const tnSeasonalBurnPermits: ActiveSource = {
       now, monitorRoutes, reviewedAt: RULE_REVIEWED,
       primary: {
         id: "tn-forestry-html",
-        fetch: () => getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 256_000 }),
-        parse: async (html) => parseTennesseePermitSeason(await extractHtml(html), now),
+        fetch: async (): Promise<SeasonEvidence> =>
+          ({ kind: "guidance", html: await getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 256_000 }) }),
+        alternates: [{
+          id: "tn-forestry-permit-system",
+          fetch: async (): Promise<SeasonEvidence> => ({ kind: "permit-system", period: await readPermitSystemPeriod() }),
+        }],
+        parse: async (evidence) => evidence.kind === "guidance"
+          ? parseTennesseePermitSeason(await extractHtml(evidence.html), now)
+          : parseTennesseePermitSystemSeason(evidence.period, now),
       },
       // A matching UT copy is cited; a differing copy rejects; an unreachable copy falls to the pinned rule.
       secondary: {
