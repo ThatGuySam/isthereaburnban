@@ -86,6 +86,17 @@ test("Connecticut reads the December 13 report behind the gateway's injected scr
   await expect(parseCtFireDanger(page.replace("All counties MODERATE", "All counties HIGH"), polled)).rejects.toThrow("all-counties rating");
 });
 
+test("Connecticut reads the December 14 report with an 'until it rains' outlook and keeps geography strict", async () => {
+  const page = readFileSync(new URL("./fixtures/fire-danger-2026-12-14.html", import.meta.url), "utf8");
+  const polled = new Date("2026-12-15T04:57:36Z");
+  expect(await parseCtFireDanger(page, polled)).toEqual([]);
+  const high = await parseCtFireDanger(page.replaceAll("MODERATE", "HIGH"), polled);
+  expect(high).toHaveLength(8);
+  expect(high[0]).toMatchObject({ sourceUpdated: "2026-12-14", validUntil: "2026-12-15T05:00:00.000Z" });
+  await expect(parseCtFireDanger(page.replace("until it rains", "until it rains in Litchfield"), polled)).rejects.toThrow("all-counties rating");
+  await expect(parseCtFireDanger(page.replace("until it rains", "except Hartford"), polled)).rejects.toThrow("all-counties rating");
+});
+
 test("a Connecticut gateway challenge without the report fails as a challenge on both attempts", async () => {
   const challenge = '<html><head><script type="text/javascript" src="/TSPD/REDACTED?type=9"></script>' +
     "<noscript>Please enable JavaScript to view the page content.</noscript></head><body></body></html>";
