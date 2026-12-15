@@ -25,3 +25,8 @@ run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/r
 Each agent appends its result below.
 
 ## Results
+
+### D Montana permits (2026-12-14)
+
+- Root cause: winter county menus with no status panel. Deer Lodge and Missoula name the 2026 season as both ended and starting March 1, 2026; Madison still names the 2025 season; Mineral's notice is blank. Missoula County's own page says burning reopens March 1, 2027.
+- Fix: one shared winter-menu reader in `src/worker/sources/mt/permit-portal.ts` for all roster counties (replaces the Ravalli-only notice). Year-consistent notices report "County burn permit season closed"; blank or past-season notices stay unknown and fail as `stale-report` instead of `parse`. December 14 captures are fixtures.
