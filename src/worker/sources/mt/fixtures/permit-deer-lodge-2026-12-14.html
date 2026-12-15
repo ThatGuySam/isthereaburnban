@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Burn Permit and Notification Service - Anaconda-Deer Lodge County</title>
+  <link rel="icon" type="image/svg+xml" href="/burnpermit/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/burnpermit/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/burnpermit/vendor/bootstrap/5.3.8/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/burnpermit/vendor/fonts/inter/inter.css">
+  <link rel="stylesheet" href="/burnpermit/css/burnpermit_screen.css?v=1796753339">
+  <link rel="stylesheet" href="/burnpermit/vendor/flatpickr/4.6.13/flatpickr.min.css">
+  <link rel="stylesheet" href="/burnpermit/css/burnpermit_theme.css?v=1796753339">
+  <link rel="stylesheet" href="/burnpermit/css/burnpermit_print.css?v=1796753339" media="print">
+
+  <script src="/burnpermit/vendor/jquery/3.7.1/jquery.min.js"></script>
+  <script src="/burnpermit/vendor/bootstrap/5.3.8/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/burnpermit/vendor/flatpickr/4.6.13/flatpickr.min.js" defer></script>
+  <script src="/burnpermit/js/app.js?v=1796753339" defer></script>
+
+  <script>
+    function pageinit() {
+      var submitButton = document.getElementById('captcha-submit');
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      
+    }
+
+    function safeSubmit(form) {
+      if (!form) {
+        return false;
+      }
+
+      for (var i = 0; i < form.elements.length; i++) {
+        if (form.elements[i].type === 'submit') {
+          form.elements[i].disabled = true;
+        }
+      }
+
+      form.submit();
+      safeSubmit = blockIt;
+      return false;
+    }
+
+    function blockIt() {
+      return false;
+    }
+
+    function enableSubmitButton() {
+      var submitButton = document.getElementById('captcha-submit');
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+    }
+
+    function recaptchaCallback() {
+      var captchaResponse = document.getElementById('g-recaptcha-response');
+      if (captchaResponse) {
+        captchaResponse.setAttribute('aria-label', 'Recaptcha');
+      }
+      enableSubmitButton();
+    }
+  </script>
+</head>
+
+<body class="skin-default" onload="pageinit();">
+  <a class="visually-hidden-focusable skip-link" href="#content">Skip to content</a>
+  <div id="wrap" class="min-vh-100 d-flex flex-column bg-body">
+    <header class="site-header border-0 shadow-sm">
+      <div class="container-xl site-frame site-header-content text-white">
+        <h1 class="site-header-title mb-0">Montana Burn Permit and Notification Service</h1>
+      </div>
+      
+    </header>
+
+    <div class="header-nav site-frame">
+      <div class="county-identity">
+        
+          <a class="county-identity-link" href="/cgi-bin/burnpermit/burnPermit.cgi?mode=main_menu" title="Anaconda-Deer Lodge County main menu">
+            
+              <div class="county-identity-seal">
+                <img src="/cgi-bin/burnpermit/burnPermit.cgi?mode=county_seal&county_code=30" alt="Anaconda-Deer Lodge County seal">
+              </div>
+            
+            <span class="county-identity-name">Anaconda-Deer Lodge County</span>
+          </a>
+        
+      </div>
+      <button class="header-nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation menu">
+        <span class="header-nav-toggle-icon" aria-hidden="true"></span>
+      </button>
+      <nav id="primaryNav" class="header-nav-collapse collapse" aria-label="Primary navigation">
+        <ul class="header-nav-list">
+          
+            <li><a href="/cgi-bin/burnpermit/burnPermit.cgi?mode=instructions">Instructions</a></li>
+            <li><a href="/cgi-bin/burnpermit/burnPermit.cgi?mode=howdoi">How Do I</a></li>
+          
+          <li><a href="https://mt.accessgov.com/egovmt/Forms/Page/egovmt/bbd2d625-c044-4e22-b40b-b1775de45e2a/f82ce89f-be70-4aa9-9954-a5ad195af97e" target="_blank" rel="noopener">Contact Us</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <main id="content" class="site-main flex-fill">
+      <div class="container-xl site-frame py-4">
+
+
+<div class="site-content">
+  <div class="card page-card">
+  <div class="card-body">
+
+   <h2 class="page-title">Main Menu</h2>
+
+   
+
+   
+
+   <div class="alert alert-warning" role="status">
+     <p class="mb-0">The 2026 burn season has ended. Burning is currently prohibited within the county. The 2026 burn season will begin on March 1, 2026 at 6am. You may purchase your 2026 burn permit starting March 1, 2026.</p>
+   </div>
+
+   <form action="/cgi-bin/burnpermit/burnPermit.cgi" method="post" class="site-form">
+     <input type="hidden" name="mode" value="main_menu" />
+     <input type="hidden" name="submitted" value="true" />
+     <fieldset class="option-card" data-bp-scroll-to-continue>
+       <legend>Please select an option</legend>
+       <div class="option-card-body" role="list">
+         
+
+         <label class="option-choice" for="option-county">
+           <input class="option-choice-input" type="radio" id="option-county" name="option" value="county" />
+           <span class="option-choice-indicator" aria-hidden="true"></span>
+           <span class="option-choice-body">
+             <span class="option-choice-title">Select a different county</span>
+             <span class="option-choice-detail">Return to the county list to choose another county.</span>
+           </span>
+         </label>
+       </div>
+       <div id="pageBottom">
+         <input class="btn btn-primary btn-lg fw-semibold" type="submit" value="Continue" />
+       </div>
+     </fieldset>
+   </form>
+
+  </div>
+  </div>
+</div>
+
+      </div>
+    </main>
+
+    <footer class="site-footer mt-auto">
+      <div class="container-xl site-frame py-4 text-white-50 small">
+        <p class="mb-1">For assistance contact your local county burn permit office.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YZ7Z4XT2GW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-YZ7Z4XT2GW');
+  </script>
+  <script>
+    // The standard reCAPTCHA widget is a fixed 304px wide, which overflows
+    // screens under ~340px. Must run before api.js auto-renders the widgets.
+    if (window.innerWidth < 340) {
+      document.querySelectorAll('.g-recaptcha').forEach(function (el) {
+        el.setAttribute('data-size', 'compact');
+      });
+    }
+  </script>
+  <script src="https://www.google.com/recaptcha/api.js?onload=recaptchaCallback" async defer></script>
+</body>
+</html>
+
