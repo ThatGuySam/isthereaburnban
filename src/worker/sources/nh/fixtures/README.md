@@ -55,3 +55,7 @@ The county-pass HTML captures retain the publisher's decision panel or reviewed 
 | `../../lib/fixtures/fluent-burn-permits-ban-2026-11-26.html` | https://yavco.burnpermits.com/ | 13:07:29 |
 
 Nashua and Hudson were permissive under their existing permit terms. The Yavapai capture establishes the shared vendor's explicit ban banner. The county-pass tests also change the text and addresses in memory to check that ambiguous decisions and revised rules require review.
+
+## December 14 DFL permit system capture
+
+From a temporary Cloudflare Worker on 2026-12-15 near 05:00 UTC, `gc.nh.gov` and `www.gencourt.state.nh.us` returned Cloudflare HTTP 520, which production had logged since Nov 24. DNCR's `nhdfl.dncr.nh.gov` pages returned an Akamai "Access Denied" 403, and that host also refused a direct GET from tiki. `nhfirepermit.com` redirects to the Division of Forests and Lands' online fire permit system at `nh.burnsafeamerica.com`, which answered the Worker with HTTP 200. `dfl-permit-system-2026-12-14.html` is that page as read from tiki at 05:00 UTC, with the form's request-verification token replaced by `REDACTED`. Its FAQ restates RSA 227-L:17's permit requirement and its snow-cover exception. The adapter requires both answers verbatim.

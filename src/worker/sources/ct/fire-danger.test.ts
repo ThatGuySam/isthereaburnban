@@ -3,6 +3,8 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderStatusHtml } from "../../../shared/render";
 import { resultSentence, statusFor } from "../../lookup";
+import { classifyFailure } from "../failure";
+import { BlockedError } from "../lib/http";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { ctDeepFireDanger, parseCtFireDanger } from "./fire-danger";
@@ -84,6 +86,34 @@ test("Connecticut reads the December 13 report behind the gateway's injected scr
   expect(high[0]).toMatchObject({ status: "restricted", sourceUpdated: "2026-12-13", validUntil: "2026-12-14T05:00:00.000Z" });
   await expect(parseCtFireDanger(page, new Date("2026-12-14T05:00:00Z"))).rejects.toThrow("today's Eastern report");
   await expect(parseCtFireDanger(page.replace("All counties MODERATE", "All counties HIGH"), polled)).rejects.toThrow("all-counties rating");
+});
+
+test("Connecticut reads the December 14 report with an 'until it rains' outlook and keeps geography strict", async () => {
+  const page = readFileSync(new URL("./fixtures/fire-danger-2026-12-14.html", import.meta.url), "utf8");
+  const polled = new Date("2026-12-15T04:57:36Z");
+  expect(await parseCtFireDanger(page, polled)).toEqual([]);
+  const high = await parseCtFireDanger(page.replaceAll("MODERATE", "HIGH"), polled);
+  expect(high).toHaveLength(8);
+  expect(high[0]).toMatchObject({ sourceUpdated: "2026-12-14", validUntil: "2026-12-15T05:00:00.000Z" });
+  await expect(parseCtFireDanger(page.replace("until it rains", "until it rains in Litchfield"), polled)).rejects.toThrow("all-counties rating");
+  await expect(parseCtFireDanger(page.replace("until it rains", "except Hartford"), polled)).rejects.toThrow("all-counties rating");
+});
+
+test("the gateway's Page Not Found reply to Worker egress fails as blocked, not as a parse error", async () => {
+  // Head of the HTTP 200 body a Cloudflare Worker received on 2026-12-15 at 05:00 UTC.
+  const decoy = '<!doctype html>\r\n<html lang="en">\r\n<head>\r\n    <meta charset="utf-8">\r\n    <title>Page Not Found</title>\r\n</head><body><h1>Page Not Found</h1></body></html>';
+  const original = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = async () => (requests++, new Response(decoy));
+  try {
+    const failure = await ctDeepFireDanger.fetch({ now: captured }).catch((error) => error);
+    expect(failure).toBeInstanceOf(BlockedError);
+    expect(failure.message).toContain("Page Not Found page instead of the report");
+    expect(classifyFailure(failure, ctDeepFireDanger)).toBe("blocked");
+    expect(requests).toBe(2);
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("a Connecticut gateway challenge without the report fails as a challenge on both attempts", async () => {

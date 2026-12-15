@@ -39,10 +39,7 @@ const roster: readonly CountyPermitPage[] = [
   { code: 8, fips: "30027", portalName: "Fergus", officialUrl: "https://fergusmt.gov/departments/fire-warden" },
   { code: 9, fips: "30075", portalName: "Powder River", officialUrl: "https://prco.mt.gov/" },
   { code: 12, fips: "30041", portalName: "Hill", officialUrl: "https://www.hillcounty.us/departments/disaster_and_emergency_services.php" },
-  { code: 13, fips: "30081", portalName: "Ravalli", officialUrl: "https://ravallicounty.gov/501/Burning-Permits",
-    winterMenuNotice: "The current burn season has ended. Burning is currently prohibited within the county. " +
-      "The new burn season will begin on March 1st at 8am. You may purchase your new burn permit starting January 1st. " +
-      "For Winter Open Burning Season, December 1 - February 28/29, burners must submit a burn request through the DEQ website." },
+  { code: 13, fips: "30081", portalName: "Ravalli", officialUrl: "https://ravallicounty.gov/501/Burning-Permits" },
   { code: 14, fips: "30017", portalName: "Custer", officialUrl: "https://custercountymt.gov/emergency-enforcement/fire/" },
   { code: 17, fips: "30085", portalName: "Roosevelt", officialUrl: "https://www.rooseveltcountymt.gov/burn-permit/" },
   { code: 18, fips: "30001", portalName: "Beaverhead", officialUrl: "https://beaverheadcountymt.gov/fire-warden-burn-permits/" },
@@ -92,6 +89,72 @@ function permitRestriction(county: string, line: string, kind: "district" | "zon
   throw new Error(`${county}: unrecognized permit ${kind} restriction`);
 }
 
+// Outside the permit season the portal drops the status panel and shows a menu
+// notice instead. Only menus that offer no permit choice are read here.
+const WINTER_MENU_OPTIONS = new Set(["Select a different county", "Hazard Reduction Agreements"]);
+const SEASON_ENDED = /^The (\d{4}|current) burn season has ended\.$/;
+const SEASON_BEGINS = /^The (\d{4}|new) burn season will begin on March 1(?:st)?(?:, (\d{4}))?(?: at \d{1,2}(?::\d{2})? ?[ap]m)?\.$/;
+const PERMIT_SALES = /^You may purchase your (\d{4}|new) burn permit starting (?:January|March) 1(?:st)?(?:, (\d{4}))?\.$/;
+const COUNTY_PROHIBITED = "Burning is currently prohibited within the county.";
+// Pointers to the DEQ winter program add no county decision. Any other sentence needs review.
+const DEQ_POINTER = new RegExp([
+  /^(?:When burning between December 1st through February 28\/29th|For Winter Open Burning Season, December 1 - February 28\/29), [^.]*\bDEQ\b[^.]*\.$/.source,
+  /^Please check the DEQ website or call the Ventilation Hotline at 1-800-255-6779 to see if burning is restricted\.$/.source,
+].join("|"));
+
+function staleWinterNotice(county: CountyPermitPage, detail: string) {
+  return new Error(`Expired publisher report: Montana permit service: ${county.portalName} County winter menu ${detail}`);
+}
+
+/**
+ * Read a winter county menu. A recognized season notice whose years match the
+ * local season closes the seasonal permit program. A blank notice, or one that
+ * names a past season, is an expired publisher report and stays unknown.
+ */
+async function winterMenuClosure(body: string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction | undefined> {
+  const cards = await extractHtmlGrid(body, {
+    row: "main .card-body",
+    cell: ".page-title, .alert-warning[role='status'], .option-choice-title",
+    spaceLineBreaks: true,
+  });
+  const [menu] = cards;
+  if (cards.length !== 1 || menu.length < 3 || menu[0].text !== "Main Menu" || menu[1].tag !== "div") return;
+  const options = menu.slice(2).map(({ text }) => text);
+  if (!options.includes("Select a different county") || options.some((option) => !WINTER_MENU_OPTIONS.has(option))) return;
+  const notice = menu[1].text.replace(/\s+/g, " ").trim();
+  if (!notice) throw staleWinterNotice(county, "has a blank season notice");
+  if (notice !== county.winterMenuNotice) {
+    const [first = "", ...rest] = notice.split(/(?<=\.)\s+(?=[A-Z])/);
+    const ended = SEASON_ENDED.exec(first);
+    if (!ended) return;
+    // December closes that year's season; January and February still follow it.
+    const year = Number(localDate.slice(0, 4));
+    const season = localDate.slice(5, 7) === "12" ? year : year - 1;
+    const wrong: string[] = [];
+    if (ended[1] !== "current" && Number(ended[1]) !== season) wrong.push(`ended ${ended[1]}`);
+    let begins = false;
+    for (const sentence of rest) {
+      const start = SEASON_BEGINS.exec(sentence);
+      const dated = start ?? PERMIT_SALES.exec(sentence);
+      if (!dated) {
+        if (sentence !== COUNTY_PROHIBITED && !DEQ_POINTER.test(sentence)) return;
+        continue;
+      }
+      begins ||= Boolean(start);
+      for (const value of dated.slice(1)) {
+        if (/^\d{4}$/.test(value ?? "") && Number(value) !== season + 1) wrong.push(`${start ? "begins" : "permit sales"} ${value}`);
+      }
+    }
+    if (!begins) return;
+    if (wrong.length) throw staleWinterNotice(county, `names past season years (${wrong.join(", ")}) after the ${season} season`);
+  }
+  return {
+    label: "County burn permit season closed",
+    scopeNote: `Seasonal burn permits in ${county.portalName} County`,
+    note: notice + " " + BURN_SITE_NOTE,
+  };
+}
+
 async function portalRestrictions(input: Response | string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction[]> {
   const body = typeof input === "string" ? input : await input.text();
   const [identity, panel, ...extra] = await extractHtmlGrid(body, {
@@ -106,19 +169,9 @@ async function portalRestrictions(input: Response | string, county: CountyPermit
     const [notice] = await htmlStatusBlocks(body, "main .card-body", ".alert-warning[role='status']");
     if (notice?.startsWith(county.offSeasonNotice)) return [];
   }
-  if (!panel && county.winterMenuNotice && ["12", "01", "02"].includes(localDate.slice(5, 7))) {
-    const [menu, ...otherCards] = await extractHtmlGrid(body, {
-      row: "main .card-body",
-      cell: ".page-title, .alert-warning[role='status'], .option-choice-title",
-      spaceLineBreaks: true,
-    });
-    // These verified winter menus offer only county selection. Report only the permit season closure.
-    if (!otherCards.length && menu?.length === 3 && menu[0].text === "Main Menu" &&
-        menu[1].text === county.winterMenuNotice && menu[2].text === "Select a different county") return [{
-      label: "County burn permit season closed",
-      scopeNote: `Seasonal burn permits in ${county.portalName} County`,
-      note: county.winterMenuNotice + " " + BURN_SITE_NOTE,
-    }];
+  if (!panel && ["12", "01", "02"].includes(localDate.slice(5, 7))) {
+    const closure = await winterMenuClosure(body, county, localDate);
+    if (closure) return [closure];
   }
   const [title, ...blocks] = panel ?? [];
   if (title?.text !== "Current Burning Status" || !blocks.length) {

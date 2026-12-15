@@ -8,7 +8,7 @@ import { RuleChangedError } from "./statutory-fallback";
 
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
-const now = new Date("2026-12-13T17:00:00Z");
+const now = new Date("2026-12-14T17:00:00Z");
 const poll = (id, time = now) => SOURCES.find(s => s.id === id).fetch({ now: time });
 const widget = '<div class="cf-turnstile"></div>';
 const challenge = () => new Response("<title>Verify you are human</title>" + widget,
@@ -68,4 +68,25 @@ test("a changed Racine FAQ cannot fall back to the older ordinance review", asyn
     ? new Response('<div aria-label="Can I burn leaves or rubbish within the city limits? Answer"><div class="accordion-body">Amended</div></div>')
     : challenge();
   await expect(poll("wi-racine-city-burning-rule")).rejects.toThrow("burning guidance changed");
+});
+
+test("Virginia code and city guidance copies serve while CivicPlus is challenged", async () => {
+  const jcc = readFileSync(new URL("./va/fixtures/jcc-code-9-3-2026-12-15.html", import.meta.url), "utf8");
+  const guide = readFileSync(new URL("./va/fixtures/roanoke-parks-burning-2026-12-15.pdf", import.meta.url));
+  const serve = (edit = s => s) => async url => {
+    if (String(url).includes("encodeplus.com")) return new Response(edit(jcc));
+    if (String(url).includes("playroanoke.com")) return new Response(guide, { headers: { "content-type": "application/pdf" } });
+    return challenge();
+  };
+  globalThis.fetch = serve();
+  for (const [id, route, fips] of [
+    ["va-james-city-local-rule", "jcc-code-9-3", "51095"], ["va-roanoke-city-local-rule", "roanoke-parks-burning-guide", "51770"],
+  ]) {
+    const result = await poll(id);
+    expect(result.routes).toEqual([{ id: "publisher", status: "unavailable" }, { id: route, status: "reviewed" }]);
+    expect(result.rows.length).toBeGreaterThan(0);
+    expect(result.rows.every(row => row.fips === fips && row.status === "restricted" && row.note.includes("could not be verified"))).toBe(true);
+  }
+  globalThis.fetch = serve(s => s.replace("Bonfires&mdash;$25.00", "Bonfires&mdash;$40.00"));
+  await expect(poll("va-james-city-local-rule")).rejects.toThrow("section 9-3 changed");
 });
