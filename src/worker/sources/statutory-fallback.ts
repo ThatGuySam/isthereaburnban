@@ -1,8 +1,7 @@
+import { reviewExpiry } from "../../shared/evidence";
 import { shortDate } from "../../shared/render";
 import type { RouteHealth, CountyStatus, RuleReview } from "../../shared/types";
 import { HttpError, isSourceUnavailable } from "./lib/http";
-
-const REVIEW_INTERVAL_MS = 180 * 86_400_000;
 
 export class RuleChangedError extends Error {}
 
@@ -10,9 +9,9 @@ export function reviewCovers({ reviewedAt, reviewBy }: RuleReview, now: number) 
   return Date.parse(reviewedAt) <= now && now < Date.parse(reviewBy);
 }
 
-export function reviewedRuleFallback(rows: CountyStatus[], reviewedAt: string, now: Date, reason: unknown) {
-  const time = Date.parse(reviewedAt);
-  const reviewBy = new Date(time + REVIEW_INTERVAL_MS).toISOString();
+/** `verifiedCopy`: an independent copy matched its reviewed digest on this poll (180 days); otherwise the pinned review alone (90 days). */
+export function reviewedRuleFallback(rows: CountyStatus[], reviewedAt: string, now: Date, reason: unknown, verifiedCopy: boolean) {
+  const reviewBy = reviewExpiry(reviewedAt, verifiedCopy);
   if (!reviewCovers({ reviewedAt, reviewBy }, now.getTime())) {
     throw new Error("Pinned statutory rule is outside its review window", { cause: reason });
   }
@@ -60,7 +59,7 @@ export type StatutoryFailover<T> = {
   now: Date;
   /** Scheduled polls also check backup availability when the primary succeeds. */
   monitorRoutes?: (routes: RouteHealth[]) => void;
-  /** When the pinned rule was last read. Expiry is this plus the review interval. */
+  /** When the pinned rule was last read. Expiry is 180 days later through a verified copy, 90 days from the pinned review alone. */
   reviewedAt: string;
   primary: LivePath<T>;
   secondary?: VerifiedCopyPath;
@@ -147,7 +146,7 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
       throw new RuleChangedError(secondary.changedMessage);
     }
     if (verdict === "match") {
-      const result = reviewedRuleFallback(await reviewedRows(secondary.identity), reviewedAt, now, reason);
+      const result = reviewedRuleFallback(await reviewedRows(secondary.identity), reviewedAt, now, reason, true);
       routes.push({ id: secondary.id, status: "reviewed" });
       return { ...result, routes };
     }
@@ -156,7 +155,7 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
   }
 
   if (!tertiary) throw new Error(`${primary.id}: no path left after an unavailable primary`, { cause: reason });
-  const result = reviewedRuleFallback(await reviewedRows(tertiary.identity), reviewedAt, now, reason);
+  const result = reviewedRuleFallback(await reviewedRows(tertiary.identity), reviewedAt, now, reason, false);
   routes.push({ id: tertiary.id, status: "reviewed" });
   return { ...result, routes };
 }

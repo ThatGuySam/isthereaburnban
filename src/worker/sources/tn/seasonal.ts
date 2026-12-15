@@ -86,6 +86,12 @@ export function parseTennesseePermitSeason({ blocks }: HtmlParts, now: Date): Co
 export const tnSeasonalBurnPermits: ActiveSource = {
   ...META, recurring: true, mode: "positive-only", coverage: "restrictions", keepRowLinks: true,
   cadence: { kind: "daily", zone: US_ZONES.Eastern, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "tn/seasonal.ts", copy: { id: "tn-mtas-statute-pdf", required: false },
+    pinned: `${RULE.label}: T.C.A. § 39-14-306 (UT MTAS copy SHA-256 ${STATUTE_HASH.slice(0, 16)}…) and the pinned TDF rule 0080-07-05`,
+    urls: [META.sourceUrl, STATUTE, PINNED_RULE],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statutoryFailover({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED,

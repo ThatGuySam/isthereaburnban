@@ -40,6 +40,12 @@ export async function parseVermontPermits(parts: HtmlParts, now: Date) {
 export const vtOpenBurningPermits: ActiveSource = {
   ...META, recurring: true, coverage: "restrictions", mode: "positive-only",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "vt/permits.ts",
+    pinned: `${RULE.label}: 10 V.S.A. § 2645 section SHA-256 ${REVIEWED_SECTION.slice(0, 16)}…`,
+    urls: [META.sourceUrl, META.officialUrl],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statutoryFailover({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED,

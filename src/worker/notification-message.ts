@@ -5,6 +5,8 @@ import { countyPath, COUNTY_BY_FIPS } from "./counties";
 
 export type Transition = { fips: string; oldStatus: BanStatus; newStatus: BanStatus; at: string; notice?: Notice };
 
+export type ReviewDigest = { count: number; next: string; packets: string[]; idle?: string };
+
 export type PipelineReport = {
   opened: string[];
   resolved: string[];
@@ -12,8 +14,10 @@ export type PipelineReport = {
    * `sources`: failing over 7 days, each with its countdown to the public reporting cutoff.
    * `onBackup`: primaries failing over 7 days while a reviewed backup still serves rows.
    * `dropped`: source IDs past the cutoff, no longer shown publicly until they succeed again.
+   * `reviews`: reviewed backups within 60 days of their due date (`review-inventory.ts`). Failing or
+   * backup-served sources get a full review packet; those with healthy primaries collapse into `idle`.
    */
-  digest?: { count: number; sources: string[]; onBackup?: string[]; dropped?: string[] };
+  digest?: { count: number; sources: string[]; onBackup?: string[]; dropped?: string[]; reviews?: ReviewDigest };
 };
 
 export type Notice = {
@@ -35,6 +39,7 @@ export function pipelineNotice(pipeline: PipelineReport): Notice {
     digest ? `${digest.count} non-full sources failing for more than 7 days.` : "",
     digest?.onBackup?.length ? `${digest.onBackup.length} more on a reviewed backup.` : "",
     digest?.dropped?.length ? `${digest.dropped.length} dropped from public reporting.` : "",
+    digest?.reviews ? `${digest.reviews.count} reviewed backup${digest.reviews.count === 1 ? "" : "s"} due for review (next ${digest.reviews.next}).` : "",
   ].filter(Boolean).join(" ");
   return { kind: "ops", fips: "", title: opened.length ? "Burn ban pipeline alert" : "Burn ban source digest",
     body, url: "/api/v1/coverage", pipeline };

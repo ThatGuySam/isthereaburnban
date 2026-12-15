@@ -29,6 +29,12 @@ export async function parseMaineOpenBurning(input: Response | string, now: Date)
 export const meOpenBurningPermits: ActiveSource = {
   ...META, keepRowLinks: true, mode: "positive-only", coverage: "restrictions", recurring: true,
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: STATUTE_REVIEWED, file: "me/open-burning.ts", copy: { id: "me-alternate-html", required: false },
+    pinned: `${RULE.label}: 12 M.R.S. §9325 subsections SHA-256 ${REVIEWED_SECTION.slice(0, 16)}…`,
+    urls: [META.sourceUrl, "https://www.legislature.maine.gov/statutes/12/title12sec9325.html"],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statuteHtml({
       now, monitorRoutes, reviewedAt: STATUTE_REVIEWED, maxBytes: 64_000,

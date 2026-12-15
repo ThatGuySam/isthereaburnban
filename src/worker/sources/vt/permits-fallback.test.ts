@@ -20,7 +20,7 @@ test("Vermont's unreachable statute falls back to the pinned November 24 review 
   await withFetch(forbidden, async () => {
     const result = await vtOpenBurningPermits.fetch({ now });
     expect(result.fallback).toMatchObject({
-      reviewedAt: "2026-11-24T13:39:19.000Z", reviewBy: "2027-05-23T13:39:19.000Z", reason: expect.stringContaining("403"),
+      reviewedAt: "2026-11-24T13:39:19.000Z", reviewBy: "2027-02-22T13:39:19.000Z", reason: expect.stringContaining("403"),
     });
     expect(result.rows.map(({ fips, status }) => [fips, status])).toEqual(expected.map(({ fips, status }) => [fips, status]));
     for (const row of result.rows) expect(row.note).toContain("Current guidance could not be verified");
@@ -49,7 +49,7 @@ test("Vermont's statute body timing out mid-stream uses the same marked fallback
     expect(result.fallback).toMatchObject({ reviewedAt: "2026-11-24T13:39:19.000Z", reason: expect.stringContaining("timeout") });
     expect(result.rows.length).toBeGreaterThan(0);
     for (const row of result.rows) expect(row.note).toContain("Current guidance could not be verified");
-    await expect(vtOpenBurningPermits.fetch({ now: new Date("2027-05-23T13:39:19Z") })).rejects.toThrow("outside its review window");
+    await expect(vtOpenBurningPermits.fetch({ now: new Date("2027-02-22T13:39:19Z") })).rejects.toThrow("outside its review window");
   });
 });
 
@@ -64,7 +64,7 @@ test("Vermont's body fallback does not cover oversized, truncated or changed pag
 
 test("Vermont's fallback ends with the review window and never covers a changed statute", async () => {
   await withFetch(forbidden, async () => {
-    await expect(vtOpenBurningPermits.fetch({ now: new Date("2027-05-23T13:39:19Z") })).rejects.toThrow("outside its review window");
+    await expect(vtOpenBurningPermits.fetch({ now: new Date("2027-02-22T13:39:19Z") })).rejects.toThrow("outside its review window");
     await expect(vtOpenBurningPermits.fetch({ now: new Date("2026-11-24T13:39:18Z") })).rejects.toThrow("outside its review window");
   });
   const changed = statute.replace("(e) Nothing in this section", "(e) Nothing in this amended section");

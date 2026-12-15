@@ -50,6 +50,12 @@ function seasonRows(now: Date): CountyStatus[] {
 export const paStateForestSpring: ActiveSource = {
   ...META, keepRowLinks: true, recurring: true, coverage: "restrictions", mode: "positive-only",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "pa/seasonal.ts", copy: { id: "pa-alternate-html", required: false },
+    pinned: `${RULE.label}: 17 Pa. Code § 21.118 SHA-256 ${RULE_TEXT_HASH.slice(0, 16)}…`,
+    urls: [META.sourceUrl, "https://pacodeandbulletin.gov/secure/pacode/data/017/chapter21/s21.118.html"],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statuteHtml({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED, maxBytes: 100_000,

@@ -35,6 +35,12 @@ export async function parseVirginiaSeasonal({ blocks }: HtmlParts, now: Date): P
 export const vaSeasonal: ActiveSource = {
   ...META, keepRowLinks: true, recurring: true, mode: "positive-only", coverage: "restrictions",
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "va/seasonal.ts", copy: { id: "va-alternate-html", required: false },
+    pinned: `${RULE.label}: Code of Virginia § 10.1-1142 clauses B–C SHA-256 ${RULE_TEXT_HASH.slice(0, 16)}…`,
+    urls: [META.sourceUrl, "https://law.lis.virginia.gov/vacode/10.1-1142/"],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statuteHtml({
       now, monitorRoutes, reviewedAt: RULE_REVIEWED, maxBytes: 128_000,

@@ -5,7 +5,8 @@ import { RuleChangedError } from "../statutory-fallback";
 import { ohSeasonal } from "./seasonal";
 
 const statute = readFileSync(new URL("./fixtures/section-1503.18-2026-11-24.html", import.meta.url), "utf8");
-const inSeason = new Date("2027-03-01T15:00:00Z");
+// Inside the 90-day cap of a pinned-only review (from November 24) and inside the fall season.
+const inSeason = new Date("2026-11-25T15:00:00Z");
 
 async function poll(reply, now = inSeason) {
   const original = globalThis.fetch;

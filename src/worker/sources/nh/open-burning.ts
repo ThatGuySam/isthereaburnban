@@ -55,6 +55,12 @@ export async function parseNhPermitSystem(input: Response | string, now: Date) {
 export const nhOpenBurningPermits: ActiveSource = {
   ...META, mode: "positive-only", coverage: "restrictions", recurring: true,
   cadence: { kind: "daily", zone: RULE.zone, hours: [0] },
+  review: {
+    reviewedAt: RULE_REVIEWED, file: "nh/open-burning.ts",
+    pinned: `${RULE.label}: RSA 227-L:17 SHA-256 ${REVIEWED_SECTION.slice(0, 16)}…, or the DFL permit system FAQ verbatim`,
+    urls: [META.sourceUrl, PERMIT_SYSTEM],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     const read = (url: string) => getText(url, { headers: { accept: "text/html" }, maxBytes: 64_000 });
     return statutoryFailover<Evidence>({
