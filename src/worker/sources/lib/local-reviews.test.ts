@@ -7,7 +7,7 @@ import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-const now = new Date("2026-12-13T16:00:00Z");
+const now = new Date("2026-12-14T16:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
 
 test("every local backup reproduces its publisher capture with restricted rows and a bounded warning", async () => {

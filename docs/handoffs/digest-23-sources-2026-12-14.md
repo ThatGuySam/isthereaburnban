@@ -25,3 +25,9 @@ run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/r
 Each agent appends its result below.
 
 ## Results
+
+### Group H (NY/UT/WI)
+
+- **ny-chenango-permits: fixed.** The blocked county PDF was the repealed Local Law 1 of 2023. The primary now reads the NYS Department of State filed copy of Local Law 1 of 2026 (CloudFront, no challenge), with a byte digest. The permit rule, exclusions and county service area are unchanged. Dated review re-pinned to Dec 14.
+- **ut-fayette-residential-burning-season: still on the dated review.** No unblocked official copy exists. The town PDF digest matched from tiki on Dec 14, so the review date moved to Dec 14 (expires 2027-06-12). The restricted season starts June 1, so the backup covers only June 1–11 of 2027 unless the town site unblocks Worker egress or someone re-reviews it.
+- **wi-racine-city-burning-rule: no source change.** Legistar rejects User-Agents that contain a URL; Municode is challenged. The verified city fire FAQ backup is serving. Sam may ask the city to allow the project User-Agent, or decide whether a different self-identifying User-Agent is acceptable for Legistar.
