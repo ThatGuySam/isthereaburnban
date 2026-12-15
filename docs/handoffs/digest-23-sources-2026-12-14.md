@@ -25,3 +25,9 @@ run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/r
 Each agent appends its result below.
 
 ## Results
+
+### C Removed pages (2026-12-15)
+
+- `ca-siskiyou-local-permits`: the county moved the APCD page to [/914/Burn-Day-Information](https://www.siskiyoucounty.gov/914/Burn-Day-Information) on CivicPlus. The same "Before you burn…" paragraph (year-round permit cities) is there and the existing digest matches live, so only the URL and fixture changed. Seasonal CAL FIRE notices are in sibling paragraphs and stay outside the pin. The Lake Shastina and Tulelake prohibition is in the next paragraph and, as before, is described in the note but not pinned.
+- `mi-ssesa-open-burning`: the alliance's redesign removed `/burning-regulations/`. The rule now lives under "Burn Permits" on [/services/](https://perryareafirerescue.com/services/), with the same publisher and the same member municipalities. It now pins "Recreational fire (no permit needed): … Open burning (permit required): …" (`spaceBlocks`) with a new digest, a refreshed fixture, and a scope note naming Perry Township and the parts of Antrim and Bennington.
+- Both live `run-source` reads return a scoped `restricted` row. Neither source was retired.
