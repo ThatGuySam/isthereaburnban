@@ -122,11 +122,17 @@ export function htmlStatusBulletin({
 type ScopedBulletin = Omit<Bulletin, "county" | "read" | "scopeNote"> & {
   counties: readonly string[];
   read(input: Response, now: Date): Promise<readonly ScopedDecision[]>;
+  /**
+   * A recognized, reviewed withdrawal of the public index, such as a site made private.
+   * Each county gets an explicit scoped unknown row instead of a repeating failure alert.
+   * Any other failure still fails, and the normal read resumes when the index returns.
+   */
+  withdrawn?: { matches(error: unknown): boolean; scopeNote(county: string): string; label: string; note: string };
 };
 
 /** Poll a bulletin with several air districts, fire districts or other limited jurisdictions. */
 export function scopedStatusBulletin({
-  counties: names, accept = "text/html", maxBytes = 500_000, read, staleMs, ...publisher
+  counties: names, accept = "text/html", maxBytes = 500_000, read, staleMs, withdrawn, ...publisher
 }: ScopedBulletin) {
   const counties = new Map(names.map((name) => {
     const county = countyByName(publisher.state, name);
@@ -153,9 +159,20 @@ export function scopedStatusBulletin({
     ...publisher, staleMs, scope: "part", mode: "positive-only", coverage: "restrictions", keepRowLinks: true,
     reportingFips: [...counties.values()].map(({ fips }) => fips),
     async fetch({ now }) {
-      const reply = await fetchSource(publisher.sourceUrl, {
-        headers: { accept }, maxBytes, maxResponseAgeMs: staleMs,
-      });
+      let reply;
+      try {
+        reply = await fetchSource(publisher.sourceUrl, {
+          headers: { accept }, maxBytes, maxResponseAgeMs: staleMs,
+        });
+      } catch (error) {
+        if (!withdrawn?.matches(error)) throw error;
+        return { rows: [...counties].map(([name, county]): CountyStatus => ({
+          county: county.name, fips: county.fips, state: publisher.state, scope: "part", status: "unknown",
+          scopeNote: withdrawn.scopeNote(name), label: withdrawn.label, note: withdrawn.note,
+          sourceId: publisher.id, sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl,
+          officialUrl: publisher.officialUrl, checked: now.toISOString(), sourceUpdated: null, since: null, expires: null,
+        })) };
+      }
       if (reply.notModified) throw new Error(`${publisher.id}: unexpected 304`);
       return { rows: await parse(reply.response, now) };
     },

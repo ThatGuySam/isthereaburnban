@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
 import { azAreaASummer, parseArizonaAreaA } from "./area-a";
-import { azGrandCanyonFire, parseGrandCanyonFire } from "./grand-canyon";
+import { azGrandCanyonFire, expiredGrandCanyonBulletin, parseGrandCanyonFire } from "./grand-canyon";
 import { azPimaWildfire, parsePimaWildfire } from "./pima";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
@@ -70,6 +70,37 @@ test("Grand Canyon rejects stale or changed bulletins and omits a lifted or unkn
   for (const bulletin of states) {
     expect(read(bulletin)).toEqual([expect.objectContaining({ scopeNote: "Grand Canyon National Park, South Rim" })]);
   }
+});
+
+test("an expired Grand Canyon bulletin becomes an explicit park unknown unless a newer fire release exists", async () => {
+  const news = readFileSync(new URL("./fixtures/grand-canyon-news-2026-12-14.xml", import.meta.url), "latin1");
+  const december = new Date("2026-12-14T05:06:00Z");
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => String(url).includes("getnewsrss")
+    ? new Response(news, { headers: { "content-type": "text/xml" } }) : new Response(grandCanyon);
+  try {
+    const { rows } = await azGrandCanyonFire.fetch({ now: december });
+    expect(rows).toEqual([expect.objectContaining({
+      fips: "04005", status: "unknown", scope: "part", scopeNote: "Grand Canyon National Park", sourceUpdated: "2026-11-04",
+    })]);
+    expect(rows[0].note).toContain("not shown as current");
+    expect((await azGrandCanyonFire.fetch({ now })).rows.map(({ status }) => status)).toEqual(["restricted", "restricted"]);
+  } finally {
+    globalThis.fetch = original;
+  }
+  const read = (xml: string, html = grandCanyon) => expiredGrandCanyonBulletin(parseHtml(html), xml, december);
+  const release = (title: string, day: string) => news.replace("<item>",
+    `<item><title>${title}</title><link>https://www.nps.gov/grca/learn/news/x.htm</link><pubDate>${day}</pubDate></item><item>`);
+  expect(read(release("Grand Canyon National Park Rescinds Stage 2 Fire Restrictions", "Wed, 04 Nov 2026 16:05:00 EST"))).toHaveLength(1);
+  expect(() => read(release("Campfires Return to the North Rim", "Thu, 05 Nov 2026 09:00:00 EST"))).toThrow("predates");
+  expect(() => read(release("Grand Canyon National Park Lifts Fire Restrictions", "Thu, 03 Dec 2026 06:05:00 EST"))).toThrow("predates");
+  expect(read(release("Water Conservation Update", "Thu, 03 Dec 2026 06:05:00 EST"))).toHaveLength(1);
+  expect(() => read(news.replace(/<item>[\s\S]*<\/item>/, ""))).toThrow("empty news feed");
+  expect(() => read(news.replace("<link>https://www.nps.gov/grca</link>", "<link>https://www.nps.gov/zion</link>"))).toThrow("unexpected news feed");
+  expect(() => read(news.replaceAll(/<pubDate>[^<]*2026[^<]*<\/pubDate>/g, "<pubDate>Thu, 03 Dec 2026 06:05:00 EST</pubDate>")
+    .replaceAll(/<pubDate>[^<]*20(?:1\d|2[0-5])[^<]*<\/pubDate>/g, "<pubDate>Thu, 03 Dec 2026 06:05:00 EST</pubDate>"))).toThrow("does not reach back");
+  expect(() => read(news, grandCanyon.replaceAll(/Stage [12] Fire Restrictions/g, "Other advice"))).toThrow("no recognized rim decision");
+  expect(() => expiredGrandCanyonBulletin(parseHtml(grandCanyon), news, now)).toThrow("not an expired");
 });
 
 test("Area A follows Arizona midnight and limits only the three statutory county parts", async () => {
