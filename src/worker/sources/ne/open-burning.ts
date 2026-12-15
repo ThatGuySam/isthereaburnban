@@ -37,6 +37,12 @@ export async function parseNeOpenBurning(input: Response | string, now: Date) {
 export const neOpenBurningLaw: ActiveSource = {
   ...META, keepRowLinks: true, recurring: true, mode: "positive-only", coverage: "restrictions",
   cadence: { kind: "daily", zone: RULE.zone, hours: [9] },
+  review: {
+    reviewedAt: STATUTE_REVIEWED, file: "ne/open-burning.ts", copy: { id: "ne-alternate-html", required: false },
+    pinned: `${RULE.label}: Neb. Rev. Stat. § 81-520.01 (effective ${REVISION}) SHA-256 ${REVIEWED_TEXT.slice(0, 16)}…`,
+    urls: [META.sourceUrl, "https://www.nebraskalegislature.gov/laws/statutes.php?statute=81-520.01"],
+    ...(RULE.seasons && { seasons: RULE.seasons, zone: RULE.zone }),
+  },
   async fetch({ now, monitorRoutes }) {
     return statuteHtml({
       now, monitorRoutes, reviewedAt: STATUTE_REVIEWED, maxBytes: 64_000,

@@ -142,6 +142,24 @@ A dropped source's reports, "last known" status, dates and links leave county pa
 
 The daily digest shows each failing non-full source with its countdown (for example `ak-haines-fire-service-permit (blocked) — drops in 3d`). Sources already past the cutoff, full feeds included, collapse into one "Dropped from public reporting" list. The repeat check hashes the IDs, failure classes and dropped list, not the countdown, so an unchanged list is not sent again each day. The dashboard's **Public reporting** column shows `Drops in Nd` or `Dropped` for each failing source.
 
+### Reviewed backups: expiry caps and reminders
+
+A reviewed backup lets a source keep publishing its standing rule while the publisher is unreachable. It rests on a dated human review (`reviewedAt`), and it stops covering the rule at a cap set in `src/shared/evidence.ts` (`reviewExpiry`):
+
+- **180 days** when an independent copy is verified live against its digest on that poll (for example the Cornell LII copy for Bernalillo, the NMED PDF, Racine's fire FAQ, James City's code, Roanoke's PDF).
+- **90 days** when the rule is served from the pinned review alone, with no live-verified copy (for example Miami-Dade, Haines, Hampton, Waynesboro, Fayette, and the statute adapters when their alternate copy is also down). Nothing confirms the rule between reviews, so the shorter cap applies.
+
+`statutoryFailover` records the cap its serving path earned in `fallback.reviewBy`. After that instant the fallback stops serving and the source fails normally.
+
+Every review is inventoried in `src/worker/sources/review-inventory.ts`. Each source that can serve a reviewed fallback declares `review` (`reviewedAt`, what was pinned, official URLs, the file that holds `reviewedAt`, the fixture, any seasons, and its `copy` route). Local calendars fill this in from `lib/local-reviews.json`. A test fails if an adapter can serve a reviewed fallback without declaring it. A review seen only in a poll result is listed too.
+
+- **Due date.** The effective expiry: 180 days only once the copy has verified on a poll (or is required), otherwise 90. If a restricted season begins inside the review window and runs past its end, the review is due at that season start instead.
+- **Reminders.** At 60, 30, 14 and 7 days before the due date, and "overdue" after it. The inventory ignores the 7-day failure filter: healthy, newly failing and long-failing sources are all included.
+- **Daily digest.** A failing or backup-served source gets a full review packet: source ID, due date and cap, current primary error, what the review pinned, official URLs, and links to the review record and fixture. Reviews whose primaries are healthy collapse into one line (up to 15 IDs). The push summary gives the count and the next due date. The repeat hash includes each source's crossed threshold (and whether it is at risk), so a new threshold is sent once and an unchanged one is not resent.
+- **Dashboard.** The **Reviewed backups** table lists the whole inventory by due date, with the packet in each row.
+
+Renewal is human. Re-read the official pages, confirm the rule still stands, then move `reviewedAt` (for local calendars, in `lib/local-reviews.json`, re-pinning the digest and fingerprint if anything changed). Nothing advances `reviewedAt` automatically.
+
 ### California verification
 
 On November 23 Pacific time, the local cron and delayed merge loaded all seven existing sources and mapped CARB's November 24 decisions to 31 California counties. The Lake County page displayed the upcoming agricultural and prescribed burn day and left countywide status unconfirmed. CAL FIRE returned an Akamai 403 and its listing remains manual. PFIRS polls after Pacific midnight and again after the deadline for deferred morning decisions. [CARB PFIRS](https://ssl.arb.ca.gov/pfirs/cb3/cb3.php), [CARB decision rules](https://ww2.arb.ca.gov/our-work/programs/agricultural-prescribed-burning/about).

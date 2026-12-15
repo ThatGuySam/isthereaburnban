@@ -15,8 +15,23 @@ export const DEFAULT_STALE_MS = 48 * HOUR_MS;
  * deadline. The next successful check restores the source.
  */
 export const DEFAULT_DROP_MS = 14 * DAY_MS;
-/** Same limit as a reviewed statutory fallback (`statutory-fallback.ts`). No cutoff may run longer. */
-export const MAX_DROP_MS = 180 * DAY_MS;
+/**
+ * How long a dated human review of a standing rule stays valid while an independent copy is
+ * verified live on each poll. `statutory-fallback.ts` serves a reviewed rule for this long and
+ * `review-inventory.ts` counts its reminders down to the same instant.
+ */
+export const REVIEW_INTERVAL_MS = 180 * DAY_MS;
+/**
+ * Shorter cap when the rule is served from the pinned review alone, with no live-verified copy
+ * (for example a blocked publisher and no unblocked mirror). Nothing confirms the rule between reviews.
+ */
+export const PINNED_REVIEW_INTERVAL_MS = 90 * DAY_MS;
+/** Same limit as a reviewed statutory fallback. No cutoff may run longer. */
+export const MAX_DROP_MS = REVIEW_INTERVAL_MS;
+
+/** Instant a review made at `reviewedAt` stops covering its rule: 180 days with a live-verified copy, 90 days from the pinned review alone. */
+export const reviewExpiry = (reviewedAt: string, verifiedCopy: boolean) =>
+  new Date(Date.parse(reviewedAt) + (verifiedCopy ? REVIEW_INTERVAL_MS : PINNED_REVIEW_INTERVAL_MS)).toISOString();
 
 export type DropPolicy = { staleMs?: number; dropAfterMs?: number; ruleReview?: RuleReview };
 

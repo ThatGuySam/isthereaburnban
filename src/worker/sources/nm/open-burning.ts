@@ -40,6 +40,7 @@ const RULES = {
     sourceName: "New Mexico Environment Department (20.2.60 NMAC)",
     sections: ["20.2.60.2", "20.2.60.109", "20.2.60.110", "20.2.60.111"],
     reviewed: "4f75edec5fdfde92749ca7e612a16e6a67509486b0293bad01862deb8c6e2d2d",
+    reviewedAt: STATE_REVIEWED,
     rule: STATE_RULE,
     counties: COUNTIES.filter(({ fips }) => fips !== "35001"),
     hour: 0,
@@ -50,6 +51,7 @@ const RULES = {
     sourceName: "Albuquerque–Bernalillo County Air Quality Control Board (20.11.21 NMAC)",
     sections: ["20.11.21.2", "20.11.21.12", "20.11.21.13", "20.11.21.14"],
     reviewed: "af728e939065404115d814520ce06eadeebaf5d1f8c36431ba2c9e4e97ca4d3c",
+    reviewedAt: "2026-11-24T13:57:35.000Z",
     rule: BERNALILLO_RULE,
     counties: COUNTIES.filter(({ fips }) => fips === "35001"),
     hour: 1,
@@ -91,12 +93,20 @@ async function verifyCountyCode(signal = AbortSignal.timeout(8000)) {
 }
 
 function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
-  const { id, rule, hour, sourceUrl, sourceName } = RULES[jurisdiction];
+  const { id, rule, hour, sourceUrl, sourceName, sections, reviewed, reviewedAt } = RULES[jurisdiction];
+  const copy = jurisdiction === "state" ? STATE_COPY : COUNTY_COPY + "20-11-21-12-NMAC";
   return {
     id, sourceUrl, sourceName, state: rule.state, scope: rule.scope, officialUrl: rule.officialUrl,
     stack: "Administrative code / legacy HTML and calendar", mode: "positive-only", coverage: "restrictions",
     recurring: true,
     cadence: { kind: "daily", zone: rule.zone, hours: [hour] },
+    review: {
+      reviewedAt, file: "nm/open-burning.ts",
+      copy: { id: jurisdiction === "state" ? "nm-nmed-pdf" : "nm-bernalillo-lii", required: true },
+      pinned: `${rule.label}: SRCA sections ${sections.join(", ")} SHA-256 ${reviewed.slice(0, 16)}…; backup ${
+        jurisdiction === "state" ? `NMED PDF SHA-256 ${STATE_DIGEST.slice(0, 16)}…` : "LII copy of 20.11.21.12 NMAC"}`,
+      urls: [sourceUrl, rule.officialUrl, copy],
+    },
     async fetch({ now, monitorRoutes }) {
       const fetchCode = async () => {
         const reply = await fetchSource(sourceUrl, {
@@ -108,7 +118,7 @@ function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
       if (jurisdiction === "bernalillo") {
         const county = RULES.bernalillo;
         return statutoryFailover({
-          now, monitorRoutes, reviewedAt: "2026-11-24T13:57:35.000Z",
+          now, monitorRoutes, reviewedAt,
           primary: { id: "nm-srca-html", fetch: fetchCode, parse: (bytes) => parseNmOpenBurning(bytes, jurisdiction, now) },
           secondary: {
             id: "nm-bernalillo-lii", identity: COUNTY_COPY + "20-11-21-12-NMAC",
@@ -120,7 +130,7 @@ function ruleSource(jurisdiction: keyof typeof RULES): ActiveSource {
       }
       const state = RULES.state;
       return statutoryFailover({
-        now, monitorRoutes, reviewedAt: STATE_REVIEWED,
+        now, monitorRoutes, reviewedAt,
         primary: { id: "nm-srca-html", fetch: fetchCode, parse: (bytes) => parseNmOpenBurning(bytes, "state", now) },
         // Required live copy: no tertiary, so an unavailable or unmatched PDF ends the poll.
         secondary: {

@@ -88,6 +88,14 @@ export function dashboardHtml(nonce: string): string {
     <tbody id="source-health"></tbody>
   </table>
   </div>
+  <h3 id="reviews-heading">Reviewed backups</h3>
+  <p id="review-summary">Loading…</p>
+  <div class="scroll" role="region" aria-labelledby="reviews-heading" tabindex="0">
+  <table>
+    <thead><tr><th>Source</th><th>Review due</th><th>Reminder</th><th>Reviewed</th><th>Now</th><th>Review packet</th></tr></thead>
+    <tbody id="review-inventory"></tbody>
+  </table>
+  </div>
   <h3>Dead letters</h3>
   <ul id="dead-letters"></ul>
   <p class="message" id="pipeline-message" role="status"></p>

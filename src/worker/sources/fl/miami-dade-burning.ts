@@ -2,7 +2,7 @@ import { US_ZONES } from "../lib/dates";
 import { extractHtml } from "../lib/html";
 import { statutoryFailover } from "../statutory-fallback";
 import { getText } from "../lib/http";
-import type { ActiveSource } from "../types";
+import type { ActiveSource, ReviewDeclaration } from "../types";
 
 const URL = "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214";
 const META = {
@@ -28,13 +28,19 @@ function residentialRestriction(now: Date) {
   }];
 }
 
+// County permit guidance captured in docs/research/coverage/sources.json, reviewed Nov 24.
+const REVIEW: ReviewDeclaration = {
+  reviewedAt: "2026-11-24T00:00:00.000Z",
+  pinned: "Residential yard debris burning prohibited: the exact sentence \"Residential property owners are prohibited from burning residential trash, …\" on the county permit page",
+  urls: [URL], file: "fl/miami-dade-burning.ts",
+};
+
 export const flMiamiDadeResidentialBurning: ActiveSource = {
-  ...META, mode: "positive-only", coverage: "restrictions", recurring: true,
+  ...META, mode: "positive-only", coverage: "restrictions", recurring: true, review: REVIEW,
   cadence: { kind: "daily", zone: US_ZONES.Eastern, hours: [9] },
   async fetch({ now, monitorRoutes }) {
     return statutoryFailover({
-      // County permit guidance captured in docs/research/coverage/sources.json, reviewed Nov 24.
-      now, monitorRoutes, reviewedAt: "2026-11-24T00:00:00.000Z",
+      now, monitorRoutes, reviewedAt: REVIEW.reviewedAt,
       primary: {
         id: "miami-dade-permit",
         fetch: () => getText(URL, { headers: { accept: "text/html" }, maxBytes: 250_000 }),

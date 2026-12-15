@@ -40,7 +40,34 @@ export type ActiveSource = Metadata & {
   staleMs?: number;
   /** Public reporting cutoff after the last successful check. Default 14 days, capped at the 180-day review limit. */
   dropAfterMs?: number;
+  /** Dated human review behind this source's reviewed fallback, inventoried for expiry reminders (`review-inventory.ts`). */
+  review?: ReviewDeclaration;
   fetch(context: { now: Date; monitorRoutes?: (routes: RouteHealth[]) => void; validators?: Validators; lastSuccessfulAt?: string }): Promise<SourceResult>;
+};
+
+/**
+ * A dated review that lets a reviewed fallback serve while the publisher is unreachable. It expires
+ * 180 days after `reviewedAt`. Renewal is human: re-read the official pages, then move `reviewedAt`.
+ */
+export type ReviewDeclaration = {
+  /** Must equal the `reviewedAt` the source passes to `statutoryFailover`. */
+  reviewedAt: string;
+  /** What the review pinned: the rule and the digest, section or document it was checked against. */
+  pinned: string;
+  /** Official pages to re-read when renewing. */
+  urls: readonly string[];
+  /**
+   * Route id of an independent copy verified live against its digest. A matching copy keeps the
+   * review valid for 180 days; the pinned review alone gets 90 (`shared/evidence.ts`). `required`
+   * when there is no pinned tertiary, so the source fails instead of serving an unverified review.
+   */
+  copy?: { id: string; required: boolean };
+  /** Repository file (under src/worker/sources) that holds `reviewedAt`, and the captured fixture if one exists. */
+  file: string;
+  fixture?: string;
+  /** Local MM-DD seasons the rule restricts. A season that begins before expiry moves the reminder to its start. */
+  seasons?: readonly (readonly [start: string, end: string])[];
+  zone?: string;
 };
 
 export type ManualSource = Metadata & {
