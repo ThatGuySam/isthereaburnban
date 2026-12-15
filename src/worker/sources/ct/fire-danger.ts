@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { countiesInState } from "../../counties";
 import { localClock, localDayWindow, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { extractHtml } from "../lib/html";
-import { getText } from "../lib/http";
+import { BlockedError, getText } from "../lib/http";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -77,10 +77,16 @@ export const ctDeepFireDanger: ActiveSource = {
   async fetch({ now }) {
     const read = async (headers: HeadersInit) => {
       const html = await getText(META.sourceUrl, { headers, maxBytes: 64_000, attempts: 1 });
-      if (/the requested URL was rejected/i.test(html)) throw new Error("Connecticut DEEP: origin rejected the report request");
+      const blocked = (reason: string) => new BlockedError(META.sourceUrl, 200, `Connecticut DEEP: ${reason}`);
+      if (/the requested URL was rejected/i.test(html)) throw blocked("origin rejected the report request");
       // The gateway also adds its script to real reports. Only a page without the report is a challenge.
       if (!html.includes(HEADING) && /\/TSPD\/|<APM_DO_NOT_TOUCH>/i.test(html)) {
-        throw new Error("Connecticut DEEP: gateway returned a script challenge without the report");
+        throw blocked("gateway returned a script challenge without the report");
+      }
+      // Seen from Cloudflare Worker egress since at least Dec 14: HTTP 200, a gateway cookie and a
+      // generic "Page Not Found" body, while other clients get the report at the same moment.
+      if (!html.includes(HEADING) && /<title>\s*Page Not Found\s*<\/title>/i.test(html)) {
+        throw blocked("gateway served a Page Not Found page instead of the report");
       }
       return parseCtFireDanger(html, now);
     };
@@ -90,7 +96,9 @@ export const ctDeepFireDanger: ActiveSource = {
       try {
         return { rows: await read({ accept: "text/html, application/xhtml+xml;q=0.9", referer: META.officialUrl, "cache-control": "no-cache" }) };
       } catch (second) {
-        throw new Error(`Connecticut DEEP report unavailable after same-day retry (${String(first)}; ${String(second)})`);
+        const detail = `report unavailable after same-day retry (${String(first)}; ${String(second)})`;
+        if (first instanceof BlockedError && second instanceof BlockedError) throw new BlockedError(META.sourceUrl, 200, `Connecticut DEEP ${detail}`);
+        throw new Error(`Connecticut DEEP ${detail}`);
       }
     }
   },

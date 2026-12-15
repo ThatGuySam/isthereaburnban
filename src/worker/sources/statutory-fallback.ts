@@ -29,6 +29,13 @@ export type LivePath<T> = {
   fetch: () => Promise<T>;
   /** Runs outside the failover boundary: a parse error or changed rule never fails over. */
   parse: (data: T) => Promise<CountyStatus[]> | CountyStatus[];
+  /**
+   * Other live pages from the same publisher, tried in order only when `fetch` is unavailable
+   * (for example an agency site that refuses Cloudflare Worker egress). Their data goes through
+   * the same `parse`, so a changed rule on an alternate still throws. An alternate that cannot be
+   * read just moves on, and the primary's failure stays visible in route health.
+   */
+  alternates?: { id: string; fetch: () => Promise<T> }[];
 };
 
 /** Result of checking an independent copy against its reviewed digest. */
@@ -89,10 +96,23 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
     }
     live = { kind: "unavailable", reason: error };
   }
+  let served = primary.id;
+  if (live.kind === "unavailable" && primary.alternates?.length) {
+    routes.push({ id: primary.id, status: "unavailable" });
+    for (const alternate of primary.alternates) {
+      try {
+        live = { kind: "fetched", data: await alternate.fetch() };
+        served = alternate.id;
+        break;
+      } catch (error) {
+        routes.push({ id: alternate.id, status: isSourceUnavailable(error) ? "unavailable" : "invalid" });
+      }
+    }
+  }
   if (live.kind === "fetched") {
     try {
       const rows = await primary.parse(live.data);
-      routes.push({ id: primary.id, status: "ok" });
+      routes.push({ id: served, status: "ok" });
       if (plan.monitorRoutes && secondary) {
         // A failed probe must never discard a verified primary result.
         let verdict: CopyVerdict;
@@ -102,13 +122,13 @@ export async function statutoryFailover<T>(plan: StatutoryFailover<T>): Promise<
       }
       return { rows, routes };
     } catch (error) {
-      routes.push({ id: primary.id, status: error instanceof RuleChangedError ? "changed" : "invalid" });
+      routes.push({ id: served, status: error instanceof RuleChangedError ? "changed" : "invalid" });
       // A later outage must not reinstate a rule after an unreadable live edition.
       if (error instanceof RuleChangedError) throw error;
       throw new RuleChangedError(error instanceof Error ? error.message : String(error), { cause: error });
     }
   }
-  routes.push({ id: primary.id, status: "unavailable" });
+  if (!primary.alternates?.length) routes.push({ id: primary.id, status: "unavailable" });
   const { reason } = live;
 
   if (secondary) {
