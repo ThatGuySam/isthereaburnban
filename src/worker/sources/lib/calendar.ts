@@ -56,6 +56,19 @@ export function calendarDayWindows(rule: CalendarRule, now: Date) {
   return windowsOn(rule, localClock(now, rule.zone).date);
 }
 
+/**
+ * Between seasons, the UTC start of the latest season that has begun; null while a season is
+ * running. A publisher that maintains its feed only in season must have edited it since then.
+ */
+export function offSeasonSince(rule: CalendarRule, now: Date): string | null {
+  const { date } = localClock(now, rule.zone);
+  if (!rule.seasons?.length || rule.effectiveDates || inSeason(rule, date)) return null;
+  const year = Number(date.slice(0, 4));
+  const day = date.slice(5);
+  const latest = rule.seasons.map(([start]) => `${start <= day ? year : year - 1}-${start}`).sort().at(-1)!;
+  return localDayWindow(latest, rule.zone).validFrom;
+}
+
 function windowsOn(rule: CalendarRule, date: string) {
   if (!inSeason(rule, date)) return [];
   const hours = hoursOn(rule, date);

@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
+import { classifyFailure } from "../failure";
 import { mergeSources } from "../merge";
 import { mtPermitPortals } from "./permit-portal";
 
@@ -78,18 +79,40 @@ test("the winter fallback rejects changes, other permit choices and menus outsid
     .rejects.toThrow("invalid county");
 });
 
-test("blank, stale and inconsistent county menus still fail closed", async () => {
-  const mineral = winterMenu("Mineral", "")
-    .replace("<form>", '<form><span class="option-choice-title">Hazard Reduction Agreements</span>');
-  await expect(entry("mineral").parse(mineral, winter)).rejects.toThrow("missing current status");
-  const examples = [
-    ["madison", "Madison", "The 2025 burn season has ended. The 2026 burn season will begin on March 1, 2026. You may purchase your 2026 burn permit starting January 1, 2026. When burning between December 1st through February 28/29th, you must follow the Winter Burn Instructions from the Montana Department of Environmental Quality (DEQ) prior to burning."],
-    ["missoula", "Missoula", "The 2026 burn season has ended. The 2026 burn season will begin on March 1, 2026. You may purchase your 2026 burn permit starting January 1, 2026."],
-    ["deer-lodge", "Anaconda-Deer Lodge", "The 2026 burn season has ended. Burning is currently prohibited within the county. The 2026 burn season will begin on March 1, 2026 at 6am. You may purchase your 2026 burn permit starting March 1, 2026."],
-  ];
-  for (const [id, county, notice] of examples) {
-    await expect(entry(id).parse(winterMenu(county, notice), winter)).rejects.toThrow("missing current status");
+const live = (id) => readFileSync(new URL(`./fixtures/permit-${id}-2026-12-14.html`, import.meta.url), "utf8");
+const december14 = new Date("2026-12-14T17:00:00Z");
+
+test("blank and past-season winter notices stay unknown as expired publisher reports", async () => {
+  // Captured December 14: Mineral's notice is blank; the others name seasons that already began or ended.
+  const expected = {
+    mineral: "blank season notice",
+    madison: "(ended 2025, begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
+    missoula: "(begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
+    "deer-lodge": "(begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
+  };
+  for (const [id, detail] of Object.entries(expected)) {
+    const { parse, source } = entry(id);
+    const error = await parse(live(id), december14).catch((reason) => reason);
+    expect(error.message).toStartWith("Expired publisher report: Montana permit service: ");
+    expect(error.message).toContain(detail);
+    expect(classifyFailure(error, source)).toBe("stale-report");
   }
+});
+
+test("a winter notice whose years match the local season closes seasonal permits", async () => {
+  const rows = await entry("ravalli").parse(live("ravalli"), december14);
+  expect(rows).toMatchObject([{ label: "County burn permit season closed", scopeNote: "Seasonal burn permits in Ravalli County" }]);
+  // The same Missoula template, once the publisher rolls its years forward.
+  const corrected = live("missoula").replace("The 2026 burn season will begin on March 1, 2026. You may purchase your 2026 burn permit starting January 1, 2026.",
+    "The 2027 burn season will begin on March 1, 2027. You may purchase your 2027 burn permit starting January 1, 2027.");
+  expect(await entry("missoula").parse(corrected, december14)).toMatchObject([{ status: "restricted", label: "County burn permit season closed" }]);
+  expect(await entry("missoula").parse(corrected, new Date("2027-01-10T17:00:00Z"))).toHaveLength(1);
+  // Unrecognized sentences, missing start dates and permit choices still need review.
+  for (const html of [
+    corrected.replace("January 1, 2027.", "January 1, 2027. A new emergency order applies."),
+    corrected.replace(" The 2027 burn season will begin on March 1, 2027.", ""),
+    corrected.replace("Select a different county", "Activate a permit"),
+  ]) await expect(entry("missoula").parse(html, december14)).rejects.toThrow("missing current status");
 });
 
 test("the portal parser rejects mixed statuses, missing sections, county mix-ups and new restriction shapes", async () => {

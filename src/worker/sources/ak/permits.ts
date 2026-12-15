@@ -1,5 +1,6 @@
 import type { CountyStatus } from "../../../shared/types";
 import { COUNTY_BY_FIPS } from "../../counties";
+import { CALENDAR_RULES, offSeasonSince } from "../lib/calendar";
 import { arcgisUrl, codedDomains, dataLastEditDate, layerMetadata, queryArcgis, type LayerMetadata } from "../lib/arcgis";
 import { expiredReport, reportWindow, US_ZONES } from "../lib/dates";
 import { pacedTextReader } from "../lib/http";
@@ -32,14 +33,8 @@ export function parseAlaskaPermitZones(metadata: LayerMetadata, features: Record
   }
   if (features.length !== ZONES.size) throw new Error("Alaska Forestry: changed permit zone inventory");
 
-  // The publisher exposes a layer edit date and no per-zone decision timestamp.
-  const edited = dataLastEditDate(metadata);
-  const report = reportWindow(edited, now, MAX_EDIT_AGE_MS);
-  if (!report) throw expiredReport(edited, now, MAX_EDIT_AGE_MS, `Alaska Forestry: stale or undated permit zone report${edited ? ` (layer edit ${edited})` : ""}. Check your area Forestry office.`);
-
-  const checked = now.toISOString();
   const seen = new Set<number>();
-  const rows: CountyStatus[] = [];
+  const restricted: { zone: (typeof zoneCounties)[number]; closure: boolean; link: string }[] = [];
   for (const { FID, Name, GlobalID, Shape__Area, Shape__Length, BurnPermitLink, Status } of features) {
     const zone = typeof FID === "number" ? ZONES.get(FID) : undefined;
     if (!zone || seen.has(zone.id) || zone.name !== Name || zone.globalId !== GlobalID ||
@@ -54,7 +49,26 @@ export function parseAlaskaPermitZones(metadata: LayerMetadata, features: Record
     if (Status === null || Status === 0 || Status === 4) continue;
     if (Status !== 1 && Status !== 2) throw new Error(`Alaska Forestry: unknown permit status for ${zone.name}`);
 
-    const closure = Status === 1;
+    restricted.push({ zone, closure: Status === 1, link: BurnPermitLink });
+  }
+
+  // The publisher exposes a layer edit date and no per-zone decision timestamp.
+  const edited = dataLastEditDate(metadata);
+  const report = reportWindow(edited, now, MAX_EDIT_AGE_MS);
+  if (!report) {
+    // DNR maintains this map only in the statutory permit season, so the layer sits unedited between
+    // seasons. A dormant layer that was kept during the latest season and shows no closure or
+    // suspension has nothing current to publish. That is not a clearance: positive-only rows never
+    // mark a county clear, and a dormant closure code, an in-season gap or an abandoned layer still fail.
+    const dormantSince = offSeasonSince(CALENDAR_RULES.AK, now);
+    const editedAt = edited ? Date.parse(edited) : NaN;
+    if (dormantSince && editedAt >= Date.parse(dormantSince) && editedAt <= now.getTime() && !restricted.length) return [];
+    throw expiredReport(edited, now, MAX_EDIT_AGE_MS, `Alaska Forestry: stale or undated permit zone report${edited ? ` (layer edit ${edited})` : ""}. Check your area Forestry office.`);
+  }
+
+  const checked = now.toISOString();
+  const rows: CountyStatus[] = [];
+  for (const { zone, closure, link } of restricted) {
     for (const fips of zone.countyFips) {
       const county = COUNTY_BY_FIPS.get(fips);
       if (county?.state !== META.state) throw new Error(`Alaska Forestry: invalid mapped FIPS ${fips}`);
@@ -66,7 +80,7 @@ export function parseAlaskaPermitZones(metadata: LayerMetadata, features: Record
           ? "Check the area’s Forestry office for the closure boundary and approved devices."
           : "Burning that requires a state permit is suspended in this zone. Check the area’s Forestry office for current limits.",
         checked, since: null, expires: null,
-        sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: BurnPermitLink,
+        sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: link,
       });
     }
   }
