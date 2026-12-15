@@ -132,7 +132,8 @@ export function verifySender(headers: Header[], envelopeFrom: string): string | 
   const value = first[0] === "arc-authentication-results" ? first[1].replace(/^\s*i=1\s*;\s*/i, "") : first[1];
   if (!/^mx\.cloudflare\.net\b/i.test(value.trim())) return "topmost authentication results are not Cloudflare's";
   const spf = /\bspf=pass\b[^;]*?\bsmtp\.mailfrom=([^\s;]+)/i.exec(value);
-  const dkim = [...value.matchAll(/\bdkim=pass\b[^;]*?\bheader\.d=([^\s;]+)/gi)].map((m) => m[1].toLowerCase());
+  // Cloudflare names the signer as header.d=domain or (as for list.ct.gov) header.i=@domain.
+  const dkim = [...value.matchAll(/\bdkim=pass\b[^;]*?\bheader\.(?:d=|i=[^@\s;]*@)([^\s;]+)/gi)].map((m) => m[1].toLowerCase());
   if ((spf && ctGov(domainOf(spf[1].includes("@") ? spf[1] : `x@${spf[1]}`))) || dkim.some(ctGov)) return null;
   return "neither SPF nor DKIM passed for ct.gov";
 }

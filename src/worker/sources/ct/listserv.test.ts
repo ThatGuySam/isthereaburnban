@@ -123,6 +123,11 @@ test("sender verification needs list.ct.gov envelope plus Cloudflare SPF or ct.g
   const headers = (value) => [["arc-authentication-results", value]];
   expect(verifySender(headers(AUTH.slice(AUTH.indexOf(":") + 2)), LIST_ENVELOPE)).toBeNull();
   expect(verifySender([["authentication-results", "mx.cloudflare.net; spf=pass smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE)).toBeNull();
+  // Shape of the real LISTSERV welcome received 2026-12-15: DKIM names header.i, and the first SPF pass is for the HELO.
+  const real = "mx.cloudflare.net; dkim=pass header.i=@list.ct.gov header.s=default header.b=zvpGV4lH; dmarc=pass header.from=list.ct.gov policy.dmarc=quarantine; spf=pass (mx.cloudflare.net: domain of postmaster@EGTMail.ct.gov designates 159.247.72.109 as permitted sender) smtp.helo=EGTMail.ct.gov; spf=pass (mx.cloudflare.net: domain of owner-DEEP_FORESTFIREDANGER@LIST.CT.GOV designates 159.247.72.109 as permitted sender) smtp.mailfrom=owner-DEEP_FORESTFIREDANGER@LIST.CT.GOV";
+  expect(verifySender([["arc-authentication-results", `i=1; ${real}`], ["authentication-results", real]], LIST_ENVELOPE)).toBeNull();
+  expect(verifySender([["authentication-results", real.replace(/; spf=pass \(mx[^;]*smtp\.mailfrom=\S+$/, "")]], LIST_ENVELOPE)).toBeNull();
+  expect(verifySender([["authentication-results", "mx.cloudflare.net; dkim=pass header.i=@evil.example; spf=none smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE)).toContain("neither");
   expect(verifySender([["authentication-results", "mx.cloudflare.net; dkim=pass header.d=evil.example; spf=softfail smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE))
     .toContain("neither");
   expect(verifySender([["authentication-results", "mx.example.net; spf=pass smtp.mailfrom=list.ct.gov"]], LIST_ENVELOPE)).toContain("not Cloudflare's");
