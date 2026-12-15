@@ -9,6 +9,11 @@ import reviews from "./local-reviews.json";
 const sources = new Map(SOURCES.map(source => [source.id, source]));
 const now = new Date("2026-12-14T16:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
+const backups = {
+  "wi-racine-city-burning-rule": "racine-fire-faq",
+  "va-james-city-local-rule": "jcc-code-9-3",
+  "va-roanoke-city-local-rule": "roanoke-parks-burning-guide",
+};
 
 test("every local backup reproduces its publisher capture with restricted rows and a bounded warning", async () => {
   const fetch = spyOn(globalThis, "fetch");
@@ -25,7 +30,7 @@ test("every local backup reproduces its publisher capture with restricted rows a
       const held = await source.fetch({ now });
       expect(held.fallback, id).toMatchObject({ reviewedAt, reason: expect.stringContaining("403") });
       expect(held.routes, id).toEqual([{ id: "publisher", status: "unavailable" },
-        ...(id === "wi-racine-city-burning-rule" ? [{ id: "racine-fire-faq", status: "unavailable" }] : []),
+        ...(backups[id] ? [{ id: backups[id], status: "unavailable" }] : []),
         { id: "reviewed-local-rule", status: "reviewed" }]);
       expect(held.rows, id).toEqual(live.rows.map(row => ({
         ...row, status: "restricted", note: expect.stringContaining(row.note + " Current guidance could not be verified."),

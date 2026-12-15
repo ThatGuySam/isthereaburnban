@@ -111,7 +111,7 @@ const rules: readonly LocalRule[] = [
   {
     id: "siskiyou-local-permits", counties: ["Siskiyou"],
     sourceName: "Siskiyou County Air Pollution Control District", stack: "CivicPlus / Drupal HTML",
-    url: "https://www.siskiyoucounty.gov/airpollution/page/burn-day-information", fixture: "siskiyou-now-rule.html",
+    url: "https://www.siskiyoucounty.gov/914/Burn-Day-Information", fixture: "siskiyou-now-rule.html",
     review: { kind: "html", selector: "p", startsWith: "Before you burn check with your local Fire Official or City Hall", digest: "764dcdc1c5517793ee0387abbc87d11e261dab692ede6c318e5783b4d8b94d9c" },
     label: "Local restrictions on residential open burning",
     scopeNote: "Siskiyou County communities listed on the air district's burn information page",

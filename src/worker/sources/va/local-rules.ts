@@ -1,6 +1,9 @@
 import { COUNTY_BY_FIPS } from "../../counties";
 import { US_ZONES } from "../lib/dates";
+import { reviewedHtmlDigest } from "../lib/html";
+import { getText } from "../lib/http";
 import { reviewedLocalCalendar, type LocalCalendarEvidence, type LocalCalendarRule } from "../lib/local-calendar";
+import { monitorPdf } from "../lib/pdf";
 
 type Site = LocalCalendarRule & {
   id: string;
@@ -11,7 +14,12 @@ type Site = LocalCalendarRule & {
   sourceUrl: string;
   officialUrl?: string;
   review: LocalCalendarEvidence;
+  secondary?: Parameters<typeof reviewedLocalCalendar>[0]["secondary"];
 };
+
+// Unchallenged official copies, checked while the CivicPlus primaries are challenged (December 15).
+const jccCode = "https://online.encodeplus.com/regs/jamescitycounty-va/doc-view.aspx?ajax=0&secid=1332";
+const roanokeGuide = "https://www.playroanoke.com/wp-content/uploads/2023/05/Open-burning-and-Outdoor-Fireplace-Regulations.pdf";
 
 const sites: readonly Site[] = [
   {
@@ -75,6 +83,17 @@ const sites: readonly Site[] = [
     label: "Fire permits required for specified burns",
     scopeNote: "Covered bonfire, open-debris, agricultural and forestry burns in James City County",
     note: "The county requires a Fire Department permit for covered bonfires, open burning of debris and agricultural or forest-management burns.",
+    secondary: {
+      id: "jcc-code-9-3", identity: "https://online.encodeplus.com/regs/jamescitycounty-va/doc-viewer.aspx?secid=1332",
+      label: "Fire permits required for specified burns",
+      note: "County Code section 9-3 requires a fire official permit for land-clearing debris burns, agricultural and forest-management burns and bonfires.",
+      changedMessage: "James City County Code section 9-3 changed",
+      async verify(signal) {
+        const page = await getText(jccCode, { signal, attempts: 1, maxBytes: 300_000, headers: { accept: "text/html" } });
+        return await reviewedHtmlDigest(page, "#secid-1332", "Sec. 9-3.", true)
+          === "e0d14c46811c14d177084ae36a988f845869c034f9dedca7e36ef908d2db1956" ? "match" : "differs";
+      },
+    },
   },
   {
     id: "king-george", fips: "51099", scope: "county", stack: "CivicPlus / recurring rule",
@@ -479,6 +498,17 @@ const sites: readonly Site[] = [
     label: "Bonfires and specified burns require permits",
     scopeNote: "City of Roanoke",
     note: "The city requires a Fire Marshal permit and inspection for covered bonfires and specified silvicultural, range, wildlife management and pest-control fires.",
+    secondary: {
+      id: "roanoke-parks-burning-guide", identity: roanokeGuide,
+      label: "Open burning requires a Fire Marshal permit",
+      note: "City guidance prohibits open burning without a Fire Marshal's Office permit, except qualifying recreational fires, portable outdoor fireplaces and cooking fires.",
+      changedMessage: "City of Roanoke open-burning guidance changed",
+      async verify(signal) {
+        const copy = await monitorPdf(roanokeGuide, undefined, signal);
+        if (copy.notModified) return "unverified";
+        return copy.document.sha256 === "2f3c5d9e59406031442c5d26f204e9bca0e066bdc3e8a0952a3badab8c11d3ee" ? "match" : "differs";
+      },
+    },
   },
   {
     id: "waynesboro", fips: "51820", scope: "part", stack: "CivicPlus PDF / recurring rule",
@@ -555,14 +585,14 @@ const sites: readonly Site[] = [
 ];
 
 export const vaLocalCalendars = sites.map((site, index) => {
-  const { id, fips, scope, stack, sourceName, sourceUrl, officialUrl = sourceUrl, review, ...rule } = site;
+  const { id, fips, scope, stack, sourceName, sourceUrl, officialUrl = sourceUrl, review, secondary, ...rule } = site;
   const county = COUNTY_BY_FIPS.get(fips);
   if (county?.state !== "VA") throw new Error(`Unknown Virginia locality ${fips}`);
   return {
     id, fips, kind: review.kind,
     ...reviewedLocalCalendar({
       publisher: { id: `va-${id}-local-rule`, state: county.state, scope, stack, sourceName, sourceUrl, officialUrl },
-      counties: [county], rule, review, zone: US_ZONES.Eastern, hour: (index * 5) % 24,
+      counties: [county], rule, review, secondary, zone: US_ZONES.Eastern, hour: (index * 5) % 24,
     }),
   };
 });

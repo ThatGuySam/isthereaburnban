@@ -45,7 +45,7 @@ Publisher captures are from November 25, 2026 UTC. The HTML retains the relevant
 | `georgetown-yard-waste.html` | [GET](https://www.georgetown-mi.gov/m/faq?cat=22) | 19:08:55 |
 | `denton-open-ground-burning.html` | [GET](https://ecode360.com/7614744) | 18:49:47 |
 | `saginaw-recreational-fire.pdf` | [GET](https://www.saginaw-mi.com/DocumentCenter/View/287/Outdoor-Recreational-Burn-Permit-Application-PDF) | 18:59:49 |
-| `ssesa-open-burning.html` | [GET](https://perryareafirerescue.com/burning-regulations/) | 18:50:57 |
+| `ssesa-open-burning.html` | [GET](https://perryareafirerescue.com/services/) (moved from /burning-regulations/, now 404) | 2026-12-15 05:00 |
 | `marine-city-area-permits.html` | [GET](https://mcafa.org/burn-permits/) | 18:55:37 |
 | `constantine-leaf-burning.html` | [GET](https://constantinemi.com/village-staffcouncil/fire-department/burn-permits/) | 19:07:23 |
 | `mayville-permit.html` | [GET](https://villageofmayville.org/burnpermit/) | 19:10:10 |

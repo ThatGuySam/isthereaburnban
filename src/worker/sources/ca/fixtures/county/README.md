@@ -46,7 +46,7 @@ Sacramento's season-history JSON ties each code to a Pacific calendar date. The 
 | sierra-faq-rule.html | 20:22:14 | [Northern Sierra Burning FAQ](https://www.nsaqmdca.gov/burning-faq) |
 | sierra-rule.html | 20:08:51 | [Northern Sierra Burn Day Status](https://www.nsaqmdca.gov/burn-day-status) |
 | shasta-rule.html | 20:08:51 | [Shasta County Fire Burn Permits](https://shastacountyfire.org/burn-permits/) |
-| siskiyou-now-rule.html | 20:17:13 | [Siskiyou County Burn Day Information](https://www.siskiyoucounty.gov/airpollution/page/burn-day-information) |
+| siskiyou-now-rule.html | 2026-12-15 04:58 | [Siskiyou County Burn Day Information](https://www.siskiyoucounty.gov/914/Burn-Day-Information) (moved from /airpollution/page/burn-day-information, now 404) |
 | modoc-rule.html | 20:16:10 | [Modoc Rule 4.3](https://ww2.arb.ca.gov/sites/default/files/classic/technology-clearinghouse/rules/RuleID1721.html) |
 | eldor-rule.html | 20:08:52 | [El Dorado County burn day and permits](https://www.eldoradocounty.ca.gov/Services/Burn-Day) |
 | lake-fire-rule.html | 20:22:14 | [South Lake County Fire residential permit](https://www.southlakecountyfire.org/residential-burn-permit) |
