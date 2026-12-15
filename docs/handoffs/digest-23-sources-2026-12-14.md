@@ -25,3 +25,8 @@ run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/r
 Each agent appends its result below.
 
 ## Results
+
+### F NM/FL (nm-bernalillo-open-burning, nm-nmed-open-burning, fl-miami-dade-residential-burning)
+
+Root cause: the primaries are bot-blocked (SRCA returns 403 everywhere, including tiki; Miami-Dade's Cloudflare challenge hits Worker egress only). All three reviewed backups were serving (LII sections, NMED PDF, pinned county review), but the digest counted any `head.error` older than 7 days as failing. No better official unblocked source exists (details in `docs/fetchers-log.md`, Dec 14 entry). Fix: the monitor digest now splits sources whose last poll served a `reviewed` route inside the review window into `digest.onBackup` ("primaries failing for more than 7 days while a reviewed backup serves", with review expiry). Coverage still shows the primary failure. Review windows expire 2027-05-23; renew the reviews before then.
+

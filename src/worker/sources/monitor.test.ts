@@ -5,7 +5,7 @@ import { pipelineStatus, runSourceMonitor } from "./monitor";
 import { row, sandbox, source } from "./pipeline-test-fixtures";
 import { HOUR_MS } from "./schedule";
 import { pollSource } from "./state";
-import { RuleChangedError } from "./statutory-fallback";
+import { RuleChangedError, statutoryFailover } from "./statutory-fallback";
 
 const initial = Date.parse("2026-11-23T17:07Z");
 const nextHour = initial + HOUR_MS;
@@ -162,6 +162,32 @@ test("the daily ops digest shows every overdue source and compares the whole lis
   expect(await check(box, [], 49)).toBe(true);
   expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 0, sources: [] });
   expect(await check(box, [], 73)).toBe(false);
+});
+
+test("a blocked primary served by a reviewed backup gets its own digest line, and a lapsed backup rejoins the failing list", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  let backup = true;
+  const pinned = source("pinned", async ({ now, monitorRoutes }) => statutoryFailover({
+    now, monitorRoutes, reviewedAt: new Date(at(-9 * 24)).toISOString(),
+    primary: { id: "live", fetch: async () => { throw new BlockedError("https://www.example.gov/feed", 403, "Cloudflare challenge"); }, parse: () => [] },
+    secondary: { id: "copy", identity: "https://copy.example/rule", changedMessage: "copy changed",
+      verify: async () => { if (!backup) throw new BlockedError("https://copy.example/rule", 403, "Forbidden"); return "match"; } },
+    reviewedRows: () => [{ ...row("restricted", now.toISOString()), standing: true }],
+  }), { mode: "positive-only", recurring: true });
+  const plain = source("plain", async () => { throw new Error("Changed markup"); }, { mode: "positive-only" });
+  for (const src of [pinned, plain]) await poll(box, src, at(-8 * 24));
+  await poll(box, pinned, at(-1));
+  expect(await check(box, [pinned, plain], 0)).toBe(true);
+  const reviewBy = new Date(at(-9 * 24) + 180 * 86_400_000).toISOString().slice(0, 10);
+  expect(notices(box)[0].pipeline.digest).toEqual({ count: 1, sources: ["plain (parse)"],
+    onBackup: [`pinned (blocked); review expires ${reviewBy}`] });
+
+  backup = false;
+  await poll(box, pinned, at(23));
+  expect(await check(box, [pinned, plain], 24)).toBe(true);
+  const { digest } = notices(box)[1].pipeline;
+  expect(digest).toEqual({ count: 2, sources: [expect.stringMatching(/^pinned \(/), "plain (parse)"] });
 });
 
 test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
