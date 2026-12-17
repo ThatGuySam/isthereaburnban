@@ -1,0 +1,11 @@
+2026-12-10T08:05:10.102825Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-10T08:05:10.102990Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
+2026-12-10T08:05:11.025243Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-10T08:05:11.025322Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
+2026-12-10T08:10:52.466288Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /home/tiki/Code/.itabb-wp-c/ops/tiki/runtime.test.ts:
+    expect(calls.not.toContain("write-tree");
+    expect(existsSync(readFileSync(join(fixture.root, "builder-path"), "utf8"))).toBe(false);
+  } finally {
+    fixture.cleanup();
+2026-12-10T08:14:15.445468Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /home/tiki/Code/.itabb-wp-c/ops/tiki/runtime.test.ts:
+  status) printf '%s\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;

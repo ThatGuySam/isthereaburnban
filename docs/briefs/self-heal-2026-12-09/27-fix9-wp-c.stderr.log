@@ -1,0 +1,4 @@
+2026-12-10T14:09:51.411981Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-10T14:09:51.412303Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
+2026-12-10T14:09:52.188157Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-10T14:09:52.188269Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
