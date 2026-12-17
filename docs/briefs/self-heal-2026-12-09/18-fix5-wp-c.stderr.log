@@ -1,0 +1,5 @@
+2026-12-10T08:44:50.250542Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
+2026-12-10T08:44:50.250656Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-10T08:44:51.050458Z  WARN codex_mcp_startup: MCP server unavailable server_name="producthunt" reason="startup still pending; omitted from this turn"
+2026-12-10T08:44:51.212819Z  WARN codex_mcp_startup: MCP server unavailable server_name="cloudflare" reason="authentication required; sign in to the MCP server"
+2026-12-10T08:44:51.212931Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
