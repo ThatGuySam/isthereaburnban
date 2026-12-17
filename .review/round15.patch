@@ -1,0 +1,575 @@
+diff --git a/ops/tiki/README.md b/ops/tiki/README.md
+index 34a0b1a..d2d4ca7 100644
+--- a/ops/tiki/README.md
++++ b/ops/tiki/README.md
+@@ -6,7 +6,7 @@
+ 
+ The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip a pass that already holds the lock. Each pass checks coverage, verifies accepted handoffs and watches for deployment regressions before adopting a saved mq2 job. The runner keeps the job's exports and scratch files until it reaches a terminal state. After an interruption, the runner checks the receipt before cleaning up recorded worktrees and branches or reconciling a landing.
+ 
+-Each pass has a 70-minute deadline and probes at most six handoffs. It takes full sources first, then the oldest failures, with the least recently probed first when failure times match. A new builder requires 67 minutes for the builder, reviewer, gate and a two-minute margin. A deploy starts with at least 55 minutes for its gate and deployment. A time deferral after a build leaves the patch in that pass's directory so a later pass can resume at review or the executed gate without another build.
++Each pass has an 85-minute deadline and probes at most six handoffs. The systemd unit times out at 95 minutes. The runner takes full sources first, then the oldest failures, with the least recently probed first when failure times match. A new builder requires 82 minutes for the builder, reviewer, 40-minute gate and a two-minute margin. A deploy starts with at least 70 minutes for its gate and deployment. Each deploy gate command has a ten-minute timeout. A time deferral after a build leaves the patch in that pass's directory so a later pass can resume at review or the executed gate without another build.
+ 
+ The builder, reviewer and gate runtime limits start at mq2 dispatch. If dispatch time is missing, the runner records when it first sees the job starting or running. The builder launcher also sends a termination signal after 32 minutes, with a ten-second grace before killing the process. Repair and gate jobs can wait in the queue for three minutes of polling per pass. Active jobs keep their receipts. The runner cancels a job still queued after 24 hours and reports it in the local report and next published digest. Jobs paused by an operator stay paused and appear in the digest and `repair status` when the job is at least 24 hours old. The runner polls every ten seconds and allows up to 30 seconds for cancellation to finish. The production deploy command itself remains bounded by the pass deadline.
+ 
+@@ -24,13 +24,13 @@ To inspect the hold, open `git-metadata-hold.json` for the common Git directory
+ 
+ The static gate allows data extensions under `fixtures/` and escalates edits to freshness expressions or their referenced constants. After review, the executed gate compares registered `staleMs` limits and rejects increases or missing limits. It runs the regression test on the original adapter, the project suite (`bun test --path-ignore-patterns='ops/tiki/**'`), TypeScript, the source benchmark and the live check. The deploy gate uses the same project suite. The runner parses the before and after registry files as text. A new literal `mode: "manual"` entry for the affected source, with a reason and `cadence: null`, skips that source's live and freshness checks.
+ 
+-Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the dependency tree. Both gates log the project suite and, on failure, rerun only the failed test files once. The trusted gate writes its outcome outside all writable mounts. The gate shares the host network namespace, so sandboxed code can reach abstract Unix sockets on the host. The freshness snapshot and live `ok` still come from candidate code executed after review. The full suite includes runner tests that start a nested Bubblewrap sandbox on Tiki.
++Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the dependency tree. The trusted gate writes its outcome outside all writable mounts. The gate shares the host network namespace, so sandboxed code can reach abstract Unix sockets on the host. The freshness snapshot and live `ok` still come from candidate code executed after review.
+ 
+ The runner checks for a queued job before retrying an mq2 submission error. Structured agent errors and launcher stderr from runs that never entered a model turn can establish a seat limit. The builder and reviewer share three seat-limit retries per handoff without charging a failed attempt. Further seat limits count toward the usual backoff and escalation. The runner charges a builder attempt to its dispatch date after the job runs. When the launcher itself fails, the runner records a launcher hold without charging an attempt. That hold pauses new builders while coverage, review, gates and landing for saved candidates can proceed. The first two stderr lines appear in local status. Published reports include the hold reason.
+ 
+ After six consecutive repair passes with an mq2 submission error, the runner publishes a `queue` hold. Submissions continue retrying during the hold. The first successful submission clears it. A clean repair pass also clears it after 24 hours without a submission.
+ 
+-When project tests fail twice outside the repair's changed paths and source directories, the executed gate runs those files once against the unmodified base. If the same files fail there, the runner refunds the build attempt, preserves the reviewed patch, and records a `gate` hold. Coverage monitoring continues. A passing `ops/tiki/repair selftest --seat gate` clears the hold so the candidate can resume.
++The executed gate and deploy gate rerun the full filtered project suite once after a failed run. When the executed gate's retry reports failures outside the repair's changed paths and source directories, it runs the full filtered suite against the unmodified base. If the same files fail there, the runner refunds the build attempt, preserves the reviewed patch, and records a `gate` hold. Coverage monitoring continues. A passing `ops/tiki/repair selftest --seat gate` clears the hold so the candidate can resume. Each saved candidate gets one hold, even if the base advances. If its gate fails again, the runner charges the attempt and drops the saved candidate. `ops/tiki/repair retry ID` also drops that handoff's saved candidate and clears its gate hold.
+ 
+ Run `ops/tiki/repair selftest` on Tiki to check the builder, reviewer, and executed gate through mq2. Use `--seat builder|reviewer|gate` to select one. The builder must write a token inside its export and be denied a network request and a read of the main checkout's `package.json`. The read-only reviewer must reject and quote a token from a diff inside its export. The gate appends a comment to the fetcher log in an export of the current base, then runs the project tests, TypeScript and source benchmark. It requires a trusted pass result. The command prints PASS or FAIL for each check and clears a launcher hold after both model seats pass in the same run.
+ 
+diff --git a/ops/tiki/gate-infrastructure.test.ts b/ops/tiki/gate-infrastructure.test.ts
+index 7f212ea..2c289ce 100644
+--- a/ops/tiki/gate-infrastructure.test.ts
++++ b/ops/tiki/gate-infrastructure.test.ts
+@@ -23,6 +23,10 @@ test.each(["shared outside repair", "candidate only", "same source directory"])
+       mkdirSync(dependencies);
+       for (const checkout of [candidate, base]) {
+         put(checkout, "src/worker/sources/registry.ts", "export const SOURCES = [];");
++        put(checkout, "scripts/other.test.ts", `
++          import { test } from "bun:test";
++          test("other", () => console.log("OTHER " + process.cwd().split("/").at(-1)));
++        `);
+         put(checkout, "src/worker/sources/ia/value.ts", `export const value = ${Number(checkout === candidate)};`);
+         put(checkout, failure, `
+           import { test, expect } from "bun:test";
+@@ -43,6 +47,8 @@ test.each(["shared outside repair", "candidate only", "same source directory"])
+       expect(log).toContain("BUDGET candidate");
+       expect(log).not.toMatch(/^error: BASE_HAS_REPAIR$/m);
+       expect(log.match(/^BUDGET base$/gm)?.length ?? 0).toBe(scenario === "same source directory" ? 0 : 1);
++      expect(log.match(/^OTHER base$/gm)?.length ?? 0).toBe(scenario === "same source directory" ? 0 : 1);
++      expect(log.match(/^OTHER candidate$/gm)).toHaveLength(2);
+       expect(existsSync(join(scratch, "trusted/infrastructure"))).toBe(scenario === "shared outside repair");
+       expect(existsSync(join(scratch, "result"))).toBe(false);
+     } finally {
+diff --git a/ops/tiki/gate.test.ts b/ops/tiki/gate.test.ts
+index 74223a6..d52f294 100644
+--- a/ops/tiki/gate.test.ts
++++ b/ops/tiki/gate.test.ts
+@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
+ import { tmpdir } from "node:os";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { allowedPath } from "./gate";
+ import { gateScratch } from "./gate-sandbox";
+ 
+ function withDeployGate(check: (put: (path: string, content: string) => void,
+@@ -30,6 +31,12 @@ function withDeployGate(check: (put: (path: string, content: string) => void,
+   }
+ }
+ 
++test("allowlist rejects nested ops/tiki segments", () => {
++  expect(allowedPath("src/worker/sources/ops/tiki/x.test.ts")).toBe(false);
++  expect(allowedPath("src/worker/sources/ia/ops/tiki")).toBe(false);
++  expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
++});
++
+ test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
+   put("scripts/project.test.ts", 'import { test } from "bun:test"; test("project test", () => console.log("PROJECT_TEST_RAN"));');
+   put("ops/tiki/runner.test.ts", 'throw new Error("RUNNER_TEST_RAN");');
+@@ -40,7 +47,7 @@ test("deploy gate runs project tests outside src and excludes ops/tiki", () => w
+   expect(passed).toBe(true);
+ }));
+ 
+-test.each(["flaky", "persistent", "load error"])("gate reruns only failed files once (%s)", (kind) => withDeployGate((put, run) => {
++test.each(["flaky", "persistent", "load error"])("deploy gate reruns the full suite once (%s)", (kind) => withDeployGate((put, run) => {
+   put("scripts/ok.test.ts", 'import { test } from "bun:test"; test("passes", () => console.log("OTHER_PROJECT_TEST"));');
+   put("scripts/budget.test.ts", `
+     import { test, expect } from "bun:test";
+@@ -54,8 +61,8 @@ test.each(["flaky", "persistent", "load error"])("gate reruns only failed files
+   `);
+   const { log, passed, code } = run();
+   expect(log.match(/^BUDGET_TEST_RUN$/gm)).toHaveLength(2);
+-  expect(log.match(/^OTHER_PROJECT_TEST$/gm)).toHaveLength(1);
+-  expect(log).toContain("$ bun test ./scripts/budget.test.ts");
++  expect(log.match(/^OTHER_PROJECT_TEST$/gm)).toHaveLength(2);
++  expect(log.match(/^\$ bun test --path-ignore-patterns=ops\/tiki\/\*\*$/gm)).toHaveLength(2);
+   expect(passed).toBe(kind === "flaky");
+   expect(code).toBe(kind === "flaky" ? 0 : 1);
+ }));
+diff --git a/ops/tiki/gate.ts b/ops/tiki/gate.ts
+index 7d9daf8..0e73f66 100644
+--- a/ops/tiki/gate.ts
++++ b/ops/tiki/gate.ts
+@@ -72,9 +72,8 @@ function runProjectTests(run: typeof command, cwd: string, timeout: number) {
+   const first = logTestRun(run, cwd, projectTests, timeout);
+   if (first.ok) return { ok: true } as const;
+   const files = failingTestFiles(first);
+-  if (!files.length) return { ok: false, files, reason: "Project test suite failed without identifiable test files" } as const;
+-  console.log("Retrying failed project test files once");
+-  const retry = logTestRun(run, cwd, testFiles(files), timeout);
++  console.log(`Retrying the full project test suite once (initial failures: ${files.join(", ") || "files unidentified"})`);
++  const retry = logTestRun(run, cwd, projectTests, timeout);
+   if (retry.ok) return { ok: true } as const;
+   const failedAgain = failingTestFiles(retry);
+   return { ok: false, files: failedAgain, reason: failedAgain.length
+@@ -97,7 +96,7 @@ export function agentInstructionPath(path: string) {
+ }
+ 
+ export function allowedPath(path: string) {
+-  if (agentInstructionPath(path)) return false;
++  if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
+   const relative = path.replace(/^src\/worker\/sources\//, "");
+   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
+     (relative !== path && !SHARED_CORE.has(relative) &&
+@@ -240,7 +239,7 @@ function testGate(cwd: string, base: string, scratch: string, dependencies: stri
+   if (!suite.ok) {
+     if (!selftest && outsideChangedPaths(suite.files, files.paths)) {
+       console.log("Checking repeated failures on the unmodified base");
+-      const result = logTestRun(sandbox(gateScratch(scratch)), base, testFiles(suite.files), 300_000);
++      const result = logTestRun(sandbox(gateScratch(scratch)), base, projectTests, 300_000);
+       const baseFailures = failingTestFiles(result);
+       if (baseFailures.length === suite.files.length && suite.files.every((file) => baseFailures.includes(file))) {
+         writeFileSync(gateInfrastructureFile(scratch), gateInfrastructureResult, { flag: "wx", mode: 0o600 });
+@@ -286,10 +285,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
+     const [, , , checkout, scratch, dependencies] = process.argv;
+     const sandbox = gateSandbox(scratch, checkout, dependencies, { linked: true });
+     const run: typeof command = (argv, _, options) => command([...sandbox, ...argv], scratch, options);
+-    const suite = runProjectTests(run, checkout, 24 * 60_000);
++    // Leave time for two full suite runs and typecheck within the deploy gate's job limit.
++    const timeout = 10 * 60_000;
++    const suite = runProjectTests(run, checkout, timeout);
+     if (!suite.ok) throw new Error(suite.reason);
+     console.log(`$ ${typecheck.join(" ")}`);
+-    console.log(checkResult(typecheck, run(typecheck, checkout, { timeout: 24 * 60_000 })));
++    console.log(checkResult(typecheck, run(typecheck, checkout, { timeout })));
+     writeFileSync(join(scratch, "result"), "passed\n", { flag: "wx", mode: 0o600 });
+     process.exit(0);
+   }
+diff --git a/ops/tiki/itabb-repair.service b/ops/tiki/itabb-repair.service
+index 73121a3..728018c 100644
+--- a/ops/tiki/itabb-repair.service
++++ b/ops/tiki/itabb-repair.service
+@@ -4,5 +4,5 @@ Description=Repair burn-ban sources on Tiki
+ [Service]
+ Type=oneshot
+ ExecStart=%h/Code/isthereaburnban/ops/tiki/repair run --scheduled
+-TimeoutStartSec=80min
++TimeoutStartSec=95min
+ UMask=0077
+diff --git a/ops/tiki/mq2.test.ts b/ops/tiki/mq2.test.ts
+index 1855cff..2aebccf 100644
+--- a/ops/tiki/mq2.test.ts
++++ b/ops/tiki/mq2.test.ts
+@@ -1,16 +1,27 @@
+ import { expect, test } from "bun:test";
++import { readFileSync } from "node:fs";
+ import { readJobStatus, waitForJob } from "./mq2";
+-import { BUILDER_MINUTES, GATE_MINUTES, REVIEWER_MINUTES } from "./pass";
++import { BUILDER_MINUTES, GATE_MINUTES, PASS_LIMIT, REVIEWER_MINUTES } from "./pass";
+ 
+ const MINUTE = 60_000;
+ 
++test("gate and service budgets cover all checks with margin", () => {
++  // Count all three suite runs, two benches, typecheck, regression, two freshness checks and live check.
++  const repairChecks = 3 * 5 + 2 * 5 + 5 + 2 + 2 + 1;
++  expect(GATE_MINUTES).toBeGreaterThanOrEqual(repairChecks + 5);
++  expect(PASS_LIMIT / MINUTE).toBeGreaterThanOrEqual(BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES + 2);
++  const unit = readFileSync(new URL("./itabb-repair.service", import.meta.url), "utf8");
++  const serviceMinutes = Number(unit.match(/^TimeoutStartSec=(\d+)min$/m)?.[1]);
++  expect(serviceMinutes).toBeGreaterThanOrEqual(PASS_LIMIT / MINUTE + 5);
++});
++
+ test.each([BUILDER_MINUTES, REVIEWER_MINUTES, GATE_MINUTES])(
+   "a job queued beyond its %s-minute runtime can start and finish",
+   async (minutes) => {
+     let now = 0;
+     const start = (minutes + 1) * MINUTE;
+     const finish = start + MINUTE;
+-    const result = await waitForJob({ submittedAt: 0, deadline: 70 * MINUTE, runtime: minutes * MINUTE }, {
++    const result = await waitForJob({ submittedAt: 0, deadline: PASS_LIMIT, runtime: minutes * MINUTE }, {
+       now: () => now,
+       status: () => now < start ? { state: "queued" } :
+         now < finish ? { state: "starting", startedAt: start } :
+diff --git a/ops/tiki/pass.test.ts b/ops/tiki/pass.test.ts
+index 0e7045e..1d5585a 100644
+--- a/ops/tiki/pass.test.ts
++++ b/ops/tiki/pass.test.ts
+@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { allowedPath, checkFreshness, staticGate } from "./gate";
+-import { classifyFailure, fingerprint, iso, ready, runPass, type BuildResult, type CoverageSource,
++import { classifyFailure, fingerprint, iso, PASS_LIMIT, ready, runPass, type BuildResult, type CoverageSource,
+   type Deployment, type Failure, type Handoff, type PassEffects, type PassOptions } from "./pass";
+ 
+ const HOUR = 3_600_000;
++const elapsedPassHours = (PASS_LIMIT + 60_000) / HOUR;
+ const NOW = Date.parse("2026-12-10T18:40:00Z");
+ const id = "ia-cedar-ema";
+ const defaults: PassOptions = { dryRun: false, autoDeploy: false, maxPerPass: 2, maxPerDay: 6 };
+@@ -244,7 +245,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+ 
+     const expired = harness();
+     expired.effects.triage = async () => {
+-      expired.delay(71 / 60);
++      expired.delay(elapsedPassHours);
+       return { localRun: { ok: false, failure: "roster", error: "Missing counties" } };
+     };
+     expired.effects.promote = async () => { expired.calls.push("promote"); return []; };
+@@ -257,7 +258,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+     const build = built.effects.build;
+     built.effects.build = async (item) => {
+       const result = await build(item);
+-      built.delay(71 / 60);
++      built.delay(elapsedPassHours);
+       return result;
+     };
+     built.effects.digest = () => built.calls.push("digest");
+@@ -326,7 +327,7 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+     const run = harness();
+     run.result({ kind: "accepted", commit: "a".repeat(40) });
+     run.effects.deploy = async () => {
+-      run.delay(71 / 60);
++      run.delay(elapsedPassHours);
+       throw new Error("recorded deploy hold");
+     };
+     await run.run({ autoDeploy: true });
+diff --git a/ops/tiki/pass.ts b/ops/tiki/pass.ts
+index 06f583e..48fc91f 100644
+--- a/ops/tiki/pass.ts
++++ b/ops/tiki/pass.ts
+@@ -36,10 +36,10 @@ export function classifyFailure(error: string, sourceUrl?: string): Failure {
+ const HOUR = 3_600_000;
+ const DAY = 24 * HOUR;
+ const BACKOFF = [6, 24, 72];
+-export const PASS_LIMIT = 70 * 60_000;
++export const PASS_LIMIT = 85 * 60_000;
+ export const BUILDER_MINUTES = 30;
+ export const REVIEWER_MINUTES = 10;
+-export const GATE_MINUTES = 25;
++export const GATE_MINUTES = 40;
+ export const DEPLOY_MINUTES = 30;
+ export const DEPLOY_WINDOW = GATE_MINUTES + DEPLOY_MINUTES;
+ const MAX_PROBES = 6;
+@@ -55,7 +55,7 @@ export type CoverageSource = Pick<SourceHealth,
+ 
+ type Status = "open" | "building" | "reviewing" | "accepted" | "repaired" | "recovered" | "manual" | "needs-sam";
+ export type Attempt = {
+-  n: number; at: string; builder: string; gate: string | null; review: string | null; reviewReasons?: string[];
++  n: number; at: string; builder: string; buildReceipt?: string; gate: string | null; review: string | null; reviewReasons?: string[];
+ };
+ export type Probe = {
+   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index ef795e9..ac465fc 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
+ import { tmpdir } from "node:os";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { day, iso } from "./pass";
++import { day, DEPLOY_MINUTES, iso, PASS_LIMIT } from "./pass";
+ 
+ // These integration tests start local Git and runner subprocesses, including inside the gate.
+ setDefaultTimeout(30_000);
+@@ -316,6 +316,104 @@ test("a gate hold refunds the attempt and preserves review until a passing gate
+   }
+ });
+ 
++const repeatInfrastructureFailure = `
++  if [ "$8" = selftest ]; then
++    echo passed > "$5/result"
++    echo q3
++  else
++    echo shared-test-failure > "$5/trusted/infrastructure"
++    echo failed > "$TEST_ROOT/q2.status"
++    echo q2
++  fi
++`;
++
++test("repeated infrastructure failures charge each held tree and escalate after three attempts", () => {
++  const at = Date.parse("2026-12-10T16:00:00Z");
++  const fixture = runner(at);
++  try {
++    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
++    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
++    const hold = join(fixture.state, "gate-hold.json");
++    let now = at;
++    for (const n of [1, 2, 3]) {
++      fixture.clock(0, now);
++      writeFileSync(join(fixture.state, "digest/last-sent"), day(now));
++      const baseBeforeHold = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
++      heldPass(fixture, 1);
++      expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).not.toBe(baseBeforeHold);
++      expect(fixture.handoff("handoffs").attempts).toHaveLength(n - 1);
++      expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
++
++      fixture.clock(0, now + 60_000);
++      fixture.pass(0);
++      expect(existsSync(hold)).toBe(false);
++      expect(existsSync(pending)).toBe(false);
++      const handoff = fixture.handoff(n === 3 ? "closed" : "handoffs");
++      expect(handoff.status).toBe(n === 3 ? "needs-sam" : "open");
++      expect(handoff.attempts).toHaveLength(n);
++      expect(handoff.attempts.at(-1).gate).toContain("mq2 q2 failed");
++      const ledger = JSON.parse(readFileSync(join(fixture.state, "builds.json"), "utf8"));
++      expect(ledger[day(now)].jobs).toContain(handoff.attempts.at(-1).buildReceipt);
++      now = Date.parse(handoff.nextAttemptAt) + 1;
++    }
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("retry drops its saved candidate and gate hold", () => {
++  const fixture = runner();
++  try {
++    landCandidate(fixture, "exit 98", repeatInfrastructureFailure);
++    heldPass(fixture, 1);
++    const hold = join(fixture.state, "gate-hold.json");
++    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
++    const other = join(fixture.state, "pending", "other-source.json");
++    writeFileSync(other, "{}");
++    const tree = JSON.parse(readFileSync(pending, "utf8")).tree;
++    const savedHold = JSON.parse(readFileSync(hold, "utf8"));
++    expect(fixture.retry(fixture.id)).toContain(`Retry reset for ${fixture.id}`);
++    expect(existsSync(pending)).toBe(false);
++    expect(existsSync(hold)).toBe(false);
++    expect(existsSync(other)).toBe(true);
++    expect(savedHold).toMatchObject({ id: fixture.id, tree });
++    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [] });
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("gate refunds the recorded build receipt after the builder log moves", () => {
++  const at = Date.parse("2026-12-10T16:00:00Z");
++  const fixture = runner(at);
++  try {
++    fixture.clock(0, at, 1);
++    landCandidate(fixture, "exit 98", `
++      echo shared-test-failure > "$5/trusted/infrastructure"
++      echo queued > "$TEST_ROOT/q2.status"
++      echo q2
++    `);
++    fixture.pass(1);
++    const ledger = join(fixture.state, "builds.json");
++    const [receipt] = JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs;
++    const handoff = fixture.handoff("handoffs");
++    const [attempt] = handoff.attempts;
++    const pending = join(fixture.state, "pending", `${fixture.id}.json`);
++    const candidate = JSON.parse(readFileSync(pending, "utf8"));
++    attempt.builder = join(fixture.root, "relocated-builder.log");
++    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
++    writeFileSync(pending, JSON.stringify({ ...candidate, builder: attempt.builder }));
++
++    writeFileSync(join(fixture.root, "q2.status"), "failed\n");
++    heldPass(fixture, 0);
++    expect(JSON.parse(readFileSync(ledger, "utf8"))[day(at)].jobs).toEqual([]);
++    expect(attempt.buildReceipt).toBe(receipt);
++    expect(fixture.handoff("handoffs").attempts).toEqual([]);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("a builder queued past 30 minutes can run and save its candidate", () => {
+   const fixture = runner();
+   try {
+@@ -2430,7 +2528,7 @@ test("an interrupted pass is published before the next pass can exhaust its budg
+     const crash = join(fixture.state, "pass-in-progress.json");
+     const at = iso(Date.now() - 3_600_000);
+     writeFileSync(crash, JSON.stringify({ at }));
+-    fixture.clock(71);
++    fixture.clock(PASS_LIMIT / 60_000 + 1);
+     fixture.mq(`#!/bin/sh
+ set -eu
+ [ "$1" = commit ]
+@@ -2594,6 +2692,7 @@ test("deploy rechecks the 30-minute window after its gate", () => {
+   const fixture = runner();
+   try {
+     fixture.clock();
++    const elapsed = PASS_LIMIT - (DEPLOY_MINUTES - 1) * 60_000;
+     fixture.mq(`#!/bin/sh
+ set -eu
+ case "$1" in
+@@ -2601,7 +2700,7 @@ case "$1" in
+     if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
+     while [ "$1" != -- ]; do shift; done
+     echo passed > "$6/result"
+-    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
++    echo $(($(cat "$TEST_ROOT/now") + ${elapsed})) > "$TEST_ROOT/now"
+     echo q1 ;;
+   status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
+   log) echo done ;;
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index da02e9b..fc8b8f9 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -118,6 +118,7 @@ const metadataHold = join(state, "git-metadata-hold.json");
+ const launcherHold = join(state, "launcher-hold.json");
+ const gateHold = join(state, "gate-hold.json");
+ const gateHeld = "Executed gate reproduced unrelated test failures on the base. Run ops/tiki/repair selftest --seat gate";
++type GateHold = { at: string; log: string; id?: string; tree?: string };
+ const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
+ const metadataVersion = 3;
+ const oldSnapshot = "Builder metadata snapshot predates execution-related config checks; retry the build";
+@@ -466,7 +467,8 @@ function chargeBuilder(receipt: QueueReceipt, handoff?: Handoff, limited = false
+   if (stage.kind !== "builder" || at === undefined || (!limited && !launcherStarted(stage.resultPath))) return;
+   chargeBuild(at, receipt.name);
+   if (handoff && !handoff.attempts.some(({ builder }) => builder === stage.resultPath)) {
+-    handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath, gate: null, review: null });
++    handoff.attempts.push({ n: handoff.attempts.length + 1, at: iso(at), builder: stage.resultPath,
++      buildReceipt: receipt.name, gate: null, review: null });
+     saveHandoff(handoff);
+   }
+ }
+@@ -801,6 +803,7 @@ type Pending = {
+   key: string; base: string; tree: string; patch: string; verifiedManual?: boolean; tag: string; paths: string[]; commit?: string;
+   remoteMismatch?: string; phase?: "review" | "gate" | "landing"; completedReview?: string;
+   builder?: string | null;
++  heldGate?: { tree: string; attempt?: Attempt };
+ };
+ const reviewFolder = ".repair-review";
+ const reviewProbeLimit = 128 * 1024;
+@@ -930,23 +933,27 @@ function unchargeBuilder({ name, stage, firstStartedAt }: QueueReceipt, handoff?
+   }
+ }
+ 
+-function holdGate(handoff: Handoff, pending: Pending, log: string) {
+-  if (pending.builder === undefined) {
+-    pending.builder = handoff.attempts.at(-1)?.builder ?? null;
+-    save(pendingPath(workId(handoff)), pending);
+-  }
+-  const attempt = handoff.attempts.find(({ builder }) => builder === pending.builder);
+-  if (attempt) {
+-    // The submission suffix is the pass timestamp in the builder.log path.
+-    const passAt = Date.parse(dirname(dirname(attempt.builder)).split("/").at(-1) ?? "");
+-    const buildAt = Date.parse(attempt.at);
+-    if (Number.isFinite(passAt) && Number.isFinite(buildAt)) {
+-      refundBuild(buildAt, `itabb-repair-build-${workId(handoff)}-${passAt}`);
+-    }
+-    handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== attempt.builder);
+-    saveHandoff(handoff);
+-  }
+-  save(gateHold, { at: iso(Date.now()), log });
++function holdGate(handoff: Handoff, pending: Pending, log: string, attempt: Attempt | undefined) {
++  const id = workId(handoff);
++  const heldGate = { tree: pending.tree, attempt };
++  save(pendingPath(id), { ...pending, builder: pending.builder ?? attempt?.builder ?? null, heldGate });
++  save(gateHold, { at: iso(Date.now()), log, id, tree: pending.tree } satisfies GateHold);
++  if (!attempt) return;
++  if (attempt.buildReceipt) refundBuild(Date.parse(attempt.at), attempt.buildReceipt);
++  handoff.attempts = handoff.attempts.filter(({ builder }) => builder !== attempt.builder);
++  saveHandoff(handoff);
++}
++
++function restoreGateAttempt(handoff: Handoff, pending: Pending, gate: string) {
++  const n = handoff.attempts.length + 1;
++  // Older holds removed the attempt and left only its builder log path.
++  const attempt: Attempt | undefined = pending.heldGate?.attempt ??
++    (pending.builder ? { n, at: iso(Date.now()), builder: pending.builder, gate, review: null } : undefined);
++  if (!attempt) return;
++  if (attempt.buildReceipt) chargeBuild(Date.parse(attempt.at), attempt.buildReceipt);
++  if (handoff.attempts.some(({ builder }) => builder === attempt.builder)) return;
++  handoff.attempts.push({ ...attempt, n, gate });
++  saveHandoff(handoff);
+ }
+ 
+ function reserveSeat() {
+@@ -1313,7 +1320,9 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
+     }
+     const tree = git(candidate, "write-tree");
+     const result = staticGate(candidate, base, tree, id);
+-    const attempt = handoff.attempts.at(-1);
++    const pendingBuilder = pending?.builder;
++    const attempt = builderPath || pendingBuilder === undefined ? handoff.attempts.at(-1) :
++      handoff.attempts.find(({ builder }) => builder === pendingBuilder);
+     if (!result.ok) {
+       if (attempt) attempt.gate = result.reason;
+       return { kind: result.needsSam ? "needs-sam" : "failed", reason: result.reason };
+@@ -1333,6 +1342,7 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
+       pending = { key: handoff.key, base, tree, patch, tag: result.lesson, paths: result.paths,
+         phase: sameReviewInputs && previousPhase !== "review" ? "gate" : "review",
+         builder: builderPath ? attempt?.builder ?? null : pending?.builder,
++        heldGate: pending?.heldGate,
+         completedReview: sameReviewInputs ? pending?.completedReview : undefined };
+       save(pendingFile, pending);
+     }
+@@ -1404,19 +1414,22 @@ async function build(handoff: Handoff, resume?: RepairReceipt): Promise<BuildRes
+         }
+         if (outcome.kind === "pending") return { kind: "active", reason: outcome.reason };
+         if (outcome.kind === "failed" && outcome.retry) return { kind: "defer", reason: outcome.reason };
+-        if (attempt) {
+-          const detail = outcome.kind === "failed" && scratch ? readPrefix(gateFailureFile(scratch), 1_024).trim() : "";
+-          attempt.gate = outcome.kind === "failed" ? (detail || outcome.reason) : "Passed";
+-        }
+         if (outcome.kind === "failed") {
++          const detail = scratch ? readPrefix(gateFailureFile(scratch), 1_024).trim() : "";
++          if (attempt) attempt.gate = detail || outcome.reason;
+           if (outcome.stopReason === "queued for 24 hours") return { kind: "wait", reason: outcome.reason };
+-          if (!outcome.stopReason && scratch && readPrefix(gateInfrastructureFile(scratch), 64) === gateInfrastructureResult) {
+-            holdGate(handoff, pending, log);
++          // Publishing a hold can advance the base and change the saved candidate's tree.
++          const alreadyHeld = !!pending.heldGate || (!!pending.builder && !attempt);
++          if (!alreadyHeld && !outcome.stopReason && scratch &&
++              readPrefix(gateInfrastructureFile(scratch), 64) === gateInfrastructureResult) {
++            holdGate(handoff, pending, log, attempt);
+             return { kind: "defer", reason: gateHeld };
+           }
++          if (alreadyHeld) restoreGateAttempt(handoff, pending, detail || outcome.reason);
+           rmSync(pendingFile, { force: true });
+           return { kind: "failed", reason: outcome.reason };
+         }
++        if (attempt) attempt.gate = "Passed";
+         if (!scratch || read(join(scratch, "result")) !== (manual ? "manual\n" : "live\n")) {
+           const reason = "Executed gate result did not match the registry diff";
+           if (attempt) attempt.gate = reason;
+@@ -1812,7 +1825,7 @@ function repairHolds(): Hold[] {
+   }
+   const gateStat = lstatSync(gateHold, { throwIfNoEntry: false });
+   if (gateStat) {
+-    const hold = readHold<{ at: string; log: string }>(gateHold);
++    const hold = readHold<GateHold>(gateHold);
+     const at = hold?.at ?? iso(gateStat.mtimeMs);
+     const line = `gate (started ${at}). ${gateHeld}`;
+     holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
+@@ -2016,23 +2029,33 @@ function status() {
+   console.log(`Builds left today: ${Math.max(0, maxPerDay - buildsToday(Date.now(), observedBuilder))} of ${maxPerDay}`);
+ }
+ 
+-function retry(id: string) {
++async function retry(id: string) {
+   if (!idPattern.test(id)) throw new Error("Invalid handoff ID");
+   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
+   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
+   const [handoff] = matches;
+   const receipt = recoverQueue();
+-  const active = receipt?.job && "id" in receipt.stage && receipt.stage.id === id && isActive(jobStatus(receipt.job).state);
++  const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
++  const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);
+   // An active legacy queue receipt cannot always be attributed to a handoff.
+   const legacyJob = read(jobFile)?.trim();
+   const legacy = load<{ id: string }>(builderReceipt);
+   if (active || (legacyJob && (!legacy || legacy.id === id))) throw new Error(`Cannot retry ${id} while its mq2 job is active`);
++  if (matchingReceipt && (await pollJob(matchingReceipt)).kind === "pending") {
++    throw new Error(`Cannot retry ${id} while its mq2 job is active`);
++  }
+   handoff.attempts = [];
+   delete handoff.seatLimitRetries;
+   handoff.nextAttemptAt = iso(Date.now());
+-  if (handoff.status === "needs-sam" && !handoff.remoteCommit) {
++  if (handoff.status === "building" || handoff.status === "reviewing" ||
++      (handoff.status === "needs-sam" && !handoff.remoteCommit)) {
+     Object.assign(handoff, { status: "open", note: undefined, closedAt: undefined });
+   }
++  rmSync(pendingPath(id), { force: true });
++  const hold = readHold<GateHold>(gateHold);
++  const legacyId = !hold?.id && typeof hold?.log === "string" &&
++    relative(join(state, "passes"), hold.log).match(/^[^/]+\/([^/]+)\/gate\.log$/)?.[1];
++  if (hold?.id === id || legacyId === id) rmSync(gateHold, { force: true });
+   saveHandoff(handoff);
+   console.log(`Retry reset for ${id}`);
+ }

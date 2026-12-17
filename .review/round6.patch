@@ -1,0 +1,975 @@
+diff --git a/ops/tiki/README.md b/ops/tiki/README.md
+index 6a6928a..8554a8e 100644
+--- a/ops/tiki/README.md
++++ b/ops/tiki/README.md
+@@ -45,12 +45,19 @@ DIGEST_HOUR=7
+ 
+ State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_REPAIR_STATE`. `repair status` shows the timer, lock, handoffs, last pass, deploy backlog, deploy holds, and today's build budget. Cleanup restores owner permissions before removing a writable checkout or export and skips symlink targets. A failed removal appears as `worktree: stuck <path>` in status and the digest, and the next pass retries it. Pass folders hold per-source probe bodies, prompts, receipts, gate logs and a digest when there is something to report. The runner keeps the last 48 coverage snapshots.
+ 
+-After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. A pass records its start before doing work. If it exits before clearing that marker, the next pass publishes the interruption even if the daily digest already ran. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
++After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. A pass records its start before doing work. If it exits before clearing that marker, the next pass can publish an interruption even if the daily digest already ran. Coverage outages appear as “coverage unreachable” in each local digest and follow the daily publication cap. An unreadable handoff appears in the digest and pauses repairs for that source. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
+ 
+ `repair deploy` verifies the remote `v2-cloudflare` tip in a sandboxed gate and runs `bun run deploy` from a fresh worktree at that commit. A recorded landing mismatch in the tip's history blocks deployment unless it was already present at the last successful deploy. After reviewing the current tip, an operator can run `repair deploy --force-reviewed <full-tip-commit>` to override that mismatch. Scheduled deploys have no override. Deploy errors appear in the pass digest. Accepted changes become repaired after coverage reports a successful post-deploy check.
+ 
+-Before each deploy the runner records the single active Worker version with `bunx wrangler deployments list --json`. It checks the finished deploy's version receipt against the deployment history. A missing or inconsistent receipt leaves a deploy hold for reconciliation.
++Before each deploy the runner records the single active Worker version and fetches a fresh coverage baseline. It checks the finished deploy's version receipt against the deployment history. A missing or inconsistent receipt leaves a deploy hold for reconciliation.
+ 
+-A regression within two hours records a deploy hold and escalates to `needs-sam`. With `AUTO_DEPLOY=1` and a matching live deployment ID, the runner uses a fresh checkout to run `bunx wrangler rollback <previous-version-id> --message <reason>` once. It confirms the restored version through Wrangler and checks the next coverage response. If source checks have yet to run since rollback, later passes continue coverage verification. `AUTO_DEPLOY=0` reports the regression and leaves the rollback to the operator. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
++A regression within two hours records a deploy hold and escalates to `needs-sam`. A source must be healthy in the fresh baseline and start failing after deploy. A failure from the hourly run in flight at deploy completion needs a second failed attempt in a later run. With `AUTO_DEPLOY=1` and a matching live deployment ID, the runner uses a fresh checkout to run `bunx wrangler rollback <previous-version-id> --message <reason> --yes` once. `AUTO_DEPLOY=0` reports the regression and leaves the rollback to the operator.
++
++Two Wrangler assumptions are covered by the runner:
++
++- The installed `deployments list --json` emits oldest first. The runner sorts by `created_on` and requires a single active version at 100% traffic.
++- The service runs without a terminal. The runner passes `--yes` to accept the default rollback confirmation and `--message` to supply the reason. Wrangler 4.167.0's local `rollback --help` documents `--yes`. [Wrangler rollback documentation](https://developers.cloudflare.com/workers/wrangler/commands/workers/#rollback)
++
++After Wrangler confirms the restored version, the digest reports which sources recovered, still fail, or could not be checked. Coverage verification waits at most three hours for scheduled checks. If a deploy breaks the coverage endpoint itself, the digest shows “coverage unreachable” and automatic rollback cannot run. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
+ 
+ `repair attach` links and enables the user units from `~/Code/isthereaburnban`. The timer runs at minute 40 each hour and catches missed runs after downtime. `repair detach` disables it.
+diff --git a/ops/tiki/pass.test.ts b/ops/tiki/pass.test.ts
+index 2f15c97..0e7045e 100644
+--- a/ops/tiki/pass.test.ts
++++ b/ops/tiki/pass.test.ts
+@@ -425,15 +425,15 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+     expect(run.item()?.liveFailures).toBe(2);
+   });
+ 
+-  test("suppresses empty digests and reports six consecutive coverage failures", async () => {
++  test("suppresses empty digests and reports consecutive coverage outages", async () => {
+     const run = harness(cedar({ ok: true }));
+     await run.run();
+     expect(run.digests).toEqual([]);
+     run.goesOffline();
+     for (let index = 0; index < 5; index++) await expect(run.run()).rejects.toThrow("coverage unavailable");
+-    expect(run.digests).toEqual([]);
++    expect(run.digests[0]).toEqual(["coverage unreachable (1 consecutive failure)"]);
+     await expect(run.run()).rejects.toThrow("coverage unavailable");
+-    expect(run.digests).toHaveLength(1);
++    expect(run.digests.at(-1)).toEqual(["coverage unreachable (6 consecutive failures)"]);
+   });
+ });
+ 
+@@ -475,7 +475,7 @@ test("a new code failure after deploy records a regression and suppresses deploy
+   await run.run();
+   run.deploy(NOW + HOUR, [id], []);
+   run.delay(2);
+-  run.set({ failure: "code", lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
++  run.set({ failure: "code", failedSince: iso(NOW + 1.5 * HOUR), lastAttemptedAt: iso(NOW + 1.5 * HOUR) });
+   await run.run({ autoDeploy: true });
+   expect(run.calls).toContain(`Deploy regression: ${id} now fails with code`);
+   expect(run.calls).not.toContain("deploy");
+diff --git a/ops/tiki/pass.ts b/ops/tiki/pass.ts
+index fc56626..b89fc12 100644
+--- a/ops/tiki/pass.ts
++++ b/ops/tiki/pass.ts
+@@ -87,6 +87,7 @@ export type PassEffects = {
+   saveCoverage(sources: CoverageSource[]): void;
+   coverageFailures(error?: string): number;
+   handoffs(): Handoff[];
++  handoffUnreadable?(sourceId: string): boolean;
+   save(handoff: Handoff): void;
+   adapterFiles(id: string): string[];
+   triage(handoff: Handoff): Promise<{ probe?: Probe; localRun: LocalResult }>;
+@@ -94,7 +95,7 @@ export type PassEffects = {
+   resume?(handoff: Handoff): boolean;
+   build(handoff: Handoff): Promise<BuildResult>;
+   deployment(): Deployment | undefined;
+-  deploy(sources: CoverageSource[]): Promise<void>;
++  deploy(): Promise<void>;
+   regression(note: string, sourceIds: string[]): void | Promise<void>;
+   verifyRollback?(sources: CoverageSource[]): void;
+   promote?(sources: CoverageSource[], builds: number, takeProbe: () => boolean): Promise<Handoff[]>;
+@@ -116,10 +117,14 @@ export function fingerprint(failure: Failure, error: string): string {
+   return createHash("sha256").update(`${failure}|${normalized}`).digest("hex").slice(0, 12);
+ }
+ 
+-function slots(cadence: Cadence, first: number, last: number, limit: number) {
++// The Worker enqueues the hourly source run at :07 UTC.
++const CRON_OFFSET = 7 * 60_000;
++const hourlyRun = (at: number) => Math.floor((at - CRON_OFFSET) / HOUR);
++
++function slots(cadence: Cadence, first: number, last: number, limit: number, includeFirst = true) {
+   if (!(last >= first)) return 0;
+-  const firstHour = Math.floor((first - 7 * 60_000) / HOUR);
+-  const lastHour = Math.floor((last - 7 * 60_000) / HOUR);
++  const firstHour = hourlyRun(first);
++  const lastHour = hourlyRun(last);
+   if (cadence.kind === "hourly") return Math.min(limit, 1 + lastHour - firstHour);
+ 
+   const clock = new Intl.DateTimeFormat("en-CA", {
+@@ -127,18 +132,24 @@ function slots(cadence: Cadence, first: number, last: number, limit: number) {
+   });
+   const found = new Set<string>();
+   for (let hour = lastHour; hour >= firstHour && found.size < limit; hour--) {
+-    const at = hour * HOUR + 7 * 60_000;
++    const at = hour * HOUR + CRON_OFFSET;
+     const local = clock.format(at);
+     const hourOf = (ms: number) => Number(clock.formatToParts(ms).find(({ type }) => type === "hour")?.value);
+     const current = hourOf(at);
+     const previous = hourOf(at - HOUR);
+     const scheduled = cadence.hours.findLast((entry) => entry <= current);
+     // DST can skip a scheduled hour. The Worker polls when that local window first becomes due.
+-    if (hour === firstHour || (scheduled !== undefined && (previous < scheduled || previous > current))) found.add(local);
++    if ((includeFirst && hour === firstHour) ||
++        (scheduled !== undefined && (previous < scheduled || previous > current))) found.add(local);
+   }
+   return found.size;
+ }
+ 
++export function hasScheduledAttempt(cadence: Cadence, after: number, through: number) {
++  const nextRun = (hourlyRun(after) + 1) * HOUR + CRON_OFFSET;
++  return slots(cadence, nextRun, through, 1, false) > 0;
++}
++
+ export function ready(source: CoverageSource, now: number): boolean {
+   if (source.ok || source.mode === "manual" || !source.cadence || !source.error) return false;
+   const first = time(source.failedSince ?? source.lastAttemptedAt);
+@@ -291,21 +302,26 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
+         handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status))) continue;
+     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
+   }
+-  if (failures >= 6) lines.push(`coverage: failed (${failures})`);
++  if (failures) lines.push(`coverage unreachable (${failures} consecutive ${failures === 1 ? "failure" : "failures"})`);
+   if (manualDeploy && awaitingDeploy) lines.push("Run `ops/tiki/repair deploy`");
+   return lines;
+ }
+ 
+ export function deploymentRegression(deployment: Deployment, sources: CoverageSource[]) {
++  const deployedAt = time(deployment.at);
++  const deployRun = hourlyRun(deployedAt);
+   const healthy = new Set(deployment.healthy);
+-  const broken = sources.filter((source) => healthy.has(source.id) && !source.ok &&
+-    time(source.lastAttemptedAt) > time(deployment.at) && failureOf(source) === "code");
++  const failing = sources.filter((source) => {
++    const firstFailed = time(source.failedSince ?? source.lastAttemptedAt);
++    const lastAttempt = time(source.lastAttemptedAt);
++    return source.mode !== "manual" && !source.ok && healthy.has(source.id) && firstFailed > deployedAt &&
++      (hourlyRun(firstFailed) > deployRun || hourlyRun(lastAttempt) > deployRun);
++  });
++  const broken = failing.filter((source) => failureOf(source) === "code");
+   if (broken.length) return { note: `Deploy regression: ${broken[0].id} now fails with code`, sourceIds: broken.map(({ id }) => id) };
+-  const failing = sources.filter((source) => source.mode !== "manual" && !source.ok);
+-  if (failing.length > deployment.failing.length + 5) {
+-    const baseline = new Set(deployment.failing);
++  if (failing.length > 5) {
+     return { note: "Deploy regression: more than five additional sources are failing",
+-      sourceIds: failing.filter(({ id }) => !baseline.has(id)).map(({ id }) => id) };
++      sourceIds: failing.map(({ id }) => id) };
+   }
+ }
+ 
+@@ -337,6 +353,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+   const deployment = effects.deployment();
+   const regression = deployment && started - time(deployment.at) <= 2 * HOUR ? deploymentRegression(deployment, sources) : undefined;
+   for (const source of selected) {
++    if (effects.handoffUnreadable?.(source.id)) continue;
+     const handoff = reconcile(source, handoffs.get(source.id), started, effects);
+     if (!handoff) continue;
+     if (!options.autoDeploy || !regression) verify(handoff, source, deployment, started);
+@@ -402,7 +419,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
+     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) {
+     try {
+-      await effects.deploy(sources);
++      await effects.deploy();
+     } catch (error) {
+       deployError = error instanceof Error ? error.message : String(error);
+     }
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index 0c51834..5300577 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -12,8 +12,8 @@ setDefaultTimeout(30_000);
+ const previousWorker = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", version: "11111111-1111-4111-8111-111111111111" };
+ const deployedWorker = { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", version: "22222222-2222-4222-8222-222222222222" };
+ const rollbackWorker = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", version: previousWorker.version };
+-const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringify(deployments.map(({ id, version }) =>
+-  ({ id, versions: [{ percentage: 100, version_id: version }] })));
++const workerHistory = (...deployments: typeof previousWorker[]) => JSON.stringify(deployments.map(({ id, version }, index) =>
++  ({ id, created_on: iso(index * 1000), versions: [{ percentage: 100, version_id: version }] })).reverse());
+ 
+ function runner() {
+   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
+@@ -66,7 +66,7 @@ set -eu
+ printf '%s %s\\n' "$PWD" "$*" >> "$TEST_ROOT/wrangler.calls"
+ case "$*" in
+   'wrangler deployments list --json') cat "$TEST_ROOT/worker-history.json" ;;
+-  'wrangler rollback ${previousWorker.version} --message '*)
++  'wrangler rollback ${previousWorker.version} --message '*' --yes')
+     [ -L "$PWD/node_modules" ]
+     [ ! -e "$PWD/gate-write" ]
+     [ ! -e "$TEST_ROOT/rollback-fails" ]
+@@ -115,8 +115,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
+       put(join(root, "preload.ts"), source);
+       put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/preload.ts" "$@"\n', 0o700);
+     },
+-    clock: (advanceOnCoverage = 0) => {
+-      const now = Date.now();
++    clock: (advanceOnCoverage = 0, now = Date.now()) => {
+       put(join(root, "now"), String(now));
+       put(join(root, "clock.ts"), `import { readFileSync } from "node:fs";
+         Date.now = () => Number(readFileSync(${JSON.stringify(join(root, "now"))}, "utf8"));`);
+@@ -340,6 +339,54 @@ test("an unreadable handoff is reported while the pass processes other sources",
+   }
+ });
+ 
++test("corrupt closed handoffs preserve the source budget and appear in the digest", () => {
++  const fixture = runner();
++  try {
++    const folder = join(fixture.state, "closed");
++    const file = join(folder, `${fixture.id}.json`);
++    mkdirSync(folder);
++    writeFileSync(file, "{");
++    fixture.pass(0);
++    expect(existsSync(join(fixture.state, "handoffs", `${fixture.id}.json`))).toBe(false);
++    expect(readFileSync(file, "utf8")).toBe("{");
++    const [pass] = readdirSync(join(fixture.state, "passes"));
++    expect(readFileSync(join(fixture.state, "passes", pass, "status.md"), "utf8"))
++      .toContain(`handoff: unreadable closed/${fixture.id}.json`);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("an interrupted state rename preserves the handoff and removes the temporary file", () => {
++  const fixture = runner();
++  try {
++    fixture.pass(0);
++    const folder = join(fixture.state, "handoffs");
++    const file = join(folder, `${fixture.id}.json`);
++    const prior = readFileSync(file, "utf8");
++    fixture.preload(`import fs from "node:fs";
++      import { dirname } from "node:path";
++      import { mock } from "bun:test";
++      const original = { ...fs };
++      mock.module("node:fs", () => ({ ...original,
++        renameSync(from, to) {
++          if (to === ${JSON.stringify(file)}) {
++            if (dirname(from) !== dirname(to) || !original.existsSync(from)) {
++              throw new Error("Expected an adjacent temporary file");
++            }
++            throw new Error("Simulated state rename failure");
++          }
++          return original.renameSync(from, to);
++        },
++      }));`);
++    expect(() => fixture.pass(0)).toThrow("Simulated state rename failure");
++    expect(readFileSync(file, "utf8")).toBe(prior);
++    expect(readdirSync(folder)).toEqual([`${fixture.id}.json`]);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("a fixture swapped for an outside symlink during import never enters the candidate", () => {
+   const fixture = runner();
+   try {
+@@ -612,11 +659,20 @@ esac
+   }
+ });
+ 
+-function deployAndRegress(fixture: ReturnType<typeof runner>) {
++const DEPLOY_AT = Date.parse("2026-12-10T18:10:00Z");
++const NEXT_ATTEMPT = Date.parse("2026-12-10T19:08:00Z");
++
++function setupDeploy(fixture: ReturnType<typeof runner>, extraSources = 0) {
++  fixture.clock(0, DEPLOY_AT);
+   const path = join(fixture.root, "coverage.json");
+   const coverage = JSON.parse(readFileSync(path, "utf8"));
+   const source = coverage.sources[0];
+   source.ok = true;
++  delete source.failedSince;
++  source.lastAttemptedAt = iso(DEPLOY_AT - 3_600_000);
++  for (let index = 0; index < extraSources; index++) {
++    coverage.sources.push({ ...source, id: `additional-${index}` });
++  }
+   writeFileSync(path, JSON.stringify(coverage));
+   fixture.mq(`#!/bin/sh
+ set -eu
+@@ -628,22 +684,100 @@ case "$1" in
+       while [ "$1" != -- ]; do shift; done
+       touch "$5/gate-write"
+       echo passed > "$6/result"
++      if [ -f "$TEST_ROOT/coverage-at-deploy.json" ]; then
++        cp "$TEST_ROOT/coverage-at-deploy.json" "$TEST_ROOT/coverage.json"
++        cp "$TEST_ROOT/deploy-time" "$TEST_ROOT/now"
++      fi
+     fi
+     echo q1 ;;
+-  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
++  status) printf '%s\n' 'ID STATE' 'q1 done' ;;
+   log) echo done ;;
+ esac
+ `);
++  return { path, coverage, source };
++}
++
++function deployAndRegress(fixture: ReturnType<typeof runner>, extraSources = 0) {
++  const inputs = setupDeploy(fixture, extraSources);
++  const { path, coverage, source } = inputs;
+   fixture.deploy();
+   const deployed = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
+   source.ok = false;
+   source.failure = "code";
+-  source.lastAttemptedAt = iso(Date.parse(deployed.at) + 1);
++  source.failedSince = source.lastAttemptedAt = iso(NEXT_ATTEMPT);
+   writeFileSync(path, JSON.stringify(coverage));
+-  return { path, coverage, source, deployed };
++  fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
++  return { ...inputs, deployed };
+ }
+ 
+-test("automatic rollback records the prior Worker, waits for fresh coverage, and runs once", () => {
++test("scenario A: a failure that starts during the deploy gate does not trigger rollback", () => {
++  const fixture = runner();
++  try {
++    fixture.pass(0);
++    const handoff = fixture.handoff("handoffs");
++    const passStarted = DEPLOY_AT - 30 * 60_000;
++    Object.assign(handoff, { status: "accepted", acceptedAt: iso(passStarted - 1), commit: fixture.git("rev-parse", "HEAD") });
++    writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
++    const { path, coverage, source } = setupDeploy(fixture);
++    fixture.clock(0, passStarted);
++    writeFileSync(join(fixture.root, "deploy-time"), String(DEPLOY_AT));
++    Object.assign(source, { ok: false, failure: "code", failedSince: iso(DEPLOY_AT - 60_000),
++      lastAttemptedAt: iso(DEPLOY_AT - 60_000) });
++    writeFileSync(join(fixture.root, "coverage-at-deploy.json"), JSON.stringify(coverage));
++    fixture.pass(0, true);
++    source.lastAttemptedAt = iso(NEXT_ATTEMPT);
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
++    fixture.pass(0, true);
++    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
++    const deployed = JSON.parse(readFileSync(join(fixture.state, "deploy/last.json"), "utf8"));
++    expect(deployed.failing).toEqual([fixture.id]);
++    expect(deployed.healthy).toEqual([]);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("scenario B: six failures that predate deploy completion do not trigger rollback", () => {
++  const fixture = runner();
++  try {
++    const { path, coverage } = setupDeploy(fixture, 5);
++    fixture.deploy();
++    for (const source of coverage.sources) {
++      Object.assign(source, { ok: false, failure: "parse", failedSince: iso(DEPLOY_AT - 60_000),
++        lastAttemptedAt: iso(NEXT_ATTEMPT) });
++    }
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
++    fixture.pass(0, true);
++    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("a failure in the deploy's hourly run needs a later failed attempt to trigger rollback", () => {
++  const fixture = runner();
++  try {
++    const { path, coverage, source } = setupDeploy(fixture);
++    fixture.deploy();
++    Object.assign(source, { ok: false, failure: "code",
++      failedSince: iso(DEPLOY_AT + 60_000), lastAttemptedAt: iso(DEPLOY_AT + 60_000) });
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.clock(0, DEPLOY_AT + 30 * 60_000);
++    fixture.pass(0, true);
++    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8")).not.toContain("wrangler rollback ");
++    source.lastAttemptedAt = iso(NEXT_ATTEMPT);
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.clock(0, NEXT_ATTEMPT + 30 * 60_000);
++    fixture.pass(0, true);
++    expect(readFileSync(join(fixture.root, "wrangler.calls"), "utf8").match(/wrangler rollback /g)).toHaveLength(1);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("a fresh post-deploy code regression rolls back once and verifies coverage", () => {
+   const fixture = runner();
+   try {
+     const { path, coverage, source, deployed } = deployAndRegress(fixture);
+@@ -657,6 +791,7 @@ test("automatic rollback records the prior Worker, waits for fresh coverage, and
+     expect(() => fixture.deploy()).toThrow("Resolve the recorded deploy regression");
+     source.ok = true;
+     source.lastAttemptedAt = iso(Date.parse(readState("last.json").rollback.at) + 1000);
++    fixture.clock(0, Date.parse(source.lastAttemptedAt) + 1000);
+     writeFileSync(path, JSON.stringify(coverage));
+     fixture.pass(0, true);
+     expect(readState("regression.json").note).toContain("rollback verified by coverage");
+@@ -671,23 +806,88 @@ test("automatic rollback records the prior Worker, waits for fresh coverage, and
+   }
+ });
+ 
++test("a rolled-back commit cannot exempt a landing mismatch", () => {
++  const fixture = runner();
++  try {
++    const { deployed } = deployAndRegress(fixture);
++    fixture.pass(0, true);
++    const deployDir = join(fixture.state, "deploy");
++    const receipt = JSON.parse(readFileSync(join(deployDir, "last.json"), "utf8"));
++    expect(receipt.rolledBack).toBe(true);
++    rmSync(join(deployDir, "regression.json"));
++    const pending = join(fixture.state, "pending");
++    mkdirSync(pending, { recursive: true });
++    writeFileSync(join(pending, `${fixture.id}.json`), JSON.stringify({ remoteMismatch: deployed.commit }));
++    expect(() => fixture.deploy()).toThrow("Deploy blocked by recorded remote landing mismatch");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("rollback verification reports recovered, failing, and unconfirmed sources", () => {
++  const fixture = runner();
++  try {
++    const { path, coverage } = deployAndRegress(fixture, 5);
++    for (const source of coverage.sources) {
++      Object.assign(source, { ok: false, failure: "parse", failedSince: iso(NEXT_ATTEMPT), lastAttemptedAt: iso(NEXT_ATTEMPT) });
++    }
++    coverage.sources[1].cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.pass(0, true);
++    expect(fixture.status()).toContain("awaiting fresh coverage");
++
++    const attempted = NEXT_ATTEMPT + 60 * 60_000;
++    for (const source of coverage.sources.slice(2)) {
++      source.ok = true;
++      source.lastAttemptedAt = iso(attempted);
++    }
++    coverage.sources[2].ok = false;
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.clock(0, attempted + 30 * 60_000);
++    fixture.pass(0, true);
++    expect(fixture.status()).toContain("awaiting fresh coverage");
++
++    fixture.clock(0, NEXT_ATTEMPT + 211 * 60_000);
++    fixture.pass(0, true);
++    const digest = fixture.status();
++    expect(digest).toContain("recovered: additional-2, additional-3, additional-4");
++    expect(digest).toContain("still failing: additional-1");
++    expect(digest).toContain(`no fresh attempt within 3 hours: ${fixture.id}, additional-0`);
++    expect(digest).not.toContain("awaiting fresh coverage");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("rollback verification skips a source scheduled beyond three hours", () => {
++  const fixture = runner();
++  try {
++    const { path, coverage, source } = deployAndRegress(fixture);
++    source.cadence = { kind: "daily", zone: "America/Chicago", hours: [9] };
++    writeFileSync(path, JSON.stringify(coverage));
++    fixture.pass(0, true);
++    expect(fixture.status()).toContain(`no fresh attempt within 3 hours: ${fixture.id}`);
++    expect(fixture.status()).not.toContain("awaiting fresh coverage");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("six new failures trigger rollback and verify on the next coverage fetch", () => {
+   const fixture = runner();
+   try {
+     fixture.pass(0);
+     const handoff = fixture.handoff("handoffs");
+-    Object.assign(handoff, { status: "accepted", acceptedAt: iso(Date.now()), commit: fixture.git("rev-parse", "HEAD") });
++    Object.assign(handoff, { status: "accepted", acceptedAt: iso(DEPLOY_AT - 1), commit: fixture.git("rev-parse", "HEAD") });
+     writeFileSync(join(fixture.state, "handoffs", `${fixture.id}.json`), JSON.stringify(handoff));
+-    const { path, coverage, source, deployed } = deployAndRegress(fixture);
+-    source.ok = true;
+-    source.lastAttemptedAt = iso(Date.parse(deployed.at) + 1000);
+-    for (let index = 0; index < 6; index++) {
+-      coverage.sources.push({ ...source, id: `additional-${index}`, ok: false, failure: "parse" });
++    const { path, coverage } = deployAndRegress(fixture, 5);
++    for (const entry of coverage.sources) {
++      Object.assign(entry, { ok: false, failure: "parse", failedSince: iso(NEXT_ATTEMPT), lastAttemptedAt: iso(NEXT_ATTEMPT) });
+     }
+     writeFileSync(path, JSON.stringify(coverage));
+     for (const entry of coverage.sources) {
+       entry.ok = true;
+-      entry.lastAttemptedAt = iso(Date.now() + 60_000);
++      entry.lastAttemptedAt = iso(NEXT_ATTEMPT + 31 * 60_000);
+     }
+     writeFileSync(join(fixture.root, "coverage-after-rollback.json"), JSON.stringify(coverage));
+     fixture.pass(0, true);
+@@ -780,6 +980,33 @@ git push -q origin HEAD:refs/heads/v2-cloudflare
+   }
+ });
+ 
++test("a coverage outage publishes at most one digest per day", () => {
++  const fixture = runner();
++  try {
++    const at = Date.parse("2026-12-10T18:40:00Z");
++    rmSync(join(fixture.state, "digest/last-sent"));
++    writeFileSync(join(fixture.root, "bin/curl"), "#!/bin/sh\nprintf '%s\\n' offline >&2\nexit 1\n");
++    fixture.mq(`#!/bin/sh
++set -eu
++[ "$1" = commit ]
++git add docs/repair-status.md
++git commit -qm digest
++git push -q origin HEAD:refs/heads/v2-cloudflare
++echo published >> "$TEST_ROOT/digest-publishes"
++`);
++    for (const hour of [0, 1, 6, 24]) {
++      fixture.clock(0, at + hour * 3_600_000);
++      expect(() => fixture.pass(0, true)).toThrow("offline");
++      expect(existsSync(join(fixture.state, "pass-in-progress.json"))).toBe(false);
++      const latest = readdirSync(join(fixture.state, "passes")).at(-1)!;
++      expect(readFileSync(join(fixture.state, "passes", latest, "status.md"), "utf8")).toContain("coverage unreachable");
++      expect(readFileSync(join(fixture.root, "digest-publishes"), "utf8").match(/published/g)).toHaveLength(hour === 24 ? 2 : 1);
++    }
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("deploy refuses a gate job without its trusted result", () => {
+   const fixture = runner();
+   try {
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index 820cf42..358c192 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -1,6 +1,6 @@
+-import { createHash } from "node:crypto";
++import { createHash, randomUUID } from "node:crypto";
+ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
+-  symlinkSync, writeFileSync, appendFileSync, accessSync, constants } from "node:fs";
++  symlinkSync, writeFileSync, accessSync, constants } from "node:fs";
+ import { homedir } from "node:os";
+ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -10,7 +10,7 @@ import { command, checked, gitArgs, staticGate } from "./gate";
+ import { gateScratch } from "./gate-sandbox";
+ import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
+ import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
+-import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, deploymentRegression, failures, finishBuild, iso,
++import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
+   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
+   type Handoff, type PassEffects, type Probe } from "./pass";
+ 
+@@ -37,6 +37,7 @@ const activePass = join(state, "pass-in-progress.json");
+ const interruptedPass = join(state, "pass-interrupted.json");
+ const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
+ const passNotes = new Set<string>();
++const unreadableHandoffs = new Set<string>();
+ 
+ function read(path: string) {
+   try {
+@@ -55,9 +56,14 @@ function load<T>(path: string): T | undefined {
+ 
+ function write(path: string, content: string) {
+   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+-  const temporary = `${path}.${process.pid}.new`;
+-  writeFileSync(temporary, content, { mode: 0o600 });
+-  renameSync(temporary, path);
++  const temporary = `${path}.${randomUUID()}.new`;
++  try {
++    writeFileSync(temporary, content, { flag: "wx", mode: 0o600 });
++    renameSync(temporary, path);
++  } catch (error) {
++    rmSync(temporary, { force: true });
++    throw error;
++  }
+ }
+ 
+ function save(path: string, value: unknown) {
+@@ -117,9 +123,18 @@ function metadataBlocked() {
+   return false;
+ }
+ 
+-function readHandoff(path: string) {
++function readHandoff(path: string, expectedId?: string) {
+   try {
+-    return load<Handoff>(path);
++    const item = load<Handoff>(path);
++    if (item === undefined && expectedId === undefined) return;
++    if (item?.schema !== 1 || typeof item.sourceId !== "string" || !idPattern.test(item.sourceId) ||
++        (expectedId !== undefined && item.sourceId !== expectedId) ||
++        !Array.isArray(item.attempts) || !Array.isArray(item.history) || typeof item.key !== "string" ||
++        typeof item.fingerprint !== "string" || typeof item.nextAttemptAt !== "string" ||
++        (!terminal(item.status) && !["open", "building", "reviewing", "accepted"].includes(item.status))) {
++      throw new Error("Invalid handoff");
++    }
++    return item;
+   } catch {
+     passNotes.add(`handoff: unreadable ${relative(state, path)}`);
+   }
+@@ -131,11 +146,13 @@ function handoffs() {
+     const path = join(state, folder);
+     for (const file of entries(path)) {
+       if (!file.endsWith(".json")) continue;
+-      const item = readHandoff(join(path, file));
+-      if (item?.schema === 1 && idPattern.test(item.sourceId)) found.set(item.sourceId, item);
++      const id = file.slice(0, -5);
++      const item = readHandoff(join(path, file), id);
++      if (item) found.set(id, item);
++      else unreadableHandoffs.add(id);
+     }
+   }
+-  return [...found.values()];
++  return [...found.values()].filter(({ sourceId }) => !unreadableHandoffs.has(sourceId));
+ }
+ 
+ function saveHandoff(handoff: Handoff) {
+@@ -221,7 +238,8 @@ function coverageSources(value: unknown): CoverageSource[] {
+ 
+ let coverageSnapshot = "";
+ function coverage() {
+-  coverageSnapshot = checked(["curl", "-fsS", "--max-time", "30", "https://isthereaburnban.com/api/v1/coverage"], repo);
++  coverageSnapshot = checked(["curl", "-fsS", "--max-time", "30", "-H", "Cache-Control: no-cache",
++    "https://isthereaburnban.com/api/v1/coverage"], repo);
+   return Promise.resolve(coverageSources(JSON.parse(coverageSnapshot)));
+ }
+ 
+@@ -231,10 +249,11 @@ function saveCoverage() {
+   for (const file of entries(folder).filter((entry) => entry.endsWith(".json")).slice(0, -48)) rmSync(join(folder, file));
+ }
+ 
++const coverageFailureFile = join(state, "coverage-failures.json");
++const coverageFailureCount = () => load<{ count: number }>(coverageFailureFile)?.count ?? 0;
+ function coverageFailures(error?: string) {
+-  const path = join(state, "coverage-failures.json");
+-  const count = error ? (load<{ count: number }>(path)?.count ?? 0) + 1 : 0;
+-  save(path, { count, error });
++  const count = error === undefined ? 0 : coverageFailureCount() + 1;
++  save(coverageFailureFile, { count, error });
+   return count;
+ }
+ 
+@@ -465,12 +484,22 @@ const firstApproval = join(state, "first-approved");
+ const deployFile = join(state, "deploy", "last.json");
+ const activeDeploy = join(state, "deploy", "in-progress.json");
+ const regressionFile = join(state, "deploy", "regression.json");
+-type Rollback = { at: string; note: string; sourceIds: string[]; status: "started" | "coverage" | "verified" | "failed" | "skipped" };
++type Rollback = {
++  at: string; note: string; sourceIds: string[];
++  status: "started" | "coverage" | "verified" | "inconclusive" | "failed" | "skipped";
++};
+ type RunnerDeployment = Deployment & {
++  baselineAt?: string;
+   worker?: { previousVersion: string; current: WorkerDeployment };
+   rollback?: Rollback;
++  rolledBack?: true;
+ };
+-const deployment = () => load<RunnerDeployment>(deployFile);
++const deploymentReceipt = () => load<RunnerDeployment>(deployFile);
++function deployment() {
++  const last = deploymentReceipt();
++  if (last?.rolledBack || last?.rollback?.status === "coverage" || last?.rollback?.status === "verified") return;
++  return last;
++}
+ const workerCommands = wrangler(checked);
+ const buildLedger = join(state, "builds.json");
+ const seatLedger = join(state, "seats.json");
+@@ -486,11 +515,12 @@ function reserveSeat() {
+ 
+ function lesson(handoff: Handoff, tag: string, commit: string) {
+   const path = join(state, "lessons.jsonl");
+-  const prior = (read(path) ?? "").split("\n").filter(Boolean)
++  const ledger = read(path) ?? "";
++  const prior = ledger.split("\n").filter(Boolean)
+     .map((line) => JSON.parse(line) as { at: string; source: string; tag: string; commit: string });
+   if (prior.some((entry) => entry.commit === commit)) return;
+   const now = Date.now();
+-  appendFileSync(path, JSON.stringify({ at: iso(now), source: handoff.sourceId, tag, commit }) + "\n", { mode: 0o600 });
++  write(path, ledger + JSON.stringify({ at: iso(now), source: handoff.sourceId, tag, commit }) + "\n");
+   const sources = new Set([handoff.sourceId, ...prior.filter((entry) =>
+     entry.tag === tag && Date.parse(entry.at) >= now - 30 * 24 * 60 * MINUTE).map((entry) => entry.source)]);
+   const item = join(state, "promote", `${tag}.json`);
+@@ -896,16 +926,35 @@ function recordRollback(current: RunnerDeployment, rollback: Rollback, detail: s
+ }
+ 
+ function verifyRollback(sources: CoverageSource[]) {
+-  const current = deployment();
++  const current = deploymentReceipt();
+   const rollback = current?.rollback;
+   if (!current || rollback?.status !== "coverage") return;
+   const at = Date.parse(rollback.at);
+-  if (!rollback.sourceIds.every((id) => sources.some((source) => source.id === id && Date.parse(source.lastAttemptedAt ?? "") > at))) return;
+-  if (deploymentRegression(current, sources)) {
+-    recordRegression(current, `${rollback.note}; rollback live; fresh coverage still shows a regression`);
+-  } else {
+-    recordRollback(current, { ...rollback, status: "verified" }, `rollback verified by coverage (${current.worker?.previousVersion})`);
++  const deadline = at + 180 * MINUTE;
++  const now = Date.now();
++  const recovered: string[] = [];
++  const failing: string[] = [];
++  const unconfirmed: string[] = [];
++  for (const id of rollback.sourceIds) {
++    const source = sources.find((entry) => entry.id === id);
++    const attempted = Date.parse(source?.lastAttemptedAt ?? "");
++    if (source && attempted > at) {
++      (source.ok ? recovered : failing).push(id);
++    } else {
++      const due = source && source.mode !== "manual" &&
++        (!source.cadence || hasScheduledAttempt(source.cadence, at, deadline));
++      if (due && now < deadline) return;
++      unconfirmed.push(id);
++    }
+   }
++  const verified = !failing.length && !unconfirmed.length;
++  const detail = [
++    verified ? `rollback verified by coverage (${current.worker?.previousVersion})` : "rollback live; coverage verification incomplete",
++    recovered.length && `recovered: ${recovered.join(", ")}`,
++    failing.length && `still failing: ${failing.join(", ")}`,
++    unconfirmed.length && `no fresh attempt within 3 hours: ${unconfirmed.join(", ")}`,
++  ].filter(Boolean).join("; ");
++  recordRollback({ ...current, rolledBack: true }, { ...rollback, status: verified ? "verified" : "inconclusive" }, detail);
+ }
+ 
+ function createDeployCheckout(path: string, commit: string, dependencies: string) {
+@@ -927,6 +976,10 @@ async function regression(note: string, sourceIds: string[]) {
+   }
+   if (!autoDeploy || !current) return;
+   const worker = current.worker;
++  if (!current.baselineAt) {
++    recordRegression(current, `${note}; automatic rollback skipped because the deploy has no fresh coverage baseline`);
++    return;
++  }
+   if (!worker || existsSync(activeDeploy)) {
+     recordRegression(current, `${note}; automatic rollback skipped because the active deploy could not be attributed to the runner`);
+     return;
+@@ -934,6 +987,7 @@ async function regression(note: string, sourceIds: string[]) {
+   const path = join(worktrees, `rollback-${started}`);
+   const rollback: Rollback = { at: iso(Date.now()), note, sourceIds, status: "started" };
+   recordRollback(current, rollback, `rollback started for ${worker.previousVersion}; deploy held`);
++  let restoredAt: string;
+   try {
+     createDeployCheckout(path, current.commit, realpathSync(join(repo, "node_modules")));
+     const message = `Repair runner rollback ${current.commit.slice(0, 12)} after a coverage regression`;
+@@ -941,8 +995,7 @@ async function regression(note: string, sourceIds: string[]) {
+       recordRollback(current, { ...rollback, status: "skipped" }, "rollback skipped because another Worker deployment is active");
+       return;
+     }
+-    recordRollback(current, { ...rollback, at: iso(Date.now()), status: "coverage" },
+-      `rollback applied (${worker.previousVersion}); awaiting fresh coverage`);
++    restoredAt = iso(Date.now());
+   } catch (error) {
+     console.error(`Rollback could not be confirmed: ${error instanceof Error ? error.message : String(error)}`);
+     recordRollback(current, { ...rollback, status: "failed" }, "rollback could not be confirmed; deploy held");
+@@ -950,6 +1003,8 @@ async function regression(note: string, sourceIds: string[]) {
+   } finally {
+     cleanWorktrees(path);
+   }
++  recordRollback({ ...current, rolledBack: true }, { ...rollback, at: restoredAt, status: "coverage" },
++    `rollback applied (${worker.previousVersion}); awaiting fresh coverage`);
+   try {
+     verifyRollback(await coverage());
+   } catch (error) {
+@@ -957,7 +1012,7 @@ async function regression(note: string, sourceIds: string[]) {
+   }
+ }
+ 
+-async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
++async function deploy(forceReviewed?: string) {
+   if (!canStart(DEPLOY_WINDOW)) return;
+   if (existsSync(metadataHold)) throw new Error(metadataReason);
+   if (queueUnresolved()) throw new Error("mq2 previous job still active");
+@@ -996,12 +1051,13 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
+     if (read(join(scratch, "result")) !== "passed\n") throw new Error("Deploy gate completed without a valid result file");
+     cleanWorktrees(gatePath);
+     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
+-    const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
+     if (!canStart(DEPLOY_MINUTES)) return;
+     createDeployCheckout(path, base, dependencies);
+     const receipt = join(pass, "deploy-wrangler.jsonl");
+     const previousWorker = workerCommands.deployments(path).at(-1);
+     if (!previousWorker) throw new Error("Cannot identify a single active Worker version before deploy");
++    const baseline = (await coverage()).filter((entry) => entry.mode !== "manual");
++    const baselineAt = iso(Date.now());
+     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
+       "--cwd", path, "--env", `WRANGLER_OUTPUT_FILE_PATH=${receipt}`, "--", "bun", "run", "deploy"], DEPLOY_MINUTES, join(pass, "deploy.log"), {
+       beforeSubmit: () => { save(activeDeploy, { at: iso(Date.now()), commit: base, previousWorker }); },
+@@ -1014,7 +1070,7 @@ async function deploy(sources?: CoverageSource[], forceReviewed?: string) {
+     if (!current || current.version !== version || history.at(-2)?.id !== previousWorker.id) {
+       throw new Error("Worker deployment history did not confirm the recorded before and after versions; reconcile the live deployment");
+     }
+-    save(deployFile, { at: iso(Date.now()), commit: base,
++    save(deployFile, { at: iso(Date.now()), commit: base, baselineAt,
+       failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
+       healthy: baseline.filter((entry) => entry.ok).map(({ id }) => id),
+       worker: { previousVersion: previousWorker.version, current } } satisfies RunnerDeployment);
+@@ -1056,7 +1112,7 @@ function digest(lines: string[]) {
+   const body = "# Repair status\n\n" + [...new Set(lines)].sort().map((line) => `- ${line}\n`).join("");
+   write(join(pass, "status.md"), body);
+   if (!inTime() || queueUnresolved() || existsSync(metadataHold) ||
+-      (!interrupted && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
++      ((!interrupted || coverageFailureCount() > 0) && (Number(hour) < digestHour || read(last)?.trim() === date))) return;
+   const path = join(folder, `${date}.md`);
+   write(path, body);
+   const base = tip();
+@@ -1130,7 +1186,7 @@ export async function main(args: string[]) {
+   try {
+     if (metadataBlocked() || recoverInterruptedBuilds()) throw new Error(metadataReason);
+     sweepWorktrees();
+-    if (action === "deploy") return await deploy(undefined, forceReviewed);
++    if (action === "deploy") return await deploy(forceReviewed);
+     mkdirSync(pass, { recursive: true, mode: 0o700 });
+     if (!dryRun) {
+       if (existsSync(interruptedPass)) {
+@@ -1143,7 +1199,13 @@ export async function main(args: string[]) {
+       await recoverLandings();
+     }
+     const effects: PassEffects = {
+-      now: Date.now, coverage, saveCoverage, coverageFailures, handoffs, save: saveHandoff,
++      now: Date.now, coverage, saveCoverage, handoffs, save: saveHandoff,
++      handoffUnreadable: (id) => unreadableHandoffs.has(id),
++      coverageFailures: (error) => {
++        const count = coverageFailures(error);
++        if (error !== undefined && !dryRun) rmSync(activePass, { force: true });
++        return count;
++      },
+       adapterFiles: (id) => {
+         const files = command(gitArgs("grep", "-lF", `"${id}"`, "--", "src/worker/sources"), repo);
+         return files.output.trim().split("\n").filter(Boolean);
+diff --git a/ops/tiki/workspace.test.ts b/ops/tiki/workspace.test.ts
+new file mode 100644
+index 0000000..cc336db
+--- /dev/null
++++ b/ops/tiki/workspace.test.ts
+@@ -0,0 +1,31 @@
++import { expect, test } from "bun:test";
++import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { builderFiles, importBuilderFiles } from "./workspace";
++
++test("unchanged tracked instructions pass import and edited instructions are rejected", () => {
++  const root = mkdtempSync(join(tmpdir(), "itabb-import-"));
++  try {
++    const base = join(root, "base");
++    const builder = join(root, "builder");
++    const candidate = join(root, "candidate");
++    mkdirSync(join(base, ".claude"), { recursive: true });
++    mkdirSync(join(base, "docs"));
++    writeFileSync(join(base, "AGENTS.md"), "Repository instructions\n");
++    writeFileSync(join(base, ".claude", "guide.md"), "Repository guide\n");
++    writeFileSync(join(base, "docs", "fetchers-log.md"), "Repairs\n");
++    cpSync(base, builder, { recursive: true });
++    cpSync(base, candidate, { recursive: true });
++    symlinkSync(root, join(builder, "node_modules"));
++    writeFileSync(join(builder, "docs", "fetchers-log.md"), "New repair\n");
++
++    const baseline = builderFiles(base);
++    expect(importBuilderFiles(builder, root, baseline, candidate)).toEqual(["docs/fetchers-log.md"]);
++    expect(readFileSync(join(candidate, "docs", "fetchers-log.md"), "utf8")).toBe("New repair\n");
++    writeFileSync(join(builder, ".claude", "guide.md"), "Changed instructions\n");
++    expect(() => importBuilderFiles(builder, root, baseline, candidate)).toThrow("Agent instructions");
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
+diff --git a/ops/tiki/workspace.ts b/ops/tiki/workspace.ts
+index 1ae84db..5167686 100644
+--- a/ops/tiki/workspace.ts
++++ b/ops/tiki/workspace.ts
+@@ -67,7 +67,6 @@ export function builderFiles(root: string, importing?: ImportEntries) {
+         if (++count > MAX_ENTRIES) throw new BuilderOutputError("Builder export contains too many entries");
+         const child = join(opened, item.name);
+         entry(relative, () => {
+-          if (importing && agentInstructionPath(relative)) throw new BuilderOutputError(`Agent instructions in builder output: ${relative}`);
+           if (relative === "node_modules" && importing && item.isSymbolicLink() && readlinkSync(child) === importing.dependencies) {
+             dependencyLink = true;
+           } else if (item.isDirectory()) {
+@@ -97,6 +96,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
+   }
+   let bytesChanged = 0;
+   function change(path: string, bytes?: Buffer) {
++    if (bytes && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
+     if (!allowedPath(path)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
+     bytesChanged += (bytes?.length ?? 0) + (base.get(path)?.size ?? 0);
+     if (bytesChanged > MAX_BYTES) throw new BuilderOutputError("Builder changes exceed 16 MiB");
+@@ -106,6 +106,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
+     dependencies,
+     directory(path) {
+       if (base.has(path)) throw new BuilderOutputError(`Builder entry changed from file to directory: ${path}`);
++      if (!directories.has(path) && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
+     },
+     file(path, bytes, file) {
+       if (directories.has(path)) throw new BuilderOutputError(`Builder entry changed from directory to file: ${path}`);
+diff --git a/ops/tiki/wrangler.test.ts b/ops/tiki/wrangler.test.ts
+index 2891805..667a633 100644
+--- a/ops/tiki/wrangler.test.ts
++++ b/ops/tiki/wrangler.test.ts
+@@ -5,24 +5,33 @@ const before = "11111111-1111-4111-8111-111111111111";
+ const after = "22222222-2222-4222-8222-222222222222";
+ const deploymentId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+ const externalId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+-const entry = (id: string, version_id: string) => ({ id, versions: [{ percentage: 100, version_id }] });
++const entry = (id: string, version_id: string, date = 1) =>
++  ({ id, created_on: `2026-12-0${date}T00:00:00Z`, versions: [{ percentage: 100, version_id }] });
+ 
+-test("Wrangler rolls back an identified deployment with the recorded version and message", () => {
++test("Wrangler sorts deployment history and rolls back with --yes", () => {
+   const calls: { argv: string[]; cwd: string }[] = [];
+   const commands = wrangler((argv, cwd) => {
+     calls.push({ argv, cwd });
+-    return JSON.stringify(calls.length === 1 ? [entry(deploymentId, after)] : [entry(externalId, before)]);
++    const deployed = entry(deploymentId, after, 2);
++    return JSON.stringify(calls.length === 1
++      ? [deployed, entry(externalId, before)]
++      : [entry(externalId, before, 3), entry(externalId, before), deployed]);
+   });
+   const cwd = "/fresh-checkout";
+   const list = ["bunx", "wrangler", "deployments", "list", "--json"];
+   expect(commands.rollback(cwd, { id: deploymentId, version: after }, before, "repair regression")).toBe(true);
+   expect(calls).toEqual([
+     { argv: list, cwd },
+-    { argv: ["bunx", "wrangler", "rollback", before, "--message", "repair regression"], cwd },
++    { argv: ["bunx", "wrangler", "rollback", before, "--message", "repair regression", "--yes"], cwd },
+     { argv: list, cwd },
+   ]);
+ });
+ 
++test("Wrangler fails closed on ambiguous deployment timestamps", () => {
++  const commands = wrangler(() => JSON.stringify([entry(deploymentId, after), entry(externalId, before)]));
++  expect(() => commands.deployments("/fresh-checkout")).toThrow("ambiguous created_on");
++});
++
+ test("Wrangler skips an external deployment of the same Worker version", () => {
+   const calls: string[][] = [];
+   const commands = wrangler((argv) => {
+diff --git a/ops/tiki/wrangler.ts b/ops/tiki/wrangler.ts
+index b2db948..57a82f8 100644
+--- a/ops/tiki/wrangler.ts
++++ b/ops/tiki/wrangler.ts
+@@ -13,11 +13,22 @@ export function wrangler(run: CommandRunner) {
+       throw new Error("Wrangler deployment history unavailable", { cause: error });
+     }
+     if (!Array.isArray(value)) throw new Error("Unexpected Wrangler deployment history");
+-    // Wrangler lists deployments oldest first, with the active deployment last.
+-    return value.map((entry) => {
+-      if (!isId(entry?.id) || !Array.isArray(entry.versions) || entry.versions.length !== 1) return;
+-      const version = entry.versions[0];
+-      if (version?.percentage === 100 && isId(version.version_id)) return { id: entry.id, version: version.version_id };
++    const sorted = value.map((entry: unknown) => {
++      if (typeof entry !== "object" || entry === null || !("created_on" in entry) ||
++          typeof entry.created_on !== "string" || !Number.isFinite(Date.parse(entry.created_on))) {
++        throw new Error("Wrangler deployment history is missing a valid created_on timestamp");
++      }
++      return { at: Date.parse(entry.created_on), entry };
++    }).sort((left, right) => left.at - right.at);
++    if (sorted.some(({ at }, index) => at === sorted[index - 1]?.at)) {
++      throw new Error("Wrangler deployment history has ambiguous created_on timestamps");
++    }
++    return sorted.map(({ entry }) => {
++      if (!("id" in entry) || !isId(entry.id) || !("versions" in entry) ||
++          !Array.isArray(entry.versions) || entry.versions.length !== 1) return;
++      const [version]: unknown[] = entry.versions;
++      if (typeof version === "object" && version !== null && "percentage" in version && version.percentage === 100 &&
++          "version_id" in version && isId(version.version_id)) return { id: entry.id, version: version.version_id };
+     });
+   }
+ 
+@@ -25,7 +36,7 @@ export function wrangler(run: CommandRunner) {
+     const active = deployments(cwd).at(-1);
+     if (active?.id !== current.id || active.version !== current.version) return false;
+     if (!isId(previousVersion)) throw new Error("Invalid Worker rollback version");
+-    run(["bunx", "wrangler", "rollback", previousVersion, "--message", message], cwd, { timeout: 60_000 });
++    run(["bunx", "wrangler", "rollback", previousVersion, "--message", message, "--yes"], cwd, { timeout: 60_000 });
+     const rolledBack = deployments(cwd).at(-1);
+     if (rolledBack?.version !== previousVersion || rolledBack.id === current.id) {
+       throw new Error("Wrangler did not confirm the rollback version is live");

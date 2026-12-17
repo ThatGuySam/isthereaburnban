@@ -1,0 +1,328 @@
+diff --git a/ops/tiki/README.md b/ops/tiki/README.md
+index 5e0a818..9e53ac5 100644
+--- a/ops/tiki/README.md
++++ b/ops/tiki/README.md
+@@ -1,6 +1,6 @@
+ # Tiki repair runner
+ 
+-`ops/tiki/repair run` reads public coverage, records handoffs, and probes eligible publishers with the project's User-Agent. It runs the existing Worker normalizer locally through `bun scripts/run-source.ts <id>`. When the local run succeeds, the runner waits for a later publisher slot. Use `repair run --dry-run --source ia-cedar-ema` to see this triage and any prospective build. Dry runs write local evidence and handoff state.
++`ops/tiki/repair run` reads public coverage, records handoffs, and probes eligible publishers with the project's User-Agent. It runs the Worker normalizer through `bun scripts/run-source.ts <id>` in a read-only export of the base commit. The sandbox keeps network access and gives the probe a fresh HOME and read-only dependencies. When the local run succeeds, the runner waits for a later publisher slot. Use `repair run --dry-run --source ia-cedar-ema` to see this triage and any prospective build. Dry runs write local evidence and handoff state.
+ 
+ New daily candidates can start from the first configured publication hour until local midnight in the publisher's time zone. A due handoff outside that window waits until the next opening. Saved candidates can resume review, gating, or landing at any hour.
+ 
+@@ -36,6 +36,8 @@ The executed gate and deploy gate rerun the full filtered project suite once aft
+ 
+ Run `ops/tiki/repair selftest` on Tiki to check the builder, reviewer, and executed gate through mq2. Use `--seat builder|reviewer|gate` to select one. The builder must write a token inside its export and be denied a network request and a read of the main checkout's `package.json`. The read-only reviewer must reject and quote a token from a diff inside its export. The gate appends a comment to the fetcher log in an export of the current base, then runs the project tests, TypeScript and source benchmark. It requires a trusted pass result. The command prints PASS or FAIL for each check and clears a launcher hold after both model seats pass in the same run.
+ 
++Run `ops/tiki/repair selftest --seat triage` to make a live NWS request through the same sandbox used during a repair pass.
++
+ Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes. The next builder prompt labels the previous attempt's reviewer reasons and gate summary as untrusted data. Each entry is limited to 512 characters and the feedback block is capped at 4 KiB. The runner takes executed-gate failure summaries from the trusted gate's result directory. To add guidance for the builder, write `$STATE/notes/<id>.md` using the source ID or promotion tag. The prompt includes up to the first 8 KiB of that file.
+ 
+ After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and seat-limit retry count. The runner refuses the reset while that handoff has an active mq2 job or a candidate with an unconfirmed landing.
+diff --git a/ops/tiki/gate.test.ts b/ops/tiki/gate.test.ts
+index 1e6711c..53df797 100644
+--- a/ops/tiki/gate.test.ts
++++ b/ops/tiki/gate.test.ts
+@@ -38,7 +38,7 @@ test("allowlist rejects nested ops/tiki segments", () => {
+   expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
+ });
+ 
+-test("runner runtime imports stay in ops/tiki, protected core, or packages", () => {
++test("runner runtime imports stay in ops/tiki, shared core, or packages and shared core stays closed", () => {
+   const tiki = realpathSync(import.meta.dir);
+   const sources = join(tiki, "../../src/worker/sources");
+   const packages = realpathSync(join(tiki, "../../node_modules"));
+@@ -54,6 +54,14 @@ test("runner runtime imports stay in ops/tiki, protected core, or packages", ()
+       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
+     }
+   }
++  for (const file of SHARED_CORE) {
++    const source = join(sources, file);
++    for (const { path } of parser.scanImports(readFileSync(source, "utf8"))) {
++      if (!path.startsWith(".")) continue;
++      const resolved = realpathSync(Bun.resolveSync(path, dirname(source)));
++      if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`shared core ${file} imports ${path}`);
++    }
++  }
+   expect(unprotected).toEqual([]);
+ });
+ 
+diff --git a/ops/tiki/gate.ts b/ops/tiki/gate.ts
+index b871436..090bca7 100644
+--- a/ops/tiki/gate.ts
++++ b/ops/tiki/gate.ts
+@@ -87,8 +87,9 @@ function outsideChangedPaths(files: string[], paths: string[]) {
+   return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
+ }
+ 
+-export const SHARED_CORE = new Set(["state.ts", "queue.ts", "schedule.ts", "monitor.ts", "types.ts",
+-  "failure.ts", "lib/http.ts", "merge.ts"]);
++export const SHARED_CORE = new Set(["lib/http.ts"]);
++const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", "schedule.ts", "monitor.ts",
++  "types.ts", "failure.ts", "merge.ts"]);
+ 
+ const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
+ export function agentInstructionPath(path: string) {
+@@ -99,7 +100,7 @@ export function allowedPath(path: string) {
+   if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
+   const relative = path.replace(/^src\/worker\/sources\//, "");
+   return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
+-    (relative !== path && !SHARED_CORE.has(relative) &&
++    (relative !== path && !PROTECTED_SOURCE_FILES.has(relative) &&
+       /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
+ }
+ 
+diff --git a/ops/tiki/repair b/ops/tiki/repair
+index b05daf3..511231b 100755
+--- a/ops/tiki/repair
++++ b/ops/tiki/repair
+@@ -12,7 +12,7 @@ timer=itabb-repair.timer
+ service=itabb-repair.service
+ 
+ usage() {
+-  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair selftest [--seat builder|reviewer|gate]' '       repair retry ID' '       repair deploy [--force-reviewed COMMIT]'
++  printf '%s\n' 'Usage: repair run [--dry-run] [--source ID]' '       repair attach | detach | status' '       repair selftest [--seat builder|reviewer|gate|triage]' '       repair retry ID' '       repair deploy [--force-reviewed COMMIT]'
+ }
+ 
+ action=${1:-help}
+@@ -20,7 +20,7 @@ if (($#)); then shift; fi
+ case "$action" in
+   run|deploy|selftest|retry)
+     if [[ $action == selftest ]] && (($#)) &&
+-        { (($# != 2)) || [[ $1 != --seat || ! $2 =~ ^(builder|reviewer|gate)$ ]]; }; then
++        { (($# != 2)) || [[ $1 != --seat || ! $2 =~ ^(builder|reviewer|gate|triage)$ ]]; }; then
+       usage >&2; exit 2
+     fi
+     if [[ $action == run && ${1:-} == --scheduled ]]; then
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index 4059e5b..b0a9880 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -35,6 +35,7 @@ function runner(now = Date.now()) {
+       env: {
+         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+         ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
++        TRIAGE_CANARY: "outside-triage-canary",
+       },
+       stdout: "pipe", stderr: "pipe",
+     });
+@@ -110,6 +111,7 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
+     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
+     pass: (builds = 2, automatic = false) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`,
+       `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "run"),
++    dryRun: () => run("bash", "ops/tiki/repair", "run", "--dry-run"),
+     deploy: (...flags: string[]) => run("bash", "ops/tiki/repair", "deploy", ...flags),
+     selftest: (...flags: string[]) => run("bash", "ops/tiki/repair", "selftest", ...flags),
+     retry: (...args: string[]) => run("bash", "ops/tiki/repair", "retry", ...args),
+@@ -141,6 +143,107 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
+   };
+ }
+ 
++test("triage imports the base adapter through the gate sandbox", () => {
++  const fixture = runner();
++  try {
++    const adapter = join(fixture.checkout, "src/worker/sources/triage-fixture.ts");
++    const script = join(fixture.checkout, "scripts/run-source.ts");
++    writeFileSync(adapter, `
++      import { existsSync, writeFileSync } from "node:fs";
++      import { join } from "node:path";
++      writeFileSync(join(process.env.HOME, "triage-marker"), "adapter imported");
++      function writable(path) {
++        try {
++          writeFileSync(path, "write probe");
++          return true;
++        } catch (error) {
++          if (error.code !== "EROFS") throw error;
++          return false;
++        }
++      }
++      export const evidence = [
++        "base adapter",
++        process.env.TRIAGE_CANARY ?? "canary absent",
++        existsSync(".dev.vars") ? "dev vars present" : "dev vars absent",
++        existsSync("uncommitted.txt") ? "uncommitted file present" : "uncommitted file absent",
++        writable("triage-marker") ? "checkout writable" : "checkout read-only",
++        writable("node_modules/triage-marker") ? "dependencies writable" : "dependencies read-only",
++      ].join(", ");
++    `);
++    writeFileSync(script, `
++      import { evidence } from "../src/worker/sources/triage-fixture";
++      console.log(JSON.stringify({ ok: false, failure: "roster", error: evidence }));
++    `);
++    fixture.git("add", "scripts/run-source.ts", "src/worker/sources/triage-fixture.ts");
++    fixture.git("commit", "-qm", "add fixture adapter");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++    writeFileSync(adapter, readFileSync(adapter, "utf8").replace("base adapter", "uncommitted adapter"));
++    writeFileSync(join(fixture.checkout, ".dev.vars"), "TEST_ONLY=true\n");
++    writeFileSync(join(fixture.checkout, "uncommitted.txt"), "local only\n");
++
++    const output = fixture.dryRun();
++    expect(existsSync(join(fixture.root, "home", "triage-marker"))).toBe(false);
++    expect(output).not.toContain("outside-triage-canary");
++    expect(fixture.handoff("handoffs").localRun).toEqual({
++      ok: false, failure: "roster",
++      error: "base adapter, canary absent, dev vars absent, uncommitted file absent, checkout read-only, dependencies read-only",
++    });
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test.each([
++  ["noisy", ["adapter diagnostic", '{"ok":true}', "   "], { ok: true }],
++  ["malformed", ['{"ok":true}', "trailing noise"], { ok: false, failure: "transport", error: "Local source returned invalid JSON" }],
++])("triage parses only the last non-empty line and continues (%s)", (_, lines, expected) => {
++  const fixture = runner();
++  try {
++    const coverage = join(fixture.root, "coverage.json");
++    const { sources } = JSON.parse(readFileSync(coverage, "utf8"));
++    const second = { ...sources[0], id: "second-source", failedSince: iso(Date.now() - 9_000_000) };
++    writeFileSync(coverage, JSON.stringify({ sources: [...sources, second] }));
++    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
++      if (process.argv[2] === ${JSON.stringify(fixture.id)}) {
++        for (const line of ${JSON.stringify(lines)}) console.log(line);
++      } else {
++        console.log('{"ok":true}');
++      }
++    `);
++    fixture.git("add", "scripts/run-source.ts");
++    fixture.git("commit", "-qm", "set triage fixture output");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++
++    expect(fixture.dryRun()).toContain("second-source: local run passed");
++    expect(fixture.handoff("handoffs").localRun).toEqual(expected);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("triage selftest runs the source with a throwaway HOME", () => {
++  const fixture = runner();
++  try {
++    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), `
++      import { writeFileSync } from "node:fs";
++      import { join } from "node:path";
++      const home = process.env.HOME;
++      writeFileSync(join(home, "triage-selftest-marker"), "writable HOME");
++      const ok = home.startsWith(${JSON.stringify(join(fixture.state, "passes") + "/")}) &&
++        process.env.TRIAGE_CANARY === undefined && process.argv[2] === "nws-fire-weather";
++      console.log(JSON.stringify(ok ? { ok } : { ok, error: "Unexpected live probe environment" }));
++    `);
++    fixture.git("add", "scripts/run-source.ts");
++    fixture.git("commit", "-qm", "add triage selftest fixture");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++
++    expect(fixture.selftest("--seat", "triage")).toContain("PASS triage live source nws-fire-weather");
++    expect(existsSync(join(fixture.root, "home", "triage-selftest-marker"))).toBe(false);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("runner git disables hooks and fsmonitor and escalates builder metadata edits", () => {
+   const fixture = runner();
+   try {
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index 3b83e68..9c45d87 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
+ import { USER_AGENT } from "../../src/worker/sources/lib/http";
+ import type { Cadence } from "../../src/worker/sources/types";
+ import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
+-import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateScratch } from "./gate-sandbox";
++import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
+ import { isActive, QUEUE_LIMIT, readJobStatus, waitForJob, type JobStatus, type StopReason } from "./mq2";
+ import { parseReview } from "./reviewer";
+ import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
+@@ -283,6 +283,45 @@ function coverageFailures(error?: string) {
+ const lastProbe = new Map<string, number>();
+ const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
+ const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
++let triageBase: string | undefined;
++
++function runTriageSource(base: string, folder: string, id: string) {
++  const scratch = gateScratch(folder);
++  const checkout = join(scratch, "source");
++  try {
++    const dependencies = realpathSync(join(repo, "node_modules"));
++    exportTree(repo, base, checkout);
++    symlinkSync(dependencies, join(checkout, "node_modules"), "dir");
++    return command([...gateSandbox(scratch, checkout, dependencies, { readOnly: true }),
++      process.execPath, "scripts/run-source.ts", id], scratch);
++  } finally {
++    rmSync(scratch, { recursive: true, force: true });
++  }
++}
++
++const localTransport = (error: string) => ({ ok: false, error, failure: "transport" } as const);
++
++function localTriageResult(folder: string, id: string, base?: string) {
++  let run: ReturnType<typeof command>;
++  try {
++    run = runTriageSource(base ?? (triageBase ??= tip()), folder, id);
++  } catch (error) {
++    return localTransport(`Local source sandbox failed: ${error instanceof Error ? error.message : String(error)}`);
++  }
++  if (!run.ok) return localTransport(run.error || "Local source process failed");
++
++  let result: Record<string, unknown> | undefined;
++  try {
++    result = record(JSON.parse(run.output.trimEnd().split("\n").at(-1) ?? ""));
++  } catch {
++    return localTransport("Local source returned invalid JSON");
++  }
++  if (result?.ok === true) return { ok: true } as const;
++  if (result?.ok !== false || typeof result.error !== "string") return localTransport("Local source returned an invalid result");
++  return { ok: false as const, error: result.error,
++    failure: failures.find((failure) => failure === result.failure) ?? "transport" };
++}
++
+ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
+   const folder = sourceDir(handoff);
+   mkdirSync(folder, { recursive: true, mode: 0o700 });
+@@ -304,12 +343,7 @@ async function triage(handoff: Handoff): ReturnType<PassEffects["triage"]> {
+       bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), body,
+       error: result.ok ? undefined : result.error };
+   }
+-  const run = command(["bun", "scripts/run-source.ts", handoff.sourceId], repo);
+-  const result = run.ok ? record(JSON.parse(run.output)) : undefined;
+-  const localRun = result?.ok === true ? { ok: true } as const : {
+-    ok: false as const, error: String(result?.error ?? run.error ?? "Local source process failed"),
+-    failure: failures.find((failure) => failure === result?.failure) ?? "transport" as const,
+-  };
++  const localRun = localTriageResult(folder, handoff.sourceId);
+   save(join(folder, "triage.json"), { sourceId: handoff.sourceId, probe, localRun });
+   console.log(`${handoff.sourceId}: probe HTTP ${probe?.httpStatus ?? "unavailable"}, local ${localRun.ok ? "ok" : localRun.failure}`);
+   return { probe, localRun };
+@@ -1179,6 +1213,15 @@ async function startGateSelftest(folder: string, adopted: boolean) {
+   return finishSelftest(receipt, adopted);
+ }
+ 
++function triageSelftest() {
++  const folder = join(pass, "selftest-triage");
++  mkdirSync(folder, { recursive: true, mode: 0o700 });
++  const id = "nws-fire-weather";
++  const result = localTriageResult(folder, id);
++  if (!result.ok) throw new Error(`FAIL triage live source ${id}: ${result.error}`);
++  console.log(`PASS triage live source ${id}`);
++}
++
+ async function selftest(seat?: SelftestSeat) {
+   const queued = recoverQueue();
+   const stage = queued?.stage;
+@@ -2068,10 +2111,11 @@ export async function main(args: string[]) {
+   if (action === "selftest") {
+     if (!flags.length) return selftest();
+     const [option, seat] = flags;
+-    if (flags.length === 2 && option === "--seat" && (seat === "builder" || seat === "reviewer" || seat === "gate")) {
+-      return selftest(seat);
++    if (flags.length === 2 && option === "--seat") {
++      if (seat === "triage") return triageSelftest();
++      if (seat === "builder" || seat === "reviewer" || seat === "gate") return selftest(seat);
+     }
+-    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate]");
++    throw new Error("Use ops/tiki/repair selftest [--seat builder|reviewer|gate|triage]");
+   }
+   if (action === "retry" && flags.length === 1) return retry(flags[0]);
+   if (action !== "run" && action !== "deploy") throw new Error("Use ops/tiki/repair run, status, selftest, retry ID or deploy");
