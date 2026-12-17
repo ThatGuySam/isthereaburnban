@@ -1,0 +1,1673 @@
+diff --git a/docs/email-examples/README.md b/docs/email-examples/README.md
+index b9b6357..1310c8c 100644
+--- a/docs/email-examples/README.md
++++ b/docs/email-examples/README.md
+@@ -13,6 +13,8 @@ Each pair comes from the Worker templates. The site and subscription token are f
+ | County bulletin | [Text](county-bulletin.txt) | [HTML](county-bulletin.html) |
+ | Several county updates | [Text](multiple-counties.txt) | [HTML](multiple-counties.html) |
+ | Source incident | [Text](source-incident.txt) | [HTML](source-incident.html) |
++| Combined pipeline alert | [Text](pipeline-alert.txt) | [HTML](pipeline-alert.html) |
++| Daily source digest | [Text](source-digest.txt) | [HTML](source-digest.html) |
+ | Operator simulation | [Text](operator-simulation.txt) | [HTML](operator-simulation.html) |
+ | Operator sandbox check | [Text](operator-sandbox.txt) | [HTML](operator-sandbox.html) |
+ | Scheduled delivery check template | [Text](scheduled-check.txt) | [HTML](scheduled-check.html) |
+diff --git a/docs/email-examples/pipeline-alert.html b/docs/email-examples/pipeline-alert.html
+new file mode 100644
+index 0000000..7cd7d47
+--- /dev/null
++++ b/docs/email-examples/pipeline-alert.html
+@@ -0,0 +1,23 @@
++<!doctype html>
++<html lang="en">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Burn ban pipeline alert</title></head>
++<body style="margin:0;color-scheme:light dark">
++<main style="max-width:36em;margin:0 auto;padding:20px;overflow-wrap:break-word;font:16px/1.5 system-ui,sans-serif">
++<h1 style="font-size:24px;line-height:1.25;margin:0 0 20px">Burn ban pipeline alert</h1>
++<section style="margin:0 0 24px">
++<h2 style="font-size:19px;line-height:1.3;margin:0 0 8px">New issues</h2>
++<p style="margin:0 0 12px">Queue did not run 2 source jobs (oldest slot 2026-11-24T15:07:00.000Z); check dead letters.</p>
++<p style="margin:0 0 12px">ok failed two scheduled checks: transport: Publisher timed out</p>
++</section>
++<section style="margin:0 0 24px">
++<h2 style="font-size:19px;line-height:1.3;margin:0 0 8px">Resolved issues</h2>
++<p style="margin:0 0 12px">OR roster coverage dropped. or mapped 1 of 2 expected counties.</p>
++</section>
++<section style="margin:0 0 24px">
++<p style="margin:0 0 12px">Open your private dashboard bookmark and check the Source pipeline section.</p>
++<p style="margin:0 0 12px">View public coverage data<br><a href="https://isthereaburnban.example/api/v1/coverage" style="text-decoration:underline;overflow-wrap:anywhere;word-break:break-word">https://isthereaburnban.example/api/v1/coverage</a></p>
++</section>
++<footer style="border-top:1px solid currentColor;padding-top:12px;font-size:14px">
++<p style="margin:0 0 12px">Sent by Is There a Burn Ban?<br>This address is configured to receive operational alerts.</p>
++</footer>
++</main></body></html>
+diff --git a/docs/email-examples/pipeline-alert.txt b/docs/email-examples/pipeline-alert.txt
+new file mode 100644
+index 0000000..130d4f5
+--- /dev/null
++++ b/docs/email-examples/pipeline-alert.txt
+@@ -0,0 +1,21 @@
++Subject: Burn ban pipeline alert
++
++Burn ban pipeline alert
++
++New issues
++
++Queue did not run 2 source jobs (oldest slot 2026-11-24T15:07:00.000Z); check dead letters.
++
++ok failed two scheduled checks: transport: Publisher timed out
++
++Resolved issues
++
++OR roster coverage dropped. or mapped 1 of 2 expected counties.
++
++Open your private dashboard bookmark and check the Source pipeline section.
++
++View public coverage data
++https://isthereaburnban.example/api/v1/coverage
++
++Sent by Is There a Burn Ban?
++This address is configured to receive operational alerts.
+diff --git a/docs/email-examples/source-digest.html b/docs/email-examples/source-digest.html
+new file mode 100644
+index 0000000..c7c4742
+--- /dev/null
++++ b/docs/email-examples/source-digest.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="en">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Burn ban source digest</title></head>
++<body style="margin:0;color-scheme:light dark">
++<main style="max-width:36em;margin:0 auto;padding:20px;overflow-wrap:break-word;font:16px/1.5 system-ui,sans-serif">
++<h1 style="font-size:24px;line-height:1.25;margin:0 0 20px">Burn ban source digest</h1>
++<section style="margin:0 0 24px">
++<h2 style="font-size:19px;line-height:1.3;margin:0 0 8px">2 non-full sources failing for more than 7 days</h2>
++<p style="margin:0 0 12px">or-district (parse)</p>
++<p style="margin:0 0 12px">wa-county (blocked)</p>
++</section>
++<section style="margin:0 0 24px">
++<p style="margin:0 0 12px">Open your private dashboard bookmark and check the Source pipeline section.</p>
++<p style="margin:0 0 12px">View public coverage data<br><a href="https://isthereaburnban.example/api/v1/coverage" style="text-decoration:underline;overflow-wrap:anywhere;word-break:break-word">https://isthereaburnban.example/api/v1/coverage</a></p>
++</section>
++<footer style="border-top:1px solid currentColor;padding-top:12px;font-size:14px">
++<p style="margin:0 0 12px">Sent by Is There a Burn Ban?<br>This address is configured to receive operational alerts.</p>
++</footer>
++</main></body></html>
+diff --git a/docs/email-examples/source-digest.txt b/docs/email-examples/source-digest.txt
+new file mode 100644
+index 0000000..fcc87a2
+--- /dev/null
++++ b/docs/email-examples/source-digest.txt
+@@ -0,0 +1,17 @@
++Subject: Burn ban source digest
++
++Burn ban source digest
++
++2 non-full sources failing for more than 7 days
++
++or-district (parse)
++
++wa-county (blocked)
++
++Open your private dashboard bookmark and check the Source pipeline section.
++
++View public coverage data
++https://isthereaburnban.example/api/v1/coverage
++
++Sent by Is There a Burn Ban?
++This address is configured to receive operational alerts.
+diff --git a/docs/fetchers.md b/docs/fetchers.md
+index 41d0732..a2eeecb 100644
+--- a/docs/fetchers.md
++++ b/docs/fetchers.md
+@@ -120,7 +120,9 @@ The v1 compatibility data reflect the cutover point. Rolling back to a v1-only W
+ 
+ The authenticated ops dashboard shows source check times, scheduled due times, roster counts, pending slots, dead letters, and automatic delivery backlog. Provision the `isthereaburnban-sources-dlq` Cloudflare queue before deploying the consumer configuration. The consumer stores exhausted messages in D1. Use **Replay** on the dashboard after correcting the underlying failure. Replays use the original source slot or publication ID.
+ 
+-Operational alerts open after a full feed misses two scheduled checks, or a previously verified full feed falls below its expected roster. They go to canary devices registered on the ops dashboard and to `OPS_ALERT_EMAIL` if configured with Resend. They respect the alert pause. The dashboard records incidents even when a notification recipient has yet to be configured.
++Failed checks record a failure class in public coverage. A transport error gets one queue retry after four minutes. A stale HTTP response gets one immediate cache revalidation. After at least three failures and 72 hours of failure, a blocked source is polled at most daily.
++
++The monitor groups missing queue jobs into one stalled issue and lists publisher failures after two missed checks. It also tracks incomplete full rosters. Each notice combines new issues with any issues resolved since the last notice. Blocked and changed-rule sources stay visible on the dashboard without paging. Once per UTC day, a notice lists the count and up to 15 IDs and classes for non-full automated sources failing for more than seven days, when that list has changed. Ops notices go to registered canary devices and `OPS_ALERT_EMAIL` when configured. They respect the alert pause.
+ 
+ ### California verification
+ 
+diff --git a/src/shared/types.ts b/src/shared/types.ts
+index 6fd7be0..5c641d2 100644
+--- a/src/shared/types.ts
++++ b/src/shared/types.ts
+@@ -91,6 +91,8 @@ export type FireWeatherReport = {
+   orders?: Omit<FireWeatherOrder, "checked">[];
+ };
+ 
++export type SourceFailure = "transport" | "blocked" | "moved" | "gone" | "stale-http" | "too-large" | "rule-changed" | "roster" | "code" | "parse";
++
+ export type SourceHealth = {
+   id: string; // "ok", "tx", ...
+   state: string;
+@@ -103,6 +105,7 @@ export type SourceHealth = {
+   ruleReview?: RuleReview;
+   ruleChanged?: true;
+   error?: string;
++  failure?: SourceFailure;
+   counties: number; // distinct counties with a mapped report
+   bans: number;
+   /** Full feeds can supply explicit negatives within their scope. Positive-only omissions stay unknown. */
+diff --git a/src/worker/email-message.test.ts b/src/worker/email-message.test.ts
+index 1a1b26c..38c0eb9 100644
+--- a/src/worker/email-message.test.ts
++++ b/src/worker/email-message.test.ts
+@@ -2,7 +2,7 @@
+ import { expect, test } from "bun:test";
+ import { readFileSync, writeFileSync } from "node:fs";
+ import { renderAlertEmail, renderConfirmationEmail } from "./email-message";
+-import { countyBulletin, testNotice, transitionNotice } from "./notification-message";
++import { countyBulletin, pipelineNotice, testNotice, transitionNotice } from "./notification-message";
+ 
+ const site = "https://isthereaburnban.example";
+ const token = "00000000-0000-4000-8000-000000000001";
+@@ -46,6 +46,14 @@ const examples = {
+   "county-bulletin": renderAlertEmail(site, [countyBulletin(county)], token),
+   "multiple-counties": renderAlertEmail(site, [ban, restrictions], token),
+   "source-incident": renderAlertEmail(site, [ops], null),
++  "pipeline-alert": renderAlertEmail(site, [pipelineNotice({
++    opened: ["Queue did not run 2 source jobs (oldest slot 2026-11-24T15:07:00.000Z); check dead letters.",
++      "ok failed two scheduled checks: transport: Publisher timed out"],
++    resolved: ["OR roster coverage dropped. or mapped 1 of 2 expected counties."],
++  })], null),
++  "source-digest": renderAlertEmail(site, [pipelineNotice({ opened: [], resolved: [],
++    digest: { count: 2, sources: ["or-district (parse)", "wa-county (blocked)"] },
++  })], null),
+   "operator-simulation": renderAlertEmail(site, [testNotice(county.fips, "test", transition)], token),
+   "operator-sandbox": renderAlertEmail(site, [testNotice(county.fips, "test")], null),
+   "scheduled-check": renderAlertEmail(site, [testNotice(county.fips, "canary")], null),
+@@ -72,6 +80,8 @@ test("the HTML escapes notice and URL values while the text keeps the readable w
+   expect(message.text).toContain('Source says <open> & "check".');
+   expect(message.html).toContain("Source says &lt;open&gt; &amp; &quot;check&quot;.");
+   expect(message.html).toContain("unsubscribe?token=a%2Bb%26c");
++  const pipeline = pipelineNotice({ opened: ['Publisher returned <title> & "invalid"'], resolved: [] });
++  expect(renderAlertEmail(site, [pipeline], null).html).toContain("&lt;title&gt; &amp; &quot;invalid&quot;");
+ });
+ 
+ test("conflicting or unknown reports never claim that a ban was lifted", () => {
+diff --git a/src/worker/email-message.ts b/src/worker/email-message.ts
+index 66011e6..60088ca 100644
+--- a/src/worker/email-message.ts
++++ b/src/worker/email-message.ts
+@@ -108,7 +108,17 @@ function countyLink(site: string, notice: Notice): Link {
+ }
+ 
+ function renderOpsEmail(site: string, notice: Notice): EmailMessage {
+-  const { incident } = notice;
++  const { incident, pipeline } = notice;
++  if (pipeline) {
++    const { opened, resolved, digest } = pipeline;
++    return render(notice.title, notice.title, [
++      ...(opened.length ? [{ heading: "New issues", paragraphs: opened }] : []),
++      ...(resolved.length ? [{ heading: "Resolved issues", paragraphs: resolved }] : []),
++      ...(digest ? [{ heading: `${digest.count} non-full sources failing for more than 7 days`, paragraphs: digest.sources }] : []),
++      { paragraphs: ["Open your private dashboard bookmark and check the Source pipeline section."],
++        link: { label: "View public coverage data", url: new URL(notice.url, site).href } },
++    ], "This address is configured to receive operational alerts.");
++  }
+   const subject = incident ? `Source pipeline alert for ${incident.state}` : "Source pipeline alert";
+   const paragraphs = [];
+   if (incident) {
+diff --git a/src/worker/index.ts b/src/worker/index.ts
+index fb6e502..3e3dfa0 100644
+--- a/src/worker/index.ts
++++ b/src/worker/index.ts
+@@ -175,7 +175,7 @@ export default {
+       ? runCanary(env, controller.scheduledTime)
+       : env.SOURCE_QUEUE
+         ? Promise.all([enqueueSources(env, controller.scheduledTime), env.SOURCE_QUEUE.send({ kind: "deliver" }),
+-          env.SOURCE_QUEUE.send({ kind: "monitor" }, { delaySeconds: 15 * 60 })])
++          env.SOURCE_QUEUE.send({ kind: "monitor", slot: controller.scheduledTime }, { delaySeconds: 15 * 60 })])
+         : refresh(env, undefined, controller.scheduledTime));
+   },
+   queue: consumeSourceQueue,
+diff --git a/src/worker/notification-message.test.ts b/src/worker/notification-message.test.ts
+new file mode 100644
+index 0000000..ff2a9c4
+--- /dev/null
++++ b/src/worker/notification-message.test.ts
+@@ -0,0 +1,14 @@
++// @ts-nocheck -- bun test types are not installed.
++import { expect, test } from "bun:test";
++import { pipelineNotice } from "./notification-message";
++
++test("combined pipeline notifications keep the push body short even when email has many details", () => {
++  const opened = Array.from({ length: 14 }, (_, i) => `source-${i} failed two scheduled checks: parse: ${"x".repeat(300)}`);
++  const notice = pipelineNotice({ opened, resolved: ["One incident cleared"],
++    digest: { count: 20, sources: Array.from({ length: 15 }, (_, i) => `local-${i} (parse)`) },
++  });
++  expect(notice).toMatchObject({ kind: "ops", fips: "", title: "Burn ban pipeline alert", url: "/api/v1/coverage",
++    body: "14 new source pipeline issues. 1 resolved. 20 non-full sources failing for more than 7 days.",
++    pipeline: { opened },
++  });
++});
+diff --git a/src/worker/notification-message.ts b/src/worker/notification-message.ts
+index 76e1336..c7c6492 100644
+--- a/src/worker/notification-message.ts
++++ b/src/worker/notification-message.ts
+@@ -5,6 +5,12 @@ import { countyPath, COUNTY_BY_FIPS } from "./counties";
+ 
+ export type Transition = { fips: string; oldStatus: BanStatus; newStatus: BanStatus; at: string; notice?: Notice };
+ 
++export type PipelineReport = {
++  opened: string[];
++  resolved: string[];
++  digest?: { count: number; sources: string[] };
++};
++
+ export type Notice = {
+   kind: "live" | "test" | "canary" | "ops";
+   fips: string;
+@@ -13,8 +19,20 @@ export type Notice = {
+   url: string;
+   emailStatus?: "ban" | "restricted" | "lifted" | "updated" | "bulletin" | "order-lifted" | "order-extended";
+   incident?: { sourceIds: string[]; state: string; openedAt: number; nextStep: string };
++  pipeline?: PipelineReport;
+ };
+ 
++export function pipelineNotice(pipeline: PipelineReport): Notice {
++  const { opened, resolved, digest } = pipeline;
++  const body = [
++    opened.length === 1 ? opened[0] : opened.length > 1 ? `${opened.length} new source pipeline issues.` : "",
++    resolved.length ? `${resolved.length} resolved.` : "",
++    digest ? `${digest.count} non-full sources failing for more than 7 days.` : "",
++  ].filter(Boolean).join(" ");
++  return { kind: "ops", fips: "", title: opened.length ? "Burn ban pipeline alert" : "Burn ban source digest",
++    body, url: "/api/v1/coverage", pipeline };
++}
++
+ export function countyLabel(fips: string): string {
+   const county = COUNTY_BY_FIPS.get(fips);
+   return county ? `${county.name}, ${county.state}` : fips;
+diff --git a/src/worker/notification-outbox.ts b/src/worker/notification-outbox.ts
+index 9ff2cf3..90314a5 100644
+--- a/src/worker/notification-outbox.ts
++++ b/src/worker/notification-outbox.ts
+@@ -40,7 +40,7 @@ export async function enqueueNotices(env: Env, runId: string, notices: Notice[],
+   await stageRun(db, runId, [...new Set(notices.map(({ fips }) => fips))].join(","), now, "cron", statements);
+ }
+ 
+-export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice, now: number) {
++export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice, now: number, writes: D1PreparedStatement[] = []) {
+   const { DB: db } = env;
+   const serialized = JSON.stringify([notice]);
+   const statements = [db.prepare(`INSERT INTO notification_outbox (run_id, channel, recipient, notices, due_at)
+@@ -50,7 +50,7 @@ export async function enqueueOpsNotice(env: Env, runId: string, notice: Notice,
+     statements.push(db.prepare(`INSERT INTO notification_outbox (run_id, channel, recipient, notices, due_at)
+       SELECT ?, 'email', 'ops', ?, ? WHERE ${UNCLAIMED}`).bind(runId, serialized, now, runId));
+   }
+-  await stageRun(db, runId, notice.fips, now, "ops", statements);
++  await stageRun(db, runId, notice.fips, now, "ops", [...writes, ...statements]);
+ }
+ 
+ export type OperatorRun = { runId: string; origin: "broadcast" | "test" | "canary"; audience: Audience["kind"]; fips: string };
+diff --git a/src/worker/sources/failure.test.ts b/src/worker/sources/failure.test.ts
+new file mode 100644
+index 0000000..4f5e0f5
+--- /dev/null
++++ b/src/worker/sources/failure.test.ts
+@@ -0,0 +1,147 @@
++// @ts-nocheck -- bun test types are not installed.
++import { expect, test } from "bun:test";
++import audit from "../../../docs/audits/failing-sources-2026-12-10T0209Z.json";
++import { classifyFailure } from "./failure";
++import { BlockedError, HttpError } from "./lib/http";
++import { RuleChangedError } from "./statutory-fallback";
++
++const expected = new Map(Object.entries({
++  "parse": [
++    "Alaska Forestry: stale or undated permit zone report (layer edit 2026-09-15T18:15:15.435Z). Check your area Forestry office.",
++    "Bexar County: current Fire Marshal advisory or a newer order needs review",
++    "Bowman County: review the changed burn restrictions notice",
++    "CDPHE: invalid, future or expired Denver Metro forecast window",
++    "Connecticut DEEP report unavailable after same-day retry (Error: Connecticut DEEP: expected one daily fire danger report cell; Error: Connecticut DEEP: expected one daily fire danger report cell)",
++    "Expected one reviewed HTML rule region",
++    "Expected one status section matching .content-col > .usn_cmp_alertbox",
++    "Expected one status section matching article[data-history-node-id=\"244740\"]",
++    "Expected one status section matching div[style=\"text-align: center\"]",
++    "Fairbanks: expected one DEC air-quality relay",
++    "Faulkner: unrecognized burn-ban decision",
++    "Feather River: unrecognized decision or burn hours",
++    "Grand Canyon fire bulletin: missing, future or stale update date",
++    "Hamilton APCB: expected permitted burn hours and a permit requirement",
++    "Hawaiʻi Clean Air Branch: unrecognized notice area \"MAUI COUNTY\"",
++    "Juneau: stale or invalid wood-smoke decision time",
++    "Kentucky Forestry: no county entries could be verified",
++    "Little River: unverified burn-ban order",
++    "Minnesota DNR: no mapped permit areas updated within 48 hours",
++    "Montana permit service: missing current status for Anaconda-Deer Lodge",
++    "Montana permit service: missing current status for Butte-Silver Bow",
++    "Montana permit service: missing current status for Madison",
++    "Montana permit service: missing current status for Mineral",
++    "Montana permit service: missing current status for Missoula",
++    "Montana permit service: missing current status for Ravalli",
++    "Multnomah: missing or stale wood-burning advisory",
++    "Nested status grid cells",
++    "Portola: missing season or scope in curtailment notice",
++    "Tehama: unrecognized daily decision",
++    "Truckee Meadows: expected one daily pile-burning banner",
++    "Umatilla: missing or stale dated burn day",
++    "Union: unrecognized or ambiguous burn-ban notice",
++    "ca-colusa-burn-day: no current dated decisions",
++  ],
++  "code": [
++    "Invalid redirect value. Use \"follow\" or \"manual\". To use \"error\", enable the fetch_redirect_error compatibility flag.",
++  ],
++  "transport": [
++    "The operation was aborted due to timeout",
++    "https://bp.conwayarkansas.gov/logon.html -> HTTP 526",
++    "https://gc.nh.gov/rsa/html/XIX-A/227-L/227-L-17.htm -> HTTP 520",
++    "https://www.waycrossga.gov/Error.aspx?aspxerrorpath=/182/Fire-Safety -> HTTP 500",
++  ],
++  "rule-changed": [
++    "ak-denali-park-winter-fires: reviewed local burning rule changed",
++    "co-grand-slash: reviewed local burning rule changed",
++    "mo-ozark-district-local-rule: reviewed local burning rule changed",
++    "nj-union-county-parks: reviewed local burning rule changed",
++    "wi-adams-recycling-rule: reviewed local burning rule changed",
++  ],
++  "blocked": [
++    "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F -> blocked (HTTP 403): Forbidden",
++    "https://fayetteutah.gov/documents/1443/Burn_Ordinance_Fayette.docx.pdf -> blocked (HTTP 403): Cloudflare challenge",
++    "https://hainesborough.borough.codes/HBC/15.08.080 -> blocked (HTTP 403): Cloudflare challenge",
++    "https://hampton.legistar.com/View.ashx?GUID=CB8B5BBA-EFCA-43BC-96FA-C4399FCC3740&ID=13223138&M=F -> blocked (HTTP 403): Forbidden",
++    "https://nafrs.org/burn-permit -> blocked (HTTP 403): Forbidden",
++    "https://www.chenangocountyny.gov/DocumentCenter/View/317/Local-Law-No-1-of-2023---A-Local-Law-Providing-for-the-Administration-and-Enforcement-of-the-New-York-State-Uniform-Fire-Prevention-and-Build -> blocked (HTTP 403): Forbidden",
++    "https://www.irvingtownship.org/burn-permits/ -> blocked (HTTP 403): Forbidden",
++    "https://www.jccalert.org/2710/Permits -> blocked (HTTP 403): Forbidden",
++    "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf -> blocked (HTTP 403): Forbidden",
++    "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1518193325458214 -> blocked (HTTP 403): Cloudflare challenge",
++    "https://www.morgancountyutah.gov/additional-wildland-burn-permit -> blocked (HTTP 403): Forbidden",
++    "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire -> blocked (HTTP 403): Forbidden",
++    "https://www.srca.nm.gov/parts/title20/20.002.0060.html -> blocked (HTTP 403): Forbidden",
++    "https://www.srca.nm.gov/parts/title20/20.011.0021.html -> blocked (HTTP 403): Forbidden",
++    "https://www.tn.gov/tnwildlandfire/prevention/safe-debris-burning/permits.html -> blocked (HTTP 403): Forbidden",
++    "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId= -> blocked (HTTP 403): Forbidden",
++  ],
++  "gone": [
++    "https://perryareafirerescue.com/burning-regulations/ -> HTTP 404",
++    "https://www.siskiyoucounty.gov/airpollution/page/burn-day-information -> HTTP 404",
++  ],
++  "too-large": [
++    "https://sbcfire.org/openburningstatus/ exceeded 2000000 bytes",
++  ],
++  "moved": [
++    "https://wordpress.com/log-in?redirect_to=https%3A%2F%2Fopvpsite.wordpress.com%2Fwp-admin%2F -> blocked (HTTP 403): Forbidden",
++  ],
++  "stale-http": [
++    "https://www.blm.gov/sites/default/files/docs/2026-10/FPO-SD-Stage1-Oct01-2026.pdf -> stale or undated HTTP response",
++    "https://www.bonnevillecountyidaho.gov/page/resolutions -> stale or undated HTTP response",
++    "https://www.co.cheyenne.co.us/assets/pdfs/Burn_Ban_Notice(3.31.26).pdf -> stale or undated HTTP response",
++    "https://www.gemfire2.org/burnban -> stale or undated HTTP response",
++    "https://www.lonokear.gov/data/burnban.json -> stale or undated HTTP response",
++    "https://www.weberfiredistrict.com/burning-info -> stale or undated HTTP response",
++  ],
++  "roster": [
++    "ia-cedar-ema: full source missing 98 counties",
++    "ia-decatur-ema: full source missing 98 counties",
++    "ia-mills-ema: full source missing 98 counties",
++    "ia-pottawattamie-ema: full source missing 98 counties",
++  ],
++}).flatMap(([failure, messages]) => messages.map((message) => [message, failure])));
++
++test("every distinct audit error has the expected failure class", () => {
++  expect(new Set(audit.failing.map(({ error }) => error))).toEqual(new Set(expected.keys()));
++  for (const source of audit.failing) {
++    expect(classifyFailure(source.error, source)).toBe(expected.get(source.error));
++  }
++});
++
++test("host comparison groups www and parent-child names but separates siblings", () => {
++  const source = { sourceUrl: "https://www.county.example.co.uk/status" };
++  for (const host of ["county.example.co.uk", "example.co.uk", "feeds.county.example.co.uk"]) {
++    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("gone");
++  }
++  for (const host of ["state.example.co.uk", "notcounty.example.co.uk"]) {
++    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("moved");
++  }
++});
++
++test("cross-host HTTP failures distinguish moves from transport errors", () => {
++  const source = { sourceUrl: "https://county.example.gov/status" };
++  const target = "https://data.example.net/feed";
++  const cases = [
++    [302, "moved"], [404, "moved"], [304, "parse"],
++    [408, "transport"], [429, "transport"], [503, "transport"],
++  ];
++  for (const [status, failure] of cases) {
++    const error = new HttpError(target, status);
++    expect(classifyFailure(error, source)).toBe(failure);
++    expect(classifyFailure(error.message, source)).toBe(failure);
++  }
++});
++
++test("typed errors distinguish publisher moves, outages and adapter failures", () => {
++  const source = { sourceUrl: "https://county.example.co.uk/status" };
++  expect(classifyFailure(new BlockedError("https://www.example.co.uk/status", 403, "Forbidden"), source)).toBe("blocked");
++  expect(classifyFailure(new BlockedError("https://another.co.uk/status", 403, "Forbidden"), source)).toBe("moved");
++  expect(classifyFailure(new HttpError("https://another.co.uk/status", 404), source)).toBe("moved");
++  expect(classifyFailure(new HttpError(source.sourceUrl, 410), source)).toBe("gone");
++  expect(classifyFailure(new HttpError(source.sourceUrl, 503), source)).toBe("transport");
++  expect(classifyFailure(new DOMException("Timed out", "TimeoutError"), source)).toBe("transport");
++  expect(classifyFailure(new TypeError("fetch failed"), source)).toBe("transport");
++  expect(classifyFailure(new TypeError("reader.text is not a function"), source)).toBe("code");
++  expect(classifyFailure(new RuleChangedError("Pinned region differs"), source)).toBe("rule-changed");
++  expect(classifyFailure(new Error("unexpected or duplicate county"), source)).toBe("roster");
++});
+diff --git a/src/worker/sources/failure.ts b/src/worker/sources/failure.ts
+new file mode 100644
+index 0000000..a826d4e
+--- /dev/null
++++ b/src/worker/sources/failure.ts
+@@ -0,0 +1,40 @@
++import type { SourceFailure } from "../../shared/types";
++import { BlockedError, HttpError, isSourceUnavailable } from "./lib/http";
++import { RuleChangedError } from "./statutory-fallback";
++import type { Source } from "./types";
++
++function hasMoved(from: string, to: string): boolean {
++  try {
++    const original = new URL(from).hostname.replace(/^www\./, "");
++    const actual = new URL(to).hostname.replace(/^www\./, "");
++    return original !== actual && !original.endsWith(`.${actual}`) && !actual.endsWith(`.${original}`);
++  } catch {
++    return false;
++  }
++}
++
++export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl">): SourceFailure {
++  const message = reason instanceof Error ? reason.message : String(reason);
++  // Fallbacks and older heads carry the HTTP helper's message without its error type.
++  const http = reason instanceof BlockedError || reason instanceof HttpError ? reason : undefined;
++  const saved = typeof reason === "string"
++    ? /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason)
++    : null;
++  if (http || saved) {
++    const url = http?.url ?? saved?.[1] ?? source.sourceUrl;
++    const blocked = reason instanceof BlockedError || Boolean(saved?.[2]);
++    const status = http?.status ?? Number(saved?.[3] ?? saved?.[4]);
++    if (!blocked && (status === 408 || status === 429 || status >= 500)) return "transport";
++    if ((blocked || (status >= 300 && status < 500 && status !== 304)) && hasMoved(source.sourceUrl, url)) return "moved";
++    if (blocked) return "blocked";
++    if (status === 404 || status === 410) return "gone";
++  }
++  if (reason instanceof RuleChangedError || /reviewed .*rule changed|^Publisher rule changed and needs review$/.test(message)) return "rule-changed";
++  if ((reason instanceof TypeError || typeof reason === "string") &&
++      /Invalid redirect value|\bis not a function\b|Cannot read properties of (?:undefined|null)/.test(message)) return "code";
++  if (isSourceUnavailable(reason) || (typeof reason === "string" && message === "The operation was aborted due to timeout")) return "transport";
++  if (message.includes("stale or undated HTTP response")) return "stale-http";
++  if (/exceeded \d+ bytes/.test(message)) return "too-large";
++  if (/missing \d+ counties|unexpected or duplicate county/.test(message)) return "roster";
++  return "parse";
++}
+diff --git a/src/worker/sources/lib/helpers.test.ts b/src/worker/sources/lib/helpers.test.ts
+index b39597b..01c3b1a 100644
+--- a/src/worker/sources/lib/helpers.test.ts
++++ b/src/worker/sources/lib/helpers.test.ts
+@@ -422,6 +422,30 @@ test("HTTP freshness checks both the response date and cache age when enabled",
+   }
+ });
+ 
++test("a stale response gets one immediate no-cache revalidation", async () => {
++  const url = "https://example.gov/current-alerts";
++  const date = new Date().toUTCString();
++  const requests = [];
++  const reply = await fetchSource(url, { attempts: 1, maxResponseAgeMs: 60_000, fetchImpl: async (_url, { headers }) => {
++    requests.push(new Headers(headers));
++    return requests.length === 1 ? new Response("old", { headers: { date, age: "120" } })
++      : new Response("fresh", { headers: { date } });
++  } });
++  expect(await reply.response.text()).toBe("fresh");
++  expect(requests).toHaveLength(2);
++  expect(requests[0].get("cache-control")).toBeNull();
++  expect(requests[1].get("cache-control")).toBe("no-cache");
++  expect(requests[1].get("pragma")).toBe("no-cache");
++  expect(requests[1].get("user-agent")).toBe(USER_AGENT);
++
++  let attempts = 0;
++  await expect(fetchSource(url, { attempts: 5, maxResponseAgeMs: 60_000, fetchImpl: async () => {
++    attempts++;
++    return new Response("old", { headers: { date, age: "120" } });
++  } })).rejects.toThrow("stale or undated HTTP response");
++  expect(attempts).toBe(2);
++});
++
+ test("HTTP reliably peeks at a split challenge, preserves a normal body and caps bytes", async () => {
+   const url = "https://example.gov/burn-bans";
+   const stream = (chunks) => new ReadableStream({
+diff --git a/src/worker/sources/lib/http.ts b/src/worker/sources/lib/http.ts
+index d888e00..533b93d 100644
+--- a/src/worker/sources/lib/http.ts
++++ b/src/worker/sources/lib/http.ts
+@@ -137,12 +137,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
+   if (safe && validators?.etag) headers.set("if-none-match", validators.etag);
+   if (safe && validators?.lastModified) headers.set("if-modified-since", validators.lastModified);
+ 
+-  for (let attempt = 0; ; attempt++) {
++  let revalidationHeaders: Headers | undefined;
++  for (let attempt = 0; ;) {
+     let response: Response | undefined;
+     try {
+       const timeout = AbortSignal.timeout(timeoutMs);
+       const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+-      response = await fetchImpl(url, { ...init, headers, signal });
++      response = await fetchImpl(url, { ...init, headers: revalidationHeaders ?? headers, signal });
+       const finalUrl = response.url || url;
+       const blocked = blockedReason(response.status, response.headers);
+       if (blocked) throw new BlockedError(finalUrl, response.status, blocked);
+@@ -160,6 +161,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
+         const sentAt = Date.parse(response.headers.get("date") ?? "");
+         const age = response.headers.get("age") ?? "0";
+         if (!Number.isFinite(sentAt) || !/^\d+$/.test(age) || Math.max(Date.now() - sentAt, Number(age) * 1000) > maxResponseAgeMs) {
++          if (safe && !revalidationHeaders && !init.signal?.aborted) {
++            await response.body?.cancel().catch(() => undefined);
++            revalidationHeaders = new Headers(headers);
++            revalidationHeaders.set("cache-control", "no-cache");
++            revalidationHeaders.set("pragma", "no-cache");
++            continue;
++          }
+           throw new Error(`${finalUrl} -> stale or undated HTTP response`);
+         }
+       }
+@@ -181,12 +189,13 @@ export async function fetchSource(url: string, options: Options = {}): Promise<S
+       return { notModified: false, validators: received, response: body };
+     } catch (error) {
+       if (response?.body && !response.body.locked) await response.body.cancel().catch(() => undefined);
+-      if (!safe || attempt + 1 >= attempts || init.signal?.aborted || error instanceof BlockedError) throw error;
++      if (!safe || revalidationHeaders || attempt + 1 >= attempts || init.signal?.aborted || error instanceof BlockedError) throw error;
+       if (error instanceof HttpError && error.status !== 408 && error.status !== 429 && error.status < 500) throw error;
+       const delay = retryDelay(response, attempt);
+       // Leave long Retry-After windows to the caller's next scheduled poll.
+       if (delay > 5000) throw error;
+       await new Promise((resolve) => setTimeout(resolve, delay));
++      attempt++;
+     }
+   }
+ }
+diff --git a/src/worker/sources/monitor.test.ts b/src/worker/sources/monitor.test.ts
+new file mode 100644
+index 0000000..3af45e4
+--- /dev/null
++++ b/src/worker/sources/monitor.test.ts
+@@ -0,0 +1,211 @@
++// @ts-nocheck -- bun test types are not installed.
++import { expect, test } from "bun:test";
++import { BlockedError, HttpError } from "./lib/http";
++import { pipelineStatus, runSourceMonitor } from "./monitor";
++import { row, sandbox, source } from "./pipeline-test-fixtures";
++import { HOUR_MS } from "./schedule";
++import { pollSource } from "./state";
++import { RuleChangedError } from "./statutory-fallback";
++
++const initial = Date.parse("2026-11-23T17:07Z");
++const nextHour = initial + HOUR_MS;
++const poll = (box, src, slot) => pollSource(box.env, src, slot, new Date(slot));
++const at = (hour) => initial + hour * HOUR_MS;
++const check = (box, sources, hour) => runSourceMonitor(box.env, sources, at(hour) + 16 * 60_000, at(hour));
++const notices = (box, channel = "email") => box.sqlite.query("SELECT run_id, notices FROM notification_outbox WHERE channel = ? ORDER BY id")
++  .all(channel).map(({ run_id, notices }) => ({ runId: run_id, ...JSON.parse(notices)[0] }));
++const feed = (id, failAt) => source(id, async ({ now }) => {
++  const error = failAt(now.getTime());
++  if (error) throw error;
++  return { rows: [row("ban", now.toISOString())] };
++});
++
++test("three late sources produce one combined notice per monitor slot", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const sources = ["alpha", "beta", "gamma"].map((id) => feed(id, (slot) => slot > initial ? new Error("Page changed") : undefined));
++  for (let i = 0; i <= 3; i++) {
++    for (const src of sources) await poll(box, src, at(i));
++    expect(await check(box, sources, i)).toBe(i === 2);
++  }
++  expect(await check(box, sources, 2)).toBe(false);
++  expect(notices(box)).toMatchObject([{ runId: `pipeline-${at(2)}`, pipeline: {
++    opened: sources.map(({ id }) => `${id} failed two scheduled checks: parse: Page changed`), resolved: [],
++  } }]);
++});
++
++test("jobs that never ran share one stalled issue, while a recent failed job names its publisher error", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const publisher = feed("publisher", (slot) => slot > initial ? new HttpError("https://www.example.gov/feed", 410) : undefined);
++  const sources = [feed("alpha", () => undefined), feed("beta", () => undefined), publisher];
++  for (const src of sources) await poll(box, src, initial);
++  await check(box, sources, 0);
++  for (const hour of [1, 2]) await poll(box, publisher, at(hour));
++  expect(await check(box, sources, 2)).toBe(true);
++  const stalled = `Queue did not run 2 source jobs (oldest slot ${new Date(at(1)).toISOString()}); check dead letters.`;
++  const failed = "publisher failed two scheduled checks: gone: https://www.example.gov/feed -> HTTP 410";
++  expect((await pipelineStatus(box.env, sources)).issues).toMatchObject([
++    { id: "overdue/publisher", detail: failed }, { id: "stalled", detail: stalled },
++  ]);
++  expect(notices(box)).toMatchObject([{ pipeline: { opened: [failed, stalled] } }]);
++});
++
++test("resolved issues are deleted on a quiet hour and listed in the next notice", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const sources = [
++    feed("first", (slot) => slot > initial && slot < at(3) ? new Error("First page changed") : undefined),
++    feed("second", (slot) => slot >= at(4) ? new Error("Second page changed") : undefined),
++  ];
++  for (let i = 0; i <= 5; i++) {
++    for (const src of sources) await poll(box, src, at(i));
++    expect(await check(box, sources, i)).toBe(i === 2 || i === 5);
++    if (i === 3) expect((await pipelineStatus(box.env, sources)).issues).toEqual([]);
++  }
++  expect(notices(box)[1].pipeline).toEqual({
++    opened: ["second failed two scheduled checks: parse: Second page changed"],
++    resolved: ["first failed two scheduled checks: parse: First page changed"],
++  });
++});
++
++test("blocked and rule-changed sources stay visible without paging", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const sources = [
++    feed("blocked", (slot) => slot > initial ? new BlockedError("https://www.example.gov/feed", 403, "Forbidden") : undefined),
++    feed("changed", (slot) => slot > initial ? new RuleChangedError("Publisher rule changed") : undefined),
++  ];
++  for (let i = 0; i <= 2; i++) {
++    for (const src of sources) await poll(box, src, at(i));
++    expect(await check(box, sources, i)).toBe(false);
++  }
++  expect((await pipelineStatus(box.env, sources)).issues.map(({ id }) => id)).toEqual(["overdue/blocked", "overdue/changed"]);
++  // A pre-deploy head can have the review flag and no failure class.
++  box.sqlite.run(`UPDATE source_refresh SET health = json_remove(health, '$.failure') WHERE id = 'changed'`);
++  expect(await check(box, sources, 4)).toBe(false);
++  expect(notices(box)).toEqual([]);
++});
++
++test("blocked backoff preserves the issue and openedAt between daily polls", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const blocked = feed("blocked", (slot) => slot > initial
++    ? new BlockedError("https://www.example.gov/feed", 403, "Forbidden") : undefined);
++  const sources = [blocked];
++  for (const hour of [0, 1, 2, 72]) {
++    await poll(box, blocked, at(hour));
++    await check(box, sources, hour);
++  }
++  const { issues } = await pipelineStatus(box.env, sources);
++  expect(issues).toMatchObject([{ id: "overdue/blocked", openedAt: at(2) + 16 * 60_000 }]);
++  for (const hour of [75, 96, 99]) {
++    if (hour === 96) await poll(box, blocked, at(hour));
++    await check(box, sources, hour);
++    expect((await pipelineStatus(box.env, sources)).issues).toEqual(issues);
++  }
++  expect(notices(box)).toEqual([]);
++});
++
++test("cross-host block backoff neither resolves nor pages the same issue twice", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const moved = feed("moved", (slot) => slot > initial
++    ? new BlockedError("https://other.example/feed", 403, "Forbidden") : undefined);
++  const other = feed("other", (slot) => slot >= at(74) ? new Error("Page changed") : undefined);
++  const sources = [moved, other];
++  for (const hour of [0, 1, 2, 72, 73, 74, 75, 96]) {
++    if (hour <= 72 || hour === 96) await poll(box, moved, at(hour));
++    await poll(box, other, at(hour));
++    await check(box, sources, hour);
++  }
++  expect(notices(box)).toMatchObject([
++    { runId: `pipeline-${at(2)}`, pipeline: { opened: [
++      "moved failed two scheduled checks: moved: https://other.example/feed -> blocked (HTTP 403): Forbidden",
++    ], resolved: [] } },
++    { runId: `pipeline-${at(75)}`, pipeline: { opened: [
++      "other failed two scheduled checks: parse: Page changed",
++    ], resolved: [] } },
++  ]);
++});
++
++test("the daily ops digest compares the whole list and caps the displayed list at 15", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  box.sqlite.run(`INSERT INTO push_subscriptions (endpoint, p256dh, auth, fips_json, created, is_test, is_canary)
++    VALUES ('canary', '', '', '[]', '', 1, 1), ('public', '', '', '[]', '', 0, 0)`);
++  let changed = false;
++  const overdue = Array.from({ length: 16 }, (_, i) => source(`local-${String(i).padStart(2, "0")}`, async () => {
++    if (i === 15 && changed) throw new HttpError("https://www.example.gov/feed", 404);
++    throw new Error("Changed markup");
++  }, { mode: "positive-only" }));
++  const recent = source("recent", async () => { throw new Error("Changed markup"); }, { mode: "positive-only" });
++  const full = feed("full", () => new Error("Changed markup"));
++  const sources = [...overdue, recent, full, { ...recent, id: "manual", mode: "manual", cadence: null }];
++  for (const src of overdue) await poll(box, src, at(-8 * 24));
++  await poll(box, recent, at(-7 * 24) + 16 * 60_000);
++  for (const hour of [-1, 0]) await poll(box, full, at(hour));
++  expect(await check(box, sources, 0)).toBe(true);
++  const first = notices(box)[0];
++  expect(first.pipeline).toEqual({ opened: ["full failed two scheduled checks: parse: Changed markup"], resolved: [],
++    digest: { count: 16, sources: overdue.slice(0, 15).map(({ id }) => `${id} (parse)`) } });
++  expect(notices(box, "push")).toEqual([first]);
++  expect(box.sqlite.query("SELECT recipient FROM notification_outbox WHERE channel = 'push'").all()).toEqual([{ recipient: "canary" }]);
++
++  changed = true;
++  await poll(box, overdue[15], at(1));
++  expect(await check(box, sources, 1)).toBe(false);
++  const active = overdue;
++  expect(await check(box, active, 24)).toBe(true);
++  expect(notices(box)[1].pipeline.digest).toEqual(first.pipeline.digest);
++  expect(await check(box, [...active].reverse(), 48)).toBe(false);
++  expect(await check(box, [], 49)).toBe(true);
++  expect(notices(box).at(-1).pipeline.digest).toEqual({ count: 0, sources: [] });
++  expect(await check(box, [], 73)).toBe(false);
++});
++
++test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const full = source("or", async ({ now }) => ({ rows: now.getTime() === initial ? [
++    row("none", now.toISOString()),
++    row("none", now.toISOString(), { fips: "41051", county: "Multnomah County" }),
++  ] : [row("none", now.toISOString())] }), { expectedFips: ["41039", "41051"] });
++  await poll(box, full, initial);
++  expect(await runSourceMonitor(box.env, [full], initial + 16 * 60_000)).toBe(false);
++  await poll(box, full, nextHour);
++  const oneMiss = nextHour + 16 * 60_000;
++  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(true);
++  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(false);
++  const twoMisses = oneMiss + 3_600_000;
++  expect(await runSourceMonitor(box.env, [full], twoMisses)).toBe(true);
++  const status = await pipelineStatus(box.env, [full], twoMisses);
++  expect(status.issues.map(({ id }) => id).sort()).toEqual(["overdue/or", "roster/OR"]);
++  expect(status.sources[0]).toMatchObject({ mapped: 1, expected: 2, consecutiveFailures: 1,
++    lastAttempt: new Date(nextHour).toISOString(), lastSuccess: new Date(initial).toISOString(), nextDue: nextHour + 2 * 3_600_000 });
++  expect(box.sqlite.query("SELECT origin, audience FROM notification_runs").all()).toEqual([
++    { origin: "ops", audience: "ops" }, { origin: "ops", audience: "ops" },
++  ]);
++  expect(box.sqlite.query("SELECT DISTINCT recipient FROM notification_outbox").all()).toEqual([{ recipient: "ops" }]);
++  const [roster, overdue] = box.sqlite.query("SELECT notices FROM notification_outbox ORDER BY id").all()
++    .map(({ notices }) => JSON.parse(notices)[0]);
++  expect(roster.pipeline.opened).toEqual(["OR roster coverage dropped. or mapped 1 of 2 expected counties."]);
++  expect(overdue.pipeline.opened).toEqual(["or failed two scheduled checks: roster: or: full source missing 1 counties"]);
++});
++
++test("a newly added source is not overdue before its own first two slots", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const old = source("or", async ({ now }) => ({ rows: [row("none", now.toISOString())] }));
++  await poll(box, old, initial);
++  expect(await runSourceMonitor(box.env, [old], initial + 16 * 60_000)).toBe(false);
++  const added = source("wa", async () => ({}));
++  const deployedAt = initial + 5 * 3_600_000 + 20 * 60_000;
++  await poll(box, old, initial + 5 * 3_600_000);
++  expect(await runSourceMonitor(box.env, [old, added], deployedAt)).toBe(false);
++  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 3_600_000)).toBe(false);
++  expect((await pipelineStatus(box.env, [added], deployedAt + 3_600_000)).issues).toEqual([]);
++  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 2 * 3_600_000)).toBe(true);
++  expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
++    .toEqual(["stalled"]);
++});
+diff --git a/src/worker/sources/monitor.ts b/src/worker/sources/monitor.ts
+index 358cbc4..6546d88 100644
+--- a/src/worker/sources/monitor.ts
++++ b/src/worker/sources/monitor.ts
+@@ -1,15 +1,22 @@
+ import { countiesInState } from "../counties";
+ import type { Env } from "../env";
+-import type { Notice } from "../notification-message";
++import { pipelineNotice } from "../notification-message";
+ import { enqueueOpsNotice } from "../notification-outbox";
+ import { readPublication } from "../snapshot-store";
+-import { cachedLocalClock, pollingSlots } from "./schedule";
++import { classifyFailure } from "./failure";
++import { sha256 } from "./lib/hash";
++import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
+ import { readHeads, type SourceHead } from "./state";
+ import { isActive, type Source } from "./types";
+ 
+ const expectedCount = (source: Source) => isActive(source)
+   ? source.expectedFips?.length ?? (source.mode === "full" ? countiesInState(source.state).length : source.reportingFips?.length ?? null)
+   : null;
++const DAY_MS = 24 * HOUR_MS;
++const LAST_NOTICE = "@monitor";
++
++type Issue = { id: string; openedAt: number; detail: string };
++type Receipt = { open: Issue[]; digest?: { day: number; hash: string } };
+ 
+ export async function pipelineStatus(env: Env, sources: readonly Source[], now = Date.now()) {
+   const [heads, published, pending, dead, issues] = await Promise.all([
+@@ -18,7 +25,8 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
+     env.DB.prepare(`SELECT message_id AS id, received_at AS receivedAt, body ->> 'kind' AS kind,
+       body ->> 'slot' AS slot, body ->> 'id' AS subject FROM source_dead_letters
+       WHERE replayed_at IS NULL ORDER BY received_at, message_id LIMIT 50`).all(),
+-    env.DB.prepare("SELECT id, opened_at AS openedAt, detail FROM source_issues ORDER BY opened_at, id").all(),
++    env.DB.prepare("SELECT id, opened_at AS openedAt, detail FROM source_issues WHERE id <> ? ORDER BY opened_at, id")
++      .bind(LAST_NOTICE).all<Issue>(),
+   ]);
+   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
+   const clock = cachedLocalClock();
+@@ -41,70 +49,117 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
+ }
+ 
+ const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? (head?.error ? 1 : 0);
++const failureClass = (source: Source, head?: SourceHead) =>
++  head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
+ 
+-export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number) {
++export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number, slot = Math.floor(now / HOUR_MS) * HOUR_MS) {
+   const { DB: db } = env;
+   const watched = sources.filter((source) => isActive(source) && source.mode === "full").map(({ id }) => id);
+   // A source's grace period starts when the monitor first sees it, so a newly deployed source is not overdue before its first slots.
+   await db.prepare(`INSERT OR IGNORE INTO source_first_seen (source_id, first_seen) SELECT value, ? FROM json_each(?)`)
+     .bind(now, JSON.stringify(watched)).run();
+-  const [firstSeen, heads, published] = await Promise.all([
++  const [firstSeen, heads, published, previous] = await Promise.all([
+     db.prepare("SELECT source_id AS id, first_seen AS at FROM source_first_seen WHERE source_id IN (SELECT value FROM json_each(?))")
+       .bind(JSON.stringify(watched)).all<{ id: string; at: number }>()
+       .then(({ results }) => new Map(results.map(({ id, at }) => [id, at]))),
+     readHeads(db),
+     readPublication(db),
++    db.prepare(`SELECT i.id, i.opened_at AS openedAt, i.detail, EXISTS (
++      SELECT 1 FROM notification_runs r WHERE r.id = 'pipeline-' || i.id || '-' || i.opened_at
++    ) AS legacy FROM source_issues i ORDER BY i.opened_at, i.id`).all<Issue & { legacy: number }>().then(({ results }) => results),
+   ]);
+-  type Issue = Omit<NonNullable<Notice["incident"]>, "openedAt"> & { detail: string };
++  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
++  const saved = previousById.get(LAST_NOTICE);
++  const receipt: Receipt = saved ? JSON.parse(saved.detail) : { open: previous.filter(({ legacy }) => legacy) };
+   const issues = new Map<string, Issue>();
++  const alertDetails = new Map<string, string>();
++  const addIssue = (id: string, detail: string, alert?: string) => {
++    const existing = issues.get(id);
++    issues.set(id, { id, openedAt: previousById.get(id)?.openedAt ?? now, detail: existing ? `${existing.detail} ${detail}` : detail });
++    if (alert) alertDetails.set(id, [alertDetails.get(id), alert].filter(Boolean).join(" "));
++  };
++  const stalled: number[] = [];
++  const alertableStalls: number[] = [];
+   const clock = cachedLocalClock();
+   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
+   for (const source of sources) {
+     if (!isActive(source) || source.mode !== "full") continue;
+     const head = heads.get(source.id);
++    const failure = failureClass(source, head);
++    const muted = failure === "blocked" || failure === "rule-changed";
+     const { overdue } = pollingSlots(source, now, clock);
+     const pastDue = overdue[1] !== undefined && (
+       head?.lastGood ? Date.parse(head.lastGood) < overdue[1]
+         : failures(head) >= 2 || (firstSeen.get(source.id) ?? now) <= overdue[1]
+     );
+-    if (pastDue) issues.set(`overdue/${source.id}`, {
+-      state: source.state, sourceIds: [source.id], detail: `${source.id} missed two scheduled source checks.`,
+-      nextStep: "Open your private dashboard bookmark. In Source pipeline, check the last attempt, last success, and dead letters for this source.",
+-    });
++    if (pastDue) {
++      const ran = (head?.slot ?? -1) >= overdue[1];
++      if (!ran && isDue(source, overdue[1], head, clock)) {
++        stalled.push(overdue[1]);
++        if (!muted) alertableStalls.push(overdue[1]);
++      } else if (ran || head?.error) {
++        const detail = `${source.id} failed two scheduled checks: ${failure}: ${head?.error ?? "No successful check recorded"}`;
++        addIssue(`overdue/${source.id}`, detail, muted ? undefined : detail);
++      }
++    }
+     const expected = expectedCount(source) ?? 0;
+     const mapped = Math.min(head?.mappedCount ?? Infinity, roster.get(source.id) ?? Infinity);
+     if (head?.lastGood && mapped < expected) {
+-      const id = `roster/${source.state}`;
+       const detail = `${source.state} roster coverage dropped. ${source.id} mapped ${mapped} of ${expected} expected counties.`;
+-      const previous = issues.get(id);
+-      issues.set(id, {
+-        state: source.state, sourceIds: [...(previous?.sourceIds ?? []), source.id],
+-        detail: previous ? `${previous.detail} ${detail}` : detail,
+-        nextStep: "Open your private dashboard bookmark. In Source pipeline, compare mapped and expected county counts, then inspect the source feed for missing counties.",
+-      });
++      addIssue(`roster/${source.state}`, detail, muted ? undefined : detail);
+     }
+   }
++  const stallDetail = (slots: number[]) => `Queue did not run ${slots.length} source jobs (oldest slot ${new Date(Math.min(...slots)).toISOString()}); check dead letters.`;
++  if (stalled.length) addIssue("stalled", stallDetail(stalled), alertableStalls.length ? stallDetail(alertableStalls) : undefined);
+   const update = db.prepare(`INSERT INTO source_issues (id, opened_at, detail) VALUES (?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET detail = excluded.detail WHERE source_issues.detail <> excluded.detail`);
+-  await db.batch([
+-    db.prepare("DELETE FROM source_issues WHERE id NOT IN (SELECT value FROM json_each(?))").bind(JSON.stringify([...issues.keys()])),
+-    ...[...issues].map(([id, issue]) => update.bind(id, now, issue.detail)),
+-  ]);
+-
+-  if (!env.OPS_ALERT_EMAIL && !await db.prepare("SELECT 1 FROM push_subscriptions WHERE is_canary = 1 LIMIT 1").first()) return false;
+-  const { results } = await db.prepare(`SELECT i.id, i.opened_at, i.detail FROM source_issues i
+-    WHERE NOT EXISTS (SELECT 1 FROM notification_runs r WHERE r.id = 'pipeline-' || i.id || '-' || i.opened_at)
+-    ORDER BY i.opened_at, i.id LIMIT 8`).all<{ id: string; opened_at: number; detail: string }>();
+-  let notified = false;
+-  for (const issue of results) {
+-    const current = issues.get(issue.id);
+-    if (!current || current.detail !== issue.detail) continue;
+-    const { detail, ...incident } = current;
+-    await enqueueOpsNotice(env, `pipeline-${issue.id}-${issue.opened_at}`, {
+-      kind: "ops", fips: "", title: "Burn ban pipeline alert", body: detail, url: "/api/v1/coverage",
+-      incident: { ...incident, openedAt: issue.opened_at },
+-    }, now);
+-    notified = true;
++  const writes = [
++    db.prepare("DELETE FROM source_issues WHERE id <> ? AND id NOT IN (SELECT value FROM json_each(?))")
++      .bind(LAST_NOTICE, JSON.stringify([...issues.keys()])),
++    ...[...issues.values()].map(({ id, openedAt, detail }) => update.bind(id, openedAt, detail)),
++  ];
++  const known = new Map(receipt.open.map((issue) => [issue.id, issue]));
++  const opened: string[] = [];
++  const open: Issue[] = [];
++  for (const issue of issues.values()) {
++    const prior = known.get(issue.id);
++    const detail = alertDetails.get(issue.id);
++    if (detail) {
++      if (prior?.openedAt !== issue.openedAt) opened.push(detail);
++      open.push({ ...issue, detail });
++    } else if (prior?.openedAt === issue.openedAt) open.push(prior);
+   }
+-  return notified;
++  const resolved = receipt.open.filter((issue) => issues.get(issue.id)?.openedAt !== issue.openedAt).map(({ detail }) => detail);
++  const day = Math.floor(now / DAY_MS);
++  let digest;
++  let lastDigest = receipt.digest;
++  if (!lastDigest || day > lastDigest.day) {
++    const overdue = sources.flatMap((source) => {
++      if (!isActive(source) || source.mode === "full") return [];
++      const head = heads.get(source.id);
++      return head?.error && now - Date.parse(head.failedSince ?? head.checked) > 7 * DAY_MS
++        ? [`${source.id} (${failureClass(source, head)})`] : [];
++    }).sort();
++    if (overdue.length || lastDigest) {
++      const hash = await sha256(JSON.stringify(overdue));
++      if (hash !== lastDigest?.hash) {
++        digest = { count: overdue.length, sources: overdue.slice(0, 15) };
++        lastDigest = { day, hash };
++      }
++    }
++  }
++  const runId = `pipeline-${slot}`;
++  if ((!opened.length && !digest) ||
++      (!env.OPS_ALERT_EMAIL && !await db.prepare("SELECT 1 FROM push_subscriptions WHERE is_canary = 1 LIMIT 1").first()) ||
++      await db.prepare("SELECT 1 FROM notification_runs WHERE id = ?").bind(runId).first()) {
++    await db.batch(writes);
++    return false;
++  }
++  // Keep resolved issues available across quiet hours. Advance the receipt with the outbox claim.
++  writes.push(db.prepare(`INSERT INTO source_issues (id, opened_at, detail)
++    SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM notification_runs WHERE id = ?)
++    ON CONFLICT(id) DO UPDATE SET opened_at = excluded.opened_at, detail = excluded.detail`)
++    .bind(LAST_NOTICE, now, JSON.stringify({ open, digest: lastDigest } satisfies Receipt), runId));
++  await enqueueOpsNotice(env, runId, pipelineNotice({ opened, resolved, digest }), now, writes);
++  return true;
+ }
+diff --git a/src/worker/sources/pipeline-test-fixtures.ts b/src/worker/sources/pipeline-test-fixtures.ts
+new file mode 100644
+index 0000000..061fdac
+--- /dev/null
++++ b/src/worker/sources/pipeline-test-fixtures.ts
+@@ -0,0 +1,98 @@
++// @ts-nocheck -- bun test and SQLite types are not installed.
++import { Database } from "bun:sqlite";
++import { afterEach } from "bun:test";
++import { readFileSync } from "node:fs";
++import { INDEX_KEY } from "../snapshot-v2";
++
++const stores = [];
++afterEach(() => { for (const store of stores.splice(0)) store.close(); });
++
++export function sandbox() {
++  const sqlite = new Database(":memory:");
++  stores.push(sqlite);
++  sqlite.exec("PRAGMA foreign_keys = ON;");
++  for (const file of ["0001_init.sql", "0002_notification_ops.sql", "0003_source_refresh.sql", "0004_state_snapshots.sql", "0005_notification_outbox.sql", "0006_pipeline_monitor.sql", "0008_snapshot_chunks.sql", "0009_source_first_seen.sql"]) {
++    sqlite.exec(readFileSync(new URL(`../../../migrations/${file}`, import.meta.url), "utf8"));
++  }
++  const keys = new Map();
++  const metadata = new Map();
++  const gets = [];
++  const puts = [];
++  const messages = [];
++  const continuations = [];
++  const alerts = [];
++  const prepare = (sql, args = []) => {
++    const query = sqlite.query(sql);
++    return {
++      bind: (...args) => prepare(sql, args),
++      execute: () => ({ meta: { changes: query.run(...args).changes } }),
++      run: async () => ({ meta: { changes: query.run(...args).changes } }),
++      first: async (field) => {
++        const result = query.get(...args);
++        return field ? result?.[field] ?? null : result;
++      },
++      all: async () => ({ results: query.all(...args) }),
++    };
++  };
++  const failure = { key: null, finalize: false };
++  const env = {
++    DB: {
++      prepare(sql) {
++        if (sql.startsWith("DELETE FROM snapshot_run") && failure.finalize) {
++          return { bind: () => ({ run: async () => { throw new Error("D1 interrupted after alert"); } }) };
++        }
++        return prepare(sql);
++      },
++      batch: async (statements) => sqlite.transaction(() => statements.map((statement) => statement.execute()))(),
++    },
++    KV: {
++      get: async (key, type) => {
++        gets.push(key);
++        const read = (key) => {
++          const value = keys.get(key);
++          return !value ? null : type === "json" || type?.type === "json" ? JSON.parse(value) : value;
++        };
++        return Array.isArray(key) ? new Map(key.map((key) => [key, read(key)])) : read(key);
++      },
++      getWithMetadata: async (key) => ({ value: keys.get(key), metadata: metadata.get(key) }),
++      put: async (key, value, options) => {
++        if (key === failure.key) throw new Error("interrupted KV write");
++        puts.push(key);
++        keys.set(key, value);
++        metadata.set(key, options?.metadata);
++      },
++    },
++    SOURCE_QUEUE: {
++      sendBatch: async (batch) => messages.push(...batch),
++      send: async (body, options) => {
++        if (body.kind === "publish") continuations.push(body);
++        else messages.push({ body, ...options });
++      },
++    },
++  };
++  const sendNotices = async (_, runId, notices) => {
++    if (!alerts.some((alert) => alert.runId === runId)) alerts.push({ runId, notices });
++  };
++  const catalog = () => JSON.parse(keys.get(INDEX_KEY));
++  const snapshot = () => {
++    const index = catalog();
++    const get = sqlite.query("SELECT snapshot FROM snapshot_state WHERE state = ? AND revision = ?");
++    const shards = Object.entries(index.states).map(([state, ref]) => JSON.parse(get.get(state, ref.revision).snapshot));
++    return { ...index, counties: Object.assign({}, ...shards.map((shard) => shard.counties)),
++      changed: Object.assign({}, ...shards.map((shard) => shard.changed)),
++      fireWeather: Object.assign({}, ...shards.map((shard) => shard.fireWeather)) };
++  };
++  return { env, failure, messages, continuations, alerts, gets, puts, keys, sqlite, sendNotices, catalog, snapshot };
++}
++
++export const row = (status, checked, extra = {}) => ({
++  fips: "41039", county: "Lane County", state: "OR", status, label: status, checked,
++  since: null, expires: null, sourceUpdated: null,
++  sourceName: "Fixture issuer", sourceUrl: "https://www.example.gov/feed",
++  officialUrl: "https://www.example.gov/status", ...extra,
++});
++export const source = (id, fetch, extra = {}) => ({
++  id, state: "OR", coverage: "live", scope: "county", cadence: { kind: "hourly" }, mode: "full",
++  expectedFips: ["41039"], stack: "HTML", sourceName: id, sourceUrl: "https://www.example.gov/feed", officialUrl: "https://www.example.gov/status",
++  fetch, ...extra,
++});
+diff --git a/src/worker/sources/publication.ts b/src/worker/sources/publication.ts
+index 8a4b14b..ead9260 100644
+--- a/src/worker/sources/publication.ts
++++ b/src/worker/sources/publication.ts
+@@ -69,7 +69,7 @@ export async function planPublication(env: Env, slot: number, now: Date, sources
+   const healthChanged = national.some(({ id }) => {
+     const before = previous?.sources.find((source) => source.id === id);
+     const head = heads.get(id);
+-    return Boolean(before) && before?.ok !== Boolean(head && !head.error);
++    return Boolean(before) && (before?.ok !== Boolean(head && !head.error) || before?.failure !== head?.failure);
+   });
+   if (!plan.length && !healthChanged) return null;
+   const id = crypto.randomUUID();
+@@ -152,6 +152,7 @@ export function buildCatalog(run: Pick<Run, "id" | "generated">, states: Publish
+     if (head) {
+       row.ok = !head.error;
+       row.error = head.error;
++      row.failure = head.error ? head.failure : undefined;
+       row.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
+       row.ruleReview = head.ruleReview;
+       row.ruleChanged = head.ruleChanged;
+diff --git a/src/worker/sources/queue.test.ts b/src/worker/sources/queue.test.ts
+index 8ae5e71..c40d3c9 100644
+--- a/src/worker/sources/queue.test.ts
++++ b/src/worker/sources/queue.test.ts
+@@ -1,6 +1,5 @@
+ // @ts-nocheck -- bun test and SQLite types are not installed.
+-import { Database } from "bun:sqlite";
+-import { afterEach, expect, test } from "bun:test";
++import { expect, test } from "bun:test";
+ import { readFileSync } from "node:fs";
+ import { COUNTIES, STATES_DIR } from "../counties";
+ import { SNAPSHOT_KEY } from "../env";
+@@ -10,110 +9,21 @@ import { lookup, statusFor } from "../lookup";
+ import { snapshotReader } from "../snapshot";
+ import { ACTIVE_KEY, INDEX_KEY, stateKey } from "../snapshot-v2";
+ import { US_ZONES } from "./lib/dates";
++import { BlockedError, fetchSource, HttpError } from "./lib/http";
+ import { mergeSources, STALE_MS } from "./merge";
+ import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
+ import { advancePublication, currentRun } from "./publication";
+ import { consumeSourceMessage, consumeSourceQueue, enqueueSources, isDue, MAX_POLL_GROUP } from "./queue";
+ import { replayDeadLetter, SOURCE_DLQ } from "./dead-letter";
+-import { pipelineStatus, runSourceMonitor } from "./monitor";
++import { pipelineStatus } from "./monitor";
+ import { SOURCES } from "./registry";
+ import { applyChecks, readHeads } from "./state";
+ import { isActive } from "./types";
+ 
+-const stores = [];
+-afterEach(() => { for (const store of stores.splice(0)) store.close(); });
+-
+-function sandbox() {
+-  const sqlite = new Database(":memory:");
+-  stores.push(sqlite);
+-  sqlite.exec("PRAGMA foreign_keys = ON;");
+-  for (const file of ["0001_init.sql", "0002_notification_ops.sql", "0003_source_refresh.sql", "0004_state_snapshots.sql", "0005_notification_outbox.sql", "0006_pipeline_monitor.sql", "0008_snapshot_chunks.sql", "0009_source_first_seen.sql"]) {
+-    sqlite.exec(readFileSync(new URL(`../../../migrations/${file}`, import.meta.url), "utf8"));
+-  }
+-  const keys = new Map();
+-  const metadata = new Map();
+-  const gets = [];
+-  const puts = [];
+-  const messages = [];
+-  const continuations = [];
+-  const alerts = [];
+-  const prepare = (sql, args = []) => {
+-    const query = sqlite.query(sql);
+-    return {
+-      bind: (...args) => prepare(sql, args),
+-      execute: () => ({ meta: { changes: query.run(...args).changes } }),
+-      run: async () => ({ meta: { changes: query.run(...args).changes } }),
+-      first: async (field) => {
+-        const result = query.get(...args);
+-        return field ? result?.[field] ?? null : result;
+-      },
+-      all: async () => ({ results: query.all(...args) }),
+-    };
+-  };
+-  const failure = { key: null, finalize: false };
+-  const env = {
+-    DB: {
+-      prepare(sql) {
+-        if (sql.startsWith("DELETE FROM snapshot_run") && failure.finalize) {
+-          return { bind: () => ({ run: async () => { throw new Error("D1 interrupted after alert"); } }) };
+-        }
+-        return prepare(sql);
+-      },
+-      batch: async (statements) => sqlite.transaction(() => statements.map((statement) => statement.execute()))(),
+-    },
+-    KV: {
+-      get: async (key, type) => {
+-        gets.push(key);
+-        const read = (key) => {
+-          const value = keys.get(key);
+-          return !value ? null : type === "json" || type?.type === "json" ? JSON.parse(value) : value;
+-        };
+-        return Array.isArray(key) ? new Map(key.map((key) => [key, read(key)])) : read(key);
+-      },
+-      getWithMetadata: async (key) => ({ value: keys.get(key), metadata: metadata.get(key) }),
+-      put: async (key, value, options) => {
+-        if (key === failure.key) throw new Error("interrupted KV write");
+-        puts.push(key);
+-        keys.set(key, value);
+-        metadata.set(key, options?.metadata);
+-      },
+-    },
+-    SOURCE_QUEUE: {
+-      sendBatch: async (batch) => messages.push(...batch),
+-      send: async (body, options) => {
+-        if (body.kind === "publish") continuations.push(body);
+-        else messages.push({ body, ...options });
+-      },
+-    },
+-  };
+-  const sendNotices = async (_, runId, notices) => {
+-    if (!alerts.some((alert) => alert.runId === runId)) alerts.push({ runId, notices });
+-  };
+-  const catalog = () => JSON.parse(keys.get(INDEX_KEY));
+-  const snapshot = () => {
+-    const index = catalog();
+-    const get = sqlite.query("SELECT snapshot FROM snapshot_state WHERE state = ? AND revision = ?");
+-    const shards = Object.entries(index.states).map(([state, ref]) => JSON.parse(get.get(state, ref.revision).snapshot));
+-    return { ...index, counties: Object.assign({}, ...shards.map((shard) => shard.counties)),
+-      changed: Object.assign({}, ...shards.map((shard) => shard.changed)),
+-      fireWeather: Object.assign({}, ...shards.map((shard) => shard.fireWeather)) };
+-  };
+-  return { env, failure, messages, continuations, alerts, gets, puts, keys, sqlite, sendNotices, catalog, snapshot };
+-}
++import { row, sandbox, source } from "./pipeline-test-fixtures";
+ 
+ const initial = Date.parse("2026-11-23T17:07Z");
+ const nextHour = initial + 3_600_000;
+-const row = (status, checked, extra = {}) => ({
+-  fips: "41039", county: "Lane County", state: "OR", status, label: status, checked,
+-  since: null, expires: null, sourceUpdated: null,
+-  sourceName: "Fixture issuer", sourceUrl: "https://www.example.gov/feed",
+-  officialUrl: "https://www.example.gov/status", ...extra,
+-});
+-const source = (id, fetch, extra = {}) => ({
+-  id, state: "OR", coverage: "live", scope: "county", cadence: { kind: "hourly" }, mode: "full",
+-  expectedFips: ["41039"], stack: "HTML", sourceName: id, sourceUrl: "https://www.example.gov/feed", officialUrl: "https://www.example.gov/status",
+-  fetch, ...extra,
+-});
+ const run = (box, sources, message, clock = message.slot) =>
+   consumeSourceMessage(box.env, message, { sources, now: new Date(clock), sendNotices: box.sendNotices });
+ const poll = (box, src, slot) => run(box, [src], { kind: "source", id: src.id, slot });
+@@ -126,6 +36,98 @@ const merge = async (box, sources, slot, delay = 120_000) => {
+   return result;
+ };
+ 
++const timeout = () => new DOMException("Publisher timed out", "TimeoutError");
++
++test("a deferred timeout keeps the merge waiting, then publishes a successful retry", async () => {
++  const box = sandbox();
++  let calls = 0;
++  const src = source("or", async ({ now }) => {
++    if (++calls === 1) throw timeout();
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  await enqueueSources(box.env, initial, { sources: [src] });
++  const [first, coordinator] = box.messages.splice(0);
++  await run(box, [src], first.body);
++  expect(await readHeads(box.env.DB)).toHaveProperty("size", 0);
++  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: src.id }]);
++  expect(await run(box, [src], coordinator.body, initial + 120_000)).toBe("waiting");
++  expect(box.messages).toEqual([{ body: { kind: "source", id: src.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
++  await run(box, [src], box.messages[0].body, initial + 240_000);
++  await merge(box, [src], initial, 240_000);
++  expect(box.catalog().sources[0]).toMatchObject({ ok: true });
++  expect(box.catalog().sources[0]).not.toHaveProperty("failure");
++  expect(box.snapshot().counties["41039"].status).toBe("ban");
++  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([]);
++});
++
++test("two timeouts write one failure and a duplicate retry skips the checked slot", async () => {
++  const box = sandbox();
++  let calls = 0;
++  const src = source("or", async () => { calls++; throw timeout(); });
++  await poll(box, src, initial);
++  expect((await readHeads(box.env.DB)).has(src.id)).toBe(false);
++  const retry = box.messages[0].body;
++  for (let i = 0; i < 2; i++) await run(box, [src], retry, initial + 240_000);
++  expect(calls).toBe(2);
++  expect(box.messages).toHaveLength(1);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
++});
++
++test.each([408, 503, "timeout"])("a secondary host %s gets one deferred transport retry", async (status) => {
++  const box = sandbox();
++  const src = source("or", async ({ now }) => {
++    await fetchSource("https://data.example.net/feed", { attempts: 1, fetchImpl: async () => {
++      if (status === "timeout") throw timeout();
++      return new Response(null, { status });
++    } });
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  await poll(box, src, initial);
++  const retry = { kind: "source", id: src.id, slot: initial, retry: 1 };
++  expect(box.messages).toEqual([{ body: retry, delaySeconds: 240 }]);
++  await run(box, [src], retry, initial + 240_000);
++  expect(box.messages).toHaveLength(1);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
++});
++
++test("HTTP 429 records transport failure and retries at the next normal slot", async () => {
++  const box = sandbox();
++  let requests = 0;
++  const src = source("or", async ({ now }) => {
++    await fetchSource("https://data.example.net/feed", { fetchImpl: async () => ++requests === 1
++      ? new Response(null, { status: 429, headers: { "Retry-After": "3600" } })
++      : new Response(null) });
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  await poll(box, src, initial);
++  expect(box.messages).toEqual([]);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport" });
++
++  await enqueueSources(box.env, nextHour, { sources: [src] });
++  const [next] = box.messages;
++  expect(next.body).toEqual({ kind: "source", id: src.id, slot: nextHour });
++  await run(box, [src], next.body);
++  expect(requests).toBe(2);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: nextHour, lastGood: new Date(nextHour).toISOString() });
++});
++
++test("a group defers only its transport failure and records an access block immediately", async () => {
++  const box = sandbox();
++  const good = source("good", async ({ now }) => ({ rows: [row("ban", now.toISOString())] }), { pollGroup: "districts" });
++  const blocked = source("blocked", async () => { throw new BlockedError(good.sourceUrl, 403, "Forbidden"); }, { pollGroup: "districts" });
++  const busy = source("busy", async () => { throw new HttpError(good.sourceUrl, 503); }, { pollGroup: "districts" });
++  const sources = [good, blocked, busy];
++  await enqueueSources(box.env, initial, { sources });
++  const [group] = box.messages.splice(0);
++  await run(box, sources, group.body);
++  expect(box.messages).toEqual([{ body: { kind: "source", id: busy.id, slot: initial, retry: 1 }, delaySeconds: 240 }]);
++  const heads = await readHeads(box.env.DB);
++  expect(heads.get(good.id).lastGood).toBeDefined();
++  expect(heads.get(blocked.id)).toMatchObject({ failure: "blocked", consecutiveFailures: 1 });
++  expect(heads.has(busy.id)).toBe(false);
++  expect(box.sqlite.query("SELECT source_id FROM source_jobs").all()).toEqual([{ source_id: busy.id }]);
++});
++
+ test("registry and states.json agree in both directions, and source IDs are unique", () => {
+   const active = SOURCES.filter(isActive);
+   const live = STATES_DIR.filter(({ coverage }) => coverage === "live").map(({ abbr }) => abbr).sort();
+@@ -628,58 +630,6 @@ test("public expiration safety holds during a D1 health lookup failure", async (
+   expect(statusFor(result, "41039")).toMatchObject({ status: "unknown", label: "Source decision expired" });
+ });
+ 
+-test("ops alerts once per overdue or incomplete roster incident and excludes public recipients", async () => {
+-  const box = sandbox();
+-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+-  const full = source("or", async ({ now }) => ({ rows: now.getTime() === initial ? [
+-    row("none", now.toISOString()),
+-    row("none", now.toISOString(), { fips: "41051", county: "Multnomah County" }),
+-  ] : [row("none", now.toISOString())] }), { expectedFips: ["41039", "41051"] });
+-  await poll(box, full, initial);
+-  expect(await runSourceMonitor(box.env, [full], initial + 16 * 60_000)).toBe(false);
+-  await poll(box, full, nextHour);
+-  const oneMiss = nextHour + 16 * 60_000;
+-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(true);
+-  expect(await runSourceMonitor(box.env, [full], oneMiss)).toBe(false);
+-  const twoMisses = oneMiss + 3_600_000;
+-  expect(await runSourceMonitor(box.env, [full], twoMisses)).toBe(true);
+-  const status = await pipelineStatus(box.env, [full], twoMisses);
+-  expect(status.issues.map(({ id }) => id).sort()).toEqual(["overdue/or", "roster/OR"]);
+-  expect(status.sources[0]).toMatchObject({ mapped: 1, expected: 2, consecutiveFailures: 1,
+-    lastAttempt: new Date(nextHour).toISOString(), lastSuccess: new Date(initial).toISOString(), nextDue: nextHour + 2 * 3_600_000 });
+-  expect(box.sqlite.query("SELECT origin, audience FROM notification_runs").all()).toEqual([
+-    { origin: "ops", audience: "ops" }, { origin: "ops", audience: "ops" },
+-  ]);
+-  expect(box.sqlite.query("SELECT DISTINCT recipient FROM notification_outbox").all()).toEqual([{ recipient: "ops" }]);
+-  const [roster, overdue] = box.sqlite.query("SELECT notices FROM notification_outbox ORDER BY id").all()
+-    .map(({ notices }) => JSON.parse(notices)[0]);
+-  expect(roster).toMatchObject({
+-    body: expect.stringContaining("or mapped 1 of 2 expected counties"),
+-    incident: { sourceIds: ["or"], state: "OR", openedAt: oneMiss, nextStep: expect.stringContaining("compare mapped and expected") },
+-  });
+-  expect(overdue).toMatchObject({
+-    body: "or missed two scheduled source checks.",
+-    incident: { sourceIds: ["or"], state: "OR", openedAt: twoMisses, nextStep: expect.stringContaining("last attempt") },
+-  });
+-});
+-
+-test("a newly added source is not overdue before its own first two slots", async () => {
+-  const box = sandbox();
+-  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+-  const old = source("or", async ({ now }) => ({ rows: [row("none", now.toISOString())] }));
+-  await poll(box, old, initial);
+-  expect(await runSourceMonitor(box.env, [old], initial + 16 * 60_000)).toBe(false);
+-  const added = source("wa", async () => ({}));
+-  const deployedAt = initial + 5 * 3_600_000 + 20 * 60_000;
+-  await poll(box, old, initial + 5 * 3_600_000);
+-  expect(await runSourceMonitor(box.env, [old, added], deployedAt)).toBe(false);
+-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 3_600_000)).toBe(false);
+-  expect((await pipelineStatus(box.env, [added], deployedAt + 3_600_000)).issues).toEqual([]);
+-  expect(await runSourceMonitor(box.env, [old, added], deployedAt + 2 * 3_600_000)).toBe(true);
+-  expect((await pipelineStatus(box.env, [added], deployedAt + 2 * 3_600_000)).issues.map(({ id }) => id))
+-    .toContain("overdue/wa");
+-});
+-
+ test("a dead letter remains available until replay is successfully enqueued", async () => {
+   const box = sandbox();
+   const body = { kind: "source", id: "fixture", slot: initial };
+diff --git a/src/worker/sources/queue.ts b/src/worker/sources/queue.ts
+index 54b97a4..3834bb5 100644
+--- a/src/worker/sources/queue.ts
++++ b/src/worker/sources/queue.ts
+@@ -11,12 +11,12 @@ import { pollSource, readHeads } from "./state";
+ import { isActive, type ActiveSource, type Source } from "./types";
+ 
+ export type SourceMessage =
+-  | { kind: "source"; id: string; slot: number }
++  | { kind: "source"; id: string; slot: number; retry?: 1 }
+   | { kind: "source-group"; ids: string[]; slot: number }
+   | { kind: "merge"; slot: number; due: string[] }
+   | { kind: "publish"; id: string }
+   | { kind: "deliver" }
+-  | { kind: "monitor" };
++  | { kind: "monitor"; slot?: number };
+ 
+ const MERGE_DELAY = 120; // Let one poll per source finish and new KV revisions propagate.
+ // One readiness read, up to three D1 statements per poll, and one cleanup.
+@@ -32,7 +32,7 @@ export async function enqueueSources(env: Env, slot: number, { sources = SOURCES
+   if (!env.SOURCE_QUEUE) throw new Error("Missing SOURCE_QUEUE binding");
+   const heads = await readHeads(env.DB);
+   const clock = cachedLocalClock();
+-  const dueSources = sources.filter(isActive).filter((source) => isDue(source, slot, heads.get(source.id)?.slot, clock));
++  const dueSources = sources.filter(isActive).filter((source) => isDue(source, slot, heads.get(source.id), clock));
+   const due = dueSources.map(({ id }) => id);
+   const messages: Extract<SourceMessage, { kind: "source" | "source-group" }>[] = [];
+   const groups = new Map<string, string[]>();
+@@ -71,6 +71,7 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
+   if (message.kind === "source" || message.kind === "source-group") {
+     const ids = message.kind === "source" ? [message.id] : message.ids;
+     const due: ActiveSource[] = [];
++    const finished = new Set(ids);
+     for (const id of ids) {
+       const source = sources.find((entry) => entry.id === id);
+       if (source && isActive(source)) due.push(source);
+@@ -79,17 +80,23 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
+       // Source heads stay stable from planning through catalog commit, including late polls for this slot.
+       const active = await env.DB.prepare("SELECT 1 FROM snapshot_run WHERE cursor <= json_array_length(plan) + 2").first();
+       if (active) return "waiting";
+-      for (const source of due) await pollSource(env, source, message.slot, now);
++      const deferTransient = message.kind === "source-group" || !message.retry;
++      for (const source of due) {
++        if (await pollSource(env, source, message.slot, now, { deferTransient }) !== "deferred") continue;
++        if (!env.SOURCE_QUEUE) throw new Error("Missing SOURCE_QUEUE binding");
++        await env.SOURCE_QUEUE.send({ kind: "source", id: source.id, slot: message.slot, retry: 1 }, { delaySeconds: 240 });
++        finished.delete(source.id);
++      }
+     }
+     await env.DB.prepare("DELETE FROM source_jobs WHERE slot <= ? AND source_id IN (SELECT value FROM json_each(?))")
+-      .bind(message.slot, JSON.stringify(ids)).run();
++      .bind(message.slot, JSON.stringify([...finished])).run();
+     return "done";
+   }
+ 
+   const queue = env.SOURCE_QUEUE;
+   if (!queue) throw new Error("Missing SOURCE_QUEUE binding");
+   if (message.kind === "monitor") {
+-    if (await runSourceMonitor(env, sources, now.getTime())) await queue.send({ kind: "deliver" });
++    if (await runSourceMonitor(env, sources, now.getTime(), message.slot)) await queue.send({ kind: "deliver" });
+     return "done";
+   }
+   if (message.kind === "deliver") {
+diff --git a/src/worker/sources/schedule.test.ts b/src/worker/sources/schedule.test.ts
+new file mode 100644
+index 0000000..7f2b1a1
+--- /dev/null
++++ b/src/worker/sources/schedule.test.ts
+@@ -0,0 +1,45 @@
++// @ts-nocheck -- bun test types are not installed.
++import { expect, test } from "bun:test";
++import { BlockedError } from "./lib/http";
++import { row, sandbox, source } from "./pipeline-test-fixtures";
++import { HOUR_MS, isDue } from "./schedule";
++import { pollSource, readHeads } from "./state";
++
++test("blocked backoff starts after 72 hours and three failures and ends on the first success", async () => {
++  const box = sandbox();
++  const start = Date.parse("2026-11-23T17:07Z");
++  const at = (hours) => start + hours * HOUR_MS;
++  let blocked = true;
++  const src = source("or", async ({ now }) => {
++    if (blocked) throw new BlockedError("https://www.example.gov/feed", 403, "Forbidden");
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  const poll = (hours, delay = 0) => pollSource(box.env, src, at(hours), new Date(at(hours) + delay));
++  const head = async () => (await readHeads(box.env.DB)).get(src.id);
++  await poll(0);
++  await poll(70);
++  expect(isDue(src, at(72), await head())).toBe(true);
++  await poll(71, 60_000);
++  const last = await head();
++  expect(isDue(src, at(72) - 1, last)).toBe(true);
++  expect(isDue(src, at(72), last)).toBe(false);
++  expect(isDue(src, at(95) - 1, last)).toBe(false);
++  expect(isDue(src, at(95), last)).toBe(true);
++  blocked = false;
++  await poll(96);
++  expect(isDue(src, at(97), await head())).toBe(true);
++});
++
++test("a blocked once-daily source keeps its scheduled hour after backoff", async () => {
++  const box = sandbox();
++  const start = Date.parse("2026-11-23T17:07Z");
++  const at = (hours) => start + hours * HOUR_MS;
++  const src = source("or", async () => {
++    throw new BlockedError("https://www.example.gov/feed", 403, "Forbidden");
++  }, { cadence: { kind: "daily", zone: "UTC", hours: [17] } });
++  for (const hour of [0, 24, 48, 72, 96, 120]) {
++    const head = (await readHeads(box.env.DB)).get(src.id);
++    expect(isDue(src, at(hour), head)).toBe(true);
++    await pollSource(box.env, src, at(hour), new Date(at(hour) + 60_000));
++  }
++});
+diff --git a/src/worker/sources/schedule.ts b/src/worker/sources/schedule.ts
+index 7dbae33..1c336ca 100644
+--- a/src/worker/sources/schedule.ts
++++ b/src/worker/sources/schedule.ts
+@@ -1,12 +1,17 @@
+ import { localClock } from "./lib/dates";
++import type { SourceHead } from "./state";
+ import type { ActiveSource } from "./types";
+ 
+ export const HOUR_MS = 3_600_000;
+ export const READINESS_TIMEOUT_MS = 15 * 60_000;
+ const CRON_MINUTE_MS = 7 * 60_000;
+ 
+-export function isDue(source: ActiveSource, slot: number, previous?: number, clock = localClock): boolean {
++export function isDue(source: ActiveSource, slot: number, lastCheck?: number | SourceHead, clock = localClock): boolean {
++  const head = typeof lastCheck === "number" ? undefined : lastCheck;
++  const previous = typeof lastCheck === "number" ? lastCheck : head?.slot;
+   if (previous != null && previous >= slot) return false;
++  if (head?.blocked && (head.consecutiveFailures ?? 0) >= 3 && head.failedSince &&
++      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - head.slot < 24 * HOUR_MS) return false;
+   const cadence = source.cadence;
+   if (cadence.kind === "hourly") return true;
+   const { date, minute } = clock(new Date(slot), cadence.zone);
+diff --git a/src/worker/sources/state.test.ts b/src/worker/sources/state.test.ts
+new file mode 100644
+index 0000000..f93978f
+--- /dev/null
++++ b/src/worker/sources/state.test.ts
+@@ -0,0 +1,54 @@
++// @ts-nocheck -- bun test types are not installed.
++import { expect, test } from "bun:test";
++import worker from "../index";
++import { HttpError } from "./lib/http";
++import { row, sandbox, source } from "./pipeline-test-fixtures";
++import { consumeSourceMessage } from "./queue";
++import { pollSource, readHeads } from "./state";
++
++test("failure is stored, published, and cleared; only a class change republishes a continuing failure", async () => {
++  const box = sandbox();
++  let failure = new Error("Unexpected publisher format");
++  const src = source("or", async ({ now }) => {
++    if (failure) throw failure;
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  const hour = 3_600_000;
++  const initial = Date.parse("2026-11-23T17:07Z");
++  const coverage = async () => {
++    // Keep the same KV data and use a cold read cache for each simulated hour.
++    const env = { ...box.env, KV: { ...box.env.KV } };
++    const response = await worker.fetch(new Request("https://example.com/api/v1/coverage"), env, {});
++    expect(response.status).toBe(200);
++    return (await response.json()).sources[0];
++  };
++  const run = async (offset) => {
++    const slot = initial + offset * hour;
++    await pollSource(box.env, src, slot, new Date(slot));
++    const options = { sources: [src], now: new Date(slot + 120_000), sendNotices: box.sendNotices };
++    await consumeSourceMessage(box.env, { kind: "merge", slot, due: [src.id] }, options);
++    while (box.continuations.length) await consumeSourceMessage(box.env, box.continuations.shift(), options);
++    return (await readHeads(box.env.DB)).get(src.id);
++  };
++
++  expect(await run(0)).toMatchObject({ failure: "parse" });
++  expect(await coverage()).toMatchObject({ ok: false, failure: "parse" });
++  box.puts.length = 0;
++  await run(1);
++  expect(box.puts).toEqual([]);
++
++  failure = new HttpError(src.sourceUrl, 410);
++  expect(await run(2)).toMatchObject({ failure: "gone" });
++  expect(box.catalog().sources[0].failure).toBe("gone");
++  expect(await coverage()).toMatchObject({ ok: false, failure: "gone" });
++  expect(box.puts).toHaveLength(3);
++  box.puts.length = 0;
++  await run(3);
++  expect(box.puts).toEqual([]);
++
++  failure = undefined;
++  expect(await run(4)).not.toHaveProperty("failure");
++  const recovered = await coverage();
++  expect(recovered.ok).toBe(true);
++  expect(recovered).not.toHaveProperty("failure");
++});
+diff --git a/src/worker/sources/state.ts b/src/worker/sources/state.ts
+index 1376f81..f1d189d 100644
+--- a/src/worker/sources/state.ts
++++ b/src/worker/sources/state.ts
+@@ -1,10 +1,11 @@
+ import { withReportDates } from "../report-dates";
+ import { evidenceDeadline } from "../../shared/evidence";
+-import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, StoredCountyStatus } from "../../shared/types";
++import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, SnapshotData, SourceFailure, StoredCountyStatus } from "../../shared/types";
+ import { COUNTY_BY_FIPS, countiesInState } from "../counties";
+ import type { Env } from "../env";
++import { classifyFailure } from "./failure";
+ import { sha256 } from "./lib/hash";
+-import { BlockedError, type Validators } from "./lib/http";
++import { BlockedError, HttpError, type Validators } from "./lib/http";
+ import type { SourceInput } from "./merge";
+ import { SOURCES } from "./registry";
+ import { reviewCovers, RuleChangedError } from "./statutory-fallback";
+@@ -14,6 +15,7 @@ type Health = {
+   checked: string;
+   lastGood?: string;
+   error?: string;
++  failure?: SourceFailure;
+   failedSince?: string;
+   ruleReview?: RuleReview;
+   ruleChanged?: true;
+@@ -140,7 +142,7 @@ export async function importLegacyWeather(env: Env, head: SourceHead) {
+   await env.DB.batch([...writes, env.DB.prepare("UPDATE source_refresh SET stored = 1 WHERE id = ? AND slot = ?").bind(head.id, head.slot)]);
+ }
+ 
+-export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date): Promise<void> {
++export async function pollSource(env: Env, source: ActiveSource, slot: number, now: Date, { deferTransient = false } = {}) {
+   const current = await env.DB.prepare(`SELECT ${headColumns} FROM source_refresh WHERE id = ?`)
+     .bind(source.id).first<StoredHead>();
+   if (current && current.slot >= slot) return;
+@@ -174,11 +176,16 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
+       new Set(("rows" in result ? result.rows : result.fireWeather).map(({ fips }) => fips)).size;
+     if ("fallback" in result && result.fallback) {
+       const { reviewedAt, reviewBy, reason } = result.fallback;
+-      health = { ...health, error: errorText(reason), failedSince, ruleReview: { reviewedAt, reviewBy }, validators: undefined };
++      health = { ...health, error: errorText(reason), failure: classifyFailure(reason, source),
++        failedSince, ruleReview: { reviewedAt, reviewBy }, validators: undefined };
+     } else {
+       health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined };
+     }
+   } catch (reason) {
++    health.failure = classifyFailure(reason, source);
++    const rateLimited = reason instanceof HttpError ? reason.status === 429
++      : typeof reason === "string" && reason.endsWith(" -> HTTP 429");
++    if (deferTransient && health.failure === "transport" && !rateLimited) return "deferred";
+     health.error = errorText(reason);
+     // State adapters may reject a partial roster before returning normalized rows.
+     const missing = source.mode === "full" && /full edition missing (\d+) counties/.exec(health.error);
+@@ -238,7 +245,7 @@ export function materialRevisions(sources: readonly Source[], heads: Map<string,
+       : false;
+     const reached = head.boundaries?.filter((boundary) => Date.parse(boundary) <= time).length ?? 0;
+     return [...identity, weatherHashes?.get(source.id) ?? head.hash, head.ruleReview?.reviewBy, head.ruleChanged,
+-      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached];
++      head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : [])];
+   });
+ }
+ 
+@@ -343,6 +350,7 @@ export function applySourceChecks(sources: SnapshotData["sources"], heads: Map<s
+     source.lastSuccessfulAt = head.lastGood ?? null;
+     source.ok = !head.error;
+     source.error = head.error;
++    source.failure = head.error ? head.failure : undefined;
+     source.failedSince = head.error ? head.failedSince ?? head.checked : undefined;
+     source.ruleReview = head.ruleReview;
+     source.ruleChanged = head.ruleChanged;

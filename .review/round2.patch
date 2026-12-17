@@ -1,0 +1,316 @@
+diff --git a/bun.lock b/bun.lock
+index 7d24336..2770ca1 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -12,7 +12,6 @@
+         "astro": "7",
+         "maplibre-gl": "^6.19.0",
+         "preact": "^11.2.0",
+-        "tldts": "^7.6.6",
+         "topojson-client": "^3.1.0",
+         "vaul": "^1.1.2",
+         "zod": "^4.6.7",
+@@ -1006,10 +1005,6 @@
+ 
+     "tinyqueue": ["tinyqueue@3.0.0", "", {}, "sha512-gRa9gwYU3ECmQYv3lslts5hxuIa90veaEcxDYuu3QGOIAEM2mOZkVHp48ANJuu1CURtRdHKUBY5Lm1tHV+sD4g=="],
+ 
+-    "tldts": ["tldts@7.6.6", "", { "dependencies": { "tldts-core": "^7.6.6" }, "bin": { "tldts": "bin/cli.js" } }, "sha512-adv1gIMp9hXM1LDU2qSVPNvU40sORbc3GFqxN8cyc/dIqEIyOyCrdUu/rTRtnajqbIJtOHcq7To5roZvMymKxw=="],
+-
+-    "tldts-core": ["tldts-core@7.6.6", "", {}, "sha512-WcgEuYSUY9eVtmGxUBFaKiTsjagUcZnyJJQMcP8db+s4jVItviIr6xScEoXHYrncORvePkWp+1r2jINTAJ/v4g=="],
+-
+     "topojson-client": ["topojson-client@3.1.0", "", { "dependencies": { "commander": "2" }, "bin": { "topo2geo": "bin/topo2geo", "topomerge": "bin/topomerge", "topoquantize": "bin/topoquantize" } }, "sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw=="],
+ 
+     "topojson-server": ["topojson-server@3.0.1", "", { "dependencies": { "commander": "2" }, "bin": { "geo2topo": "bin/geo2topo" } }, "sha512-/VS9j/ffKr2XAOjlZ9CgyyeLmgJ9dMwq6Y0YEON8O7p/tGGk+dCWnrE03zEdu7i4L7YsFZLEPZPzCvcB7lEEXw=="],
+diff --git a/package.json b/package.json
+index 005146d..1b9e18b 100644
+--- a/package.json
++++ b/package.json
+@@ -24,7 +24,6 @@
+     "astro": "7",
+     "maplibre-gl": "^6.19.0",
+     "preact": "^11.2.0",
+-    "tldts": "^7.6.6",
+     "topojson-client": "^3.1.0",
+     "vaul": "^1.1.2",
+     "zod": "^4.6.7"
+diff --git a/src/worker/sources/failure.test.ts b/src/worker/sources/failure.test.ts
+index 15992ab..4f5e0f5 100644
+--- a/src/worker/sources/failure.test.ts
++++ b/src/worker/sources/failure.test.ts
+@@ -108,6 +108,30 @@ test("every distinct audit error has the expected failure class", () => {
+   }
+ });
+ 
++test("host comparison groups www and parent-child names but separates siblings", () => {
++  const source = { sourceUrl: "https://www.county.example.co.uk/status" };
++  for (const host of ["county.example.co.uk", "example.co.uk", "feeds.county.example.co.uk"]) {
++    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("gone");
++  }
++  for (const host of ["state.example.co.uk", "notcounty.example.co.uk"]) {
++    expect(classifyFailure(new HttpError(`https://${host}/feed`, 410), source)).toBe("moved");
++  }
++});
++
++test("cross-host HTTP failures distinguish moves from transport errors", () => {
++  const source = { sourceUrl: "https://county.example.gov/status" };
++  const target = "https://data.example.net/feed";
++  const cases = [
++    [302, "moved"], [404, "moved"], [304, "parse"],
++    [408, "transport"], [429, "transport"], [503, "transport"],
++  ];
++  for (const [status, failure] of cases) {
++    const error = new HttpError(target, status);
++    expect(classifyFailure(error, source)).toBe(failure);
++    expect(classifyFailure(error.message, source)).toBe(failure);
++  }
++});
++
+ test("typed errors distinguish publisher moves, outages and adapter failures", () => {
+   const source = { sourceUrl: "https://county.example.co.uk/status" };
+   expect(classifyFailure(new BlockedError("https://www.example.co.uk/status", 403, "Forbidden"), source)).toBe("blocked");
+diff --git a/src/worker/sources/failure.ts b/src/worker/sources/failure.ts
+index 8bdb987..a826d4e 100644
+--- a/src/worker/sources/failure.ts
++++ b/src/worker/sources/failure.ts
+@@ -1,23 +1,33 @@
+-import { getDomain, getHostname } from "tldts";
+ import type { SourceFailure } from "../../shared/types";
+ import { BlockedError, HttpError, isSourceUnavailable } from "./lib/http";
+ import { RuleChangedError } from "./statutory-fallback";
+ import type { Source } from "./types";
+ 
+-const domain = (url: string) => getDomain(url, { allowPrivateDomains: true }) ?? getHostname(url) ?? url;
++function hasMoved(from: string, to: string): boolean {
++  try {
++    const original = new URL(from).hostname.replace(/^www\./, "");
++    const actual = new URL(to).hostname.replace(/^www\./, "");
++    return original !== actual && !original.endsWith(`.${actual}`) && !actual.endsWith(`.${original}`);
++  } catch {
++    return false;
++  }
++}
+ 
+ export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl">): SourceFailure {
+   const message = reason instanceof Error ? reason.message : String(reason);
+   // Fallbacks and older heads carry the HTTP helper's message without its error type.
+   const http = reason instanceof BlockedError || reason instanceof HttpError ? reason : undefined;
+-  const saved = typeof reason === "string" && /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason);
++  const saved = typeof reason === "string"
++    ? /^(https?:\/\/\S+) -> (?:(blocked) \(HTTP (\d{3})\):|HTTP (\d{3})$)/.exec(reason)
++    : null;
+   if (http || saved) {
+-    const url = http?.url ?? (saved ? saved[1] : source.sourceUrl);
+-    if (domain(url) !== domain(source.sourceUrl)) return "moved";
+-    if (reason instanceof BlockedError || (saved && saved[2])) return "blocked";
+-    const status = http?.status ?? (saved ? Number(saved[4]) : 0);
++    const url = http?.url ?? saved?.[1] ?? source.sourceUrl;
++    const blocked = reason instanceof BlockedError || Boolean(saved?.[2]);
++    const status = http?.status ?? Number(saved?.[3] ?? saved?.[4]);
++    if (!blocked && (status === 408 || status === 429 || status >= 500)) return "transport";
++    if ((blocked || (status >= 300 && status < 500 && status !== 304)) && hasMoved(source.sourceUrl, url)) return "moved";
++    if (blocked) return "blocked";
+     if (status === 404 || status === 410) return "gone";
+-    if (status === 408 || status === 429 || status >= 500) return "transport";
+   }
+   if (reason instanceof RuleChangedError || /reviewed .*rule changed|^Publisher rule changed and needs review$/.test(message)) return "rule-changed";
+   if ((reason instanceof TypeError || typeof reason === "string") &&
+diff --git a/src/worker/sources/monitor.test.ts b/src/worker/sources/monitor.test.ts
+index 94ee5bb..3af45e4 100644
+--- a/src/worker/sources/monitor.test.ts
++++ b/src/worker/sources/monitor.test.ts
+@@ -87,6 +87,48 @@ test("blocked and rule-changed sources stay visible without paging", async () =>
+   expect(notices(box)).toEqual([]);
+ });
+ 
++test("blocked backoff preserves the issue and openedAt between daily polls", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const blocked = feed("blocked", (slot) => slot > initial
++    ? new BlockedError("https://www.example.gov/feed", 403, "Forbidden") : undefined);
++  const sources = [blocked];
++  for (const hour of [0, 1, 2, 72]) {
++    await poll(box, blocked, at(hour));
++    await check(box, sources, hour);
++  }
++  const { issues } = await pipelineStatus(box.env, sources);
++  expect(issues).toMatchObject([{ id: "overdue/blocked", openedAt: at(2) + 16 * 60_000 }]);
++  for (const hour of [75, 96, 99]) {
++    if (hour === 96) await poll(box, blocked, at(hour));
++    await check(box, sources, hour);
++    expect((await pipelineStatus(box.env, sources)).issues).toEqual(issues);
++  }
++  expect(notices(box)).toEqual([]);
++});
++
++test("cross-host block backoff neither resolves nor pages the same issue twice", async () => {
++  const box = sandbox();
++  box.env.OPS_ALERT_EMAIL = "ops@example.test";
++  const moved = feed("moved", (slot) => slot > initial
++    ? new BlockedError("https://other.example/feed", 403, "Forbidden") : undefined);
++  const other = feed("other", (slot) => slot >= at(74) ? new Error("Page changed") : undefined);
++  const sources = [moved, other];
++  for (const hour of [0, 1, 2, 72, 73, 74, 75, 96]) {
++    if (hour <= 72 || hour === 96) await poll(box, moved, at(hour));
++    await poll(box, other, at(hour));
++    await check(box, sources, hour);
++  }
++  expect(notices(box)).toMatchObject([
++    { runId: `pipeline-${at(2)}`, pipeline: { opened: [
++      "moved failed two scheduled checks: moved: https://other.example/feed -> blocked (HTTP 403): Forbidden",
++    ], resolved: [] } },
++    { runId: `pipeline-${at(75)}`, pipeline: { opened: [
++      "other failed two scheduled checks: parse: Page changed",
++    ], resolved: [] } },
++  ]);
++});
++
+ test("the daily ops digest compares the whole list and caps the displayed list at 15", async () => {
+   const box = sandbox();
+   box.env.OPS_ALERT_EMAIL = "ops@example.test";
+diff --git a/src/worker/sources/monitor.ts b/src/worker/sources/monitor.ts
+index 837a4cf..6546d88 100644
+--- a/src/worker/sources/monitor.ts
++++ b/src/worker/sources/monitor.ts
+@@ -93,12 +93,11 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
+         : failures(head) >= 2 || (firstSeen.get(source.id) ?? now) <= overdue[1]
+     );
+     if (pastDue) {
+-      if ((head?.slot ?? -1) < overdue[1]) {
+-        if (isDue(source, overdue[1], head, clock)) {
+-          stalled.push(overdue[1]);
+-          if (!muted) alertableStalls.push(overdue[1]);
+-        }
+-      } else {
++      const ran = (head?.slot ?? -1) >= overdue[1];
++      if (!ran && isDue(source, overdue[1], head, clock)) {
++        stalled.push(overdue[1]);
++        if (!muted) alertableStalls.push(overdue[1]);
++      } else if (ran || head?.error) {
+         const detail = `${source.id} failed two scheduled checks: ${failure}: ${head?.error ?? "No successful check recorded"}`;
+         addIssue(`overdue/${source.id}`, detail, muted ? undefined : detail);
+       }
+diff --git a/src/worker/sources/queue.test.ts b/src/worker/sources/queue.test.ts
+index 63560a7..c40d3c9 100644
+--- a/src/worker/sources/queue.test.ts
++++ b/src/worker/sources/queue.test.ts
+@@ -9,7 +9,7 @@ import { lookup, statusFor } from "../lookup";
+ import { snapshotReader } from "../snapshot";
+ import { ACTIVE_KEY, INDEX_KEY, stateKey } from "../snapshot-v2";
+ import { US_ZONES } from "./lib/dates";
+-import { BlockedError, HttpError } from "./lib/http";
++import { BlockedError, fetchSource, HttpError } from "./lib/http";
+ import { mergeSources, STALE_MS } from "./merge";
+ import { nwsFireWeather, parseNwsAlerts } from "./nws/alerts";
+ import { advancePublication, currentRun } from "./publication";
+@@ -73,6 +73,44 @@ test("two timeouts write one failure and a duplicate retry skips the checked slo
+   expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
+ });
+ 
++test.each([408, 503, "timeout"])("a secondary host %s gets one deferred transport retry", async (status) => {
++  const box = sandbox();
++  const src = source("or", async ({ now }) => {
++    await fetchSource("https://data.example.net/feed", { attempts: 1, fetchImpl: async () => {
++      if (status === "timeout") throw timeout();
++      return new Response(null, { status });
++    } });
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  await poll(box, src, initial);
++  const retry = { kind: "source", id: src.id, slot: initial, retry: 1 };
++  expect(box.messages).toEqual([{ body: retry, delaySeconds: 240 }]);
++  await run(box, [src], retry, initial + 240_000);
++  expect(box.messages).toHaveLength(1);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport", consecutiveFailures: 1 });
++});
++
++test("HTTP 429 records transport failure and retries at the next normal slot", async () => {
++  const box = sandbox();
++  let requests = 0;
++  const src = source("or", async ({ now }) => {
++    await fetchSource("https://data.example.net/feed", { fetchImpl: async () => ++requests === 1
++      ? new Response(null, { status: 429, headers: { "Retry-After": "3600" } })
++      : new Response(null) });
++    return { rows: [row("ban", now.toISOString())] };
++  });
++  await poll(box, src, initial);
++  expect(box.messages).toEqual([]);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: initial, failure: "transport" });
++
++  await enqueueSources(box.env, nextHour, { sources: [src] });
++  const [next] = box.messages;
++  expect(next.body).toEqual({ kind: "source", id: src.id, slot: nextHour });
++  await run(box, [src], next.body);
++  expect(requests).toBe(2);
++  expect((await readHeads(box.env.DB)).get(src.id)).toMatchObject({ slot: nextHour, lastGood: new Date(nextHour).toISOString() });
++});
++
+ test("a group defers only its transport failure and records an access block immediately", async () => {
+   const box = sandbox();
+   const good = source("good", async ({ now }) => ({ rows: [row("ban", now.toISOString())] }), { pollGroup: "districts" });
+diff --git a/src/worker/sources/schedule.test.ts b/src/worker/sources/schedule.test.ts
+index 3171eaf..7f2b1a1 100644
+--- a/src/worker/sources/schedule.test.ts
++++ b/src/worker/sources/schedule.test.ts
+@@ -23,9 +23,23 @@ test("blocked backoff starts after 72 hours and three failures and ends on the f
+   const last = await head();
+   expect(isDue(src, at(72) - 1, last)).toBe(true);
+   expect(isDue(src, at(72), last)).toBe(false);
+-  expect(isDue(src, at(95), last)).toBe(false);
+-  expect(isDue(src, at(95) + 60_000, last)).toBe(true);
++  expect(isDue(src, at(95) - 1, last)).toBe(false);
++  expect(isDue(src, at(95), last)).toBe(true);
+   blocked = false;
+   await poll(96);
+   expect(isDue(src, at(97), await head())).toBe(true);
+ });
++
++test("a blocked once-daily source keeps its scheduled hour after backoff", async () => {
++  const box = sandbox();
++  const start = Date.parse("2026-11-23T17:07Z");
++  const at = (hours) => start + hours * HOUR_MS;
++  const src = source("or", async () => {
++    throw new BlockedError("https://www.example.gov/feed", 403, "Forbidden");
++  }, { cadence: { kind: "daily", zone: "UTC", hours: [17] } });
++  for (const hour of [0, 24, 48, 72, 96, 120]) {
++    const head = (await readHeads(box.env.DB)).get(src.id);
++    expect(isDue(src, at(hour), head)).toBe(true);
++    await pollSource(box.env, src, at(hour), new Date(at(hour) + 60_000));
++  }
++});
+diff --git a/src/worker/sources/schedule.ts b/src/worker/sources/schedule.ts
+index 9c6b301..1c336ca 100644
+--- a/src/worker/sources/schedule.ts
++++ b/src/worker/sources/schedule.ts
+@@ -11,7 +11,7 @@ export function isDue(source: ActiveSource, slot: number, lastCheck?: number | S
+   const previous = typeof lastCheck === "number" ? lastCheck : head?.slot;
+   if (previous != null && previous >= slot) return false;
+   if (head?.blocked && (head.consecutiveFailures ?? 0) >= 3 && head.failedSince &&
+-      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - Date.parse(head.checked) < 24 * HOUR_MS) return false;
++      slot - Date.parse(head.failedSince) >= 72 * HOUR_MS && slot - head.slot < 24 * HOUR_MS) return false;
+   const cadence = source.cadence;
+   if (cadence.kind === "hourly") return true;
+   const { date, minute } = clock(new Date(slot), cadence.zone);
+diff --git a/src/worker/sources/state.ts b/src/worker/sources/state.ts
+index 201cb8b..f1d189d 100644
+--- a/src/worker/sources/state.ts
++++ b/src/worker/sources/state.ts
+@@ -5,7 +5,7 @@ import { COUNTY_BY_FIPS, countiesInState } from "../counties";
+ import type { Env } from "../env";
+ import { classifyFailure } from "./failure";
+ import { sha256 } from "./lib/hash";
+-import { BlockedError, type Validators } from "./lib/http";
++import { BlockedError, HttpError, type Validators } from "./lib/http";
+ import type { SourceInput } from "./merge";
+ import { SOURCES } from "./registry";
+ import { reviewCovers, RuleChangedError } from "./statutory-fallback";
+@@ -183,7 +183,9 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
+     }
+   } catch (reason) {
+     health.failure = classifyFailure(reason, source);
+-    if (deferTransient && health.failure === "transport") return "deferred";
++    const rateLimited = reason instanceof HttpError ? reason.status === 429
++      : typeof reason === "string" && reason.endsWith(" -> HTTP 429");
++    if (deferTransient && health.failure === "transport" && !rateLimited) return "deferred";
+     health.error = errorText(reason);
+     // State adapters may reject a partial roster before returning normalized rows.
+     const missing = source.mode === "full" && /full edition missing (\d+) counties/.exec(health.error);
