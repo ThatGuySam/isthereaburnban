@@ -1,0 +1,13 @@
+I couldn't open the diff or the probe file, so I'm rejecting this as unverifiable. Here's the JSON:
+
+```json
+{
+  "verdict": "reject",
+  "reasons": [
+    "Couldn't verify: the file tools are restricted to the review worktree, so reading candidate.diff and probe.body under /home/tiki/.local/state/itabb-repair/passes/2026-12-10T16:40:00.305Z/ct-deep-fire-danger/ failed. Without them I can't confirm that src/worker/sources/ct/fixtures/fire-danger-2026-12-10.html matches the saved probe (11483 bytes, sha256 cefe15fa…56c8). I also can't see every change the candidate makes, including any edits to package scripts, test runners or other non-adapter files that could run unrelated commands.",
+    "Because the candidate returns a positive-only empty result, the evidence for it must match the probe exactly. The fixture README says the capture is a saved HTTP 200 response from 2026-12-10T16:40:02Z. Unlike the November fixture, it doesn't say the request used the project User-Agent. That claim can't be checked against the probe body or the probe's response details.",
+    "What I could review in the worktree looks consistent but doesn't change the verdict. The headline must equal the higher of the two split ratings. Only exact county names are accepted, with no duplicates and fewer than eight listed. Town or road exceptions are rejected. The report must carry today's Eastern date. Requests go to the official depdata.ct.gov endpoint, and getText adds the project User-Agent unless a header overrides it. Ratings of LOW and MODERATE produce no rows, which matches DEEP's stated rule that a burn permit isn't valid at high, very high or extreme danger within 100 feet of woodland or grassland. The new regression tests use the December 10 fixture and reject unknown, duplicate, partial and inconsistent splits.",
+    "The fixture still contains the gateway's obfuscated APM/TSPD script, which was removed from the November capture. The tests only read it as text, but it can't be confirmed to be untouched publisher content without comparing it to the probe."
+  ]
+}
+```

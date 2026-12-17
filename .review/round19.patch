@@ -1,0 +1,434 @@
+diff --git a/ops/tiki/gate.test.ts b/ops/tiki/gate.test.ts
+index 53df797..293bbcf 100644
+--- a/ops/tiki/gate.test.ts
++++ b/ops/tiki/gate.test.ts
+@@ -4,7 +4,7 @@ import { isBuiltin } from "node:module";
+ import { tmpdir } from "node:os";
+ import { dirname, join, relative } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { allowedPath, SHARED_CORE } from "./gate";
++import { allowedPath, baseSourcePaths, checkFreshness, SHARED_CORE } from "./gate";
+ import { gateScratch } from "./gate-sandbox";
+ 
+ function withDeployGate(check: (put: (path: string, content: string) => void,
+@@ -38,18 +38,43 @@ test("allowlist rejects nested ops/tiki segments", () => {
+   expect(allowedPath("src/worker/sources/ia/ops/tiki-data.ts")).toBe(true);
+ });
+ 
+-test("runner runtime imports stay in ops/tiki, shared core, or packages and shared core stays closed", () => {
++test("allowlist accepts only TypeScript source and the existing fixture data extensions", () => {
++  const sources = "src/worker/sources/";
++  for (const path of [
++    "lib/http.tsx", "lib/http.jsx", "lib/http.js", "state.tsx", "lib/http/index.ts", "state/index.ts",
++    "ct/fire-danger.mjs", "ct/fire-danger.cjs", "ct/fire-danger.mts", "ct/fire-danger.cts",
++    "ct/fire-danger.json", "ct/fire-danger.json5", "ct/fire-danger.node", "ct/fire-danger.wasm",
++    "ct/fire-danger.sh", "ct/fire-danger", "xx/fixtures/helper.ts", "xx/fixtures/helper.js",
++    "xx/fixtures/page.json5", "xx/fixtures/page.svg",
++  ]) expect(allowedPath(sources + path), path).toBe(false);
++  for (const path of ["xx/new-source.ts", "xx/new-source.test.ts",
++    ...["html", "json", "txt", "xml", "csv", "pdf", "md"].map((ext) => `xx/fixtures/page.${ext}`),
++  ]) expect(allowedPath(sources + path), path).toBe(true);
++});
++
++test("allowlist preserves existing fixtures that share a module stem", () => {
++  const fixture = "src/worker/sources/lib/fixtures/wisconsin";
++  const base = baseSourcePaths([`${fixture}.json`, `${fixture}.csv`]);
++  expect(allowedPath(`${fixture}.csv`, base)).toBe(true);
++  expect(allowedPath(`${fixture}.html`, base)).toBe(false);
++});
++
++test("runner imports stay in approved locations, use explicit .ts under src, and keep shared core closed", () => {
+   const tiki = realpathSync(import.meta.dir);
+-  const sources = join(tiki, "../../src/worker/sources");
+-  const packages = realpathSync(join(tiki, "../../node_modules"));
++  const repo = join(tiki, "../..");
++  const src = join(repo, "src");
++  const sources = join(src, "worker/sources");
++  const packages = realpathSync(join(repo, "node_modules"));
+   const parser = new Bun.Transpiler({ loader: "ts" });
+   const unprotected: string[] = [];
++  const implicit = new Set<string>();
+   for (const file of readdirSync(tiki)) {
+     if (!file.endsWith(".ts") || /[._](?:test|spec)\.ts$/.test(file)) continue;
+     for (const { path } of parser.scanImports(readFileSync(join(tiki, file), "utf8"))) {
+       const target = Bun.resolveSync(path, tiki);
+       if (isBuiltin(target)) continue;
+       const resolved = realpathSync(target);
++      if (resolved.startsWith(`${src}/`) && !path.endsWith(".ts")) implicit.add(`${file} imports ${path}`);
+       if (resolved.startsWith(`${tiki}/`) || resolved.startsWith(`${packages}/`)) continue;
+       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`${file} imports ${path}`);
+     }
+@@ -62,7 +87,15 @@ test("runner runtime imports stay in ops/tiki, shared core, or packages and shar
+       if (!SHARED_CORE.has(relative(sources, resolved))) unprotected.push(`shared core ${file} imports ${path}`);
+     }
+   }
++  checkFreshness(repo, repo, ([, , script], cwd) => {
++    for (const { path } of parser.scanImports(script)) {
++      const resolved = Bun.resolveSync(path, cwd);
++      if (resolved.startsWith(`${src}/`) && !path.endsWith(".ts")) implicit.add(`gate.ts freshness probe imports ${path}`);
++    }
++    return "[]";
++  });
+   expect(unprotected).toEqual([]);
++  expect([...implicit]).toEqual([]);
+ });
+ 
+ test("deploy gate runs project tests outside src and excludes ops/tiki", () => withDeployGate((put, run) => {
+diff --git a/ops/tiki/gate.ts b/ops/tiki/gate.ts
+index 090bca7..f0290b8 100644
+--- a/ops/tiki/gate.ts
++++ b/ops/tiki/gate.ts
+@@ -1,6 +1,6 @@
+ import { spawnSync } from "node:child_process";
+ import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
+-import { dirname, join } from "node:path";
++import { dirname, extname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
+ 
+@@ -34,7 +34,7 @@ const VALIDATION = /throw\s+new|rejects\.toThrow|maxResponseAgeMs|expectedFips|r
+ const USER_AGENT = /\bUSER_AGENT\b|user-agent/i;
+ const FIXTURE = /\/fixtures\//;
+ const FIXTURE_DATA = /\.(?:html|json|txt|xml|csv|pdf|md)$/i;
+-const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
++const TEST = /\.test\.ts$/;
+ const projectTests = ["bun", "test", "--path-ignore-patterns=ops/tiki/**"];
+ const typecheck = ["bunx", "--bun", "--no-install", "tsc", "--noEmit"];
+ 
+@@ -90,18 +90,37 @@ function outsideChangedPaths(files: string[], paths: string[]) {
+ export const SHARED_CORE = new Set(["lib/http.ts"]);
+ const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", "schedule.ts", "monitor.ts",
+   "types.ts", "failure.ts", "merge.ts"]);
++const SOURCE_DIRECTORY = "src/worker/sources/";
++const MODULE_EXTENSION = /\.(?:[cm]?[jt]sx?|json5?|node|wasm)$/i;
++const stem = (path: string) => path.slice(0, path.length - extname(path).length);
++
++export function baseSourcePaths(paths: Iterable<string>) {
++  const files = new Set(PROTECTED_SOURCE_FILES);
++  for (const path of paths) {
++    if (path.startsWith(SOURCE_DIRECTORY)) files.add(path.slice(SOURCE_DIRECTORY.length));
++  }
++  return { files, stems: new Set([...files].filter((path) => MODULE_EXTENSION.test(path)).map(stem)) };
++}
++
++const protectedSourcePaths = baseSourcePaths([]);
+ 
+ const AGENT_INSTRUCTIONS = new Set(["claude.md", "agents.md", "gemini.md", ".claude", ".codex", ".agents"]);
+ export function agentInstructionPath(path: string) {
+   return path.toLowerCase().split("/").some((part) => AGENT_INSTRUCTIONS.has(part) || part.startsWith(".cursor"));
+ }
+ 
+-export function allowedPath(path: string) {
++export function allowedPath(path: string, base = protectedSourcePaths) {
+   if (agentInstructionPath(path) || /(?:^|\/)ops\/tiki(?:\/|$)/.test(path)) return false;
+-  const relative = path.replace(/^src\/worker\/sources\//, "");
+-  return path === "src/data/states.json" || path === "docs/fetchers-log.md" ||
+-    (relative !== path && !PROTECTED_SOURCE_FILES.has(relative) &&
+-      /^[a-zA-Z0-9._/-]+$/.test(relative) && !relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-")));
++  if (path === "src/data/states.json" || path === "docs/fetchers-log.md") return true;
++  if (!path.startsWith(SOURCE_DIRECTORY)) return false;
++  const relative = path.slice(SOURCE_DIRECTORY.length);
++  if (!/^[a-zA-Z0-9._/-]+$/.test(relative) || relative.split("/").some((part) => !part || part.startsWith(".") || part.startsWith("-"))) return false;
++  if (FIXTURE.test(path) ? !FIXTURE_DATA.test(path) : !path.endsWith(".ts")) return false;
++  if (PROTECTED_SOURCE_FILES.has(relative) || (!base.files.has(relative) && base.stems.has(stem(relative)))) return false;
++  for (let directory = dirname(relative); directory !== "."; directory = dirname(directory)) {
++    if (base.stems.has(directory) || base.files.has(directory)) return false;
++  }
++  return true;
+ }
+ 
+ function changedLines(diff: string, prefix: string) {
+@@ -139,6 +158,7 @@ export type StaticGate =
+ 
+ export function staticGate(cwd: string, base: string, candidate: string, id: string, readGit = git): StaticGate {
+   const raw = readGit(cwd, ...DIFF, "--raw", "-z", base, candidate).split("\0").filter(Boolean);
++  const basePaths = baseSourcePaths(readGit(cwd, "ls-tree", "-r", "--name-only", "-z", base, "--", SOURCE_DIRECTORY).split("\0"));
+   const paths: string[] = [];
+   const tests: string[] = [];
+   const fixtures: string[] = [];
+@@ -147,9 +167,9 @@ export function staticGate(cwd: string, base: string, candidate: string, id: str
+   for (let index = 0; index < raw.length; index += 2) {
+     const header = raw[index];
+     const path = raw[index + 1];
+-    if (!path || !allowedPath(path)) return { ok: false, reason: `Path outside the allowlist: ${path}`, needsSam: true };
+-    if (FIXTURE.test(path) && !FIXTURE_DATA.test(path)) {
+-      return { ok: false, reason: `Fixture needs a data extension: ${path}`, needsSam: true };
++    if (!path || !allowedPath(path, basePaths)) {
++      const reason = path && FIXTURE.test(path) && !FIXTURE_DATA.test(path) ? "Fixture needs a data extension" : "Path outside the allowlist";
++      return { ok: false, reason: `${reason}: ${path}`, needsSam: true };
+     }
+     const modes = header.slice(1).split(" ").slice(0, 2);
+     if (modes.some((mode) => mode !== "000000" && mode !== "100644")) {
+@@ -208,7 +228,7 @@ function timings(output: string) {
+ 
+ export function checkFreshness(base: string, candidate: string, run = checked, demoted?: string) {
+   const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
+-    import { SOURCES } from "./src/worker/sources/registry";
++    import { SOURCES } from "./src/worker/sources/registry.ts";
+     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
+   `], cwd)) as [string, number | null][];
+   const before = snapshot(base);
+diff --git a/ops/tiki/pass.test.ts b/ops/tiki/pass.test.ts
+index 10dc268..acd2b5f 100644
+--- a/ops/tiki/pass.test.ts
++++ b/ops/tiki/pass.test.ts
+@@ -553,6 +553,19 @@ describe("static gate with injected git diffs", () => {
+     expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining("data extension") });
+   });
+ 
++  test("static gate reserves module stems from the base tree", () => {
++    const module = "src/worker/sources/lib/helper";
++    const data = "src/worker/sources/ct/zone-data";
++    for (const path of [`${module}/index.ts`, `${data}.ts`, `${data}/nested/index.ts`]) {
++      const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
++        if (args[0] === "ls-tree" && args.includes("base")) return `${module}.ts\0${data}.json\0`;
++        if (args.includes("--raw")) return `:000000 100644 000000 222222 A\0${path}\0`;
++        return "";
++      });
++      expect(result).toMatchObject({ ok: false, needsSam: true, reason: expect.stringContaining(path) });
++    }
++  });
++
+   test("comments cannot replace validation", () => {
+     const result = staticGate(".", "base", "candidate", id, (_, ...args) => args.includes("--raw")
+       ? raw + "src/worker/sources/ia/county-status.ts\0"
+@@ -595,6 +608,7 @@ test("static gate passes a dated fixture, regression test and repair-log entry t
+     "docs/fetchers-log.md",
+   ];
+   const result = staticGate(".", "base", "candidate", id, (_, ...args) => {
++    if (args[0] === "ls-tree") return `${paths[0]}\0`;
+     if (args.includes("--raw")) return paths.map((path, index) =>
+       `${index === 2 ? ":000000 100644 000000 222222 A" : ":100644 100644 111111 222222 M"}\0${path}\0`).join("");
+     if (args.at(-1)?.endsWith("README.md")) return "+2026-12-10 https://county.example/current\n";
+diff --git a/ops/tiki/pass.ts b/ops/tiki/pass.ts
+index e4800c3..b83467d 100644
+--- a/ops/tiki/pass.ts
++++ b/ops/tiki/pass.ts
+@@ -61,7 +61,7 @@ export type Probe = {
+   at: string; httpStatus: number; finalUrl: string; bytes: number; sha256: string; body: string;
+   requestedUrl?: string; userAgent?: string; error?: string;
+ };
+-type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure };
++type LocalResult = { ok: true } | { ok: false; error: string; failure: Failure | "infrastructure" };
+ export type Handoff = {
+   schema: 1; key: string; sourceId: string; state: string; mode: CoverageSource["mode"];
+   cadence: Cadence; sourceUrl?: string; officialUrl?: string; adapterFiles: string[];
+@@ -69,7 +69,7 @@ export type Handoff = {
+   lastAttemptedAt?: string | null; lastSuccessfulAt?: string | null;
+   openedAt: string; status: Status; attempts: Attempt[]; nextAttemptAt: string;
+   seatLimitRetries?: string[];
+-  probe?: Probe; localRun?: LocalResult; triagedAt?: string;
++  probe?: Probe; localRun?: LocalResult; triagedAt?: string; triageHeldAt?: string;
+   history: Omit<Handoff, "history">[];
+   note?: string; closedAt?: string; acceptedAt?: string; commit?: string;
+   remoteCommit?: string;
+@@ -113,6 +113,16 @@ export type PassOptions = {
+   source?: string; dryRun: boolean; autoDeploy: boolean; maxPerPass: number; maxPerDay: number;
+ };
+ 
++export function recordTriage(handoff: Handoff, result: Awaited<ReturnType<PassEffects["triage"]>>, now: number) {
++  Object.assign(handoff, result, { triagedAt: iso(now) });
++  if (!result.localRun.ok && result.localRun.failure === "infrastructure") {
++    handoff.triageHeldAt ??= handoff.triagedAt;
++    handoff.nextAttemptAt = iso(now + HOUR);
++  } else {
++    delete handoff.triageHeldAt;
++  }
++}
++
+ function failureOf(source: CoverageSource): Failure {
+   return source.failure ?? classifyFailure(source.error ?? "", source.sourceUrl);
+ }
+@@ -427,8 +437,12 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+         effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+     if (!takeProbe()) continue;
+     const triage = await effects.triage(handoff);
+-    Object.assign(handoff, triage, { triagedAt: iso(effects.now()) });
++    recordTriage(handoff, triage, effects.now());
+     effects.save(handoff);
++    if (handoff.triageHeldAt) {
++      effects.print(`${handoff.sourceId}: triage infrastructure hold`);
++      continue;
++    }
+     if (triage.localRun.ok) {
+       handoff.nextAttemptAt = iso(effects.now() + (handoff.cadence.kind === "hourly" ? HOUR : DAY));
+       effects.save(handoff);
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index b0a9880..07d12e0 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -221,6 +221,53 @@ test.each([
+   }
+ });
+ 
++test.each(["export", "sandbox"])("triage infrastructure failures hold and publish (%s)", (failure) => {
++  const fixture = runner();
++  try {
++    const broken = join(fixture.root, "triage-broken");
++    writeFileSync(broken, "");
++    queueBuilder(fixture);
++    writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), 'throw new Error("fixture adapter crashed");');
++    fixture.git("add", "scripts/run-source.ts");
++    fixture.git("commit", "-qm", "set crashing adapter fixture");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++    fixture.preload(`import childProcess from "node:child_process";
++      import { existsSync } from "node:fs";
++      import { mock } from "bun:test";
++      const original = { ...childProcess };
++      mock.module("node:child_process", () => ({ ...original,
++        spawnSync(file, args, options) {
++          const triageStep = ${failure === "export"
++            ? 'file === "git" && args.includes("archive")'
++            : 'file === "/usr/bin/env" && args.includes("/usr/bin/bwrap")'};
++          if (triageStep && existsSync(${JSON.stringify(broken)})) {
++            return { status: 1, stdout: "", stderr: "simulated ${failure} failure" };
++          }
++          return original.spawnSync(file, args, options);
++        },
++      }));`);
++
++    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
++    heldPass(fixture, 1);
++    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
++      ok: false, failure: "infrastructure", error: expect.stringContaining(`simulated ${failure} failure`),
++    } });
++    expect(fixture.status()).toContain(`Hold: ${fixture.id}: triage infrastructure`);
++    expect(published()).toContain(`${fixture.id}: triage infrastructure`);
++    expect(existsSync(join(fixture.root, "builder-finished"))).toBe(false);
++
++    rmSync(broken);
++    fixture.retry(fixture.id);
++    expect(fixture.pass(1)).toContain("transport failure; waiting for 24 h");
++    expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
++      ok: false, failure: "transport", error: expect.stringContaining("fixture adapter crashed"),
++    } });
++    expect(published()).not.toContain("triage infrastructure");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("triage selftest runs the source with a throwaway HOME", () => {
+   const fixture = runner();
+   try {
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index 9c45d87..ca3a51a 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -5,7 +5,7 @@ import { closeSync, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, o
+ import { homedir } from "node:os";
+ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { USER_AGENT } from "../../src/worker/sources/lib/http";
++import { USER_AGENT } from "../../src/worker/sources/lib/http.ts";
+ import type { Cadence } from "../../src/worker/sources/types";
+ import { command, checked, gitArgs, staticGate, type StaticGate } from "./gate";
+ import { gateFailureFile, gateInfrastructureFile, gateInfrastructureResult, gateSandbox, gateScratch } from "./gate-sandbox";
+@@ -14,7 +14,7 @@ import { parseReview } from "./reviewer";
+ import { reviewerSelftestPrompt, selftestChecks, selftestPrompt } from "./selftest";
+ import { BuilderOutputError, builderFiles, exportTree, importBuilderFiles } from "./workspace";
+ import { versionFromDeploy, wrangler, type WorkerDeployment } from "./wrangler";
+-import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso,
++import { BUILDER_MINUTES, DEPLOY_MINUTES, DEPLOY_WINDOW, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, hasScheduledAttempt, iso, recordTriage,
+   PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
+   type Attempt, type Handoff, type PassEffects, type Probe } from "./pass";
+ 
+@@ -284,6 +284,7 @@ const lastProbe = new Map<string, number>();
+ const workId = (handoff: Handoff) => handoff.promotion ? `promote-${handoff.promotion}` : handoff.sourceId;
+ const sourceDir = (handoff: Handoff) => join(pass, workId(handoff));
+ let triageBase: string | undefined;
++const triageStarted = "repair-triage-started\n";
+ 
+ function runTriageSource(base: string, folder: string, id: string) {
+   const scratch = gateScratch(folder);
+@@ -292,7 +293,9 @@ function runTriageSource(base: string, folder: string, id: string) {
+     const dependencies = realpathSync(join(repo, "node_modules"));
+     exportTree(repo, base, checkout);
+     symlinkSync(dependencies, join(checkout, "node_modules"), "dir");
++    // A marker written inside the sandbox distinguishes setup failures from adapter exits.
+     return command([...gateSandbox(scratch, checkout, dependencies, { readOnly: true }),
++      "/bin/sh", "-c", 'printf "%s" "$1"; shift; exec "$@"', "triage", triageStarted,
+       process.execPath, "scripts/run-source.ts", id], scratch);
+   } finally {
+     rmSync(scratch, { recursive: true, force: true });
+@@ -300,19 +303,21 @@ function runTriageSource(base: string, folder: string, id: string) {
+ }
+ 
+ const localTransport = (error: string) => ({ ok: false, error, failure: "transport" } as const);
++const localInfrastructure = (error: string) => ({ ok: false, error, failure: "infrastructure" } as const);
+ 
+ function localTriageResult(folder: string, id: string, base?: string) {
+   let run: ReturnType<typeof command>;
+   try {
+     run = runTriageSource(base ?? (triageBase ??= tip()), folder, id);
+   } catch (error) {
+-    return localTransport(`Local source sandbox failed: ${error instanceof Error ? error.message : String(error)}`);
++    return localInfrastructure(`Local source sandbox setup failed: ${error instanceof Error ? error.message : String(error)}`);
+   }
++  if (!run.output.startsWith(triageStarted)) return localInfrastructure(run.error || "Local source sandbox did not start");
+   if (!run.ok) return localTransport(run.error || "Local source process failed");
+ 
+   let result: Record<string, unknown> | undefined;
+   try {
+-    result = record(JSON.parse(run.output.trimEnd().split("\n").at(-1) ?? ""));
++    result = record(JSON.parse(run.output.slice(triageStarted.length).trimEnd().split("\n").at(-1) ?? ""));
+   } catch {
+     return localTransport("Local source returned invalid JSON");
+   }
+@@ -1609,7 +1614,11 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: ()
+     }
+     if (builds >= maxPerPass || buildsToday(Date.now()) >= maxPerDay) continue;
+     if (!takeProbe()) continue;
+-    Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
++    recordTriage(item, await triage(item), Date.now());
++    if (item.triageHeldAt) {
++      saveHandoff(item);
++      continue;
++    }
+     if (!inTime()) break;
+     if (await finishBuild(item, build, Date.now) !== "late") builds++;
+     saveHandoff(item);
+@@ -1873,6 +1882,13 @@ function repairHolds(): Hold[] {
+     const line = `gate (started ${at}). ${gateHeld}`;
+     holds.unshift({ kind: "gate", at, line, localLine: hold ? `${line} | Log: ${hold.log}` : undefined });
+   }
++  for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
++    const { status, triageHeldAt: at, localRun } = handoff;
++    if (status !== "open" || !at || localRun?.ok !== false || localRun.failure !== "infrastructure") continue;
++    const id = workId(handoff);
++    const line = `${id}: triage infrastructure hold (started ${at})`;
++    holds.push({ kind: `triage/${id}`, at, line, localLine: `${line} | ${localRun.error.split("\n", 1)[0]}` });
++  }
+   return holds;
+ }
+ 
+diff --git a/ops/tiki/workspace.ts b/ops/tiki/workspace.ts
+index 5167686..08b3a8b 100644
+--- a/ops/tiki/workspace.ts
++++ b/ops/tiki/workspace.ts
+@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
+ import { closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync,
+   rmSync, writeFileSync } from "node:fs";
+ import { dirname, join } from "node:path";
+-import { agentInstructionPath, allowedPath, checked, gitArgs } from "./gate";
++import { agentInstructionPath, allowedPath, baseSourcePaths, checked, gitArgs } from "./gate";
+ 
+ const MAX_BYTES = 16 * 1024 * 1024;
+ const MAX_ENTRIES = 10_000;
+@@ -89,6 +89,7 @@ export function builderFiles(root: string, importing?: ImportEntries) {
+ export function importBuilderFiles(root: string, dependencies: string, base: Map<string, FileHash>, candidate: string) {
+   const changes = new Map<string, Buffer | undefined>();
+   const directories = new Set<string>();
++  const basePaths = baseSourcePaths(base.keys());
+   for (const path of base.keys()) {
+     for (let directory = dirname(path); directory !== "." && !directories.has(directory); directory = dirname(directory)) {
+       directories.add(directory);
+@@ -97,7 +98,7 @@ export function importBuilderFiles(root: string, dependencies: string, base: Map
+   let bytesChanged = 0;
+   function change(path: string, bytes?: Buffer) {
+     if (bytes && agentInstructionPath(path)) throw new BuilderOutputError(`Agent instructions in builder output: ${path}`);
+-    if (!allowedPath(path)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
++    if (!allowedPath(path, basePaths)) throw new BuilderOutputError(`Path outside the allowlist: ${path}`);
+     bytesChanged += (bytes?.length ?? 0) + (base.get(path)?.size ?? 0);
+     if (bytesChanged > MAX_BYTES) throw new BuilderOutputError("Builder changes exceed 16 MiB");
+     changes.set(path, bytes);

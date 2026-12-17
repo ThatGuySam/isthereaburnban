@@ -1,0 +1,293 @@
+diff --git a/ops/tiki/README.md b/ops/tiki/README.md
+index d2d4ca7..5e0a818 100644
+--- a/ops/tiki/README.md
++++ b/ops/tiki/README.md
+@@ -2,6 +2,8 @@
+ 
+ `ops/tiki/repair run` reads public coverage, records handoffs, and probes eligible publishers with the project's User-Agent. It runs the existing Worker normalizer locally through `bun scripts/run-source.ts <id>`. When the local run succeeds, the runner waits for a later publisher slot. Use `repair run --dry-run --source ia-cedar-ema` to see this triage and any prospective build. Dry runs write local evidence and handoff state.
+ 
++New daily candidates can start from the first configured publication hour until local midnight in the publisher's time zone. A due handoff outside that window waits until the next opening. Saved candidates can resume review, gating, or landing at any hour.
++
+ ## Queue and landing
+ 
+ The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip a pass that already holds the lock. Each pass checks coverage, verifies accepted handoffs and watches for deployment regressions before adopting a saved mq2 job. The runner keeps the job's exports and scratch files until it reaches a terminal state. After an interruption, the runner checks the receipt before cleaning up recorded worktrees and branches or reconciling a landing.
+@@ -36,7 +38,7 @@ Run `ops/tiki/repair selftest` on Tiki to check the builder, reviewer, and execu
+ 
+ Failed repair attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes. The next builder prompt labels the previous attempt's reviewer reasons and gate summary as untrusted data. Each entry is limited to 512 characters and the feedback block is capped at 4 KiB. The runner takes executed-gate failure summaries from the trusted gate's result directory. To add guidance for the builder, write `$STATE/notes/<id>.md` using the source ID or promotion tag. The prompt includes up to the first 8 KiB of that file.
+ 
+-After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and seat-limit retry count and make it eligible immediately. The runner refuses the reset while that handoff has an active mq2 job.
++After fixing an infrastructure problem, run `ops/tiki/repair retry <id>` to clear a handoff's attempt history and seat-limit retry count. The runner refuses the reset while that handoff has an active mq2 job or a candidate with an unconfirmed landing.
+ 
+ ### Reviewed landing
+ 
+diff --git a/ops/tiki/pass.test.ts b/ops/tiki/pass.test.ts
+index 1d5585a..b530d4f 100644
+--- a/ops/tiki/pass.test.ts
++++ b/ops/tiki/pass.test.ts
+@@ -20,8 +20,8 @@ function cedar(overrides: Partial<CoverageSource> = {}): CoverageSource {
+   };
+ }
+ 
+-function harness(source = cedar()) {
+-  let now = NOW;
++function harness(source = cedar(), initialTime = NOW) {
++  let now = initialTime;
+   let sources = [source];
+   let nextCoverage: CoverageSource[] | undefined;
+   let buildResult: BuildResult = { kind: "failed", reason: "Test failed" };
+@@ -130,6 +130,88 @@ describe("handoff eligibility", () => {
+ });
+ 
+ describe("a pass with injected coverage, git and mq2 effects", () => {
++  const publicationWindows: [string, number, string][] = [
++    ["2026-03-08T06:40:00Z", 8, "2026-03-08T12:00:00.000Z"],
++    ["2026-03-08T06:40:00Z", 2, "2026-03-08T07:00:00.000Z"],
++    ["2026-03-09T04:00:00Z", 8, "2026-03-09T12:00:00.000Z"],
++  ];
++  test.each(publicationWindows)("daily builds wait for the local publication window (%s, hour %i)", async (at, hour, opening) => {
++    const now = Date.parse(at);
++    const run = harness(cedar({
++      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [hour, 11, 15] },
++      failedSince: at, lastAttemptedAt: at,
++    }), now);
++    await run.run();
++    expect(run.calls).toEqual(["snapshot"]);
++    expect(run.item()).toMatchObject({ status: "open", attempts: [], nextAttemptAt: opening });
++
++    run.delay((Date.parse(opening) - now) / HOUR);
++    await run.run();
++    expect(run.calls).toEqual(["snapshot", "snapshot", "triage", "build"]);
++    expect(run.item()?.attempts).toHaveLength(1);
++  });
++
++  test("a daily backoff moves forward past fall-back and never runs early", async () => {
++    const now = Date.parse("2026-10-31T12:00:00Z");
++    const run = harness(cedar({
++      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] },
++      failedSince: iso(now), lastAttemptedAt: iso(now),
++    }), now);
++    await run.run({ maxPerPass: 0 });
++    const handoff = run.item()!;
++    handoff.attempts = [1, 2].map((n) => ({ n, at: iso(now), builder: "builder.log", gate: null, review: null }));
++    handoff.nextAttemptAt = iso(now + 24 * HOUR);
++    run.effects.save(handoff);
++
++    run.delay(1);
++    await run.run();
++    expect(run.item()?.nextAttemptAt).toBe(handoff.nextAttemptAt);
++
++    run.delay(23);
++    await run.run();
++    expect(run.calls).toEqual(["snapshot", "snapshot", "snapshot"]);
++    expect(run.item()).toMatchObject({
++      status: "open", attempts: handoff.attempts, nextAttemptAt: "2026-11-01T13:00:00.000Z",
++    });
++
++    run.delay(1);
++    await run.run();
++    expect(run.item()?.attempts).toHaveLength(3);
++  });
++
++  test("a daily builder waits when triage crosses local midnight", async () => {
++    const at = "2026-12-12T04:59:00.000Z";
++    const run = harness(cedar({
++      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
++      failedSince: at, lastAttemptedAt: at,
++    }), Date.parse(at));
++    const triage = run.effects.triage;
++    run.effects.triage = async (handoff) => {
++      run.delay(2 / 60);
++      return triage(handoff);
++    };
++
++    await run.run();
++    expect(run.calls).toEqual(["snapshot", "triage"]);
++    expect(run.item()).toMatchObject({ attempts: [], nextAttemptAt: "2026-12-12T13:00:00.000Z" });
++  });
++
++  test("an already built daily candidate can resume before publication", async () => {
++    const at = "2026-12-12T06:40:00.000Z";
++    const run = harness(cedar({
++      failure: "code", cadence: { kind: "daily", zone: "America/New_York", hours: [8] },
++      failedSince: at, lastAttemptedAt: at,
++    }), Date.parse(at));
++    run.effects.resume = () => true;
++    run.effects.build = async () => ({ kind: "accepted", commit: "fix" });
++    await run.run({ dryRun: true });
++    expect(run.item()?.nextAttemptAt).toBe(at);
++
++    await run.run();
++    expect(run.calls).toEqual(["snapshot", "snapshot"]);
++    expect(run.item()).toMatchObject({ status: "accepted", commit: "fix", attempts: [] });
++  });
++
+   test("dry run records triage and explains the build without effects past triage", async () => {
+     const run = harness();
+     await run.run({ dryRun: true, autoDeploy: true, source: id });
+diff --git a/ops/tiki/pass.ts b/ops/tiki/pass.ts
+index 48fc91f..550d0ae 100644
+--- a/ops/tiki/pass.ts
++++ b/ops/tiki/pass.ts
+@@ -1,6 +1,7 @@
+ import { createHash } from "node:crypto";
+ import { fileURLToPath } from "node:url";
+ import type { SourceHealth } from "../../src/shared/types";
++import { localClock } from "../../src/worker/sources/lib/dates";
+ import type { Cadence } from "../../src/worker/sources/types";
+ 
+ export const failures = [
+@@ -343,6 +344,23 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+     probes++;
+     return true;
+   };
++  const deferUntilPublication = (handoff: Handoff) => {
++    const { cadence } = handoff;
++    if (cadence.kind !== "daily") return false;
++    const now = effects.now();
++    const firstMinute = cadence.hours[0] * 60;
++    if (localClock(new Date(now), cadence.zone).minute >= firstMinute) return false;
++
++    // Walk UTC minutes so a skipped or repeated local hour resolves to the first eligible instant.
++    const minuteMs = 60_000;
++    let opening = Math.floor(now / minuteMs) * minuteMs;
++    do {
++      opening += minuteMs;
++    } while (localClock(new Date(opening), cadence.zone).minute < firstMinute);
++    handoff.nextAttemptAt = iso(opening);
++    effects.save(handoff);
++    return true;
++  };
+   let handoffs = new Map(effects.handoffs().map((entry) => [entry.sourceId, entry]));
+   let sources: CoverageSource[];
+   try {
+@@ -389,11 +407,15 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+ 
+   for (const handoff of candidates) {
+     if (!inTime() || workBlocked()) break;
+-    if (!options.dryRun && effects.resume?.(handoff)) {
+-      await finishBuild(handoff, effects.build, effects.now);
+-      effects.save(handoff);
+-      continue;
++    if (effects.resume?.(handoff)) {
++      if (!options.dryRun) {
++        await finishBuild(handoff, effects.build, effects.now);
++        effects.save(handoff);
++        continue;
++      }
++      if (handoff.cadence.kind === "daily") continue;
+     }
++    if (deferUntilPublication(handoff)) continue;
+     if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
+         effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+     if (!takeProbe()) continue;
+@@ -423,6 +445,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+     }
+     if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
+         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
++    if (deferUntilPublication(handoff)) continue;
+ 
+     if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
+     effects.save(handoff);
+diff --git a/ops/tiki/prompts/builder.md b/ops/tiki/prompts/builder.md
+index 7d11546..13ae04f 100644
+--- a/ops/tiki/prompts/builder.md
++++ b/ops/tiki/prompts/builder.md
+@@ -2,6 +2,8 @@ Repair one burn-ban source in this exported directory. The input below identifie
+ 
+ Never turn missing, changed, stale, or unreadable evidence into permission to burn. Preserve existing validation, freshness limits, and the project's User-Agent. A positive-only source may yield an empty result only for an explicit publisher statement covered by a fixture. Never infer `none` from an empty page. Do not evade blocks. When a block reproduces or the page is gone and no usable official endpoint exists, replace the source's registration with a literal entry in the registry's `SOURCES` array. Set `mode: "manual"`, `cadence: null`, and give a precise `error` reason.
+ 
++For a daily source, use `cadence.zone` to interpret the probe timestamp. The probe must show the report for the source's local date at capture time. If the report is stale, missing, or undated, stop and return NEEDS-SAM with what the probe showed. Do not move test clocks back to make a stale capture pass.
++
+ Edit only `src/worker/sources/**`, `src/data/states.json`, and `docs/fetchers-log.md`. Leave Worker infrastructure and HTTP helpers alone. Add a new fixture with its URL and capture date in the adjacent fixture README. Add a regression test that fails on the original adapter. Under `## Repairs` in the fetcher log, add `- YYYY-MM-DD <sourceId>: <change>. lesson: <tag>`. Choose one tag from timeout, selector-drift, date-format, off-season, moved, pinned-region, roster, body-size, or other.
+ 
+ Run `bun test --path-ignore-patterns='ops/tiki/**'`, `bunx --bun --no-install tsc --noEmit`, and `bun run bench:sources` in the sandbox. Leave the edited files in this directory and summarize the changes. The runner imports the files and checks the live publisher after review. Do not initialize Git, commit, or push. If a safe repair requires a change outside the allowed paths, or if the publisher's rule changed, return `NEEDS-SAM: <reason>`. Do not deploy or open a browser.
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index ac465fc..353d059 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -46,6 +46,7 @@ function runner(now = Date.now()) {
+   try {
+     cpSync(dirname(fileURLToPath(import.meta.url)), join(checkout, "ops/tiki"), { recursive: true });
+     put(join(checkout, "src/worker/sources/lib/http.ts"), 'export const USER_AGENT = "itabb-test";');
++    cpSync(new URL("../../src/worker/sources/lib/dates.ts", import.meta.url), join(checkout, "src/worker/sources/lib/dates.ts"));
+     put(join(checkout, "scripts/run-source.ts"),
+       'console.log(JSON.stringify({ok:false, failure:"roster", error:"missing counties"}));');
+     put(join(checkout, ".gitignore"), "/node_modules\n");
+@@ -947,6 +948,24 @@ test("retry validates the handoff and refuses its active mq2 job", () => {
+   }
+ });
+ 
++test("retry preserves a pending candidate with an unconfirmed landing", () => {
++  const fixture = runner();
++  try {
++    landCandidate(fixture, "exit 96");
++    fixture.pass();
++    const path = join(fixture.state, "pending", `${fixture.id}.json`);
++    const pending = readFileSync(path, "utf8");
++    const handoff = fixture.handoff("handoffs");
++    expect(JSON.parse(pending)).toMatchObject({ key: handoff.key, commit: expect.stringMatching(/^[a-f0-9]{40}$/) });
++
++    expect(() => fixture.retry(fixture.id)).toThrow("while its candidate has an unconfirmed landing");
++    expect(readFileSync(path, "utf8")).toBe(pending);
++    expect(fixture.handoff("handoffs")).toEqual(handoff);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test("retry clears attempts, backoff and seat-limit retries on an exhausted handoff", () => {
+   const fixture = runner();
+   try {
+@@ -1136,6 +1155,29 @@ test("a waiting rejection from the old reviewer parser advances the handoff", ()
+   }
+ });
+ 
++test("the daily builder prompt requires a current local report and rejects clock rollback", () => {
++  const now = Date.parse("2026-12-12T02:40:00Z");
++  const fixture = runner(now);
++  try {
++    fixture.clock(0, now);
++    const coveragePath = join(fixture.root, "coverage.json");
++    const coverage = JSON.parse(readFileSync(coveragePath, "utf8"));
++    const cadence = { kind: "daily", zone: "America/New_York", hours: [8, 11, 15] };
++    Object.assign(coverage.sources[0], { cadence, failure: "code" });
++    writeFileSync(coveragePath, JSON.stringify(coverage));
++    landCandidate(fixture, "exit 96", undefined, 'codex exec -s workspace-write; cp "$prompt" "$TEST_ROOT/builder-prompt"');
++
++    fixture.pass(1);
++    const prompt = readFileSync(join(fixture.root, "builder-prompt"), "utf8");
++    expect(prompt).toContain("The probe must show the report for the source's local date at capture time");
++    expect(prompt).toContain("If the report is stale, missing, or undated, stop and return NEEDS-SAM");
++    expect(prompt).toContain("Do not move test clocks back to make a stale capture pass.");
++    expect(JSON.parse(prompt.split("\n\nHandoff data\n\n")[1]).cadence).toEqual(cadence);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
+ test.each(["review rejection", "executed gate failure", "untrusted gate failure file", "static gate failure"])
+   ("the next builder gets bounded untrusted feedback and a capped operator note (%s)", (scenario) => {
+     const fixture = runner();
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index fc8b8f9..9340480 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -759,8 +759,8 @@ function sweepWorktrees() {
+ }
+ 
+ function evidence(handoff: Handoff) {
+-  const { sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
+-  return JSON.stringify({ sourceId, state, mode, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
++  const { sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion } = handoff;
++  return JSON.stringify({ sourceId, state, mode, cadence, failure, error, failedSince, adapterFiles, probe, localRun, promotion }, null, 2);
+ }
+ 
+ function reviewFeedback({ n, reviewReasons = [], gate }: Attempt) {
+@@ -2034,6 +2034,7 @@ async function retry(id: string) {
+   const matches = [...handoffs(), ...promotionHandoffs()].filter((handoff) => workId(handoff) === id);
+   if (matches.length !== 1) throw new Error(`No unique readable handoff for ${id}`);
+   const [handoff] = matches;
++  if (pendingFor(handoff)?.commit) throw new Error(`Cannot retry ${id} while its candidate has an unconfirmed landing`);
+   const receipt = recoverQueue();
+   const matchingReceipt = receipt && "id" in receipt.stage && receipt.stage.id === id ? receipt : undefined;
+   const active = matchingReceipt?.job && isActive(jobStatus(matchingReceipt.job).state);

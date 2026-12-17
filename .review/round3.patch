@@ -1,0 +1,1313 @@
+diff --git a/ops/tiki/README.md b/ops/tiki/README.md
+index e1d4c2a..2059551 100644
+--- a/ops/tiki/README.md
++++ b/ops/tiki/README.md
+@@ -4,25 +4,27 @@
+ 
+ ## Queue and landing
+ 
+-The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes abandoned runner worktrees and `repair/*` branches, and reconciles any landing.
++The parent shell holds a nonblocking `flock` and closes its descriptor in child processes. Scheduled runs skip an active pass or queued job. After an interruption, the next pass checks the mq2 receipt, removes worktrees and branches recorded in `$STATE/worktrees.json`, and reconciles any landing.
+ 
+-Each pass has a 70-minute deadline. It probes at most six handoffs, starting with the least recently probed and then the oldest failure. It polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
++Each pass has a 70-minute deadline and probes at most six handoffs. It takes full sources first, then the oldest failures, with the least recently probed first when failure times match. A new builder requires 65 minutes for the builder, reviewer and gate. A deploy requires 30 minutes after its checks. Late jobs wait for the next pass. The runner polls mq2 every ten seconds and stops waiting up to 30 seconds after cancellation. An active job keeps its receipt so the next pass can check it before cleanup.
+ 
+ ### Builder and test isolation
+ 
+ A plain `mq2 agent codex --edit` uses Codex workspace-write permissions. Its shell can read files outside the worktree under the host user's permissions, including local project credentials and the Wrangler session. mq2 enables shell network access when it grants Git access for commits. See the [mq2 README](https://github.com/ThatGuySam/notes-search/blob/main/scripts/machine-queue-v2/README.md) and [Codex permissions](https://learn.chatgpt.com/docs/permissions).
+ 
+-The runner selects the launcher in `builder-bin/` on the builder job's PATH. It uses a Codex permission profile that disables command network access and limits reads to the worktree, mq2's Git directories, saved probe and handoff data, dependencies, and the tools and scratch space needed to run checks. It disables hosted search, browser tools, apps and user-configured MCP servers. Codex still contacts its model service. The builder commits locally and the runner performs the live publisher check after review.
++The runner puts `builder-bin/` first on the mq2 submission process's PATH. mq2 captures that PATH and uses it to resolve Codex in the job. After mq2 reports completion, the runner requires the launcher's `builder.log.started` file before reading the repair. The launcher uses a Codex permission profile that disables command network access and limits reads to the worktree, mq2's Git directories, saved probe and handoff data, dependencies, and the tools and scratch space needed to run checks. It disables hosted search, browser tools, apps and user-configured MCP servers. Codex still contacts its model service. The builder commits locally and the runner performs the live publisher check after review.
+ 
+-Direct runner Git commands disable hooks and filesystem monitoring. The runner hashes Git configs and hooks before and after the builder. A change sends the handoff to `needs-sam` and records a hold in `$STATE/git-metadata-hold.json`. Restore the changed Git metadata to clear the hold.
++Direct runner Git commands disable hooks and filesystem monitoring. The runner snapshots Git configs, hooks, worktree pointers, the local `v2-cloudflare` ref and remote-tracking refs. It reads the builder's committed branch from the main repository. A metadata change sends the handoff to `needs-sam` and records a hold in `$STATE/git-metadata-hold.json`. A concurrent session's legitimate `.git/config` write, such as setting a branch's upstream, can trigger the hold.
+ 
+-The static gate allows data extensions under `fixtures/` and escalates edits to freshness expressions or their referenced constants. After the read-only reviewer accepts the diff, the executed gate compares registered `staleMs` limits and rejects increases or missing limits. It then runs the regression test on the original adapter, the full tests, TypeScript, the source benchmark and the live check. A documented manual demotion can skip the live check. The gate runs with `env -i`, a temporary home and a read-only Bubblewrap mount of the main dependency tree. Tiki measured about 4 ms to set up the read-only mount and 1.8 s to reflink-copy the dependencies.
++To inspect the hold, open `git-metadata-hold.json` for the common Git directory, builder worktree, hash and recorded refs. Once the builder job has stopped, inspect the listed metadata and refs against their expected values. Restoring the snapshot clears the hold on the next run. After verifying a legitimate change or repairing the metadata, you can also remove `$STATE/git-metadata-hold.json` to resume.
+ 
+-Queue errors can leave a handoff open with its receipt. After a crash, an attempt counts once the launcher started Codex. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. A source can reset its attempt budget once when its error fingerprint changes.
++The static gate allows data extensions under `fixtures/` and escalates edits to freshness expressions or their referenced constants. After the read-only reviewer accepts the diff, the executed gate compares registered `staleMs` limits and rejects increases or missing limits. It runs the regression test on the original adapter, the full `bun test` suite, TypeScript, the source benchmark and the live check. A documented manual demotion can skip the live check. Gate subprocesses run with `env -i`, a temporary home and a read-only Bubblewrap mount of the main dependency tree. The trusted gate writes its outcome in a scratch directory whose result file is outside the writable mounts. The full suite includes the runner tests that start a nested Bubblewrap sandbox on Tiki.
++
++Queue errors can leave a handoff open with its receipt. After a crash, an attempt counts once the launcher started Codex. Failed attempts use six- and 24-hour retry delays, with the third failure escalating. An open handoff can reset its attempt budget once when its error fingerprint changes. A new handoff starts with a fresh budget after the previous one closes.
+ 
+ ### Reviewed landing
+ 
+-The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It reruns review and tests when the base changes. After `mq2 commit -m MESSAGE --branch v2-cloudflare -- PATH...`, it fetches again and verifies the remote tip's tree and parent against the review. A mismatch records the remote SHA and sends the handoff to `needs-sam`. After an interruption, the runner can recover a matching commit whose first-parent descendants are already on the branch.
++The runner fetches `refs/remotes/origin/v2-cloudflare` and stages the checked patch in a detached worktree. It verifies the local commit's tree and parent before pushing and checks the candidate's files on the remote tip afterward. Changes to those files that differ from the reviewed tree record the remote SHA and send the handoff to `needs-sam`. If a push fails and the remote stays at the recorded base or advances without touching those files, the runner retries on the next pass and reruns review and tests on a new base. Recovery can find the reviewed commit after unrelated commits land on top.
+ 
+ For the first repair, approve the precise tree by placing its full hash on one line in `$STATE/approve/<id>`. The handoff note has the patch path and tree hash. A successful first landing writes `$STATE/first-approved`. Repeated lesson tags across three sources in 30 days open a promotion handoff. Shared helper candidates go through the same gate and a base-to-candidate p95 comparison. Worker infrastructure changes go to Sam with a brief.
+ 
+@@ -41,6 +43,6 @@ State defaults to `~/.local/state/itabb-repair` and can be isolated with `ITABB_
+ 
+ After the digest hour in America/Chicago, a pass with actionable changes writes `digest/YYYY-MM-DD.md` and publishes changed identifiers, failure classes, states and counts to `docs/repair-status.md` through `mq2 commit`, at most once that day. Agent output stays in the local handoff and logs. The optional notification hook at `~/.config/itabb-repair/notify` receives the local digest path.
+ 
+-`repair deploy` verifies the remote `v2-cloudflare` tip and runs `bun run deploy`. Accepted changes become repaired after coverage reports a successful post-deploy check. A regression records a hold and escalates for operator review and rollback. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
++`repair deploy` verifies the remote `v2-cloudflare` tip and runs `bun run deploy`. With `AUTO_DEPLOY=1`, a recorded landing mismatch in the tip's history blocks deployment unless it was already present at the last successful deploy. Other contributors' commits can pass the deploy checks. Accepted changes become repaired after coverage reports a successful post-deploy check. A regression records a hold and escalates for operator review and rollback. Resolve the recorded regression or reconcile an interrupted deploy before clearing its marker in `$STATE/deploy/`.
+ 
+ `repair attach` links and enables the user units from `~/Code/isthereaburnban`. The timer runs at minute 40 each hour and catches missed runs after downtime. `repair detach` disables it.
+diff --git a/ops/tiki/gate-sandbox.ts b/ops/tiki/gate-sandbox.ts
+index a854705..b07cc25 100644
+--- a/ops/tiki/gate-sandbox.ts
++++ b/ops/tiki/gate-sandbox.ts
+@@ -1,28 +1,28 @@
+ import { mkdirSync, mkdtempSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ 
+-export function gateSandbox(folder: string, checkout: string, worktrees: string[], dependencies: string, script?: string) {
++export function gateScratch(folder: string) {
+   const scratch = mkdtempSync(join(folder, "gate-"));
++  mkdirSync(join(scratch, "home"), { mode: 0o700 });
++  mkdirSync(join(scratch, "tmp"), { mode: 0o700 });
++  return scratch;
++}
++
++export function gateSandbox(scratch: string, checkout: string, worktrees: string[], dependencies: string) {
+   const home = join(scratch, "home");
+   const temp = join(scratch, "tmp");
+-  mkdirSync(home, { mode: 0o700 });
+-  mkdirSync(temp, { mode: 0o700 });
+   const bunBin = dirname(process.execPath);
+ 
+-  return {
+-    scratch,
+-    argv: [
++  return [
+       "/usr/bin/env", "-i", `HOME=${home}`, `PATH=${bunBin}:/usr/bin:/bin`, `TMPDIR=${temp}`,
+       "/usr/bin/bwrap", "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/",
+       "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/home", "--tmpfs", "/run/user", "--tmpfs", "/tmp",
+       "--ro-bind", bunBin, bunBin, "--ro-bind", dependencies, dependencies,
+-      ...(script ? ["--ro-bind", script, script] : []),
+-      "--bind", scratch, scratch,
++      "--bind", home, home, "--bind", temp, temp,
+       ...worktrees.flatMap((worktree) => [
+         "--bind", worktree, worktree,
+         "--ro-bind", join(worktree, ".git"), join(worktree, ".git"),
+       ]),
+       "--chdir", checkout, "--",
+-    ],
+-  };
++  ];
+ }
+diff --git a/ops/tiki/gate.ts b/ops/tiki/gate.ts
+index 1f26c3c..0d38ed5 100644
+--- a/ops/tiki/gate.ts
++++ b/ops/tiki/gate.ts
+@@ -1,7 +1,8 @@
+ import { spawnSync } from "node:child_process";
+-import { copyFileSync, lstatSync, mkdirSync } from "node:fs";
++import { copyFileSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { gateSandbox } from "./gate-sandbox";
+ 
+ export function command(argv: string[], cwd: string, options: { input?: string; timeout?: number } = {}) {
+   const [program, ...args] = argv;
+@@ -17,6 +18,10 @@ export function command(argv: string[], cwd: string, options: { input?: string;
+ 
+ export function checked(argv: string[], cwd: string, options?: Parameters<typeof command>[2]) {
+   const result = command(argv, cwd, options);
++  return checkResult(argv, result);
++}
++
++function checkResult(argv: string[], result: ReturnType<typeof command>) {
+   if (!result.ok) throw new Error(`${argv.slice(0, 2).join(" ")}: ${result.error || result.output.trim() || result.code}`);
+   return result.output;
+ }
+@@ -142,8 +147,8 @@ function timings(output: string) {
+   return measurements;
+ }
+ 
+-export function checkFreshness(base: string, candidate: string) {
+-  const snapshot = (cwd: string) => JSON.parse(checked(["bun", "-e", `
++export function checkFreshness(base: string, candidate: string, run = checked) {
++  const snapshot = (cwd: string) => JSON.parse(run(["bun", "-e", `
+     import { SOURCES } from "./src/worker/sources/registry";
+     console.log(JSON.stringify(SOURCES.map(({ id, staleMs }) => [id, staleMs])));
+   `], cwd)) as [string, number | null][];
+@@ -156,27 +161,31 @@ export function checkFreshness(base: string, candidate: string) {
+   }
+ }
+ 
+-function testGate(cwd: string, base: string, id: string, promotion: boolean, files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
+-  checkFreshness(base, cwd);
++function testGate(cwd: string, base: string, scratch: string, dependencies: string, id: string, promotion: boolean,
++  files: Pick<Extract<StaticGate, { ok: true }>, "tests" | "fixtures">) {
++  const sandboxed: typeof command = (argv, checkout, options) =>
++    command([...gateSandbox(scratch, checkout, [cwd, base], dependencies), ...argv], scratch, options);
++  const run: typeof checked = (argv, checkout, options) => checkResult(argv, sandboxed(argv, checkout, options));
+   const bench = ["bun", "run", "bench:sources"];
+-  const baseline = promotion ? timings(checked(bench, base, { timeout: 300_000 })) : [];
++  const baseline = promotion ? timings(run(bench, base, { timeout: 300_000 })) : [];
+   for (const path of [...files.tests, ...files.fixtures]) {
+     const target = join(base, path);
+     if (!lstatSync(join(cwd, path)).isFile()) throw new Error(`Invalid regression input: ${path}`);
+     mkdirSync(dirname(target), { recursive: true });
+     copyFileSync(join(cwd, path), target);
+   }
++  checkFreshness(base, cwd, run);
+   const tests = files.tests.map((path) => `./${path}`);
+-  const regression = command(["bun", "test", ...tests], base, { timeout: 120_000 });
++  const regression = sandboxed(["bun", "test", ...tests], base, { timeout: 120_000 });
+   console.log(regression.output, regression.error);
+   if (regression.code !== 1 || !/\b[1-9]\d* fail\b/.test(regression.error)) {
+     throw new Error("The repair tests did not fail on the unmodified adapters");
+   }
+   for (const argv of [["bun", "test"], ["bunx", "--bun", "--no-install", "tsc", "--noEmit"]]) {
+     console.log(`$ ${argv.join(" ")}`);
+-    console.log(checked(argv, cwd, { timeout: 300_000 }));
++    console.log(run(argv, cwd, { timeout: 300_000 }));
+   }
+-  const report = checked(bench, cwd, { timeout: 300_000 });
++  const report = run(bench, cwd, { timeout: 300_000 });
+   console.log(report);
+   if (promotion) {
+     const candidate = timings(report);
+@@ -185,20 +194,22 @@ function testGate(cwd: string, base: string, id: string, promotion: boolean, fil
+       throw new Error("Shared helper promotion showed a p95 regression");
+     }
+   }
+-  const manual = checked(["bun", "-e",
++  const manual = run(["bun", "-e",
+     'import { SOURCES } from "./src/worker/sources/registry"; const source = SOURCES.find(({ id }) => id === process.argv[1]); console.log(source?.mode === "manual" && !!source.error.trim() ? "manual" : "active")',
+     id], cwd).trim() === "manual";
+   if (promotion && manual) throw new Error("Shared helper promotion demoted the live source");
+   if (!manual) {
+-    const result: unknown = JSON.parse(checked(["bun", "scripts/run-source.ts", id], cwd));
++    const result: unknown = JSON.parse(run(["bun", "scripts/run-source.ts", id], cwd));
+     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
+       throw new Error(`Live source failed: ${JSON.stringify(result)}`);
+     }
+   }
+-  console.log(manual ? "MANUAL" : "LIVE_OK");
++  writeFileSync(join(scratch, "result"), manual ? "manual\n" : "live\n", { flag: "wx", mode: 0o600 });
+ }
+ 
+ if (process.argv[1] === fileURLToPath(import.meta.url)) {
+-  const [, , cwd, base, id, kind, ...inputs] = process.argv;
+-  testGate(cwd, base, id, kind === "promotion", { tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)) });
++  const [, , cwd, base, scratch, dependencies, id, kind, ...inputs] = process.argv;
++  testGate(cwd, base, scratch, dependencies, id, kind === "promotion", {
++    tests: inputs.filter((path) => TEST.test(path)), fixtures: inputs.filter((path) => !TEST.test(path)),
++  });
+ }
+diff --git a/ops/tiki/pass.test.ts b/ops/tiki/pass.test.ts
+index e30b2b5..b935f7d 100644
+--- a/ops/tiki/pass.test.ts
++++ b/ops/tiki/pass.test.ts
+@@ -192,10 +192,43 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+     expect(run.item()?.status).toBe("needs-sam");
+     run.set({ error: "Rule changed in latest notice" });
+     await run.run();
+-    expect(run.item()?.status).toBe("needs-sam");
++    expect(run.item()?.status).toBe("open");
++    expect(run.item()?.attempts).toHaveLength(1);
+   });
+ 
+-  test("oldest probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
++  test("a failure more than 14 days after repair gets a fresh three-attempt budget", async () => {
++    const run = harness();
++    await run.run();
++    run.delay(6);
++    await run.run();
++    run.result({ kind: "accepted", commit: "fix" });
++    run.delay(24);
++    await run.run();
++    expect(run.item()?.attempts).toHaveLength(3);
++    run.deploy(NOW + 31 * HOUR);
++    run.delay(2);
++    run.set({ ok: true, lastAttemptedAt: iso(NOW + 32 * HOUR) });
++    await run.run();
++    expect(run.item()?.status).toBe("repaired");
++
++    const recurrence = NOW + (32 + 15 * 24) * HOUR;
++    run.delay(15 * 24);
++    run.set({ failedSince: iso(recurrence - 2 * HOUR), lastAttemptedAt: iso(recurrence) });
++    run.result({ kind: "failed", reason: "Still failing" });
++    await run.run();
++    expect(run.item()?.status).toBe("open");
++    expect(run.item()?.attempts.map(({ n }) => n)).toEqual([1]);
++    expect(run.item()?.history.at(-1)?.status).toBe("repaired");
++    run.delay(6);
++    await run.run();
++    expect(run.item()?.status).toBe("open");
++    run.delay(24);
++    await run.run();
++    expect(run.item()?.status).toBe("needs-sam");
++    expect(run.item()?.attempts.map(({ n }) => n)).toEqual([1, 2, 3]);
++  });
++
++  test("probes have a cap and an elapsed pass skips build, digest and deploy", async () => {
+     const run = harness();
+     const backlog = Array.from({ length: 12 }, (_, index) => cedar({
+       id: `new-${index}`, failedSince: iso(NOW - (4 + index) * HOUR),
+@@ -233,6 +266,62 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
+     expect(built.calls).toEqual(["snapshot", "triage", "build"]);
+   });
+ 
++  test("sorts candidates by full coverage, oldest failure, then least recent probe", async () => {
++    const run = harness();
++    const probed: string[] = [];
++    run.effects.triage = async (item) => {
++      probed.push(item.sourceId);
++      return { localRun: { ok: false, failure: "roster", error: "Missing counties" } };
++    };
++    run.setSources([
++      cedar({ id: "positive-oldest", mode: "positive-only", failedSince: iso(NOW - 7 * HOUR) }),
++      cedar({ id: "full-recent-probe", failedSince: iso(NOW - 4 * HOUR) }),
++      cedar({ id: "full-older", failedSince: iso(NOW - 5 * HOUR) }),
++      cedar({ id: "full-unprobed", failedSince: iso(NOW - 4 * HOUR) }),
++    ]);
++    await run.run({ source: "full-recent-probe", dryRun: true });
++    probed.length = 0;
++    await run.run({ dryRun: true });
++    expect(probed).toEqual(["full-older", "full-unprobed", "full-recent-probe", "positive-oldest"]);
++  });
++
++  test("a late builder leaves the pass build slot available to a pending repair", async () => {
++    const run = harness();
++    const next = "pending-repair";
++    run.setSources([cedar(), cedar({ id: next, failedSince: iso(NOW - 90 * HOUR) })]);
++    const considered: string[] = [];
++    run.effects.build = async (item) => {
++      considered.push(item.sourceId);
++      return item.sourceId === id ? { kind: "late", reason: "Pass time budget reached" }
++        : { kind: "accepted", commit: "a".repeat(40) };
++    };
++    await run.run({ maxPerPass: 1 });
++    expect(considered).toEqual([id, next]);
++    expect(run.item()).toMatchObject({ status: "open", nextAttemptAt: iso(NOW), attempts: [] });
++  });
++
++  test("automatic deploy waits when less than 30 minutes remain", async () => {
++    const run = harness();
++    run.result({ kind: "accepted", commit: "a".repeat(40) });
++    const build = run.effects.build;
++    run.effects.build = async (item) => {
++      const result = await build(item);
++      run.delay(41 / 60);
++      return result;
++    };
++    await run.run({ autoDeploy: true });
++    expect(run.calls).not.toContain("deploy");
++    await run.run({ autoDeploy: true });
++    expect(run.calls).toContain("deploy");
++  });
++
++  test("the digest includes the command when a repair awaits manual deploy", async () => {
++    const run = harness();
++    run.result({ kind: "accepted", commit: "a".repeat(40) });
++    await run.run();
++    expect(run.digests).toEqual([[`${id}: accepted aaaaaaaaaaaa`, "Run `ops/tiki/repair deploy`"]]);
++  });
++
+   test("leaves a seat failure open and reports the reason", async () => {
+     const run = harness();
+     run.result({ kind: "wait", reason: "mq2 q123 seat limit" });
+diff --git a/ops/tiki/pass.ts b/ops/tiki/pass.ts
+index 77414e5..8f72ca2 100644
+--- a/ops/tiki/pass.ts
++++ b/ops/tiki/pass.ts
+@@ -37,6 +37,10 @@ const HOUR = 3_600_000;
+ const DAY = 24 * HOUR;
+ const BACKOFF = [6, 24, 72];
+ export const PASS_LIMIT = 70 * 60_000;
++export const BUILDER_MINUTES = 30;
++export const REVIEWER_MINUTES = 10;
++export const GATE_MINUTES = 25;
++export const DEPLOY_MINUTES = 30;
+ const MAX_PROBES = 6;
+ export const iso = (ms: number) => new Date(ms).toISOString();
+ const time = (date?: string | null) => date ? Date.parse(date) : NaN;
+@@ -72,7 +76,7 @@ export type Handoff = {
+ export type Deployment = { at: string; commit: string; failing: string[]; healthy: string[] };
+ export type BuildResult =
+   | { kind: "accepted" | "manual"; commit: string }
+-  | { kind: "wait" | "failed"; reason: string }
++  | { kind: "wait" | "failed" | "defer" | "late"; reason: string }
+   | { kind: "needs-sam"; reason: string; remoteCommit?: string };
+ 
+ export type PassEffects = {
+@@ -173,7 +177,7 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
+   const hash = fingerprint(failure, error);
+   if (old?.fingerprint === hash && ["manual", "needs-sam"].includes(old.status)) return old;
+   if (old?.fingerprint === hash && !terminal(old.status)) {
+-    Object.assign(old, { error, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
++    Object.assign(old, { error, mode: source.mode, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, cadence,
+       lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt });
+     return old;
+   }
+@@ -182,17 +186,19 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
+   if (!repeat && !ready(source, now)) return old;
+ 
+   const { history = [], ...previous } = old ?? {};
+-  const resetUsed = old && history.some((item, index) =>
+-    item.fingerprint !== (history[index + 1] ?? old).fingerprint);
+-  const reset = old && old.fingerprint !== hash && !resetUsed;
+-  const attempts = reset ? [] : old?.attempts.map((attempt) => ({ ...attempt })) ?? [];
++  const open = old && !terminal(old.status) ? old : undefined;
++  const openHistory = history.slice(history.findLastIndex((item) => terminal(item.status)) + 1);
++  const resetUsed = open && openHistory.some((item, index) =>
++    item.fingerprint !== (openHistory[index + 1] ?? open).fingerprint);
++  const carry = open && (open.fingerprint === hash || resetUsed);
++  const attempts = carry ? open.attempts.map((attempt) => ({ ...attempt })) : [];
+   const next: Handoff = {
+     schema: 1, key: `${source.id}:${hash}`, sourceId: source.id, state: source.state, mode: source.mode,
+     cadence, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl, adapterFiles: effects.adapterFiles(source.id),
+     failure, error, fingerprint: hash, failedSince: source.failedSince ?? source.lastAttemptedAt ?? iso(now),
+     lastAttemptedAt: source.lastAttemptedAt, lastSuccessfulAt: source.lastSuccessfulAt,
+     triagedAt: old?.triagedAt ?? old?.probe?.at,
+-    openedAt: iso(now), status: "open", attempts, nextAttemptAt: reset ? iso(now) : old?.nextAttemptAt ?? iso(now),
++    openedAt: iso(now), status: "open", attempts, nextAttemptAt: carry ? open.nextAttemptAt : iso(now),
+     history: old ? [...history, previous as Omit<Handoff, "history">] : [],
+   };
+   if (repeat) close(next, "needs-sam", now, "Same failure returned within 14 days of repair");
+@@ -241,6 +247,10 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
+       Object.assign(handoff, { remoteCommit: result.remoteCommit });
+       close(handoff, "needs-sam", finished, result.reason);
+       break;
++    case "defer":
++    case "late":
++      Object.assign(handoff, { status: "open", note: result.reason });
++      break;
+     case "failed":
+     case "wait":
+       if (result.kind === "failed" && handoff.attempts.length >= 3) close(handoff, "needs-sam", finished, result.reason);
+@@ -251,15 +261,21 @@ export async function finishBuild(handoff: Handoff, build: PassEffects["build"],
+       }
+       break;
+   }
++  return result.kind;
+ }
+ 
+-function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number, deployed?: Deployment) {
++function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number, failures: number,
++  deployed: Deployment | undefined, manualDeploy: boolean) {
+   const lines: string[] = [];
++  let awaitingDeploy = false;
+   for (const handoff of handoffs.sort((left, right) => left.sourceId.localeCompare(right.sourceId))) {
+     const { sourceId, status, failure, commit, note, closedAt, promotion } = handoff;
+     const label = promotion ? `promote/${promotion}` : sourceId;
+     if ((status === "accepted" || status === "manual") && commit && /^[0-9a-f]{40,64}$/.test(commit) &&
+-        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
++        (!deployed || time(handoff.acceptedAt) > time(deployed.at))) {
++      lines.push(`${label}: ${status} ${commit.slice(0, 12)}`);
++      awaitingDeploy = true;
++    }
+     if ((status === "needs-sam" && closedAt && day(time(closedAt)) === day(now)) ||
+         note?.startsWith("Fix failed live") || note?.startsWith("mq2 ") || note?.startsWith("First repair awaits review")) {
+       lines.push(`${label}: ${status} (${failure})`);
+@@ -271,6 +287,7 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
+     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
+   }
+   if (failures >= 6) lines.push(`coverage: failed (${failures})`);
++  if (manualDeploy && awaitingDeploy) lines.push("Run `ops/tiki/repair deploy`");
+   return lines;
+ }
+ 
+@@ -289,7 +306,9 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+   } catch (error) {
+     const reason = error instanceof Error ? error.message : String(error);
+     const count = effects.coverageFailures(reason);
+-    if (!options.dryRun && inTime()) effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment()));
++    if (!options.dryRun && inTime()) {
++      effects.digest(digestLines([...handoffs.values()], [], started, count, effects.deployment(), !options.autoDeploy));
++    }
+     throw error;
+   }
+   effects.coverageFailures();
+@@ -318,8 +337,10 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+     selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
+     time(entry.nextAttemptAt) <= started);
+   candidates.sort((left, right) =>
++    Number(right.mode === "full") - Number(left.mode === "full") ||
++    time(left.failedSince) - time(right.failedSince) ||
+     (left.triagedAt ?? left.probe?.at ?? "").localeCompare(right.triagedAt ?? right.probe?.at ?? "") ||
+-    left.failedSince.localeCompare(right.failedSince) || left.openedAt.localeCompare(right.openedAt));
++    left.openedAt.localeCompare(right.openedAt));
+ 
+   let builds = 0;
+   for (const handoff of candidates) {
+@@ -352,19 +373,18 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
+     if (!inTime() || refreshed !== handoff || handoff.status !== "open" ||
+         fingerprint(failureOf(latest), latest.error ?? "") !== handoff.fingerprint) continue;
+ 
+-    builds++;
+-    await finishBuild(handoff, effects.build, effects.now);
++    if (await finishBuild(handoff, effects.build, effects.now) !== "late") builds++;
+     effects.save(handoff);
+   }
+   if (!candidates.length) effects.print(options.source ? `${options.source}: no repair due` : "No repairs due");
+   if (options.dryRun || !inTime()) return;
+   const promoted = options.source || regression ? [] : await effects.promote?.(sources, builds, takeProbe) ?? [];
+   const entries = [...handoffs.values(), ...promoted];
+-  if (inTime() && options.autoDeploy && !regression && entries.some((entry) =>
++  if (started + PASS_LIMIT - effects.now() >= DEPLOY_MINUTES * 60_000 && options.autoDeploy && !regression && entries.some((entry) =>
+     (!options.source || entry.sourceId === options.source) && (entry.status === "accepted" || entry.status === "manual") && entry.commit &&
+     (!deployment || time(entry.acceptedAt) > time(deployment.at)))) await effects.deploy(sources);
+   if (!inTime()) return;
+-  const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment());
++  const lines = digestLines(entries, sources, effects.now(), 0, effects.deployment(), !options.autoDeploy);
+   if (regression) lines.push("deploy: regression");
+   effects.digest(lines);
+ }
+diff --git a/ops/tiki/runtime.test.ts b/ops/tiki/runtime.test.ts
+index 2d3b5da..baacc04 100644
+--- a/ops/tiki/runtime.test.ts
++++ b/ops/tiki/runtime.test.ts
+@@ -1,11 +1,14 @@
+-import { expect, test } from "bun:test";
+-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { expect, setDefaultTimeout, test } from "bun:test";
++import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { day, iso } from "./pass";
+ import { waitForJob } from "./runtime";
+ 
++// These integration tests start local Git and runner subprocesses, including inside the gate.
++setDefaultTimeout(30_000);
++
+ function runner() {
+   const root = mkdtempSync(join(tmpdir(), "itabb-runner-"));
+   const checkout = join(root, "checkout");
+@@ -24,7 +27,7 @@ function runner() {
+       cwd: checkout,
+       env: {
+         HOME: userHome, TMPDIR: root, PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin"].join(":"),
+-        ITABB_REPAIR_STATE: state, TEST_ROOT: root, CLOUDFLARE_TEST_SENTINEL: "fake",
++        ITABB_REPAIR_STATE: state, TEST_ROOT: root, TEST_BUN: process.execPath, CLOUDFLARE_TEST_SENTINEL: "fake",
+       },
+       stdout: "pipe", stderr: "pipe",
+     });
+@@ -68,6 +71,18 @@ function runner() {
+     root, checkout, state, id, git,
+     mq: (script: string) => put(join(bin, "mq2"), script, 0o700),
+     pass: (builds = 2) => run("/usr/bin/env", `MAX_BUILDS_PER_PASS=${builds}`, "bash", "ops/tiki/repair", "run"),
++    deploy: (automatic = false) => run("/usr/bin/env", `AUTO_DEPLOY=${Number(automatic)}`, "bash", "ops/tiki/repair", "deploy"),
++    clock: (advanceOnCoverage = 0) => {
++      const now = Date.now();
++      put(join(root, "now"), String(now));
++      put(join(root, "clock.ts"), `import { readFileSync } from "node:fs";
++        Date.now = () => Number(readFileSync(${JSON.stringify(join(root, "now"))}, "utf8"));`);
++      put(join(bin, "bun"), '#!/bin/sh\nexec "$TEST_BUN" --preload "$TEST_ROOT/clock.ts" "$@"\n', 0o700);
++      if (advanceOnCoverage) put(join(bin, "curl"), `#!/bin/sh
++        echo ${now + advanceOnCoverage * 60_000} > "$TEST_ROOT/now"
++        exec cat "$TEST_ROOT/coverage.json"
++      `, 0o700);
++    },
+     handoff: (directory: string) => JSON.parse(readFileSync(join(state, directory, `${id}.json`), "utf8")),
+     cleanup: () => rmSync(root, { recursive: true, force: true }),
+   };
+@@ -104,7 +119,11 @@ esac
+   }
+ });
+ 
+-const landCandidate = (fixture: ReturnType<typeof runner>, onPush: string, onSubmit = "echo q2") => {
++const landCandidate = (
++  fixture: ReturnType<typeof runner>, onPush: string, onSubmit = 'echo live > "$5/result"; echo q2',
++  builderSetup = 'codex exec -s workspace-write', afterBuild = ":",
++  gateLog = "echo LIVE_OK",
++) => {
+   writeFileSync(join(fixture.state, "first-approved"), "previous approval\n");
+   fixture.mq(`#!/bin/sh
+ set -eu
+@@ -116,10 +135,12 @@ case "$1" in
+       case "$1" in
+         --cwd) cd "$2" ;;
+         --output) output=$2 ;;
++        --env) export "$2" ;;
+       esac
+       shift
+     done
+     if [ "$seat" = codex ]; then
++      ${builderSetup}
+       folder=src/worker/sources/ia
+       mkdir -p "$folder/fixtures"
+       echo 'fixture body' > "$folder/fixtures/2026-12-10.html"
+@@ -129,13 +150,17 @@ case "$1" in
+       git add src docs
+       git commit -qm repair
+       echo 'builder completed' > "$output"
++      ${afterBuild}
+     else
+       echo '{"verdict":"accept","reasons":[]}' > "$output"
+     fi
+     echo q1 ;;
+   status) printf '%s\\n' 'ID STATE' "$2 $(cat "$TEST_ROOT/$2.status" 2>/dev/null || echo done)" ;;
+-  log) echo LIVE_OK ;;
+-  submit) ${onSubmit} ;;
++  log) ${gateLog} ;;
++  submit)
++    while [ "$1" != -- ]; do shift; done
++    shift
++    ${onSubmit} ;;
+   commit)
+     if [ "$4" = --no-push ]; then
+       git commit -qm local
+@@ -147,20 +172,144 @@ esac
+ `);
+ };
+ 
+-test("landing escalates a remote tip that differs from the reviewed tree or parent", () => {
++test("a completed builder without the restricted launcher marker cannot land", () => {
++  const fixture = runner();
++  try {
++    const original = fixture.git("rev-parse", "HEAD");
++    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
++    fixture.pass();
++    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("launcher") });
++    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(original);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test.each([
++  ["commondir", 'printf "%s\\n" ../../. > "$(git rev-parse --git-dir)/commondir"'],
++  ["gitdir", 'echo changed >> "$(git rev-parse --git-dir)/gitdir"'],
++  ["worktree .git", 'echo changed >> .git'],
++  ["local base ref", 'git update-ref refs/heads/v2-cloudflare HEAD~0'],
++  ["remote-tracking ref", 'git update-ref refs/remotes/origin/unexpected HEAD'],
++])("builder changes to %s stop runner Git before landing", (_, change) => {
++  const fixture = runner();
++  try {
++    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2",
++      "codex exec -s workspace-write", change);
++    fixture.pass();
++    expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
++    const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
++    expect(calls).not.toContain("status --porcelain");
++    expect(calls).not.toContain("write-tree");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("a MANUAL line in the executed gate log cannot demote a live repair", () => {
++  const fixture = runner();
++  try {
++    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined,
++      "printf '%s\\n' MANUAL LIVE_OK");
++    fixture.pass();
++    expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test.each(["manual", "missing"])("executed gate requires its own result file (%s)", (outcome) => {
++  const fixture = runner();
++  try {
++    const original = fixture.git("rev-parse", "HEAD");
++    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
++      outcome === "manual" ? 'echo manual > "$5/result"; echo q2' : "echo q2");
++    fixture.pass();
++    expect(fixture.handoff("closed")).toMatchObject({ status: outcome === "manual" ? "manual" : "needs-sam" });
++    const remote = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
++    expect(remote.startsWith(original)).toBe(outcome === "missing");
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("landing escalates changed candidate files and blocks automatic deploy", () => {
+   const fixture = runner();
+   try {
+     landCandidate(fixture, `
+       git push -q origin HEAD:refs/heads/v2-cloudflare
+-      git -c user.name=Test -c user.email=repair@example.invalid commit -qm newer --allow-empty
++      echo 'changed after review' >> docs/fetchers-log.md
++      git add docs/fetchers-log.md
++      git commit -qm newer
+       git push -q origin HEAD:refs/heads/v2-cloudflare
+     `);
+     fixture.pass();
+     const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
+     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
++    expect(() => fixture.deploy(true)).toThrow("Automatic deploy blocked by recorded remote landing mismatch");
++    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
+     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
+     expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
+     expect(calls).not.toContain("FETCH_HEAD");
++    fixture.git("merge", "--ff-only", "refs/remotes/origin/v2-cloudflare");
++    fixture.git("commit", "-qm", "unrelated successor", "--allow-empty");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++    expect(() => fixture.deploy(true)).toThrow(`recorded remote landing mismatch ${remoteTip}`);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test.each([false, true])("a failed push retries on the next pass without another builder (remote advanced=%s)", (advanced) => {
++  const fixture = runner();
++  try {
++    landCandidate(fixture, `
++      if [ ! -e "$TEST_ROOT/first-push" ]; then
++        touch "$TEST_ROOT/first-push"
++        ${advanced ? `
++          echo 'outside the repair paths' > "$TEST_ROOT/checkout/unrelated.md"
++          git -C "$TEST_ROOT/checkout" add unrelated.md
++          git -C "$TEST_ROOT/checkout" commit -qm unrelated
++          git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
++        ` : ":"}
++        exit 1
++      fi
++      git push -q origin HEAD:refs/heads/v2-cloudflare
++    `);
++    fixture.pass();
++    const open = fixture.handoff("handoffs");
++    expect(open).toMatchObject({ status: "open", note: "Landing push failed; will retry" });
++    expect(open.nextAttemptAt).toBe(open.openedAt);
++    fixture.pass();
++    const landed = fixture.handoff("handoffs");
++    expect(landed).toMatchObject({ status: "accepted" });
++    expect(landed.attempts).toHaveLength(1);
++    expect(landed.attempts[0]).toMatchObject({ n: 1, builder: open.attempts[0].builder, at: open.attempts[0].at });
++    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("automatic deploy permits unrelated branch updates", () => {
++  const fixture = runner();
++  try {
++    fixture.mq(`#!/bin/sh
++case "$1" in
++  submit) echo q1 ;;
++  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
++  log) echo done ;;
++esac
++`);
++    const deployed = join(fixture.state, "deploy/last.json");
++    fixture.deploy(true);
++    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
++    writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
++    fixture.git("add", "unrelated.md");
++    fixture.git("commit", "-qm", "contributor update");
++    fixture.git("push", "-q", "origin", "v2-cloudflare");
++    fixture.deploy(true);
++    expect(JSON.parse(readFileSync(deployed, "utf8")).commit).toBe(fixture.git("rev-parse", "HEAD"));
+   } finally {
+     fixture.cleanup();
+   }
+@@ -200,31 +349,79 @@ test("an mq2 job still cancelling releases the pass after 30 seconds", async ()
+   expect(result).toEqual({ expired: true });
+ });
+ 
+-test("executed gate clears inherited secrets and mounts main dependencies read-only", () => {
++test("a late builder stays due for the next pass without spending an attempt or seat", () => {
++  const fixture = runner();
++  try {
++    fixture.clock(6);
++    fixture.mq('#!/bin/sh\ntouch "$TEST_ROOT/unexpected-job"\nexit 1\n');
++    fixture.pass();
++    const handoff = fixture.handoff("handoffs");
++    expect(handoff).toMatchObject({ status: "open", attempts: [], note: "Pass time budget reached" });
++    expect(handoff.nextAttemptAt).toBe(handoff.openedAt);
++    for (const file of ["seats.json", "builds.json"]) expect(existsSync(join(fixture.state, file))).toBe(false);
++    expect(existsSync(join(fixture.root, "unexpected-job"))).toBe(false);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("deploy rechecks the 30-minute window after its gate", () => {
++  const fixture = runner();
++  try {
++    fixture.clock();
++    fixture.mq(`#!/bin/sh
++set -eu
++case "$1" in
++  submit)
++    if [ "$3" != test ]; then touch "$TEST_ROOT/unexpected-deploy"; exit 1; fi
++    echo $(($(cat "$TEST_ROOT/now") + 2460000)) > "$TEST_ROOT/now"
++    echo q1 ;;
++  status) printf '%s\\n' 'ID STATE' 'q1 done' ;;
++  log) echo done ;;
++esac
++`);
++    fixture.deploy();
++    expect(existsSync(join(fixture.root, "unexpected-deploy"))).toBe(false);
++    expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
++    expect(existsSync(join(fixture.state, "deploy/last.json"))).toBe(false);
++  } finally {
++    fixture.cleanup();
++  }
++});
++
++test("gate commands have read-only dependencies and cannot write the trusted result", () => {
+   const fixture = runner();
+   try {
+     const entry = join(fixture.checkout, "ops/tiki/gate.ts");
+     const marker = join(fixture.checkout, "node_modules/marker");
+     writeFileSync(marker, "unchanged");
++    const script = `
++      import { readFileSync, writeFileSync } from "node:fs";
++      const marker = process.cwd() + "/node_modules/marker";
++      if (readFileSync(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
++      const env = Object.keys(process.env).sort();
++      let readOnly = false;
++      try { writeFileSync(marker, "changed"); } catch { readOnly = true; }
++      if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.cwd() ||
++          process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
++        throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
++      }
++      try { writeFileSync(process.env.TMPDIR + "/../result", "manual\\n"); } catch {}
++    `;
+     writeFileSync(entry, `
+-      import { readFileSync as readMarker, writeFileSync as writeMarker } from "node:fs";
++      import { existsSync, writeFileSync } from "node:fs";
++      import { gateSandbox } from "./gate-sandbox";
+       if (process.argv[1]?.endsWith("/ops/tiki/gate.ts")) {
+-        const marker = process.argv[2] + "/node_modules/marker";
+-        if (readMarker(marker, "utf8") !== "unchanged") throw new Error("Dependencies not mounted");
+-        const env = Object.keys(process.env).sort();
+-        let readOnly = false;
+-        try { writeMarker(marker, "changed"); } catch { readOnly = true; }
+-        if (!readOnly || env.join() !== "HOME,PATH,PWD,TMPDIR" || process.env.PWD !== process.argv[2] ||
+-            process.env.HOME === ${JSON.stringify(join(fixture.root, "home"))}) {
+-          throw new Error("Unsafe gate environment: " + env.join() + ", read-only=" + readOnly);
+-        }
++        const [, , candidate, base, scratch, dependencies] = process.argv;
++        const result = Bun.spawnSync([...gateSandbox(scratch, candidate, [candidate, base], dependencies),
++          "bun", "-e", ${JSON.stringify(script)}], { stdout: "inherit", stderr: "inherit" });
++        if (!result.success || existsSync(scratch + "/result")) throw new Error("Unsafe gate isolation");
++        writeFileSync(scratch + "/result", "live\\n", { flag: "wx" });
+         process.exit(0);
+       }
+-      ${readFileSync(entry, "utf8")}
++      ${readFileSync(entry, "utf8").replace('import { gateSandbox } from "./gate-sandbox";', "")}
+     `);
+     landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+-      while [ "$1" != -- ]; do shift; done
+-      shift
+       if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
+         echo done
+       else
+@@ -234,6 +431,7 @@ test("executed gate clears inherited secrets and mounts main dependencies read-o
+     `);
+     fixture.pass();
+     expect(readFileSync(marker, "utf8")).toBe("unchanged");
++    expect(existsSync(join(fixture.root, "gate-process.log"))).toBe(true);
+     expect(readFileSync(join(fixture.root, "gate-process.log"), "utf8")).toBe("");
+     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
+   } finally {
+@@ -258,10 +456,12 @@ case "$1" in
+   status) printf '%s\\n' 'ID STATE' ;;
+ esac
+ `);
+-    expect(() => fixture.pass()).toThrow();
+-    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
+     const abandoned = `repair/${fixture.id}-2-1234567890123`;
+     fixture.git("branch", abandoned);
++    const other = `${fixture.id}-3`;
++    fixture.git("worktree", "add", "-b", `repair/${other}`, join(fixture.root, "home/Code/.itabb-repair", other));
++    expect(() => fixture.pass()).toThrow();
++    expect(fixture.handoff("handoffs")).toMatchObject({ status: "building" });
+     expect(fixture.git("worktree", "list", "--porcelain")).toContain(`repair/${fixture.id}-1`);
+     fixture.pass(0);
+     expect(fixture.handoff("handoffs").attempts).toHaveLength(launched ? 1 : 0);
+@@ -273,8 +473,13 @@ esac
+       expect(args).not.toContain("sandbox_workspace_write.network_access=true");
+       expect(args).toContain("--add-dir");
+     }
+-    expect(fixture.git("worktree", "list", "--porcelain")).not.toContain("repair/");
+-    expect(fixture.git("branch", "--list", "repair/*")).toBe("");
++    const worktrees = fixture.git("worktree", "list", "--porcelain");
++    expect(worktrees).not.toContain(`repair/${fixture.id}-1`);
++    expect(worktrees).toContain(`repair/${other}`);
++    const branches = fixture.git("branch", "--list", "repair/*");
++    expect(branches).not.toContain(`repair/${fixture.id}-1`);
++    expect(branches).toContain(`repair/${other}`);
++    expect(branches).toContain(abandoned);
+   } finally {
+     fixture.cleanup();
+   }
+diff --git a/ops/tiki/runtime.ts b/ops/tiki/runtime.ts
+index d6dd353..be751e7 100644
+--- a/ops/tiki/runtime.ts
++++ b/ops/tiki/runtime.ts
+@@ -7,9 +7,10 @@ import { fileURLToPath } from "node:url";
+ import { USER_AGENT } from "../../src/worker/sources/lib/http";
+ import type { Cadence } from "../../src/worker/sources/types";
+ import { command, checked, gitArgs, staticGate } from "./gate";
+-import { gateSandbox } from "./gate-sandbox";
+-import { day, failures, finishBuild, iso, PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource,
+-  type Deployment, type Handoff, type PassEffects, type Probe } from "./pass";
++import { gateSandbox, gateScratch } from "./gate-sandbox";
++import { BUILDER_MINUTES, DEPLOY_MINUTES, GATE_MINUTES, REVIEWER_MINUTES, day, failures, finishBuild, iso,
++  PASS_LIMIT, runPass, terminal, verify, type BuildResult, type CoverageSource, type Deployment,
++  type Handoff, type PassEffects, type Probe } from "./pass";
+ 
+ const home = homedir();
+ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+@@ -24,6 +25,8 @@ const MINUTE = 60_000;
+ const started = Date.now();
+ const passDeadline = started + PASS_LIMIT;
+ const inTime = () => Date.now() < passDeadline;
++const canStart = (minutes: number) => passDeadline - Date.now() >= minutes * MINUTE;
++const builderWindow = BUILDER_MINUTES + REVIEWER_MINUTES + GATE_MINUTES;
+ const budgetReason = "Pass time budget reached";
+ const pass = join(state, "passes", iso(started));
+ const git = (cwd: string, ...args: string[]) => checked(gitArgs(...args), cwd).trim();
+@@ -58,7 +61,7 @@ function entries(path: string) {
+   return existsSync(path) ? readdirSync(path).sort() : [];
+ }
+ 
+-function gitMetadata(directory: string) {
++function gitMetadata(directory: string, builderPath?: string) {
+   const hash = createHash("sha256");
+   const include = (path: string) => {
+     const stat = lstatSync(path, { throwIfNoEntry: false });
+@@ -74,18 +77,25 @@ function gitMetadata(directory: string) {
+   for (const worktree of entries(join(directory, "worktrees"))) {
+     const path = join(directory, "worktrees", worktree);
+     if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) continue;
+-    entries(path).filter((file) => file.startsWith("config")).forEach((file) => include(join(path, file)));
++    entries(path).filter((file) => file.startsWith("config") || file === "commondir" || file === "gitdir")
++      .forEach((file) => include(join(path, file)));
+   }
++  if (builderPath) include(join(builderPath, ".git"));
+   return hash.digest("hex");
+ }
+ 
+ const metadataHold = join(state, "git-metadata-hold.json");
+-const metadataReason = "Git metadata changed during the builder; restore the Git config and hooks before resuming";
+-type GitSnapshot = { directory: string; hash: string };
++const metadataReason = "Git metadata changed during the builder; inspect git-metadata-hold.json before resuming";
++const launcherReason = "mq2 builder completed without the restricted Codex launcher marker";
++type GitSnapshot = { directory: string; hash: string; builderPath?: string; refs?: string };
+ 
+-function metadataMatches({ directory, hash }: GitSnapshot) {
++const protectedRefs = () => git(repo, "for-each-ref", "--format=%(refname) %(objectname) %(symref)",
++  `refs/heads/${baseBranch}`, "refs/remotes/");
++const launcherStarted = (resultPath: string) => lstatSync(`${resultPath}.started`, { throwIfNoEntry: false })?.isFile() === true;
++
++function metadataMatches({ directory, hash, builderPath, refs }: GitSnapshot) {
+   try {
+-    return gitMetadata(directory) === hash;
++    return gitMetadata(directory, builderPath) === hash && (refs === undefined || protectedRefs() === refs);
+   } catch {
+     return false;
+   }
+@@ -283,13 +293,18 @@ export async function waitForJob(deadline: number, effects: {
+   }
+ }
+ 
+-async function queue(args: string[], minutes: number, log: string, submissionPath?: string) {
+-  if (passDeadline - Date.now() < MINUTE) return budgetReason;
++async function queue(args: string[], minutes: number, log: string, options?: {
++  submissionPath?: string; minutesAfter?: number; beforeSubmit?(): string | undefined;
++}) {
++  if (!canStart(minutes + (options?.minutesAfter ?? 0))) return budgetReason;
+   if (queueUnresolved()) return "mq2 previous job still active";
++  const blocker = options?.beforeSubmit?.();
++  if (blocker) return blocker;
+   const nameIndex = args.indexOf("--name") + 1;
+   const name = args[nameIndex] += `-${started}`;
+   write(submissionFile, name + "\n");
+-  const prefix = submissionPath ? ["/usr/bin/env", `PATH=${submissionPath}`, "mq2"] : ["mq2"];
++  // mq2 reserves --env PATH and installs the submitting process's PATH in the job.
++  const prefix = options?.submissionPath ? ["/usr/bin/env", `PATH=${options.submissionPath}`, "mq2"] : ["mq2"];
+   const job = checked([...prefix, ...args], repo, { timeout: 10_000 }).trim();
+   if (!/^q\d+$/.test(job)) throw new Error("mq2 did not return a job ID");
+   write(jobFile, job + "\n");
+@@ -319,9 +334,16 @@ function tip() {
+   return git(repo, "rev-parse", remoteRef);
+ }
+ 
++type OwnedWorktree = { path: string; branch?: string };
++const worktreeFile = join(state, "worktrees.json");
++const ownedWorktrees = () => load<OwnedWorktree[]>(worktreeFile) ?? [];
++const branchExists = (branch: string) =>
++  git(repo, "for-each-ref", "--format=%(refname)", `refs/heads/${branch}`).split("\n").includes(`refs/heads/${branch}`);
++
+ function createWorktree(path: string, base: string, branch?: string) {
+   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+   git(repo, "worktree", "add", ...(branch ? ["-b", branch] : ["--detach"]), path, base);
++  save(worktreeFile, [...ownedWorktrees(), { path, branch }]);
+   try {
+     symlinkSync(realpathSync(join(repo, "node_modules")), join(path, "node_modules"), "dir");
+   } catch (error) {
+@@ -330,36 +352,20 @@ function createWorktree(path: string, base: string, branch?: string) {
+   }
+ }
+ 
+-function removeWorktree(path: string, branch?: string) {
+-  git(repo, "worktree", "remove", "--force", path);
+-  if (branch) git(repo, "branch", "-D", branch);
++function removeWorktree(path: string) {
++  const owned = ownedWorktrees();
++  const entry = owned.find((item) => item.path === path);
++  if (!entry) return;
++  if (git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")
++    .some((item) => item.split("\0", 1)[0] === `worktree ${path}`)) {
++    git(repo, "worktree", "remove", "--force", path);
++  }
++  if (entry.branch && branchExists(entry.branch)) git(repo, "branch", "-D", "--", entry.branch);
++  save(worktreeFile, owned.filter((item) => item !== entry));
+ }
+ 
+ function sweepWorktrees() {
+-  const checkedOut = new Set<string>();
+-  const slot = /^[a-z0-9][a-z0-9-]*-(?:[1-3](?:-\d{13})?|\d{13}(?:-gate(?:-base)?)?)$/;
+-  for (const item of git(repo, "worktree", "list", "--porcelain", "-z").split("\0\0")) {
+-    const [path, ...fields] = item.split("\0");
+-    if (!path.startsWith("worktree ")) continue;
+-    const directory = path.slice("worktree ".length);
+-    const branch = fields.find((field) => field.startsWith("branch refs/heads/"))?.slice("branch refs/heads/".length);
+-    if (dirname(directory) === worktrees && slot.test(relative(worktrees, directory)) &&
+-        (!branch || branch === `repair/${relative(worktrees, directory)}`)) {
+-      removeWorktree(directory, branch);
+-    } else if (branch) {
+-      checkedOut.add(branch);
+-    }
+-  }
+-  const branches = git(repo, "for-each-ref", "--format=%(refname:strip=2)", "refs/heads/repair/");
+-  for (const branch of branches.split("\n")) {
+-    if (slot.test(branch.slice("repair/".length)) && !checkedOut.has(branch)) git(repo, "branch", "-D", branch);
+-  }
+-}
+-
+-function cleanCandidate(cwd: string) {
+-  const dirty = git(cwd, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching")
+-    .split("\n").filter((line) => line && line !== "!! node_modules");
+-  if (dirty.length) throw new Error("The builder must commit its entire candidate and leave a clean worktree");
++  for (const { path } of ownedWorktrees()) removeWorktree(path);
+ }
+ 
+ function evidence(handoff: Handoff) {
+@@ -414,6 +420,13 @@ function reviewedCommit(commit: string, pending: Pending) {
+   return git(repo, "show", "-s", "--format=%T%n%P", commit) === `${pending.tree}\n${pending.base}`;
+ }
+ 
++function isAncestor(ancestor: string, descendant: string) {
++  const result = command(gitArgs("merge-base", "--is-ancestor", ancestor, descendant), repo);
++  if (result.code === 0) return true;
++  if (result.code === 1) return false;
++  throw new Error(result.error || "Cannot verify Git ancestry");
++}
++
+ function completeLanding(handoff: Handoff, pending: Pending, commit: string): BuildResult {
+   if (!handoff.promotion) lesson(handoff, pending.tag, commit);
+   if (!existsSync(firstApproval)) write(firstApproval, commit + "\n");
+@@ -421,16 +434,23 @@ function completeLanding(handoff: Handoff, pending: Pending, commit: string): Bu
+ }
+ 
+ function landingMismatch(remote: string): BuildResult {
+-  return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree or base", remoteCommit: remote };
++  return { kind: "needs-sam", reason: "Remote landing differs from the reviewed tree for the candidate's files", remoteCommit: remote };
+ }
+ 
+ function recoverLanding(handoff: Handoff, pending: Pending, remote: string) {
+   if (pending.remoteMismatch) return landingMismatch(pending.remoteMismatch);
+   if (!pending.commit || remote === pending.base) return;
+-  // A later commit may already be visible. Only the child of the recorded base can be our repair.
+-  const child = git(repo, "rev-list", "--first-parent", "--reverse", `${pending.base}..${remote}`).split("\n")[0];
+-  return child && reviewedCommit(child, pending)
+-    ? completeLanding(handoff, pending, child) : landingMismatch(remote);
++  const range = `${pending.base}..${remote}`;
++  const sameFiles = !git(repo, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
++    pending.tree, remote, "--", ...pending.paths);
++  if (sameFiles) {
++    const child = git(repo, "rev-list", "--first-parent", "--reverse", range).split("\n")[0];
++    return completeLanding(handoff, pending, child && reviewedCommit(child, pending) ? child : remote);
++  }
++  if (isAncestor(pending.base, remote) &&
++      !git(repo, "log", "--full-history", "-m", "--format=%H", range, "--", ...pending.paths)) return;
++  save(join(state, "pending", `${workId(handoff)}.json`), { ...pending, remoteMismatch: remote });
++  return landingMismatch(remote);
+ }
+ 
+ function builderOptions(folder: string, resultPath: string) {
+@@ -475,50 +495,56 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+ 
+   let revision: string;
+   let builderPath: string | undefined;
+-  let branch: string | undefined;
+   let candidateCreated = false;
+   try {
+     if (!pending) {
+       if (handoff.attempts.length >= 3) return { kind: "needs-sam", reason: "Repair attempt budget exhausted" };
+-      if (!reserveSeat()) return { kind: "wait", reason: "mq2 daily model session budget reached" };
++      if (!canStart(builderWindow)) return { kind: "late", reason: budgetReason };
+       const n = handoff.attempts.length + 1;
+       const slot = `${id}-${n}`;
+-      const name = existsSync(join(worktrees, slot)) ? `${slot}-${started}` : slot;
++      const name = existsSync(join(worktrees, slot)) || branchExists(`repair/${slot}`) ? `${slot}-${started}` : slot;
+       builderPath = join(worktrees, name);
+-      branch = `repair/${name}`;
++      const branch = `repair/${name}`;
+       createWorktree(builderPath, base, branch);
+       const resultPath = join(folder, "builder.log");
+       mkdirSync(folder, { recursive: true, mode: 0o700 });
+       const options = builderOptions(folder, resultPath);
+-      const attempt = { n, at: iso(Date.now()), builder: resultPath, gate: null, review: null };
+-      handoff.attempts.push(attempt);
+-      handoff.status = "building";
+-      saveHandoff(handoff);
+-      const date = day(Date.now());
+-      save(buildLedger, { ...load<Record<string, number>>(buildLedger), [date]: buildsToday(Date.now()) + 1 });
+       const promotionTask = handoff.promotion
+         ? `Promotion handoff. Review ${join(state, "lessons.jsonl")} for this tag and use ${handoff.sourceId} for the live check. Extract or extend a shared adapter helper under src/worker/sources/lib/. Use ${id} for the dated repair log. If it needs a Worker infrastructure or HTTP change, return NEEDS-SAM with a proposed change.`
+         : "";
+       const directory = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir");
+-      const snapshot = { directory, hash: gitMetadata(directory) };
+-      save(builderReceipt, { key: handoff.key, id, ...snapshot });
++      const snapshot = { directory, builderPath, hash: gitMetadata(directory, builderPath), refs: protectedRefs() };
+       let failure: string | undefined;
+       try {
+         failure = await queue(["agent", "codex", "--edit", "--model", "gpt-6.2-sol",
+           "--prompt", prompt("builder", handoff, promotionTask), "--cwd", builderPath, "--output", resultPath,
+-          "--name", `itabb-repair-build-${id}`, ...options], 30, join(folder, "builder-job.log"),
+-          `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`);
++          "--name", `itabb-repair-build-${id}`, ...options], BUILDER_MINUTES, join(folder, "builder-job.log"), {
++          submissionPath: `${join(repo, "ops/tiki/builder-bin")}:${process.env.PATH}`,
++          minutesAfter: REVIEWER_MINUTES + GATE_MINUTES,
++          beforeSubmit: () => {
++            if (!reserveSeat()) return "mq2 daily model session budget reached";
++            const at = Date.now();
++            handoff.attempts.push({ n, at: iso(at), builder: resultPath, gate: null, review: null });
++            handoff.status = "building";
++            saveHandoff(handoff);
++            save(buildLedger, { ...load<Record<string, number>>(buildLedger), [day(at)]: buildsToday(at) + 1 });
++            save(builderReceipt, { key: handoff.key, id, ...snapshot });
++          },
++        });
+       } finally {
+-        if (!metadataMatches(snapshot)) {
++        if (existsSync(builderReceipt) && !metadataMatches(snapshot)) {
+           save(metadataHold, snapshot);
++          rmSync(builderReceipt, { force: true });
+           return { kind: "needs-sam", reason: metadataReason };
+         }
+         if (!queueUnresolved()) rmSync(builderReceipt, { force: true });
+       }
+       if (failure) {
+-        if (!queueUnresolved()) handoff.attempts.pop();
++        if (failure === budgetReason) return { kind: "late", reason: failure };
++        if (handoff.status === "building" && !queueUnresolved()) handoff.attempts.pop();
+         return { kind: "wait", reason: failure };
+       }
++      if (!launcherStarted(resultPath)) return { kind: "needs-sam", reason: launcherReason };
+       const answer = read(resultPath);
+       if (!answer?.trim()) {
+         handoff.attempts.pop();
+@@ -526,12 +552,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       }
+       const escalation = answer.match(/^NEEDS-SAM:\s*(.+)/m)?.[1];
+       if (escalation) return { kind: "needs-sam", reason: escalation };
+-      cleanCandidate(builderPath);
+-      revision = git(builderPath, "rev-parse", "HEAD");
+-      if (git(builderPath, "rev-parse", "HEAD^") !== base) {
++      revision = git(repo, "-C", repo, "rev-parse", "--verify", `refs/heads/${branch}`);
++      if (git(repo, "show", "-s", "--format=%P", revision) !== base) {
+         return { kind: "failed", reason: "Builder must leave one local commit on the approved base" };
+       }
+-      const result = staticGate(builderPath, base, revision, id);
++      const result = staticGate(repo, base, revision, id);
+       if (!result.ok) {
+         const reason = `Static gate: ${result.reason}`;
+         return { kind: result.needsSam ? "needs-sam" : "failed", reason };
+@@ -543,7 +568,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+     createWorktree(candidate, base);
+     candidateCreated = true;
+     const patch = pending ? read(pending.patch) : checked(gitArgs("diff", "--binary", "--no-ext-diff",
+-      "--no-textconv", base, revision), candidate);
++      "--no-textconv", base, revision), repo);
+     if (!patch) return { kind: "failed", reason: "Candidate patch is empty" };
+     checked(gitArgs("apply", "--index", "--3way", "-"), candidate, { input: patch });
+     const tree = git(candidate, "write-tree");
+@@ -555,6 +580,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       return { kind: "needs-sam", reason: "Promotion needs a shared adapter helper" };
+     }
+     if (pending?.base !== base || pending.tree !== tree) {
++      if (!canStart(REVIEWER_MINUTES + GATE_MINUTES)) return { kind: "defer", reason: budgetReason };
+       if (!reserveSeat()) {
+         if (!pending) handoff.attempts.pop();
+         return { kind: "wait", reason: "mq2 daily model session budget reached" };
+@@ -571,10 +597,11 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       const report = join(folder, "review.json");
+       const failure = await queue(["agent", "claude", "--model", "opus",
+         "--prompt", prompt("reviewer", handoff, `Review the full diff at ${diff}. Candidate files are in this worktree.`),
+-        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], 10, join(folder, "review-job.log"));
++        "--cwd", candidate, "--output", report, "--name", `itabb-repair-review-${id}`], REVIEWER_MINUTES,
++        join(folder, "review-job.log"), { minutesAfter: GATE_MINUTES });
+       if (failure) {
+         if (!pending) handoff.attempts.pop();
+-        return { kind: "wait", reason: failure };
++        return { kind: failure === budgetReason ? "defer" : "wait", reason: failure };
+       }
+       let review: Record<string, unknown> | undefined;
+       try {
+@@ -597,18 +624,24 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       createWorktree(baseTree, base);
+       const log = join(folder, "gate.log");
+       let scratch: string | undefined;
++      let outcome: string | undefined;
+       try {
+         const script = join(repo, "ops/tiki/gate.ts");
+-        const sandbox = gateSandbox(folder, candidate, [candidate, baseTree], realpathSync(join(repo, "node_modules")), script);
+-        scratch = sandbox.scratch;
++        scratch = gateScratch(folder);
+         const failure = await queue(["submit", "--class", "test", "--name", `itabb-repair-gate-${id}`,
+-          "--cwd", candidate, "--", ...sandbox.argv, "bun", script, candidate, baseTree, handoff.sourceId,
+-          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], 25, log);
++          "--cwd", repo, "--", process.execPath, script, candidate, baseTree, scratch,
++          realpathSync(join(repo, "node_modules")), handoff.sourceId,
++          handoff.promotion ? "promotion" : "source", ...result.tests, ...result.fixtures], GATE_MINUTES, log);
+         if (attempt) attempt.gate = failure ?? "Passed";
+         if (failure) {
++          if (failure === budgetReason) return { kind: "defer", reason: failure };
+           rmSync(pendingFile, { force: true });
+           return { kind: "failed", reason: failure };
+         }
++        outcome = read(join(scratch, "result"));
++        if (outcome !== "manual\n" && outcome !== "live\n") {
++          return { kind: "needs-sam", reason: "Executed gate completed without a valid result file" };
++        }
+       } finally {
+         if (!queueUnresolved()) {
+           if (scratch) rmSync(scratch, { recursive: true, force: true });
+@@ -622,7 +655,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       }
+       const savedPatch = join(folder, "candidate.patch");
+       write(savedPatch, checked(gitArgs("diff", "--binary", "--no-ext-diff", "--no-textconv", base, tree), candidate));
+-      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: /^MANUAL$/m.test(read(log) ?? ""),
++      pending = { key: handoff.key, base, tree, patch: savedPatch, manual: outcome === "manual\n",
+         tag: result.lesson, paths: result.paths };
+       save(pendingFile, pending);
+     }
+@@ -630,21 +663,20 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+       return { kind: "wait", reason: `First repair awaits review. Diff: ${pending.patch}. Tree: ${pending.tree}` };
+     }
+     if (!inTime()) return { kind: "wait", reason: budgetReason };
+-    if (tip() !== base) return { kind: "wait", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
++    if (tip() !== base) return { kind: "defer", reason: "Base moved; candidate will be reviewed and tested on the new tip" };
+     if (!inTime()) return { kind: "wait", reason: budgetReason };
+     const message = `fix(sources): ${id}: repair publisher parsing`;
+     checked(["mq2", "commit", "-m", message, "--no-push", "--", ...pending.paths], candidate);
+     const commit = git(candidate, "rev-parse", "HEAD");
+     if (!reviewedCommit(commit, pending)) throw new Error("Commit changed the reviewed tree or base");
+     if (!inTime()) return { kind: "wait", reason: budgetReason };
+-    save(pendingFile, { ...pending, commit });
++    pending = { ...pending, commit };
++    save(pendingFile, pending);
+     const pushed = command(["mq2", "commit", "-m", message, "--branch", baseBranch,
+       "--", ...pending.paths], candidate, { timeout: 180_000 });
+-    const remote = tip();
+-    if (reviewedCommit(remote, pending)) return completeLanding(handoff, pending, remote);
+-    if (!pushed.ok && remote === base) return { kind: "wait", reason: pushed.error || pushed.output.trim() || "Landing push failed" };
+-    save(pendingFile, { ...pending, commit, remoteMismatch: remote });
+-    return landingMismatch(remote);
++    return recoverLanding(handoff, pending, tip()) ?? {
++      kind: "defer", reason: pushed.ok ? "Landing not visible; will retry" : "Landing push failed; will retry",
++    };
+   } catch (error) {
+     const reason = error instanceof Error ? error.message : String(error);
+     if (!pending && !queueUnresolved() && handoff.attempts.length > 0 &&
+@@ -653,7 +685,7 @@ async function build(handoff: Handoff): Promise<BuildResult> {
+   } finally {
+     if (!queueUnresolved() && !existsSync(metadataHold)) {
+       if (candidateCreated) removeWorktree(candidate);
+-      if (builderPath && existsSync(builderPath)) removeWorktree(builderPath, branch);
++      if (builderPath) removeWorktree(builderPath);
+     }
+   }
+ }
+@@ -672,20 +704,23 @@ function promotionHandoffs() {
+ function recoverInterruptedBuilds() {
+   const receipt = load<GitSnapshot & { id: string; key: string }>(builderReceipt);
+   const changed = receipt && !metadataMatches(receipt);
+-  if (changed) save(metadataHold, { directory: receipt.directory, hash: receipt.hash });
++  if (changed) save(metadataHold, receipt);
+   for (const handoff of [...handoffs(), ...promotionHandoffs()]) {
+     if (terminal(handoff.status) || handoff.status === "accepted") continue;
+     const interrupted = receipt?.id === workId(handoff) && receipt.key === handoff.key;
+     if (!interrupted && handoff.status !== "building" && handoff.status !== "reviewing") continue;
+     const attempt = handoff.attempts.at(-1);
++    const launched = attempt && launcherStarted(attempt.builder);
++    const answeredWithoutLauncher = interrupted && attempt && !launched && existsSync(attempt.builder);
+     if (attempt && (interrupted || handoff.status === "building") &&
+-        !existsSync(`${attempt.builder}.started`) && !existsSync(attempt.builder)) handoff.attempts.pop();
++        !launched && !existsSync(attempt.builder)) handoff.attempts.pop();
+     Object.assign(handoff, interrupted && changed
+       ? { status: "needs-sam", note: metadataReason, closedAt: iso(Date.now()) }
+-      : { status: "open", note: "Previous pass interrupted" });
++      : answeredWithoutLauncher ? { status: "needs-sam", note: launcherReason, closedAt: iso(Date.now()) }
++        : { status: "open", note: "Previous pass interrupted" });
+     saveHandoff(handoff);
+   }
+-  if (!changed) rmSync(builderReceipt, { force: true });
++  rmSync(builderReceipt, { force: true });
+   return changed;
+ }
+ 
+@@ -732,10 +767,9 @@ async function promote(sources: CoverageSource[], builds: number, takeProbe: ()
+     if (!saved) result.push(item);
+     if (Date.parse(item.nextAttemptAt) > now) continue;
+     if (!takeProbe()) break;
+-    builds++;
+     Object.assign(item, await triage(item), { triagedAt: iso(Date.now()) });
+     if (!inTime()) break;
+-    await finishBuild(item, build, Date.now);
++    if (await finishBuild(item, build, Date.now) !== "late") builds++;
+     saveHandoff(item);
+   }
+   return result;
+@@ -752,30 +786,46 @@ function regression(note: string) {
+ }
+ 
+ async function deploy(sources?: CoverageSource[]) {
+-  if (!inTime()) throw new Error(budgetReason);
++  if (!canStart(DEPLOY_MINUTES)) return;
+   if (existsSync(metadataHold)) throw new Error(metadataReason);
+   if (queueUnresolved()) throw new Error("mq2 previous job still active");
+   const active = join(state, "deploy", "in-progress.json");
+   if (existsSync(active)) throw new Error("Check deploy/in-progress.json and reconcile the live deployment before retrying");
+   if (existsSync(join(state, "deploy", "regression.json"))) throw new Error("Resolve the recorded deploy regression before deploying");
+   const base = tip();
++  if (autoDeploy) {
++    const last = deployment()?.commit;
++    const knownMismatches = new Set([
++      ...entries(join(state, "pending")).filter((file) => file.endsWith(".json"))
++        .map((file) => load<Pending>(join(state, "pending", file))?.remoteMismatch),
++      ...[...handoffs(), ...promotionHandoffs()].flatMap((handoff) =>
++        [handoff, ...handoff.history].map((item) => item.remoteCommit)),
++    ]);
++    for (const mismatch of knownMismatches) {
++      if (mismatch && isAncestor(mismatch, base) && (!last || !isAncestor(mismatch, last))) {
++        throw new Error(`Automatic deploy blocked by recorded remote landing mismatch ${mismatch}`);
++      }
++    }
++  }
+   const path = join(worktrees, `deploy-${started}`);
+   const log = join(pass, "deploy-gate.log");
+   mkdirSync(pass, { recursive: true, mode: 0o700 });
+   createWorktree(path, base);
+   let scratch: string | undefined;
+   try {
+-    const sandbox = gateSandbox(pass, path, [path], realpathSync(join(repo, "node_modules")));
+-    scratch = sandbox.scratch;
++    scratch = gateScratch(pass);
++    const sandbox = gateSandbox(scratch, path, [path], realpathSync(join(repo, "node_modules")));
+     const failure = await queue(["submit", "--class", "test", "--name", "itabb-repair-deploy-gate", "--cwd", path,
+-      "--", ...sandbox.argv, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], 25, log);
++      "--", ...sandbox, "bash", "-c", "bun test && bunx --bun --no-install tsc --noEmit"], GATE_MINUTES, log);
++    if (failure === budgetReason) return;
+     if (failure) throw new Error(failure);
+     if (tip() !== base) throw new Error("Deployment tip changed during checks; retry with the new tip");
+     const baseline = (sources ?? await coverage()).filter((entry) => entry.mode !== "manual");
+-    if (passDeadline - Date.now() < MINUTE) throw new Error(budgetReason);
+-    save(active, { at: iso(Date.now()), commit: base });
+     const buildFailure = await queue(["submit", "--class", "build", "--name", "itabb-repair-deploy",
+-      "--cwd", path, "--", "bun", "run", "deploy"], 30, join(pass, "deploy.log"));
++      "--cwd", path, "--", "bun", "run", "deploy"], DEPLOY_MINUTES, join(pass, "deploy.log"), {
++      beforeSubmit: () => { save(active, { at: iso(Date.now()), commit: base }); },
++    });
++    if (buildFailure === budgetReason) return;
+     if (buildFailure) throw new Error(buildFailure);
+     save(deployFile, { at: iso(Date.now()), commit: base,
+       failing: baseline.filter((entry) => !entry.ok).map(({ id }) => id),
