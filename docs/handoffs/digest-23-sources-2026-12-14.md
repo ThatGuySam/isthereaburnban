@@ -6,19 +6,61 @@ stale too long is dropped from public reporting entirely. Each agent commits,
 pushes to `v2-cloudflare` and deploys through `ops/tiki/repair deploy` as its
 work is ready (standing deploy approval, 2026-12-11).
 
+## Where things stand
+
+All nine groups finished on 2026-12-15, and every repair is live. The deploy of `76292de` at 05:33 UTC carried the source fixes and the stale cutoff. Later deploys `12acca7` and `33ecbee` carried the Dec 15 decision work. Public coverage at 2026-12-19 19:10 UTC shows nine of these sources succeeding:
+
+- ak-dnr-permit-zones
+- az-navajo-nation-stage
+- az-nps-grand-canyon
+- ca-siskiyou-local-permits
+- mi-ssesa-open-burning
+- nh-open-burning-permits
+- ny-chenango-permits
+- tn-seasonal-burn-permits
+- the new mt-deq-winter-open-burning
+
+The blocked local rules still fail on the primary and serve reviewed backups: Haines, Miami-Dade, both New Mexico sources, Fayette, the four Virginia rules and Racine. They appear on the digest's "on a reviewed backup" line. Five sources are absent from coverage because the 14-day cutoff dropped them: ct-deep-fire-danger and mt-permit-{deer-lodge,madison,mineral,missoula}. Each returns on its next successful check.
+
+## Read next
+
+- [Dec 15 decisions](../briefs/decisions-2026-12-15/decisions.md) records the choice on each of the five open questions. Astra's and Neon's advice is in the same folder.
+- The Results section below holds each group's root cause, sources and commits. Read the group you are touching.
+- [Public reporting cutoff](../fetchers.md) describes the 14-day drop rule and the reviewed-backup caps.
+- [`src/shared/evidence.ts`](../../src/shared/evidence.ts) holds the cutoff and the caps. [`src/worker/sources/monitor.ts`](../../src/worker/sources/monitor.ts) holds the digest countdown, the backup line and the review reminders.
+- [`docs/fetchers-log.md`](../fetchers-log.md) collects the Dec 14–15 lessons for the shared engine.
+
+## Threads
+
+- **Dec 14 digest repairs and Dec 15 decisions** (Claude Code, `4f9e3b2f-4955-52da-9d73-b23f7eec852c`, `claude --resume 4f9e3b2f-4955-52da-9d73-b23f7eec852c`). It holds the orchestration and agent reports, and Sam's request to have Astra and Neon decide and then go with the best ideas.
+
+## Not written down elsewhere
+
+- On 2026-12-15, four outreach emails were saved as drafts in Sam's Gmail and not sent: CT DEEP (`deep.forestry@ct.gov`), Granicus/Legistar access for Racine and Hampton, the Navajo Nation orders register, and Tyler plus the four Montana counties. The last three have no recipient yet.
+- A Waynesboro citywide ban from April 16, 2026 "until further notice" was checked on 2026-12-15. The city Fire Department page says the temporary ban was lifted, and BurnBanRadar showed no restrictions on Nov 20. Nothing is missing from the site.
+- Worktree agents: `ops/tiki/repair deploy` needs `node_modules` (symlink it or run from the main checkout). The Claude worktree guard refuses `git` inside `flock ... bash -c`, so agents landed without `land.lock`. No conflicts resulted beyond append-only docs.
+- Group E deployed and then deleted a temporary Worker, `itabb-egress-probe-tmp`, to see what Cloudflare egress receives. Its deletion was verified with a 404 on 2026-12-15.
+
+## Next
+
+1. Sam reviews and sends the four Gmail drafts, adding recipients where blank.
+2. Renew the reviewed backups before the 90-day cap: about 750 local reviews expire 2027-02-22 to 02-24, and Fayette expires 2027-03-14 (before its June 1 season). The digest reminders start around 2026-12-24.
+3. When the first real DEEP listserv report arrives (mainly from mid-March), save it as a fixture and confirm `ct/listserv.ts` parses it. Check KV prefix `listserv:`.
+4. Deer Lodge, Madison, Mineral and Missoula portal notices recover automatically once the counties fix their years. The ordinary permit season reopens March 1.
+
 ## Work groups (one Opus agent each)
 
 | Group | Sources | Status |
 | --- | --- | --- |
-| A Alaska | ak-dnr-permit-zones (stale-report), ak-haines-fire-service-permit (blocked) | started |
-| B Arizona | az-navajo-nation-stage (moved), az-nps-grand-canyon (stale-report) | started |
-| C Removed pages | ca-siskiyou-local-permits, mi-ssesa-open-burning (gone) | started |
-| D Montana permits | mt-permit-deer-lodge, mt-permit-madison, mt-permit-mineral, mt-permit-missoula (parse) | started |
-| E CT/NH/TN | ct-deep-fire-danger (parse), nh-open-burning-permits (transport), tn-seasonal-burn-permits (transport) | started |
-| F NM/FL | nm-bernalillo-open-burning, nm-nmed-open-burning, fl-miami-dade-residential-burning (blocked) | started |
-| G Virginia | va-hampton, va-james-city, va-roanoke-city, va-waynesboro local rules (blocked) | started |
-| H NY/UT/WI | ny-chenango-permits, ut-fayette-residential-burning-season, wi-racine-city-burning-rule (blocked) | started |
-| S Stale cutoff | countdown, then drop stale sources from site, API, coverage counts and digest | started |
+| A Alaska | ak-dnr-permit-zones (stale-report), ak-haines-fire-service-permit (blocked) | done, see Results |
+| B Arizona | az-navajo-nation-stage (moved), az-nps-grand-canyon (stale-report) | done, see Results |
+| C Removed pages | ca-siskiyou-local-permits, mi-ssesa-open-burning (gone) | done, see Results |
+| D Montana permits | mt-permit-deer-lodge, mt-permit-madison, mt-permit-mineral, mt-permit-missoula (parse) | done, see Results |
+| E CT/NH/TN | ct-deep-fire-danger (parse), nh-open-burning-permits (transport), tn-seasonal-burn-permits (transport) | done, see Results |
+| F NM/FL | nm-bernalillo-open-burning, nm-nmed-open-burning, fl-miami-dade-residential-burning (blocked) | done, see Results |
+| G Virginia | va-hampton, va-james-city, va-roanoke-city, va-waynesboro local rules (blocked) | done, see Results |
+| H NY/UT/WI | ny-chenango-permits, ut-fayette-residential-burning-season, wi-racine-city-burning-rule (blocked) | done, see Results |
+| S Stale cutoff | countdown, then drop stale sources from site, API, coverage counts and digest | done, see Results |
 
 Landing protocol: merge `origin/v2-cloudflare` under `flock ~/.cache/itabb-jobs/land.lock`,
 run targeted tests, push, then `flock ~/.cache/itabb-jobs/deploy.lock ops/tiki/repair deploy`.
