@@ -17,6 +17,7 @@ Report date 2026-12-19
 - va-hampton-local-rule: failed (blocked, 12d)
 - va-hampton-local-rule: needs-sam (blocked)
 - va-james-city-local-rule: failed (blocked, 25d)
-- wi-appleton-fireplace-permit: triage infrastructure hold (started 2026-12-16T17:40:46.157Z)
+- wi-appleton-fireplace-permit: failed (transport, 9d)
+- wi-appleton-fireplace-permit: needs-sam (transport)
 - wi-racine-city-burning-rule: failed (blocked, 12d)
 - wi-racine-city-burning-rule: needs-sam (blocked)
