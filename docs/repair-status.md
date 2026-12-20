@@ -4,7 +4,7 @@ Report date 2026-12-19
 
 - ak-haines-fire-service-permit: failed (blocked, 23d)
 - az-navajo-dispatch-notification: failed (transport, 8d)
-- ca-feather-river-burn-day: triage infrastructure hold (started 2026-12-16T18:40:09.298Z)
+- ca-feather-river-burn-day: open (parse)
 - de-dnrec-open-burning: triage infrastructure hold (started 2026-12-16T06:40:12.013Z)
 - mn-wright-buffalo-local-rule: failed (gone, 8d)
 - mn-wright-buffalo-local-rule: needs-sam (gone)
