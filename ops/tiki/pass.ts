@@ -459,8 +459,11 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       if (handoff.cadence.kind === "daily") continue;
     }
     if (deferUntilPublication(handoff)) continue;
-    if (!options.dryRun && (effects.buildersBlocked?.() || builds >= options.maxPerPass ||
-        effects.buildsToday(effects.now()) >= options.maxPerDay)) continue;
+    if (!options.dryRun && effects.buildersBlocked?.()) continue;
+    const budgetSpent = !options.dryRun && (builds >= options.maxPerPass ||
+      effects.buildsToday(effects.now()) >= options.maxPerDay);
+    // A due infrastructure recheck uses the probe allowance, never a build slot.
+    if (budgetSpent && !handoff.triageHeldAt) continue;
     if (!takeProbe()) continue;
     const triage = await effects.triage(handoff);
     recordTriage(handoff, triage, effects.now());
@@ -487,6 +490,10 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
       handoff.nextAttemptAt = iso(time(handoff.failedSince) + DAY);
       effects.save(handoff);
       effects.print(`${handoff.sourceId}: transport failure; waiting for 24 h`);
+      continue;
+    }
+    if (budgetSpent) {
+      effects.print(`${handoff.sourceId}: infrastructure recovered, waiting for build budget`);
       continue;
     }
     effects.print(`${handoff.sourceId}: ${options.dryRun ? "would build" : "build candidate"} (${handoff.failure})`);

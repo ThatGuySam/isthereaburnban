@@ -88,3 +88,13 @@ After Wrangler confirms the restored version, the digest reports which sources r
 `repair attach` links and enables the user units from `~/Code/isthereaburnban`. The timer runs at minute 40 each hour and catches missed runs after downtime. `repair detach` disables it.
 
 During the two-hour deploy watch, the first Pacific midnight poll of a daily positive-only source can repeat yesterday's exact “no current dated decisions” error. Exclude it from the count threshold only with the same source and URLs, a matching previous-day poll and an intervening success before deploy. Missing history, changed errors and subsequent attempts count normally within the watch. Code failures still trigger immediately. This changes rollback attribution only. Coverage, expiry and repair triage still see every failed poll.
+
+### December 20 triage recovery
+
+The Bexar County and Salt Lake City handoffs still reported missing dependencies
+after node_modules was restored. All six daily builds had already been used.
+A due infrastructure hold can now use a normal probe slot even when builds are
+exhausted. A working sandbox clears only the infrastructure hold. The underlying
+source still needs its own successful coverage check. No extra build is allowed.
+Pass tests q15985 passed 63/63. Check both handoffs after the next scheduled
+pass. Do not clear them manually or infer a public burn status from a probe.
