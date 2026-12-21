@@ -1,9 +1,5 @@
 # Repair status
 
-Report date 2026-12-20
-
-- ak-fairbanks-air-alert: failed (parse, 10d)
-- ak-fairbanks-air-alert: needs-sam (parse)
 - ak-haines-fire-service-permit: failed (blocked, 24d)
 - ak-hoonah-outdoor-waste: failed (transport, 7d)
 - az-maricopa-no-burn-day: needs-sam (parse)
@@ -12,16 +8,14 @@ Report date 2026-12-20
 - ca-feather-river-burn-day: failed (parse, 7d)
 - ca-feather-river-burn-day: needs-sam (parse)
 - de-dnrec-open-burning: needs-sam (parse)
-- mn-wright-buffalo-local-rule: failed (gone, 8d)
+- mn-wright-buffalo-local-rule: failed (gone, 9d)
 - nm-bernalillo-open-burning: failed (blocked, 15d)
 - nm-nmed-open-burning: failed (blocked, 15d)
 - or-willamette-backyard: needs-sam (parse)
 - pattern: parse on custom repeated 11x across 11 sources in 90d (0 repaired, 11 self-recovered)
-- pattern: parse on daily-status+html repeated 14x across 6 sources in 90d (0 repaired, 14 self-recovered)
-- pattern: parse on html repeated 19x across 8 sources in 90d (0 repaired, 19 self-recovered)
-- tx-bexar-county-issuer: triage infrastructure hold (started 2026-12-16T18:40:10.028Z)
-- ut-salt-lake-city-open-burning: triage infrastructure hold (started 2026-12-18T20:40:37.192Z)
-- va-hampton-local-rule: failed (blocked, 12d)
-- va-james-city-local-rule: failed (blocked, 25d)
-- wi-appleton-fireplace-permit: failed (transport, 9d)
-- wi-racine-city-burning-rule: failed (blocked, 12d)
+- pattern: parse on daily-status+html repeated 16x across 7 sources in 90d (0 repaired, 16 self-recovered)
+- pattern: parse on html repeated 20x across 8 sources in 90d (0 repaired, 20 self-recovered)
+- va-hampton-local-rule: failed (blocked, 13d)
+- va-james-city-local-rule: failed (blocked, 26d)
+- wi-appleton-fireplace-permit: failed (transport, 10d)
+- wi-racine-city-burning-rule: failed (blocked, 13d)
