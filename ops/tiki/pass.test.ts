@@ -724,3 +724,21 @@ test("only a recovered, identical midnight gap gets one poll of rollback grace",
   expect(check({ ...gap, lastAttemptedAt: iso(at + HOUR) })).toBeDefined();
   expect(check({ ...gap, failure: "code" })?.sourceIds).toEqual([gap.id]);
 });
+
+test("a spent daily budget permits only due infrastructure rechecks, never a build", async () => {
+  const run = harness();
+  const original = run.effects.triage;
+  await run.run({ maxPerDay: 0 });
+  expect(run.calls).toEqual(["snapshot"]);
+  run.effects.triage = async () => ({ localRun: { ok: false, failure: "infrastructure", error: "dependencies missing" } });
+  await run.run();
+  expect(run.item()?.triageHeldAt).toBe(iso(NOW));
+  run.effects.triage = original;
+  run.delay(1);
+  await run.run({ maxPerDay: 0 });
+  expect(run.item()?.triageHeldAt).toBeUndefined();
+  expect(run.item()?.status).toBe("open");
+  expect(run.calls).toEqual(["snapshot", "snapshot", "snapshot", "triage"]);
+  await run.run();
+  expect(run.calls.at(-1)).toBe("build");
+});
