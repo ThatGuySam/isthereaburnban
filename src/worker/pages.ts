@@ -11,6 +11,7 @@ import { statusCacheControl } from "./map-status";
 import type { Env } from "./env";
 import type { SnapshotReader } from "./snapshot";
 import { latest } from "./snapshot-v2";
+import { banTag, renderStateBans, stateBansBoundary, type StateBans } from "./state-summary";
 
 type County = { fips: string; state: string; stateFips: string; name: string; slug: string };
 
@@ -71,6 +72,41 @@ function apiLink(path: string): string | null {
   return c ? `</api/v1/status?fips=${c.fips}>; rel="alternate"; type="application/json"` : null;
 }
 
+/** State page: the counts, check times and county list are in the HTML, so nothing depends on a script. */
+async function handleStatePage(st: string, asset: Response, headers: Headers, snapshots: SnapshotReader): Promise<Response> {
+  let bans: StateBans | undefined;
+  let html: string | null = null;
+  let boundary = 0;
+  try {
+    const result = await snapshots.bans(st);
+    bans = result.data;
+    html = renderStateBans(st, bans);
+    if (html) boundary = stateBansBoundary(bans, result.nextBoundary, Date.now());
+  } catch (error) {
+    console.error("State report counts unavailable", st, error);
+  }
+  headers.set("cache-control", statusCacheControl(boundary));
+  const page = new Response(asset.body, { status: asset.status, headers });
+  // The page as built already says the counts are unavailable.
+  if (!html || !bans) return page;
+  const summary = html;
+  const rewriter = new HTMLRewriter().on("[data-ban-summary]", {
+    element(el) {
+      el.setInnerContent(summary, { html: true });
+    },
+  });
+  const tags = new Map(bans.counties.map((row) => [row.fips, banTag(row)]));
+  if (tags.size) {
+    rewriter.on("[data-county-list] a[data-fips]", {
+      element(el) {
+        const tag = tags.get(el.getAttribute("data-fips") ?? "");
+        if (tag) el.append(tag, { html: true });
+      },
+    });
+  }
+  return rewriter.transform(page);
+}
+
 export async function handlePage(request: Request, env: Env, snapshots: SnapshotReader): Promise<Response> {
   const url = new URL(request.url);
   // Static assets handle trailing-slash redirects (/us/ok/tulsa-county -> /us/ok/tulsa-county/) and 404s.
@@ -81,6 +117,8 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
   const headers = new Headers(asset.headers);
   headers.delete("etag");
   headers.delete("content-length");
+  const statePage = url.pathname.match(/^\/us\/([a-z]{2})\/$/)?.[1].toUpperCase();
+  if (statePage && STATE_BY_ABBR[statePage]) return handleStatePage(statePage, asset, headers, snapshots);
   const link = apiLink(url.pathname);
   if (link) headers.append("link", link);
   const state = url.pathname.split("/")[2]?.toUpperCase();
