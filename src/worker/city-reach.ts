@@ -1,5 +1,6 @@
 // Which reports reach inside a city. The default is "we can't tell": a report only answers for a city
 // when it covers the whole county or state, or when a person has linked it to that city.
+import countyPlaces from "../data/county-places.json";
 import orderCoverage from "../data/order-coverage.json";
 import orderPlaces from "../data/order-places.json";
 import type { CountyStatus } from "../shared/types";
@@ -51,8 +52,13 @@ const EXCEPT = /\b(?:outside|excluding|except(?: for)?)\b(.*)$/i;
 const ONE_PLACE = /^(?:City|Village|Borough) of ([A-Z][^,;&()]*)$/;
 
 const plain = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\bsaint\b/g, "st").replace(/[^a-z0-9]+/g, " ").trim();
+/** One key for the ways a name gets written: "Mt. Pleasant" and "Mount Pleasant", "LaPorte" and "La Porte", "OFallon" and "O'Fallon". */
+const nameKey = (name: string) => plain(name).replace(/\bmount\b/g, "mt").replace(/\bfort\b/g, "ft").replace(/ /g, "");
+/** Whether text is the name of an incorporated place in the county. */
+const isPlaceIn = (fips: string | undefined, text: string) =>
+  ((countyPlaces as Record<string, string>)[fips ?? ""] ?? "").split("|").some((name) => nameKey(name) === nameKey(text));
 /** Loose on purpose: "Boise" matches Boise City, and "Saint Louis" matches St. Louis. A match only means the rule might be this city's. */
-const mayBe = (text: string, place: string) => ` ${plain(text)} `.includes(` ${plain(place)} `) || ` ${plain(place)} `.includes(` ${plain(text)} `);
+const mayBe = (text: string, place: string) => nameKey(text) === nameKey(place) || ` ${plain(text)} `.includes(` ${plain(place)} `) || ` ${plain(place)} `.includes(` ${plain(text)} `);
 
 /** Whether text names this place, not a longer name that starts or ends with it: "Lake" is not in "Lake City". */
 function names(text: string, place: string): boolean {
@@ -62,7 +68,7 @@ function names(text: string, place: string): boolean {
 
 const placesIn = (link: Link) => Array.isArray(link) ? link : link.places;
 
-type Scoped = Pick<CountyStatus, "state" | "scope" | "scopeNote" | "sourceId">;
+type Scoped = Pick<CountyStatus, "state" | "scope" | "scopeNote" | "sourceId"> & { fips?: string };
 
 export function reach(report: Scoped, place: { id: string; name: string }): Reach {
   const scope = report.scopeNote ?? "";
@@ -75,8 +81,8 @@ export function reach(report: Scoped, place: { id: string; name: string }): Reac
   // County burn orders in Texas normally reach only unincorporated land.
   if (report.state === "TX" && report.scope !== "state" && report.scope !== "part") return "outside";
   const one = ONE_PLACE.exec(scope)?.[1];
-  // A new local rule for a city with this name may be this city's own, but nobody has linked it yet.
-  if (one && !/ and | area\b| district\b/i.test(one)) return mayBe(one, place.name) ? "unclear" : "elsewhere";
+  // A new local rule for one city may be this city's own under another spelling, so only a known neighbor's name rules it out.
+  if (one) return !mayBe(one, place.name) && isPlaceIn(report.fips, one) ? "elsewhere" : "unclear";
   if (OUTSIDE.test(scope)) {
     // "Unincorporated Lake County and Leadville" reaches Leadville. "Unincorporated Kiowa County" doesn't name the city of Kiowa.
     const inside = scope.replace(EXCEPT, "").replace(/(?:[A-Z][\p{L}.'’-]*,? (?:and )?)+Count(?:y|ies)\b/gu, "");

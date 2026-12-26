@@ -285,7 +285,7 @@ describe("rules that cover a group of places", () => {
 
 describe("rules nobody has placed yet are shown, not dropped", () => {
   const place = { id: "5553000", name: "Milwaukee" };
-  const at = (scopeNote, over = {}) => reach({ state: "WI", scope: "part", scopeNote, sourceId: "wi-new-source", ...over }, place);
+  const at = (scopeNote, over = {}) => reach({ state: "WI", fips: "55079", scope: "part", scopeNote, sourceId: "wi-new-source", ...over }, place);
 
   test.each([
     "Listed Milwaukee County towns and their urban growth areas", "Lakeside Township", "Town of Granville", "Milwaukee city limits", "City of Milwaukee",
@@ -415,6 +415,41 @@ describe("no all-clear while a local ban might reach the city", () => {
       expect([scope, besideAllClear(cityOf(name, state), state, report("new-source", scope, "Burn ban", { status: "ban" })).status]).toEqual([scope, "unknown"]);
   });
 
+  test("a misspelled city rule is never taken for another city's", () => {
+    for (const [name, state, scope] of [["Mount Pleasant", "IA", "City of Mt. Pleasant"], ["Fort Wayne", "IN", "City of Ft. Wayne"],
+      ["La Porte", "IN", "City of LaPorte"], ["DeLand", "FL", "City of De Land"], ["DuBois", "PA", "City of Du Bois"], ["O'Fallon", "MO", "City of OFallon"],
+      ["Coeur d'Alene", "ID", "City of Coeur dAlene"], ["Ann Arbor", "MI", "City of Ann Abor"]]) {
+      const got = besideAllClear(cityOf(name, state), state, report("new-source", scope, "Burn ban", { status: "ban" }));
+      expect([scope, got.status, got.reports[0].others.map((o) => o.kind)]).toEqual([scope, "unknown", ["might apply"]]);
+    }
+  });
+
+  test("a rule for a known neighbor in the county stays off the page, however it is spelled", () => {
+    const at = (scopeNote, fips) => reach({ state: "IA", scope: "part", scopeNote, sourceId: "x", fips }, cityOf("New London", "IA"));
+    expect([at("City of Mt. Pleasant", "19087"), at("City of Mount Pleasant", "19087")]).toEqual(["elsewhere", "elsewhere"]);
+    // Mount Pleasant isn't in this county, so the name proves nothing there.
+    expect(at("City of Mount Pleasant", "19057")).toBe("unclear");
+  });
+
+  test("a local ban nobody can check any more keeps the city Unsure", () => {
+    const old = { status: "ban", checked: iso(-4), validFrom: undefined, validUntil: undefined };
+    const unlinked = besideAllClear(annArbor, "MI", report("mi-new-source", "City of Ann Arbor", "Burn ban in effect", old));
+    expect(unlinked.status).toBe("unknown");
+    expect(unlinked.reports[0].others.map((o) => [o.kind, o.status, o.sentence])).toEqual([["might apply", "unknown", "We can't confirm \"Burn ban in effect\" (City of Ann Arbor) right now"]]);
+    const district = besideAllClear(cityOf("Fairbanks", "AK"), "AK", report("ak-dec-winter-open-burning", "Fairbanks and North Pole PM2.5 nonattainment area", "Winter prohibition", old));
+    expect(district.status).toBe("unknown");
+    // A ban that reached its own end date is over.
+    expect(besideAllClear(annArbor, "MI", report("mi-new-source", "City of Ann Arbor", "Burn ban in effect", { ...old, validUntil: iso(-1) })).status).toBe("none");
+  });
+
+  test("a city's own ban nobody can check is mentioned beside the active rule", async () => {
+    const own = report("mn-olmsted-rochester-local-rule", "City of Rochester", "Burn ban", { status: "ban", checked: iso(-4), validFrom: undefined, validUntil: undefined });
+    const got = await ask("Rochester", "MN", [row("27109", [countyReport("mn", "restricted", "Burn permit required"), own])]);
+    expect(got.word).toBe("Limited");
+    expect(got.sentence).toContain("Burn permit required");
+    for (const text of [got.text, got.html.replace(/&#39;/g, "'")]) expect(text).toContain("We can't confirm Rochester's own ban report right now");
+  });
+
   test("a county that shares the city's name does not make an outside-the-city order the city's", () => {
     expect(reach({ state: "CO", scope: "county", scopeNote: "Unincorporated Kiowa County", sourceId: "x" }, cityOf("Kiowa", "CO"))).toBe("outside");
     expect(reach({ state: "CO", scope: "county", scopeNote: "Unincorporated Lake County and Leadville", sourceId: "x" }, cityOf("Leadville", "CO"))).toBe("unclear");
@@ -527,6 +562,19 @@ describe("reviewed links from local reports to places", () => {
         ...ids.filter((id) => byId.get(id)?.[1] !== sources.get(source)?.state).map((id) => `${source} "${scope}" -> ${id}`)];
     }));
     expect(problems).toEqual([]);
+  });
+
+  test("South Coast's rule leaves out Avalon, on an island more than 15 miles offshore", () => {
+    const south = report("ca-south-coast-open-burning", "South Coast AQMD jurisdiction, outdoor residential waste burning", "Prohibited by Rule 444");
+    expect(answerFor(cityOf("Avalon", "CA"), [row("06037", [south])]).status).toBe("unknown");
+    expect(answerFor(cityOf("Long Beach", "CA"), [row("06037", [south])]).status).toBe("restricted");
+  });
+
+  test("the county place names match the lookup shards", () => {
+    const byCounty = {};
+    for (const [name, , , counties] of shards) for (const fips of counties) (byCounty[fips] ??= new Set()).add(name);
+    expect(JSON.parse(readFileSync("src/data/county-places.json", "utf8"))).toEqual(
+      Object.fromEntries(Object.entries(byCounty).map(([fips, names]) => [fips, [...names].sort().join("|")])));
   });
 
   test("townships never link to a city", () => {
