@@ -1,5 +1,5 @@
 // Home remembers a county and fetches its current report on every visit and return to the tab.
-import { escapeHtml, heroStyle, placeName, placeStatus, relativeTime, renderAskHtml, renderCheckingHtml, renderCityHtml,
+import { escapeHtml, heroStyle, placeName, relativeTime, renderAskHtml, renderCheckingHtml, renderCityHtml,
   renderStatusHtml, statusTheme, type HeroStatus } from "../shared/render";
 import {
   bindSheetTriggers, HOME_ANSWER_TTL_MS, locate, lookupStatus, openSheet, readLastAnswer, readPlace,
@@ -54,7 +54,8 @@ export function initHero(): void {
       let boundary = Number(slot.dataset.answerUntil ?? Infinity);
       let timer: ReturnType<typeof setTimeout>;
       let checking = false;
-      let latest: Result | undefined;
+      const cityName = document.documentElement.dataset.city;
+      let latest: Result | undefined; // county pages only: a county row can't stand in for a city
       const schedulePage = () => {
         clearTimeout(timer);
         timer = setTimeout(checkPage, Math.max(0, Math.min(HOME_ANSWER_TTL_MS, boundary - Date.now())));
@@ -62,16 +63,18 @@ export function initHero(): void {
       async function checkPage() {
         if (checking || document.visibilityState !== "visible") return;
         checking = true;
-        if (Date.now() >= boundary) paint("checking", renderCheckingHtml(latest && placeName(latest)), "checking");
+        if (Date.now() >= boundary) paint("checking", renderCheckingHtml(cityName ?? (latest && placeName(latest))), "checking");
         try {
           const result = await lookupStatus(params);
           if (!result.results.length) throw new Error("No county found");
-          const city = result.place;
-          latest = result.results[0];
+          if (cityName && !result.city) throw new Error("No city answer");
           boundary = result.nextChangeAt ?? Infinity;
-          paint(placeStatus(result.results), city
-            ? renderCityHtml(result.results, `${city.name}, ${city.state}`, city.localRulesUrl)
-            : renderStatusHtml(latest));
+          if (result.city) {
+            paint(result.city.status, renderCityHtml(result.city, result.place?.localRulesUrl));
+          } else {
+            latest = result.results[0];
+            paint(latest.status, renderStatusHtml(latest));
+          }
         } catch {
           boundary = Infinity;
           paint("unknown", latest

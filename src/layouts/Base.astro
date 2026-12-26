@@ -19,10 +19,10 @@ interface Props {
   themeColor?: string;
   /**
    * Tells the Worker (src/worker/pages.ts) which county FIPS codes the answer on the page depends
-   * on, and the city name for city pages. Keep the live answer out of `title` and `description`:
+   * on, and the city name and Census place ID for city pages. Keep the live answer out of `title` and `description`:
    * search results can show an old copy for weeks.
    */
-  answer?: { fips: string[]; city?: string };
+  answer?: { fips: string[]; city?: string; placeId?: string };
   /** machine-readable version of this page (rel=alternate, application/json) */
   apiHref?: string;
 }
@@ -32,7 +32,7 @@ const canonical = path ? new URL(path, SITE).href : undefined;
 const ld = (o: Record<string, unknown>) => JSON.stringify(o).replace(/</g, "\\u003c");
 ---
 <!doctype html>
-<html lang="en" data-answer-fips={answer?.fips.join(",")} data-city={answer?.city}>
+<html lang="en" data-answer-fips={answer?.fips.join(",")} data-city={answer?.city} data-place-id={answer?.placeId}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

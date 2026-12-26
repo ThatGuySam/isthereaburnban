@@ -67,3 +67,42 @@ test("a remembered home place checks again without presenting an expired negativ
     }
   }
 });
+
+test("an open city page refreshes from the city answer, never from a county row", async () => {
+  const slot = { innerHTML: "", dataset: { fips: "55079" }, querySelectorAll: () => [], querySelector: () => ({}) };
+  const hero = { dataset: { mode: "county" }, style: {}, querySelector: () => slot, querySelectorAll: () => [] };
+  const doc = Object.assign(new EventTarget(), {
+    querySelector: (s) => s === "[data-hero]" ? hero : s.startsWith("link") ? { href: "https://burn.example/api/v1/status?city=Milwaukee&state=WI" } : null,
+    documentElement: { style: {}, dataset: { city: "Milwaukee, WI" } }, visibilityState: "visible",
+  });
+  const county = { fips: "55079", county: "Milwaukee County", state: "WI", status: "restricted", label: "Open burning restricted (City of West Allis)",
+    scope: "part", scopeNote: "City of West Allis", checked: new Date().toISOString(), sourceName: "West Allis", sourceUrl: "https://example.gov/a", officialUrl: "https://example.gov/a" };
+  const city = { status: "unknown", sentence: "We haven't confirmed a burning rule for Milwaukee.", reports: [{ fips: "55079", county: "Milwaukee County", state: "WI",
+    url: "/us/wi/milwaukee-county/", basis: "none", status: "unknown", sentence: "No confirmed rule", checked: null, sourceName: "", sourceUrl: "", officialUrl: "", others: [] }] };
+  const replies = [{ results: [county], city }, { results: [county] }];
+  let recheck;
+  const stubs = {
+    document: doc, location: { search: "" }, addEventListener: () => {}, setInterval: () => 1, clearTimeout: () => {},
+    setTimeout: (callback) => { recheck = callback; return 1; },
+    fetch: async () => { const reply = replies.shift(); if (!reply) throw new Error("offline"); return Response.json(reply); },
+  };
+  const previous = Object.fromEntries(Object.keys(stubs).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [key, value] of Object.entries(stubs)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  try {
+    initHero();
+    await Bun.sleep(1);
+    expect(slot.innerHTML).toContain("burning rule for Milwaukee");
+    for (let i = 0; i < 2; i++) { // a reply without a city answer, then no connection
+      recheck();
+      await Bun.sleep(1);
+      expect(hero.dataset.status).toBe("unknown");
+      expect(slot.innerHTML).toContain("couldn't check");
+      expect(slot.innerHTML).not.toContain("West Allis");
+    }
+  } finally {
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+});

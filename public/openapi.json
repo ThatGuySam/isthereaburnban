@@ -1023,6 +1023,50 @@
               }
             }
           },
+          "city": {
+            "type": "object",
+            "description": "Set for city lookups. The answer for the city itself. County rows in `results` can be headed by another town's order, so quote this object for a city.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["ban", "restricted", "none", "unknown", "depends"]
+              },
+              "sentence": {
+                "type": "string"
+              },
+              "reports": {
+                "type": "array",
+                "description": "One entry for a single answer, or one per county when they differ.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fips": { "type": "string" },
+                    "state": { "type": "string" },
+                    "county": { "type": "string" },
+                    "url": { "type": "string" },
+                    "basis": {
+                      "type": "string",
+                      "enum": ["city", "county", "outside", "none"],
+                      "description": "city is the city's own rule. county is a report covering the whole county or state. outside covers only land outside city limits. none means we hold nothing for the city."
+                    },
+                    "status": { "$ref": "#/components/schemas/BanStatus" },
+                    "sentence": { "type": "string" },
+                    "scopeNote": { "type": "string" },
+                    "note": { "type": "string" },
+                    "checked": { "type": ["string", "null"] },
+                    "sourceName": { "type": "string" },
+                    "sourceUrl": { "type": "string" },
+                    "officialUrl": { "type": "string" },
+                    "others": {
+                      "type": "array",
+                      "description": "Other reports, labeled as also applying, possibly applying, or covering land outside the city.",
+                      "items": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "answer": {
             "type": "string",
             "enum": [

@@ -4,7 +4,8 @@ import cityStates from "../data/places-states.json";
 import { cityRulesUrl } from "../shared/city-rules";
 import { escapeHtml, heroStyle, placeStatus, renderCityHtml, renderStatusHtml, statusTheme } from "../shared/render";
 import { STATES, STATE_BY_ABBR } from "../shared/states-fips";
-import type { CountyStatus, SnapshotData } from "../shared/types";
+import type { CityAnswer, CountyStatus, PlaceStatus, SnapshotData } from "../shared/types";
+import { cityAnswer } from "./city-answer";
 import { countyPath } from "./counties";
 import { statusFor } from "./lookup";
 import { statusCacheControl } from "./map-status";
@@ -49,18 +50,18 @@ class JsonLdDateModified {
 
 const COUNTY_BY_FIPS = new Map(COUNTIES.map((c) => [c.fips, c]));
 
-/** Answer for the page's counties, read from <html data-answer-fips> before the head streams by. */
-type PageAnswer = { list: ReturnType<typeof countyStatus>[]; city: string | null; changed?: string };
+/** Answer for the page, read from the <html> data attributes before the head streams by. */
+type PageAnswer = { status: PlaceStatus; city?: CityAnswer; changed?: string };
 
-function pageAnswer(snapshot: SnapshotData, fipsAttr: string, city: string | null): PageAnswer | null {
-  const list = fipsAttr
-    .split(",")
-    .map((f) => COUNTY_BY_FIPS.get(f.trim()))
-    .filter((c): c is County => Boolean(c))
-    .map((c) => countyStatus(snapshot, c));
-  if (!list.length) return null;
-  const changed = latest(list.map((c) => c.statusChangedAt ?? undefined));
-  return { list, city, changed };
+function pageAnswer(snapshot: SnapshotData, fipsAttr: string, city: { name: string; id: string } | null): PageAnswer | null {
+  const counties = fipsAttr.split(",").map((f) => COUNTY_BY_FIPS.get(f.trim())).filter((c): c is County => Boolean(c));
+  if (!counties.length) return null;
+  if (city) {
+    const answer = cityAnswer({ ...city, counties: counties.map((c) => c.fips) }, () => snapshot);
+    return { status: answer.status, city: answer, changed: latest(answer.reports.map((r) => r.statusChangedAt ?? undefined)) };
+  }
+  const list = counties.map((c) => countyStatus(snapshot, c));
+  return { status: placeStatus(list), changed: latest(list.map((c) => c.statusChangedAt ?? undefined)) };
 }
 
 /** `Link` header pointing agents at the JSON for this page. */
@@ -137,12 +138,14 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
     .on("html", {
       element(el) {
         const fips = el.getAttribute("data-answer-fips");
-        if (fips && snapshot) answer = pageAnswer(snapshot, fips, el.getAttribute("data-city"));
+        // data-city is "Name, ST". A page without its Census ID can't claim any city's rule.
+        const city = el.getAttribute("data-city")?.replace(/, [A-Z]{2}$/, "");
+        if (fips && snapshot) answer = pageAnswer(snapshot, fips, city ? { name: city, id: el.getAttribute("data-place-id") ?? "" } : null);
       },
     })
     .on('meta[name="theme-color"]', {
       element(el) {
-        if (answer) el.setAttribute("content", statusTheme(placeStatus(answer.list)).color);
+        if (answer) el.setAttribute("content", statusTheme(answer.status).color);
       },
     })
     .on('script[data-ld="WebPage"]', {
@@ -155,9 +158,8 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
     .on("[data-hero]", {
       element(el) {
         if (!answer) return;
-        const status = placeStatus(answer.list);
-        el.setAttribute("data-status", status);
-        el.setAttribute("style", heroStyle(status));
+        el.setAttribute("data-status", answer.status);
+        el.setAttribute("style", heroStyle(answer.status));
       },
     })
     .on("[data-status-slot]", {
@@ -166,7 +168,7 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
         if (!c || !snapshot) return;
         if (Number.isFinite(nextBoundary)) el.setAttribute("data-answer-until", String(nextBoundary));
         if (answer?.city) {
-          el.setInnerContent(renderCityHtml(answer.list, answer.city, cityRulesUrl(url.pathname), now), { html: true });
+          el.setInnerContent(renderCityHtml(answer.city, cityRulesUrl(url.pathname), now), { html: true });
           return;
         }
         el.setInnerContent(renderStatusHtml(countyStatus(snapshot, c), { relativeTimeBase: now }), { html: true });

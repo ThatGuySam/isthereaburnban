@@ -73,11 +73,11 @@ const jsonLd = [
   description={description}
   path={path}
   jsonLd={jsonLd}
-  answer={{ fips: p.counties, city: where }}
+  answer={{ fips: p.counties, city: where, placeId: p.geoid }}
   apiHref={apiHref}
   sheets
 >
-  <Hero mode="county" fips={primary.fips} place={`${primary.name}, ${p.state}`} url={countyPath(primary)} multiCounty={others.length > 0} />
+  <Hero mode="county" fips={primary.fips} place={`${primary.name}, ${p.state}`} url={countyPath(primary)} multiCounty={others.length > 0} city={where} />
 
   <div class="page">
     <nav class="crumbs" aria-label="Breadcrumb">
@@ -93,8 +93,8 @@ const jsonLd = [
     <section>
       <h2>City or county?</h2>
       <p>
-        The answers above summarize county reports for {p.name}. County orders often apply to unincorporated areas.
-        Check the issuing order and the {p.name} fire department for rules at your address.
+        The answer above uses {p.name}'s own rule when we have one, then orders that cover the whole county or state.
+        Some county orders stop at city limits. Check with the {p.name} fire department before you burn.
       </p>
       <p>
         {seatOf.includes(primary.name)

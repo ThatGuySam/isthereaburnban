@@ -1,6 +1,6 @@
 // Status wording, colors and hero markup. Pure functions shared by the Worker (HTMLRewriter
 // injection) and the browser (client-side lookups), so every surface says the same thing.
-import type { BanStatus, ConflictReport, CountyStatus, FireWeatherAlert, LookupResult, PlaceStatus, ScopedOrder, StateDirectoryEntry } from "./types";
+import type { BanStatus, CityAnswer, CityReport, ConflictReport, CountyStatus, FireWeatherAlert, LookupResult, PlaceStatus, ScopedOrder, StateDirectoryEntry } from "./types";
 import { fireWeatherDeadline } from "./evidence";
 
 export type HeroStatus = PlaceStatus | "checking";
@@ -265,29 +265,33 @@ export function locationConfirmation(result: LookupResult): string {
 
 export const DEPENDS_SENTENCE = "Depends on your county";
 
-export function renderCityHtml(list: (CountyStatus & { url?: string })[], city: string, localRulesUrl?: string, now = Date.now()): string {
-  if (!list.length) return renderCheckingHtml(city);
-  const local = localRulesUrl
-    ? `<p class="status-meta"><a href="${escapeHtml(localRulesUrl)}" target="_blank" rel="noopener">City fire rules</a></p>` : "";
-  if (list.length === 1) return renderStatusHtml(list[0], { relativeTimeBase: now }) + local;
+type SourceLine = Pick<CityReport, "officialUrl" | "sourceName" | "sourceUrl" | "checked" | "sourceCheckFailed" | "sourceFailedSince" | "lastAttemptedAt">;
 
-  const status = placeStatus(list);
-  const theme = statusTheme(status);
-  const message = status === "depends" ? DEPENDS_SENTENCE : `County reports for ${city}`;
-  const items = list.map((row) => {
-    const official = row.officialUrl
-      ? `<a href="${escapeHtml(row.officialUrl)}" target="_blank" rel="noopener">${row.sourceUrl ? "Official source" : "Official directory"}</a>` : "";
-    const checked = row.sourceUrl && row.checked ? `<span>checked ${timeTag(row.checked, relativeTime(row.checked, now))}</span>` : "";
-    const details = row.url ? `<a href="${escapeHtml(row.url)}">County details</a>` : "";
-    const failure = failedCheckText(row);
-    const meta = [official, checked, failure && `<span>${escapeHtml(failure)}</span>`, details].filter(Boolean).join('<span aria-hidden="true"> · </span>');
-    return `<li><strong>${escapeHtml(statusTheme(row.status).word)}</strong> · ${escapeHtml(statusSentence(row))}.${meta ? ` <span class="status-meta">${meta}</span>` : ""}</li>`;
-  }).join("");
-  return `<div class="status" data-status="${status}">
-    <p class="status-word${theme.word.length > 5 ? " status-word--long" : ""}">${escapeHtml(theme.word)}</p>
-    <p class="status-sentence">${escapeHtml(message)}</p>
-    <ul class="city-reports">${items}</ul>${local}
-  </div>`;
+/** "Official source · checked 5 min ago", shared by a city's answer and the reports under it. */
+function sourceLine(report: SourceLine, now: number, extra = ""): string {
+  const official = report.officialUrl
+    ? `<a class="official" href="${escapeHtml(report.officialUrl)}" target="_blank" rel="noopener">${report.sourceUrl ? "Official source" : "Official directory"}<span class="sr-only"> (${escapeHtml(report.sourceName || "official site")}, opens in new tab)</span></a>` : "";
+  const checked = report.sourceUrl && report.checked ? `<span>checked ${timeTag(report.checked, relativeTime(report.checked, now))}</span>` : "";
+  const failure = failedCheckText(report);
+  return [official, checked, failure && `<span>${escapeHtml(failure)}</span>`, extra].filter(Boolean).join('<span aria-hidden="true"> · </span>');
+}
+
+export function renderCityHtml(city: CityAnswer, localRulesUrl?: string, now = Date.now()): string {
+  const theme = statusTheme(city.status);
+  const item = (lead: string, sentence: string, line: string) =>
+    `<li><strong>${escapeHtml(lead)}</strong> · ${escapeHtml(sentence)}.${line ? ` <span class="status-meta">${line}</span>` : ""}</li>`;
+  const single = city.reports.length === 1;
+  const items = city.reports.flatMap((report) => [
+    ...(single ? [] : [item(statusTheme(report.status).word, report.sentence,
+      sourceLine(report, now, `<a href="${escapeHtml(report.url)}">County details</a>`))]),
+    ...report.others.map((other) => item(`${other.kind[0].toUpperCase()}${other.kind.slice(1)}`, other.sentence, sourceLine(other, now))),
+  ]);
+  const meta = single ? sourceLine(city.reports[0], now) : "";
+  return `<div class="status" data-status="${theme.status}"><p class="status-word${theme.word.length > 5 ? " status-word--long" : ""}">${escapeHtml(theme.word)}</p>` +
+    `<p class="status-sentence">${escapeHtml(city.sentence)}</p>` +
+    (meta ? `<p class="status-meta">${meta}</p>` : "") +
+    (items.length ? `<ul class="city-reports">${items.join("")}</ul>` : "") +
+    (localRulesUrl ? `<p class="status-meta"><a href="${escapeHtml(localRulesUrl)}" target="_blank" rel="noopener">City fire rules</a></p>` : "") + "</div>";
 }
 
 type ReportDates = Pick<CountyStatus, "since" | "expires" | "checked" | "sourceUpdated" |

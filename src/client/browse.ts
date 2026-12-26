@@ -68,7 +68,7 @@ function filterRows(root: HTMLElement, q: string[]): number {
 
 type CountyIndex = { name: string; st: string; stName: string; words: string[]; stWords: string[] }[];
 /** public/data/places/<letter>.json rows (scripts/build-places.ts), most populous first. */
-type PlaceRow = [name: string, st: string, path: string, counties: string[], county: string];
+type PlaceRow = [name: string, st: string, path: string, counties: string[], county: string, geoid: string];
 type PlaceIndex = { name: string; st: string; path: string; county: string; words: string[]; stWords: string[] }[];
 
 const COUNTY_HITS = 8;

@@ -127,7 +127,8 @@ curl "{DOCS_ORIGIN}/api/v1/bans?state=TX"</code></pre>
     <h2>Response</h2>
     <p>
       ZIP results use Census 2020 land overlap. City results use Census place and county overlap, with a representative point where overlap data is unavailable.
-      The <code>place</code> object gives the city or county page. If county answers differ, <code>answer</code> is <code>depends</code>.
+      The <code>place</code> object gives the city or county page. For a city, read <code>city</code>. It uses the city's own rule first, then county or state orders that include the city. The county rows in <code>results</code> can describe another town's order.
+      If county answers differ, <code>answer</code> is <code>depends</code>.
       Same-state duplicate names normally select the larger place. Use a page slug to select a different place.
     </p>
     <p>

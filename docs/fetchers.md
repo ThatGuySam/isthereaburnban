@@ -41,6 +41,10 @@ Give each town, city, fire or air district, tribal authority, or land manager a 
 
 Use `reportingFips` for a positive-only source with a verified county footprint so an outage can appear on those county results, including before a first successful poll. A reviewed statutory fallback keeps its own review dates and local validity window. The last live check remains separate, and a confirmed change in the publisher's rule suspends the fallback pending verification.
 
+### City pages
+
+A city page never borrows a county row, because that row can be headed by another town's order. `src/worker/city-answer.ts` picks the city's own rule, then reports that cover the whole county or state. When you add a source for a city, town, village or borough, add its exact `scopeNote` and Census place GEOID to `src/data/order-places.json`. Use an empty list for an area that is no city's own rule. Civil towns and townships are not Census places, so they get no link even when a city shares the name. Without a link the order stays off city pages. Rules in `src/worker/city-reach.ts` sort other partial reports from their scope text, and anything unclear is shown as "might apply".
+
 ### Stack groups
 
 | Inventory stack or shape | Shared helper | Sources and use |

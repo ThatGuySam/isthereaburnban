@@ -1,11 +1,12 @@
-import type { CountyStatus, LookupResult, SnapshotData, SourceOutage } from "../shared/types";
+import type { CityAnswer, CityReport, CountyStatus, LookupResult, SnapshotData, SourceOutage } from "../shared/types";
 import { cityRulesUrl } from "../shared/city-rules";
 import { DEPENDS_SENTENCE, locationConfirmation, placeName, placeStatus, statusSentence, statusTheme, unknownStatus } from "../shared/render";
 import { reportingSources } from "../shared/evidence";
 import { countyDecision, isNoCurrentReport } from "./county-decision";
+import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS, countyPath, STATE_DIR_BY_ABBR } from "./counties";
 import type { Env } from "./env";
-import { resolveCity } from "./places";
+import { resolveCity, type PlaceMatch } from "./places";
 import { withReportDates } from "./report-dates";
 import type { SnapshotReader } from "./snapshot";
 import { SOURCES } from "./sources/registry";
@@ -137,9 +138,15 @@ export async function lookup(
   snapshots: SnapshotReader,
   q: LookupResult["query"],
 ): Promise<LookupResult> {
-  const result = async (query: LookupResult["query"], fips: string[]) => {
+  const result = async (query: LookupResult["query"], fips: string[], place?: PlaceMatch) => {
     const states = await snapshots.forCounties(fips);
-    const answer = buildResult(query, fips, (id) => states.get(countyState(id))!);
+    const snapshotFor = (id: string) => states.get(countyState(id))!;
+    let answer = buildResult(query, fips, snapshotFor);
+    if (place) {
+      const { geoid, ...match } = place;
+      const city = cityAnswer({ id: geoid, name: place.name, counties: fips }, snapshotFor);
+      answer = { ...answer, answer: city.status, place: { ...match, localRulesUrl: cityRulesUrl(place.url) }, city };
+    }
     const nextChangeAt = snapshots.nextBoundary();
     return Number.isFinite(nextChangeAt) ? { ...answer, nextChangeAt } : answer;
   };
@@ -165,10 +172,7 @@ export async function lookup(
   }
   if (q.city) {
     const place = await resolveCity(env, q.city, q.state);
-    return {
-      ...await result({ city: q.city.trim(), ...(q.state ? { state: q.state.trim().toUpperCase() } : {}) }, place.counties),
-      place: { ...place, localRulesUrl: cityRulesUrl(place.url) },
-    };
+    return result({ city: q.city.trim(), ...(q.state ? { state: q.state.trim().toUpperCase() } : {}) }, place.counties, place);
   }
   throw new LookupError("provide zip, lat and lon, fips, city (with state), or here=1");
 }
@@ -212,14 +216,35 @@ export function resultSentence(r: CountyStatus): string {
     ...outages].join("\n");
 }
 
+/** A city's answer in text. County rows are quoted only when they are the answer. */
+function cityText(city: CityAnswer, rows: CountyStatus[]): string[] {
+  const source = (report: Pick<CityReport, "sourceName" | "sourceUrl" | "officialUrl" | "checked" | "note" | "sourceCheckFailed" | "sourceFailedSince">) => [
+    report.sourceUrl && report.sourceName && `Source: ${report.sourceName}${report.checked ? `, checked ${report.checked}` : ""}.`,
+    report.sourceCheckFailed && report.sourceFailedSince && `Couldn't check since ${report.sourceFailedSince}.`,
+    report.sourceUrl && report.note,
+    report.officialUrl && `${report.sourceUrl ? "Official source" : "Official directory"}: ${report.officialUrl}`,
+  ].filter(Boolean).join(" ");
+  const single = city.reports.length === 1;
+  const lines = city.reports.flatMap((report) => {
+    const row = rows.find((item) => item.fips === report.fips);
+    const countyAnswers = report.basis === "county" && row?.sourceId === report.sourceId && row?.status === report.status;
+    const sentence = single ? city.sentence : report.sentence;
+    return [
+      countyAnswers ? resultSentence(row!) : `${statusTheme(report.status).word}: ${sentence.replace(/\.$/, "")}. ${source(report)}`.trim(),
+      ...report.others.map((other) => `${other.kind[0].toUpperCase()}${other.kind.slice(1)}: ${other.sentence}. ${source(other)}`.trim()),
+    ];
+  });
+  return single ? lines : [`${city.sentence.replace(/\.$/, "")}.`, ...lines];
+}
+
 /** Share the place qualifier and county answers across the text API and MCP. */
 export function lookupText(result: LookupResult): string {
   if (result.approximate) {
     const counties = result.results.map((row) => `- ${placeName(row)}`).join("\n");
     return `${locationConfirmation(result)}\n${counties}`;
   }
-  const lines = result.results.map(resultSentence);
-  if (result.answer === "depends") lines.unshift(`${DEPENDS_SENTENCE}.`);
+  const lines = result.city ? cityText(result.city, result.results) : result.results.map(resultSentence);
+  if (!result.city && result.answer === "depends") lines.unshift(`${DEPENDS_SENTENCE}.`);
   if (result.place) {
     const local = result.place.localRulesUrl;
     lines.push(`Check rules inside city limits with the city fire authority.${local ? ` ${local}` : ""}`);
