@@ -80,7 +80,7 @@ async function handleStatePage(st: string, asset: Response, headers: Headers, sn
   try {
     const result = await snapshots.bans(st);
     bans = result.data;
-    html = renderStateBans(st, bans);
+    html = renderStateBans(st, bans, "sourceChecks" in result ? result.sourceChecks : {});
     if (html) boundary = stateBansBoundary(bans, result.nextBoundary, Date.now());
   } catch (error) {
     console.error("State report counts unavailable", st, error);

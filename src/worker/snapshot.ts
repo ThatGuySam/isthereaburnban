@@ -17,7 +17,7 @@ import { lastChangedByState, type ActiveProjection, type SnapshotIndex, type Sta
 import { withCurrentLinks } from "./source-links";
 import { mergeSources } from "./sources/merge";
 import { SOURCES } from "./sources/registry";
-import { applyChecks, applySourceChecks, readHeads, sourceInputs, type SourceHead } from "./sources/state";
+import { applyChecks, applySourceChecks, readHeads, reportChecks, sourceInputs, type SourceHead } from "./sources/state";
 import { isActive } from "./sources/types";
 
 export type { Transition } from "./notification-message";
@@ -294,9 +294,18 @@ export function snapshotReader(env: Env, { fresh = false, initialize = true } = 
       if (st && page) throw new LookupError("Pagination applies to the national list.", 400);
       if (!idx || st) {
         const snapshot = await stateAt(idx, st ?? "");
+        // Source health shows the latest poll, which can be newer than these reports. This holds
+        // each source's last check of what is published here, by the rule county reports follow.
+        const sourceChecks: Record<string, string> = {};
         if (idx && st) {
           const sources = idx.sources.filter((source) => source.state === st).map((source) => ({ ...source }));
-          applySourceChecks(sources, await publicHeads(env, sources.filter((s) => s.mode !== "manual").map(({ id }) => id)));
+          const heads = await publicHeads(env, sources.filter((s) => s.mode !== "manual").map(({ id }) => id));
+          applySourceChecks(sources, heads);
+          const checks = reportChecks(snapshot, heads, idx.orderChecks);
+          for (const { id } of sources) {
+            const checked = checks(id)?.checked;
+            if (checked) sourceChecks[id] = checked;
+          }
           snapshot.sources = sources;
         }
         const data = activeBans(snapshot, st);
@@ -309,7 +318,7 @@ export function snapshotReader(env: Env, { fresh = false, initialize = true } = 
           data.counties = data.counties.slice(start, start + window.limit);
           paging = pageFields(revision, data.counties.length, start + data.counties.length, length);
         }
-        return { data: { ...data, ...paging }, generated: data.generated, count: data.counties.length, nextBoundary };
+        return { data: { ...data, ...paging }, generated: data.generated, count: data.counties.length, nextBoundary, sourceChecks };
       }
       const window = page ?? bansPage();
       const [projection, heads] = await Promise.all([active(idx), allHeads()]);

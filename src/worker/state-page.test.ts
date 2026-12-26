@@ -24,15 +24,21 @@ const template = (state) => `<html><head><title>Burn bans</title></head><body>
   <div data-ban-summary><p>${UNAVAILABLE}</p></div><div data-county-list><ul>${countiesInState(state).map((c) =>
     `<li data-row="${c.name}"><a class="row" href="/x/" data-fips="${c.fips}"><span class="row-name">${c.name}</span></a></li>`).join("")}</ul></div></body></html>`;
 
-function site(state, rows, sources, kv) {
+/** `heads` are live D1 polls, or an Error when D1 is down. By default every source's last good check is published. */
+function site(state, rows, sources, { kv, heads = [], published } = {}) {
+  published ??= Object.fromEntries(sources.filter((s) => s.lastSuccessfulAt).map((s) => [s.id, s.lastSuccessfulAt]));
+  const sourceVersions = Object.fromEntries(sources.map((s) => [s.id, "h1"]));
   const counties = Object.fromEntries(rows.map((row) => [row.fips, row]));
   const keys = new Map([
-    [INDEX_KEY, { version: 2, revision: "r", generated: FRESH, sources, orderChecks: {}, states: { [state]: { revision: "r", cached: true } } }],
-    [stateKey(state), { version: 2, revision: "r", state, generated: FRESH, changed: {}, sources, counties }],
+    [INDEX_KEY, { version: 2, revision: "r", generated: FRESH, sources, sourceVersions, orderChecks: published, states: { [state]: { revision: "r", cached: true } } }],
+    [stateKey(state), { version: 2, revision: "r", state, generated: FRESH, changed: {}, sources, sourceVersions, counties }],
   ]);
   const env = {
     KV: kv ?? { get: async (key) => structuredClone(keys.get(key)) ?? null },
-    DB: { prepare: () => ({ bind() { return this; }, all: async () => ({ results: [] }), first: async () => null }) },
+    DB: { prepare: () => ({ bind() { return this; }, all: async () => {
+      if (heads instanceof Error) throw heads;
+      return { results: heads.map(({ id, hash, ...health }) => ({ id, slot: 1, hash, stored: 1, health: JSON.stringify(health) })) };
+    }, first: async () => null }) },
     ASSETS: { fetch: async () => new Response(template(state), { headers: { "content-type": "text/html" } }) },
   };
   return async (path) => worker.fetch(new Request(`https://burn.example${path}`), env, {});
@@ -78,7 +84,7 @@ test("Texas HTML carries the counts, qualifiers, check times and linked list tha
   // The statewide feed was read at 1:07 PM. The page must not claim that for every source.
   expect(out.times).toEqual([OLDER, FAILED]);
   expect(out.summary).toContain("Oldest check among working sources: Dec 26, 2026, 10:07 AM CST.");
-  expect(out.summary).toContain("The failed source last worked: Dec 24, 2026, 4:07 PM CST.");
+  expect(out.summary).toContain("Reports from the failed source were last checked: Dec 24, 2026, 4:07 PM CST.");
   expect(out.open).toBe(false);
   expect(html).not.toContain(UNAVAILABLE);
 });
@@ -101,7 +107,7 @@ test("missing data is counted as unconfirmed", async () => {
 });
 
 test("a failed snapshot read still loads the page and is not cached", async () => {
-  const get = site("TX", [], [], { get: async () => { throw new Error("KV down"); } });
+  const get = site("TX", [], [], { kv: { get: async () => { throw new Error("KV down"); } } });
   const logged = spyOn(console, "error").mockImplementation(() => {});
   const page = await get("/us/tx/");
   expect(logged).toHaveBeenCalledTimes(1);
@@ -139,4 +145,57 @@ test("text from sources is escaped in the list and the tags", async () => {
   expect(html).toContain("&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;");
   expect(out.linked).toEqual(["/us/de/kent-county/"]);
   expect(out.open).toBe(true);
+});
+
+// Published at 1:07 PM CST with revision h1. These are polls since then.
+const LATER = "2026-12-26T19:25:00.000Z";
+const quiet = (options) => site("OK", countiesInState("OK").map((c) => report(c, "none")), [source("ok", "OK")], options);
+const okHealth = async (get) => (await (await get("/api/v1/bans?state=OK")).json()).sources[0];
+const countyChecked = async (get) => (await (await get("/api/v1/counties/40143")).json()).checked;
+
+test("a later poll that found the same reports moves the check time forward", async () => {
+  const get = quiet({ heads: [{ id: "ok", hash: "h1", checked: LATER, lastGood: LATER }] });
+  const { out } = await both(get, "OK");
+  expect(out.times).toEqual([LATER]);
+  expect(await countyChecked(get)).toBe(LATER);
+});
+
+test("a later poll with unpublished reports does not date the published ones", async () => {
+  const get = quiet({ heads: [{ id: "ok", hash: "h2", checked: LATER, lastGood: LATER }] });
+  const { out } = await both(get, "OK");
+  expect(out.summary).toBe("No active reports in our sources. Last checked: Dec 26, 2026, 1:07 PM CST.");
+  expect(out.times).toEqual([FRESH]);
+  expect(await countyChecked(get)).toBe(FRESH);
+  // Source health still describes the latest poll.
+  expect((await okHealth(get)).lastSuccessfulAt).toBe(LATER);
+});
+
+test("a failure after an unpublished good poll shows the published check", async () => {
+  const get = quiet({ heads: [{ id: "ok", hash: "h2", checked: "2026-12-26T19:28:00.000Z", lastGood: LATER, error: "HTTP 500",
+    failedSince: "2026-12-26T19:28:00.000Z" }] });
+  const { out } = await both(get, "OK");
+  expect(out.summary).toContain("1 source check failed. Reports from the failed source were last checked: Dec 26, 2026, 1:07 PM CST.");
+  expect(out.times).toEqual([FRESH]);
+});
+
+test("without D1 the page uses the check times saved at publication", async () => {
+  const warned = spyOn(console, "warn").mockImplementation(() => {});
+  // The catalog's health can already hold a poll newer than the reports it published.
+  const get = site("OK", countiesInState("OK").map((c) => report(c, "none")), [source("ok", "OK", { lastSuccessfulAt: LATER })],
+    { heads: new Error("D1 down"), published: { ok: FRESH } });
+  const { out } = await both(get, "OK");
+  warned.mockRestore();
+  expect(out.times).toEqual([FRESH]);
+});
+
+test("an unknown check time is left out and said to be missing", async () => {
+  const get = quiet({ heads: [{ id: "ok", hash: "h2", checked: LATER, lastGood: LATER }], published: {} });
+  const { out } = await both(get, "OK");
+  expect(out.summary).toBe("No active reports in our sources. 1 source has no confirmed check time.");
+  expect(out.times).toEqual([]);
+});
+
+test("a source polled but never published leaves the counts unavailable", async () => {
+  const get = site("DE", [], [source("de", "DE", { mode: "positive-only" })], { heads: [{ id: "de", hash: "h2", checked: LATER, lastGood: LATER }], published: {} });
+  expect(await (await get("/us/de/")).text()).toContain(UNAVAILABLE);
 });
