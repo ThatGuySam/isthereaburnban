@@ -32,8 +32,9 @@ const url = `${SITE}${path}`;
 const nearby = nearbyPlaces(p);
 const seatOf = (p.seatOf ?? []).map((f) => countyByFips[f]?.name).filter(Boolean);
 const kind = p.lsad === "city and borough" ? "city and borough" : p.lsad;
-const title = `Is there a burn ban in ${where}?`;
-const description = `Available county burn-ban reports and sources for ${p.name}, ${stateName}.`;
+const question = `Is there a burn ban in ${where}?`;
+const title = `${where} burn ban status`;
+const description = `Look up county burn ban reports for ${p.name}, ${stateName}, and find the official source to confirm before you burn. City rules may differ.`;
 const pop = new Intl.NumberFormat("en-US").format(p.pop < 10000 ? p.pop : Math.round(p.pop / 100) * 100);
 const apiCity = p.slug === countySlug(p.name) ? p.name : p.slug;
 const apiHref = `/api/v1/status?city=${encodeURIComponent(apiCity)}&state=${p.state}`;
@@ -72,7 +73,7 @@ const jsonLd = [
   description={description}
   path={path}
   jsonLd={jsonLd}
-  answer={{ question: title, fips: p.counties, city: where }}
+  answer={{ fips: p.counties, city: where }}
   apiHref={apiHref}
   sheets
 >
@@ -87,7 +88,7 @@ const jsonLd = [
         <li aria-current="page">{p.name}</li>
       </ol>
     </nav>
-    <h1>{title}</h1>
+    <h1>{question}</h1>
 
     <section>
       <h2>City or county?</h2>

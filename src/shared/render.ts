@@ -236,7 +236,7 @@ export function unknownStatus(
   };
 }
 
-// ---------- Answers for titles, descriptions and lists (server-injected, so agents get them without JS) ----------
+// ---------- Answers for places and lists (server-injected, so agents get them without JS) ----------
 
 // Main time zone per state, so "as of" dates match the reader's calendar day (UTC runs a day ahead every evening).
 const PACIFIC = new Set(["CA", "WA", "OR", "NV"]);
@@ -288,22 +288,6 @@ export function renderCityHtml(list: (CountyStatus & { url?: string })[], city: 
     <p class="status-sentence">${escapeHtml(message)}</p>
     <ul class="city-reports">${items}</ul>${local}
   </div>`;
-}
-
-const SHORT_ANSWER: Record<PlaceStatus, string> = {
-  ban: "Ban reported", none: "No burn ban reported", restricted: "Restrictions reported",
-  unknown: "Status unconfirmed", depends: DEPENDS_SENTENCE,
-};
-
-export function answerMeta(question: string, list: CountyStatus[], cityName?: string): { title: string; description: string } | null {
-  if (!list.length) return null;
-  const status = placeStatus(list);
-  const answer = cityName && status !== "depends" ? `County reports · ${SHORT_ANSWER[status]}` : SHORT_ANSWER[status];
-  const body = list.map((c) => `${statusSentence(c)}.`).join(" ");
-  return {
-    title: `${question} ${answer}`,
-    description: `${body}${cityName ? " Check the city fire authority for rules inside city limits." : ""}`,
-  };
 }
 
 type ReportDates = Pick<CountyStatus, "since" | "expires" | "checked" | "sourceUpdated" |

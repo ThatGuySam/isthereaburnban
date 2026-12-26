@@ -59,8 +59,8 @@ test("Shreveport shows both parish answers before the rest of the page and in te
     sourceUrl: "https://example.gov/feed", officialUrl: "https://example.gov/",
   });
   const counties = { "22017": county("22017", "none"), "22015": county("22015", "ban") };
-  const page = `<html data-city="Shreveport, LA" data-answer-fips="22017,22015" data-q="Is there a burn ban in Shreveport?">
-    <head><title>Is there a burn ban in Shreveport?</title></head>
+  const page = `<html data-city="Shreveport, LA" data-answer-fips="22017,22015">
+    <head><title>Shreveport, LA burn ban status</title></head>
     <body><main data-hero><div data-status-slot data-fips="22017"></div></main><section>Other content</section></body></html>`;
   const env = {
     SITE_URL: "https://burn.example",
