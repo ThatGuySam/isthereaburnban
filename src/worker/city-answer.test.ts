@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import worker from "./index";
+import { reach } from "./city-reach";
 import { COUNTY_BY_FIPS } from "./counties";
 import { SNAPSHOT_KEY } from "./env";
 import { shardKey } from "./places";
@@ -99,14 +100,14 @@ describe("city answers", () => {
   test("El Paso does not answer Yes or No from the county order", async () => {
     const ban = await ask("El Paso", "TX", [elPasoBan()]);
     expect(ban.word).toBe("Unsure");
-    expect(ban.sentence).toBe("El Paso County's burn ban covers land outside city limits. We haven't confirmed El Paso's own rule.");
+    expect(ban.sentence).toBe("El Paso County has a burn ban that normally applies only outside city limits. We haven't confirmed El Paso's own rule.");
     expect(ban.html).toContain("https://example.gov/tx");
     expect(ban.json.answer).toBe("unknown");
     expect(ban.json.results[0].status).toBe("ban");
     expect(ban.text).not.toMatch(/^Yes/m);
     const none = await ask("El Paso", "TX", [elPasoBan("none")]);
     expect(none.word).toBe("Unsure");
-    expect(none.sentence).toBe("No El Paso County burn ban is reported, but that only covers land outside city limits. We haven't confirmed El Paso's own rule.");
+    expect(none.sentence).toBe("No El Paso County burn ban is reported, but county burn bans normally apply only outside city limits. We haven't confirmed El Paso's own rule.");
   });
 
   test("a Texas statewide ban still reaches the city", async () => {
@@ -197,6 +198,111 @@ describe("city answers", () => {
   });
 });
 
+/** One stored report as the publisher writes it, asked about from a city in that county. */
+async function askOne(name, state, sourceId, scopeNote, label, over = {}, also = []) {
+  const p = placeOf(name, state);
+  return ask(name, state, [row(p.counties[0], [...also, report(sourceId, scopeNote, label, over)])]);
+}
+
+describe("rules that cover a group of places", () => {
+  const rule444 = report("ca-south-coast-open-burning", "South Coast AQMD jurisdiction, outdoor residential waste burning", "Outdoor residential waste burning prohibited by Rule 444");
+  const basin = (name) => ["pa-dep-local-air-basins", `Municipalities listed in the ${name} air basin in § 121.1`, "Air basin open-burning restrictions"];
+  const unified = ["ut-unified-residential-open-burning", "Residential vegetation burning in Unified Fire Authority's Salt Lake County service area", "Residential vegetation burning prohibited"];
+
+  test.each([
+    ["Newport", "WA", "wa-ferry-pend-oreille-stevens-urban", "Listed Pend Oreille towns and their urban growth areas", "Residential and land-clearing burning prohibited in listed areas"],
+    ["Los Angeles", "CA", rule444.sourceId, rule444.scopeNote, rule444.label],
+    ["Seattle", "WA", "wa-puget-urban-yard-waste", "Urbanized areas of King County", "Yard-waste burning prohibited in urbanized areas"],
+    ["Florissant", "MO", "mo-st-louis-metro-yard-waste", "Yard-waste burning in the St. Louis metro area", "Yard-waste burning limits"],
+    ["Allentown", "PA", ...basin("Allentown, Bethlehem, Easton")],
+    ["Aliquippa", "PA", ...basin("Lower Beaver Valley")],
+    ["Holladay", "UT", ...unified],
+    ["Medford", "OR", "or-deq-county-domestic-rules", "Medford–Ashland Air Quality Maintenance Area in Jackson County", "Winter residential debris-burning restriction"],
+  ])("%s, %s leads with the rule that covers it", async (name, state, sourceId, scope, label) => {
+    const got = await askOne(name, state, sourceId, scope, label);
+    expect([got.word, got.sentence]).toEqual(["Limited", `${label} (${scope})`]);
+    expect(got.json.answer).toBe("restricted");
+  });
+
+  test.each([
+    ["Economy", "PA", ...basin("Lower Beaver Valley")],
+    ["Hanover", "PA", ...basin("York")],
+    ["Sandy", "UT", ...unified],
+    ["Palmdale", "CA", rule444.sourceId, rule444.scopeNote, rule444.label],
+    ["Blythe", "CA", rule444.sourceId, rule444.scopeNote, rule444.label],
+  ])("%s, %s is outside the area, so the rule is left off", async (name, state, sourceId, scope, label) => {
+    const got = await askOne(name, state, sourceId, scope, label);
+    expect(got.word).toBe("Unsure");
+    expect(got.html).not.toContain(label);
+  });
+
+  test("a district no-burn day covers Davis", async () => {
+    const got = await askOne("Davis", "CA", "ca-yolo-solano-burn-day", "Open burning covered by the Yolo-Solano air district in Yolo County", "Air district no-burn day", { status: "ban" });
+    expect([got.word, got.sentence]).toEqual(["Limited", "Air district no-burn day (Open burning covered by the Yolo-Solano air district in Yolo County)"]);
+  });
+
+  test("a stricter rule that covers Fontana leads its milder city rule, and both show", async () => {
+    const fire = report("ca-san-bernardino-fire-divisions", "County Fire Division 1: All unincorporated West Valley areas, including the Cities of Fontana and Upland.", "Permit required for open burning");
+    const got = await ask("Fontana", "CA", [row("06071", [fire, rule444])]);
+    expect(got.sentence).toStartWith("Outdoor residential waste burning prohibited by Rule 444");
+    expect(got.html).toContain("Also applies");
+    expect(got.html).toContain("Fontana: Permit required for open burning");
+  });
+
+  test("a milder covering rule stays beside a stricter city rule", async () => {
+    const air = report("wa-yakima-residential-burning", "Outdoor burning regulated by Yakima Regional Clean Air Agency", "Permits and location limits for outdoor burning");
+    const p = placeOf("Bend", "OR");
+    const bend = report("or-bend-open-burning", "Bend city limits", "Yard-debris burning prohibited in Bend");
+    const district = countyReport("or", "restricted", "Permit required");
+    const got = await ask("Bend", "OR", [row(p.counties[0], [district, bend, air])]);
+    expect(got.sentence).toBe("Bend: Yard-debris burning prohibited in Bend");
+    expect(got.html).toContain("Permit required in Deschutes County, OR");
+    expect(got.html).toContain("Might apply");
+  });
+
+  // Neither has a page of its own, so ask the link directly.
+  test.each([
+    ["Douglas", "MI", "2622740", "mi-saugatuck-district-open-burning", "Cities of Saugatuck and the Village of Douglas and Saugatuck Township"],
+    ["Carson City", "NV", "3209700", "nv-named-residential-burning-areas", "Single-family residences within the consolidated municipality of Carson City"],
+  ])("%s, %s gets the rule that names it", (name, state, id, sourceId, scopeNote) => {
+    expect(reach({ state, scope: "part", sourceId, scopeNote }, { id, name })).toBe("own");
+  });
+
+  test("one rule stored in each of a city's counties is one answer", async () => {
+    const zone = report("or-deq-county-domestic-rules", "DEQ-mapped Portland-area backyard burning prohibition zones", "Backyard burning requires special DEQ authorization");
+    const portland = placeOf("Portland", "OR");
+    expect(portland.counties.length).toBeGreaterThan(1);
+    const got = await ask("Portland", "OR", portland.counties.map((fips) => row(fips, [zone])));
+    expect(got.sentence).toBe("Backyard burning requires special DEQ authorization (DEQ-mapped Portland-area backyard burning prohibition zones)");
+  });
+});
+
+describe("rules nobody has placed yet are shown, not dropped", () => {
+  const place = { id: "5553000", name: "Milwaukee" };
+  const at = (scopeNote, over = {}) => reach({ state: "WI", scope: "part", scopeNote, sourceId: "wi-new-source", ...over }, place);
+
+  test.each([
+    "Listed Milwaukee County towns and their urban growth areas", "Lakeside Township", "Town of Granville", "Milwaukee city limits", "City of Milwaukee",
+    "Cities of Greenfield and Milwaukee", "Milwaukee County park system", "Single-family residences within the consolidated municipality of Milwaukee",
+    "North Shore Fire District, excluding the City of Glendale", "City of Glendale and surrounding area", "Mapped burn zone",
+  ])("%s", (scope) => expect(at(scope)).toBe("unclear"));
+
+  test("only a scope that clearly leaves the city out is hidden", () => {
+    expect(at("City of West Allis")).toBe("elsewhere");
+    expect(at("Milwaukee County outside the City of Milwaukee")).toBe("elsewhere");
+    expect(at("Unincorporated Milwaukee County")).toBe("outside");
+    expect(at("Fire district excluding the City of Milwaukee Heights")).toBe("unclear");
+    expect(at("Fire district excluding the City of South Milwaukee")).toBe("unclear");
+  });
+
+  test("an unplaced rule shows beside the city's own rule", async () => {
+    const zone = report("wi-new-source", "Mapped burn zone", "Burn permit required");
+    const got = await ask("West Allis", "WI", [row("55079", [westAllis, zone])]);
+    expect(got.sentence).toBe("West Allis: Open burning restricted");
+    expect(got.html).toContain("Burn permit required (Mapped burn zone)");
+  });
+});
+
 describe("reviewed links from local reports to places", () => {
   const links = JSON.parse(readFileSync("src/data/order-places.json", "utf8"));
   const shards = "abcdefghijklmnopqrstuvwxyz".split("").flatMap((k) => JSON.parse(readFileSync(`public/data/places/${k}.json`, "utf8")));
@@ -223,6 +329,18 @@ describe("reviewed links from local reports to places", () => {
       return ids.filter((id) => (!namesPlace(match[2], byId.get(id)[0]) || (types.has(id) && types.get(id) !== match[1].toLowerCase())))
         .map((id) => `${source} "${scope}" -> ${byId.get(id)[0]} ${types.get(id)}`);
     });
+    expect(problems).toEqual([]);
+  });
+
+  test("every place in a reviewed area is real, in that state, and listed once", () => {
+    const coverage = JSON.parse(readFileSync("src/data/order-coverage.json", "utf8"));
+    const sources = new Map(SOURCES.map((s) => [s.id, s]));
+    const problems = Object.entries(coverage).flatMap(([source, scopes]) => Object.entries(scopes).flatMap(([scope, { covers = [], maybe = [] }]) => {
+      const ids = [...covers, ...maybe];
+      return [...(sources.has(source) ? [] : [`unknown source ${source}`]), ...(ids.length ? [] : [`${source} "${scope}" lists nothing`]),
+        ...(new Set(ids).size === ids.length ? [] : [`${source} "${scope}" repeats a place`]),
+        ...ids.filter((id) => byId.get(id)?.[1] !== sources.get(source)?.state).map((id) => `${source} "${scope}" -> ${id}`)];
+    }));
     expect(problems).toEqual([]);
   });
 
