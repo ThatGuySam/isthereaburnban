@@ -3,7 +3,7 @@
 import { evidenceInEffect, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, StoredCountyStatus } from "../shared/types";
-import { isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
+import { isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
 import { activeStatus, isScopedBan, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
@@ -29,12 +29,6 @@ function decide(snapshot: SnapshotData, fips: string, base: CountyStatus | undef
   return statusFor({ ...snapshot, counties }, fips, now);
 }
 
-/** Whether a rule covers the whole city, not one activity or area in it: "City of Eugene", not "Eugene city limits, woody yard debris". */
-function coversWholeCity(scope = "", name: string): boolean {
-  const place = scope.replace(/^(?:within )?(?:the )?(?:(?:city|town|village|borough|municipality) of )?/i, "").replace(/ (?:city|town|village|borough)?(?: ?limits)?$/i, "");
-  return place === name || scope === name;
-}
-
 const FORBIDS = /\b(?:prohibit(?:s|ed|ion)?|no[- ]burn|no open burning|closed|not allowed|bann?(?:ed|s)?)\b/i;
 const PERMITS = /\b(?:without|unless|requires?|permit required)\b/i;
 
@@ -48,19 +42,20 @@ function strictness(report: Report): number {
 /** Strictest first. Equal reports keep their stored order. */
 const byStrictness = (reports: Report[]) => [...reports].sort((a, b) => strictness(b) - strictness(a));
 
-/** Inside its own city a citywide ban is a ban. The county page has to call it limited. */
-function asWhole(report: Report, name: string): Report {
-  const ban = isScopedBan(report);
-  return { ...toCandidate(report), status: ban ? coversWholeCity(report.scopeNote, name) ? "ban" : "restricted" : report.status, scope: "county" };
+/** Inside the places it covers a ban is a ban, unless a review marked it as limited. The county page has to call it limited. */
+function asWhole(report: Report): Report {
+  return isScopedBan(report) && !isLimited(report) ? { ...toCandidate(report), status: "ban", scope: "county" } : report;
 }
 
-function ownSentence(row: Pick<CountyStatus, "label" | "scopeNote">, name: string): string {
+/** The label, with the city's name when the label doesn't say it and the scope when the rule covers less than the city. */
+function ownSentence(row: Pick<CountyStatus, "label" | "scopeNote" | "sourceId">, name: string): string {
   const scope = row.scopeNote ?? "";
-  return `${name}: ${row.label}${!scope || coversWholeCity(scope, name) || row.label.includes(scope) ? "" : ` (${scope})`}`;
+  return `${row.label.replaceAll(`${name} County`, "").includes(name) ? "" : `${name}: `}${row.label}${isLimited(row) && scope && !row.label.includes(scope) ? ` (${scope})` : ""}`;
 }
 
 function mention(kind: Mention["kind"], report: Report | CountyStatus, sentence: string): Mention {
   return { kind, sentence, status: report.status, scopeNote: report.scopeNote, note: report.note, checked: report.checked,
+    since: report.since, expires: report.expires,
     sourceId: report.sourceId, sourceName: report.sourceName, sourceUrl: report.sourceUrl ?? report.officialUrl, officialUrl: report.officialUrl,
     sourceCheckFailed: report.sourceCheckFailed, sourceFailedSince: report.sourceFailedSince, lastAttemptedAt: report.lastAttemptedAt };
 }
@@ -93,9 +88,13 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     (!PART_SOURCES.has(s.id) || own.some((report) => report.sourceId === s.id)));
   const scoped = { ...snapshot, sources };
   const inEffect = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && evidenceInEffect(report, now);
-  const ownReports = byStrictness(own.map((report) => asWhole(report, city.name)));
+  const ownReports = byStrictness(own.map((report) => {
+    const whole = asWhole(report);
+    return { ...toCandidate(whole), status: isScopedBan(whole) ? "restricted" as const : whole.status, scope: "county" as const };
+  }));
   const ownActive = ownReports.filter(inEffect);
-  const covering = byStrictness(groups.covers.filter(inEffect));
+  const partial = new Set(groups.covers.filter((report) => report.scope === "part").map((report) => `${report.sourceId}|${report.scopeNote}`));
+  const covering = byStrictness(groups.covers.filter(inEffect).map(asWhole));
   const unclear = byStrictness(groups.unclear.filter(inEffect));
   const decided = decide(scoped, fips, row, groups.covers, now);
   // The county decision settles bans, clear reports and conflicts. Among other rules the strictest one leads.
@@ -105,11 +104,17 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const ownRow = ownReports.length ? decide(scoped, fips, row ?? covers, ownActive.length ? [ownActive[0]] : ownReports, now) : undefined;
   const outside = groups.outside.length ? decide(scoped, fips, row, groups.outside, now) : undefined;
 
+  // With no current county report, the county row itself stands for the first failed check.
+  const { sourceId: failed, sourceName = "", officialUrl = "", sourceFailedSince: since, lastAttemptedAt: tried } = decided;
+  const outages = [...(decided.sourceCheckFailed && failed && since && tried
+    ? [{ sourceId: failed, sourceName, officialUrl, sourceFailedSince: since, lastAttemptedAt: tried }] : []), ...(decided.sourceOutages ?? [])];
+
   const others: Mention[] = [];
   const answer = (basis: CityReport["basis"], from: CountyStatus, sentence: string, status = from.status): CityReport => {
-    const { scopeNote, note, checked, sourceId, sourceName, sourceUrl, officialUrl, sourceCheckFailed, sourceFailedSince, lastAttemptedAt } = from;
+    const { scopeNote, note, checked, since, expires, sourceId, sourceName, sourceUrl, officialUrl, sourceCheckFailed, sourceFailedSince, lastAttemptedAt } = from;
     return { fips, county: covers.county, state: covers.state, url: countyPath(fips), basis, status, sentence,
-      scopeNote, note, checked, sourceId, sourceName, sourceUrl, officialUrl, sourceCheckFailed, sourceFailedSince, lastAttemptedAt,
+      scopeNote, note, checked, since, expires, sourceId, sourceName, sourceUrl, officialUrl, sourceCheckFailed, sourceFailedSince, lastAttemptedAt,
+      sourceOutages: outages.length ? outages.filter((outage) => outage.sourceId !== sourceId) : undefined,
       // Only the county's own headline has a tracked change date.
       statusChangedAt: basis === "county" && row?.sourceId === from.sourceId ? from.statusChangedAt : undefined,
       others };
@@ -131,7 +136,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     if (outside && isBan(outside)) add(mention("outside the city", outside, outsideSentence(outside)));
   };
   /** A rule stored for part of a county keeps its own wording and scope. */
-  const coversSentence = (report: Report) => report.scope === "part"
+  const coversSentence = (report: Report) => partial.has(`${report.sourceId}|${report.scopeNote}`)
     ? `${report.label}${report.scopeNote && !report.label.includes(report.scopeNote) ? ` (${report.scopeNote})` : ""}`
     : statusSentence(decide(scoped, fips, row, [report], now));
   const coversRank = covers.conflict ? 0 : covers.status === "ban" ? 3 : lead ? strictness(lead) : 0;
@@ -185,9 +190,15 @@ function combine(reports: CityReport[]): CityReport[] {
   const [first] = reports;
   const same = reports.every((report) => report.basis === first.basis &&
     (first.basis === "none" || (first.basis !== "outside" && report.sourceId === first.sourceId && report.sentence === first.sentence)));
-  if (!same) return reports;
+  if (!same) {
+    // A rule stored for two of the city's counties is still one line.
+    const shown = new Set<string>();
+    return reports.map((report) => ({ ...report, others: report.others.filter(({ kind, sentence }) =>
+      !shown.has(`${kind}|${sentence}`) && Boolean(shown.add(`${kind}|${sentence}`))) }));
+  }
   const others = new Map(reports.flatMap((report) => report.others).map((other) => [`${other.kind}|${other.sentence}`, other]));
-  return [{ ...first, others: [...others.values()] }];
+  const outages = new Map(reports.flatMap((report) => report.sourceOutages ?? []).map((outage) => [outage.sourceId, outage]));
+  return [{ ...first, others: [...others.values()], sourceOutages: outages.size ? [...outages.values()] : undefined }];
 }
 
 export function cityAnswer(city: City, snapshotFor: (fips: string) => SnapshotData, now = Date.now()): CityAnswer {

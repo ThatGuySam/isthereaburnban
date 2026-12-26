@@ -2,16 +2,22 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import worker from "./index";
+import { cityAnswer } from "./city-answer";
 import { reach } from "./city-reach";
 import { COUNTY_BY_FIPS } from "./counties";
 import { SNAPSHOT_KEY } from "./env";
 import { shardKey } from "./places";
+import { statusFor } from "./lookup";
+import { mergeSources } from "./sources/merge";
+import { paPikeWebCad, parsePikeWebCad } from "./sources/pa/pike-webcad";
 import { SOURCES } from "./sources/registry";
+import { wiLocalStatuses } from "./sources/wi/local-status";
 
 const DAY = 86_400_000;
 const now = Date.now();
 const iso = (days) => new Date(now + days * DAY).toISOString();
 const places = JSON.parse(readFileSync("src/data/places.json", "utf8"));
+const linked = (link) => Array.isArray(link) ? link : link.places;
 const placeOf = (name, state) => places.find((p) => p.name === name && p.state === state);
 
 const report = (sourceId, scopeNote, label, over = {}) => ({
@@ -180,9 +186,9 @@ describe("city answers", () => {
     expect(split.html).not.toContain("Georgetown");
     const links = JSON.parse(readFileSync("src/data/order-places.json", "utf8"));
     const multi = places.find((p) => p.counties.length > 1 && Object.entries(links).some(([, scopes]) =>
-      Object.entries(scopes).some(([scope, ids]) => ids.includes(p.geoid) && !scope.includes("County"))));
-    const [sourceId, scopes] = Object.entries(links).find(([, scopes]) => Object.entries(scopes).some(([s, ids]) => ids.includes(multi.geoid) && !s.includes("County")));
-    const scope = Object.keys(scopes).find((s) => scopes[s].includes(multi.geoid));
+      Object.entries(scopes).some(([scope, link]) => linked(link).includes(p.geoid) && !scope.includes("County"))));
+    const [sourceId, scopes] = Object.entries(links).find(([, scopes]) => Object.entries(scopes).some(([s, link]) => linked(link).includes(multi.geoid) && !s.includes("County")));
+    const scope = Object.keys(scopes).find((s) => linked(scopes[s]).includes(multi.geoid));
     const own = await ask(multi.name, multi.state, [row(multi.counties[0], [report(sourceId, scope, "Permit required")])]);
     expect([own.word, own.sentence.startsWith(`${multi.name}: Permit required`)]).toEqual(["Limited", true]);
     expect(own.html).not.toContain("Depends");
@@ -255,7 +261,7 @@ describe("rules that cover a group of places", () => {
     const bend = report("or-bend-open-burning", "Bend city limits", "Yard-debris burning prohibited in Bend");
     const district = countyReport("or", "restricted", "Permit required");
     const got = await ask("Bend", "OR", [row(p.counties[0], [district, bend, air])]);
-    expect(got.sentence).toBe("Bend: Yard-debris burning prohibited in Bend");
+    expect(got.sentence).toBe("Yard-debris burning prohibited in Bend");
     expect(got.html).toContain("Permit required in Deschutes County, OR");
     expect(got.html).toContain("Might apply");
   });
@@ -303,11 +309,155 @@ describe("rules nobody has placed yet are shown, not dropped", () => {
   });
 });
 
+const shards = "abcdefghijklmnopqrstuvwxyz".split("").flatMap((k) => JSON.parse(readFileSync(`public/data/places/${k}.json`, "utf8")));
+const cityOf = (name, state) => {
+  const [, , , counties, , id] = shards.find((r) => r[0] === name && r[1] === state);
+  return { id, name, counties };
+};
+/** Any incorporated place, with or without a page. */
+const answerFor = (city, rows, at = now) => cityAnswer(city, () => ({ version: 1, generated: iso(0), changed: {}, sources: [],
+  counties: Object.fromEntries(rows.map((r) => [r.fips, r])) }), at);
+/** A local ban beside a county all-clear, the case that must never read as "no ban". */
+const besideAllClear = (city, state, local) => answerFor(city, [row(city.counties[0],
+  [countyReport(`${state.toLowerCase()}-county`, "none", "No county burn ban reported"), local])]);
+
+describe("a city's own ban is a Yes", () => {
+  test("bans read by the real Pike County parser", async () => {
+    const at = new Date("2026-11-25T20:00:00Z");
+    const page = readFileSync("src/worker/sources/pa/fixtures/local/pike-webcad.html", "utf8");
+    for (const [listed, name] of [["MILFORD BORO", "Milford"], ["MATAMORAS", "Matamoras"]]) {
+      const rows = await parsePikeWebCad(page.replace(/PALMYRA[^<]*/, listed), at);
+      const local = rows.find((r) => r.scopeNote === `${name} Borough in Pike County`);
+      expect(local?.status).toBe("ban");
+      const { snapshot } = mergeSources(null, [{ source: paPikeWebCad, rows, checked: at.toISOString() }], at);
+      const got = cityAnswer(cityOf(name, "PA"), () => snapshot, at.getTime());
+      expect([name, got.status]).toEqual([name, "ban"]);
+      expect(got.sentence).toContain(local.label);
+      // The county page still calls it limited.
+      expect(statusFor(snapshot, "42103", at.getTime()).status).toBe("restricted");
+    }
+  });
+
+  test("a ban read by the real Somerset parser", async () => {
+    const at = new Date("2026-11-25T06:00:00Z");
+    const page = readFileSync("src/worker/sources/wi/fixtures/somerset-permits.html", "utf8").replace("ae-visibility-hidden ", "")
+      .replace('class="has_ae_slider elementor-section elementor-inner-section elementor-element elementor-element-db31733',
+        'class="ae-visibility-hidden has_ae_slider elementor-section elementor-inner-section elementor-element elementor-element-db31733');
+    const district = wiLocalStatuses[1];
+    const rows = await district.parse(page, at);
+    const { snapshot } = mergeSources(null, [{ source: district.source, rows, checked: at.toISOString() }], at);
+    expect(cityAnswer(cityOf("Somerset", "WI"), () => snapshot, at.getTime()).status).toBe("ban");
+  });
+
+  test("shared orders and names that end in City are whole-city bans", () => {
+    for (const [name, state, source, scope] of [
+      ["Leadville", "CO", "co-lake-current", "City of Leadville and unincorporated Lake County"],
+      ["Castle Pines", "CO", "co-douglas-fire", "Douglas County Sheriff orders for unincorporated Douglas County, Larkspur and Castle Pines"],
+      ["Larkspur", "CO", "co-douglas-fire", "Douglas County Sheriff orders for unincorporated Douglas County, Larkspur and Castle Pines"],
+      ["Oil City", "PA", "pa-oil-city-burn-permit", "City of Oil City"],
+      ["Valley City", "ND", "nd-valley-city-open-burning", "City of Valley City"],
+      ["Fontana", "CA", "ca-san-bernardino-fire-divisions", "County Fire Division 1: All unincorporated West Valley areas, including the Cities of Fontana and Upland."],
+    ]) expect([name, besideAllClear(cityOf(name, state), state, report(source, scope, "Burn ban", { status: "ban" })).status]).toEqual([name, "ban"]);
+  });
+
+  test("a ban on one kind of burning stays Limited and says what it covers", () => {
+    const scope = "City of Auburn, residential open burning";
+    const got = besideAllClear(cityOf("Auburn", "CA"), "CA", report("ca-placer-burn-days", scope, "No-burn day", { status: "ban" }));
+    expect([got.status, got.sentence]).toEqual(["restricted", `Auburn: No-burn day (${scope})`]);
+  });
+
+  test("the city's name is not repeated", () => {
+    const got = besideAllClear(cityOf("Lincoln", "NE"), "NE", report("ne-lincoln-lancaster-air", "City of Lincoln, under Lincoln Municipal Code § 8.06.140", "Lincoln open-burning limits"));
+    expect(got.sentence).toBe("Lincoln open-burning limits");
+    const boston = besideAllClear(cityOf("Boston", "MA"), "MA", report("ma-residential-brush-burning", "Municipality of Boston, Suffolk County", "Residential brush burning prohibited"));
+    expect(boston.sentence).toBe("Boston: Residential brush burning prohibited");
+  });
+});
+
+describe("the text answer keeps what the county line would have said", () => {
+  test("weather alerts, dates, failed checks and short check times", async () => {
+    const failed = { id: "mn-olmsted-sheriff-orders", state: "MN", ok: false, checked: iso(-1), lastAttemptedAt: iso(0), lastSuccessfulAt: iso(-1),
+      failedSince: iso(0), counties: 0, bans: 0, mode: "positive-only", officialUrl: "https://example.gov/county-check" };
+    const own = { ...report("mn-olmsted-rochester-local-rule", "City of Rochester", "Open burning restricted"), since: "2026-01-02", expires: "2099-01-02", checked: "2099-01-01T21:07:36.985Z" };
+    const got = await ask("Rochester", "MN", [{ ...row("27109", [own]),
+      alerts: [{ event: "Red Flag Warning", ends: iso(1), expires: iso(1) }] }], [failed]);
+    expect(got.text).toContain("Limited: Rochester: Open burning restricted.");
+    expect(got.text).toContain("Effective 2026-01-02.");
+    expect(got.text).toContain("Expires 2099-01-02.");
+    expect(got.text).toContain("NWS fire weather: Red Flag Warning until");
+    expect(got.text).toContain("https://example.gov/county-check");
+    expect(got.text).toContain("checked 2099-01-01T21:07Z.");
+  });
+
+  test("a rule stored in both of a city's counties is listed once", () => {
+    const city = cityOf("Elizabeth City", "NC");
+    const zone = report("nc-new-zone", "Mapped burn zone", "Burn permit required");
+    const got = answerFor(city, city.counties.map((fips, i) => row(fips, [countyReport(`nc-${i}`, "restricted", `Rule ${i}`), zone])));
+    expect(got.reports.length).toBe(2);
+    expect(got.reports.flatMap((r) => r.others).filter((o) => o.kind === "might apply").length).toBe(1);
+  });
+});
+
+describe("no all-clear while a local ban might reach the city", () => {
+  const annArbor = cityOf("Ann Arbor", "MI");
+  test("changed scope text and unknown sources", () => {
+    for (const [source, scope] of [["mi-ann-arbor-open-burning", "City of Ann Arbor, Michigan"], ["mi-ann-arbor-open-burning", "Ann Arbor city limits"],
+      ["mi-new-source", "City of Ann Arbor"], ["mi-new-source", "Ann Arbor"], ["mi-new-source", "Unincorporated Washtenaw County and Ann Arbor"]]) {
+      const got = besideAllClear(annArbor, "MI", report(source, scope, "Burn ban in effect", { status: "ban" }));
+      expect([scope, got.status]).toEqual([scope, "unknown"]);
+      expect(got.reports[0].others.map((o) => [o.kind, o.status])).toEqual([["might apply", "ban"]]);
+      expect(got.reports[0].others[0].sentence).toContain("Burn ban in effect");
+    }
+  });
+
+  test("spelling differences do not hide an unlinked rule", () => {
+    for (const [name, state, scope] of [["St. Louis", "MO", "City of Saint Louis"], ["Boise City", "ID", "City of Boise"], ["Coeur d'Alene", "ID", "City of Coeur d’Alene"]])
+      expect([scope, besideAllClear(cityOf(name, state), state, report("new-source", scope, "Burn ban", { status: "ban" })).status]).toEqual([scope, "unknown"]);
+  });
+
+  test("a county that shares the city's name does not make an outside-the-city order the city's", () => {
+    expect(reach({ state: "CO", scope: "county", scopeNote: "Unincorporated Kiowa County", sourceId: "x" }, cityOf("Kiowa", "CO"))).toBe("outside");
+    expect(reach({ state: "CO", scope: "county", scopeNote: "Unincorporated Lake County and Leadville", sourceId: "x" }, cityOf("Leadville", "CO"))).toBe("unclear");
+  });
+});
+
+/** Reviewed: municipal wording with no link, and why. City pages show these reports as "might apply". */
+const NO_LINK_NEEDED = {
+  "City of Roseburg": "publisher name, linked as Roseburg city limits",
+  "City of Yachats": "publisher name, linked as Yachats city limits",
+  // Built from a list, so each town has its own entry in order-places.json.
+  "Town of ${name}": "Rhode Island towns, each linked by its full scope",
+  "Town of ${TOWN_NAMES[town] ?? town}": "New York Fire Towns, each linked by its full scope",
+  "Town of ${town.name}, permitted open burning": "Maine towns, each linked by its full scope",
+  "Municipality of ${town}, ${county.name}": "Massachusetts municipalities, each linked by its full scope",
+  // Page wording the parsers look for, not scopes.
+  "City of Roanoke open-burning guidance changed": "error text",
+  "City of New Prague Ordinance": "page wording",
+  "Neighbors who live inside Battle Creek city limits": "page wording",
+  "If you are located within Moscow city limits": "page wording",
+  "City of Lincoln": "map layer name, linked as Cities of Roseville, Rocklin and Lincoln",
+  "City of Rocklin": "map layer name, linked as Cities of Roseville, Rocklin and Lincoln",
+  "City of Roseville": "map layer name, linked as Cities of Roseville, Rocklin and Lincoln",
+  // Rules for land outside every city.
+  "Residential yard-debris burning outside city and town limits": "outside city limits",
+  "Red Lake County outside city limits": "outside city limits",
+  "Burning covered by Idaho's fire-safety permit rule outside city limits": "outside city limits",
+  // Borough agencies whose rule covers part of the borough.
+  "ak-juneau-woodsmoke-alert": "covers the Mendenhall Valley, part of Juneau",
+  "ak-haines-borough-nixle": "fire service areas in a borough with no city",
+  "ak-haines-fire-service-permit": "fire service areas in a borough with no city",
+  "ak-kodiak-road-burn-permit": "outside Kodiak city limits",
+  // Listed in the registry but never fetched, so they emit no reports.
+  "ne-mccook-fire-alerts": "not fetched",
+  "ne-waverly-fire-orders": "not fetched",
+  "or-hillsboro-open-burning": "not fetched",
+};
+
 describe("reviewed links from local reports to places", () => {
   const links = JSON.parse(readFileSync("src/data/order-places.json", "utf8"));
-  const shards = "abcdefghijklmnopqrstuvwxyz".split("").flatMap((k) => JSON.parse(readFileSync(`public/data/places/${k}.json`, "utf8")));
+  const coverage = JSON.parse(readFileSync("src/data/order-coverage.json", "utf8"));
   const byId = new Map(shards.map((r) => [r[5], r]));
-  const entries = Object.entries(links).flatMap(([source, scopes]) => Object.entries(scopes).map(([scope, ids]) => ({ source, scope, ids })));
+  const entries = Object.entries(links).flatMap(([source, scopes]) => Object.entries(scopes).map(([scope, link]) => ({ source, scope, ids: linked(link), limited: !Array.isArray(link) })));
 
   test("every link names a known source and a place in that source's state", () => {
     const sources = new Map(SOURCES.map((s) => [s.id, s]));
@@ -332,8 +482,43 @@ describe("reviewed links from local reports to places", () => {
     expect(problems).toEqual([]);
   });
 
+  test("a ban on any linked city answers Yes, or Limited when the link says so, and new scope text never hides it", () => {
+    const problems = entries.flatMap(({ source, scope, ids, limited }) => ids.flatMap((id) => {
+      const [name, state, , counties] = byId.get(id);
+      const city = { id, name, counties };
+      const ban = (scopeNote) => besideAllClear(city, state, report(source, scopeNote, "Burn ban", { status: "ban" }));
+      const changed = ban(`${scope} (2027 update)`);
+      const hidden = state !== "TX" && !JSON.stringify(changed).includes("2027 update");
+      return [...(ban(scope).status === (limited ? "restricted" : "ban") || (/ within /.test(scope) && ban(scope).status === "depends") ? [] : [`${source} "${scope}" answers ${ban(scope).status} for ${name}`]),
+        ...(changed.status === "none" || hidden ? [`${source} "${scope}" disappears for ${name} when its scope text changes`] : [])];
+    }));
+    expect(problems).toEqual([]);
+  });
+
+  test("every municipal rule in the source registry is linked or left out on purpose", () => {
+    const states = new Map(SOURCES.map((s) => [s.id, s.state]));
+    const known = [links, coverage].flatMap((table) => Object.entries(table).flatMap(([id, scopes]) => Object.keys(scopes).map((scope) => [states.get(id), scope])));
+    const municipal = /^(?:(?:Within (?:the )?)?(?:City|Cities|Towns?|Villages?|Borough|Townships?|Municipality) of [\p{Lu}$].*|\p{Lu}[\p{L}.'’ -]* (?:Borough|Township|townships|(?:city|town|village) limits))$/u;
+    const found = new Map();
+    for (const file of new Bun.Glob("src/worker/{sources,adapters}/**/*.{ts,json}").scanSync(".")) {
+      if (/test|fixtures|\.d\.ts/.test(file)) continue;
+      const text = readFileSync(file, "utf8");
+      const state = file.match(/\/sources\/([a-z]{2})\//)?.[1].toUpperCase();
+      // Publisher names, labels and page wording aren't scopes.
+      for (const [, key, , value] of text.matchAll(/(?:["']?(\w+)["']?\s*:\s*)?(["'`])((?:(?!\2)[^\n\\]){4,240})\2/g))
+        if (municipal.test(value) && !/^(?:sourceName|publisher|stack|label|note|error|title|text|marker|heading)$/.test(key ?? "") && !known.some(([st, scope]) => (!state || st === state) && scope.includes(value)))
+          found.set(value, file);
+    }
+    const missing = [
+      ...[...found].filter(([scope]) => !NO_LINK_NEEDED[scope]).map(([scope, file]) => `${file}: "${scope}"`),
+      ...SOURCES.filter((s) => s.scope === "part" && !links[s.id] && !coverage[s.id] && !NO_LINK_NEEDED[s.id] &&
+        /\b(?:City|Town|Village|Borough|Township|Municipality)\b/.test(s.sourceName)).map((s) => `source ${s.id} (${s.sourceName})`)];
+    if (missing.length) throw new Error(`No city link for:\n  ${missing.join("\n  ")}\nAdd the exact scopeNote to src/data/order-places.json with the city's Census place GEOID ` +
+      "(the last value in its public/data/places row), or with [] when it is no city's own rule. Rules for several places go in src/data/order-coverage.json. " +
+      "If it can't be linked, add it to NO_LINK_NEEDED in this test with the reason. See \"City pages\" in docs/fetchers.md.");
+  });
+
   test("every place in a reviewed area is real, in that state, and listed once", () => {
-    const coverage = JSON.parse(readFileSync("src/data/order-coverage.json", "utf8"));
     const sources = new Map(SOURCES.map((s) => [s.id, s]));
     const problems = Object.entries(coverage).flatMap(([source, scopes]) => Object.entries(scopes).flatMap(([scope, { covers = [], maybe = [] }]) => {
       const ids = [...covers, ...maybe];
