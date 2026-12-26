@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countyDecision } from "../../county-decision";
 import { countiesInState } from "../../counties";
 import { projectMapStatus } from "../../map-status";
@@ -74,7 +75,7 @@ test("NH fingerprints require review if the reported rule or affected streets ch
   await expect(parse(new Response(bytes), now)).rejects.toThrow("rule changed");
 });
 
-test("NH county-pass fixtures parse below 4 ms p95 thread CPU per publisher", async () => {
+test("NH county-pass fixtures parse below SPEED_LIMIT_MS p95 thread CPU per publisher", async () => {
   let slowest = { id: "", p95: 0 };
   for (const { source, parse, fixture } of entries) {
     const body = await file(fixture).arrayBuffer();
@@ -90,7 +91,7 @@ test("NH county-pass fixtures parse below 4 ms p95 thread CPU per publisher", as
     samples.sort((a, b) => a - b);
     const p95 = samples[Math.ceil(samples.length * 0.95) - 1];
     if (p95 > slowest.p95) slowest = { id: source.id, p95 };
-    expect(p95).toBeLessThan(4);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`NH county fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
 });

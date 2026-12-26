@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -110,7 +111,7 @@ test("NC air-quality hours change the activity-specific status without scheduled
   await expect(parseNcAirHours(await extractHtml(deq.replace("6 p.m.", "4 p.m.")), now)).rejects.toThrow("guidance changed");
 });
 
-test("NC parsers use well under 10 ms of thread CPU on publisher fixtures", async () => {
+test("NC parsers use well under SPEED_LIMIT_MS of thread CPU on publisher fixtures", async () => {
   for (const run of [
     async () => applyNcOrders(await springOrders(), new Date("2026-05-03T11:59:59Z")),
     async () => parseNcPermits(await extractHtml(statute), now),
@@ -125,6 +126,6 @@ test("NC parsers use well under 10 ms of thread CPU on publisher fixtures", asyn
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(5);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

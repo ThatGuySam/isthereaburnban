@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, spyOn, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -140,7 +141,7 @@ test("blocked Tennessee guidance keeps the reviewed statutory season and its loc
   }
 });
 
-test("the real Tennessee JSON, calendar and Hamilton bulletin parse below 4 ms p95 thread CPU", async () => {
+test("the real Tennessee JSON, calendar and Hamilton bulletin parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const parse = async () => {
     holdsAt();
     await seasonAt();
@@ -155,7 +156,7 @@ test("the real Tennessee JSON, calendar and Hamilton bulletin parse below 4 ms p
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Tennessee verifies the UT statute copy without resetting the review date or masking a changed rule", async () => {

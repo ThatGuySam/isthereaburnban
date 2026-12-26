@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -117,7 +118,7 @@ test("PA county lookup preserves scope, citations and unknowns through the sourc
   expect(transitions.filter(({ fips }) => fips !== "42025" && fips !== "42103")).toHaveLength(0);
 });
 
-test("PA county publishers parse real fixtures below 6 ms p95", async () => {
+test("PA county publishers parse real fixtures below SPEED_LIMIT_MS p95", async () => {
   const fixtures = [
     { source: paCarbonMunicipalStatus, rows: carbonRows },
     { source: paDepAirBasins, rows: airRows },
@@ -138,5 +139,5 @@ test("PA county publishers parse real fixtures below 6 ms p95", async () => {
     if (samples[37] > slowest.p95) slowest = { id: source.id, p95: samples[37] };
   }
   console.log(`PA county fixture parse p95 max ${slowest.p95.toFixed(3)} ms (${slowest.id})`);
-  expect(slowest.p95).toBeLessThan(6);
+  expect(slowest.p95).toBeLessThan(SPEED_LIMIT_MS);
 });

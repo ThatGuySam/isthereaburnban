@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { parseHtml } from "../lib/html";
@@ -64,5 +65,5 @@ test("Ohio parses its real statute fixture well within the Worker CPU budget", a
     samples.push(performance.now() - start);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[113]).toBeLessThan(5);
+  expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
 });

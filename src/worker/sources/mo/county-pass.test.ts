@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
@@ -113,7 +114,7 @@ test("new reports add county coverage without converting local decisions into co
   expect(snapshot.counties["29227"]).toBeUndefined();
 });
 
-test("each new Missouri source parses its fixture under 4 ms p95 thread CPU", async () => {
+test("each new Missouri source parses its fixture under SPEED_LIMIT_MS p95 thread CPU", async () => {
   const jobs = [
     { id: moCapeGirardeau.id, rows: () => parseCapeGirardeauDay(cape, now) },
     { id: moLakeOzark.id, rows: () => parseLakeOzarkDay(lake, now) },
@@ -130,6 +131,6 @@ test("each new Missouri source parses its fixture under 4 ms p95 thread CPU", as
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1], id).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1], id).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { extractHtml } from "../lib/html";
@@ -172,7 +173,7 @@ test("changed local wording or documents fail closed and seasonal rule edges fol
   expect(await macon(new Date("2027-05-01T04:00:00Z"))).toEqual([]);
 });
 
-test("each GA county fixture takes under 4 ms p95 thread CPU", async () => {
+test("each GA county fixture takes under SPEED_LIMIT_MS p95 thread CPU", async () => {
   const parsers = [
     ...permits.map(([program, body, at]) => [program, () => parsePermitCalendar(body, program, at)]),
     ["Hinesville form", async () => {
@@ -191,6 +192,6 @@ test("each GA county fixture takes under 4 ms p95 thread CPU", async () => {
       timings.push((user + system) / 1000);
     }
     timings.sort((a, b) => a - b);
-    expect(timings[37], name).toBeLessThan(4);
+    expect(timings[37], name).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

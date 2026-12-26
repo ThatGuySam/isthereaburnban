@@ -172,6 +172,26 @@ export type MapStatus = {
 
 export type PlaceStatus = BanStatus | "depends";
 
+type ReportSource = Pick<CountyStatus, "status" | "scopeNote" | "note" | "checked" | "since" | "expires" | "sourceId" | "sourceName" | "sourceUrl" | "officialUrl" |
+  "sourceCheckFailed" | "sourceFailedSince" | "lastAttemptedAt">;
+
+/** What one county's reports say about a city. */
+export type CityReport = ReportSource & {
+  fips: string;
+  state: string;
+  county: string;
+  url: string; // county page path
+  /** city = its own rule; county = a county, district or state report that covers the city; outside = normally only land outside city limits; none = nothing held */
+  basis: "city" | "county" | "outside" | "none";
+  sentence: string;
+  statusChangedAt?: string | null;
+  sourceOutages?: SourceOutage[];
+  others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report"; sentence: string })[];
+};
+
+/** A city's own answer. County rows can be headed by another town's order, so they can't stand in for it. */
+export type CityAnswer = { status: PlaceStatus; sentence: string; reports: CityReport[] };
+
 export type LookupResult = {
   answer: PlaceStatus;
   nextChangeAt?: number; // next known decision boundary, UTC epoch milliseconds
@@ -179,6 +199,8 @@ export type LookupResult = {
   query: { zip?: string; lat?: number; lon?: number; fips?: string; city?: string; state?: string; here?: true };
   /** set for city= lookups: the matched incorporated place and its page (or its county page when it has none) */
   place?: { name: string; state: string; url: string; counties: string[]; localRulesUrl?: string };
+  /** set for city= lookups: the answer for the city itself. `answer` repeats its status; `results` stays the county rows. */
+  city?: CityAnswer;
   /** true if a ZIP touches more than one county; UI should ask the user to pick */
   ambiguous: boolean;
   /** An approximate result contains county candidates pending confirmation. */

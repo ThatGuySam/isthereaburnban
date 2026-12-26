@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -96,7 +97,7 @@ test("Virginia's November restrictions stay scoped, overlap in two counties, and
   expect(stale.transitions).toEqual([]);
 });
 
-test("Virginia fixtures and the in-season calendar stay below 4 ms p95 thread CPU", async () => {
+test("Virginia fixtures and the in-season calendar stay below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const run = async () => {
     await statuteAt(spring);
     parseShenandoahAlerts(JSON.parse(park), today);
@@ -111,5 +112,5 @@ test("Virginia fixtures and the in-season calendar stay below 4 ms p95 thread CP
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

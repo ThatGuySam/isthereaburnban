@@ -1023,6 +1023,62 @@
               }
             }
           },
+          "city": {
+            "type": "object",
+            "description": "Set for city lookups. The answer for the city itself. County rows in `results` can be headed by another town's order, so quote this object for a city.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["ban", "restricted", "none", "unknown", "depends"]
+              },
+              "sentence": {
+                "type": "string"
+              },
+              "reports": {
+                "type": "array",
+                "description": "One entry for a single answer, or one per county when they differ.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fips": { "type": "string" },
+                    "state": { "type": "string" },
+                    "county": { "type": "string" },
+                    "url": { "type": "string" },
+                    "basis": {
+                      "type": "string",
+                      "enum": ["city", "county", "outside", "none"],
+                      "description": "city is the city's own rule. county is a county, district or state report that covers the city. outside covers only land outside city limits, or in Texas normally does. none means we hold nothing for the city."
+                    },
+                    "status": { "$ref": "#/components/schemas/BanStatus" },
+                    "sentence": { "type": "string" },
+                    "scopeNote": { "type": "string" },
+                    "note": { "type": "string" },
+                    "checked": { "type": ["string", "null"] },
+                    "since": { "type": ["string", "null"], "description": "Effective date, if the source gives one." },
+                    "expires": { "type": ["string", "null"] },
+                    "statusChangedAt": { "type": ["string", "null"], "format": "date-time", "description": "Set only when the county's headline report answers for the city." },
+                    "sourceId": { "type": "string" },
+                    "sourceName": { "type": "string" },
+                    "sourceUrl": { "type": "string" },
+                    "officialUrl": { "type": "string" },
+                    "sourceCheckFailed": { "type": "boolean", "const": true },
+                    "sourceFailedSince": { "type": "string", "format": "date-time" },
+                    "lastAttemptedAt": { "type": "string", "format": "date-time" },
+                    "sourceOutages": {
+                      "type": "array",
+                      "description": "Other sources for this county that could not be checked.",
+                      "items": { "$ref": "#/components/schemas/SourceOutage" }
+                    },
+                    "others": {
+                      "type": "array",
+                      "description": "Other reports, labeled as also applying, possibly applying, or covering land outside the city.",
+                      "items": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "answer": {
             "type": "string",
             "enum": [

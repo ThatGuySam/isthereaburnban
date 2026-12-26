@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -120,6 +121,6 @@ for (const [source, parse] of fixtures) {
       samples.push(performance.now() - started);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }

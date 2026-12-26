@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { parseTennesseeAirQuality, tnAirQualityPermitHolds } from "./air-quality";
 
@@ -47,7 +48,7 @@ test("Knox requires a flagged Action Day and quiet forecasts give no clearance",
   expect(() => parseTennesseeAirQuality(orange.replace("Unhealthy for Sensitive Groups", "New code"), duringOrange)).toThrow("unexpected forecast");
 });
 
-test("Tennessee AirNow forecasts parse below 4 ms p95 thread CPU", () => {
+test("Tennessee AirNow forecasts parse below SPEED_LIMIT_MS p95 thread CPU", () => {
   const check = () => parseTennesseeAirQuality(orange, duringOrange);
   for (let i = 0; i < 10; i++) check();
   const samples = [];
@@ -58,5 +59,5 @@ test("Tennessee AirNow forecasts parse below 4 ms p95 thread CPU", () => {
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
@@ -187,7 +188,7 @@ test("Idaho permit rules are recurring, check changed evidence, and honor local 
     .rejects.toThrow("reviewed local burning rule changed");
 });
 
-test("Idaho county fixture parsing stays below 5 ms p95 thread CPU per publisher", async () => {
+test("Idaho county fixture parsing stays below SPEED_LIMIT_MS p95 thread CPU per publisher", async () => {
   const sampleTime = new Map([
     ["id-elmore-county-orders", summer], ["id-gem-fire-2-orders", summer],
     ["id-washington-season", summer], ["id-franklin-permit-season", summer],
@@ -205,7 +206,7 @@ test("Idaho county fixture parsing stays below 5 ms p95 thread CPU per publisher
     }
     const ms = samples.sort((a, b) => a - b)[56];
     if (ms > slowest.ms) slowest = { id: source.id, ms };
-    expect(ms).toBeLessThan(5);
+    expect(ms).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`ID county fixture parse p95 max ${slowest.ms.toFixed(3)} ms thread CPU (${slowest.id})`);
 });

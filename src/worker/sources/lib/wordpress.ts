@@ -34,11 +34,46 @@ export function parseWpPage(data: unknown, expected: PageIdentity) {
   return { html: page.data.content.rendered, modified: stamp.endsWith("Z") ? stamp : `${stamp}Z` };
 }
 
-/** Extract a published page or post's blocks and reject updates dated after this check. */
+// The REST response can carry raw Divi shortcodes, with typographic quotes around their settings.
+const DIVI_TAG = /\[(\/?)(et_pb_[a-z0-9_]+)([^\]]*)\]/gi;
+const DIVI_QUOTE = `(?:["'“”″]|&quot;|&#(?:34|39|8220|8221|8243);)`;
+const DIVI_DISABLED = new RegExp(`\\sdisabled=${DIVI_QUOTE}on${DIVI_QUOTE}`, "i");
+
+/**
+ * Drop Divi sections, rows and modules the publisher switched off (`disabled="on"`). REST still
+ * returns their text, but visitors never see it. `disabled_on` only hides a block by screen size.
+ */
+export function withoutDisabledDiviBlocks(html: string): string {
+  let visible = "";
+  let from = 0;
+  let disabled = "";
+  let depth = 0;
+  for (const match of html.matchAll(DIVI_TAG)) {
+    const [token, close, name, settings] = match;
+    const end = match.index + token.length;
+    const selfClosing = settings.trimEnd().endsWith("/");
+    if (!depth) {
+      if (close || !DIVI_DISABLED.test(settings)) continue;
+      visible += html.slice(from, match.index);
+      from = end;
+      if (selfClosing) continue;
+      disabled = name;
+      depth = 1;
+    } else if (name === disabled && !selfClosing) {
+      depth += close ? -1 : 1;
+      if (!depth) from = end;
+    }
+  }
+  // Without the end marker we can't tell which notices are still showing.
+  if (depth) throw new Error(`Unclosed disabled Divi block: ${disabled}`);
+  return visible + html.slice(from);
+}
+
+/** Extract a published page or post's visible blocks and reject updates dated after this check. */
 export async function parseWpPageBlocks(data: unknown, expected: PageIdentity, now: Date) {
   const { html, modified } = parseWpPage(data, expected);
   if (Date.parse(modified) > now.getTime()) throw new Error(`Future WordPress page update: ${expected.url}`);
-  return { blocks: (await extractHtml(html)).blocks, modified };
+  return { blocks: (await extractHtml(withoutDisabledDiviBlocks(html))).blocks, modified };
 }
 
 /** Require exactly the pages requested from a REST collection and return them in request order. */

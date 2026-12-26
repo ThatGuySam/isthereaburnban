@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
@@ -92,7 +93,7 @@ test("Lincoln-Lancaster rejects changed rules and missing jurisdiction headings"
   }
 });
 
-test("Nebraska source fixtures stay below 4 ms p95 thread CPU", async () => {
+test("Nebraska source fixtures stay below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const parse of [() => parseNeOpenBurning(statute, now), () => parseNeLincolnAir(lincolnAir, now)]) {
     for (let i = 0; i < 10; i++) await parse();
     const samples = [];
@@ -103,6 +104,6 @@ test("Nebraska source fixtures stay below 4 ms p95 thread CPU", async () => {
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

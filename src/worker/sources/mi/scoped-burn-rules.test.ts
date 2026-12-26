@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -62,7 +63,7 @@ test("reviewed seasonal dates and changed publisher evidence gate standing local
     .rejects.toThrow("rule changed");
 });
 
-test("each scoped Michigan standing rule parses its fixture below 6 ms p95", async () => {
+test("each scoped Michigan standing rule parses its fixture below SPEED_LIMIT_MS p95", async () => {
   let maximum = 0;
   for (const { run } of reviewed) {
     await run();
@@ -76,5 +77,5 @@ test("each scoped Michigan standing rule parses its fixture below 6 ms p95", asy
     maximum = Math.max(maximum, timings.sort((a, b) => a - b)[18]);
   }
   console.log(`MI scoped rule fixture p95 max ${maximum.toFixed(3)} ms`);
-  expect(maximum).toBeLessThan(6);
+  expect(maximum).toBeLessThan(SPEED_LIMIT_MS);
 });

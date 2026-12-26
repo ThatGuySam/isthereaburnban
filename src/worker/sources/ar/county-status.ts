@@ -45,13 +45,13 @@ function rows(meta: Publisher, now: Date, decision: Decision): CountyStatus[] {
 
 type ReadStatus = (now: Date) => Promise<CountyStatus[]>;
 function statusSource(meta: Publisher, read: ReadStatus, {
-  full = false, keepRowLinks = false, cadence = CADENCE, staleMs = 18 * HOUR,
-}: { full?: boolean; keepRowLinks?: boolean; cadence?: ActiveSource["cadence"]; staleMs?: number } = {}): ActiveSource {
+  full = false, keepRowLinks = false, cadence = CADENCE, staleMs = 18 * HOUR, pollGroup,
+}: { full?: boolean; keepRowLinks?: boolean; cadence?: ActiveSource["cadence"]; staleMs?: number; pollGroup?: string } = {}): ActiveSource {
   const { county: _county, fips, ...source } = meta;
   return {
     ...source, mode: full ? "full" : "positive-only", coverage: meta.scope === "county" ? "live" : "restrictions",
     ...(full ? { expectedFips: [fips] } : { reportingFips: [fips] }),
-    cadence, staleMs, keepRowLinks,
+    cadence, staleMs, keepRowLinks, pollGroup,
     async fetch({ now }) { return { rows: await read(now) }; },
   };
 }
@@ -155,6 +155,7 @@ const MILLER = publisher("Miller", "WordPress / Divi REST", "Miller County Gover
   sourceUrl: wpRestUrl(MILLER_SITE, "pages/820", { _fields: "id,status,link,modified_gmt,content" }),
 });
 
+/** A notice switched off in the page builder is not a lift order. It returns no rows, so the answer is unknown. */
 export async function parseMillerStatus(input: unknown, now: Date) {
   const { blocks, modified } = await parseWpPageBlocks(input, { id: 820, url: MILLER_SITE }, now);
   const notices = blocks.filter(({ tag, text }) => tag === "p" && /^Miller County\b.*\bburn ban\b/i.test(text));
@@ -173,7 +174,7 @@ export async function parseMillerStatus(input: unknown, now: Date) {
 export const arMillerStatus = statusSource(MILLER, async (now) => {
   const text = await getText(MILLER.sourceUrl, { headers: { accept: "application/json" }, attempts: 1, maxBytes: 150_000 });
   return parseMillerStatus(JSON.parse(text), now);
-});
+}, { cadence: { kind: "hourly" }, pollGroup: "hourly-fire-status" }); // Hourly, so a switched-off banner stops showing as a ban soon after.
 
 const UNION = publisher("Union", "County site / HTML", "Union County Government", "https://www.unioncountyar.gov/");
 

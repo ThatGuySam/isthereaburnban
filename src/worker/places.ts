@@ -1,13 +1,13 @@
 // City -> counties for the API and MCP (?city=Tulsa&state=OK).
 // Reads the lookup shards written by scripts/build-places.ts (public/data/places/<letter>.json), which list
-// every incorporated place, most populous first: [name, state, page path, county FIPS[], primary county name].
+// every incorporated place, most populous first: [name, state, page path, county FIPS[], primary county name, Census GEOID].
 import { countySlug } from "../shared/slug";
 import { STATE_BY_ABBR } from "../shared/states-fips";
 import type { Env } from "./env";
 import { LookupError } from "./lookup";
 
-export type PlaceRow = [name: string, state: string, path: string, counties: string[], county: string];
-export type PlaceMatch = { name: string; state: string; url: string; counties: string[] };
+export type PlaceRow = [name: string, state: string, path: string, counties: string[], county: string, geoid: string];
+export type PlaceMatch = { name: string; state: string; url: string; counties: string[]; geoid: string };
 
 /** "St. Louis" -> "st louis", "Oklahoma-City" -> "oklahoma city", "Saint Louis" -> "st louis". */
 export function placeKey(s: string): string {
@@ -41,8 +41,8 @@ export function matchPlace(rows: PlaceRow[], city: string, state?: string): Plac
     throw new LookupError(`"${city}" matches places in ${states.length} states (${states.join(", ")}); add state=XX`, 400);
   }
   // Rows are sorted by population, so a repeated name (Pewaukee city and village) resolves to the larger one.
-  const [name, s, url, counties] = hits[0];
-  return { name, state: s, url, counties };
+  const [name, s, url, counties, , geoid] = hits[0];
+  return { name, state: s, url, counties, geoid };
 }
 
 export async function resolveCity(env: Env, city: string, state?: string): Promise<PlaceMatch> {

@@ -41,6 +41,30 @@ Give each town, city, fire or air district, tribal authority, or land manager a 
 
 Use `reportingFips` for a positive-only source with a verified county footprint so an outage can appear on those county results, including before a first successful poll. A reviewed statutory fallback keeps its own review dates and local validity window. The last live check remains separate, and a confirmed change in the publisher's rule suspends the fallback pending verification.
 
+### City pages
+
+A city page never borrows a county row, because that row can be headed by another town's order. `src/worker/city-answer.ts` picks from the city's own rule and the reports that cover it. The stricter one leads and the other is listed beside it. Every active report that could reach the city is shown.
+
+- **One city's rule.** Add its exact `scopeNote` and Census place GEOID to `src/data/order-places.json`. Use an empty list for an area you have checked is no city's own rule, such as a civil town or a park. A civil town or township is not a Census place, even when a city shares the name. A ban linked this way shows the city as Yes. When it covers one kind of burning or part of the city, write `{"places": [...], "limited": true}` so the city shows Limited.
+- **A rule for several places, a district or a town with villages in it.** Add it to `src/data/order-coverage.json`. `covers` lists the places inside. `maybe` lists places partly inside, or villages in a town the rule names. `complete` means every other place is outside. `prohibits` means the rule bars that burning, so it leads over a permit rule. `limited` works the same as for one city. Use the agency's own list, law or map.
+- **New local sources need an entry.** `src/worker/city-answer.test.ts` fails when a source names a municipality that has none, and says what to add. If a publisher changes its scope text, the city shows Unsure with the report until the new text is linked.
+- **Anything else** is shown as "might apply". `src/worker/city-reach.ts` hides a report only when it is linked to other places, names another incorporated place in the same county (`src/data/county-places.json`), leaves this city out by name, or covers only unincorporated land.
+
+The reviewed areas come from these pages, opened December 26, 2026.
+
+| Rule | Where the places come from |
+| --- | --- |
+| California air districts | [CARB air district boundaries](https://services6.arcgis.com/x7ftScCDR8g2kVFB/arcgis/rest/services/Air_District_WFL1/FeatureServer) laid over Census place boundaries. A place with at least 95% of its land inside is covered. |
+| Oregon DEQ zones | [DEQ's domestic burning map](https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Domestic_v5/FeatureServer/0), laid over Census place boundaries the same way. |
+| Washington urban growth areas | [WAC 173-425-040](https://app.leg.wa.gov/wac/default.aspx?cite=173-425-040) bars this burning in urban growth areas, and [RCW 36.70A.110](https://app.leg.wa.gov/rcw/default.aspx?cite=36.70A.110) puts every city in a planning county inside one. NWCAA, ORCAA, Benton Clean Air, Grant County and Ecology publish their own lists. |
+| Yakima Regional Clean Air | The agency covers Yakima County outside Yakama Nation land. Harrah, Toppenish and Wapato stay "might apply". |
+| Pennsylvania air basins | [25 Pa. Code § 121.1](https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/025/chapter121/s121.1.html). Lower Beaver Valley is all of Beaver County except a list. Several names on the lists are townships, not the borough of the same name. |
+| St. Louis metro yard waste | 10 CSR 10-6.045 limits this burning to areas outside incorporated municipalities. |
+| Unified Fire Authority | Its list of communities, which leaves out Sandy, Murray and West Jordan. |
+| New York, Michigan and Connecticut towns | Census town and village boundaries, to find villages inside a named town. |
+
+Texas county burn bans normally apply only outside city limits. The state's list gives a yes or no for each county and doesn't say which orders are disaster declarations, so the city page says "normally" and never answers Yes or No from one.
+
 ### Stack groups
 
 | Inventory stack or shape | Shared helper | Sources and use |
@@ -118,7 +142,7 @@ For a new environment, create the configured queue first with `bunx wrangler que
 
 A full 51-area rebuild uses 53 KV writes in the queue tests, one per state plus the national projection and catalog. A single dirty state uses three writes. Unchanged hours use zero snapshot writes. At 53 writes each hour for 30 days, the publication baseline would be 38,160 writes before retries and operational writes, against 1 million writes included monthly on Workers Paid across the account. [KV pricing](https://developers.cloudflare.com/kv/platform/pricing/)
 
-`bun run bench:sources` reports fixture parsing, legacy aggregate CPU, the highest state merge and cold-read p95, and a full rebuild summed across individual jobs. The regression test caps the 120-source fixture at 4 ms p95 per state merge and 2 ms p95 per shard read. The timings exclude Cloudflare binding and runtime overhead. National API and MCP pages default to 50 reports with a maximum of 100. Benchmarks report cold page reads and the largest combined encoded state row. The D1 row limit is 2 MB. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [KV limits](https://developers.cloudflare.com/kv/platform/limits/) · [Queues limits](https://developers.cloudflare.com/queues/platform/limits/) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+`bun run bench:sources` reports fixture parsing, legacy aggregate CPU, the highest state merge and cold-read p95, and a full rebuild summed across individual jobs. Every timing test shares one hard limit, `SPEED_LIMIT_MS` in `scripts/speed-limit.ts`, set to 100 ms p95. It catches code that became much slower and ignores small differences between machines. Use the benchmark report to compare commits. The timings exclude Cloudflare binding and runtime overhead. National API and MCP pages default to 50 reports with a maximum of 100. Benchmarks report cold page reads and the largest combined encoded state row. The D1 row limit is 2 MB. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [KV limits](https://developers.cloudflare.com/kv/platform/limits/) · [Queues limits](https://developers.cloudflare.com/queues/platform/limits/) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 
 The v1 compatibility data reflect the cutover point. Rolling back to a v1-only Worker after new source heads have been written requires reconciling those D1 heads with their older KV payloads and preserving notification claims.
 

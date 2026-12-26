@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -68,7 +69,7 @@ test("standing rules mark all five counties restricted and preserve local no-bur
     .rejects.toThrow("reviewed open-burning guidance changed");
 });
 
-test("Hawaiʻi fixtures stay below 4 ms p95 thread CPU", async () => {
+test("Hawaiʻi fixtures stay below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const parse of [parseNotices, parseRules]) {
     for (let i = 0; i < 10; i++) await parse();
     const samples = [];
@@ -79,6 +80,6 @@ test("Hawaiʻi fixtures stay below 4 ms p95 thread CPU", async () => {
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });
