@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { mergeSources } from "../merge";
@@ -68,7 +69,7 @@ test("MassDEP rejects a wrong feed, mismatched dates, unmapped geography, and un
     .rejects.toThrow("unrecognized permit decision");
 });
 
-test("MassDEP RSS and embedded advisory parse below 5 ms p95 thread CPU", async () => {
+test("MassDEP RSS and embedded advisory parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (let index = 0; index < 15; index++) await parse(statewide);
   const samples = [];
   for (let index = 0; index < 60; index++) {
@@ -78,5 +79,5 @@ test("MassDEP RSS and embedded advisory parse below 5 ms p95 thread CPU", async 
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(5);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

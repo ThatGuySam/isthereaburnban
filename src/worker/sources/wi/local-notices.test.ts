@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { civicPlusNewsFlashArticle } from "../lib/civicplus";
 import { parseMenomoneeNotices, parseVernonNotices } from "./local-notices";
@@ -67,7 +68,7 @@ test("a dated active CivicPlus notice needs explicit authorization and village s
   expect(await parseMenomoneeNotices(feed, captured, readUnexpected)).toEqual([]);
 });
 
-test("notice fixture parsing stays below 5 ms p95", async () => {
+test("notice fixture parsing stays below SPEED_LIMIT_MS p95", async () => {
   const samples = [];
   for (let i = 0; i < 80; i++) {
     const start = performance.now();
@@ -77,5 +78,5 @@ test("notice fixture parsing stays below 5 ms p95", async () => {
     samples.push(performance.now() - start);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[75]).toBeLessThan(5);
+  expect(samples[75]).toBeLessThan(SPEED_LIMIT_MS);
 });

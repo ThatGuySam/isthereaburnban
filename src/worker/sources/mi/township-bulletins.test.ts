@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -40,7 +41,7 @@ test("a lift or hidden notice adds no permissive row and future or changed asser
   await expect(spencer.parse(spencerHtml.replace('data-elementor-id="319"', 'data-elementor-id="1"'), now)).rejects.toThrow("status section");
 });
 
-test("Elementor township bulletin fixture parses stay below 5 ms p95", async () => {
+test("Elementor township bulletin fixture parses stay below SPEED_LIMIT_MS p95", async () => {
   for (const [publisher, html] of [[spencer, spencerHtml], [vernon, vernonHtml]]) {
     await publisher.parse(html, now);
     const times = [];
@@ -49,6 +50,6 @@ test("Elementor township bulletin fixture parses stay below 5 ms p95", async () 
       await publisher.parse(html, now);
       times.push(performance.now() - start);
     }
-    expect(times.sort((a, b) => a - b)[28]).toBeLessThan(5);
+    expect(times.sort((a, b) => a - b)[28]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

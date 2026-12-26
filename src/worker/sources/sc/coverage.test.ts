@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { mergeSources } from "../merge";
 import { scAirQuality, parseScAirQuality } from "./air-quality";
 import { scfcDebris, parseScfcDebris } from "./debris";
@@ -86,7 +87,7 @@ test("the construction rule uses inclusive ozone dates and Eastern clock changes
   await expect(parseScAirQuality(new Response("%PDF-changed"), captured)).rejects.toThrow("PDF changed");
 });
 
-test("SCFC fixture parsing and the DES PDF calendar stay below 5 ms p95", async () => {
+test("SCFC fixture parsing and the DES PDF calendar stay below SPEED_LIMIT_MS p95", async () => {
   const run = async () => {
     parseBatch();
     parseScfcDebris(closed, captured, lookup);
@@ -100,5 +101,5 @@ test("SCFC fixture parsing and the DES PDF calendar stay below 5 ms p95", async 
     timings.push(performance.now() - start);
   }
   timings.sort((a, b) => a - b);
-  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(5);
+  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { manualPdf } from "../lib/pdf";
 import { countyDecision } from "../../county-decision";
 import { mergeSources } from "../merge";
@@ -137,7 +138,7 @@ test("a newer city lift displaces the Nashville ban and an old reminder expires"
   expect(() => parseNashvilleAlerts({ ...nashville, meta: { sections: [{ id: 42 }] } }, captured)).toThrow("section");
 });
 
-test("each Arkansas county status and rule fixture parses under 4 ms p95 thread CPU", async () => {
+test("each Arkansas county status and rule fixture parses under SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const [source, read] of [...pollers, ...ruleFixtures]) {
     for (let i = 0; i < 8; i++) await read();
     const times: number[] = [];
@@ -149,7 +150,7 @@ test("each Arkansas county status and rule fixture parses under 4 ms p95 thread 
     }
     times.sort((left, right) => left - right);
     const p95 = times[Math.ceil(times.length * 0.95) - 1];
-    if (p95 >= 4) throw new Error(`${source.id} used ${p95.toFixed(2)} ms CPU p95`);
+    if (p95 >= SPEED_LIMIT_MS) throw new Error(`${source.id} used ${p95.toFixed(2)} ms CPU p95`);
   }
 });
 

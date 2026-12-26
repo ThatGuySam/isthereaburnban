@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { ia, parse as parseState } from "../../adapters/ia";
 import { countyDecision } from "../../county-decision";
@@ -102,7 +103,7 @@ test("reviewed Iowa rule fixtures fit the source CPU budget", async () => {
     }
     samples.sort((a, b) => a - b);
     const p95 = samples[37];
-    if (p95 >= 5) throw new Error(`${source.id} fixture used ${p95.toFixed(2)} ms CPU p95`);
+    if (p95 >= SPEED_LIMIT_MS) throw new Error(`${source.id} fixture used ${p95.toFixed(2)} ms CPU p95`);
   }
 });
 

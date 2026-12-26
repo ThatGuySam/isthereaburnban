@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { ia, parse as parseState } from "../../adapters/ia";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
@@ -93,6 +94,6 @@ test("Iowa county bulletin fixture parsers are well below the Worker CPU budget"
       samples.push((user + system) / 1_000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[37]).toBeLessThan(5);
+    expect(samples[37]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

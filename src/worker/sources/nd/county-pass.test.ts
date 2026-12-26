@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -151,7 +152,7 @@ test("ND county pass replay adds only scoped restrictions to previously unknown 
   expect(counties.filter(({ fips }) => statusAt(after, fips).status === "unknown")).toHaveLength(16);
 });
 
-test("ND county fixture parsing stays below 5 ms p95 thread CPU", async () => {
+test("ND county fixture parsing stays below SPEED_LIMIT_MS p95 thread CPU", async () => {
   let slowest = { id: "", elapsed: 0 };
   for (const { source, parse } of [...bulletinFixtures, ...standingFixtures]) {
     for (let i = 0; i < 10; i++) await parse();
@@ -166,7 +167,7 @@ test("ND county fixture parsing stays below 5 ms p95 thread CPU", async () => {
     if (elapsed > slowest.elapsed) slowest = { id: source.id, elapsed };
   }
   console.log(`ND county fixture parse p95 max ${slowest.elapsed.toFixed(3)} ms thread CPU (${slowest.id})`);
-  expect(slowest.elapsed).toBeLessThan(5);
+  expect(slowest.elapsed).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Bowman requires the reviewed replacement and a current weather trigger", async () => {

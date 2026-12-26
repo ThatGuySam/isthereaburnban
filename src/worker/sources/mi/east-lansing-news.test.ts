@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { parseEastLansingFireNotices } from "./east-lansing-news";
 
@@ -49,12 +50,12 @@ test("the latest visible lift clears the city source", async () => {
   )).toEqual([]);
 });
 
-test("the live CivicPlus feed and active issue replay parse below 5 ms p95", async () => {
+test("the live CivicPlus feed and active issue replay parse below SPEED_LIMIT_MS p95", async () => {
   const timings = [];
   for (let i = 0; i < 22; i++) {
     const start = performance.now();
     await parseEastLansingFireNotices(listed, now, async () => article);
     timings.push(performance.now() - start);
   }
-  expect(timings.sort((a, b) => a - b)[20]).toBeLessThan(5);
+  expect(timings.sort((a, b) => a - b)[20]).toBeLessThan(SPEED_LIMIT_MS);
 });

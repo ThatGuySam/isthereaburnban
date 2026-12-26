@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState, STATE_DIR_BY_ABBR } from "../../counties";
 import { mergeSources } from "../merge";
@@ -88,7 +89,7 @@ test("Missed polls expire Massachusetts calendar rows without producing an all-c
   expect(expired.transitions).toEqual([]);
 });
 
-test("Massachusetts WordPress and calendar fixture parses below 4 ms p95 thread CPU", async () => {
+test("Massachusetts WordPress and calendar fixture parses below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const inSeason = new Date("2027-04-15T14:00:00Z");
   for (let index = 0; index < 15; index++) await parse(inSeason);
   const samples = [];
@@ -99,5 +100,5 @@ test("Massachusetts WordPress and calendar fixture parses below 4 ms p95 thread 
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

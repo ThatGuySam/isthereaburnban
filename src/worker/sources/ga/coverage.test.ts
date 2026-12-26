@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -100,7 +101,7 @@ test("Gwinnett's explicit no-burn decision stays scoped and survives alongside t
   });
 });
 
-test("Georgia fixture extraction and mapping p95 is under 5 ms for each source", async () => {
+test("Georgia fixture extraction and mapping p95 is under SPEED_LIMIT_MS for each source", async () => {
   const jobs = [
     async () => parseGwinnett(await extractHtml(gwinnett), decisionDay),
     async () => parseEpdSeasonal(await extractHtml(nonSummer), captured, "nonSummer"),
@@ -115,6 +116,6 @@ test("Georgia fixture extraction and mapping p95 is under 5 ms for each source",
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

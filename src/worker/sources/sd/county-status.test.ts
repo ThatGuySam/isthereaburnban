@@ -1,5 +1,6 @@
 // @ts-expect-error Bun provides the test module at runtime.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { SOURCES } from "../registry";
 import { davisonBurnStatus, sdCountyBulletins, spinkBurnStatus, sullyBurnStatus, yanktonBurnStatus } from "./county-status";
@@ -77,7 +78,7 @@ test("Sully preserves the partial scope during an emergency and never converts a
     .toMatchObject([{ status: "ban", scope: "part", scopeNote: "Sully County outside municipalities and planned unit developments" }]);
 });
 
-test("SD county bulletin fixtures parse below 4 ms p95 thread CPU", async () => {
+test("SD county bulletin fixtures parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const { source, parse } of sdCountyBulletins) {
     const run = () => parse(new Response(fixtures[source.id]), captured);
     for (let i = 0; i < 5; i++) await run();
@@ -88,6 +89,6 @@ test("SD county bulletin fixtures parse below 4 ms p95 thread CPU", async () => 
       const { user, system } = process.threadCpuUsage(start);
       samples.push((user + system) / 1_000);
     }
-    expect(samples.sort((a, b) => a - b)[28]).toBeLessThan(4);
+    expect(samples.sort((a, b) => a - b)[28]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

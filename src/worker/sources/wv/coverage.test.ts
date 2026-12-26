@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { mergeSources } from "../merge";
@@ -65,7 +66,7 @@ test("the daily restriction starts and expires without alerts or inferred all-cl
   expect(after.transitions).toEqual([]);
 });
 
-test("the Forestry fixture and county projection use less than 4 ms p95 thread CPU", async () => {
+test("the Forestry fixture and county projection use less than SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (let i = 0; i < 15; i++) await rowsAt(captured);
   const samples = [];
   for (let i = 0; i < 60; i++) {
@@ -75,5 +76,5 @@ test("the Forestry fixture and county projection use less than 4 ms p95 thread C
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });
