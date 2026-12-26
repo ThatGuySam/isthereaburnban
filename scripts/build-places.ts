@@ -235,7 +235,7 @@ writeFileSync("src/data/places.json", JSON.stringify(out));
 writeFileSync("src/data/places-states.json", JSON.stringify([...new Set(out.map(({ state }) => state))]) + "\n");
 
 // Lookup shards for every incorporated place, by first letter: public/data/places/t.json
-//   [name, state, page path, county FIPS[], primary county name]
+//   [name, state, page path, county FIPS[], primary county name, Census place GEOID]
 // Used by the /us/ type-ahead and the city= API. Places without a page point at their county page.
 const slugOf = new Map(out.map((p) => [p.geoid, p.slug]));
 const shards = new Map<string, unknown[][]>();
@@ -245,7 +245,7 @@ for (const p of all.sort((a, b) => b.pop - a.pop)) {
   const st = p.state.toLowerCase();
   const primary = countyByFips.get(p.counties[0])!;
   const path = p.page ? `/us/${st}/city/${slugOf.get(p.geoid)}/` : `/us/${st}/${primary.slug}/`;
-  (shards.get(k) ?? shards.set(k, []).get(k)!).push([p.name, p.state, path, p.counties, primary.name]);
+  (shards.get(k) ?? shards.set(k, []).get(k)!).push([p.name, p.state, path, p.counties, primary.name, p.geoid]);
 }
 rmSync("public/data/places", { recursive: true, force: true });
 mkdirSync("public/data/places", { recursive: true });
