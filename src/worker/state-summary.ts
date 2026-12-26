@@ -2,7 +2,7 @@
 import { sourceDropDeadline } from "../shared/evidence";
 import { escapeHtml, stateTimeZone } from "../shared/render";
 import type { CountyStatus, SourceHealth } from "../shared/types";
-import { countyPath } from "./counties";
+import { countiesInState, countyPath } from "./counties";
 
 export type StateBans = { counties: CountyStatus[]; sources: SourceHealth[]; unknownCount?: number };
 
@@ -22,14 +22,18 @@ function checkTime(time: number, state: string): string {
 
 const times = (dates: (string | null | undefined)[]) => dates.map((date) => Date.parse(date ?? "")).filter(Number.isFinite);
 
+/** Last check of each source's published reports, by source ID. A newer poll that isn't published yet doesn't count. */
+export type SourceChecks = Record<string, string>;
+
 /**
  * Sources are checked at different times, so this names the oldest check rather than the newest.
  * Failed sources get their own line: their reports can still count until they go stale.
  */
-function checkedHtml(state: string, bans: StateBans, failed: SourceHealth[]): string {
+function checkedHtml(state: string, bans: StateBans, failed: SourceHealth[], checks: SourceChecks): string {
   const failedIds = new Set(failed.map(({ id }) => id));
+  const ok = bans.sources.filter((source) => source.mode !== "manual" && source.ok);
   const working = times([
-    ...bans.sources.filter((source) => source.mode !== "manual" && source.ok).map((source) => source.lastSuccessfulAt),
+    ...ok.map(({ id }) => checks[id]),
     // Covers a listed report whose source is outside the state's own list, such as a national feed.
     ...bans.counties.filter((row) => !failedIds.has(row.sourceId ?? "")).map((row) => row.checked),
   ]);
@@ -42,12 +46,15 @@ function checkedHtml(state: string, bans: StateBans, failed: SourceHealth[]): st
       : together ? "Last checked" : "Oldest source check";
     lines.push(`${label}: ${checkTime(oldest, state)}.`);
   }
-  const lastGood = times(failed.map((source) => source.lastSuccessfulAt));
+  const lastGood = times(failed.map(({ id }) => checks[id]));
   if (lastGood.length) {
-    lines.push(`${failed.length === 1 ? "The failed source last worked" : "Oldest successful check among failed sources"}: ${checkTime(Math.min(...lastGood), state)}.`);
+    lines.push(`${failed.length === 1 ? "Reports from the failed source were last checked" : "Oldest check of reports from failed sources"}: ${checkTime(Math.min(...lastGood), state)}.`);
   }
-  const never = failed.length - lastGood.length;
+  const never = failed.filter((source) => !source.lastSuccessfulAt && !checks[source.id]).length;
   if (never) lines.push(`${plural(never, "failed source has", "failed sources have")} no successful check on record.`);
+  // Without this, an "oldest" time would seem to cover a source it leaves out.
+  const untimed = [...ok, ...failed].filter((source) => source.lastSuccessfulAt && !checks[source.id]).length;
+  if (untimed) lines.push(`${plural(untimed, "source has", "sources have")} no confirmed check time.`);
   return lines.join(" ");
 }
 
@@ -56,10 +63,11 @@ export function banTag(row: CountyStatus): string {
   return `<span class="tag tag--${row.status === "ban" ? "ban" : "restricted"}" title="${escapeHtml(row.label)}">${text}</span>`;
 }
 
-/** Null when no source has ever been read, which says nothing about whether there are bans. */
-export function renderStateBans(state: string, bans: StateBans): string | null {
+/** Null when nothing published has ever been read, which says nothing about whether there are bans. */
+export function renderStateBans(state: string, bans: StateBans, checks: SourceChecks): string | null {
   const { counties, sources, unknownCount } = bans;
-  if (!counties.length && !sources.some((source) => source.mode !== "manual" && source.lastSuccessfulAt)) return null;
+  const known = countiesInState(state).length - (unknownCount ?? 0);
+  if (!counties.length && !known && !sources.some((source) => source.mode !== "manual" && checks[source.id])) return null;
   const banned = counties.filter((row) => row.status === "ban");
   const restricted = counties.filter((row) => row.status === "restricted");
   const failed = sources.filter((source) => source.mode !== "manual" && source.lastAttemptedAt && !source.ok);
@@ -72,7 +80,7 @@ export function renderStateBans(state: string, bans: StateBans): string | null {
     unknownCount && `${plural(unknownCount, "county", "counties")} unconfirmed.`,
     failed.length && `${plural(failed.length, "source check", "source checks")} failed.`,
   ].filter(Boolean).join(" ");
-  const checked = checkedHtml(state, bans, failed);
+  const checked = checkedHtml(state, bans, failed, checks);
   const note = checked && `<p class="muted">${checked}</p>`;
   const rows = [...banned, ...restricted];
   if (!rows.length) return `<p><strong>${sentence}</strong></p>${note}`;

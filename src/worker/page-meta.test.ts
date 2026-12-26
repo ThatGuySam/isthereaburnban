@@ -12,11 +12,11 @@ const HEAD = `<title>Tulsa, OK burn ban status</title>
   <script type="application/ld+json" data-ld="WebPage">{"@type":"WebPage","name":"Tulsa, OK burn ban status"}</script>`;
 const headText = (html) => html.slice(html.indexOf("<head>"), html.indexOf("</head>")).replace(/\s*<meta name="theme-color"[^>]*>/, "");
 
-async function pageFor(path, city, status) {
+async function pageFor(path, city, status, dates = {}) {
   const generated = new Date().toISOString();
   const row = { fips: "40143", state: "OK", county: "Tulsa County", status, label: "Report", since: null, expires: null,
     sourceUpdated: null, checked: generated, sourceId: "ok", sourceName: "Oklahoma Forestry Services",
-    sourceUrl: "https://example.gov/feed", officialUrl: "https://example.gov/" };
+    sourceUrl: "https://example.gov/feed", officialUrl: "https://example.gov/", ...dates };
   const page = `<html data-answer-fips="40143"${city ? ` data-city="${city}"` : ""}><head>${HEAD}
     <meta name="theme-color" content="#000"></head>
     <body><main data-hero><div data-status-slot data-fips="40143"></div></main></body></html>`;
@@ -40,6 +40,14 @@ for (const [path, city] of [["/us/ok/tulsa-county/", null], ["/us/ok/city/tulsa/
     expect(headText(pages.ban)).toContain(HEAD.split("\n")[0]);
   });
 }
+
+test("structured data carries the date our answer last changed, and nothing when that is unknown", async () => {
+  const webPage = (html) => JSON.parse(html.match(/data-ld="WebPage">([^<]*)</)[1]);
+  const changed = "2026-12-20T18:07:00.000Z";
+  const dated = webPage(await pageFor("/us/ok/tulsa-county/", null, "ban", { firstSeenAt: "2026-12-01T18:07:00.000Z", statusChangedAt: changed }));
+  expect(dated).toEqual({ "@type": "WebPage", name: "Tulsa, OK burn ban status", dateModified: changed });
+  expect(webPage(await pageFor("/us/ok/tulsa-county/", null, "ban"))).not.toHaveProperty("dateModified");
+});
 
 test("county and city templates build neutral titles and descriptions", () => {
   const county = read("pages/us/[st]/[county]/index.astro");
