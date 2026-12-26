@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { mergeSources } from "../merge";
 import { njRestrictions, parseNjRestrictions } from "./restrictions";
@@ -100,5 +101,5 @@ test("New Jersey parses both real ArcGIS responses well within the Worker CPU bu
     parse();
     return performance.now() - start;
   }).sort((a, b) => a - b);
-  expect(samples[113]).toBeLessThan(5);
+  expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
 });

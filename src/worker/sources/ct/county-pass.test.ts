@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countyDecision } from "../../county-decision";
 import { countiesInState } from "../../counties";
 import { projectMapStatus } from "../../map-status";
@@ -91,7 +92,7 @@ test("CT rule checks reject changed ordinance terms or CivicPlus permit instruct
   await expect(parse(new Response("<p>Open Burn Permits</p>"), now)).rejects.toThrow();
 });
 
-test("CT municipal fixtures parse below 4 ms p95 thread CPU per publisher", async () => {
+test("CT municipal fixtures parse below SPEED_LIMIT_MS p95 thread CPU per publisher", async () => {
   let slowest = { id: "", p95: 0 };
   for (const { source, parse, fixture } of ctLocalRules) {
     const body = await read(fixture);
@@ -107,7 +108,7 @@ test("CT municipal fixtures parse below 4 ms p95 thread CPU per publisher", asyn
     samples.sort((a, b) => a - b);
     const p95 = samples[Math.ceil(samples.length * 0.95) - 1];
     if (p95 > slowest.p95) slowest = { id: source.id, p95 };
-    expect(p95).toBeLessThan(4);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`CT municipal fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
 });

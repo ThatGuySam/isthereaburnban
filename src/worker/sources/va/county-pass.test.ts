@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -115,7 +116,7 @@ test("the county pass adds only verified bans and scoped or activity-specific re
   expect(snapshot.counties["51063"]).toBeUndefined();
 });
 
-test("each Virginia county fixture takes under 4 ms p95 thread CPU", async () => {
+test("each Virginia county fixture takes under SPEED_LIMIT_MS p95 thread CPU", async () => {
   const parsers = [
     ...local,
     { id: "brunswick", parse: () => parseBrunswickNotices(brunswick, now) },
@@ -130,6 +131,6 @@ test("each Virginia county fixture takes under 4 ms p95 thread CPU", async () =>
       const { user, system } = process.threadCpuUsage(start);
       samples.push((user + system) / 1000);
     }
-    expect(samples.sort((left, right) => left - right)[37], id).toBeLessThan(4);
+    expect(samples.sort((left, right) => left - right)[37], id).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

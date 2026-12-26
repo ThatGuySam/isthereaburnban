@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { extractHtml } from "../lib/html";
 import { parseSpringMountainsOrder } from "./usfs";
 
@@ -41,7 +42,7 @@ test("the adapter rejects a stale or future list and stops at the signed cutoff"
   await expect(parse(currentList, new Date("2027-09-30T07:00:00Z"))).resolves.toEqual([]);
 });
 
-test("Spring Mountains HTML parsing stays under 4 ms p95 on the current-list fixture", async () => {
+test("Spring Mountains HTML parsing stays under SPEED_LIMIT_MS p95 on the current-list fixture", async () => {
   for (let i = 0; i < 10; i++) await parse();
   const timings: number[] = [];
   for (let i = 0; i < 60; i++) {
@@ -50,5 +51,5 @@ test("Spring Mountains HTML parsing stays under 4 ms p95 on the current-list fix
     timings.push(performance.now() - start);
   }
   timings.sort((a, b) => a - b);
-  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(4);
+  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

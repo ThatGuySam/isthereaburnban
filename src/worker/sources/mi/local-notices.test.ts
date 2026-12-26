@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { latestWpNotice } from "../lib/wordpress";
 import { parseLaketownNotices, parseSolonNotices } from "./local-notices";
@@ -58,7 +59,7 @@ test("latest WordPress notice checks dates, page completeness and article identi
   expect(() => select([{ ...lift, link: "https://example.com/burn-ban-lifted" }])).toThrow("Invalid");
 });
 
-test("both real WordPress notice fixtures parse under 5 ms p95", () => {
+test("both real WordPress notice fixtures parse under SPEED_LIMIT_MS p95", () => {
   for (const [fixture, parse] of [[solon, parseSolonNotices], [laketown, parseLaketownNotices]]) {
     const run = () => parse(JSON.parse(fixture), captured);
     for (let i = 0; i < 10; i++) run();
@@ -68,6 +69,6 @@ test("both real WordPress notice fixtures parse under 5 ms p95", () => {
       const { user, system } = process.threadCpuUsage(start);
       return (user + system) / 1_000;
     }).sort((a, b) => a - b);
-    expect(samples[28]).toBeLessThan(5);
+    expect(samples[28]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

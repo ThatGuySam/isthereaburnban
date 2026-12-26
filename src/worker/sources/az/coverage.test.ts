@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -123,7 +124,7 @@ test("Area A follows Arizona midnight and limits only the three statutory county
   await expect(parseArizonaAreaA(parseHtml(statute.replaceAll("49-501", "49-502")), summer)).rejects.toThrow("missing");
 });
 
-test("Arizona fixture extraction and mapping p95 stays below 5 ms per source", async () => {
+test("Arizona fixture extraction and mapping p95 stays below SPEED_LIMIT_MS per source", async () => {
   const jobs = [
     async () => parsePimaWildfire(await extractHtml(pima), now),
     async () => parseGrandCanyonFire(await extractHtml(grandCanyon), now),
@@ -138,6 +139,6 @@ test("Arizona fixture extraction and mapping p95 stays below 5 ms per source", a
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

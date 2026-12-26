@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
@@ -163,7 +164,7 @@ test("county-pass fixture replay moves restricted areas only and creates no coun
   expect(coLocalFireSources).toHaveLength(currentFixtures.length);
 });
 
-test("Colorado county fixture parsing stays below 5 ms p95", async () => {
+test("Colorado county fixture parsing stays below SPEED_LIMIT_MS p95", async () => {
   let slowest = { name: "", ms: 0 };
   for (const { source, parse } of [...currentFixtures, ...calendarFixtures]) {
     for (let rep = 0; rep < 10; rep++) await parse();
@@ -178,5 +179,5 @@ test("Colorado county fixture parsing stays below 5 ms p95", async () => {
     if (p95 > slowest.ms) slowest = { name: source.id, ms: p95 };
   }
   console.log(`CO county fixture parse thread CPU p95 max ${slowest.ms.toFixed(3)} ms (${slowest.name})`);
-  expect(slowest.ms).toBeLessThan(5);
+  expect(slowest.ms).toBeLessThan(SPEED_LIMIT_MS);
 });
