@@ -2,7 +2,7 @@
 import countiesData from "../data/counties.json";
 import cityStates from "../data/places-states.json";
 import { cityRulesUrl } from "../shared/city-rules";
-import { answerMeta, escapeHtml, heroStyle, placeStatus, renderCityHtml, renderStatusHtml, statusTheme } from "../shared/render";
+import { escapeHtml, heroStyle, placeStatus, renderCityHtml, renderStatusHtml, statusTheme } from "../shared/render";
 import { STATES, STATE_BY_ABBR } from "../shared/states-fips";
 import type { CountyStatus, SnapshotData } from "../shared/types";
 import { countyPath } from "./counties";
@@ -49,9 +49,9 @@ class JsonLdDateModified {
 const COUNTY_BY_FIPS = new Map(COUNTIES.map((c) => [c.fips, c]));
 
 /** Answer for the page's counties, read from <html data-answer-fips> before the head streams by. */
-type PageAnswer = { list: ReturnType<typeof countyStatus>[]; city: string | null; changed?: string; meta: { title: string; description: string } | null };
+type PageAnswer = { list: ReturnType<typeof countyStatus>[]; city: string | null; changed?: string };
 
-function pageAnswer(snapshot: SnapshotData, question: string, fipsAttr: string, city: string | null): PageAnswer | null {
+function pageAnswer(snapshot: SnapshotData, fipsAttr: string, city: string | null): PageAnswer | null {
   const list = fipsAttr
     .split(",")
     .map((f) => COUNTY_BY_FIPS.get(f.trim()))
@@ -59,7 +59,7 @@ function pageAnswer(snapshot: SnapshotData, question: string, fipsAttr: string, 
     .map((c) => countyStatus(snapshot, c));
   if (!list.length) return null;
   const changed = latest(list.map((c) => c.statusChangedAt ?? undefined));
-  return { list, city, changed, meta: answerMeta(question, list, city ?? undefined) };
+  return { list, city, changed };
 }
 
 /** `Link` header pointing agents at the JSON for this page. */
@@ -91,28 +91,16 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
   headers.set("cache-control", snapshot ? statusCacheControl(nextBoundary, now) : PAGE_CACHE);
   let answer: PageAnswer | null = null;
   let ldFor: JsonLdDateModified | undefined;
-  const setMeta = (value: (a: PageAnswer) => string | undefined) => ({
-    element(el: Element) {
-      const v = answer?.meta ? value(answer) : undefined;
-      if (v) el.setAttribute("content", v);
-    },
-  });
 
+  // The title and description are left as built. Search engines can show an old copy for weeks, so
+  // they never carry the live answer.
   const rewriter = new HTMLRewriter()
     .on("html", {
       element(el) {
         const fips = el.getAttribute("data-answer-fips");
-        if (fips && snapshot) answer = pageAnswer(snapshot, el.getAttribute("data-q") ?? "", fips, el.getAttribute("data-city"));
+        if (fips && snapshot) answer = pageAnswer(snapshot, fips, el.getAttribute("data-city"));
       },
     })
-    .on("title", {
-      element(el) {
-        if (answer?.meta) el.setInnerContent(answer.meta.title);
-      },
-    })
-    .on('meta[name="description"]', setMeta((a) => a.meta?.description))
-    .on('meta[property="og:title"]', setMeta((a) => a.meta?.title))
-    .on('meta[property="og:description"]', setMeta((a) => a.meta?.description))
     .on('meta[name="theme-color"]', {
       element(el) {
         if (answer) el.setAttribute("content", statusTheme(placeStatus(answer.list)).color);
