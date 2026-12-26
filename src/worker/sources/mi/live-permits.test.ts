@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -86,7 +87,7 @@ test("Atlas reads the current conditions panel and expires a closure at local mi
   await expect(parseAtlasFireStatus(atlas.replace("IS ALLOWED TODAY", "MAY BE ALLOWED TODAY"), captured)).rejects.toThrow("Unrecognized");
 });
 
-test("Michigan live fixture parse p95 stays below 5 ms per publisher", async () => {
+test("Michigan live fixture parse p95 stays below SPEED_LIMIT_MS per publisher", async () => {
   const runs = [
     () => parseAtlasFireStatus(atlas, captured),
     () => parseStJosephFireStatus(JSON.parse(stJoseph), captured),
@@ -102,6 +103,6 @@ test("Michigan live fixture parse p95 stays below 5 ms per publisher", async () 
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[37]).toBeLessThan(5);
+    expect(samples[37]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

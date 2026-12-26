@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countyDecision } from "../../county-decision";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
@@ -156,7 +157,7 @@ test("the merged Utah county map gains scoped restrictions and retains prior tri
   expect(snapshot.counties["49017"]).toBeUndefined();
 });
 
-test("Utah county fixtures parse below 5 ms thread CPU p95", async () => {
+test("Utah county fixtures parse below SPEED_LIMIT_MS thread CPU p95", async () => {
   const checks = [
     ...rules, ...notices,
     { source: utDaqCountyAirActions, check: () => parseUtahAirActions(forecast, captured) },
@@ -174,7 +175,7 @@ test("Utah county fixtures parse below 5 ms thread CPU p95", async () => {
     }
     const ms = micros.sort((left, right) => left - right)[28] / 1000;
     if (ms > max.ms) max = { id: source.id, ms };
-    expect(ms).toBeLessThan(5);
+    expect(ms).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`UT county fixture parse p95 max ${max.ms.toFixed(3)} ms thread CPU (${max.id})`);
 });

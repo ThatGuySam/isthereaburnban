@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -85,7 +86,7 @@ test("South Dakota BLM requires the current source notice and reviewed signed or
   expect(await parseSdBlmRestrictions(blm, new Date("2026-10-01T06:00:59Z"), unavailable)).toEqual([]);
 });
 
-test("South Dakota fixtures stay below 4 ms p95 thread CPU", async () => {
+test("South Dakota fixtures stay below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const parse of [parsePermit, parseBlm]) {
     for (let i = 0; i < 10; i++) await parse();
     const samples = [];
@@ -96,6 +97,6 @@ test("South Dakota fixtures stay below 4 ms p95 thread CPU", async () => {
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

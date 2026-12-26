@@ -1,5 +1,6 @@
 // @ts-expect-error Bun's test types are absent from the Worker typecheck.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { alAdemOpenBurning, alJeffersonOpenBurning, parseAdemOpenBurning, parseJeffersonOpenBurning } from "./air-rules";
 import { alCahabaBurning, parseCahabaBurning } from "./cahaba";
@@ -101,5 +102,5 @@ test.each(parsers)("Alabama %s fixture stays under 4 ms p95 thread CPU", async (
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

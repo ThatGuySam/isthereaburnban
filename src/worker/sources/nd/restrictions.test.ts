@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -120,7 +121,7 @@ test("stale, changed, duplicate or truncated feeds fail the refresh", () => {
   expect(() => parseNdRestrictions(declarations, { ...ratings, exceededTransferLimit: true }, captured)).toThrow("Incomplete");
 });
 
-test("ND fixture decoding and parsing stay below 5 ms at p95", () => {
+test("ND fixture decoding and parsing stay below SPEED_LIMIT_MS at p95", () => {
   const parseFixture = () => parseNdRestrictions(JSON.parse(declarationsBody), JSON.parse(ratingsBody), captured);
   for (let i = 0; i < 20; i++) parseFixture();
   const timings = Array.from({ length: 60 }, () => {
@@ -129,5 +130,5 @@ test("ND fixture decoding and parsing stay below 5 ms at p95", () => {
     const { user, system } = process.threadCpuUsage(start);
     return (user + system) / 1_000;
   }).sort((a, b) => a - b);
-  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(5);
+  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

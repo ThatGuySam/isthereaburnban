@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -81,7 +82,7 @@ test("overlapping recurring rules preserve the woodland scope and avoid alerts o
   expect(expired.transitions).toEqual([]);
 });
 
-test("both Maryland fixtures use less than 4 ms combined p95 thread CPU", async () => {
+test("both Maryland fixtures use less than SPEED_LIMIT_MS combined p95 thread CPU", async () => {
   const parse = async () => {
     await woodlandAt(summer);
     await airAt(summer);
@@ -95,5 +96,5 @@ test("both Maryland fixtures use less than 4 ms combined p95 thread CPU", async 
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { mergeSources } from "../merge";
 import { deflateSync, inflateSync } from "node:zlib";
@@ -89,7 +90,7 @@ test("Minnesota parses its real CGI fixture well within the Worker CPU budget", 
     run();
     return performance.now() - start;
   }).sort((a, b) => a - b);
-  expect(samples[113]).toBeLessThan(5);
+  expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 

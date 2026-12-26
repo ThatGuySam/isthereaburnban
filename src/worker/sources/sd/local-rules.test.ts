@@ -1,5 +1,6 @@
 // @ts-expect-error Bun provides the test module at runtime.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { SOURCES } from "../registry";
 import { sdLocalBurnRules } from "./local-rules";
@@ -47,7 +48,7 @@ test("a changed ordinance or document edition cannot extend its standing rule", 
     .rejects.toThrow("reviewed local burning rule changed");
 });
 
-test("SD standing rule fixtures parse below 5 ms p95 thread CPU", async () => {
+test("SD standing rule fixtures parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   let maxP95 = 0;
   for (const { run } of jobs) {
     for (let i = 0; i < 5; i++) await run();
@@ -61,5 +62,5 @@ test("SD standing rule fixtures parse below 5 ms p95 thread CPU", async () => {
     maxP95 = Math.max(maxP95, samples.sort((a, b) => a - b)[28]);
   }
   console.log(`SD standing rule fixture p95 max ${maxP95.toFixed(3)} ms thread CPU`);
-  expect(maxP95).toBeLessThan(5);
+  expect(maxP95).toBeLessThan(SPEED_LIMIT_MS);
 });

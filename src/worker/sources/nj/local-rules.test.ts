@@ -1,5 +1,6 @@
 // @ts-expect-error Bun provides the test module at runtime.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { countyDecision } from "../../county-decision";
@@ -75,7 +76,7 @@ test("an ordinance edit, changed PDF edition, or missing published rule prevents
   expect(projectMapStatus("stale", [snapshot], stale.getTime()).counties).toEqual({});
 });
 
-test("every NJ county rule fixture parses under 5 ms p95 thread CPU", async () => {
+test("every NJ county rule fixture parses under SPEED_LIMIT_MS p95 thread CPU", async () => {
   let maxP95 = 0;
   let slowest = "";
   for (const { source, run } of jobs) {
@@ -92,7 +93,7 @@ test("every NJ county rule fixture parses under 5 ms p95 thread CPU", async () =
       maxP95 = p95;
       slowest = source.id;
     }
-    expect(p95).toBeLessThan(5);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`NJ standing rule fixture p95 max ${maxP95.toFixed(3)} ms thread CPU (${slowest})`);
 });

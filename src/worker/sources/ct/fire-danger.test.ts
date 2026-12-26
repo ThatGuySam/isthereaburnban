@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { renderStatusHtml } from "../../../shared/render";
 import { resultSentence, statusFor } from "../../lookup";
@@ -141,7 +142,7 @@ test("an unavailable Connecticut report shows check failure even on the first po
   expect(resultSentence(answer)).toContain("Couldn't check since");
 });
 
-test("Connecticut's dated HTML parser stays below 4 ms p95 thread CPU", async () => {
+test("Connecticut's dated HTML parser stays below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (let i = 0; i < 10; i++) await parseCtFireDanger(fixture, captured);
   const samples = [];
   for (let i = 0; i < 60; i++) {
@@ -151,7 +152,7 @@ test("Connecticut's dated HTML parser stays below 4 ms p95 thread CPU", async ()
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Connecticut splits named counties from an explicit remainder without filling gaps", async () => {

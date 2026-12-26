@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { mergeSources } from "../merge";
 import { miPermits, parseMichiganPermits } from "./permits";
@@ -73,5 +74,5 @@ test("Michigan parses and maps its real ArcGIS fixture well within the Worker CP
     run();
     return performance.now() - start;
   }).sort((a, b) => a - b);
-  expect(samples[113]).toBeLessThan(5);
+  expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
 });

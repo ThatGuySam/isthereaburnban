@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -48,7 +49,7 @@ test("a changed, missing or ambiguous status panel fails closed", async () => {
   await expect(district.parse(somersetBan.replace("Commercial agricultural burning", "All campfires"), captured)).rejects.toThrow("Unrecognized");
 });
 
-test("local status fixture parsers stay below 5 ms p95", async () => {
+test("local status fixture parsers stay below SPEED_LIMIT_MS p95", async () => {
   for (const [adapter, html] of [[town, burlington], [district, somerset]]) {
     for (let i = 0; i < 15; i++) await adapter.parse(html, captured);
     const samples = [];
@@ -58,6 +59,6 @@ test("local status fixture parsers stay below 5 ms p95", async () => {
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[71]).toBeLessThan(5);
+    expect(samples[71]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

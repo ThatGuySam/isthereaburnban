@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, spyOn, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { parseTullahomaForm, parseTullahomaPermitPage, tnTullahomaDailyBurning, tullahomaRows } from "./tullahoma";
 
@@ -49,7 +50,7 @@ test("the city explicitly defines an absent embed as closed and unexpected pages
   expect(row.note).toContain("must be out by 4 p.m. Central");
 });
 
-test("Tullahoma's city page and closure fixture parse below 4 ms p95 thread CPU", async () => {
+test("Tullahoma's city page and closure fixture parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const parse = async () => {
     await parseTullahomaPermitPage(page);
     return tullahomaRows(await parseTullahomaForm(closedForm), captured);
@@ -63,5 +64,5 @@ test("Tullahoma's city page and closure fixture parse below 4 ms p95 thread CPU"
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

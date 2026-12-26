@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, spyOn, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
 import { countyDecision } from "../../county-decision";
@@ -138,7 +139,7 @@ test("Fairbanks uses the paired DEC body window, retains upcoming starts and rec
   await expect(parseFairbanksAirAlert(fairbanks.replace("AKST THURSDAY", "AKDT THURSDAY"), audit)).rejects.toThrow("no corroborated relay window");
 });
 
-test("Alaska county fixtures parse below 5 ms p95 thread CPU", async () => {
+test("Alaska county fixtures parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const jobs = await Promise.all(akLocalRules.map(async ({ source, parse, fixture }) => {
     const input = await fixtureInput(fixture);
     return { id: source.id, parse: () => parse(input(), audit) };
@@ -160,7 +161,7 @@ test("Alaska county fixtures parse below 5 ms p95 thread CPU", async () => {
     if (p95 > slowest.p95) slowest = { id, p95 };
   }
   console.log(`AK county fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
-  expect(slowest.p95).toBeLessThan(5);
+  expect(slowest.p95).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Denali verifies the actual compendium despite ETag changes", async () => {

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { parseAirNowReportingAreas } from "../lib/airnow";
 import { mergeSources } from "../merge";
@@ -107,7 +108,7 @@ for (const [name, parse] of [
   ["DNREC WordPress calendar", () => parseDeOpenBurning(JSON.parse(guidance), captured)],
   ["AirNow Code Red", () => parseDeActionDays(historicAir, historic)],
 ] as const) {
-  test(`Delaware ${name} fixture uses less than 4 ms p95 thread CPU`, async () => {
+  test(`Delaware ${name} fixture uses less than SPEED_LIMIT_MS p95 thread CPU`, async () => {
     for (let i = 0; i < 15; i++) await parse();
     const samples = [];
     for (let i = 0; i < 60; i++) {
@@ -117,6 +118,6 @@ for (const [name, parse] of [
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(0.95 * samples.length) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(0.95 * samples.length) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }
