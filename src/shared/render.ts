@@ -281,10 +281,13 @@ export function renderCityHtml(city: CityAnswer, localRulesUrl?: string, now = D
   const item = (lead: string, sentence: string, line: string) =>
     `<li><strong>${escapeHtml(lead)}</strong> · ${escapeHtml(sentence)}.${line ? ` <span class="status-meta">${line}</span>` : ""}</li>`;
   const single = city.reports.length === 1;
+  // A rule stored for two of the city's counties is still one line.
+  const shown = new Set<string>();
+  const first = (key: string) => !shown.has(key) && Boolean(shown.add(key));
   const items = city.reports.flatMap((report) => [
     ...(single ? [] : [item(statusTheme(report.status).word, report.sentence,
       sourceLine(report, now, `<a href="${escapeHtml(report.url)}">County details</a>`))]),
-    ...report.others.map((other) => item(`${other.kind[0].toUpperCase()}${other.kind.slice(1)}`, other.sentence, sourceLine(other, now))),
+    ...report.others.filter((other) => first(`${other.kind}|${other.sentence}`)).map((other) => item(`${other.kind[0].toUpperCase()}${other.kind.slice(1)}`, other.sentence, sourceLine(other, now))),
   ]);
   const meta = single ? sourceLine(city.reports[0], now) : "";
   return `<div class="status" data-status="${theme.status}"><p class="status-word${theme.word.length > 5 ? " status-word--long" : ""}">${escapeHtml(theme.word)}</p>` +

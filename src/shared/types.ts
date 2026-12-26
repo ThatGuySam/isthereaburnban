@@ -181,7 +181,7 @@ export type CityReport = ReportSource & {
   state: string;
   county: string;
   url: string; // county page path
-  /** city = its own rule; county = a report covering the whole county or state; outside = land outside city limits only; none = nothing held */
+  /** city = its own rule; county = a county, district or state report that covers the city; outside = normally only land outside city limits; none = nothing held */
   basis: "city" | "county" | "outside" | "none";
   sentence: string;
   statusChangedAt?: string | null;
