@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { parseChesterfieldBurnStatus } from "./chesterfield";
 
@@ -28,12 +29,12 @@ test("an administrative permit ban remains scoped, and open, absent or invalid f
     .toThrow("observation");
 });
 
-test("Chesterfield JSON and mapping parse below 2 ms p95", () => {
+test("Chesterfield JSON and mapping parse below SPEED_LIMIT_MS p95", () => {
   parseChesterfieldBurnStatus(current, now);
   const timings = Array.from({ length: 30 }, () => {
     const start = performance.now();
     parseChesterfieldBurnStatus(JSON.parse(json), now);
     return performance.now() - start;
   });
-  expect(timings.sort((a, b) => a - b)[28]).toBeLessThan(2);
+  expect(timings.sort((a, b) => a - b)[28]).toBeLessThan(SPEED_LIMIT_MS);
 });

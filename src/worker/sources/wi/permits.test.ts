@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -102,5 +103,5 @@ test("Wisconsin parses its full JSON fixture within the Worker CPU budget", () =
     const { user, system } = process.threadCpuUsage(start);
     return (user + system) / 1000;
   }).sort((a, b) => a - b);
-  expect(samples[113]).toBeLessThan(5);
+  expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
 });

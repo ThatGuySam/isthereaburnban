@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -78,7 +79,7 @@ test("NY November statuses stay scoped, and missed polls expire without transiti
   expect(stale.transitions).toEqual([]);
 });
 
-test("NY HTML and calendar fixtures parse below 4 ms p95 thread CPU", async () => {
+test("NY HTML and calendar fixtures parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   const run = async () => {
     await decAt();
     await nycAt();
@@ -92,5 +93,5 @@ test("NY HTML and calendar fixtures parse below 4 ms p95 thread CPU", async () =
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

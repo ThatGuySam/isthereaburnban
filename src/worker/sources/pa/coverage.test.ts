@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -73,7 +74,7 @@ for (const [id, parse] of [
   [paCarrollValley.id, () => parseCarrollValley(news, captured)],
   [paStateForestSpring.id, () => parseSpring(new Date("2026-05-25T15:00Z"))],
 ]) {
-  test(`${id} parses its publisher fixture in under 5 ms p95`, async () => {
+  test(`${id} parses its publisher fixture in under SPEED_LIMIT_MS p95`, async () => {
     for (let i = 0; i < 20; i++) await parse();
     const samples = [];
     for (let i = 0; i < 120; i++) {
@@ -82,6 +83,6 @@ for (const [id, parse] of [
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }

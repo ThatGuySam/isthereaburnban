@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, spyOn, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countiesInState } from "../../counties";
 import { mergeSources } from "../merge";
 import { tnLocalCalendars } from "./local-rules";
@@ -9,7 +10,7 @@ const captured = new Date("2026-11-25T04:05:00Z");
 const fixtureFor = (id, kind) => Bun.file(new URL(`./fixtures/rule-${id}-2026-11-24.${kind}`, import.meta.url));
 
 for (const { id, kind, source, parse } of tnLocalCalendars) {
-  test(`${id} publishes the reviewed local restriction below 4 ms p95 thread CPU`, async () => {
+  test(`${id} publishes the reviewed local restriction below SPEED_LIMIT_MS p95 thread CPU`, async () => {
     const bytes = await fixtureFor(id, kind).arrayBuffer();
     const check = () => parse(new Response(bytes), captured);
     const rows = await check();
@@ -27,7 +28,7 @@ for (const { id, kind, source, parse } of tnLocalCalendars) {
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }
 

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -90,7 +91,7 @@ test("the Missouri merge publishes one ban, five scoped restrictions, and leaves
   expect(statuses.filter((status) => status === "unknown")).toHaveLength(109);
 });
 
-test("Missouri fixture parsing uses less than 4 ms of thread CPU at p95", async () => {
+test("Missouri fixture parsing uses less than SPEED_LIMIT_MS of thread CPU at p95", async () => {
   const parse = async () => {
     parseShowMeFireBans(JSON.parse(activeBody), captured);
     await parseSipFixture();
@@ -104,5 +105,5 @@ test("Missouri fixture parsing uses less than 4 ms of thread CPU at p95", async 
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

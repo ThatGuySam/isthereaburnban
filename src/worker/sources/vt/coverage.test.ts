@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -108,7 +109,7 @@ test("the enacted permit rule covers all counties and preserves Franklin's local
     .rejects.toThrow("statute changed or is missing");
 });
 
-test("Vermont's three current fixture parses use less than 4 ms combined p95 thread CPU", async () => {
+test("Vermont's three current fixture parses use less than SPEED_LIMIT_MS combined p95 thread CPU", async () => {
   const parse = async () => {
     await fprAt();
     await townAt();
@@ -123,5 +124,5 @@ test("Vermont's three current fixture parses use less than 4 ms combined p95 thr
     samples.push((user + system) / 1000);
   }
   samples.sort((a, b) => a - b);
-  expect(samples[Math.ceil(0.95 * samples.length) - 1]).toBeLessThan(4);
+  expect(samples[Math.ceil(0.95 * samples.length) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

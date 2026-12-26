@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { mergeSources } from "../merge";
 import { parseUtahOrders, utFfslFireOrders } from "./orders";
 import { parseUtahSeasonal, utClosedFireSeason } from "./seasonal";
@@ -93,7 +94,7 @@ test("the statutory season uses Mountain dates and is registered as recurring", 
   expect(() => parseUtahSeasonal(code.replace("var versionDefault", "var oldEdition"), captured)).toThrow("current edition");
 });
 
-test("Utah fixture decoding and parsing stay below 5 ms at p95", () => {
+test("Utah fixture decoding and parsing stay below SPEED_LIMIT_MS at p95", () => {
   const parse = () => parseUtahOrders(JSON.parse(layer), JSON.parse(orders), captured);
   for (let i = 0; i < 20; i++) parse();
   const times = Array.from({ length: 60 }, () => {
@@ -101,5 +102,5 @@ test("Utah fixture decoding and parsing stay below 5 ms at p95", () => {
     parse();
     return performance.now() - start;
   }).sort((a, b) => a - b);
-  expect(times[Math.ceil(times.length * 0.95) - 1]).toBeLessThan(5);
+  expect(times[Math.ceil(times.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

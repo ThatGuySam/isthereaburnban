@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { COUNTIES } from "../../counties";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
@@ -178,7 +179,7 @@ test("a changed standing rule or ordinance needs review before it can be publish
     .rejects.toThrow();
 });
 
-test("Washington county fixture parsing stays below 5 ms p95 thread CPU per publisher", async () => {
+test("Washington county fixture parsing stays below SPEED_LIMIT_MS p95 thread CPU per publisher", async () => {
   const entries = [
     ...live.map(({ source, parse }) => ({ source, parse, file: statusFile(source.id) })),
     ...waCountyRules.map(({ fixture, source, parse }) => ({ source, parse, file: Bun.file(new URL(`local-rules/${fixture}`, root)) })),
@@ -196,7 +197,7 @@ test("Washington county fixture parsing stays below 5 ms p95 thread CPU per publ
     }
     samples.sort((a, b) => a - b);
     if (samples[37] > max.ms) max = { id: source.id, ms: samples[37] };
-    expect(samples[37]).toBeLessThan(5);
+    expect(samples[37]).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.info(`WA county fixture parse p95 max ${max.ms.toFixed(3)} ms thread CPU (${max.id})`);
 });

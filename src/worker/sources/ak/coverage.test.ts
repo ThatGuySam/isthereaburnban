@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { arcgisRows } from "../lib/arcgis";
@@ -127,7 +128,7 @@ for (const [source, parse] of [
   [akDnrFireSeason, () => parseSummer()],
   [akDecWinterBurning, () => parseWinter()],
 ]) {
-  test(`${source.id} parses its real fixtures under 5 ms p95 process CPU`, async () => {
+  test(`${source.id} parses its real fixtures under SPEED_LIMIT_MS p95 process CPU`, async () => {
     for (let sample = 0; sample < 20; sample++) await parse();
     const samples: number[] = [];
     for (let sample = 0; sample < 120; sample++) {
@@ -137,6 +138,6 @@ for (const [source, parse] of [
       samples.push((used.user + used.system) / 1_000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }

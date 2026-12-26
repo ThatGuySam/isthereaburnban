@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { forestServiceAlertCards } from "../lib/usfs";
 import { mergeSources } from "../merge";
@@ -78,7 +79,7 @@ test("the USFS reader uses current alert cards and an absent or expired order st
   expect(await parseTownHallRoad(listing, unused, new Date("2031-06-01T04:00:00Z"))).toEqual([]);
 });
 
-test("NH fixture parsers stay below 4 ms p95 thread CPU", async () => {
+test("NH fixture parsers stay below SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const parse of [() => parseNhOpenBurning(statute, now), () => parseTownHallRoad(listing, readDetail, now)]) {
     for (let i = 0; i < 10; i++) await parse();
     const samples = [];
@@ -89,6 +90,6 @@ test("NH fixture parsers stay below 4 ms p95 thread CPU", async () => {
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(4);
+    expect(samples[Math.ceil(samples.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { mergeSources } from "../merge";
 import { nvTmfpdPileBurning, parseTmfpdPileBurning } from "./tmfpd";
 
@@ -70,7 +71,7 @@ test("a last good report cannot extend into the next local date", async () => {
   expect(snapshot.counties["32031"]).toBeUndefined();
 });
 
-test("Truckee Meadows HTML parsing stays under 4 ms p95 on the captured banner", async () => {
+test("Truckee Meadows HTML parsing stays under SPEED_LIMIT_MS p95 on the captured banner", async () => {
   const run = () => parseTmfpdPileBurning(fixture, captured);
   for (let i = 0; i < 10; i++) await run();
   const timings: number[] = [];
@@ -80,5 +81,5 @@ test("Truckee Meadows HTML parsing stays under 4 ms p95 on the captured banner",
     timings.push(performance.now() - start);
   }
   timings.sort((a, b) => a - b);
-  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(4);
+  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

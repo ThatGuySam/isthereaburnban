@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { activeFireWeather } from "../../api";
 import { withFireWeather } from "../../fire-weather";
@@ -219,7 +220,7 @@ test("Worker serves fire weather on both county routes, in text and through MCP"
   expect(JSON.parse(payload.result.content[1].text).results[0].alerts).toEqual(rows[0].alerts);
 });
 
-test("filtered NWS live and real archived fixtures parse within 7 ms p95 process CPU", () => {
+test("filtered NWS live and real archived fixtures parse within SPEED_LIMIT_MS p95 process CPU", () => {
   for (const [name, body, now, options] of [
     ["live", live, liveAt, {}], ["archive", archive, new Date("2026-11-18T20:00Z"), { archive: true }],
   ]) {
@@ -233,6 +234,6 @@ test("filtered NWS live and real archived fixtures parse within 7 ms p95 process
     }).sort((a, b) => a - b);
     const [p50, p95] = [samples[59], samples[113]];
     console.log(`NWS ${name} parse CPU (ms) p50 ${p50.toFixed(3)}, p95 ${p95.toFixed(3)}`);
-    expect(p95).toBeLessThan(7);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types aren't installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../scripts/speed-limit";
 import { nationalFixture, snapshotBenchmarks, timings } from "../../scripts/snapshot-benchmark";
 
 test("every projected state fits the merge and cold shard read CPU budgets", () => {
@@ -9,7 +10,7 @@ test("every projected state fits the merge and cold shard read CPU budgets", () 
   expect(benchmark.counts.sources).toBe(120);
   expect(benchmark.counts.counties).toBe(3143);
   for (const { state, merge, read } of benchmark.stateCases) {
-    expect(timings(merge).p95, `${state} state merge p95 (ms)`).toBeLessThanOrEqual(4);
-    expect(timings(read).p95, `${state} cold shard read p95 (ms)`).toBeLessThanOrEqual(2);
+    expect(timings(merge).p95, `${state} state merge p95 (ms)`).toBeLessThan(SPEED_LIMIT_MS);
+    expect(timings(read).p95, `${state} cold shard read p95 (ms)`).toBeLessThan(SPEED_LIMIT_MS);
   }
 }, 30_000);

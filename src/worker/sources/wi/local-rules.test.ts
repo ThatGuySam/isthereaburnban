@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -52,7 +53,7 @@ test("changed HTML and PDF evidence suspend the rule pending review", async () =
   await expect(door.parse(new Response("<html>login</html>"), captured)).rejects.toThrow("Expected a PDF");
 });
 
-test("each reviewed local rule parses its fixture in under 6 ms p95", async () => {
+test("each reviewed local rule parses its fixture in under SPEED_LIMIT_MS p95", async () => {
   let slowest = { id: "", p95: 0 };
   for (const { source, run } of fixtures) {
     for (let i = 0; i < 4; i++) await run();
@@ -68,7 +69,7 @@ test("each reviewed local rule parses its fixture in under 6 ms p95", async () =
     if (p95 > slowest.p95) slowest = { id: source.id, p95 };
   }
   console.log(`WI local rule parsing p95 max ${slowest.p95.toFixed(3)} ms (${slowest.id})`);
-  expect(slowest.p95).toBeLessThan(6);
+  expect(slowest.p95).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Adams County still requires the reviewed burning subsection after the littering amendment", async () => {

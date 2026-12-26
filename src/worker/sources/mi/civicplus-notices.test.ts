@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { civicPlusNewsFlashArticle, latestCivicPlusNewsFlashNotice } from "../lib/civicplus";
 import { miCivicPlusNotices } from "./civicplus-notices";
@@ -61,7 +62,7 @@ test("CivicPlus feed validation rejects wrong channels, incomplete RSS and off-s
   expect(() => latestCivicPlusNewsFlashNotice(withNotice(xml, "Burn Ban Lifted", "https://www.battlecreekmi.gov/CivicAlerts.aspx?aid=3"), options)).toThrow("Ambiguous");
 });
 
-test("both CivicPlus feeds parse in under 5 ms p95", async () => {
+test("both CivicPlus feeds parse in under SPEED_LIMIT_MS p95", async () => {
   for (const [publisher, xml] of [[battle, battleFeed], [grandLedge, grandLedgeFeed]]) {
     const run = () => publisher.parse(xml, captured, unexpectedArticle);
     for (let i = 0; i < 8; i++) await run();
@@ -71,6 +72,6 @@ test("both CivicPlus feeds parse in under 5 ms p95", async () => {
       await run();
       samples.push(performance.now() - start);
     }
-    expect(samples.sort((a, b) => a - b)[28]).toBeLessThan(5);
+    expect(samples.sort((a, b) => a - b)[28]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

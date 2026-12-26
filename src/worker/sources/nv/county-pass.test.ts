@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -97,7 +98,7 @@ test("Nevada county replay adds 13 scoped restrictions to the existing Clark and
     .toEqual(["Esmeralda County", "Eureka County"]);
 });
 
-test("Nevada county fixture parsing stays below 4 ms p95 thread CPU", async () => {
+test("Nevada county fixture parsing stays below SPEED_LIMIT_MS p95 thread CPU", async () => {
   let slowest = { id: "", ms: 0 };
   const daily = { source: nvCentralLyonBurnStatus.source,
     parse: () => nvCentralLyonBurnStatus.parse(new Response(centralLyon), captured) };
@@ -114,5 +115,5 @@ test("Nevada county fixture parsing stays below 4 ms p95 thread CPU", async () =
     if (p95 > slowest.ms) slowest = { id: source.id, ms: p95 };
   }
   console.log(`NV county fixture parse p95 max ${slowest.ms.toFixed(3)} ms thread CPU (${slowest.id})`);
-  expect(slowest.ms).toBeLessThan(4);
+  expect(slowest.ms).toBeLessThan(SPEED_LIMIT_MS);
 });
