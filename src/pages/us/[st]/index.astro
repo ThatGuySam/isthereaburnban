@@ -52,10 +52,10 @@ const jsonLd = [
     </div>
 
     {s.coverage !== "directory" && (
-      <details class="banned" data-banned>
-        <summary><span data-ban-count data-state={s.abbr} aria-live="polite"><strong>Checking published reports…</strong></span></summary>
-        <ul class="rows rows--places rows--cols" role="list"></ul>
-      </details>
+      <div data-ban-summary>
+        {/* The Worker replaces this (src/worker/state-summary.ts). It stays when the reports can't be read. */}
+        <p>Published report counts are unavailable. Check the official source below.</p>
+      </div>
     )}
     {s.coverage === "restrictions" && (
       <p class="callout">Sources cover selected areas and activities. Check the county report and the authority for your burn site.</p>
@@ -83,8 +83,8 @@ const jsonLd = [
           {g.letter && <h3 class="az-head" id={`letter-${g.letter.toLowerCase()}`}>{g.letter}</h3>}
           <ul class="rows rows--places" role="list">
             {g.list.map((c) => (
-              <li data-row={c.name} data-fips={c.fips}>
-                <a class="row" href={countyPath(c)}><span class="row-name">{c.name}</span></a>
+              <li data-row={c.name}>
+                <a class="row" href={countyPath(c)} data-fips={c.fips}><span class="row-name">{c.name}</span></a>
               </li>
             ))}
           </ul>
