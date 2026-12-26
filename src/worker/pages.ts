@@ -97,7 +97,8 @@ async function handleStatePage(st: string, asset: Response, headers: Headers, sn
   });
   const tags = new Map(bans.counties.map((row) => [row.fips, banTag(row)]));
   if (tags.size) {
-    rewriter.on("[data-county-list] a[data-fips]", {
+    // Naming each listed county keeps the handler off the rest, which cuts the time added for Texas.
+    rewriter.on([...tags.keys()].map((fips) => `a[data-fips="${fips}"]`).join(","), {
       element(el) {
         const tag = tags.get(el.getAttribute("data-fips") ?? "");
         if (tag) el.append(tag, { html: true });
