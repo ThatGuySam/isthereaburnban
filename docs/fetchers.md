@@ -43,7 +43,26 @@ Use `reportingFips` for a positive-only source with a verified county footprint 
 
 ### City pages
 
-A city page never borrows a county row, because that row can be headed by another town's order. `src/worker/city-answer.ts` picks the city's own rule, then reports that cover the whole county or state. When you add a source for a city, town, village or borough, add its exact `scopeNote` and Census place GEOID to `src/data/order-places.json`. Use an empty list for an area that is no city's own rule. Civil towns and townships are not Census places, so they get no link even when a city shares the name. Without a link the order stays off city pages. Rules in `src/worker/city-reach.ts` sort other partial reports from their scope text, and anything unclear is shown as "might apply".
+A city page never borrows a county row, because that row can be headed by another town's order. `src/worker/city-answer.ts` picks from the city's own rule and the reports that cover it. The stricter one leads and the other is listed beside it. Every active report that could reach the city is shown.
+
+- **One city's rule.** Add its exact `scopeNote` and Census place GEOID to `src/data/order-places.json`. Use an empty list for an area you have checked is no city's own rule, such as a civil town or a park. A civil town or township is not a Census place, even when a city shares the name.
+- **A rule for several places, a district or a town with villages in it.** Add it to `src/data/order-coverage.json`. `covers` lists the places inside. `maybe` lists places partly inside, or villages in a town the rule names. `complete` means every other place is outside. `prohibits` means the rule bars that burning, so it leads over a permit rule. Use the agency's own list, law or map.
+- **Anything else** is shown as "might apply". `src/worker/city-reach.ts` hides a report only when it is linked to other places, names one other city, leaves this city out by name, or covers only unincorporated land.
+
+The reviewed areas come from these pages, opened December 26, 2026.
+
+| Rule | Where the places come from |
+| --- | --- |
+| California air districts | [CARB air district boundaries](https://services6.arcgis.com/x7ftScCDR8g2kVFB/arcgis/rest/services/Air_District_WFL1/FeatureServer) laid over Census place boundaries. A place with at least 95% of its land inside is covered. |
+| Oregon DEQ zones | [DEQ's domestic burning map](https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Domestic_v5/FeatureServer/0), laid over Census place boundaries the same way. |
+| Washington urban growth areas | [WAC 173-425-040](https://app.leg.wa.gov/wac/default.aspx?cite=173-425-040) bars this burning in urban growth areas, and [RCW 36.70A.110](https://app.leg.wa.gov/rcw/default.aspx?cite=36.70A.110) puts every city in a planning county inside one. NWCAA, ORCAA, Benton Clean Air, Grant County and Ecology publish their own lists. |
+| Yakima Regional Clean Air | The agency covers Yakima County outside Yakama Nation land. Harrah, Toppenish and Wapato stay "might apply". |
+| Pennsylvania air basins | [25 Pa. Code § 121.1](https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/025/chapter121/s121.1.html). Lower Beaver Valley is all of Beaver County except a list. Several names on the lists are townships, not the borough of the same name. |
+| St. Louis metro yard waste | 10 CSR 10-6.045 limits this burning to areas outside incorporated municipalities. |
+| Unified Fire Authority | Its list of communities, which leaves out Sandy, Murray and West Jordan. |
+| New York, Michigan and Connecticut towns | Census town and village boundaries, to find villages inside a named town. |
+
+Texas county burn bans normally apply only outside city limits. The state's list gives a yes or no for each county and doesn't say which orders are disaster declarations, so the city page says "normally" and never answers Yes or No from one.
 
 ### Stack groups
 

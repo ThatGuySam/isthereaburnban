@@ -1047,7 +1047,7 @@
                     "basis": {
                       "type": "string",
                       "enum": ["city", "county", "outside", "none"],
-                      "description": "city is the city's own rule. county is a report covering the whole county or state. outside covers only land outside city limits. none means we hold nothing for the city."
+                      "description": "city is the city's own rule. county is a county, district or state report that covers the city. outside covers only land outside city limits, or in Texas normally does. none means we hold nothing for the city."
                     },
                     "status": { "$ref": "#/components/schemas/BanStatus" },
                     "sentence": { "type": "string" },
