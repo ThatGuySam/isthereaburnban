@@ -60,7 +60,7 @@ export function createServer(env: Env) {
       title: "Check burn ban",
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
       description:
-        "Read reported county status by ZIP, coordinates, FIPS, or incorporated place and state. Confirm county candidates if approximate is true. For split places, describe the differing reports. Inspect scope, activity, reported orders and check times. Cite the issuing order when available and cite alerts[].url for any fire-weather signal. Cities can have separate rules.",
+        "Read reported county status by ZIP, coordinates, FIPS, or incorporated place and state. Confirm county candidates if approximate is true. For a city, quote the city object. Rows in results are counties and can describe another town's order. For split places, describe the differing reports. Inspect scope, activity, reported orders and check times. Cite the issuing order when available and cite alerts[].url for any fire-weather signal. Cities can have separate rules.",
       inputSchema: z.object({
         zip: z.string().regex(/^\d{5}$/).optional().describe("5-digit US ZIP code"),
         lat: z.number().min(-90).max(90).optional(),
