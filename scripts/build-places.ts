@@ -250,6 +250,11 @@ for (const p of all.sort((a, b) => b.pop - a.pop)) {
 rmSync("public/data/places", { recursive: true, force: true });
 mkdirSync("public/data/places", { recursive: true });
 for (const [k, rows] of shards) writeFileSync(`public/data/places/${k}.json`, JSON.stringify(rows));
+// Every incorporated place name by county, so the Worker can tell another city's rule from a misspelled one.
+const byCounty = new Map<string, Set<string>>();
+for (const p of all) for (const c of p.counties) (byCounty.get(c) ?? byCounty.set(c, new Set()).get(c)!).add(p.name);
+writeFileSync("src/data/county-places.json", `{\n${[...byCounty].sort(([a], [b]) => (a < b ? -1 : 1))
+  .map(([c, names]) => `"${c}":${JSON.stringify([...names].sort().join("|"))}`).join(",\n")}\n}\n`);
 const seats = out.filter((p) => p.seatOf).length;
 const small = out.filter((p) => p.pop < MIN_POP).length;
 const multi = out.filter((p) => p.counties.length > 1).length;
