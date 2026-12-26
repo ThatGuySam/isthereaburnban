@@ -4,10 +4,14 @@ import orderCoverage from "../data/order-coverage.json";
 import orderPlaces from "../data/order-places.json";
 import type { CountyStatus } from "../shared/types";
 
-/** Reviewed links: source id -> exact scope text -> Census place GEOIDs. An empty list names an area that is no city's own rule. */
-const ORDER_PLACES: Record<string, Record<string, string[]>> = orderPlaces;
+type Link = string[] | { places: string[]; limited: true };
+/**
+ * Reviewed links: source id -> exact scope text -> Census place GEOIDs. An empty list names an area that is no city's own rule.
+ * "limited" means a ban from this report covers one kind of burning or part of the city, so the city shows Limited. Without it, a ban is a Yes.
+ */
+const ORDER_PLACES = orderPlaces as Record<string, Record<string, Link>>;
 
-type Coverage = { covers?: string[]; maybe?: string[]; complete?: boolean; prohibits?: boolean };
+type Coverage = { covers?: string[]; maybe?: string[]; complete?: boolean; prohibits?: boolean; limited?: boolean };
 /**
  * Reviewed areas that hold several places: source id -> exact scope text -> the places inside. Read from each agency's own list, law or map.
  * "maybe" places are partly inside, or sit within a town the rule names. "complete" means every place left out is outside the area.
@@ -17,7 +21,7 @@ const ORDER_COVERAGE: Record<string, Record<string, Coverage>> = orderCoverage;
 
 /**
  * Reviewed reports stored as part of a county because they cover one activity, not because they skip cities.
- * Each comes from an agency whose rule applies inside city limits.
+ * Each comes from an agency whose rule applies inside city limits. A ban from one of them shows as Limited.
  */
 const REACHES_CITIES: Record<string, string> = {
   "mt-deq-winter-open-burning": "Minor open burning under Montana DEQ's winter air-quality program, outside Missoula, Cascade, Yellowstone and Flathead counties and tribal lands",
@@ -46,11 +50,17 @@ const EXCEPT = /\b(?:outside|excluding|except(?: for)?)\b(.*)$/i;
 /** One municipality's name and nothing else. A civil town or township can have villages inside it, so those need a review first. */
 const ONE_PLACE = /^(?:City|Village|Borough) of ([A-Z][^,;&()]*)$/;
 
+const plain = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\bsaint\b/g, "st").replace(/[^a-z0-9]+/g, " ").trim();
+/** Loose on purpose: "Boise" matches Boise City, and "Saint Louis" matches St. Louis. A match only means the rule might be this city's. */
+const mayBe = (text: string, place: string) => ` ${plain(text)} `.includes(` ${plain(place)} `) || ` ${plain(place)} `.includes(` ${plain(text)} `);
+
 /** Whether text names this place, not a longer name that starts or ends with it: "Lake" is not in "Lake City". */
 function names(text: string, place: string): boolean {
   const name = place.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])(?<!\\p{Lu}[\\p{L}.'’]* )${name}(?![\\p{L}\\p{N}]| \\p{Lu}(?!ounty))`, "u").test(text);
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?<!\\p{Lu}[\\p{L}.'’]* )${name}(?![\\p{L}\\p{N}]| \\p{Lu})`, "u").test(text);
 }
+
+const placesIn = (link: Link) => Array.isArray(link) ? link : link.places;
 
 type Scoped = Pick<CountyStatus, "state" | "scope" | "scopeNote" | "sourceId">;
 
@@ -58,7 +68,7 @@ export function reach(report: Scoped, place: { id: string; name: string }): Reac
   const scope = report.scopeNote ?? "";
   const links = report.sourceId ? ORDER_PLACES[report.sourceId]?.[scope] : undefined;
   const coverage = report.sourceId ? ORDER_COVERAGE[report.sourceId]?.[scope] : undefined;
-  if (links?.includes(place.id)) return "own";
+  if (links && placesIn(links).includes(place.id)) return "own";
   if (coverage?.covers?.includes(place.id)) return "covers";
   if (coverage?.maybe?.includes(place.id)) return "unclear";
   if (links || coverage) return links || coverage?.complete ? "elsewhere" : "unclear";
@@ -66,12 +76,23 @@ export function reach(report: Scoped, place: { id: string; name: string }): Reac
   if (report.state === "TX" && report.scope !== "state" && report.scope !== "part") return "outside";
   const one = ONE_PLACE.exec(scope)?.[1];
   // A new local rule for a city with this name may be this city's own, but nobody has linked it yet.
-  if (one && !/ and | area\b| district\b/i.test(one)) return one.includes(place.name) ? "unclear" : "elsewhere";
-  if (OUTSIDE.test(scope)) return REACHES_SOME.test(scope) ? "unclear" : "outside";
+  if (one && !/ and | area\b| district\b/i.test(one)) return mayBe(one, place.name) ? "unclear" : "elsewhere";
+  if (OUTSIDE.test(scope)) {
+    // "Unincorporated Lake County and Leadville" reaches Leadville. "Unincorporated Kiowa County" doesn't name the city of Kiowa.
+    const inside = scope.replace(EXCEPT, "").replace(/(?:[A-Z][\p{L}.'’-]*,? (?:and )?)+Count(?:y|ies)\b/gu, "");
+    return REACHES_SOME.test(scope) || ` ${plain(inside)} `.includes(` ${plain(place.name)} `) ? "unclear" : "outside";
+  }
   if (report.scope !== "part") return "covers";
   if (report.sourceId && REACHES_CITIES[report.sourceId] === scope) return "covers";
   if (names(EXCEPT.exec(scope)?.[1] ?? "", place.name)) return "elsewhere";
   return "unclear";
+}
+
+/** Whether a review found that a ban here covers only one kind of burning or part of the city. */
+export function isLimited(report: Pick<CountyStatus, "sourceId" | "scopeNote">): boolean {
+  const [source, scope] = [report.sourceId ?? "", report.scopeNote ?? ""];
+  const link = ORDER_PLACES[source]?.[scope];
+  return Boolean(link && !Array.isArray(link)) || ORDER_COVERAGE[source]?.[scope]?.limited === true || REACHES_CITIES[source] === scope;
 }
 
 /** Whether a review found that the rule bars burning, not only limits it. */
@@ -82,5 +103,5 @@ export function prohibits(report: Pick<CountyStatus, "sourceId" | "scopeNote">):
 /** True when the source only publishes rules we have linked to other places. */
 export function isLinkedElsewhere(sourceId: string, id: string): boolean {
   const scopes = ORDER_PLACES[sourceId];
-  return Boolean(scopes) && !ORDER_COVERAGE[sourceId] && !Object.values(scopes).some((ids) => ids.includes(id));
+  return Boolean(scopes) && !ORDER_COVERAGE[sourceId] && !Object.values(scopes).some((link) => placesIn(link).includes(id));
 }

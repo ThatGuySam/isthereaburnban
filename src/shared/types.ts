@@ -172,7 +172,7 @@ export type MapStatus = {
 
 export type PlaceStatus = BanStatus | "depends";
 
-type ReportSource = Pick<CountyStatus, "status" | "scopeNote" | "note" | "checked" | "sourceId" | "sourceName" | "sourceUrl" | "officialUrl" |
+type ReportSource = Pick<CountyStatus, "status" | "scopeNote" | "note" | "checked" | "since" | "expires" | "sourceId" | "sourceName" | "sourceUrl" | "officialUrl" |
   "sourceCheckFailed" | "sourceFailedSince" | "lastAttemptedAt">;
 
 /** What one county's reports say about a city. */
@@ -185,6 +185,7 @@ export type CityReport = ReportSource & {
   basis: "city" | "county" | "outside" | "none";
   sentence: string;
   statusChangedAt?: string | null;
+  sourceOutages?: SourceOutage[];
   others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report"; sentence: string })[];
 };
 

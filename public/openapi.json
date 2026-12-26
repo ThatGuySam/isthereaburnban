@@ -1054,9 +1054,21 @@
                     "scopeNote": { "type": "string" },
                     "note": { "type": "string" },
                     "checked": { "type": ["string", "null"] },
+                    "since": { "type": ["string", "null"], "description": "Effective date, if the source gives one." },
+                    "expires": { "type": ["string", "null"] },
+                    "statusChangedAt": { "type": ["string", "null"], "format": "date-time", "description": "Set only when the county's headline report answers for the city." },
+                    "sourceId": { "type": "string" },
                     "sourceName": { "type": "string" },
                     "sourceUrl": { "type": "string" },
                     "officialUrl": { "type": "string" },
+                    "sourceCheckFailed": { "type": "boolean", "const": true },
+                    "sourceFailedSince": { "type": "string", "format": "date-time" },
+                    "lastAttemptedAt": { "type": "string", "format": "date-time" },
+                    "sourceOutages": {
+                      "type": "array",
+                      "description": "Other sources for this county that could not be checked.",
+                      "items": { "$ref": "#/components/schemas/SourceOutage" }
+                    },
                     "others": {
                       "type": "array",
                       "description": "Other reports, labeled as also applying, possibly applying, or covering land outside the city.",
