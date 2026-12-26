@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { manualPdf } from "../lib/pdf";
 import { countyDecision } from "../../county-decision";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { arGarlandAlerts, arHotSpringsAlerts, arNashvilleAlerts, parseGarlandAlerts, parseHotSpringsAlerts, parseNashvilleAlerts } from "./county-alerts";
 import {
@@ -69,6 +70,27 @@ test("Arkansas county decisions retain county and city scope on the map", async 
 test("Van Buren uses the live sitewide announcement and ignores an unpublished banner", () => {
   expect(parseVanBurenStatus({ ...vanBuren, websiteSettings: {} }, captured)).toEqual([]);
   expect(() => parseVanBurenStatus({ ...vanBuren, website: { siteTitle: "Another county" } }, captured)).toThrow();
+});
+
+test("Miller ignores a switched-off notice and reports unknown, never an all-clear", async () => {
+  const live = miller.content.rendered;
+  const page = (rendered: string) => ({ ...miller, content: { ...miller.content, rendered } });
+  const [notice] = live.match(/\[et_pb_text disabled_on=&#8221;off\|off\|off&#8221;[\s\S]*?\[\/et_pb_text\]/);
+  expect(notice).toContain("Miller County is under a Burn Ban Until Further Notice");
+  const off = notice.replace("disabled_on=&#8221;off|off|off&#8221;", "disabled_on=&#8221;on|on|on&#8221; disabled=&#8221;on&#8221;");
+
+  const rows = await parseMillerStatus(page(live.replace(notice, off)), captured);
+  expect(rows).toEqual([]);
+  const { snapshot } = mergeSources(null, [{ source: arMillerStatus, rows, checked: captured.toISOString() }], captured);
+  expect(statusFor(snapshot, "05091", +captured).status).toBe("unknown");
+
+  // A live notice still counts, alone or beside a switched-off copy.
+  await expect(parseMillerStatus(miller, captured)).resolves.toMatchObject([{ status: "ban" }]);
+  await expect(parseMillerStatus(page(live.replace(notice, off + notice)), captured)).resolves.toMatchObject([{ status: "ban" }]);
+  // Switching off the surrounding row hides the notice too.
+  await expect(parseMillerStatus(page(live.replace("[et_pb_row ", "[et_pb_row disabled=&#8221;on&#8221; ")), captured)).resolves.toEqual([]);
+  // A damaged block fails the check instead of hiding the rest of the page.
+  await expect(parseMillerStatus(page(live.replace(notice, off.replace("[/et_pb_text]", ""))), captured)).rejects.toThrow("Unclosed");
 });
 
 test("the Salem and Conway notices apply to their own service areas", async () => {
