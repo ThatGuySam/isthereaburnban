@@ -1,5 +1,6 @@
 // @ts-expect-error Bun provides the test module at runtime.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
@@ -236,7 +237,7 @@ test("Mohave tracks its own notice, partial lift, and final rescission without a
     .rejects.toThrow("explicit determination");
 });
 
-test("AZ county fixtures parse below 5 ms p95 thread CPU per source", async () => {
+test("AZ county fixtures parse below SPEED_LIMIT_MS p95 thread CPU per source", async () => {
   const jobs = [
     ...[...bulletins, ...azLocalBurnRules.map((entry) => ({ ...entry, now: captured }))].map(({ source, parse, fixture, now }) => {
       const body = Uint8Array.from(bytes(fixture)).buffer;
@@ -256,7 +257,7 @@ test("AZ county fixtures parse below 5 ms p95 thread CPU per source", async () =
     }
     const p95 = samples.sort((a, b) => a - b)[30];
     if (p95 > slowest.p95) slowest = { id, p95 };
-    expect(p95).toBeLessThan(5);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
   console.log(`AZ county fixture p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
 });

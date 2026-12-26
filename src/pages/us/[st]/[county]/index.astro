@@ -26,8 +26,9 @@ const path = countyPath(c);
 const url = `${SITE}${path}`;
 const neighbors = countyNeighbors(c.fips);
 const cities = placesInCounty(c.fips);
-const title = `Is there a burn ban in ${place}?`;
-const description = `Available burn-ban reports and restrictions for ${c.name}, ${stateName}, with links to the sources we check.`;
+const question = `Is there a burn ban in ${place}?`;
+const title = `${place} burn ban status`;
+const description = `Look up reported burn bans and restrictions for ${c.name}, ${stateName}, and find the official source to confirm before you burn.`;
 
 const jsonLd = [
   {
@@ -56,7 +57,7 @@ const jsonLd = [
   description={description}
   path={path}
   jsonLd={jsonLd}
-  answer={{ question: title, fips: [c.fips] }}
+  answer={{ fips: [c.fips] }}
   apiHref={`/api/v1/status?fips=${c.fips}`}
   sheets
 >
@@ -70,7 +71,7 @@ const jsonLd = [
         <li aria-current="page">{c.name}</li>
       </ol>
     </nav>
-    <h1>{title}</h1>
+    <h1>{question}</h1>
     {state && (
       <section>
         <h2>Official directory</h2>

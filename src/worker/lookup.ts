@@ -1,11 +1,12 @@
-import type { CountyStatus, LookupResult, SnapshotData, SourceOutage } from "../shared/types";
+import type { CityAnswer, CityReport, CountyStatus, LookupResult, SnapshotData, SourceOutage } from "../shared/types";
 import { cityRulesUrl } from "../shared/city-rules";
 import { DEPENDS_SENTENCE, locationConfirmation, placeName, placeStatus, statusSentence, statusTheme, unknownStatus } from "../shared/render";
 import { reportingSources } from "../shared/evidence";
 import { countyDecision, isNoCurrentReport } from "./county-decision";
+import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS, countyPath, STATE_DIR_BY_ABBR } from "./counties";
 import type { Env } from "./env";
-import { resolveCity } from "./places";
+import { resolveCity, type PlaceMatch } from "./places";
 import { withReportDates } from "./report-dates";
 import type { SnapshotReader } from "./snapshot";
 import { SOURCES } from "./sources/registry";
@@ -137,9 +138,15 @@ export async function lookup(
   snapshots: SnapshotReader,
   q: LookupResult["query"],
 ): Promise<LookupResult> {
-  const result = async (query: LookupResult["query"], fips: string[]) => {
+  const result = async (query: LookupResult["query"], fips: string[], place?: PlaceMatch) => {
     const states = await snapshots.forCounties(fips);
-    const answer = buildResult(query, fips, (id) => states.get(countyState(id))!);
+    const snapshotFor = (id: string) => states.get(countyState(id))!;
+    let answer = buildResult(query, fips, snapshotFor);
+    if (place) {
+      const { geoid, ...match } = place;
+      const city = cityAnswer({ id: geoid, name: place.name, counties: fips }, snapshotFor);
+      answer = { ...answer, answer: city.status, place: { ...match, localRulesUrl: cityRulesUrl(place.url) }, city };
+    }
     const nextChangeAt = snapshots.nextBoundary();
     return Number.isFinite(nextChangeAt) ? { ...answer, nextChangeAt } : answer;
   };
@@ -165,10 +172,7 @@ export async function lookup(
   }
   if (q.city) {
     const place = await resolveCity(env, q.city, q.state);
-    return {
-      ...await result({ city: q.city.trim(), ...(q.state ? { state: q.state.trim().toUpperCase() } : {}) }, place.counties),
-      place: { ...place, localRulesUrl: cityRulesUrl(place.url) },
-    };
+    return result({ city: q.city.trim(), ...(q.state ? { state: q.state.trim().toUpperCase() } : {}) }, place.counties, place);
   }
   throw new LookupError("provide zip, lat and lon, fips, city (with state), or here=1");
 }
@@ -179,12 +183,19 @@ export function countyState(fips: string): string {
   return county.state;
 }
 
+const checkTime = (value?: string | null) => value?.replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}):.*Z$/, "$1Z");
+const outageLines = (outages: CountyStatus["sourceOutages"]) => outages?.map((outage) =>
+  `${outage.sourceName}: Couldn't check since ${outage.sourceFailedSince}. ${outage.officialUrl}`.trim()) ?? [];
+const weatherText = (alerts: CountyStatus["alerts"]) => alerts?.map((alert) => {
+  const end = alert.ends ?? alert.expires;
+  return `NWS fire weather: ${alert.event}${end ? ` until ${end}` : ""}.`;
+}) ?? [];
+
 /** "Yes: Tulsa County, OK has a burn ban (County Burn Ban). Source: ..., checked .... Official: ..." */
 export function resultSentence(r: CountyStatus): string {
-  const checked = r.checked?.replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}):.*Z$/, "$1Z");
+  const checked = checkTime(r.checked);
   const head = `${statusTheme(r.status).word}: ${statusSentence(r)}.`;
-  const outages = r.sourceOutages?.map((outage) =>
-    `${outage.sourceName}: Couldn't check since ${outage.sourceFailedSince}. ${outage.officialUrl}`.trim()) ?? [];
+  const outages = outageLines(r.sourceOutages);
   if (r.conflict) {
     return [head, ...r.conflict.reports.map((report) => [
       `${report.sourceName} reports ${report.label}.`,
@@ -204,12 +215,35 @@ export function resultSentence(r: CountyStatus): string {
     r.sourceUpdated && `Publisher report date ${r.sourceUpdated}.`,
   ].filter(Boolean).join(" ");
   const exp = r.expires ? ` Expires ${r.expires}.` : "";
-  const weather = r.alerts?.map((alert) => {
-    const end = alert.ends ?? alert.expires;
-    return ` NWS fire weather: ${alert.event}${end ? ` until ${end}` : ""}.`;
-  }).join("") ?? "";
+  const weather = weatherText(r.alerts).map((line) => ` ${line}`).join("");
   return [`${head}${exp}${src}${dates ? ` ${dates}` : ""}${weather}${r.note ? ` ${r.note}` : ""}${r.officialUrl ? ` ${r.sourceUrl ? "Official source" : "Official directory"}: ${r.officialUrl}` : ""}`,
     ...outages].join("\n");
+}
+
+/** A city's answer in text. County rows are quoted only when they are the answer. */
+function cityText(city: CityAnswer, rows: CountyStatus[]): string[] {
+  const source = (report: Pick<CityReport, "sourceName" | "sourceUrl" | "officialUrl" | "checked" | "since" | "expires" | "note" | "sourceCheckFailed" | "sourceFailedSince">) => [
+    report.expires && `Expires ${report.expires}.`,
+    report.sourceUrl && report.sourceName && `Source: ${report.sourceName}${report.checked ? `, checked ${checkTime(report.checked)}` : ""}.`,
+    report.sourceCheckFailed && report.sourceFailedSince && `Couldn't check since ${checkTime(report.sourceFailedSince)}.`,
+    report.since && `Effective ${report.since}.`,
+    report.sourceUrl && report.note,
+    report.officialUrl && `${report.sourceUrl ? "Official source" : "Official directory"}: ${report.officialUrl}`,
+  ].filter(Boolean).join(" ");
+  const single = city.reports.length === 1;
+  const lines = city.reports.flatMap((report) => {
+    const row = rows.find((item) => item.fips === report.fips);
+    const countyAnswers = report.basis === "county" && row?.sourceId === report.sourceId && row?.status === report.status;
+    const sentence = single ? city.sentence : report.sentence;
+    return [
+      countyAnswers ? resultSentence(row!) : `${statusTheme(report.status).word}: ${sentence.replace(/\.$/, "")}. ${source(report)}`.trim(),
+      ...report.others.map((other) => `${other.kind[0].toUpperCase()}${other.kind.slice(1)}: ${other.sentence}. ${source(other)}`.trim()),
+      // The county line already carries its own weather alerts and failed checks.
+      ...(countyAnswers ? [] : [...new Set([...outageLines(report.sourceOutages),
+        ...(single ? rows : row ? [row] : []).flatMap((item) => weatherText(item.alerts))])]),
+    ];
+  });
+  return single ? lines : [`${city.sentence.replace(/\.$/, "")}.`, ...lines];
 }
 
 /** Share the place qualifier and county answers across the text API and MCP. */
@@ -218,8 +252,8 @@ export function lookupText(result: LookupResult): string {
     const counties = result.results.map((row) => `- ${placeName(row)}`).join("\n");
     return `${locationConfirmation(result)}\n${counties}`;
   }
-  const lines = result.results.map(resultSentence);
-  if (result.answer === "depends") lines.unshift(`${DEPENDS_SENTENCE}.`);
+  const lines = result.city ? cityText(result.city, result.results) : result.results.map(resultSentence);
+  if (!result.city && result.answer === "depends") lines.unshift(`${DEPENDS_SENTENCE}.`);
   if (result.place) {
     const local = result.place.localRulesUrl;
     lines.push(`Check rules inside city limits with the city fire authority.${local ? ` ${local}` : ""}`);

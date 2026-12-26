@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import {
   butteBurnDay, colusaBurnDay, elDoradoBurnDay, featherRiverBurnDay, imperialBurnDay,
@@ -283,7 +284,7 @@ test("the county pass produces scoped restrictions in all 58 California counties
   ]));
 });
 
-test("CA county publishers parse their fixtures below 6 ms p95", async () => {
+test("CA county publishers parse their fixtures below SPEED_LIMIT_MS p95", async () => {
   const fixtures = [...dailyFixtures, ...localFixtures];
   let slowest = { id: "", p95: 0 };
   for (const { source: { id }, parse } of fixtures) {
@@ -299,7 +300,7 @@ test("CA county publishers parse their fixtures below 6 ms p95", async () => {
     if (samples[37] > slowest.p95) slowest = { id, p95: samples[37] };
   }
   console.log(`CA daily fixture parse p95 max ${slowest.p95.toFixed(3)} ms (${slowest.id})`);
-  expect(slowest.p95).toBeLessThan(6);
+  expect(slowest.p95).toBeLessThan(SPEED_LIMIT_MS);
 });
 
 test("Portola short notice needs a matching table and the adopted Zone 1 rule", async () => {

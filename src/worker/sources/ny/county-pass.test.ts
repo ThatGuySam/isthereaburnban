@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -75,7 +76,7 @@ test("NY rule verification rejects substantive ordinance edits and a changed PDF
     .rejects.toThrow("reviewed local burning rule changed");
 });
 
-test("NY local rule fixtures parse below 6 ms p95 thread CPU", async () => {
+test("NY local rule fixtures parse below SPEED_LIMIT_MS p95 thread CPU", async () => {
   let slowest = { id: "", p95: 0 };
   for (const { source, parse, fixture } of nyCountyCalendars) {
     const file = countyFixture(fixture);
@@ -95,5 +96,5 @@ test("NY local rule fixtures parse below 6 ms p95 thread CPU", async () => {
     if (p95 > slowest.p95) slowest = { id: source.id, p95 };
   }
   console.log(`NY local rule parse p95 max ${slowest.p95.toFixed(3)} ms thread CPU (${slowest.id})`);
-  expect(slowest.p95).toBeLessThan(6);
+  expect(slowest.p95).toBeLessThan(SPEED_LIMIT_MS);
 });

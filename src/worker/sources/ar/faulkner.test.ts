@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { manualPdf } from "../lib/pdf";
 import { mergeSources } from "../merge";
 import { arFaulknerCountyOrders, parseFaulknerBan } from "./faulkner";
@@ -79,7 +80,7 @@ test("the December 3 rescission must match the signed order and yields no all-cl
   await expect(parseFaulknerBan(fixture, now, readOrder)).rejects.toThrow("conflicts with a verified rescission");
 });
 
-test("Faulkner banner parsing and signed PDF hashing stay under 4 ms p95", async () => {
+test("Faulkner banner parsing and signed PDF hashing stay under SPEED_LIMIT_MS p95", async () => {
   const run = () => parseFaulknerBan(fixture, captured, readOrder);
   for (let i = 0; i < 10; i++) await run();
   const timings: number[] = [];
@@ -90,5 +91,5 @@ test("Faulkner banner parsing and signed PDF hashing stay under 4 ms p95", async
     timings.push((user + system) / 1_000);
   }
   timings.sort((a, b) => a - b);
-  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(4);
+  expect(timings[Math.ceil(timings.length * 0.95) - 1]).toBeLessThan(SPEED_LIMIT_MS);
 });

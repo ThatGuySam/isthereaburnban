@@ -1,6 +1,5 @@
 // Type-ahead for the state list (/us/) and the county list on each state page.
-// The lists are real links in the HTML; this only hides rows that don't match and adds county hits.
-import type { CountyStatus, SourceHealth } from "../shared/types";
+// The lists, ban counts and tags are in the HTML; this only hides rows that don't match and adds county hits.
 import { countySlug } from "../shared/slug";
 import { locate, lookupStatus } from "./place";
 
@@ -69,7 +68,7 @@ function filterRows(root: HTMLElement, q: string[]): number {
 
 type CountyIndex = { name: string; st: string; stName: string; words: string[]; stWords: string[] }[];
 /** public/data/places/<letter>.json rows (scripts/build-places.ts), most populous first. */
-type PlaceRow = [name: string, st: string, path: string, counties: string[], county: string];
+type PlaceRow = [name: string, st: string, path: string, counties: string[], county: string, geoid: string];
 type PlaceIndex = { name: string; st: string; path: string; county: string; words: string[]; stWords: string[] }[];
 
 const COUNTY_HITS = 8;
@@ -226,12 +225,9 @@ function initLocate(say: (t: string) => void) {
 
 // ---------- /us/{st}/ ----------
 
-type BanRow = Pick<CountyStatus, "fips" | "county" | "status" | "label" | "scopedBan">;
-
 export function initCountyFinder(): void {
   const list = document.querySelector<HTMLElement>("[data-county-list]");
   if (!list) return;
-  loadBans(list);
   const form = document.querySelector<HTMLFormElement>("[data-finder]");
   const input = form?.querySelector<HTMLInputElement>("input[type=search]");
   if (!form || !input) return;
@@ -246,62 +242,4 @@ export function initCountyFinder(): void {
     say(!q.length ? "" : n ? plural(n, one, unit) : `No ${unit} match.`);
   });
   goFirst(form, list);
-}
-
-function loadBans(list: HTMLElement) {
-  const count = document.querySelector<HTMLElement>("[data-ban-count]");
-  const box = document.querySelector<HTMLDetailsElement>("[data-banned]");
-  if (!count || !box) return;
-  // With nothing to expand, the disclosure becomes a plain sentence.
-  const flatten = (text: string, strong = true) => {
-    const p = document.createElement("p");
-    p.setAttribute("aria-live", "polite");
-    const t = document.createElement(strong ? "strong" : "span");
-    t.textContent = text;
-    p.appendChild(t);
-    box.replaceWith(p);
-  };
-  fetch(`/api/v1/bans?state=${count.dataset.state}`)
-    .then((r) => (r.ok ? (r.json() as Promise<{ counties: BanRow[]; unknownCount?: number; sources: SourceHealth[] }>) : Promise.reject()))
-    .then((d) => {
-      const bans = d.counties.filter((c) => c.status === "ban");
-      const restricted = d.counties.filter((c) => c.status === "restricted");
-      const totals = [
-        bans.length && `${plural(bans.length, "county", "counties")} with a reported ban`,
-        restricted.length && `${plural(restricted.length, "county", "counties")} with reported restrictions`,
-      ].filter(Boolean);
-      const qualifiers = [];
-      if (d.unknownCount) qualifiers.push(`${plural(d.unknownCount, "county", "counties")} unconfirmed.`);
-      const failed = d.sources.filter((source) => source.mode !== "manual" && source.lastAttemptedAt && !source.ok).length;
-      if (failed) qualifiers.push(`${plural(failed, "source check", "source checks")} failed.`);
-      const headline = totals.length ? totals.join(" · ") + "." : "No active reports in our sources.";
-      const sentence = [headline, ...qualifiers].join(" ");
-
-      const rows = new Map([...list.querySelectorAll<HTMLElement>("[data-fips]")].map((li) => [li.dataset.fips!, li]));
-      const top: HTMLElement[] = [];
-      for (const c of [...bans, ...restricted]) {
-        const li = rows.get(c.fips);
-        if (!li) continue;
-        const tag = document.createElement("span");
-        tag.className = `tag tag--${c.status}`;
-        tag.textContent = c.status === "ban" ? "Burn ban" : c.scopedBan ? "Local burn ban" : "Restricted";
-        tag.title = c.label;
-        li.querySelector("a")?.appendChild(tag);
-        const copy = li.cloneNode(true) as HTMLElement;
-        copy.removeAttribute("data-row");
-        copy.removeAttribute("data-fips");
-        top.push(copy);
-      }
-      if (!top.length) return flatten(sentence);
-      const strong = document.createElement("strong");
-      strong.textContent = sentence;
-      const hint = document.createElement("span");
-      hint.className = "banned-hint";
-      hint.textContent = "Show them";
-      count.replaceChildren(strong, hint);
-      box.querySelector("ul")?.replaceChildren(...top);
-      // A short list is worth showing outright; a long one stays one tap away (every row is also tagged below).
-      box.open = top.length <= 8;
-    })
-    .catch(() => flatten("Published report counts are unavailable.", false));
 }

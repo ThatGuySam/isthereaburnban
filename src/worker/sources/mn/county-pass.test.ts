@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
@@ -108,7 +109,7 @@ test("Olmsted rejects missing dates, out-of-scope notices and a changed index", 
     .rejects.toThrow("unrecognized issuing authority, scope or effective dates");
 });
 
-test("Minnesota county sources stay under 7 ms p95 CPU per fixture", async () => {
+test("Minnesota county sources stay under SPEED_LIMIT_MS p95 CPU per fixture", async () => {
   const readers = [
     ...jobs.map(({ source, parse }) => [source.id, () => parse(captured)]),
     [mnOlmstedOrders.id, () => parseOlmstedOrders(olmstedArchive, new Date("2023-09-07T12:00:00Z"), readOlmsted)],
@@ -123,6 +124,6 @@ test("Minnesota county sources stay under 7 ms p95 CPU per fixture", async () =>
       samples.push((user + system) / 1000);
     }
     const p95 = samples.sort((a, b) => a - b)[28];
-    expect(p95, id).toBeLessThan(7);
+    expect(p95, id).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

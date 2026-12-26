@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
@@ -245,7 +246,7 @@ test("Oregon's new polls fit the original fifteen daily queue messages", () => {
 });
 
 for (const [source, parse] of [...jobs, ...districtJobs, ...localJobs.map(({ source, read }) => [source, read])]) {
-  test(`${source.id} parses its real fixture in under 5 ms p95 thread CPU`, async () => {
+  test(`${source.id} parses its real fixture in under SPEED_LIMIT_MS p95 thread CPU`, async () => {
     for (let i = 0; i < 10; i++) await parse();
     const samples = [];
     for (let i = 0; i < 80; i++) {
@@ -257,7 +258,7 @@ for (const [source, parse] of [...jobs, ...districtJobs, ...localJobs.map(({ sou
     samples.sort((a, b) => a - b);
     const p95 = samples[75];
     console.log(`${source.id} fixture p95 ${p95.toFixed(3)} ms thread CPU`);
-    expect(p95).toBeLessThan(5);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   });
 }
 

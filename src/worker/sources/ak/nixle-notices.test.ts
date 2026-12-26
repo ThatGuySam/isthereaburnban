@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { nixleNotice, nixleWire } from "../lib/nixle";
 import { akNixleNotices, parseAkNixleNotice } from "./nixle-notices";
 
@@ -107,7 +108,7 @@ test("Nixle fails closed on changed markup, dates, issuer links and scope", asyn
     .rejects.toThrow("Missing or changed Nixle notice");
 });
 
-test("Nixle fixture parsing stays under 5 ms p95 thread CPU for each local source", async () => {
+test("Nixle fixture parsing stays under SPEED_LIMIT_MS p95 thread CPU for each local source", async () => {
   const runs = [
     ["haines", haines, "2026-08-12T16:30:00Z"],
     ["skagway", skagway, "2026-08-13T19:00:00Z"],
@@ -126,6 +127,6 @@ test("Nixle fixture parsing stays under 5 ms p95 thread CPU for each local sourc
     samples.sort((a, b) => a - b);
     const p95 = samples[Math.ceil(samples.length * 0.95) - 1];
     console.log(`AK ${name} Nixle fixture p95 ${p95.toFixed(3)} ms thread CPU`);
-    expect(p95).toBeLessThan(5);
+    expect(p95).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { countiesInState } from "../../counties";
@@ -98,7 +99,7 @@ test("changed publisher rules require review before publishing another calendar 
     .rejects.toThrow("reviewed local burning rule changed");
 });
 
-test("Montana standing rule fixtures parse under 5 ms p95 thread CPU", async () => {
+test("Montana standing rule fixtures parse under SPEED_LIMIT_MS p95 thread CPU", async () => {
   let maxP95 = 0;
   for (const { parse, input } of jobs) {
     for (let i = 0; i < 5; i++) await parse(input(), now);
@@ -113,5 +114,5 @@ test("Montana standing rule fixtures parse under 5 ms p95 thread CPU", async () 
     maxP95 = Math.max(maxP95, samples.sort((a, b) => a - b)[28]);
   }
   console.log(`MT local rules max p95 ${maxP95.toFixed(3)} ms thread CPU`);
-  expect(maxP95).toBeLessThan(5);
+  expect(maxP95).toBeLessThan(SPEED_LIMIT_MS);
 });

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
@@ -116,7 +117,7 @@ test("Merged Kentucky status keeps local bans and changes seasonal restrictions 
 });
 
 for (const [source, parse] of [[kyForestryCountyBans, () => parseKentuckyCountyBans(JSON.parse(sharePoint), captured)], [kySeasonal, () => parseSeasonal()]]) {
-  test(`${source.id} parses its real fixture in under 5 ms p95`, async () => {
+  test(`${source.id} parses its real fixture in under SPEED_LIMIT_MS p95`, async () => {
     for (let i = 0; i < 20; i++) await parse();
     const samples = [];
     for (let i = 0; i < 120; i++) {
@@ -125,7 +126,7 @@ for (const [source, parse] of [[kyForestryCountyBans, () => parseKentuckyCountyB
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[113]).toBeLessThan(5);
+    expect(samples[113]).toBeLessThan(SPEED_LIMIT_MS);
   });
 }
 

@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
+import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { classifyFailure } from "../failure";
@@ -126,7 +127,7 @@ test("the portal parser rejects mixed statuses, missing sections, county mix-ups
     .rejects.toThrow("unrecognized permit zone restriction");
 });
 
-test("each real permit portal template parses within 4 ms p95 thread CPU", async () => {
+test("each real permit portal template parses within SPEED_LIMIT_MS p95 thread CPU", async () => {
   for (const id of ["flathead", "hill", "missoula", "yellowstone", "sanders", "lincoln"]) {
     const html = fixture(id);
     const { parse } = entry(id);
@@ -139,6 +140,6 @@ test("each real permit portal template parses within 4 ms p95 thread CPU", async
       samples.push((user + system) / 1000);
     }
     samples.sort((a, b) => a - b);
-    expect(samples[37]).toBeLessThan(4);
+    expect(samples[37]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });

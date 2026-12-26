@@ -56,7 +56,7 @@ export function isNoCurrentReport(row: Pick<CountyStatus, "status" | "label" | "
   return row.status === "unknown" && row.label === NO_CURRENT_REPORT && !row.sourceName;
 }
 
-function toCountyReport(row: StoredCountyStatus): CountyReport {
+export function toCountyReport(row: StoredCountyStatus): CountyReport {
   const { fips: _fips, state: _state, county: _county, firstSeenAt: _first, statusChangedAt: _change,
     countywide: _broad, orders: _orders, alerts: _alerts, candidates: _candidates, conflict: _conflict,
     sourceOutages: _outages, ...report } = row;

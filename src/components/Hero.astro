@@ -11,8 +11,10 @@ interface Props {
   /** county page path, for the menu's links */
   url?: string;
   multiCounty?: boolean;
+  /** "Milwaukee, WI" on city pages, where the buttons still open the county's reports */
+  city?: string;
 }
-const { mode, fips, place, url, multiCounty = false } = Astro.props;
+const { mode, fips, place, url, multiCounty = false, city } = Astro.props;
 const home = mode === "home";
 // Keep this markup in sync with src/worker/pages.ts, which rewrites [data-hero] and [data-status-slot].
 const ask = renderAskHtml();
@@ -28,7 +30,7 @@ const ask = renderAskHtml();
 >
   <div class="hero-inner">
     {home && <h1 class="sr-only">Is there a burn ban near you?</h1>}
-    <div data-status-slot data-fips={fips} aria-live="polite" set:html={home ? ask : renderCheckingHtml(place)} />
+    <div data-status-slot data-fips={fips} aria-live="polite" set:html={home ? ask : renderCheckingHtml(city ?? place)} />
     {home && (
       <div class="hero-ask">
         <button type="button" class="hero-cta" data-locate>
@@ -40,10 +42,10 @@ const ask = renderAskHtml();
     )}
     <p class="hero-links">
       <button type="button" class="hero-link" data-sheet="location">Change location</button>
-      {!multiCounty && <button type="button" class="hero-link" data-sheet="details" data-fips={fips} data-place={place}>Details</button>}
+      {!multiCounty && <button type="button" class="hero-link" data-sheet="details" data-fips={fips} data-place={place}>{city ? "County details" : "Details"}</button>}
       {!multiCounty && <button type="button" class="hero-link" data-sheet="alert" data-fips={fips} data-place={place}>
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6Zm-2 15a2 2 0 0 0 4 0h-4Z" fill="currentColor" /></svg>
-        Alert me
+        {city ? "County alerts" : "Alert me"}
       </button>}
     </p>
   </div>
