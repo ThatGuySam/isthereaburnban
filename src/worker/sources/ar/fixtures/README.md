@@ -42,3 +42,24 @@ These public GETs were captured late November 24 Central time. The table uses UT
 `union-lift-2026-12-13.html` is the notice zone from a public GET of the [Union County homepage](https://www.unioncountyar.gov/) on December 13, 2026 (HTTP 200). It keeps the county's dated statement that the burn ban was lifted effective Monday, December 7, 2026 and omits the rest of the page. The parser accepts only that exact dated sentence, returns no order and publishes no all-clear.
 
 The Pulaski fixture's HTTP `Last-Modified` was November 25 at 00:03:48 UTC. The scoped interpretation follows the county's unincorporated-area order practice. The Lonoke report preserves the county's November 24 7:31 a.m. Central Forestry timestamp. The Little River order applies across the county and stays subject to weather and any later order. If the Little River homepage advertises a new effective date, review the new signed scan before updating the proof. The Garland and Hot Springs alerts must still appear in the live indexes and keep their applicable geography. The Apptegy Harrison fixture keeps the one published ordinance node from the larger page state. Each recurring rule checkpoints a fingerprint of its published instructions.
+
+## December 27 city rules
+
+Public GETs with the site's user agent, normal TLS validation and no cookies. HTML fixtures keep the reviewed region and omit scripts. PDFs are unmodified.
+
+| Fixture | Exact request URL | Capture (UTC, 2026-12-27) |
+| --- | --- | --- |
+| `beebe-open-burning-2026-12-27.pdf` | https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/0d517383-dd12-4cfe-bc67-c77a11402c49/Beebe-7---Public-Peace,-Safety-&-Morals.pdf?disposition=inline | 15:44:59 |
+| `bella-vista-permit-2026-12-27.html` | https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php | 15:45:01 |
+| `bryant-yard-waste-2026-12-27.html` | https://www.bryantar.gov/pages/departments/fire/faq.php | 15:45:01 |
+| `jacksonville-open-burning-2026-12-27.pdf` | https://www.jacksonvillear.gov/DocumentCenter/View/235/Open-Burning-PermitPDF | 15:44:58 |
+| `little-rock-permit-2026-12-27.html` | https://littlerock.gov/government/city-departments/fire-department/fees-permits/ | 15:44:55 |
+| `monticello-permit-2026-12-27.html` | https://www.monticelloarkansas.us/ordinance-amend-ordinance-defining-and-limiting-conditions-open-burning-within-city-limits | 15:45:04 |
+| `searcy-open-burning-2026-12-27.html` | https://www.cityofsearcy.org/fire-department | 15:45:02 |
+| `texarkana-permit-2026-12-27.pdf` | https://texarkanaar.gov/Documents/Departments/Finance/Other/Master_Fee_Schedule.pdf | 15:44:57 |
+| `ward-permission-2026-12-27.html` | https://fire.wardarkansas.org/ordinances | 15:45:00 |
+
+- **Bryant and Ward.** The checked page is the city's own pointer to its adopted ordinance ([Bryant 2022-29](https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf), [Ward O-2020-11](https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf)), which a person read in full. A new ordinance changes the page. City pages link to the ordinance.
+- **Monticello.** [Ordinance 828](https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf) is an 8.8 MB scan, over the fetch limit, so the poll checks the city's web copy.
+- **Bella Vista.** The check covers headings and list items. The burn ban paragraph is loose text beside inline scripts, so it isn't covered.
+- **Beebe.** The code PDF has its own upload address. When the city posts a new edition, find its new address at the next review.

@@ -105,7 +105,10 @@ import { nmAngelFirePermits } from "./nm/angel-fire";
 import { forestAlerts } from "./lib/forest-alerts";
 import { brunswick } from "./nc/brunswick";
 import { orSouthwestOdfDistrict } from "./or/southwest";
+import { okLocalRules } from "./ok/local-rules";
+import { msMadisonPermit } from "./ms/madison";
 import { hays } from "./tx/hays";
+import { txLocalRules } from "./tx/local-rules";
 import { txOutdoorBurning } from "./tx/outdoor-burning";
 import { nmIsleta } from "./nm/isleta";
 import { nmBernalilloOpenBurning, nmOpenBurning } from "./nm/open-burning";
@@ -136,6 +139,7 @@ import { riDemForest, riDemParks } from "./ri/dem-rules";
 import { riTownSources } from "./ri/town-rules";
 import { scAirQuality } from "./sc/air-quality";
 import { scfcDebris } from "./sc/debris";
+import { scBeaufortPermit } from "./sc/beaufort";
 import { sdBlmFireRestrictions } from "./sd/blm";
 import { sdCountyBulletins } from "./sd/county-status";
 import { sdLocalBurnRules } from "./sd/local-rules";
@@ -305,6 +309,9 @@ export const SOURCES: readonly Source[] = [
   arUnionStatus,
   arVanBurenStatus,
   ...arLocalRules.map(({ source }) => source),
+  ...okLocalRules.map(({ source }) => source),
+  ...txLocalRules.map(({ source }) => source),
+  msMadisonPermit.source,
   { ...akDecWinterBurning, pollGroup: AK_CALENDAR_POLL_GROUP },
   ...[utFfslFireOrders, utDaqLocalOpenBurnPermits, ...utCountyBulletins.map(({ source }) => source), utDaqCountyAirActions]
     .map((source) => ({ ...source, pollGroup: "ut-fire-and-permit-bulletins" })),
@@ -328,6 +335,7 @@ export const SOURCES: readonly Source[] = [
   ...nvLocalBurningRules.map(({ source }) => source),
   ...scfcDebris,
   scAirQuality,
+  scBeaufortPermit.source,
   { ...ncForestOrders, pollGroup: "nc-fire-orders" },
   ncAirHours,
   ncPermits,
