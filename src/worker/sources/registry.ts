@@ -105,8 +105,8 @@ import { nmAngelFirePermits } from "./nm/angel-fire";
 import { forestAlerts } from "./lib/forest-alerts";
 import { brunswick } from "./nc/brunswick";
 import { orSouthwestOdfDistrict } from "./or/southwest";
-import { okLocalRules } from "./ok/local-rules";
 import { msMadisonPermit } from "./ms/madison";
+import { okLocalRules } from "./ok/local-rules";
 import { hays } from "./tx/hays";
 import { txLocalRules } from "./tx/local-rules";
 import { txOutdoorBurning } from "./tx/outdoor-burning";
@@ -308,10 +308,9 @@ export const SOURCES: readonly Source[] = [
   arSalemStatus,
   arUnionStatus,
   arVanBurenStatus,
-  ...arLocalRules.map(({ source }) => source),
-  ...okLocalRules.map(({ source }) => source),
-  ...txLocalRules.map(({ source }) => source),
-  msMadisonPermit.source,
+  // One queue message per group keeps the daily poll count inside the queue budget. The Arkansas group is full.
+  ...arLocalRules.map(({ source }) => ({ ...source, pollGroup: "ar-city-rules" })),
+  ...[...okLocalRules, ...txLocalRules, msMadisonPermit].map(({ source }) => ({ ...source, pollGroup: "south-city-rules" })),
   { ...akDecWinterBurning, pollGroup: AK_CALENDAR_POLL_GROUP },
   ...[utFfslFireOrders, utDaqLocalOpenBurnPermits, ...utCountyBulletins.map(({ source }) => source), utDaqCountyAirActions]
     .map((source) => ({ ...source, pollGroup: "ut-fire-and-permit-bulletins" })),
