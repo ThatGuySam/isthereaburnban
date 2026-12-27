@@ -1,6 +1,6 @@
 import type { CountyStatus, SnapshotData } from "../shared/types";
 import { type BansPage, pageFields, pageStart } from "./bans-page";
-import { reportingSources, sourceDropDeadline } from "../shared/evidence";
+import { countySources, reportingSources, sourceDropDeadline } from "../shared/evidence";
 import { activeStatus, countyBoundary, countyDecision } from "./county-decision";
 import { COUNTY_BY_FIPS } from "./counties";
 import { weatherBoundary, withFireWeather } from "./fire-weather";
@@ -112,7 +112,7 @@ export function formatNationalBans(projection: ActiveProjection, index: Snapshot
     if (page && counties.length === page.limit) break;
     counties.push(decision);
   }
-  const checked = weather?.sources ?? index.sources.map((source) => ({ ...source }));
+  const checked = countySources(weather?.sources ?? index.sources.map((source) => ({ ...source })));
   if (!weather) applySourceChecks(checked, heads);
   for (const source of checked) {
     const drop = sourceDropDeadline(source);

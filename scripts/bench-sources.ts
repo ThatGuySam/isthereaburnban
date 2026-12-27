@@ -123,6 +123,7 @@ import { ncPermits, parseNcPermits } from "../src/worker/sources/nc/permits";
 import { njLocalBurnRules } from "../src/worker/sources/nj/local-rules";
 import { njRestrictions, parseNjRestrictions } from "../src/worker/sources/nj/restrictions";
 import { nmAngelFirePermits, parseAngelFirePermits } from "../src/worker/sources/nm/angel-fire";
+import { txHouseholdTrashRows, txOutdoorBurning } from "../src/worker/sources/tx/outdoor-burning";
 import { nmBernalilloOpenBurning, nmOpenBurning, parseNmOpenBurning } from "../src/worker/sources/nm/open-burning";
 import { nmStateParks, parseNmStateParks } from "../src/worker/sources/nm/state-parks";
 import { nvCentralLyonBurnStatus } from "../src/worker/sources/nv/central-lyon";
@@ -994,6 +995,7 @@ recordedInputs.push(
   { source: vtFprRestrictions, rows: await parseVtFpr(), checked: vtCaptured.toISOString() },
   { source: vtFranklinBurning, rows: await parseVtFranklin(), checked: vtCaptured.toISOString() },
   { source: vtOpenBurningPermits, rows: await parseVtPermits(), checked: vtCaptured.toISOString() },
+  { source: txOutdoorBurning, rows: txHouseholdTrashRows(), checked },
   { source: nmStateParks, rows: await parseNmParksFixture(), checked: nmCaptured.toISOString() },
   { source: nmAngelFirePermits, rows: await parseNmAngelFixture(), checked: nmCaptured.toISOString() },
   { source: nmOpenBurning, rows: await parseNmStateCodeFixture(), checked: nmCaptured.toISOString() },

@@ -1071,7 +1071,7 @@
                     },
                     "others": {
                       "type": "array",
-                      "description": "Other reports, labeled as also applying, possibly applying, or covering land outside the city.",
+                      "description": "Other reports, labeled as also applying, possibly applying, covering land outside the city, or a state rule that supports the answer without deciding it.",
                       "items": { "type": "object" }
                     }
                   }

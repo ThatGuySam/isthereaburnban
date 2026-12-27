@@ -1,6 +1,6 @@
 // The answer for a city. County rows can be headed by any local order in the county, so a city needs its own decision:
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
-import { evidenceDeadline, evidenceInEffect, reportDropped } from "../shared/evidence";
+import { evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, StoredCountyStatus } from "../shared/types";
 import { isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
@@ -186,9 +186,21 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   return answer("none", covers, `No confirmed rule for ${covers.county}`);
 }
 
-function headline(name: string, status: PlaceStatus, reports: CityReport[]): string {
+/** State rules in effect in every county the city is in. They support the answer and never decide it. */
+function stateRules(city: City, snapshot: SnapshotData, now: number): Mention[] {
+  return (snapshot.cityRules ?? []).filter(({ counties, rule }) => city.counties.every((fips) => counties.includes(fips)) &&
+    activeStatus(rule.status) && !reportDropped(rule, now) && evidenceInEffect(rule, now))
+    .map(({ rule }) => mention("state rule", rule, rule.label));
+}
+
+/** When a state rule shown on a city's page starts or stops counting. County answers don't depend on it. */
+export function cityRuleBoundary(snapshot: SnapshotData, now: number): number {
+  return Math.min(Infinity, ...(snapshot.cityRules ?? []).map(({ rule }) => nextEvidenceBoundary(rule, now)));
+}
+
+function headline(name: string, status: PlaceStatus, reports: CityReport[], stateRule: boolean): string {
   const ownUnconfirmed = `We haven't confirmed ${name}'s own rule.`;
-  const nothing = `We haven't confirmed a burning rule for ${name}. Check with the local fire department.`;
+  const nothing = `We haven't confirmed ${stateRule ? `${name}'s own burning rule` : `a burning rule for ${name}`}. Check with the local fire department.`;
   if (reports.length === 1) {
     const [only] = reports;
     return only.basis === "none" ? nothing : only.basis === "outside" ? `${only.sentence}. ${ownUnconfirmed}` : `${only.sentence}${only.sentence.endsWith("right now") ? "." : ""}`;
@@ -230,5 +242,8 @@ export function cityAnswer(city: City, snapshotFor: (fips: string) => SnapshotDa
     countyAnswer(city, fips, snapshotFor(fips), [...own.values(), ...(ownIn.get(fips) ?? [])], now));
   const status = placeStatus(counties);
   const reports = combine(counties);
-  return { status, sentence: headline(city.name, status, reports), reports };
+  const rules = stateRules(city, snapshotFor(city.counties[0]), now);
+  // Last on the list, once, below everything a city, district or county has said.
+  reports[reports.length - 1]?.others.push(...rules);
+  return { status, sentence: headline(city.name, status, reports, rules.length > 0), reports };
 }

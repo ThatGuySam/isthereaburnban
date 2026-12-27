@@ -444,5 +444,10 @@ export function applyCountyEvidence(row: StoredCountyStatus, policy: ReturnType<
 export function applyChecks(snapshot: SnapshotData, heads: Map<string, SourceHead>, _now: Date, published?: Record<string, string>) {
   const policy = reportChecks(snapshot, heads, published);
   for (const row of Object.values(snapshot.counties)) applyCountyEvidence(row, policy);
+  if (snapshot.cityRules) snapshot.cityRules = snapshot.cityRules.filter(({ rule }) => !heads.get(rule.sourceId ?? "")?.ruleChanged)
+    .map(({ counties, rule }) => {
+      const timing = policy(rule.sourceId);
+      return { counties, rule: { ...rule, ...timing, staleMs: timing?.staleMs ?? rule.staleMs } };
+    });
   applySourceChecks(snapshot.sources, heads);
 }
