@@ -17,6 +17,11 @@ type Metadata = {
   product?: SourceHealth["product"];
   /** Recurring statutory/calendar rule (e.g. daily burning hours). Its scheduled on/off flips never alert and never count as a status change. */
   recurring?: boolean;
+  /**
+   * One city's own ban notices. A report from it never sets the county's answer. The linked city stays Unsure,
+   * not clear, until a check has succeeded within `staleMs`.
+   */
+  cityOnly?: true;
 };
 
 export type SourceResult =

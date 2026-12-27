@@ -106,8 +106,12 @@ export function prohibits(report: Pick<CountyStatus, "sourceId" | "scopeNote">):
   return ORDER_COVERAGE[report.sourceId ?? ""]?.[report.scopeNote ?? ""]?.prohibits === true;
 }
 
+/** True when a review linked one of the source's rules to this place as its own. */
+export function isOwnSource(sourceId: string, id: string): boolean {
+  return Object.values(ORDER_PLACES[sourceId] ?? {}).some((link) => placesIn(link).includes(id));
+}
+
 /** True when the source only publishes rules we have linked to other places. */
 export function isLinkedElsewhere(sourceId: string, id: string): boolean {
-  const scopes = ORDER_PLACES[sourceId];
-  return Boolean(scopes) && !ORDER_COVERAGE[sourceId] && !Object.values(scopes).some((link) => placesIn(link).includes(id));
+  return Boolean(ORDER_PLACES[sourceId]) && !ORDER_COVERAGE[sourceId] && !isOwnSource(sourceId, id);
 }

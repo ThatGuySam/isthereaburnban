@@ -1,19 +1,21 @@
 // The answer for a city. County rows can be headed by any local order in the county, so a city needs its own decision:
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
-import { evidenceDeadline, evidenceInEffect, reportDropped } from "../shared/evidence";
+import { checkDeadline, evidenceDeadline, evidenceInEffect, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, StoredCountyStatus } from "../shared/types";
-import { isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
+import { isLimited, isLinkedElsewhere, isOwnSource, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
-import { activeStatus, isScopedBan, toCountyReport } from "./county-decision";
+import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
 import { SOURCES } from "./sources/registry";
+import { isActive } from "./sources/types";
 
 export type City = { id: string; name: string; counties: string[] };
 type Report = CountyReport | ScopedOrder;
 type Mention = CityReport["others"][number];
 
 const PART_SOURCES = new Set(SOURCES.filter((source) => source.scope === "part").map((source) => source.id));
+const CITY_ONLY = SOURCES.filter(isActive).filter((source) => source.cityOnly);
 
 function reportsIn(row: StoredCountyStatus): Report[] {
   return [...(row.candidates ?? [toCountyReport(row)]), ...(row.orders ?? [])];
@@ -93,7 +95,9 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     !(report.validFrom && Date.parse(report.validFrom) > now) && !(report.validUntil && Date.parse(report.validUntil) <= now);
   const ownReports = byStrictness(own.map((report) => {
     const whole = asWhole(report);
-    return { ...toCandidate(whole), status: isScopedBan(whole) ? "restricted" as const : whole.status, scope: "county" as const };
+    return { ...toCandidate(whole), status: isScopedBan(whole) ? "restricted" as const : whole.status, scope: "county" as const,
+      // In the city itself, its own notice does decide.
+      cityOnly: undefined };
   }));
   const ownActive = ownReports.filter(inEffect);
   const partial = new Set(groups.covers.filter((report) => report.scope === "part").map((report) => `${report.sourceId}|${report.scopeNote}`));
@@ -174,6 +178,17 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     addMightApply();
     addOutsideBan();
     return answer("city", ownRow, `We can't confirm ${city.name}'s rule right now`, "unknown");
+  }
+  // We read this city's own notices, but no recent check succeeded and no earlier report is left. That isn't an all-clear.
+  const lastCheck = (id: string) => snapshot.sources.find((source) => source.id === id)?.lastSuccessfulAt;
+  const unread = covers.status === "none" && CITY_ONLY.find(({ id, staleMs }) =>
+    isOwnSource(id, city.id) && now >= checkDeadline(lastCheck(id), staleMs));
+  if (unread) {
+    add(mention("county report", covers, statusSentence(covers)));
+    addMightApply();
+    const { id: sourceId, sourceName, sourceUrl, officialUrl } = unread;
+    return answer("city", { ...noCurrentReport(covers), sourceId, sourceName, sourceUrl, officialUrl, checked: lastCheck(sourceId) ?? null },
+      `We can't confirm ${city.name}'s rule right now`);
   }
   addMightApply();
   if (covers.status === "none" && !(outside && isBan(outside))) {

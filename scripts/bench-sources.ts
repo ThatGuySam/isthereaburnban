@@ -97,6 +97,7 @@ import { miCivicPlusNotices } from "../src/worker/sources/mi/civicplus-notices";
 import { parseAtlasFireStatus, parseGrandTraverseMetroStatus, parsePortSanilacFireStatus, parseStJosephFireStatus } from "../src/worker/sources/mi/live-permits";
 import { parseLaketownNotices, parseSolonNotices } from "../src/worker/sources/mi/local-notices";
 import { miLocalRules } from "../src/worker/sources/mi/local-rules";
+import { parseClintonNotices } from "../src/worker/sources/ms/clinton";
 import { miPermits, parseMichiganPermits } from "../src/worker/sources/mi/permits";
 import { parseChesterfieldBurnStatus } from "../src/worker/sources/mi/chesterfield";
 import { parseEastLansingFireNotices } from "../src/worker/sources/mi/east-lansing-news";
@@ -225,6 +226,7 @@ const miAtlas = utf8("mi/fixtures/atlas-panel-2026-11-25.html");
 const miStJoseph = utf8("mi/fixtures/st-joseph-live-2026-11-25.json");
 const miGrandTraverse = utf8("mi/fixtures/gt-metro-wp-2026-11-25.json");
 const miPortSanilac = utf8("mi/fixtures/port-sanilac-firestore-2026-11-25.json");
+const msClintonPosts = utf8("ms/fixtures/clinton-posts-2026-12-27.json");
 const miSolonNotices = utf8("mi/fixtures/solon-wp-notices-2026-11-25.json");
 const miLaketownNotices = utf8("mi/fixtures/laketown-wp-notices-2026-11-25.json");
 const miCivicPlusFixtures = ["battle-creek", "grand-ledge"].map((name, index): [string, () => unknown] => {
@@ -1181,6 +1183,7 @@ const jobs: Array<[string, () => unknown]> = [
   ["MI Port Sanilac FirePermit.Online", () => parsePortSanilacFireStatus(JSON.parse(miPortSanilac), miLocalCaptured)],
   ["MI Solon Township WordPress notices", () => parseSolonNotices(JSON.parse(miSolonNotices), miLocalCaptured)],
   ["MI Laketown Township WordPress notices", () => parseLaketownNotices(JSON.parse(miLaketownNotices), miLocalCaptured)],
+  ["MS Clinton WordPress notices", () => parseClintonNotices(JSON.parse(msClintonPosts), new Date("2026-12-27T08:28:22Z"))],
   ...miCivicPlusFixtures,
   ...miLocalRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["NJ Forest Fire Service ArcGIS", parseNjFixture],
