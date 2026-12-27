@@ -11,6 +11,7 @@ import { statusFor } from "./lookup";
 import { mergeSources } from "./sources/merge";
 import { paPikeWebCad, parsePikeWebCad } from "./sources/pa/pike-webcad";
 import { SOURCES } from "./sources/registry";
+import { txHouseholdTrashRows, txOutdoorBurning } from "./sources/tx/outdoor-burning";
 import { wiLocalStatuses } from "./sources/wi/local-status";
 
 const DAY = 86_400_000;
@@ -38,13 +39,13 @@ function row(fips, reports) {
 }
 
 /** What a visitor and an API caller get for one city. */
-async function ask(name, state, counties, sources = []) {
+async function ask(name, state, counties, sources = [], cityRules) {
   const p = placeOf(name, state);
   const page = `<html data-answer-fips="${p.counties.join(",")}" data-city="${name}, ${state}" data-place-id="${p.geoid}">
     <head><title>${name}, ${state} burn ban status</title><meta name="description" content="Look up reports.">
     <script type="application/ld+json" data-ld="WebPage">{"@type":"WebPage"}</script></head>
     <body><main data-hero><div data-status-slot data-fips="${p.counties[0]}"></div></main></body></html>`;
-  const snapshot = { version: 1, generated: iso(0), changed: {}, sources, counties: Object.fromEntries(counties.map((c) => [c.fips, c])) };
+  const snapshot = { version: 1, generated: iso(0), changed: {}, sources, cityRules, counties: Object.fromEntries(counties.map((c) => [c.fips, c])) };
   const shard = readFileSync(`public/data/places/${shardKey(name)}.json`, "utf8");
   const env = {
     SITE_URL: "https://burn.example",
@@ -579,5 +580,95 @@ describe("reviewed links from local reports to places", () => {
 
   test("townships never link to a city", () => {
     expect(entries.filter(({ scope, ids }) => ids.length && /township/i.test(scope) && !/\b(?:city|village|borough) of\b/i.test(scope)).map(({ scope }) => scope)).toEqual([]);
+  });
+});
+
+describe("a Texas state rule supports a city's answer and never decides it", () => {
+  const SENTENCE = "Texas prohibits burning household trash outdoors where trash pickup is available, and city rules can be stricter";
+  const LINE = `<strong>State rule</strong> · ${SENTENCE}.`;
+  const rule = (over = {}, at = iso(0)) => mergeSources(null, [{ source: txOutdoorBurning, checked: at, lastGood: at,
+    rows: txHouseholdTrashRows().map((r) => ({ ...r, ...over })) }], new Date(at)).snapshot.cityRules;
+  const orders = JSON.parse(readFileSync("src/data/order-places.json", "utf8"));
+
+  test("a city with nothing held stays Unsure and shows the rule", async () => {
+    const got = await ask("Mount Vernon", "TX", [], [], rule());
+    expect([got.word, got.json.answer]).toEqual(["Unsure", "unknown"]);
+    expect(got.sentence).toBe("We haven't confirmed Mount Vernon's own burning rule. Check with the local fire department.");
+    expect(got.html).toContain(LINE);
+    expect(got.html).toContain("https://www.tceq.texas.gov/");
+    expect(got.text).toContain(`State rule: ${SENTENCE}.`);
+    expect(got.json.results[0].status).toBe("unknown");
+    expect(got.html + got.text).not.toMatch(/you (?:may|can) burn/i);
+  });
+
+  test("a county ban keeps its outside-the-city note and never turns into Yes or Nope", async () => {
+    for (const status of ["ban", "none"]) {
+      const [before, after] = [await ask("El Paso", "TX", [elPasoBan(status)]), await ask("El Paso", "TX", [elPasoBan(status)], [], rule())];
+      expect([after.word, after.sentence]).toEqual(["Unsure", before.sentence]);
+      expect(after.sentence).toContain("only outside city limits");
+      expect(after.html).toContain(LINE);
+      expect(after.json.results).toEqual(before.json.results);
+    }
+  });
+
+  test("a city's own ban or rule still leads", () => {
+    const city = places.find((p) => p.name === "Austin" && p.state === "TX");
+    // No Texas city has a reviewed rule yet, so borrow a linked scope name.
+    const [sourceId, scope] = Object.entries(orders).flatMap(([id, scopes]) => Object.entries(scopes).map(([s, link]) => [id, s, link]))
+      .find(([, , link]) => Array.isArray(link) && link.length === 1);
+    const linkedCity = { ...city, id: linked(orders[sourceId][scope])[0] };
+    for (const [status, lead] of [["ban", "ban"], ["restricted", "restricted"]]) {
+      const held = { ...row(city.counties[0], [report(sourceId, scope, "Austin burn order", { status })]), state: "TX" };
+      const got = cityAnswer(linkedCity, () => ({ generated: iso(0), changed: {}, sources: [], counties: { [held.fips]: held }, cityRules: rule() }), now);
+      expect([got.status, got.sentence]).toEqual([lead, "Austin burn order"]);
+      expect(got.reports.at(-1).others.map(({ kind, sentence }) => [kind, sentence])).toEqual([["state rule", SENTENCE]]);
+    }
+  });
+
+  test("a city in several counties shows the rule once, after every county", async () => {
+    const dallas = placeOf("Dallas", "TX");
+    expect(dallas.counties.length).toBeGreaterThan(1);
+    const counties = dallas.counties.map((fips, i) => row(fips, [countyReport("tx", i ? "none" : "ban", i ? "No county burn ban reported" : "County burn ban")]));
+    const [before, after] = [await ask("Dallas", "TX", counties), await ask("Dallas", "TX", counties, [], rule())];
+    expect([after.word, after.sentence]).toEqual([before.word, before.sentence]);
+    expect(after.html.split(LINE)).toHaveLength(2);
+    expect(after.html.indexOf(LINE)).toBeGreaterThan(after.html.lastIndexOf("County details"));
+    expect((await ask("Dallas", "TX", [], [], rule())).html.split(LINE)).toHaveLength(2);
+  });
+
+  test("a statewide ban still answers Yes", async () => {
+    const got = await ask("El Paso", "TX", [row("48141", [countyReport("tx-governor", "ban", "Statewide burn ban", { scope: "state" })])], [], rule());
+    expect(got.word).toBe("Yes");
+    expect(got.html).toContain(LINE);
+  });
+
+  test("an unchecked, expired or changed rule leaves the page as it was", async () => {
+    const before = await ask("El Paso", "TX", [elPasoBan()]);
+    const none = await ask("Mount Vernon", "TX", []);
+    expect(none.sentence).toBe("We haven't confirmed a burning rule for Mount Vernon. Check with the local fire department.");
+    const review = { reviewedAt: iso(-181), reviewBy: iso(-1) };
+    for (const stale of [rule({}, iso(-3)), rule().map((r) => ({ ...r, rule: { ...r.rule, ruleReview: review } }))]) {
+      const got = await ask("El Paso", "TX", [elPasoBan()], [], stale);
+      expect([got.word, got.sentence, got.html]).toEqual([before.word, before.sentence, before.html]);
+      expect((await ask("Mount Vernon", "TX", [], [], stale)).sentence).toBe(none.sentence);
+    }
+  });
+
+  test("a city in another state, and every county answer, ignores the rule", async () => {
+    const counties = [row("29019", [countyReport("mo", "ban", "County burn ban")])];
+    const [before, after] = [await ask("Ashland", "MO", counties), await ask("Ashland", "MO", counties, [], rule())];
+    expect([after.html, after.text, after.json]).toEqual([before.html, before.text, before.json]);
+    const snapshot = { generated: iso(0), changed: {}, sources: [], counties: { "48141": elPasoBan() } };
+    for (const fips of ["48141", "48159"]) expect(statusFor({ ...snapshot, cityRules: rule() }, fips, now)).toEqual(statusFor(snapshot, fips, now));
+  });
+
+  test("every incorporated place we list in Texas is a city, town or village", () => {
+    const texas = places.filter((p) => p.state === "TX");
+    expect(new Set(texas.map(({ lsad }) => lsad))).toEqual(new Set(["city", "town", "village"]));
+    const cityRules = rule();
+    for (const place of texas) {
+      const got = cityAnswer({ id: place.geoid, name: place.name, counties: place.counties }, () => ({ generated: iso(0), changed: {}, sources: [], counties: {}, cityRules }), now);
+      expect([place.name, got.status, got.reports.at(-1).others.length]).toEqual([place.name, "unknown", 1]);
+    }
   });
 });

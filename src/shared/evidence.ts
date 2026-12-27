@@ -73,6 +73,11 @@ export function reportingSources<T extends HealthTiming>(sources: readonly T[], 
   return sources.filter((source) => !sourceDropped(source, now));
 }
 
+/** Source health for county, state and national reports. City-only rules have no part in those. */
+export function countySources<T extends Pick<SourceHealth, "product">>(sources: readonly T[]): T[] {
+  return sources.filter((source) => source.product !== "city-rule");
+}
+
 export function checkDeadline(checked: string | null | undefined, staleMs = DEFAULT_STALE_MS): number {
   const time = checked ? Date.parse(checked) : NaN;
   return Number.isFinite(time) ? time + staleMs : -Infinity;

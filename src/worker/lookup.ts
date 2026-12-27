@@ -3,7 +3,7 @@ import { cityRulesUrl } from "../shared/city-rules";
 import { DEPENDS_SENTENCE, locationConfirmation, placeName, placeStatus, statusSentence, statusTheme, unknownStatus } from "../shared/render";
 import { reportingSources } from "../shared/evidence";
 import { countyDecision, isNoCurrentReport } from "./county-decision";
-import { cityAnswer } from "./city-answer";
+import { cityAnswer, cityRuleBoundary } from "./city-answer";
 import { COUNTY_BY_FIPS, countyPath, STATE_DIR_BY_ABBR } from "./counties";
 import type { Env } from "./env";
 import { resolveCity, type PlaceMatch } from "./places";
@@ -142,12 +142,14 @@ export async function lookup(
     const states = await snapshots.forCounties(fips);
     const snapshotFor = (id: string) => states.get(countyState(id))!;
     let answer = buildResult(query, fips, snapshotFor);
+    let ruleBoundary = Infinity;
     if (place) {
       const { geoid, ...match } = place;
       const city = cityAnswer({ id: geoid, name: place.name, counties: fips }, snapshotFor);
+      ruleBoundary = cityRuleBoundary(snapshotFor(fips[0]), Date.now());
       answer = { ...answer, answer: city.status, place: { ...match, localRulesUrl: cityRulesUrl(place.url) }, city };
     }
-    const nextChangeAt = snapshots.nextBoundary();
+    const nextChangeAt = Math.min(ruleBoundary, snapshots.nextBoundary());
     return Number.isFinite(nextChangeAt) ? { ...answer, nextChangeAt } : answer;
   };
   if (q.zip) {

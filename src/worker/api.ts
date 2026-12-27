@@ -1,5 +1,5 @@
 import type { CountyStatus, SnapshotData } from "../shared/types";
-import { reportingSources } from "../shared/evidence";
+import { countySources, reportingSources } from "../shared/evidence";
 import { activeStatus, countyDecision } from "./county-decision";
 import { countiesInState, STATES_DIR } from "./counties";
 import { withReportDates } from "./report-dates";
@@ -16,7 +16,7 @@ export function activeBans(snapshot: SnapshotData, state?: string, now = Date.no
     .map((c) => countyDecision(withReportDates(c), now));
   const counties: CountyStatus[] = reports.filter((c) => activeStatus(c.status))
     .sort((a, b) => a.state.localeCompare(b.state) || a.county.localeCompare(b.county));
-  const sources = reportingSources(snapshot.sources, now).filter((s) => !st || s.state === st);
+  const sources = reportingSources(countySources(snapshot.sources), now).filter((s) => !st || s.state === st);
   const unknownCount = st ? countiesInState(st).length - reports.filter((row) => row.status !== "unknown").length : undefined;
   return { generated: snapshot.generated, counties, sources, unknownCount, disclaimer: DISCLAIMER };
 }

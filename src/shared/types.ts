@@ -83,6 +83,9 @@ export type ScopedOrder = Pick<CountyStatus, "status" | "label" | "note" | "sinc
   scopeNote: string;
 };
 
+/** A reviewed state rule that supports city answers. It never enters a county decision, count or map. */
+export type CityRule = { counties: string[]; rule: CountyReport };
+
 /** Snapshot-only timing for local restrictions that can outlast the warning. */
 export type FireWeatherOrder = ScopedOrder & { checked: string; retainAfter?: string; carried?: true };
 
@@ -118,7 +121,8 @@ export type SourceHealth = {
   mode: "full" | "positive-only" | "manual";
   scope?: CountyStatus["scope"];
   officialUrl?: string;
-  product?: "fire-weather";
+  /** "fire-weather" feeds alerts. "city-rule" is a statewide rule that only city answers read. */
+  product?: "fire-weather" | "city-rule";
 };
 
 /** Last verified temporary orders, carried through upstream outages and omissions. */
@@ -144,6 +148,7 @@ export type SnapshotData = {
   /** Weather evidence used to decorate county results at read time. */
   fireWeather?: Record<string, { alerts: FireWeatherAlert[]; orders?: FireWeatherOrder[] }>;
   weatherChecked?: string;
+  cityRules?: CityRule[];
   /** Read-time boundary of evidence replaced by a weather projection. */
   nextBoundary?: number;
 };
@@ -186,7 +191,7 @@ export type CityReport = ReportSource & {
   sentence: string;
   statusChangedAt?: string | null;
   sourceOutages?: SourceOutage[];
-  others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report"; sentence: string })[];
+  others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report" | "state rule"; sentence: string })[];
 };
 
 /** A city's own answer. County rows can be headed by another town's order, so they can't stand in for it. */

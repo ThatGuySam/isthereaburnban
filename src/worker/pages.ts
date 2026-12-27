@@ -5,7 +5,7 @@ import { cityRulesUrl } from "../shared/city-rules";
 import { escapeHtml, heroStyle, placeStatus, renderCityHtml, renderStatusHtml, statusTheme } from "../shared/render";
 import { STATES, STATE_BY_ABBR } from "../shared/states-fips";
 import type { CityAnswer, CountyStatus, PlaceStatus, SnapshotData } from "../shared/types";
-import { cityAnswer } from "./city-answer";
+import { cityAnswer, cityRuleBoundary } from "./city-answer";
 import { countyPath } from "./counties";
 import { statusFor } from "./lookup";
 import { statusCacheControl } from "./map-status";
@@ -166,7 +166,8 @@ export async function handlePage(request: Request, env: Env, snapshots: Snapshot
       element(el) {
         const c = COUNTY_BY_FIPS.get(el.getAttribute("data-fips") ?? "");
         if (!c || !snapshot) return;
-        if (Number.isFinite(nextBoundary)) el.setAttribute("data-answer-until", String(nextBoundary));
+        const until = answer?.city ? Math.min(nextBoundary, cityRuleBoundary(snapshot, now)) : nextBoundary;
+        if (Number.isFinite(until)) el.setAttribute("data-answer-until", String(until));
         if (answer?.city) {
           el.setInnerContent(renderCityHtml(answer.city, cityRulesUrl(url.pathname), now), { html: true });
           return;

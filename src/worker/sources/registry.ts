@@ -106,6 +106,7 @@ import { forestAlerts } from "./lib/forest-alerts";
 import { brunswick } from "./nc/brunswick";
 import { orSouthwestOdfDistrict } from "./or/southwest";
 import { hays } from "./tx/hays";
+import { txOutdoorBurning } from "./tx/outdoor-burning";
 import { nmIsleta } from "./nm/isleta";
 import { nmBernalilloOpenBurning, nmOpenBurning } from "./nm/open-burning";
 import { nmStateParks } from "./nm/state-parks";
@@ -358,6 +359,7 @@ export const SOURCES: readonly Source[] = [
   vtFprRestrictions,
   vtFranklinBurning,
   vtOpenBurningPermits,
+  txOutdoorBurning,
   nmStateParks,
   nmAngelFirePermits,
   nmOpenBurning,

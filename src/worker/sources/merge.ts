@@ -1,5 +1,5 @@
 import { discrepancies } from "./discrepancies";
-import type { CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth } from "../../shared/types";
+import type { CityRule, CountyReport, CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth } from "../../shared/types";
 import { countyDecision, isScopedBan, storeCountyReports } from "../county-decision";
 import { checkDeadline, evidenceInEffect, reportDropped } from "../../shared/evidence";
 export { STALE_MS } from "../county-decision";
@@ -34,6 +34,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
   const groups = new Map<string, CountyStatus | CountyStatus[]>();
   const ended = new Set<string>();
   const fireWeather: NonNullable<Snapshot["fireWeather"]> = {};
+  const cityRules = new Map<string, CityRule>();
   let weatherChecked: string | undefined;
   const transitions: Transition[] = [];
   const recurring = new Set(inputs.filter((i) => i.source.recurring).map((i) => i.source.id));
@@ -67,6 +68,22 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
         mapped.add(fips);
       }
       sources.push({ id: source.id, state: source.state, mode: source.mode, product: source.product,
+        officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: 0 });
+      continue;
+    }
+    if (source.product === "city-rule") {
+      // Kept apart from the county groups, so no county, state or national figure can see it.
+      // A rule whose text changed on either route is withheld until a person reads it again.
+      for (const { fips, state: _state, county: _county, firstSeenAt: _first, statusChangedAt: _change, ...value } of ruleChanged ? [] : rows) {
+        const rule: CountyReport = { ...value, checked: ruleReview ? successful : lastGood ?? checked, sourceId: source.id, ...timing };
+        if (reportDropped(rule, clock)) continue;
+        const key = JSON.stringify(rule);
+        const entry = cityRules.get(key);
+        if (entry) entry.counties.push(fips);
+        else cityRules.set(key, { counties: [fips], rule });
+        mapped.add(fips);
+      }
+      sources.push({ id: source.id, state: source.state, mode: source.mode, product: source.product, scope: source.scope,
         officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: 0 });
       continue;
     }
@@ -145,6 +162,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
   for (const fips of ended) if (!counties[fips] && prev?.counties[fips]) changed[fips] = at;
 
   const snapshot: Snapshot = { version: 1, generated: at, counties, sources, changed, sourceVersions, verifiedOrders: tracker.ledger,
+    ...(cityRules.size ? { cityRules: [...cityRules.values()] } : {}),
     ...(Object.keys(fireWeather).length ? { fireWeather, weatherChecked } : {}) };
   return { snapshot, transitions };
 }
