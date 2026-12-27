@@ -24,6 +24,9 @@ import {
 } from "../src/worker/sources/ar/county-status";
 import { arFaulknerCountyOrders, parseFaulknerBan } from "../src/worker/sources/ar/faulkner";
 import { arLocalRules } from "../src/worker/sources/ar/local-rules";
+import { msMadisonPermit } from "../src/worker/sources/ms/madison";
+import { okLocalRules } from "../src/worker/sources/ok/local-rules";
+import { txLocalRules } from "../src/worker/sources/tx/local-rules";
 import { parseArizonaAreaA } from "../src/worker/sources/az/area-a";
 import { azGrandCanyonFire, parseGrandCanyonFire } from "../src/worker/sources/az/grand-canyon";
 import { azLocalBurnRules } from "../src/worker/sources/az/local-rules";
@@ -149,6 +152,7 @@ import { paLocalBurningRules } from "../src/worker/sources/pa/local-rules";
 import { paPikeWebCad, parsePikeWebCad } from "../src/worker/sources/pa/pike-webcad";
 import { paStateForestSpring, parsePaStateForestSpring } from "../src/worker/sources/pa/seasonal";
 import { parseScAirQuality, scAirQuality } from "../src/worker/sources/sc/air-quality";
+import { scBeaufortPermit } from "../src/worker/sources/sc/beaufort";
 import { parseScfcDebris } from "../src/worker/sources/sc/debris";
 import { parseSdBlmRestrictions, sdBlmFireRestrictions } from "../src/worker/sources/sd/blm";
 import { davisonBurnStatus, spinkBurnStatus, sullyBurnStatus, yanktonBurnStatus } from "../src/worker/sources/sd/county-status";
@@ -738,9 +742,9 @@ const arPulaski = arCountyHtml("pulaski-status");
 const arSalem = arCountyHtml("salem-status");
 const arUnion = arCountyHtml("union-status");
 const arVanBuren = arCountyJson("van-buren-status");
-const arRuleFixtures = arLocalRules.map(({ source, parse }) => {
-  const html = source.id === "ar-paragould-rule" ? utf8("ar/fixtures/paragould-rule-2026-12-11.html") : arCountyHtml(source.id.slice(3));
-  return { source, parse: () => parse(new Response(html), arCountyCaptured) };
+const cityRuleFixtures = [...arLocalRules, ...okLocalRules, ...txLocalRules, msMadisonPermit, scBeaufortPermit].map(({ source, parse }) => {
+  const body = raw(source.review?.fixture ?? `ar/fixtures/${source.id.slice(3)}-2026-11-24.html`);
+  return { source, parse: () => parse(new Response(body), arCountyCaptured) };
 });
 const scCaptured = new Date("2026-11-24T10:50:00Z");
 const scDebris = utf8("sc/fixtures/scfc-debris-2026-11-24.json");
@@ -1256,7 +1260,7 @@ const jobs: Array<[string, () => unknown]> = [
   ["AR Salem fire district Google Sites banner", () => parseSalemStatus(arSalem, arCountyCaptured)],
   ["AR Union County HTML notice", () => parseUnionStatus(arUnion, arCountyCaptured)],
   ["AR Van Buren County Squarespace JSON", () => parseVanBurenStatus(arVanBuren, arCountyCaptured)],
-  ...arRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
+  ...cityRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["SC Forestry Commission custom WordPress REST", parseScDebrisFixture],
   ["SC DES regulation PDF and calendar", parseScRegulationFixture],
   ["NC Forest Service Drupal newsroom and three orders", parseNcOrderFixtures],

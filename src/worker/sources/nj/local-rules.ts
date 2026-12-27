@@ -209,6 +209,15 @@ const rules: readonly ReviewedRule[] = [
     review: { kind: "html-ecode360", sections: ["14154685", "14154687"],
       digest: "dafc56f29cdace302e62ad9cf7d97bf615bfaf6013ffd748d94280f8fe50a2bb" },
   },
+  {
+    id: "hudson-west-new-york-burning", county: "Hudson", scopeNote: "Town of West New York",
+    stack: ecode360, sourceName: "Town of West New York",
+    sourceUrl: "https://ecode360.com/38387022",
+    label: "West New York prohibits open burning everywhere in town, all year",
+    note: "Leaves, yard trimmings and trash are covered by the ban. Ask town Fire Prevention about grills or fire pits: 201-295-5220. New Jersey also prohibits open burning of refuse statewide.",
+    review: { kind: "html-ecode360", sections: ["38409306"],
+      digest: "6333c8bd41a9032289e1ea73c34138d312b5c68e5c4214cc6333a57b7a2d3791" },
+  },
 ];
 
 export const njLocalBurnRules = rules.map(({
@@ -219,7 +228,7 @@ export const njLocalBurnRules = rules.map(({
   if (!county) throw new Error(`${id}: unknown New Jersey county ${name}`);
   const { source, parse } = reviewedLocalCalendar({
     publisher: { id: `nj-${id}`, state, scope: "part", stack, sourceName, sourceUrl, officialUrl },
-    counties: [county], rule, review, zone: US_ZONES.Eastern, hour: 3 + index, standing: true,
+    counties: [county], rule, review, zone: US_ZONES.Eastern, hour: (3 + index) % 24, standing: true,
   });
   const extension = review.kind === "pdf-etag" ? "headers.json" : review.kind === "pdf" ? "pdf" : "html";
   return { source: { ...source, reportingFips: [county.fips] }, parse, fixture: `${id}.${extension}` };

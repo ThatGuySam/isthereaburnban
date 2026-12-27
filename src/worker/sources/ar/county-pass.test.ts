@@ -12,6 +12,7 @@ import {
   parseLonokeStatus, parseMillerStatus, parsePulaskiStatus, parseSalemStatus, parseUnionStatus, parseVanBurenStatus,
 } from "./county-status";
 import { arLocalRules } from "./local-rules";
+import reviews from "../lib/local-reviews.json";
 
 const captured = new Date("2026-11-25T05:45:00Z");
 const modified = "Wed, 25 Nov 2026 00:03:48 GMT";
@@ -44,9 +45,8 @@ const pollers = [
 ] as const;
 
 const ruleFixtures = await Promise.all(arLocalRules.map(async ({ source, parse }) => {
-  const content = source.id === "ar-paragould-rule"
-    ? await Bun.file(new URL("./fixtures/paragould-rule-2026-12-11.html", import.meta.url)).text()
-    : await html(source.id.slice(3));
+  const path = reviews[source.id]?.[2] ?? `ar/fixtures/${source.id.slice(3)}-2026-11-24.html`;
+  const content = await Bun.file(new URL("../" + path, import.meta.url)).arrayBuffer();
   return [source, () => parse(new Response(content), captured)] as const;
 }));
 
@@ -108,7 +108,8 @@ test("each standing rule is recurring and produces only a scoped restriction", a
     return { source, rows: await parse(), checked };
   }));
   const { snapshot } = mergeSources(null, inputs, captured);
-  expect(Object.keys(snapshot.counties).sort()).toEqual(["05007", "05009", "05033", "05055", "05069", "05115", "05143"]);
+  expect(Object.keys(snapshot.counties).sort()).toEqual(["05007", "05009", "05033", "05043", "05055", "05069", "05085", "05091",
+    "05115", "05119", "05125", "05143", "05145"]);
   for (const county of Object.values(snapshot.counties)) {
     expect(countyDecision(county, +captured)).toMatchObject({ status: "restricted", scope: "part" });
   }

@@ -15,6 +15,7 @@ Bergen's PDF has 53 scanned pages. The reviewed sections cover cooking on PDF pa
 | `essex-county-parks.html` | https://ecode360.com/36412926 |
 | `gloucester-county-parks.pdf` | https://www.gloucestercountynj.gov/DocumentCenter/View/1193/Park-Rules-PDF |
 | `hudson-union-city-burning.html` | https://ecode360.com/45712863 |
+| `hudson-west-new-york-burning.html` (captured 2026-12-27 15:45:07 UTC) | https://ecode360.com/38387022 |
 | `hunterdon-county-parks.html` | https://www.co.hunterdon.nj.us/1206/Rules-Regulations |
 | `mercer-hopewell-burning.html` | https://ecode360.com/36093257 |
 | `middlesex-woodbridge-burning.html` | https://ecode360.com/35052984 |

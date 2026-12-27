@@ -7,8 +7,8 @@ import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-// After the newest capture (Montana DEQ winter, December 15).
-const now = new Date("2026-12-15T21:00:00Z");
+// After the newest capture (city rules, December 27).
+const now = new Date("2026-12-28T21:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {
   "wi-racine-city-burning-rule": "racine-fire-faq",
