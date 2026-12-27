@@ -127,7 +127,6 @@ function selectReports(base: CountyStatus, all: Report[], now: number, saveDecis
       if (entry) orders.push(entry);
       if (entry && fresh) visibleOrders?.push(entry);
     }
-    if (raw.cityOnly) continue;
     if (scoped && activeStatus(current.status)) {
       local = preferred(local, current);
       if (isScopedBan(current)) localBan = preferred(localBan, current);
@@ -139,7 +138,7 @@ function selectReports(base: CountyStatus, all: Report[], now: number, saveDecis
     fallback = preferred(fallback, current);
   }
   const choice = localBan ?? local;
-  const selected = broad && broad.status !== "unknown" ? broad : choice ?? broad ?? fallback ?? toCountyReport(noCurrentReport(base));
+  const selected = broad && broad.status !== "unknown" ? broad : choice ?? broad ?? fallback ?? toCountyReport(base);
   const promoted = choice && selected.status !== "ban" && (selected.status !== "restricted" || localBan) ? choice : selected;
   const issuerConflict = issuers && issuerDisagreement(issuers, reports, now);
   const degraded = failedBan && confirmedClear && failedBan.scope === confirmedClear.scope

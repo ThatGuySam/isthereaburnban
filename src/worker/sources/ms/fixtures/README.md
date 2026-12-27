@@ -2,6 +2,6 @@
 
 | Fixture | Exact request URL | Capture time (UTC) |
 | --- | --- | --- |
-| `clinton-posts-2026-12-27.json` | [City of Clinton posts matching "burn"](https://clintonms.org/wp-json/wp/v2/posts?search=burn&orderby=date&order=desc&per_page=50&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Ccontent) | 2026-12-27 08:28:22 |
+| `clinton-posts-2026-12-27.json` | [City of Clinton posts matching "burn"](https://clintonms.org/wp-json/wp/v2/posts?search=burn&orderby=date&order=desc&per_page=50&_fields=id%2Cdate_gmt%2Cmodified_gmt%2Clink%2Ctitle%2Ccontent) | 2026-12-27 09:11:12 |
 
 The response is unmodified. The newest post is the [October 12, 2026 ban](https://clintonms.org/city-of-clinton-issues-burn-ban/), which has no end date. The March 2, 2026 ban ended April 1. The other matches are two 2023 bans, two polling-place lists and a post about historical markers.

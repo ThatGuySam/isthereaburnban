@@ -1183,7 +1183,7 @@ const jobs: Array<[string, () => unknown]> = [
   ["MI Port Sanilac FirePermit.Online", () => parsePortSanilacFireStatus(JSON.parse(miPortSanilac), miLocalCaptured)],
   ["MI Solon Township WordPress notices", () => parseSolonNotices(JSON.parse(miSolonNotices), miLocalCaptured)],
   ["MI Laketown Township WordPress notices", () => parseLaketownNotices(JSON.parse(miLaketownNotices), miLocalCaptured)],
-  ["MS Clinton WordPress notices", () => parseClintonNotices(JSON.parse(msClintonPosts), new Date("2026-12-27T08:28:22Z"))],
+  ["MS Clinton WordPress notices", () => parseClintonNotices(JSON.parse(msClintonPosts), new Date("2026-12-27T09:11:12Z"))],
   ...miCivicPlusFixtures,
   ...miLocalRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["NJ Forest Fire Service ArcGIS", parseNjFixture],

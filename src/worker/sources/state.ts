@@ -91,7 +91,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
     const status = row.status === "none" && source.mode === "positive-only" && scope !== "part" && !issuerFor ? "unknown" : row.status;
     return { fips, state, county, status, label: status === row.status ? label : "Countywide status unconfirmed",
       since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scope, scopeNote, sourceId: source.id, validFrom, validUntil, standing, scopedBan, cityOnly: source.cityOnly, issuerFor, documentId };
+      scope, scopeNote, sourceId: source.id, validFrom, validUntil, standing, scopedBan, issuerFor, documentId };
   });
   const boundaries = [...new Set(ordered.flatMap(({ validFrom, validUntil }) =>
     [validFrom, validUntil].filter((value): value is string => Boolean(value))))].sort();
