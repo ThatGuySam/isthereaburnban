@@ -493,7 +493,7 @@ describe("reviewed links from local reports to places", () => {
   const links = JSON.parse(readFileSync("src/data/order-places.json", "utf8"));
   const coverage = JSON.parse(readFileSync("src/data/order-coverage.json", "utf8"));
   const byId = new Map(shards.map((r) => [r[5], r]));
-  const entries = Object.entries(links).flatMap(([source, scopes]) => Object.entries(scopes).map(([scope, link]) => ({ source, scope, ids: linked(link), limited: !Array.isArray(link) })));
+  const entries = Object.entries(links).flatMap(([source, scopes]) => Object.entries(scopes).map(([scope, link]) => ({ source, scope, ids: linked(link), limited: link.limited === true })));
 
   test("every link names a known source and a place in that source's state", () => {
     const sources = new Map(SOURCES.map((s) => [s.id, s]));
