@@ -38,6 +38,6 @@ export const txLocalRules = rules.map(({ id, area, stack, sourceName, sourceUrl,
   return reviewedLocalCalendar({
     publisher: { id: `tx-${id}`, state: "TX", scope: "part", stack, sourceName, sourceUrl, officialUrl: sourceUrl },
     counties: [{ fips: county.fips, name: county.name }],
-    rule, review, zone: US_ZONES.Central, hour: 11,
+    rule, review, zone: US_ZONES.Central, hour: 10,
   });
 });
