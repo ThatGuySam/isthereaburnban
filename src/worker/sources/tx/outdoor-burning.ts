@@ -11,9 +11,11 @@ import type { ActiveSource } from "../types";
 //
 // Why this is supporting information and never the answer: the rule does not bar all home burning inside every city.
 // - 111.201 bans outdoor burning statewide unless an exception applies.
-// - 111.209(1) excepts household waste only where the local government neither provides nor authorizes pickup.
+// - 111.209(1) excepts household waste, including grass, leaves and branch trimmings, only at private homes of up to
+//   three families where the local government neither provides nor authorizes pickup.
 // - 111.209(4)(B) excepts brush and leaves in most counties, "subject to local ordinances that prohibit burning
-//   inside the corporate limits of a city or town". 111.209(4)(A) is stricter in and next to nonattainment areas.
+//   inside the corporate limits of a city or town". 111.209(4)(A) covers only right-of-way,
+//   land clearing and canal work in nonattainment counties and counties sharing a city with one.
 // - 111.219(2), the "outside the corporate limits of a city or town" test, applies only "when specified" by an
 //   exception. 111.207 (recreation, ceremony, cooking, warmth) and 111.209(1) and (4)(B) don't specify it.
 
@@ -50,7 +52,9 @@ export function txHouseholdTrashRows(sourceUrl = TX_BURN_GUIDE): CountyStatus[] 
     fips, state: "TX", county: name, status: "restricted", scope: "part",
     scopeNote: "Outdoor burning of household trash where trash pickup is available",
     label: "Texas prohibits burning household trash outdoors where trash pickup is available, and city rules can be stricter",
-    note: "This applies where the city collects household trash at the home or authorizes a service that does. The state can approve exceptions in writing. Leaves, brush, campfires and cooking fires fall under other parts of the rule and any city ordinance. Check with the city fire department.",
+    // 111.209(1) counts "grass, leaves, and branch trimmings" as domestic waste. Only (4)(B), in some counties, treats them
+    // separately, so never tell readers that yard waste sits outside the trash rule.
+    note: "This applies where the city collects household trash at the home or authorizes a service that does. Where neither happens, the rule's trash exception covers only waste from that property at private homes of up to three families. Leaves, grass and branch trimmings from a home count as household waste too. In many counties a separate part of the rule covers yard waste, but not in and around areas that miss federal air standards. City ordinances also apply. Campfires and cooking fires fall under another part. The state can approve exceptions in writing. Check with the city fire department.",
     since: null, expires: null, sourceUpdated: null, checked: null, standing: true,
     sourceId: ID, sourceName: NAME, sourceUrl, officialUrl: TX_BURN_GUIDE,
   }));

@@ -10,7 +10,8 @@ import { sandbox } from "../pipeline-test-fixtures";
 import { advancePublication, currentRun, planPublication } from "../publication";
 import { SOURCES } from "../registry";
 import { pollSource, readHeads } from "../state";
-import { parseTxBurnGuide, TX_BURN_GUIDE, TX_BURN_GUIDE_DIGEST, TX_RULE_EVIDENCE, txHouseholdTrashRows, txOutdoorBurning } from "./outdoor-burning";
+import { statutoryFailover } from "../statutory-fallback";
+import { parseTxBurnGuide, TX_BURN_GUIDE, TX_BURN_GUIDE_DIGEST, TX_RULE_EVIDENCE, txHouseholdTrashRows, txOutdoorBurning, verifyTxCode } from "./outdoor-burning";
 
 const code = JSON.parse(readFileSync(new URL("./fixtures/outdoor-burning-code-2026-12-27.json", import.meta.url), "utf8"));
 const now = new Date("2026-12-28T10:00:00Z");
@@ -41,6 +42,21 @@ test("only the reviewed guide edition yields the rule, for every Texas county", 
   expect(rows[0]).toMatchObject({ status: "restricted", label: sentence, officialUrl: TX_BURN_GUIDE });
   expect(JSON.stringify(rows[0])).not.toMatch(/you (?:may|can) burn|is allowed|are allowed|permitted/i);
   expect(() => parseTxBurnGuide("0".repeat(64))).toThrow("guide changed");
+});
+
+test("the note keeps leaves inside the trash rule, as the code does", () => {
+  const text = cleanText(decodeEntities(code["111-209"].replace(/<[^>]+>/g, "")));
+  expect(text).toMatch(/that can be burned include such things as kitchen garbage, [^.]*grass, leaves, and branch trimmings\./);
+  const [{ note }] = txHouseholdTrashRows();
+  expect(note).toContain("Leaves, grass and branch trimmings from a home count as household waste too.");
+  // No sentence may move yard waste to another part of the rule without saying where that part doesn't reach.
+  for (const line of note.split(/(?<=\.) /).filter((line) => /leaves|brush|yard waste|trimmings/i.test(line) && /\bparts?\b/i.test(line))) {
+    expect(line).toContain("but not in and around areas that miss federal air standards");
+  }
+  expect(note).toContain("where the city collects household trash at the home or authorizes a service that does");
+  expect(note).toContain("private homes of up to three families");
+  expect(note).toContain("City ordinances also apply");
+  expect(note).not.toMatch(/\b(?:may|can) (?:be )?burn|allow|permit|legal/i);
 });
 
 test("a blocked guide needs all four matching code sections, inside the review window", async () => {
@@ -78,14 +94,20 @@ async function publish(box, source, at) {
   }
 }
 
-test("the published rule reaches the city page and API, and leaves when the guide changes", async () => {
+/** An empty site with the real Austin page, and a reader that sees what a visitor gets. */
+function site() {
   const box = sandbox();
   const austin = places.find((p) => p.name === "Austin" && p.state === "TX");
   const page = `<html data-answer-fips="${austin.counties}" data-city="Austin, TX" data-place-id="${austin.geoid}"><body><main data-hero><div data-status-slot data-fips="48453"></div></main></body></html>`;
   box.env.ASSETS = { fetch: async (request) => new URL(request.url).pathname.includes("/data/places/")
     ? new Response(readFileSync("public/data/places/a.json", "utf8")) : new Response(page, { headers: { "content-type": "text/html" } }) };
   const get = async (path) => (await worker.fetch(new Request(`https://burn.example${path}`), { ...box.env, KV: { ...box.env.KV } }, {})).text();
-  const live = { ...txOutdoorBurning, fetch: async () => ({ rows: parseTxBurnGuide(TX_BURN_GUIDE_DIGEST) }) };
+  return { box, get, shown: async () => (await get("/us/tx/city/austin/")).includes(`<strong>State rule</strong> · ${sentence}.`) };
+}
+const live = { ...txOutdoorBurning, fetch: async () => ({ rows: parseTxBurnGuide(TX_BURN_GUIDE_DIGEST) }) };
+
+test("the published rule reaches the city page and API, and leaves when the guide changes", async () => {
+  const { box, get } = site();
 
   await publish(box, live, now);
   expect(await get("/us/tx/city/austin/")).toContain(`<strong>State rule</strong> · ${sentence}.`);
@@ -111,4 +133,74 @@ test("the published rule reaches the city page and API, and leaves when the guid
   publisher();
   await publish(box, txOutdoorBurning, new Date(+next + 7_200_000));
   expect(await get("/us/tx/city/austin/")).not.toContain("State rule");
+});
+
+test("a changed code copy withholds the rule even while the guide still matches", async () => {
+  const { box, shown } = site();
+  await publish(box, live, now);
+  expect(await shown()).toBe(true);
+  const next = new Date(+now + DAY);
+  // The real failover, with the guide's reviewed bytes standing in for the PDF.
+  publisher({ section: (id) => new Response(id === "111-209" ? code[id].replace("not provided or authorized", "not provided") : code[id]) });
+  const matching = { ...txOutdoorBurning, fetch: ({ now, monitorRoutes }) => statutoryFailover({
+    now, monitorRoutes, reviewedAt: txOutdoorBurning.review.reviewedAt, reviewedRows: txHouseholdTrashRows,
+    primary: { id: "tx-tceq-rg-049", fetch: async () => TX_BURN_GUIDE_DIGEST, parse: parseTxBurnGuide },
+    secondary: { id: "tx-tac-lii", identity: "copy", changedMessage: "changed", verify: verifyTxCode },
+  }) };
+  setSystemTime(next);
+  await pollSource(box.env, matching, +next, next);
+  expect((await readHeads(box.env.DB)).get(txOutdoorBurning.id)).toMatchObject({ ruleChanged: true });
+  expect(await shown()).toBe(false);
+  await publish(box, matching, new Date(+next + 3_600_000));
+  expect(await shown()).toBe(false);
+});
+
+test("a guide that stays blocked serves the rule only until the review expires", async () => {
+  const { box, shown } = site();
+  publisher();
+  await publish(box, txOutdoorBurning, now);
+  expect(await shown()).toBe(true);
+  const { reviewBy } = (await readHeads(box.env.DB)).get(txOutdoorBurning.id).ruleReview;
+  await publish(box, txOutdoorBurning, new Date(Date.parse(reviewBy) - 3_600_000));
+  expect(await shown()).toBe(true);
+  setSystemTime(new Date(reviewBy));
+  expect(await shown()).toBe(false);
+  await publish(box, txOutdoorBurning, new Date(Date.parse(reviewBy) + DAY));
+  expect(await shown()).toBe(false);
+});
+
+for (const [name, guide, message] of [
+  ["oversized", () => new Response(new Uint8Array(8_000_001), { headers: { "content-type": "application/pdf" } }), "exceeded 8000000 bytes"],
+  ["an HTML page", () => new Response("<html><title>Page moved</title></html>", { headers: { "content-type": "text/html" } }), "Expected a PDF"],
+]) {
+  test(`a guide that comes back as ${name} is never read as the rule, and the last good check ages out`, async () => {
+    const { box, shown } = site();
+    publisher({ guide });
+    await publish(box, txOutdoorBurning, now);
+    expect((await readHeads(box.env.DB)).get(txOutdoorBurning.id).error).toContain(message);
+    expect(await shown()).toBe(false);
+    const good = new Date(+now + DAY);
+    await publish(box, live, good);
+    expect(await shown()).toBe(true);
+    await publish(box, txOutdoorBurning, new Date(+good + 15 * DAY));
+    expect(await shown()).toBe(false);
+  });
+}
+
+test("a missing database row never keeps the rule up past its last good check", async () => {
+  const { box, shown } = site();
+  await publish(box, live, now);
+  box.sqlite.exec("PRAGMA foreign_keys = OFF; DELETE FROM source_refresh; DELETE FROM source_payload;");
+  setSystemTime(new Date(+now + 15 * DAY));
+  expect(await shown()).toBe(false);
+  // A check whose stored rows are gone stops publication rather than publishing an empty rule.
+  const later = new Date(+now + 16 * DAY);
+  await publish(box, live, later);
+  expect(await shown()).toBe(true);
+  box.sqlite.exec("DELETE FROM source_payload;");
+  const failed = new Date(+later + DAY);
+  setSystemTime(failed);
+  publisher({ guide: pdf("a later edition") });
+  await expect(publish(box, txOutdoorBurning, failed)).rejects.toThrow("source revision missing");
+  expect(await shown()).toBe(false);
 });
