@@ -1,94 +1,109 @@
+import { z } from "zod";
+import { MAX_DROP_MS } from "../../../shared/evidence";
 import type { CountyStatus } from "../../../shared/types";
-import { localClock, parseIsoTimestamp, US_ZONES } from "../lib/dates";
+import { parseIsoTimestamp, US_ZONES } from "../lib/dates";
+import { htmlText } from "../lib/html";
 import { getText } from "../lib/http";
-import { parseWpItems, wpRestUrl } from "../lib/wordpress";
+import { wpRestUrl } from "../lib/wordpress";
 import type { ActiveSource, SourceResult } from "../types";
 
 const HOUR = 3_600_000;
-const ZONE = US_ZONES.Central;
 const SITE = "https://clintonms.org/";
 const META = {
   id: "ms-clinton-burn-notices", state: "MS", scope: "part", stack: "WordPress / REST notices",
   sourceName: "City of Clinton", officialUrl: new URL("?s=burn", SITE).href,
   sourceUrl: wpRestUrl(SITE, "posts", {
-    search: "burn", orderby: "date", order: "desc", per_page: "50", _fields: "id,date_gmt,link,title,content",
+    search: "burn", orderby: "date", order: "desc", per_page: "50", _fields: "id,date_gmt,modified_gmt,link,title,content",
   }),
 } as const;
 
 /**
- * Reviewed December 27, 2026. This ban has no end date, so only a later lift notice clears it. If the post
- * disappears, that is not a lift. Notices from before it can't change the answer.
+ * Reviewed December 27, 2026. The ban has no end date, and nothing here clears it: any change to this post or any
+ * newer burning notice makes the city Unsure until a person reads it and updates this file.
  */
-const OPEN_BAN = { url: `${SITE}city-of-clinton-issues-burn-ban/`, published: "2026-10-12T20:18:38.000Z", day: "October 12, 2026" };
+const BAN = {
+  id: 5587, url: `${SITE}city-of-clinton-issues-burn-ban/`, published: "2026-10-12T20:18:38.000Z", day: "October 12, 2026", since: "2026-10-12",
+  title: "City of Clinton Issues Burn Ban",
+  body: [
+    "The City of Clinton has issued a burn ban effective immediately due to dry conditions, high winds, and an increase in brush fires throughout the area.",
+    "Strong winds and dry vegetation create dangerous conditions that allow fires to ignite and spread rapidly, posing a significant threat to lives, homes, and property.",
+    "All outdoor burning is prohibited within Clinton city limits until further notice.",
+    "Residents are urged to exercise extreme caution and take necessary precautions to reduce the risk of accidental fires.",
+    "The City of Clinton Fire Department continues to monitor conditions and respond to fire-related emergencies throughout the community.",
+    "The burn ban will remain in effect until conditions improve and the City officially announces that restrictions have been lifted.",
+    "The City of Clinton appreciates the cooperation of residents in helping protect our community, firefighters and emergency personnel.",
+  ].join(" "),
+};
 
-const BURN_TITLE = /\bburn(?:s|ing)?\b/i;
-const BURN_BODY = /\b(?:burn(?:ing)?|fire)[ -](?:bans?|permits?|restrictions?)\b|\b(?:outdoor|open|debris|controlled) (?:burn(?:s|ing)?|fires?)\b|\bno[- ]burn/i;
+const ACTIVITY = new Set(["burn", "burns", "burning", "fires", "bonfire", "bonfires", "campfire", "campfires"]);
+const RULE = /^(?:(?:ban|bans|banned|banning|allowed|illegal|unlawful)$|prohibit|permit|restrict|forbid|suspend|lift|rescind|reinstat|resum|cancel)/;
+/** Words allowed between the burning and the rule about it. */
+const REACH = 12;
 
-const BAN_TITLE = /^(?:the )?city of clinton (?:issues|remains in|is under) (?:a )?burn ban[.!]?$/i;
-const PROHIBITS = "All outdoor burning is prohibited within Clinton city limits until further notice.";
-const UNTIL_LIFTED = "The burn ban will remain in effect until conditions improve and the City officially announces that restrictions have been lifted.";
-const CHANGED = /\b(?:lift(?:s|ed|ing)?|rescind(?:s|ed)?|expire[sd]?|ended|no longer|update[d]?)\b/i;
-
-const LIFT_TITLE = /^(?:update: )?(?:(?:(?:the )?city of )?clinton(?:['’]s)? )?(?:city(?:wide)? )?burn ban (?:(?:has been|is|now|officially) )*(?:lifted|rescinded)(?: (?:for|in) (?:(?:the )?city of )?clinton)?[.!]?$|^(?:update: )?(?:(?:the )?city of )?clinton (?:has )?(?:officially )?(?:lifts|lifted|rescinds|rescinded) (?:the |its )?(?:city(?:wide)? )?burn ban[.!]?$/i;
-const LIFT_SENTENCE = /\bburn ban\b.*\b(?:has been|is|was) (?:(?:now|officially) )*(?:lifted|rescinded)\b|\b(?:lifted|rescinded) (?:the|its|our) (?:city(?:wide)? )?burn ban\b/i;
-/** A lift that is conditional, partial or dated later. */
-const NOT_YET = /\b(?:will|would|once|until|unless|if|when|not|partial(?:ly)?|temporar(?:y|ily)|tomorrow|midnight|beginning|starting|(?:effective|as of) (?!immediately|today|now)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
-const STILL_BANNED = /\bremains? in (?:effect|place)\b|\bstill (?:in effect|under)\b|\bprohibited\b|\bnot (?:yet )?(?:been )?lifted\b/i;
-
-type Notice = { title: string; body: string };
-
-function isOpenBan({ title, body }: Notice): boolean {
-  return BAN_TITLE.test(title) && body.includes(PROHIBITS) && body.includes(UNTIL_LIFTED) &&
-    !CHANGED.test(body.replace(UNTIL_LIFTED, ""));
+/** Whether text talks about a rule on burning, in any wording. One pass over the words, so a long post stays cheap. */
+export function isBurnNotice(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  let activity = -Infinity;
+  let rule = -Infinity;
+  for (const [i, word] of words.entries()) {
+    if (word === "burnban" || (word === "no" && ACTIVITY.has(words[i + 1])) || (word === "fire" && RULE.test(words[i + 1] ?? ""))) return true;
+    if (ACTIVITY.has(word)) activity = i;
+    if (RULE.test(word)) rule = i;
+    if (Math.abs(activity - rule) <= REACH) return true;
+  }
+  return false;
 }
 
-function isLift({ title, body }: Notice): boolean {
-  const said = body.split(/(?<=[.!?])\s+/).filter((sentence) => LIFT_SENTENCE.test(sentence));
-  const otherArea = (text: string) => /\bcounty\b/i.test(text) && !/\bclinton\b/i.test(text);
-  return LIFT_TITLE.test(title) && said.length > 0 && !said.some((sentence) => NOT_YET.test(sentence) || otherArea(sentence)) &&
-    !STILL_BANNED.test(body);
-}
+const text = z.object({ rendered: z.string() });
+const posts = z.array(z.object({ id: z.number().int(), date_gmt: z.string(), modified_gmt: z.string(), link: z.url(), title: text, content: text }));
+const instant = (gmt: string) => parseIsoTimestamp(gmt.replace(/Z?$/, "Z"));
 
-/** Only an explicit lift returns no rows. A notice we can't read, or a missing ban post, leaves the city unconfirmed. */
+/** The reviewed ban while its post is unchanged and is the latest word on burning. Otherwise an explicit unknown, never an empty result. */
 export function parseClintonNotices(data: unknown, now: Date): Extract<SourceResult, { rows: CountyStatus[] }> {
-  const notices = parseWpItems(data).filter(({ title, body }) => BURN_TITLE.test(title) || BURN_BODY.test(body)).map((item) => {
-    const published = parseIsoTimestamp(item.published);
-    if (!published || published > now.toISOString() || new URL(item.url).origin !== new URL(SITE).origin) {
-      throw new Error("Clinton: invalid burn notice date or link");
+  const items = posts.parse(data).map(({ id, date_gmt, modified_gmt, link, title, content }) => {
+    const published = instant(date_gmt);
+    const modified = instant(modified_gmt);
+    if (!published || !modified || published > now.toISOString() || new URL(link).origin !== new URL(SITE).origin) {
+      throw new Error("Clinton: invalid post date or link");
     }
-    return { ...item, published };
-  }).filter(({ published }) => published >= OPEN_BAN.published).sort((a, b) => b.published.localeCompare(a.published));
-  const [latest, next] = notices;
-  if (latest && latest.published === next?.published) throw new Error("Clinton: ambiguous latest burn notice");
-  if (latest && isLift(latest)) return { rows: [] };
+    return { id, link, published, modified, title: htmlText(title.rendered), body: htmlText(content.rendered) };
+  });
+  const ban = items.find(({ id }) => id === BAN.id);
+  const unchanged = ban && ban.link === BAN.url && ban.published === BAN.published && ban.modified === BAN.published &&
+    ban.title === BAN.title && ban.body === BAN.body;
+  // An older post edited since the ban counts as new.
+  const newer = items.find((item) => item.id !== BAN.id && (item.published >= BAN.published || item.modified >= BAN.published) &&
+    isBurnNotice(`${item.title} ${item.body}`));
 
   const base = {
     fips: "28049", county: "Hinds County", state: META.state, sourceId: META.id, scope: META.scope, scopeNote: "City of Clinton",
     checked: now.toISOString(), expires: null, sourceName: META.sourceName, sourceUrl: META.sourceUrl,
   };
-  if (latest && isOpenBan(latest)) {
-    const since = localClock(new Date(latest.published), ZONE).date;
-    const posted = new Date(`${since}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+  if (unchanged && !newer) {
     return { rows: [{
-      ...base, status: "ban", label: `City of Clinton burn ban posted ${posted}, until further notice`,
+      ...base, status: "ban", label: `City of Clinton burn ban posted ${BAN.day}, until further notice`,
       note: "The city prohibits all outdoor burning within city limits. Its notice gives no end date and says the ban lasts until the city announces it has been lifted. We have not found a lift notice.",
-      since, sourceUpdated: latest.published, officialUrl: latest.url,
+      since: BAN.since, sourceUpdated: BAN.published, officialUrl: BAN.url,
     }] };
   }
-  const problem = latest ? "We can't tell what the city's newest burn notice means for that ban." : "That notice is no longer in the city's posts, and we found no lift notice.";
+  const [problem, detail] = newer ? ["The city has a newer notice about burning that we haven't reviewed.", `review burn notice ${newer.link}`]
+    : ban ? ["The city has changed that notice since we reviewed it.", `burn ban post changed: ${BAN.url}`]
+    : ["That notice is no longer in the city's posts.", `burn ban post is missing: ${BAN.url}`];
   return {
     rows: [{
       ...base, status: "unknown", label: "City of Clinton burn ban unconfirmed",
-      note: `The city posted a burn ban on ${OPEN_BAN.day}, until further notice. ${problem} Check with the city before burning.`,
-      since: null, sourceUpdated: null, officialUrl: latest?.url ?? META.officialUrl,
+      note: `The city posted a burn ban on ${BAN.day}, until further notice. ${problem} Check with the city before burning.`,
+      since: null, sourceUpdated: null, officialUrl: newer?.link ?? (ban ? BAN.url : META.officialUrl),
     }],
-    pendingReview: { key: latest ? String(latest.id) : "missing", detail: `Clinton, MS: ${latest ? `review burn notice ${latest.url}` : `burn ban post is missing: ${OPEN_BAN.url}`}` },
+    pendingReview: { key: newer ? `post-${newer.id}` : ban ? "changed" : "missing", detail: `Clinton, MS: ${detail}` },
   };
 }
 
 export const msClintonNotices: ActiveSource = {
-  ...META, mode: "positive-only", coverage: "restrictions", cityOnly: true, keepRowLinks: true, recoveryCheck: true,
-  cadence: { kind: "daily", zone: ZONE, hours: [3, 9, 15, 21] }, staleMs: 9 * HOUR,
+  ...META, mode: "positive-only", coverage: "restrictions", reportingFips: ["28049"], keepRowLinks: true, recoveryCheck: true,
+  cadence: { kind: "daily", zone: US_ZONES.Central, hours: [3, 9, 15, 21] }, staleMs: 9 * HOUR,
+  // Past the default 14-day cutoff the ban would leave the page and the county's all-clear would answer for the city.
+  dropAfterMs: MAX_DROP_MS,
   async fetch({ now }) {
     const json = await getText(META.sourceUrl, {
       headers: { accept: "application/json" }, maxBytes: 500_000, maxResponseAgeMs: 2 * HOUR,
