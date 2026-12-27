@@ -5,10 +5,11 @@ import orderCoverage from "../data/order-coverage.json";
 import orderPlaces from "../data/order-places.json";
 import type { CountyStatus } from "../shared/types";
 
-type Link = string[] | { places: string[]; limited: true };
+type Link = string[] | { places: string[]; limited?: true; standing?: true };
 /**
  * Reviewed links: source id -> exact scope text -> Census place GEOIDs. An empty list names an area that is no city's own rule.
  * "limited" means a ban from this report covers one kind of burning or part of the city, so the city shows Limited. Without it, a ban is a Yes.
+ * "standing" means a review found a rule that holds until the city changes it. When the report is missing, the city shows Unsure and never a county all-clear.
  */
 const ORDER_PLACES = orderPlaces as Record<string, Record<string, Link>>;
 
@@ -98,7 +99,15 @@ export function reach(report: Scoped, place: { id: string; name: string }): Reac
 export function isLimited(report: Pick<CountyStatus, "sourceId" | "scopeNote">): boolean {
   const [source, scope] = [report.sourceId ?? "", report.scopeNote ?? ""];
   const link = ORDER_PLACES[source]?.[scope];
-  return Boolean(link && !Array.isArray(link)) || ORDER_COVERAGE[source]?.[scope]?.limited === true || REACHES_CITIES[source] === scope;
+  return Boolean(link && !Array.isArray(link) && link.limited) || ORDER_COVERAGE[source]?.[scope]?.limited === true || REACHES_CITIES[source] === scope;
+}
+
+const STANDING = new Set(Object.values(ORDER_PLACES).flatMap((scopes) => Object.values(scopes))
+  .flatMap((link) => !Array.isArray(link) && link.standing ? link.places : []));
+
+/** Whether this city has a standing rule, even when no report of it is stored right now. */
+export function hasStandingRule(id: string): boolean {
+  return STANDING.has(id);
 }
 
 /** Whether a review found that the rule bars burning, not only limits it. */

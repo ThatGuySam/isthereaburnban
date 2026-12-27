@@ -3,9 +3,9 @@
 import { evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, StoredCountyStatus } from "../shared/types";
-import { isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
+import { hasStandingRule, isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
-import { activeStatus, isScopedBan, toCountyReport } from "./county-decision";
+import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
 import { SOURCES } from "./sources/registry";
 
@@ -169,11 +169,12 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     return answer("county", covers, lead ? coversSentence(lead) : statusSentence(covers));
   }
   // The city has a rule we can't vouch for today, so a county all-clear doesn't answer either.
-  if (ownRow?.sourceName) {
+  // A changed page, a missing page or an expired review can remove the city's report altogether.
+  if (ownRow?.sourceName || hasStandingRule(city.id)) {
     if (covers.status === "none") add(mention("county report", covers, statusSentence(covers)));
     addMightApply();
     addOutsideBan();
-    return answer("city", ownRow, `We can't confirm ${city.name}'s rule right now`, "unknown");
+    return answer("city", ownRow ?? noCurrentReport(covers), `We can't confirm ${city.name}'s rule right now`, "unknown");
   }
   addMightApply();
   if (covers.status === "none" && !(outside && isBan(outside))) {
