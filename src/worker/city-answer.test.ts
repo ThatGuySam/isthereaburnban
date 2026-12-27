@@ -613,7 +613,7 @@ describe("a Texas state rule supports a city's answer and never decides it", () 
 
   test("a city's own ban or rule still leads", () => {
     const city = places.find((p) => p.name === "Austin" && p.state === "TX");
-    // No Texas city has a reviewed rule yet, so borrow a linked scope name.
+    // Any linked scope name will do. src/worker/city-rules.test.ts covers the Texas cities that have reviewed rules.
     const [sourceId, scope] = Object.entries(orders).flatMap(([id, scopes]) => Object.entries(scopes).map(([s, link]) => [id, s, link]))
       .find(([, , link]) => Array.isArray(link) && link.length === 1);
     const linkedCity = { ...city, id: linked(orders[sourceId][scope])[0] };

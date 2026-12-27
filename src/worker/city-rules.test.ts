@@ -7,7 +7,9 @@ import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS } from "./counties";
 import { countyDecision } from "./county-decision";
 import { mergeSources } from "./sources/merge";
+import { parseClintonNotices } from "./sources/ms/clinton";
 import { SOURCES } from "./sources/registry";
+import { txHouseholdTrashRows } from "./sources/tx/outdoor-burning";
 
 const HOUR = 3_600_000;
 const places = JSON.parse(readFileSync("src/data/places.json", "utf8"));
@@ -210,4 +212,40 @@ test("Copperas Cove's rule holds in both of its counties", async () => {
   expect(city.counties).toEqual(["48099", "48281"]);
   const got = answer(city, merged([await poll(source, now), county(city, "none", now)], now), now);
   expect(got.reports.map((r) => [r.basis, r.status])).toEqual([["city", "restricted"]]);
+});
+
+test("the Texas cities show their own rule first and the state trash line last, once", async () => {
+  const stateRule = { source: SOURCES.find(({ id }) => id === "tx-tceq-outdoor-burning"), rows: txHouseholdTrashRows(), checked: now.toISOString() };
+  const LINE = stateRule.rows[0].label;
+  for (const { id, city, source } of cities.filter((c) => c.city.state === "TX")) {
+    for (const status of ["none", "ban"]) {
+      const got = answer(city, merged([stateRule, await poll(source, now), county(city, status, now)], now), now);
+      expect([got.status, got.sentence]).toEqual(["restricted", EXPECTED[id]]);
+      const others = got.reports.flatMap((r) => r.others);
+      expect(others.at(-1)).toMatchObject({ kind: "state rule", sentence: LINE });
+      expect(others.filter(({ sentence }) => sentence === LINE)).toHaveLength(1);
+    }
+    // Without the city's own report the state line still can't answer.
+    const lost = answer(city, merged([stateRule, county(city, "none", now)], now), now);
+    expect([lost.status, lost.sentence]).toEqual(["unknown", `We can't confirm ${city.name}'s rule right now.`]);
+    expect(lost.reports.at(-1).others.filter(({ kind }) => kind === "state rule")).toHaveLength(1);
+  }
+});
+
+test("Madison's rule and Clinton's ban never affect each other", async () => {
+  const { city: madison, source } = cities.find(({ id }) => id === "ms-madison-permit");
+  const clinton = cityOf("2814420");
+  const at = new Date("2026-12-27T20:00:00Z");
+  const posts = JSON.parse(readFileSync("src/worker/sources/ms/fixtures/clinton-posts-2026-12-27.json", "utf8"));
+  const ban = { source: SOURCES.find(({ id }) => id === "ms-clinton-burn-notices"), rows: parseClintonNotices(posts, at).rows, checked: at.toISOString() };
+  const own = await poll(source, at);
+  const clear = [county(madison, "none", at), county(clinton, "none", at)];
+  const statewide = { ...clear[0], rows: clear.flatMap(({ rows }) => rows) };
+  const [both, onlyMadison, onlyClinton] = [[own, ban], [own], [ban]].map((inputs) => merged([...inputs, statewide], at));
+  expect(answer(madison, both, at)).toEqual(answer(madison, onlyMadison, at));
+  expect(answer(clinton, both, at)).toEqual(answer(clinton, onlyClinton, at));
+  expect([answer(madison, both, at).status, answer(madison, both, at).sentence]).toEqual(["restricted", EXPECTED["ms-madison-permit"]]);
+  expect(answer(clinton, both, at)).toMatchObject({ status: "ban", reports: [{ sourceId: "ms-clinton-burn-notices" }] });
+  // Losing one city's report leaves the other alone.
+  expect(answer(madison, onlyClinton, at).status).toBe("unknown");
 });
