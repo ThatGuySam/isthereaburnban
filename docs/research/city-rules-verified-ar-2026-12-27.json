@@ -1,0 +1,343 @@
+[
+  {
+    "geoid": "0541000",
+    "name": "Little Rock",
+    "verdict": "pass",
+    "reasons": [
+      "The phone, permit system and weekly yard waste quotes were all found. The fees page was last modified April 8, 2026.",
+      "The draft claims only that a permit system exists and says the full rule is unconfirmed. Nothing reads as permission.",
+      "The city code on Municode refused the reader, so the rule itself stays unknown."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://littlerock.gov/government/city-departments/fire-department/fees-permits/",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://burnpermits.littlerock.gov/",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://littlerock.gov/government/city-departments/public-works/solid-waste/collections-programs/",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://library.municode.com/ar/little_rock/codes/code_of_ordinances?nodeId=COOR_CH20NU",
+        "opened": false,
+        "quoteFound": false,
+        "note": "403"
+      }
+    ],
+    "validUntilConcern": "Partial entry; the standing rule is still unread."
+  },
+  {
+    "geoid": "0568810",
+    "name": "Texarkana",
+    "verdict": "fix",
+    "reasons": [
+      "The $200 line and the 870-779-4956 number were found. Plain curl got 403; the standard web reader opened both pages. The fee schedule PDF dates from December 22, 2022.",
+      "As written, the $200 permit could read as something any resident can buy. The schedule does not say which fires qualify. In 2020 the Texarkana Gazette reported 'Residential burning is prohibited on the Arkansas side', then mentioned a $50 homeowner permit, and tied the $200 fee to commercial clearing. That is news, not an official source, so the correction only adds caution."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://texarkanaar.gov/Documents/Departments/Finance/Other/Master_Fee_Schedule.pdf",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.texarkanaar.gov/departments/fire.php",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.texarkanagazette.com/news/2020/sep/10/wildfire-risk-low-here-firefighters-are-ready/",
+        "opened": true,
+        "quoteFound": true,
+        "note": "news, not official; read through a summarizing reader"
+      }
+    ],
+    "correctedDraft": {
+      "lead": "We haven't confirmed whether Texarkana, Arkansas allows any home burning.",
+      "lines": [
+        "The city fee schedule lists a $200 open burning permit from the Fire Marshal. It doesn't say which fires qualify.",
+        "Don't burn before checking with the Arkansas-side fire department: 870-779-4956.",
+        "Texarkana, Texas is a separate city with different rules."
+      ]
+    },
+    "validUntilConcern": "Fee schedule is from 2022; the amount may have changed."
+  },
+  {
+    "geoid": "0504600",
+    "name": "Beebe",
+    "verdict": "fix",
+    "reasons": [
+      "Both quotes are in Beebe Code 7.32 (Ord. 2021-18); the city PDF was made March 2026 and carries supplements through S-28.",
+      "The code really says yard waste burning is 'while discouraged, is permitted'. 'Discourages' is accurate and does not hide a ban, so the lead stands.",
+      "'State limits on nuisance smoke' rests on Ark. Code 8-6-1703, which 7.32.01 points to. The section itself refused the reader (403); the state environmental agency page supports nuisance and fire hazard limits. Reworded to match that page.",
+      "The researcher missed a Beebe city notice of February 19, 2026: a ban covered 'the City of Beebe and all of White County' and prohibited all outdoor burning. It shows a county ban applied in the city. The state map showed no bans on December 25, 2026."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/0d517383-dd12-4cfe-bc67-c77a11402c49/Beebe-7---Public-Peace,-Safety-&-Morals.pdf?disposition=inline",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.beebeark.org/article/2718878",
+        "opened": true,
+        "quoteFound": true,
+        "note": "new source; quoted text present"
+      },
+      {
+        "url": "https://adeq.state.ar.us/air/compliance/yardwaste.aspx",
+        "opened": true,
+        "quoteFound": true
+      }
+    ],
+    "correctedDraft": {
+      "lead": "Beebe discourages burning yard waste and brush, and bans burning trash.",
+      "lines": [
+        "Officials can also stop open burning that becomes a nuisance or a fire hazard.",
+        "In February 2026 a burn ban for Beebe and all of White County stopped all outdoor burning.",
+        "Check for a burn ban and ask the fire department first."
+      ]
+    },
+    "validUntilConcern": "The February 2026 notice is still posted with no lift notice; describe it as past, not current."
+  },
+  {
+    "geoid": "0534750",
+    "name": "Jacksonville",
+    "verdict": "pass",
+    "reasons": [
+      "All quotes found. The order names Jacksonville, Arkansas and Pulaski County.",
+      "The order is undated. Its PDF was created January 28, 2014, and the current fire department page still links it. No replacement or repeal was found.",
+      "Each draft sentence follows the order. The order also lists five-acre land clearing and state-authorized burning as exceptions; the draft says 'such as', so it is accurate."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://www.jacksonvillear.gov/DocumentCenter/View/235/Open-Burning-PermitPDF",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.jacksonvillear.gov/199/Fire",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.jacksonvillear.gov/153/Garbage-Recycling",
+        "opened": true,
+        "quoteFound": true
+      }
+    ],
+    "validUntilConcern": "Undated order citing the 2007 fire code. Show it as undated and recheck with the fire department."
+  },
+  {
+    "geoid": "0573130",
+    "name": "Ward",
+    "verdict": "pass",
+    "reasons": [
+      "Read all five scanned pages by eye. Signed, adopted October 19, 2020, vote 5-0. The fire department's ordinance page still lists it as the City Burn Code.",
+      "The phone matches the ordinance and the current fire department site.",
+      "Every draft sentence is supported.",
+      "Optional addition: do not start an open burn when wind is over 10 mph or humidity is under 30%."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://wardarkansas.org/sanitation-and-recycling",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://fire.wardarkansas.org/ordinances",
+        "opened": true,
+        "quoteFound": true,
+        "note": "lists O-2020-11 as City Burn Code"
+      }
+    ],
+    "validUntilConcern": null
+  },
+  {
+    "geoid": "0504840",
+    "name": "Bella Vista",
+    "verdict": "fix",
+    "reasons": [
+      "All web page quotes found and phone numbers match.",
+      "Ordinance 2021-22 (adopted July 26, 2021) sets Sec. 10-38: no open burning 'without first contacting the Bella Vista Fire Department for the issuance of a permit' and none 'after sunset'. The draft's 'out by dark', from the web page, is looser. The stricter sunset limit should win.",
+      "A permit is required. Calling is a way to ask for it, not a substitute. Sec. 10-38 exempts fire pits, grills and similar devices from the permit, so the lead now names yard materials.",
+      "The minimum fine is $500 for a first offense."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.bellavistaar.gov/i_want_to/apply_for/controlled_burn_permit.php",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://bellavistaar.gov/residents/utilities/trash___recycling.php",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://mcclibraryfunctions.azurewebsites.us/api/ordinanceDownload/15280/1104349/pdf",
+        "opened": true,
+        "quoteFound": true,
+        "note": "new source: Ord. 2021-22; this copy has blank signature lines but records the vote and adoption date"
+      },
+      {
+        "url": "https://library.municode.com/ar/bella_vista_city/codes/code_of_ordinances?nodeId=PTIGEOR_CH10FIPRPR_ARTIIICOBU_S10-38OPBUMAOTST",
+        "opened": false,
+        "quoteFound": false,
+        "note": "403"
+      }
+    ],
+    "correctedDraft": {
+      "lead": "Bella Vista requires a controlled burn permit before burning leaves, limbs or brush.",
+      "lines": [
+        "Contact the city before every burn: 479-855-3771.",
+        "No open burning after sunset. Someone must stay with the fire, with water nearby.",
+        "Household trash and construction waste are prohibited.",
+        "A Benton County or city burn ban stops all outdoor fires."
+      ]
+    },
+    "validUntilConcern": "Current code on Municode refused the reader, so amendments after 2021 could not be ruled out."
+  },
+  {
+    "geoid": "0509460",
+    "name": "Bryant",
+    "verdict": "fix",
+    "reasons": [
+      "Ordinance 2022-29 read by eye: signed October 25, 2022. The fire department's FAQ still points to it. It replaced 2020-22 in full.",
+      "The draft says 'listed holidays' without naming them. New Year's Eve and New Year's Day are days away, so they must be named.",
+      "The draft leaves out that parcels of 2 acres or more are exempt from the season. The lead was not accurate for them.",
+      "Burn ban and pickup: Saline County lifted its ban on December 4, 2026. Bryant's site still shows the September 17 pickup suspension. Whether pickup resumed is unknown, so the entry should stay silent on pickup. The suspension does not change the burning rule."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.bryantar.gov/pages/departments/public_works/yardwaste.php",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.bryantar.gov/pages/departments/fire/faq.php",
+        "opened": true,
+        "quoteFound": true,
+        "note": "points to Ord. 2022-29"
+      },
+      {
+        "url": "https://www.salinecounty.org/",
+        "opened": true,
+        "quoteFound": true,
+        "note": "ban lifted December 4, 2026"
+      }
+    ],
+    "correctedDraft": {
+      "lead": "Bryant limits yard waste burning to November 1 through March 31.",
+      "lines": [
+        "Parcels of 2 acres or more are exempt from the season but not from the other rules.",
+        "No burning on Easter, Thanksgiving or the day after, Christmas Eve, Christmas Day, New Year's Eve or New Year's Day.",
+        "Yard waste fires must be attended and out by sunset. Burning trash is prohibited.",
+        "A state, county or city burn ban stops burning inside Bryant."
+      ]
+    },
+    "validUntilConcern": "The season closes March 31. Recheck the pickup notice before mentioning pickup."
+  },
+  {
+    "geoid": "0563020",
+    "name": "Searcy",
+    "verdict": "fix",
+    "reasons": [
+      "Ordinance 2023-30 adopted July 11, 2023; all quotes found, phones and address match.",
+      "'Small recreational fires' is not in the ordinance. It covers recreational fire pits or chimeneas at least 10 feet from any structure or combustible material, burning untreated wood, propane or natural gas.",
+      "The fire department page says flatly that burning in the city is prohibited. The draft should lead with that and state the fire pit exception with its limits.",
+      "Mulch Center drop-off requires a current water bill, which the draft left out."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://static1.squarespace.com/static/605fcc465a2b921a692e4835/t/650c5d1158b74f59a341aaed/1695309073608/2023-30+Ordinance_Amending+portions+of+Searcy+Maintenance+of+Property+Regulations%2C+burn+policy+-+Copy.pdf",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.cityofsearcy.org/fire-department",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.cityofsearcy.org/cityservices/trash-collection-guidelines-leaf-limb",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://cityofsearcy.squarespace.com/cityservices/fire-department-faqs",
+        "opened": true,
+        "quoteFound": true,
+        "note": "same prohibition"
+      }
+    ],
+    "correctedDraft": {
+      "lead": "Searcy prohibits burning trash, leaves, limbs and brush, with few exceptions.",
+      "lines": [
+        "Bonfires and other exceptions need fire department approval first: 501-279-1066.",
+        "The only exception without approval is a recreational fire pit or chimenea at least 10 feet from structures and anything that can burn. Check for a burn ban first.",
+        "The city picks up leaves and limbs: 501-279-1000.",
+        "Residents can take them to the Mulch Center, 1840 North Main Street, with a current water bill."
+      ]
+    },
+    "validUntilConcern": "In 2023 the fire chief was reported as expecting later revisions. None was found. White County bans may also apply; Searcy County is a different place."
+  },
+  {
+    "geoid": "0546580",
+    "name": "Monticello",
+    "verdict": "pass",
+    "reasons": [
+      "Ordinance 828 read in full, with the signature page checked by eye: signed and attested June 23, 2020.",
+      "The unsigned web text has no number and adds a call-before-burning line that 828 dropped. 828 controls, and the draft follows it.",
+      "'Generally' correctly covers the shorter distances: 15 feet for approved containers and 25 feet for small piles.",
+      "Optional addition: fire department non-emergency phone 870-367-5433, from the city's public safety page. Suggest calling before each burn as advice, not as a rule.",
+      "Checked the city's posted ordinance list through No. 866 (2026). None amends 828 by name or subject. No. 866 adopts the current state fire code and repeals only conflicting provisions; I did not compare that code with 828 line by line."
+    ],
+    "checkedUrls": [
+      {
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.monticelloarkansas.us/ordinance-amend-ordinance-defining-and-limiting-conditions-open-burning-within-city-limits",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.monticelloarkansas.us/news/leaves-and-limbs-pickup",
+        "opened": true,
+        "quoteFound": true
+      },
+      {
+        "url": "https://www.monticelloarkansas.us/public-safety",
+        "opened": true,
+        "quoteFound": true,
+        "note": "new source: fire department 870-367-5433"
+      }
+    ],
+    "validUntilConcern": "The pickup page is undated."
+  }
+]

@@ -1,0 +1,797 @@
+[
+ {
+  "geoid": "4052500",
+  "name": "Norman",
+  "state": "OK",
+  "verdict": "pass",
+  "reasons": [
+   "All quotes found word for word on City of Norman, Oklahoma pages.",
+   "The November 23, 2026 city notice repeats the permit rule, the weekday number and the trash ban, so the undated page is current.",
+   "The city says state and Cleveland County bans supersede its recreational fire policy.",
+   "Omitted conditions worth adding if there is room: permits are issued only on declared Burn Days, and bonfires need their own permit (405-292-9780)."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://www.normanok.gov/public-safety/fire-department/burning-information",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.normanok.gov/news/norman-fire-department-reminds-residents-burning-regulations-and-permit-requirements",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.normanok.gov/file/35445/download?token=012-1BUI",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.normanok.gov/news/norman-fire-department-urges-fall-fire-safety",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.normanok.gov/your-government/departments/utilities/sanitation/compost-facility",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os2.pdf",
+    "opened": true,
+    "quoteFound": true
+   }
+  ],
+  "validUntilConcern": "Burn Day status changes daily. The fire pit policy cites the 2018 fire code; recheck when Norman adopts a newer one."
+ },
+ {
+  "geoid": "4072100",
+  "name": "Tahlequah",
+  "state": "OK",
+  "verdict": "pass",
+  "reasons": [
+   "Permit page, September 2024 form and online form agree on the permit, hours and materials.",
+   "Phone settled: the city directory lists City Hall as 918-456-0651 and the Fire Department as 918-456-2424. The form's 918-456-0561 matches neither, so do not print it.",
+   "The draft names 918-456-0651 as City Hall, which is right."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://www.cityoftahlequah.com/609/Burn-Permit",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityoftahlequah.com/DocumentCenter/View/703",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityoftahlequah.com/m/faq",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://oklahoma.gov/deq/about/faqs.html",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os2.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityoftahlequah.com/m/directory",
+    "opened": true,
+    "quoteFound": true,
+    "note": "918-456-0651 City Hall; 918-456-2424 Fire Department"
+   },
+   {
+    "url": "https://www.cityoftahlequah.com/FormCenter/Permits-7/Burn-Permit-Application-72",
+    "opened": true,
+    "quoteFound": true,
+    "note": "same conditions as the PDF form"
+   },
+   {
+    "url": "https://ecode360.com/37229326",
+    "opened": false,
+    "quoteFound": false,
+    "note": "login page; the city code was not read"
+   }
+  ],
+  "validUntilConcern": "Local press search results say the city stopped issuing permits on August 13, 2026. No official notice of that, or of permits resuming, was found. A search excerpt of the blocked code shows a $25 fee against $50 on the city page, so recheck the fee."
+ },
+ {
+  "geoid": "4816624",
+  "name": "Copperas Cove",
+  "state": "TX",
+  "verdict": "pass",
+  "reasons": [
+   "The signed, sealed ordinance is posted on the city's own ordinance page. Pages 4 to 6 match every quote; page 23 carries the mayor's and secretary's signatures, March 3, 2026, effective on passage.",
+   "300 feet from any structure or property line, the fire department approval and the county-wide ban rule for recreational fires all follow from the text.",
+   "Section 307.2 lists permits only for land management, pest or disease control, and bonfires. The ordinance does not say household yard waste qualifies."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.copperascovetx.gov/DocumentCenter/View/2197/Fire-Department-Burn-Permit-Criteria-PDF",
+    "opened": true,
+    "quoteFound": true,
+    "note": "scanned image, read by eye"
+   },
+   {
+    "url": "https://www.copperascovetx.gov/233/Fire-Prevention-Fire-Marshal",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.copperascovetx.gov/257/Brush-Bulk-Division",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.copperascovetx.gov/190/City-Ordinances",
+    "opened": true,
+    "quoteFound": true,
+    "note": "lists 2026-08"
+   },
+   {
+    "url": "https://www.copperascovetx.gov/DocumentCenter/View/5277/2026-08-Amend-Chapter-4-Buildings-Construction-Related-Activites-Article-1-in-General-Section-4-1-Standard-Codes-PDF",
+    "opened": true,
+    "quoteFound": true,
+    "note": "signed and sealed scan, burning pages and signature page read by eye; use this as the source"
+   }
+  ],
+  "validUntilConcern": "None beyond ordinary amendments. The city spans up to three counties, so ban status depends on the address."
+ },
+ {
+  "geoid": "4865726",
+  "name": "Santa Fe",
+  "state": "TX",
+  "verdict": "pass",
+  "reasons": [
+   "All quotes found on the City of Santa Fe, Texas (Galveston County) page. The city's application form, revised December 31, 2025, confirms the ordinance, the ban on household trash and the phone.",
+   "The form also lists untreated lumber, stumps and trees as permitted. The page says only brush and limbs. The draft correctly uses the stricter page.",
+   "End time: the page really says 'before sunrise'. The Texas rule it closely tracks says one hour before sunset (30 TAC 111.219), so this is very likely a typo, but the city has not corrected it. The draft prints no end time, which is right.",
+   "Optional: the form also tells permit holders to call Santa Fe Police at 409-925-2000 before each burn."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://www.santafetx.gov/1312/Burn-Permits",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.santafetx.gov/DocumentCenter/View/2243",
+    "opened": true,
+    "quoteFound": true,
+    "note": "city burn application, revised 12.31.25"
+   },
+   {
+    "url": "https://www.ci.santa-fe.tx.us/fire-marshal/page/burn-permits",
+    "opened": false,
+    "quoteFound": false,
+    "note": "old city site; TLS failure"
+   },
+   {
+    "url": "https://www.tceq.texas.gov/downloads/publications/rg/outdoor-burning-in-texas-rg-49.pdf/@@download/file/outdoor-burning-in-texas-rg-49.pdf",
+    "opened": true,
+    "quoteFound": true,
+    "note": "state rule: one hour before sunset"
+   }
+  ],
+  "validUntilConcern": "The page's 'no burn ban' notice is dated September 23, 2026. Never show it as current status."
+ },
+ {
+  "geoid": "3479610",
+  "name": "West New York",
+  "state": "NJ",
+  "verdict": "pass",
+  "reasons": [
+   "Both town code sections found word for word; the page is headed Town of West New York, NJ.",
+   "The only exception in section 198-44 is sparkling devices used more than 50 feet from a structure. Older section 108-4 also has a trade waste exception needing state approval. Neither affects residents' yard or trash fires.",
+   "The refuse definition names yard trimmings and leaves. The state advisory supports the last line.",
+   "201-295-5220 is on the current Fire Prevention page."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://ecode360.com/38387022",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ecode360.com/7055365",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://nj.gov/dep/enforcement/advisories/2020-18.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.westnewyorknj.org/departments/fire-prevention/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.westnewyorknj.org/departments/public-works-office/",
+    "opened": true,
+    "quoteFound": false,
+    "note": "opened; the draft research quoted nothing from it"
+   }
+  ],
+  "validUntilConcern": null
+ },
+ {
+  "geoid": "4504690",
+  "name": "Beaufort",
+  "state": "SC",
+  "verdict": "pass",
+  "reasons": [
+   "All quotes found on the City of Beaufort, SC page, which still runs the 1999 ordinance as its live permit procedure.",
+   "1999 doubt settled in practice: the city's 2024 newsletter gave dated burn weeks under the same months, hours and pile size. A search excerpt of the blocked Municode page shows the same schedule.",
+   "The city's own trash page confirms Capital Waste Services collects yard debris."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://capwasteservices.com/beaufort",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.scstatehouse.gov/code/t48c035.php",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.scstatehouse.gov/code/t06c011.php",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityofbeaufort.org/613/Trash-Recycling-Services",
+    "opened": true,
+    "quoteFound": true,
+    "note": "names Capital Waste Services for yard debris"
+   },
+   {
+    "url": "https://myemail.constantcontact.com/News-from-your-city------.html?soid=1131117925862&aid=KpHEfxfaYhg",
+    "opened": true,
+    "quoteFound": true,
+    "note": "city newsletter, 2024 burn weeks"
+   },
+   {
+    "url": "https://library.municode.com/sc/beaufort/codes/code_of_ordinances?nodeId=CO_PT2PUSA_CH3STEM",
+    "opened": false,
+    "quoteFound": false,
+    "note": "not opened; Municode refuses readers"
+   }
+  ],
+  "validUntilConcern": "No 2027 dates were found. The next listed window is in March 2027; do not compute exact dates."
+ },
+ {
+  "geoid": "4036750",
+  "name": "Idabel",
+  "state": "OK",
+  "verdict": "pass",
+  "reasons": [
+   "All quotes found on City of Idabel, Oklahoma pages. The fire department page still features the notice and prints the same phone number.",
+   "The draft says the notice is from 2020 and to confirm by phone, so its age is not hidden.",
+   "Brush pickup is on Wednesdays, scheduled by 4 p.m. Tuesday at 580-286-3438, as drafted.",
+   "Not settled: no newer notice or ordinance text could be read. The phone process began as a Covid measure, so the permit method may have changed even if the permit rule has not."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://www.idabel-ok.gov/city-of-idabel-burn-permits",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.idabel-ok.gov/Government/Other-Departments/Fire-Department",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.idabel-ok.gov/Government/Other-Departments/Street-Department",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://oklahoma.gov/deq/about/faqs.html",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os2.pdf",
+    "opened": true,
+    "quoteFound": true
+   }
+  ],
+  "validUntilConcern": "Weakest pass. Based on an April 2, 2020 notice; confirm by phone when possible."
+ },
+ {
+  "geoid": "2844520",
+  "name": "Madison",
+  "state": "MS",
+  "verdict": "fix",
+  "reasons": [
+   "The quote is real, but it sits in the builder and contractor rules on the building permit page. The draft presents it as a general rule for residents.",
+   "The state limit is an MDEQ regulation (11 Miss. Admin. Code Pt. 2, Rule 1.3(G)), so 'state rules' is more accurate than 'state law'.",
+   "A tree-service blog says the city bans yard waste burning. It appears to quote Madison, Wisconsin; do not use it."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://madisonthecity.com/departments/permits/obtaining-a-permit/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://madisonthecity.com/departments/fire/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://madisonthecity.com/departments/public-works/garbage/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.mdeq.ms.gov/wp-content/uploads/2025/08/Open-Burning-Requirements-002.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.mdeq.ms.gov/wp-content/uploads/2025/09/Open-Burning-Fact-Sheet-.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://billstatus.ls.state.ms.us/documents/2000/pdf/SB/3100-3199/SB3148SG.pdf",
+    "opened": true,
+    "quoteFound": true,
+    "note": "printed line numbers break the quote; read by eye, wording matches"
+   }
+  ],
+  "validUntilConcern": "City page undated. No list of MDEQ-approved local ordinances was found.",
+  "correctedDraft": {
+   "lead": "Madison's building permit page requires a fire permit before burning natural debris.",
+   "lines": [
+    "That sentence is in the city's construction rules. We found no separate rule for homeowners.",
+    "State rules bar burning leaves and yard waste at home without a state-approved local ordinance.",
+    "Ask the fire department before any fire: 601-856-8894. The city's hauler takes bagged leaves and branches."
+   ]
+  }
+ },
+ {
+  "geoid": "2814420",
+  "name": "Clinton",
+  "state": "MS",
+  "verdict": "fix",
+  "reasons": [
+   "Must not go live as drafted. On October 12, 2026 the city posted a ban on all outdoor burning inside city limits until further notice, and said it would officially announce the end. I found no such announcement on the city site.",
+   "The research cited only an August 2023 ban as a past example and missed this one.",
+   "Local press still reported the ban on November 4, 2026. Third-party trackers say the Hinds County ban ended around December 7, but that does not end a city ban.",
+   "The standing permit quotes and 601-925-1001 were found as stated."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://clintonms.org/service/services-programs/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://clintonms.org/city-of-clinton-burn-ban/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://clintonms.org/public-works-2/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.mdeq.ms.gov/wp-content/uploads/2025/08/Open-Burning-Requirements-002.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.mdeq.ms.gov/wp-content/uploads/2025/09/Open-Burning-Fact-Sheet-.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://billstatus.ls.state.ms.us/documents/2000/pdf/SB/3100-3199/SB3148SG.pdf",
+    "opened": true,
+    "quoteFound": true,
+    "note": "printed line numbers break the quote; read by eye, wording matches"
+   },
+   {
+    "url": "https://clintonms.org/city-of-clinton-issues-burn-ban/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "October 12, 2026: 'All outdoor burning is prohibited within Clinton city limits until further notice.'"
+   },
+   {
+    "url": "https://clintonms.org/burn-ban-in-effect-through-april-1/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "March 2, 2026 ban, no permits issued"
+   },
+   {
+    "url": "https://clintonms.org/?s=burn+ban+lifted",
+    "opened": true,
+    "quoteFound": false,
+    "note": "no lift notice in results"
+   },
+   {
+    "url": "https://www.theclintoncourier.net/2026/11/04/burn-ban-remains-in-effect-for-clinton/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "news, lead only"
+   }
+  ],
+  "validUntilConcern": "Time-sensitive. Call 601-925-1001 before publishing. If the ban has ended, use the standing permit line as the lead and add that the city stops permits during its own bans.",
+  "correctedDraft": {
+   "lead": "Clinton banned all outdoor burning in October 2026. We found no city notice ending the ban.",
+   "lines": [
+    "Ask the fire department for the current status before any fire: 601-925-1001.",
+    "Outside a ban, homeowners need a new permit each day. State rules bar burning leaves and yard waste at home without a state-approved local ordinance.",
+    "Instead of burning: the city's hauler collects bagged leaves and tied limbs."
+   ]
+  }
+ },
+ {
+  "geoid": "4849860",
+  "name": "Mount Vernon",
+  "state": "TX",
+  "verdict": "fix",
+  "reasons": [
+   "The zoning quote was found word for word in section 4-9 of the ordinance effective April 14, 2025, and the city number is printed there.",
+   "The last draft line is accurate about the statute, but it reads as reassurance while a ban is posted. A republished City of Mount Vernon update dated November 6, 2026 told residents a burn ban was 'prohibiting all outdoor burning'.",
+   "Franklin County's signed order of September 28, 2026 covers only the unincorporated area, though the county home page calls the ban county-wide. The corrected line keeps the limit and warns about city bans."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/mtvernontx-meet-04dc39a95be0412685e0a50824198146/ITEM-Attachment-001-75c14e1ac23541a299fbed54c16252e9.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://library.municode.com/tx/mount_vernon/codes/code_of_ordinances?nodeId=COOR_CH9FIPRPR_ARTIINGE_S9-2DIFI",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.cityofmountvernontexas.com/page/fire-department/",
+    "opened": false,
+    "quoteFound": false,
+    "note": "JavaScript challenge page only"
+   },
+   {
+    "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.franklincountytx.gov/media/rfbmog4b/09282026-emergency-order-restricting-outdoor-burning.pdf",
+    "opened": true,
+    "quoteFound": true,
+    "note": "signed scan read by eye: 'unincorporated area of the county', 90 days"
+   },
+   {
+    "url": "https://www.co.franklin.tx.us/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "'reinstated the county-wide burn ban', undated"
+   },
+   {
+    "url": "https://www.mvnow.org/updates/city-of-mount-vernon-nov-6",
+    "opened": true,
+    "quoteFound": true,
+    "note": "community site republishing a city update; lead only"
+   }
+  ],
+  "validUntilConcern": "The posted county order runs 90 days from September 28, 2026, to about December 27, and may have been renewed. The city says it is revising its code of ordinances.",
+  "correctedDraft": {
+   "lead": "Inside city limits: the zoning ordinance prohibits burning waste in an open fire.",
+   "lines": [
+    "We haven't confirmed the city's rule for leaves, brush or fire pits.",
+    "Before any fire, ask the city about its rules and any burn ban: 903-537-2252.",
+    "Franklin County's burn order covers land outside city limits. City rules and city bans still apply inside."
+   ]
+  }
+ },
+ {
+  "geoid": "4847916",
+  "name": "Mexia",
+  "state": "TX",
+  "verdict": "fix",
+  "reasons": [
+   "The quotes were found and belong to Mexia, Texas.",
+   "The brush notice is archived: posted March 12, 2025, expired March 13, 2026, about a change effective July 1, 2024. 'The city lists' overstates it.",
+   "The research found the state default but the draft left it out. TCEQ says the rule prohibits outdoor burning anywhere in Texas with exceptions, and its general conditions place burning outside city limits unless a city ordinance permits it. That matters more here than the county ban limit, which reads as reassurance.",
+   "The fire code phone is on the fire department page as the chief's number."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://ecode360.com/39332883",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityofmexia.com/174/Fire-Department",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.cityofmexia.com/CivicAlerts.aspx?AID=16",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.tceq.texas.gov/downloads/publications/rg/outdoor-burning-in-texas-rg-49.pdf/@@download/file/outdoor-burning-in-texas-rg-49.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+    "opened": true,
+    "quoteFound": true
+   }
+  ],
+  "validUntilConcern": "The brush notice expired March 13, 2026.",
+  "correctedDraft": {
+   "lead": "Inside city limits: we haven't confirmed Mexia's own rule on burning leaves or brush.",
+   "lines": [
+    "Texas prohibits outdoor burning statewide, with limited exceptions. A city can be stricter.",
+    "The city has adopted a fire code. Ask the Fire Department before any fire: 254-562-4160.",
+    "Instead of burning: an archived city notice lists brush pickup and a drop-off. Call to confirm."
+   ]
+  }
+ },
+ {
+  "geoid": "3137000",
+  "name": "Omaha",
+  "state": "NE",
+  "verdict": "fix",
+  "reasons": [
+   "The Nebraska statute quotes were found; the section is current, amended by LB823 and effective July 18, 2026. 'The fire chief' should say 'local fire chief', as the statute does.",
+   "The last line is out of date in practice: no-cost separate collection ended December 4, 2026. Outside that period, bags beside the cart need a paid sticker.",
+   "The Oma-Gro address in the research (6606 S. 60th) is old. The October 2026 newsletter says it moved to 6502 South 60th Street. The draft does not print either.",
+   "The city's fire and public works sites returned 403, so Omaha's own rule stays unconfirmed. Search excerpts suggest it is stricter, which the draft allows for."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=81-520.01",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://publicworks.cityofomaha.org/permit/burn-permits/",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.omaha-fire.org/burn-permits",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.wasteline.org/wp-content/uploads/2025/07/WL_Jly_25.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.wasteline.org/wp-content/uploads/2026/10/WL_Oct_26.pdf",
+    "opened": true,
+    "quoteFound": true,
+    "note": "free period October 26 to December 4, 2026; black-lid cart; paid stickers"
+   },
+   {
+    "url": "https://www.wasteline.org/yard-waste-information/yardwaste-frequently-asked-questions/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "sticker rule"
+   }
+  ],
+  "validUntilConcern": "Free yard waste weeks change each spring and fall.",
+  "correctedDraft": {
+   "lead": "Nebraska bans bonfires, rubbish and land-clearing fires unless the local fire chief waives it.",
+   "lines": [
+    "We haven't confirmed Omaha's own rule, which may be stricter.",
+    "Ask the Omaha Fire Department before any fire, including a fire pit.",
+    "Instead of burning: use the black-lid cart for yard waste. Extra paper bags need a paid sticker outside free collection weeks."
+   ]
+  }
+ },
+ {
+  "geoid": "0675000",
+  "name": "Stockton",
+  "state": "CA",
+  "verdict": "fix",
+  "reasons": [
+   "Rules 4103 and 4901 are the district's current versions and cover San Joaquin County. The draft credits the air district, not the city.",
+   "The fire pit line is wrong by omission. Wood fire pits are also prohibited on 'No Burning Unless Registered' days: Rule 4901 section 5.7.1 names outdoor devices, and the district says fire pits cannot be registered. A reader on such a day could think a fire pit was fine.",
+   "209-937-8271 is confirmed on the city's current Fire Prevention page. The research called the form undated, but it is marked 09/09/09; cite the city page instead.",
+   "The green-lid cart and October to December leaf bags are confirmed."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.valleyair.org/media/h0eliaec/rule-4901.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ww2.valleyair.org/air-quality-information/residential-wood-smoke-reduction-program/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ww2.valleyair.org/media/lv0ht31b/typesofburning.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ecode360.com/43711522",
+    "opened": true,
+    "quoteFound": false,
+    "note": "opened; the draft research quoted nothing from it"
+   },
+   {
+    "url": "https://cms3.revize.com/revize/stockton/Documents/Services/Fire%20Department/Fire%20Permits%20&%20Inspections/Applications/OneTimePermitApplication.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.stocktonca.gov/services/garbage___recycling/seasonal_leaf_collection.php",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://leginfo.legislature.ca.gov/",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.valleyair.org/news-outreach-and-education/news/protect-public-health-residential-wood-smoke-reduction-program-begins-november-1/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "'Outdoor wood-burning devices, such as fire pits and chimineas, cannot be registered and are always subject to daily burn restrictions'"
+   },
+   {
+    "url": "https://ww2.valleyair.org/rules-and-planning/current-district-rules-and-regulations/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "Rule 4103 last amended 04/15/2010; Rule 4901 last amended 05/18/2023"
+   },
+   {
+    "url": "https://www.stocktonca.gov/services/fire_department/fire_prevention.php",
+    "opened": true,
+    "quoteFound": true,
+    "note": "phone"
+   },
+   {
+    "url": "https://www.stocktonca.gov/services/garbage___recycling/residential_services/index.php",
+    "opened": true,
+    "quoteFound": true,
+    "note": "green-lid organics cart"
+   }
+  ],
+  "validUntilConcern": "Daily status changes November through February. Extra leaf bags end December 31. A search summary says San Joaquin County moves to stricter curtailment levels this winter; unverified.",
+  "correctedDraft": {
+   "lead": "Burning leaves, yard waste or trash is prohibited by the San Joaquin Valley air district.",
+   "lines": [
+    "Wood fire pits are prohibited on No Burning and No Burning Unless Registered days, November to February. Check status daily.",
+    "Fire questions: Stockton Fire Prevention, 209-937-8271.",
+    "Instead of burning: use the green-lid organics cart, plus extra leaf bags October to December."
+   ]
+  }
+ },
+ {
+  "geoid": "0680238",
+  "name": "Tracy",
+  "state": "CA",
+  "verdict": "fix",
+  "reasons": [
+   "Rules 4103 and 4901 are the district's current versions and cover San Joaquin County. The draft credits the air district, not the city.",
+   "The fire pit line is wrong by omission. Wood fire pits are also prohibited on 'No Burning Unless Registered' days: Rule 4901 section 5.7.1 names outdoor devices, and the district says fire pits cannot be registered. A reader on such a day could think a fire pit was fine.",
+   "1-800-281-7003 is on the district's burning guide for San Joaquin County, and the hauler number is on the hauler's page serving Tracy.",
+   "Tracy's code and city site refused the reader, so the city rule stays unconfirmed, as the draft says."
+  ],
+  "checkedUrls": [
+   {
+    "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://www.valleyair.org/media/h0eliaec/rule-4901.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ww2.valleyair.org/air-quality-information/residential-wood-smoke-reduction-program/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://ww2.valleyair.org/media/lv0ht31b/typesofburning.pdf",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://library.municode.com/ca/tracy/codes/code_of_ordinances?nodeId=TIT9BURE_CH9.06FIPRPR_9.06.050PEPR",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.tracyruralfire.org/how-do-i-obtain-a-burn-permit",
+    "opened": true,
+    "quoteFound": false,
+    "note": "opened; the draft research quoted nothing from it"
+   },
+   {
+    "url": "https://tdswm.com/residential/organic/",
+    "opened": true,
+    "quoteFound": true
+   },
+   {
+    "url": "https://leginfo.legislature.ca.gov/",
+    "opened": false,
+    "quoteFound": false,
+    "note": "403"
+   },
+   {
+    "url": "https://www.valleyair.org/news-outreach-and-education/news/protect-public-health-residential-wood-smoke-reduction-program-begins-november-1/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "'Outdoor wood-burning devices, such as fire pits and chimineas, cannot be registered and are always subject to daily burn restrictions'"
+   },
+   {
+    "url": "https://ww2.valleyair.org/rules-and-planning/current-district-rules-and-regulations/",
+    "opened": true,
+    "quoteFound": true,
+    "note": "Rule 4103 last amended 04/15/2010; Rule 4901 last amended 05/18/2023"
+   }
+  ],
+  "validUntilConcern": "Daily status changes November through February.",
+  "correctedDraft": {
+   "lead": "Burning leaves, yard waste or trash is prohibited by the San Joaquin Valley air district.",
+   "lines": [
+    "Wood fire pits are prohibited on No Burning and No Burning Unless Registered days, November to February. Check status daily.",
+    "We haven't confirmed the city's own fire code rule. Air district: 1-800-281-7003.",
+    "Instead of burning: use weekly organics collection. Hauler: 209-835-0601."
+   ]
+  }
+ }
+]
