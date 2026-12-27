@@ -1,0 +1,881 @@
+[
+  {
+    "geoid": "4849860",
+    "name": "Mount Vernon",
+    "state": "TX",
+    "facts": [
+      {
+        "topic": "open_burning_waste",
+        "status": "confirmed",
+        "summary": "The city zoning ordinance's performance standards prohibit burning waste in an open fire. It is worded for land use and does not name leaves, brush or fire pits.",
+        "quote": "Burning of waste materials in open fire is prohibited at any point.",
+        "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/mtvernontx-meet-04dc39a95be0412685e0a50824198146/ITEM-Attachment-001-75c14e1ac23541a299fbed54c16252e9.pdf",
+        "sourceDate": "2025-04-14",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "leaves_brush_recreational",
+        "status": "not_found",
+        "summary": "City code chapter 9 (fire prevention) was blocked, so any rule on leaves, brush or fire pits is unread.",
+        "quote": null,
+        "url": "https://library.municode.com/tx/mount_vernon/codes/code_of_ordinances?nodeId=COOR_CH9FIPRPR_ARTIINGE_S9-2DIFI",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_office",
+        "status": "not_found",
+        "summary": "The city website blocked the reader, so who approves fires was not confirmed.",
+        "quote": null,
+        "url": "https://www.cityofmountvernontexas.com/page/fire-department/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "confirmed",
+        "summary": "City of Mount Vernon main contact printed in the zoning ordinance: 903-537-2252. It is listed there for block numbers, not burning.",
+        "quote": "should contact the City of Mount Vernon at 903- [...] 537- 2252 to obtain block number information",
+        "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/mtvernontx-meet-04dc39a95be0412685e0a50824198146/ITEM-Attachment-001-75c14e1ac23541a299fbed54c16252e9.pdf",
+        "sourceDate": "2025-04-14",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "not_found",
+        "summary": "No official pickup or drop-off page could be read.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "confirmed",
+        "summary": "State law limits a county burn order to unincorporated land, so by itself it does not cover land inside a city.",
+        "quote": "The commissioners court of a county by order may prohibit or restrict outdoor burning in general or outdoor burning of a particular substance in all or part of the unincorporated area of the county",
+        "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: the zoning ordinance prohibits burning waste in an open fire.",
+      "lines": [
+        "We haven't confirmed the city's rule for leaves, brush or fire pits.",
+        "Ask the city before any fire: 903-537-2252.",
+        "A county burn order covers only land outside city limits. City rules still apply."
+      ]
+    }
+  },
+  {
+    "geoid": "4816624",
+    "name": "Copperas Cove",
+    "state": "TX",
+    "facts": [
+      {
+        "topic": "open_burning",
+        "status": "confirmed",
+        "summary": "No open burning unless it is conducted and approved under the fire code.",
+        "quote": "A person shall not kindle or maintain or authorize to be kindled or maintained any open burning unless conducted and approved in accordance with Section 307.",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "open_burning_distance",
+        "status": "confirmed",
+        "summary": "Open burning must be at least 300 feet from any structure or the property line. That rules out ordinary city lots in practice (our inference).",
+        "quote": "The location for open burning shall not be less than 300 feet (91,440 mm) from any structure or the property line of the property owner",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "recreational_fires",
+        "status": "confirmed",
+        "summary": "No permit is needed for a small fire in an approved, screened container at a one- or two-family home, with limits: at most 3 feet wide and 2 feet high, constantly attended, and not on a porch, deck or balcony.",
+        "quote": "Fires shall be limited to a maximum of three feet in diameter and two feet in height, must be contained in a non-combustible chimney, outdoor fireplace, fire pit, or other method approved by the Fire Code Official.",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "fire_pit_distance",
+        "status": "confirmed",
+        "summary": "Portable outdoor fireplaces and fire pits must be 15 feet from a structure or combustible material.",
+        "quote": "shall not be operated within 15 feet (4572 mm) of a structure or combustible material",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permit_conditions",
+        "status": "confirmed",
+        "summary": "The burn permit form is valid only on the day of issue. Hours run from one hour after sunrise to one hour before sunset. Burning is barred when wind is under 6 or over 15 mph.",
+        "quote": "This permit is valid for the day of issuance only.",
+        "url": "https://www.copperascovetx.gov/DocumentCenter/View/2197/Fire-Department-Burn-Permit-Criteria-PDF",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_office",
+        "status": "confirmed",
+        "summary": "The fire code official is the Fire Chief or a designee.",
+        "quote": "The fire code official shall be the Fire Chief or his/her designee.",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "confirmed",
+        "summary": "Fire Department, Fire Marshal office: 254-547-2514, Monday to Friday 8 to 5. A separate city page gives 254-547-8222, option 1, for burning outside those hours.",
+        "quote": "Phone: 254-547-2514",
+        "url": "https://www.copperascovetx.gov/233/Fire-Prevention-Fire-Marshal",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "The city collects yard waste twice a month in biodegradable Kraft bags.",
+        "quote": "provides twice monthly collection of yard waste in biodegradable Kraft bags",
+        "url": "https://www.copperascovetx.gov/257/Brush-Bulk-Division",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "confirmed",
+        "summary": "State law limits a county burn order to unincorporated land, so by itself it does not cover land inside a city.",
+        "quote": "The commissioners court of a county by order may prohibit or restrict outdoor burning in general or outdoor burning of a particular substance in all or part of the unincorporated area of the county",
+        "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_city_link",
+        "status": "confirmed",
+        "summary": "The city's own code stops recreational fires when a county-wide burn ban is enacted. So a county ban has an effect inside this city, by city rule.",
+        "quote": "Recreational fires shall not be conducted when County-wide burn bans are enacted or when the fire code official deems conditions objectionable or unsafe.",
+        "url": "https://public.destinyhosted.com/coppedocs/2026/CC/20260303_2319/13304_Ordinance_No._2026-8.pdf",
+        "sourceDate": "2026-03-03",
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: open burning is prohibited unless the Fire Department approves it.",
+      "lines": [
+        "Open burning must be 300 feet from any structure or property line. Fire Department: 254-547-2514.",
+        "City rules also stop fire pit use during a county-wide burn ban.",
+        "Instead of burning: the city collects bagged yard waste twice a month."
+      ]
+    }
+  },
+  {
+    "geoid": "4847916",
+    "name": "Mexia",
+    "state": "TX",
+    "facts": [
+      {
+        "topic": "fire_code_adopted",
+        "status": "confirmed",
+        "summary": "The city adopts the 2012 International Fire Code with amendments. The amendments shown do not mention open burning. The open-burning section of the adopted code was not read.",
+        "quote": "that certain code known as the 2012 International Fire Code with amendments, published by the International Code Council",
+        "url": "https://ecode360.com/39332883",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "leaves_brush_trash_recreational",
+        "status": "not_found",
+        "summary": "No Mexia section on burning leaves, brush, trash or on fire pits was found in the parts read (articles 5.02 and 6.06, division 3).",
+        "quote": null,
+        "url": "https://ecode360.com/39332883",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "confirmed",
+        "summary": "Mexia Fire Department: 254-562-4160. The page does not mention burning or permits.",
+        "quote": "Phone: 254-562-4160",
+        "url": "https://www.cityofmexia.com/174/Fire-Department",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "A 2024 city notice, now archived, says Republic Services collects bundled brush up to 4 feet long and residents can bring brush to 800 S. Belknap with a water bill and photo ID. Confirm it is current.",
+        "quote": "you may bring you brush to the Warehouse located at 800 S. Belknap",
+        "url": "https://www.cityofmexia.com/CivicAlerts.aspx?AID=16",
+        "sourceDate": "2025-03-12",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_default_in_cities",
+        "status": "confirmed",
+        "summary": "The state guide's general conditions put burning outside city limits unless the city has an ordinance permitting it. Exceptions exist; the separate Texas review covers them.",
+        "quote": "Only burning outside the corporate limits of a city or town, unless the incorporated city or town has an ordinance that permits burning",
+        "url": "https://www.tceq.texas.gov/downloads/publications/rg/outdoor-burning-in-texas-rg-49.pdf/@@download/file/outdoor-burning-in-texas-rg-49.pdf",
+        "sourceDate": "2025",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "confirmed",
+        "summary": "State law limits a county burn order to unincorporated land, so by itself it does not cover land inside a city.",
+        "quote": "The commissioners court of a county by order may prohibit or restrict outdoor burning in general or outdoor burning of a particular substance in all or part of the unincorporated area of the county",
+        "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: we haven't confirmed Mexia's own rule on burning leaves or brush.",
+      "lines": [
+        "The city has adopted a fire code. Ask the Fire Department before any fire: 254-562-4160.",
+        "Instead of burning: the city lists brush pickup and a brush drop-off. Call to confirm.",
+        "A county burn order covers only land outside city limits. City rules still apply."
+      ]
+    }
+  },
+  {
+    "geoid": "4865726",
+    "name": "Santa Fe",
+    "state": "TX",
+    "facts": [
+      {
+        "topic": "open_burning",
+        "status": "confirmed",
+        "summary": "A permit is required to burn inside the city.",
+        "quote": "Permits are required to burn within the city limits.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "materials",
+        "status": "confirmed",
+        "summary": "Only brush and limbs qualify. Household garbage and trash are prohibited. Leaves are not named.",
+        "quote": "ONLY BRUSH AND LIMBS ARE ALLOWED TO BE BURNED.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "bonfires",
+        "status": "confirmed",
+        "summary": "A bonfire also needs a permit. Small fire pits are not addressed.",
+        "quote": "A permit is also required for a bonfire and will expire per the Fire Marshal's instructions, at a cost of $10.00.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_and_phone",
+        "status": "confirmed",
+        "summary": "The Santa Fe Fire Marshal inspects the pile before a permit: (409) 925-6412.",
+        "quote": "Contact the Santa Fe Fire Marshal at (409) 925-6412 to schedule an inspection for him to inspect your burn pile for a burn permit.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "distance",
+        "status": "confirmed",
+        "summary": "The pile must be at least 15 feet from any structure and adjacent property lines.",
+        "quote": "The burn pile shall be a minimum of 15 feet from any structure and adjacent property lines.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "start_time",
+        "status": "confirmed",
+        "summary": "Burning cannot start earlier than one hour after sunrise.",
+        "quote": "The initiation of burning shall commence no earlier than one (1) hour after sunrise.",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "end_time",
+        "status": "conflicting",
+        "summary": "The page says burning ends one hour before \"sunrise\", which contradicts its own same-day wording. Probably meant sunset. Do not print an end time until the Fire Marshal confirms.",
+        "quote": "Burning shall be completed on the same day, not later than one (1) hour before sunrise",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "city_ban_status",
+        "status": "confirmed",
+        "summary": "The page carried a dated city notice of no burn ban. It is three months old and must not be shown as current.",
+        "quote": "WEDNESDAY, SEPTEMBER 23, 2026 @ 12:00 PM: THERE IS NO BURN BAN IN EFFECT WITHIN THE CITY LIMITS OF SANTA FE, TX",
+        "url": "https://www.santafetx.gov/1312/Burn-Permits",
+        "sourceDate": "2026-09-23",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "not_found",
+        "summary": "No official yard waste pickup or drop-off page was found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "confirmed",
+        "summary": "State law limits a county burn order to unincorporated land, so by itself it does not cover land inside a city.",
+        "quote": "The commissioners court of a county by order may prohibit or restrict outdoor burning in general or outdoor burning of a particular substance in all or part of the unincorporated area of the county",
+        "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.352.htm",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: burning requires the Fire Marshal's permit and a pile inspection.",
+      "lines": [
+        "Only brush and limbs qualify. Household garbage and trash are prohibited.",
+        "Fire Marshal: 409-925-6412. Check for a city burn ban first.",
+        "A county burn order covers only land outside city limits. The city posts its own bans."
+      ]
+    }
+  },
+  {
+    "geoid": "3479610",
+    "name": "West New York",
+    "state": "NJ",
+    "facts": [
+      {
+        "topic": "open_burning",
+        "status": "confirmed",
+        "summary": "Open burning is unlawful everywhere in town. The one exception concerns sparkling devices and novelties, not fires for waste or recreation.",
+        "quote": "It shall be unlawful for a person or entity to make, continue or cause to be made or continued any open burning at any location throughout the Town, except for any open burning resulting from sparkling devices and novelties",
+        "url": "https://ecode360.com/38387022",
+        "sourceDate": "2021-08-04",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "leaves_yard_waste_trash",
+        "status": "confirmed",
+        "summary": "An older town section also prohibits open burning of refuse or plant life. Its refuse definition includes yard trimmings and leaves.",
+        "quote": "No person shall cause, suffer, allow or permit, open burning of refuse or plant life nor conduct a salvage operation by open burning, except as provided in Subsection B.",
+        "url": "https://ecode360.com/7055365",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "recreational_fires",
+        "status": "confirmed",
+        "summary": "Fire pits are not named, but the definition covers burning any materials without a stack or chimney from an enclosed chamber. How this is applied to grills or fire pits needs a call.",
+        "quote": "The burning of any materials wherein products of combustion are emitted directly into the ambient air without passing through a stack or chimney from an enclosed chamber.",
+        "url": "https://ecode360.com/38387022",
+        "sourceDate": "2021-08-04",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_rule",
+        "status": "confirmed",
+        "summary": "The state also prohibits open burning of refuse, with permits only for listed special cases.",
+        "quote": "Open burning of Christmas trees and/or other refuse as defined in N.J.A.C. 7:27-2 et seq is prohibited by the rule.",
+        "url": "https://nj.gov/dep/enforcement/advisories/2020-18.pdf",
+        "sourceDate": "2020-11-06",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "confirmed",
+        "summary": "Town Fire Prevention office: 201-295-5220. The page does not discuss burning, and no permit process was found.",
+        "quote": "please contact the Fire Prevention office at 201.295.5220",
+        "url": "https://www.westnewyorknj.org/departments/fire-prevention/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "not_found",
+        "summary": "No town page read gave yard waste or leaf instructions.",
+        "quote": null,
+        "url": "https://www.westnewyorknj.org/departments/public-works-office/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "not_found",
+        "summary": "No New Jersey statute on county burn bans was found. The town ban applies all year regardless.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside town limits: open burning is prohibited everywhere, all year.",
+      "lines": [
+        "Leaves, yard trimmings and trash are covered by the ban.",
+        "Questions about grills or fire pits: town Fire Prevention, 201-295-5220.",
+        "New Jersey also prohibits open burning of refuse statewide."
+      ]
+    }
+  },
+  {
+    "geoid": "3137000",
+    "name": "Omaha",
+    "state": "NE",
+    "facts": [
+      {
+        "topic": "state_open_burning_ban",
+        "status": "confirmed",
+        "summary": "Nebraska has a standing statewide ban on bonfires, outdoor rubbish fires and land-clearing fires. It has no exception for cities.",
+        "quote": "There shall be a statewide open burning ban on all bonfires, outdoor rubbish fires, and fires for the purpose of clearing land.",
+        "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=81-520.01",
+        "sourceDate": "2026-07-18",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_office",
+        "status": "confirmed",
+        "summary": "The local fire chief can waive the state ban by issuing a permit for the fire department's area.",
+        "quote": "The fire chief of a local fire department may waive an open burning ban under subsection (1) of this section for an area under the local fire department's jurisdiction by issuing an open burning permit",
+        "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=81-520.01",
+        "sourceDate": "2026-07-18",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "city_rule",
+        "status": "not_found",
+        "summary": "The city's own rule was not read. Omaha's fire and public works sites refused the reader. Search summaries of those pages, unverified, say the city limits burning permits to ceremonial fires and cites Municipal Code 30-92 for leaves and trash.",
+        "quote": null,
+        "url": "https://publicworks.cityofomaha.org/permit/burn-permits/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "recreational_fires",
+        "status": "not_found",
+        "summary": "The city fire pit guidance was blocked.",
+        "quote": null,
+        "url": "https://www.omaha-fire.org/burn-permits",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "not_found",
+        "summary": "No fire or air quality number was read on an official page. Search summaries gave 402-444-5711 and 402-444-6015; confirm before use.",
+        "quote": null,
+        "url": "https://publicworks.cityofomaha.org/permit/burn-permits/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "The city's waste newsletter says leaves, brush and other yard waste could go to Oma-Gro at 6606 S. 60th Street, open on cleanup Saturdays. That notice was for fall 2025.",
+        "quote": "Leaves, brush, and other yardwaste can be taken to Oma-Gro at 6606 S. 60th Street, which will be open on cleanup Saturdays.",
+        "url": "https://www.wasteline.org/wp-content/uploads/2025/07/WL_Jly_25.pdf",
+        "sourceDate": "2025-07",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "not_found",
+        "summary": "No Nebraska statute giving counties a burn ban was found. The state ban and the local fire chief govern instead.",
+        "quote": null,
+        "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=81-520.01",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Nebraska bans bonfires, rubbish fires and land-clearing fires unless the fire chief waives it.",
+      "lines": [
+        "We haven't confirmed Omaha's own rule, which may be stricter.",
+        "Ask the Omaha Fire Department before any fire, including a fire pit.",
+        "Instead of burning: use city yard waste collection."
+      ]
+    }
+  },
+  {
+    "geoid": "0675000",
+    "name": "Stockton",
+    "state": "CA",
+    "facts": [
+      {
+        "topic": "air_district_yard_waste_and_trash",
+        "status": "confirmed",
+        "summary": "Separate from any city rule: the air district prohibits open fires to dispose of vegetation, trees, residential rubbish and garbage.",
+        "quote": "Except as otherwise provided in this rule, no person shall set, permit, or use an open outdoor fire for the purpose of disposal or burning of petroleum wastes; demolition or construction debris; residential rubbish; garbage or vegetation; tires; tar; trees; woodwaste",
+        "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+        "sourceDate": "2010-04-15",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_cooking_and_campfires",
+        "status": "confirmed",
+        "summary": "Rule 4103 itself does not cover cooking fires, campfires and religious ceremonial fires burning clean, dry wood or charcoal. City fire code and the winter curtailments are separate limits.",
+        "quote": "Open outdoor fires used solely for the purpose of cooking food for human consumption, campfires, and religious ceremonial fires, where the combustible material is clean, dry wood or charcoal.",
+        "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+        "sourceDate": "2010-04-15",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_outdoor_wood_devices",
+        "status": "confirmed",
+        "summary": "The wood-burning rule covers outdoor devices such as burn bowls, fire rings, fire pits and chimineas.",
+        "quote": "includes, but is not limited to, burn bowls, fire rings/pits, and chimineas",
+        "url": "https://www.valleyair.org/media/h0eliaec/rule-4901.pdf",
+        "sourceDate": "2023-05-18",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_daily_curtailment",
+        "status": "confirmed",
+        "summary": "November through February the district declares wood-burning curtailments. On a No Burning day solid fuel is prohibited midnight to midnight, indoors and outdoors, with limited exemptions. The daily status must be checked each day.",
+        "quote": "Burning any solid fuel - including wood, pellets and manufactured wood (such as Duraflame logs) - is prohibited from midnight to midnight.",
+        "url": "https://ww2.valleyair.org/air-quality-information/residential-wood-smoke-reduction-program/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_phone",
+        "status": "confirmed",
+        "summary": "Air district Northern Region (San Joaquin, Stanislaus and Merced counties): 1-800-281-7003. Daily burn status: 1-800-SMOG-INFO.",
+        "quote": "1-800-281-7003",
+        "url": "https://ww2.valleyair.org/media/lv0ht31b/typesofburning.pdf",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "city_rule",
+        "status": "not_found",
+        "summary": "The city adopts the 2025 California Fire Code. The city's own amendments, read in full in chapter 15.12, do not mention open burning or fire pits. The state fire code text itself was not read.",
+        "quote": null,
+        "url": "https://ecode360.com/43711522",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_office",
+        "status": "conflicting",
+        "summary": "The Stockton Fire Department's one-time permit form lists open burning, while the air district prohibits burning vegetation and rubbish for disposal. Use the stricter air district rule for yard waste.",
+        "quote": "Open Burning ONE TIME PERMIT",
+        "url": "https://cms3.revize.com/revize/stockton/Documents/Services/Fire%20Department/Fire%20Permits%20&%20Inspections/Applications/OneTimePermitApplication.pdf",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "confirmed",
+        "summary": "Stockton Fire Department, Fire Prevention Division: 209-937-8271 (undated form).",
+        "quote": "(209) 937-8271",
+        "url": "https://cms3.revize.com/revize/stockton/Documents/Services/Fire%20Department/Fire%20Permits%20&%20Inspections/Applications/OneTimePermitApplication.pdf",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "Leaves and trimmings go in the green-lid organics cart, collected weekly. From October 1 to December 31 haulers take up to 5 extra bags of leaves a week.",
+        "quote": "your service provider will collect up to 5 additional 30-gallon bags of leaves every week at no additional charge",
+        "url": "https://www.stocktonca.gov/services/garbage___recycling/seasonal_leaf_collection.php",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "not_found",
+        "summary": "No California statute or official source found saying whether a county burn ban applies inside this city. The state code site refused the reader.",
+        "quote": null,
+        "url": "https://leginfo.legislature.ca.gov/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Burning leaves, yard waste or trash is prohibited by the San Joaquin Valley air district.",
+      "lines": [
+        "Wood fire pits are prohibited on No Burning days, November to February. Check status daily.",
+        "Fire questions: Stockton Fire Prevention, 209-937-8271.",
+        "Instead of burning: use the green-lid organics cart, plus extra leaf bags October to December."
+      ]
+    }
+  },
+  {
+    "geoid": "0680238",
+    "name": "Tracy",
+    "state": "CA",
+    "facts": [
+      {
+        "topic": "air_district_yard_waste_and_trash",
+        "status": "confirmed",
+        "summary": "Separate from any city rule: the air district prohibits open fires to dispose of vegetation, trees, residential rubbish and garbage.",
+        "quote": "Except as otherwise provided in this rule, no person shall set, permit, or use an open outdoor fire for the purpose of disposal or burning of petroleum wastes; demolition or construction debris; residential rubbish; garbage or vegetation; tires; tar; trees; woodwaste",
+        "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+        "sourceDate": "2010-04-15",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_cooking_and_campfires",
+        "status": "confirmed",
+        "summary": "Rule 4103 itself does not cover cooking fires, campfires and religious ceremonial fires burning clean, dry wood or charcoal. City fire code and the winter curtailments are separate limits.",
+        "quote": "Open outdoor fires used solely for the purpose of cooking food for human consumption, campfires, and religious ceremonial fires, where the combustible material is clean, dry wood or charcoal.",
+        "url": "https://ww2.valleyair.org/media/nlipqmvq/rule_4103.pdf",
+        "sourceDate": "2010-04-15",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_outdoor_wood_devices",
+        "status": "confirmed",
+        "summary": "The wood-burning rule covers outdoor devices such as burn bowls, fire rings, fire pits and chimineas.",
+        "quote": "includes, but is not limited to, burn bowls, fire rings/pits, and chimineas",
+        "url": "https://www.valleyair.org/media/h0eliaec/rule-4901.pdf",
+        "sourceDate": "2023-05-18",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_daily_curtailment",
+        "status": "confirmed",
+        "summary": "November through February the district declares wood-burning curtailments. On a No Burning day solid fuel is prohibited midnight to midnight, indoors and outdoors, with limited exemptions. The daily status must be checked each day.",
+        "quote": "Burning any solid fuel - including wood, pellets and manufactured wood (such as Duraflame logs) - is prohibited from midnight to midnight.",
+        "url": "https://ww2.valleyair.org/air-quality-information/residential-wood-smoke-reduction-program/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "air_district_phone",
+        "status": "confirmed",
+        "summary": "Air district Northern Region (San Joaquin, Stanislaus and Merced counties): 1-800-281-7003. Daily burn status: 1-800-SMOG-INFO.",
+        "quote": "1-800-281-7003",
+        "url": "https://ww2.valleyair.org/media/lv0ht31b/typesofburning.pdf",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "city_rule",
+        "status": "not_found",
+        "summary": "Tracy's fire code chapter and the city website both refused the reader, so any city amendment on burning is unread.",
+        "quote": null,
+        "url": "https://library.municode.com/ca/tracy/codes/code_of_ordinances?nodeId=TIT9BURE_CH9.06FIPRPR_9.06.050PEPR",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_office",
+        "status": "not_found",
+        "summary": "The Tracy Rural Fire District says burn permits come from the South San Joaquin County Fire Authority. That page is the rural district's, not the city's, and the Authority's own site refused the reader. No official number was confirmed for city residents.",
+        "quote": null,
+        "url": "https://www.tracyruralfire.org/how-do-i-obtain-a-burn-permit",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "Tracy Disposal Service, which says it serves the City of Tracy, collects organics including leaves and branches weekly: (209) 835-0601. This is the hauler's page, not the city's.",
+        "quote": "Tracy Disposal Service provides convenient weekly organics collection",
+        "url": "https://tdswm.com/residential/organic/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "not_found",
+        "summary": "No California statute or official source found saying whether a county burn ban applies inside this city. The state code site refused the reader.",
+        "quote": null,
+        "url": "https://leginfo.legislature.ca.gov/",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Burning leaves, yard waste or trash is prohibited by the San Joaquin Valley air district.",
+      "lines": [
+        "Wood fire pits are prohibited on No Burning days, November to February. Check status daily.",
+        "We haven't confirmed the city's own fire code rule. Air district: 1-800-281-7003.",
+        "Instead of burning: use weekly organics collection. Hauler: 209-835-0601."
+      ]
+    }
+  },
+  {
+    "geoid": "4504690",
+    "name": "Beaufort",
+    "state": "SC",
+    "facts": [
+      {
+        "topic": "leaves_yard_debris",
+        "status": "confirmed",
+        "summary": "Grass, leaves and woodland debris need a permit, on the owner's own property, one pile at most 3 feet wide and 2 feet high.",
+        "quote": "Burning of grass, leaves, and woodland debris shall be allowed by permit only on the owner's property and is restricted to one (1) pile no larger than 3 feet in diameter and 2 feet in height.",
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": "1999",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "dates_and_hours",
+        "status": "confirmed",
+        "summary": "Limited to 9 a.m. to 6 p.m., only in the first full week of March, April, November and December.",
+        "quote": "This burning will be restricted to the hours of 9 a.m. to 6 p.m., and only during the first full week of March, April, November and December.",
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": "1999",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "distance",
+        "status": "confirmed",
+        "summary": "The permit rules require 50 feet from combustible structures or vegetation for an open pile, and 50 feet from a property line. A smaller 15-foot distance is printed for approved containers.",
+        "quote": "The burn area shall not be within 50 feet of a property line",
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "recreational_fires",
+        "status": "confirmed",
+        "summary": "The ordinance does not prohibit cooking fires in fireplaces, grills or barbecue pits, or contained warming fires and bonfires, if continuously supervised. Modern fire pits are not named.",
+        "quote": "This section shall not prohibit cooking fires built in fireplaces, grills, or barbecue pits, contained warming fire and bonfires, which shall be kept under continuous supervision.",
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": "1999",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "trash",
+        "status": "not_found",
+        "summary": "The permit covers yard debris originating on the premises only. The city page has no separate sentence prohibiting trash burning.",
+        "quote": null,
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "permission_and_phone",
+        "status": "confirmed",
+        "summary": "City of Beaufort Fire Department permits: 843-525-7055. Permit holders must also call 843-525-7032 each burn day.",
+        "quote": "by calling the City of Beaufort Fire Department's Administration Division at 843-525-7055",
+        "url": "https://www.cityofbeaufort.org/413/Yard-Debris-Burning-Procedures",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "The city's hauler, Capital Waste Services, lists yard waste service for Beaufort: 843-757-2722. Pickup days vary by neighborhood.",
+        "quote": "weekly trash pickup, yard waste, and recycling services",
+        "url": "https://capwasteservices.com/beaufort",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_ban_reach",
+        "status": "confirmed",
+        "summary": "The state forestry burning law, including the State Forester's ban power, does not cover fires started inside a town or city.",
+        "quote": "The provisions of this chapter shall not apply to fires which may be started within the corporate limits of any town or city.",
+        "url": "https://www.scstatehouse.gov/code/t48c035.php",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "confirmed",
+        "summary": "State law lets a county ban trash or debris burning inside special purpose or public service fire districts. It does not mention cities, so it does not settle whether a Beaufort County ban reaches the city.",
+        "quote": "The governing body of a county by ordinance may place an emergency ban on the burning of trash or debris within a special purpose district or public service district in the county providing fire protection services for a specified period of time",
+        "url": "https://www.scstatehouse.gov/code/t06c011.php",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: yard debris burning is prohibited without a Fire Department permit.",
+      "lines": [
+        "Permits cover only the first full week of March, April, November and December, 9 a.m. to 6 p.m.",
+        "Permits: 843-525-7055. Permit holders must also call 843-525-7032 each burn day.",
+        "Instead of burning: the city hauler collects yard waste, 843-757-2722."
+      ]
+    }
+  },
+  {
+    "geoid": "1250750",
+    "name": "Ocala",
+    "state": "FL",
+    "facts": [
+      {
+        "topic": "city_rule",
+        "status": "not_found",
+        "summary": "The city's rule was not read. Ocala Fire Rescue, the city website and the city code all refused the reader. A search summary of the city FAQ, unverified, says the Fire Chief's permit is needed for any outdoor fire under section 54-5.",
+        "quote": null,
+        "url": "https://www.ocalafire.gov/About-Us/Frequently-Asked-Questions",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "phone",
+        "status": "not_found",
+        "summary": "No official Ocala number was read.",
+        "quote": null,
+        "url": "https://www.ocalafire.gov/About-Us/Frequently-Asked-Questions",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_yard_waste_rule",
+        "status": "confirmed",
+        "summary": "The state sets conditions for yard waste fires, including piles under 8 feet across, setbacks and hours. A city can be stricter, so this must not be shown as Ocala's answer.",
+        "quote": "Burning yard waste does not require a burn authorization, but you must follow the rules for your area.",
+        "url": "https://www.fdacs.gov/Forest-Wildfire/Wildland-Fire/Burn-Authorizations",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_trash_rule",
+        "status": "confirmed",
+        "summary": "Burning household garbage is illegal statewide.",
+        "quote": "It is illegal to burn household garbage including paper products, treated lumber, plastics, rubber materials, tires, pesticide, paint and aerosol containers.",
+        "url": "https://www.fdacs.gov/Forest-Wildfire/Wildland-Fire/Burn-Authorizations",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "state_defers_to_city",
+        "status": "confirmed",
+        "summary": "The state environmental agency says a city or county ordinance can also prohibit open burning.",
+        "quote": "Open burning may also be prohibited by municipal or county ordinances.",
+        "url": "https://floridadep.gov/sites/default/files/Fire%20Law%202019%20One-Page%208.16.19.pdf",
+        "sourceDate": "2019-08",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "yard_waste_alternative",
+        "status": "confirmed",
+        "summary": "Marion County pointed residents to its recycling centers for yard debris: 352-671-8465. City pickup was not confirmed.",
+        "quote": "Dispose of yard debris at one of Marion County’s 18 recycling centers as a safe alternative to backyard burning. For locations and information, call 352-671-8465.",
+        "url": "https://mailchi.mp/marionfl.org/mandatory-burn-ban-in-effect-for-marion-county?e=d0fac8dc57",
+        "sourceDate": "2026-02-10",
+        "readAt": "2026-12-26"
+      },
+      {
+        "topic": "county_ban_reach",
+        "status": "not_found",
+        "summary": "Not settled. The county called its February 2026 ban countywide but the notice does not mention cities. The state constitution says a non-charter county ordinance yields to a conflicting city ordinance. No statute on county burn bans was found, and whether Marion is a non-charter county was not checked.",
+        "quote": "an ordinance in conflict with a municipal ordinance shall not be effective within the municipality to the extent of such conflict",
+        "url": "http://www.leg.state.fl.us/statutes/index.cfm?Mode=Constitution&Submenu=3&Tab=statutes",
+        "sourceDate": null,
+        "readAt": "2026-12-26"
+      }
+    ],
+    "draft": {
+      "lead": "Inside city limits: we haven't confirmed Ocala's own burning rule.",
+      "lines": [
+        "Florida prohibits burning household garbage anywhere in the state.",
+        "City rules can be stricter than the state. Ask Ocala Fire Rescue before any fire.",
+        "Marion County recycling centers list yard debris drop-off: 352-671-8465."
+      ]
+    }
+  }
+]
