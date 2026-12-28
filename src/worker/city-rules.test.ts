@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import links from "../data/order-places.json";
+import { escapeHtml, renderCityHtml } from "../shared/render";
 import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS } from "./counties";
 import { countyDecision } from "./county-decision";
@@ -191,6 +192,76 @@ describe("Bryant's season", () => {
   });
 });
 
+describe("the change check covers everything a rule rests on", () => {
+  const sourceOf = (id) => cities.find((c) => c.id === id).source;
+  /** Poll the capture with one edit that must exist in it. */
+  const edited = (id, from, to) => {
+    const source = sourceOf(id);
+    const page = readFileSync(`src/worker/sources/${source.review.fixture}`, "utf8");
+    expect(page).toContain(from);
+    return poll(source, now, () => new Response(page.replace(from, () => to)));
+  };
+
+  test.each([
+    ["Bella Vista's burn ban paragraph", "ar-bella-vista-permit", "Outdoor fires of any kind are prohibited during a burn ban", "Small fires are allowed during a burn ban"],
+    ["Bella Vista's permission sentence", "ar-bella-vista-permit", "You are allowed to burn certain materials on your property", "You are not allowed to burn any materials on your property"],
+    ["Bella Vista's OK TO BURN heading", "ar-bella-vista-permit", "<strong>OK TO BURN:</strong>", "<strong>NO LONGER OK TO BURN:</strong>"],
+    ["Bella Vista's DO NOT BURN heading", "ar-bella-vista-permit", "<strong>DO NOT BURN:</strong>", "<strong>ASK BEFORE BURNING:</strong>"],
+    ["Bella Vista's phone number in the paragraph", "ar-bella-vista-permit", 'read the rules then call <a href="tel:14798553771">479-855-3771</a>', 'read the rules then call <a href="tel:14798553771">479-855-0000</a>'],
+    ["a notice added above Bella Vista's rules", "ar-bella-vista-permit", '<hr /><span class="subheader"', 'All burning is suspended.<hr /><span class="subheader"'],
+    ["Little Rock text outside the burn permit section", "ar-little-rock-permit", '<h4 class="wp-block-heading">Burn Permits</h4>', '<p>Burning is suspended.</p><h4 class="wp-block-heading">Burn Permits</h4>'],
+    ["Little Rock's phone number", "ar-little-rock-permit", "(501) 918-3700", "(501) 918-0000"],
+    ["Ward's linked burn code file", "ar-ward-permission", "O-2020-11_Control_of_Open_Burning_-_Adopted.pdf", "O-2020-11_Control_of_Open_Burning_-_Amended.pdf"],
+    ["another Ward ordinance", "ar-ward-permission", "Fireworks Ordinance (O-2019-11)", "Burn Code Amendment (O-2027-01)"],
+    ["Bryant's linked ordinance", "ar-bryant-yard-waste", "open_burning_ord_2022-29.pdf", "open_burning_ord_2027-01.pdf"],
+    ["Searcy's linked ordinance", "ar-searcy-open-burning", "650c5d1158b74f59a341aaed/1695309073608", "650c5d1158b74f59a341aaed/1795309073608"],
+    ["the date on Idabel's notice", "ok-idabel-permit", "Thursday, April 2, 2020", "Monday, December 28, 2026"],
+    ["Norman's weekday permit number", "ok-norman-open-burning", '<a href="tel:405-307-7200"><span><strong>405-307-7200', '<a href="tel:405-307-7200"><span><strong>405-307-0000'],
+    ["Norman's opening paragraph", "ok-norman-open-burning", "permits burning of agricultural products", "no longer permits burning of agricultural products"],
+    ["a new heading on Norman's page", "ok-norman-open-burning", "<h3><span>Burn Permits</span></h3>", "<h2>No permits are being issued</h2><h3><span>Burn Permits</span></h3>"],
+    ["a Beaufort panel title", "sc-beaufort-permit", ">Outdoor Burning Procedures", ">Burning Suspended"],
+  ])("%s", async (_, id, from, to) => {
+    await expect(edited(id, from, to)).rejects.toThrow("reviewed local burning rule changed");
+  });
+
+  test("text that changes without changing the rule is left out", async () => {
+    for (const [id, from, to] of [
+      ["ar-bella-vista-permit", "RZ.set = 'pageid=links-75';", "RZ.set = 'pageid=links-76';"],
+      ["ok-norman-open-burning", "Sunny, with a high near 54.", "Cloudy, with a high near 40."],
+      ["ok-norman-open-burning", "December 27, 2026", "December 28, 2026"],
+    ]) {
+      const { rows, ruleReview } = await edited(id, from, to);
+      expect([id, rows.length > 0, ruleReview]).toEqual([id, true, undefined]);
+    }
+  });
+});
+
+describe("a lost city rule beside a county report", () => {
+  const LINE = (city) => `We can't confirm ${city.name}'s rule right now`;
+  const linesOf = (got, city) => got.reports.flatMap((r) => r.others).filter(({ sentence }) => sentence === LINE(city));
+
+  test.each(cities.filter((c) => c.city.state !== "TX").map((c) => [c.city.name, c]))("%s says so under a county limit or ban", async (_, { city, source }) => {
+    for (const status of ["restricted", "ban"]) {
+      const beside = county(city, status, now);
+      const lost = answer(city, merged([beside], now), now);
+      expect([lost.status, lost.reports.map(({ basis }) => basis)]).toEqual([status, ["county"]]);
+      expect(lost.sentence).toContain(" County, ");
+      expect(linesOf(lost, city)).toMatchObject([{ kind: "might apply", status: "unknown" }]);
+      expect(renderCityHtml(lost, undefined, +now)).toContain(`${escapeHtml(LINE(city))}.`);
+      expect(linesOf(answer(city, merged([await poll(source, now), beside], now), now), city)).toEqual([]);
+    }
+  });
+
+  test("a city without a reviewed rule is unchanged", () => {
+    const flagged = new Set(cities.map(({ city }) => city.id));
+    for (const p of places.filter((p) => ["AR", "OK"].includes(p.state) && !flagged.has(p.geoid))) {
+      const city = cityOf(p.geoid);
+      const got = answer(city, merged([county(city, "restricted", now)], now), now);
+      expect([p.name, linesOf(got, city)]).toEqual([p.name, []]);
+    }
+  });
+});
+
 describe("wording limits from the review", () => {
   const textOf = async (id) => {
     const { source } = cities.find((c) => c.id === id);
@@ -201,6 +272,15 @@ describe("wording limits from the review", () => {
   });
   test("Santa Fe repeats neither the dated ban notice nor the page's end time", async () => {
     expect(await textOf("tx-santa-fe-permit")).not.toMatch(/no burn ban|september|sunrise|sunset/i);
+  });
+  test("Searcy states the whole fire pit exception and links to the ordinance it comes from", async () => {
+    expect(await textOf("ar-searcy-open-burning")).toContain("The only exception without approval is a recreational fire pit or chimenea burning untreated wood, propane or natural gas, at least 10 feet from structures and anything that can burn.");
+    expect(cities.find(({ id }) => id === "ar-searcy-open-burning").source.officialUrl).toContain("2023-30+Ordinance");
+  });
+  test("Bella Vista names the ordinance behind the sunset limit and the page's own wording", async () => {
+    const text = await textOf("ar-bella-vista-permit");
+    expect(text).toContain("The sunset limit comes from city Ordinance 2021-22.");
+    expect(text).toContain("The city's page says fires must be out by dark.");
   });
   test("Beebe's February ban is described as past", async () => {
     expect(await textOf("ar-beebe-open-burning")).toContain("In February 2026 a burn ban for Beebe and all of White County stopped all outdoor burning.");
