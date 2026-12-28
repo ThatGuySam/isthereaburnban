@@ -399,12 +399,22 @@ export async function reviewedAnchoredHtmlDigest(input: Response | string, {
   return sha256(text);
 }
 
-/** Fingerprint one reviewed rule region so changed wording requires a fresh review. */
-export async function reviewedHtmlDigest(input: Response | string, selector: string, startsWith = "", spaceBlocks = false): Promise<string> {
+/**
+ * Fingerprint one reviewed rule region so changed wording requires a fresh review.
+ * "skipScripts" leaves out script and style text, which the rewriter still hands over after removing the element.
+ * "links" adds each link's address, so a replaced document counts as a change even when its link text stays the same.
+ */
+export async function reviewedHtmlDigest(input: Response | string, selector: string, startsWith = "", spaceBlocks = false,
+  { skipScripts = false, links = false }: { skipScripts?: boolean; links?: boolean } = {}): Promise<string> {
   const regions: string[] = [];
   let text: string | undefined;
+  let skipped = 0;
   const rewriter = new HTMLRewriter()
-    .on("script, style, template, noscript", { element(element) { element.remove(); } })
+    .on("script, style, template, noscript", { element(element) {
+      if (!skipScripts) { element.remove(); return; }
+      skipped++;
+      element.onEndTag(() => { skipped--; });
+    } })
     .on(selector, {
       element(element) {
         if (text !== undefined) throw new Error("Nested reviewed HTML rule regions");
@@ -415,8 +425,11 @@ export async function reviewedHtmlDigest(input: Response | string, selector: str
           text = undefined;
         });
       },
-      text(chunk) { if (text !== undefined) text += chunk.text; },
+      text(chunk) { if (text !== undefined && !skipped) text += chunk.text; },
     });
+  if (links) rewriter.on("a[href]", {
+    element(element) { if (text !== undefined && !skipped) text += ` [${element.getAttribute("href")}] `; },
+  });
   // Opt in per reviewed fingerprint. Keep inline spans contiguous.
   if (spaceBlocks) rewriter.on("p, ul, ol, li, br, h1, h2, h3, h4, h5, h6", {
     element() { if (text !== undefined) text += " "; },

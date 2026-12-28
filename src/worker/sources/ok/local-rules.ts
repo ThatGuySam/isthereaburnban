@@ -16,15 +16,16 @@ const rules: readonly Rule[] = [
     // The city's only posted notice is from April 2020, so the page says how old it is.
     id: "idabel-permit", area: "McCurtain", scopeNote: "City of Idabel", stack: "DNN / EasyDNNnews HTML",
     sourceName: "City of Idabel", sourceUrl: "https://www.idabel-ok.gov/city-of-idabel-burn-permits",
-    review: { kind: "html", selector: ".article.details > .main_content > p", startsWith: "Due to Covid-19", spaceBlocks: true, digest: "032a3b11864f0f1e81d9dbe9fc8ac0def465a788d74aa0e3b78b9669ff7d5afe" },
+    review: { kind: "html", selector: ".article.details", spaceBlocks: true, skipScripts: true, digest: "9a2126ec72f145365a7a72471bc5449831bb2403f4bfebca653f11e7b6949ea4" },
     label: "A 2020 city notice requires an Idabel fire department permit number before burning. Confirm by phone: 580-286-3704",
     note: "The city issues no permits during a state, county or city burn ban. The city picks up brush on Wednesdays. Schedule at 580-286-3438.",
   },
   {
-    // The page also shows a daily Burn Day line, which this review leaves out on purpose.
+    // The page opens with centered lines that change every day: date, Burn Day, weather. This review covers everything below them.
     id: "norman-open-burning", area: "Cleveland", scopeNote: "City of Norman", stack: "Drupal / HTML",
     sourceName: "Norman Fire Department", sourceUrl: "https://www.normanok.gov/public-safety/fire-department/burning-information",
-    review: { kind: "html-heading", selector: ".body.clearfix", heading: "Requirements & Guidelines", digest: "48c4671b43efbc3d7b1ebf95fc783f1c58be30aae99f997bc1dd6c0be1f5e357" },
+    review: { kind: "html-blocks", section: ".body.clearfix",
+      blocks: ".body.clearfix > :not(.text-align-center)", digest: "c724edd128331665e2fe969f0d5848497b27af3da5a0414b42f28e8d57d9ad83" },
     label: "Norman prohibits burning brush in town and burning trash",
     note: "Brush burning in agricultural zones requires a same-day fire permit, issued only on declared Burn Days: 405-307-7200 on weekdays. Bonfires need their own permit: 405-292-9780. Recreational fires have size and distance rules, and State and Cleveland County bans override them. Residents can take leaves and small limbs to the city compost facility.",
   },

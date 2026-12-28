@@ -45,21 +45,24 @@ The Pulaski fixture's HTTP `Last-Modified` was November 25 at 00:03:48 UTC. The 
 
 ## December 27 city rules
 
-Public GETs with the site's user agent, normal TLS validation and no cookies. HTML fixtures keep the reviewed region and omit scripts. PDFs are unmodified.
+Public GETs with the site's user agent, normal TLS validation and no cookies. HTML fixtures keep the reviewed region and omit scripts, except Bella Vista's, whose inline scripts show that the check skips them. PDFs are unmodified.
 
 | Fixture | Exact request URL | Capture (UTC, 2026-12-27) |
 | --- | --- | --- |
 | `beebe-open-burning-2026-12-27.pdf` | https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/0d517383-dd12-4cfe-bc67-c77a11402c49/Beebe-7---Public-Peace,-Safety-&-Morals.pdf?disposition=inline | 15:44:59 |
-| `bella-vista-permit-2026-12-27.html` | https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php | 15:45:01 |
-| `bryant-yard-waste-2026-12-27.html` | https://www.bryantar.gov/pages/departments/fire/faq.php | 15:45:01 |
+| `bella-vista-permit-2026-12-27.html` | https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php | 16:36:35 |
+| `bryant-yard-waste-2026-12-27.html` | https://www.bryantar.gov/pages/departments/fire/faq.php | 16:36:36 |
 | `jacksonville-open-burning-2026-12-27.pdf` | https://www.jacksonvillear.gov/DocumentCenter/View/235/Open-Burning-PermitPDF | 15:44:58 |
-| `little-rock-permit-2026-12-27.html` | https://littlerock.gov/government/city-departments/fire-department/fees-permits/ | 15:44:55 |
+| `little-rock-permit-2026-12-27.html` | https://littlerock.gov/government/city-departments/fire-department/fees-permits/ | 16:36:35 |
 | `monticello-permit-2026-12-27.html` | https://www.monticelloarkansas.us/ordinance-amend-ordinance-defining-and-limiting-conditions-open-burning-within-city-limits | 15:45:04 |
-| `searcy-open-burning-2026-12-27.html` | https://www.cityofsearcy.org/fire-department | 15:45:02 |
+| `searcy-open-burning-2026-12-27.html` | https://www.cityofsearcy.org/fire-department | 16:36:36 |
 | `texarkana-permit-2026-12-27.pdf` | https://texarkanaar.gov/Documents/Departments/Finance/Other/Master_Fee_Schedule.pdf | 15:44:57 |
-| `ward-permission-2026-12-27.html` | https://fire.wardarkansas.org/ordinances | 15:45:00 |
+| `ward-permission-2026-12-27.html` | https://fire.wardarkansas.org/ordinances | 16:36:35 |
 
-- **Bryant and Ward.** The checked page is the city's own pointer to its adopted ordinance ([Bryant 2022-29](https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf), [Ward O-2020-11](https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf)), which a person read in full. A new ordinance changes the page. City pages link to the ordinance.
+- **Bryant and Ward.** The checked page is the city's own pointer to its adopted ordinance ([Bryant 2022-29](https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf), [Ward O-2020-11](https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf)), which a person read in full. The check covers the pointer's text and link address, and Ward's whole ordinance list. A new ordinance changes one of them. A file replaced at the same address would not. City pages link to the ordinance.
+- **Bryant's banner.** On December 27 the site's banner still said yard waste pickup was suspended for a burn ban, though the county ban had ended on December 4. The check leaves the banner out.
 - **Monticello.** [Ordinance 828](https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf) is an 8.8 MB scan, over the fetch limit, so the poll checks the city's web copy.
-- **Bella Vista.** The check covers headings and list items. The burn ban paragraph is loose text beside inline scripts, so it isn't covered.
+- **Bella Vista.** The check covers all text in the page's main region, including the burn ban paragraph, and skips scripts. The sunset limit comes from Ordinance 2021-22. The page says fires must be out by dark.
+- **Little Rock.** The check covers the whole Fees & Permits page text, not only its burn permit section.
+- **Searcy.** The page states the prohibition. The fire pit exception and the approval rule come from [Ordinance 2023-30](https://static1.squarespace.com/static/605fcc465a2b921a692e4835/t/650c5d1158b74f59a341aaed/1695309073608/2023-30+Ordinance_Amending+portions+of+Searcy+Maintenance+of+Property+Regulations%2C+burn+policy+-+Copy.pdf), section 9-6-2-2, read again December 27. The check covers the policy text and the ordinance's address. The host gives a replaced file a new address. The PDF itself isn't polled.
 - **Beebe.** The code PDF has its own upload address. When the city posts a new edition, find its new address at the next review.
