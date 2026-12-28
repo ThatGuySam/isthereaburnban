@@ -1,6 +1,10 @@
-const is = require('is_js')
-
 const customIs = {}
+
+customIs.function = value => typeof value === 'function'
+
+customIs.propertyDefined = (object, property) => (
+  Object(object) === object && property in object
+)
 
 // If there's a window there's probably a browser
 customIs.browser = () => (typeof window !== 'undefined')
@@ -23,10 +27,4 @@ customIs.production = () => !customIs.dev()
 // Is referrer current site
 customIs.refferedLocally = () => (document.referrer.indexOf(location.protocol + '//' + location.host) === 0)
 
-const mergedIs = {
-  ...is,
-  ...customIs
-}
-
-// Merge old and new
-module.exports = mergedIs
+module.exports = customIs

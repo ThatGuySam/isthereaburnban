@@ -35,17 +35,17 @@ class Navbar extends Component {
     return (
       <nav className={`navbar navbar-dark ${className}`}>
         <div className="container justify-content-center">
-          { is.not.empty(left) && (
+          { left.length > 0 && (
           <ul className="nav navbar-nav flex-fill flex-nowrap flex-row">
             { left.map((navItem) => this.renderNavItem(navItem)) }
           </ul>
 )}
-          { is.not.empty(center) && (
+          { center.length > 0 && (
           <ul className="nav navbar-nav flex-fill justify-content-center flex-row">
             { center.map(this.renderNavItem) }
           </ul>
 )}
-          { is.not.empty(right) && (
+          { right.length > 0 && (
           <ul className="nav navbar-nav flex-fill justify-content-end  flex-row">
             { right.map((navItem) => this.renderNavItem(navItem)) }
           </ul>
