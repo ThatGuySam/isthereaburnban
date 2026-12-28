@@ -22,7 +22,8 @@ class Location extends Component {
     this.cookies = new Cookies()
 
     this.state = {
-      hasLocationPermission: this.cookies.get('hasLocationPermission'),
+      // Cookie values come back as strings
+      hasLocationPermission: String(this.cookies.get('hasLocationPermission')) === 'true',
     }
   }
   

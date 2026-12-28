@@ -1,6 +1,6 @@
 import { createStore, applyMiddleware } from 'redux'
-import { composeWithDevTools } from 'redux-devtools-extension'
-import thunkMiddleware from 'redux-thunk'
+import { composeWithDevTools } from '@redux-devtools/extension'
+import { thunk } from 'redux-thunk'
 import getMessage from './helpers/messages'
 
 const readyStatus = getMessage('ready')
@@ -55,5 +55,5 @@ export const setBanStatus = (banStatus) => dispatch => {
 }
 
 export const initStore = (initialState = exampleInitialState) => {
-  return createStore(reducer, initialState, composeWithDevTools(applyMiddleware(thunkMiddleware)))
+  return createStore(reducer, initialState, composeWithDevTools(applyMiddleware(thunk)))
 }

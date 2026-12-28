@@ -1,4 +1,4 @@
-const is = require('is_js')
+const is = require('./is')
 const cacheable = require('./cacheable')
 const getOKBurnBans = require('./getOKBurnBans')
 const getTXBurnBans = require('./getTXBurnBans')

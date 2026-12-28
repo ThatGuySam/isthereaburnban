@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import Navbar from './Navbar'
-import SCCLogo from '../static/images/logo.svg'
+import SCCLogo from './Logo'
 
 const logoStyles = {
   width: '100%',
