@@ -7,6 +7,7 @@ import { escapeHtml, renderCityHtml } from "../shared/render";
 import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS } from "./counties";
 import { countyDecision } from "./county-decision";
+import { statusFor } from "./lookup";
 import { mergeSources } from "./sources/merge";
 import { parseClintonNotices } from "./sources/ms/clinton";
 import { SOURCES } from "./sources/registry";
@@ -328,4 +329,54 @@ test("Madison's rule and Clinton's ban never affect each other", async () => {
   expect(answer(clinton, both, at)).toMatchObject({ status: "ban", reports: [{ sourceId: "ms-clinton-burn-notices" }] });
   // Losing one city's report leaves the other alone.
   expect(answer(madison, onlyClinton, at).status).toBe("unknown");
+});
+
+describe("Mississippi county orders stop at city limits", () => {
+  const cities = places.filter(({ state }) => state === "MS").map(({ geoid }) => cityOf(geoid));
+  const listed = (city, status) => merged([county(city, status, now)], now);
+
+  test("a county all-clear leaves every city Unsure", () => {
+    expect(cities.length).toBeGreaterThan(100);
+    for (const city of cities) expect([city.name, answer(city, listed(city, "none"), now).status]).toEqual([city.name, "unknown"]);
+    const hattiesburg = answer(cityOf("2831020"), listed(cityOf("2831020"), "none"), now);
+    expect(hattiesburg.reports.map(({ basis }) => basis)).not.toContain("county");
+    expect(JSON.stringify(hattiesburg)).toContain("burn ban is reported, but that only covers land outside city limits");
+  });
+
+  test("a county ban still shows as Yes", () => {
+    for (const city of cities) expect([city.name, answer(city, listed(city, "ban"), now).status]).toEqual([city.name, "ban"]);
+  });
+
+  test("the county keeps its own answer, and so do cities in other states", () => {
+    expect(statusFor(listed(cityOf("2836000"), "none"), "28049", +now).status).toBe("none");
+    const tulsa = cityOf("4075000");
+    expect(answer(tulsa, listed(tulsa, "none"), now).status).toBe("none");
+  });
+});
+
+describe("an older city rule whose source fails", () => {
+  const bluffs = cityOf("1916860");
+  const source = SOURCES.find(({ id }) => id === "ia-rule-area-air-code");
+  const lost = { source, rows: [], checked: now.toISOString(), lastGood: "2026-12-22T10:08:11.044Z", failedSince: "2026-12-23T10:07:56.874Z",
+    error: "reviewed local burning rule changed", ruleChanged: true };
+  const beside = (city, input) => answer(city, merged([input, county(city, "none", now)], now), now);
+
+  test("leaves the city Unsure, never the county's all-clear", () => {
+    expect(bluffs.name).toBe("Council Bluffs");
+    expect(beside(bluffs, lost)).toMatchObject({ status: "unknown", sentence: "We can't confirm Council Bluffs's rule right now." });
+    // Past the 14-day cutoff the source is no longer named, and the city is still Unsure.
+    expect(beside(bluffs, { ...lost, lastGood: "2026-11-01T00:00:00Z" }).status).toBe("unknown");
+    const reviewed = { ...lost, ruleChanged: undefined, ruleReview: { reviewedAt: "2026-09-01T00:00:00Z", reviewBy: "2026-11-30T00:00:00Z" } };
+    expect(beside(bluffs, reviewed).status).toBe("unknown");
+  });
+
+  test("lets the county answer when the source is healthy or its review holds, and never touches another city", () => {
+    // A seasonal rule out of season has no row either, and nothing is wrong with it.
+    expect(beside(bluffs, { source, rows: [], checked: now.toISOString() }).status).toBe("none");
+    const reviewed = { ...lost, ruleChanged: undefined, ruleReview: { reviewedAt: "2026-12-01T00:00:00Z", reviewBy: "2027-03-01T00:00:00Z" } };
+    expect(beside(bluffs, reviewed).status).toBe("none");
+    const other = cityOf(places.find(({ state, counties, geoid }) => state === "IA" && geoid !== bluffs.id && !counties.includes("19155") &&
+      !JSON.stringify(links["ia-rule-area-air-code"]).includes(geoid)).geoid);
+    expect(beside(other, lost).status).toBe("none");
+  });
 });

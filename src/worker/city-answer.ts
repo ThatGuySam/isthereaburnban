@@ -2,8 +2,8 @@
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
 import { evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
-import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, StoredCountyStatus } from "../shared/types";
-import { hasStandingRule, isLimited, isLinkedElsewhere, prohibits, reach, type Reach } from "./city-reach";
+import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, SourceHealth, StoredCountyStatus } from "../shared/types";
+import { clearsOnlyOutside, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
 import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
@@ -60,6 +60,10 @@ function mention(kind: Mention["kind"], report: Report | CountyStatus, sentence:
     sourceCheckFailed: report.sourceCheckFailed, sourceFailedSince: report.sourceFailedSince, lastAttemptedAt: report.lastAttemptedAt };
 }
 
+/** Whether a source's last word still holds: its latest check passed, or its dated review covers today and its text hasn't changed. */
+const vouchedFor = ({ ok, ruleReview, ruleChanged }: SourceHealth, now: number) =>
+  ok || Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
+
 const isBan = (row: CountyStatus) => row.status === "ban" || row.scopedBan === true;
 
 function outsideSentence(row: CountyStatus): string {
@@ -81,12 +85,13 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const row = snapshot.counties[fips];
   if (row) for (const report of reportsIn(row)) {
     const kind = reach({ ...report, state: row.state, fips }, city);
-    if (kind !== "own") groups[kind].push(report);
+    if (kind !== "own") groups[kind === "covers" && clearsOnlyOutside(report, row.state) ? "outside" : kind].push(report);
   }
   // Another place's failed check says nothing about this city.
   const sources = snapshot.sources.filter((s) => !isLinkedElsewhere(s.id, city.id) &&
     (!PART_SOURCES.has(s.id) || own.some((report) => report.sourceId === s.id)));
   const scoped = { ...snapshot, sources };
+  const ownLost = hasStandingRule(city.id) || snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && !vouchedFor(source, now));
   const inEffect = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && evidenceInEffect(report, now);
   /** An active report that nobody has been able to check lately. One that reached its own end date is over, not stale. */
   const stale = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&
@@ -144,7 +149,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   };
   /** Another report can answer while the city's own rule is missing. Say so, or the page reads as if the city had no rule. */
   const addOwnUnconfirmed = () => {
-    if (!ownActive.length && hasStandingRule(city.id)) {
+    if (!ownActive.length && ownLost) {
       add({ ...mention("might apply", ownReports[0] ?? noCurrentReport(covers), `We can't confirm ${city.name}'s rule right now`), status: "unknown" });
     }
   };
@@ -177,7 +182,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   }
   // The city has a rule we can't vouch for today, so a county all-clear doesn't answer either.
   // A changed page, a missing page or an expired review can remove the city's report altogether.
-  if (ownRow?.sourceName || hasStandingRule(city.id)) {
+  if (ownRow?.sourceName || ownLost) {
     if (covers.status === "none") add(mention("county report", covers, statusSentence(covers)));
     addMightApply();
     addOutsideBan();
