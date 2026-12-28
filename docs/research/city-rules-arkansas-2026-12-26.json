@@ -1,0 +1,1005 @@
+[
+  {
+    "geoid": "0541000",
+    "name": "Little Rock",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "The rule itself was not readable. The city lists residential burn permits, so a permit system exists. The city code is on Municode, which refused my reader.",
+        "quote": "Residential Burn permits (Fee)",
+        "url": "https://littlerock.gov/government/city-departments/fire-department/fire-prevention/",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "Little Rock Fire Department. Its page lists a burn permit system.",
+        "quote": "Phone: (501) 918-3700",
+        "url": "https://littlerock.gov/government/city-departments/fire-department/fees-permits/",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "not found",
+        "summary": "No official text found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Weekly yard waste pickup, the business day after garbage day.",
+        "quote": "Yard waste is collected once per week by the City; the business day following your scheduled garbage collection day.",
+        "url": "https://littlerock.gov/government/city-departments/public-works/solid-waste/collections-programs/",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found for Little Rock.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed Little Rock's full burning rule. The city lists burn permits.",
+      "lines": [
+        "Ask the Fire Department before any burning: 501-918-3700.",
+        "The city collects yard waste once a week."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0568810",
+    "name": "Texarkana",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "Blocked. texarkanaar.gov returned a 403 refusal.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed the burning rule for Texarkana, Arkansas.",
+      "lines": [
+        "Rules for Texarkana, Texas, don't apply here. It is a separate city.",
+        "Ask the Texarkana, Arkansas, fire department first."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0521070",
+    "name": "El Dorado",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "The fire department site says nothing about burning. The city page for codes lists no ordinance text I could read.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "No page says who approves burning. The Fire Marshal handles fire prevention and code enforcement, so this is a contact, not a confirmed authority.",
+        "quote": "Office: (870) 881-4855",
+        "url": "https://eldoradofirear.gov/need-an-inspection",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "not found",
+        "summary": "Lead only. A 2019 news article reposted on the El Dorado visitor site described a drop-off at 401 Liberty that took leaves and limbs. Confirm it still does.",
+        "quote": "There will be designated areas onsite for those items — leaves, limbs, tires and TVs.",
+        "url": "https://www.goeldorado.com/news/new-recycling-drop-off-facility-to-open-wednesday/",
+        "sourceDate": "2019-02-05",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed El Dorado's own burning rule.",
+      "lines": [
+        "Ask the Fire Marshal's Office before burning: 870-881-4855."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0533190",
+    "name": "Hope",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "Blocked. hopearkansas.net redirects to hopear.gov, which returned a 403 refusal.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "Blocked. Third-party directories list phone numbers, but none was confirmed.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed Hope's own burning rule.",
+      "lines": [
+        "Ask the city fire department before burning."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0504600",
+    "name": "Beebe",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "City code allows open burning of yard waste and brush but discourages it. State law section 8-6-1703 governs it.",
+        "quote": "Open burning of yard waste and brush within the corporate limits of the City of Beebe, while discouraged, is permitted.",
+        "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/0d517383-dd12-4cfe-bc67-c77a11402c49/Beebe-7---Public-Peace%2C-Safety-%26-Morals.pdf",
+        "sourceDate": "Ord. 2021-18, in the 2025 code book",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "conflicting",
+        "summary": "Burning refuse, garbage or trade waste is prohibited. An older section allows trash in approved incinerators. Use the ban, which is stricter.",
+        "quote": "The provisions of Ordinance No. 95-19 prohibiting the open burning of any other material, except for yard waste ... are upheld",
+        "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/0d517383-dd12-4cfe-bc67-c77a11402c49/Beebe-7---Public-Peace%2C-Safety-%26-Morals.pdf",
+        "sourceDate": "Ord. 2021-18, in the 2025 code book",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash, older section",
+        "status": "conflicting",
+        "summary": "The older incinerator wording.",
+        "quote": "It shall be unlawful for any person, firm or corporation to burn any trash or garbage except in incinerators approved by the City Health Officer, or the Chief of the Fire Dept.",
+        "url": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5299/Cob/4bfe76d6-7648-43af-9d77-6894ca137a22/Beebe-5---Health-%26-Sanitation.pdf",
+        "sourceDate": "Ord. 271 L, in the 2025 code book",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "No permission step is printed. This is the fire department non-emergency number, for questions.",
+        "quote": "(501) 882-3083",
+        "url": "https://www.beebeark.org/page/fire-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "not found",
+        "summary": "The code chapter does not mention fire pits or recreational fires.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "The Street Department picks up limbs, leaves and grass clippings. The area map shows Monday to Thursday routes.",
+        "quote": "yard waste pick-up including limbs, leaves, and grass clippings",
+        "url": "https://www.beebeark.org/page/street-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "A February 2026 city notice covered the city and the county together. The city said it was lifted March 13, 2026.",
+        "quote": "a burn ban is currently in effect for the City of Beebe and all of White County",
+        "url": "https://www.beebeark.gov/article/2718878",
+        "sourceDate": "2026-02-19",
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Beebe prohibits burning trash. City code discourages burning yard waste and brush.",
+      "lines": [
+        "Check for a White County burn ban first. A 2026 ban covered the city too.",
+        "The city picks up limbs, leaves and grass clippings.",
+        "Questions: Beebe Fire Department, 501-882-3083."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0502380",
+    "name": "Ashdown",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "The city site has no ordinance or burning page.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "No page says who approves burning. This is the fire department number.",
+        "quote": "Please call (870) 898-2312 for fire department-related questions",
+        "url": "https://www.ashdownarkansas.org/residents",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "not found",
+        "summary": "The city lists a Sanitation Department but no yard waste details.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed Ashdown's own burning rule.",
+      "lines": [
+        "Ask the Ashdown fire department before burning: 870-898-2312."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0531090",
+    "name": "Heber Springs",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "The FAQ says burning in vacant lots and open spaces may be permitted with the Fire Chief's permission. It limits burning to natural waste.",
+        "quote": "With the permission of the Fire Chief, burning in vacant lots and open spaces may be permitted without the utilization of the approved containers.",
+        "url": "https://www.hebersprings.gov/m/faq",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "confirmed",
+        "summary": "Burning trash or man-made material is illegal, including scrap lumber.",
+        "quote": "The burning of any type of trash or man-made material is illegal this includes all types of scrap lumber or processed wood products.",
+        "url": "https://www.hebersprings.gov/m/faq",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "The Fire Chief. The fire office number is on the department page.",
+        "quote": "Phone: Office (501) 362-5523",
+        "url": "https://www.hebersprings.gov/1257/Apparatus",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "confirmed",
+        "summary": "Outdoor fireplaces and fire pits used for recreation are approved.",
+        "quote": "the use of outdoor fireplaces, fire pits, chimneys or other fire structures used for recreational purposes is approved",
+        "url": "https://www.hebersprings.gov/m/faq",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Hours, distances, conditions",
+        "status": "not found",
+        "summary": "The FAQ prints no hours or distances. It points to Ordinance 2012-16 on Municode, which refused my reader.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Curbside pickup for leaves and limbs on a routine route.",
+        "quote": "Public works run a routine route for yard waste pickup.",
+        "url": "https://www.hebersprings.gov/1271/Yard-Waste",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "In Heber Springs, get the Fire Chief's permission before burning in a lot or open space.",
+      "lines": [
+        "Burning trash or scrap lumber is illegal.",
+        "The city picks up leaves and limbs at the curb.",
+        "Fire Department office: 501-362-5523."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0534750",
+    "name": "Jacksonville",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "Open burning of leaves, trash or other debris is not authorized at any time.",
+        "quote": "Open burning of leaves, trash, or any other debris is not authorized at any time in the City limits of Jacksonville, Arkansas.",
+        "url": "https://www.jacksonvillear.gov/DocumentCenter/View/235",
+        "sourceDate": "No printed date; file made 2014-01-28",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "The city fire department issues no burn permits. The notice sends people to the state agency.",
+        "quote": "Jacksonville Fire Department does not provide permits to burn.",
+        "url": "https://www.jacksonvillear.gov/DocumentCenter/View/235",
+        "sourceDate": "No printed date; file made 2014-01-28",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire Marshal phone",
+        "status": "confirmed",
+        "summary": "Number for questions and complaints.",
+        "quote": "Phone: 501-985-0374",
+        "url": "https://www.jacksonvillear.gov/213/Fire-Prevention-Investigation",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "confirmed",
+        "summary": "Listed exceptions include cooking, ceremonial and recreational fires at a residence, if there is no county ban. Outdoor fireplaces must be built in, screened and supervised.",
+        "quote": "Fires used for the non-commercial cooking of food or for ceremonial or recreational purposes, including barbecues and outdoor",
+        "url": "https://www.jacksonvillear.gov/DocumentCenter/View/235",
+        "sourceDate": "No printed date; file made 2014-01-28",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Weekly yard waste pickup.",
+        "quote": "The City of Jacksonville offers once-a-week yard waste pickup",
+        "url": "https://www.jacksonvillear.gov/153/Garbage-Recycling",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "The exceptions depend on there being no Pulaski County burn ban.",
+        "quote": "you’re responsible to ensure there is no Pulaski County burn ban before the following “Exceptions” may be authorized",
+        "url": "https://www.jacksonvillear.gov/DocumentCenter/View/235",
+        "sourceDate": "No printed date; file made 2014-01-28",
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Jacksonville does not authorize burning leaves, trash or other debris at any time.",
+      "lines": [
+        "The city picks up yard waste once a week: 501-982-6071.",
+        "A Pulaski County burn ban also cancels the few listed exceptions.",
+        "Fire Marshal: 501-985-0374."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0545170",
+    "name": "Mena",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "The fire and street pages say nothing about burning, and the site has no ordinance page.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "No page says who approves burning. This is the city number.",
+        "quote": "Phone: (479)394-4585",
+        "url": "https://www.cityofmena.org/o/com/page/fire",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "A fall clean-up takes limbs and leaves. Dates are announced each year.",
+        "quote": "Fall Clean-Up – Includes only yard waste items such as limbs and leaves. Dates to be announced.",
+        "url": "https://www.cityofmena.org/o/com/page/street",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed Mena's own burning rule.",
+      "lines": [
+        "Ask the city before burning: 479-394-4585.",
+        "The city runs a fall clean-up for limbs and leaves."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0573130",
+    "name": "Ward",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "Yard waste may be burned only with permission first, under set conditions.",
+        "quote": "Any person wishing to burn yard waste within the city limits of Ward must first obtain permission (permit) from the Fire Chief (or designated representative).",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "confirmed",
+        "summary": "Only natural vegetation. No lumber, plastics or household garbage.",
+        "quote": "The fire shall NOT contain any lumber, rubber products, asphalt products (to include shingles), plastics, household garbage",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "The Fire Chief, through the Central Fire Station.",
+        "quote": "Prior to burning, call the Central Fire Station at 501-286-6106",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Hours, distances, conditions",
+        "status": "confirmed",
+        "summary": "At least 25 feet from any structure. Attended by an adult. Not in wind above 10 mph, humidity below 30%, or a burn ban. The start-time wording is unclear, so hours are left out.",
+        "quote": "Burning must be done at least 25’ (feet) from any structure.",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "confirmed",
+        "summary": "Fire pits: at least 15 feet from a structure, pile no taller than 2 feet or wider than 3 feet. No permit is required. Bonfires need permission.",
+        "quote": "The location shall be a minimum of 15 feet from a structure or combustible material.",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Four pickup weeks were listed for 2026. All have passed. The 2027 dates were not posted where I looked.",
+        "quote": "January 26-29 ... April 27-30 ... July 27-30 ... October 26-29",
+        "url": "https://wardarkansas.org/sanitation-and-recycling",
+        "sourceDate": "2026",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "The ordinance bars starting a yard waste burn during a burn ban, and lists the County Judge among those who may issue one.",
+        "quote": "Burn bans may be issued by i. Governor ii. County Judge iii. Ward Fire Chief (or designee)",
+        "url": "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
+        "sourceDate": "2020-10-19",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Outdated city form",
+        "status": "conflicting",
+        "summary": "A 2023 permit form still cites Ordinance O-1295, which the 2020 ordinance repealed. Use the 2020 ordinance.",
+        "quote": "City of Ward Ordinance 0-1295 prohibits the “burning of anything other than grass, leaves, limbs or other wood products.”",
+        "url": "https://wardarkansas.org/documents/398/2023_Bldg_Permit_Application-Inside_City_Limits.pdf",
+        "sourceDate": "2023",
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Ward requires the Fire Chief's permission before burning yard waste.",
+      "lines": [
+        "Call the Central Fire Station first: 501-286-6106.",
+        "Yard waste fires must be at least 25 feet from any structure.",
+        "No burning during a county or city burn ban."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0504840",
+    "name": "Bella Vista",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "The city requires contact before residential burning. Yard clippings, leaves, limbs and brush are the listed materials.",
+        "quote": "Controlled Burn Permits - REQUIRED PRIOR TO RESIDENTIAL BURNING",
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "confirmed",
+        "summary": "Household trash, construction waste, treated lumber, tires and chemicals may not be burned.",
+        "quote": "DO NOT BURN: Household trash or garbage",
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "Call before each burn. A second city page also offers an online form. Neither page says who answers this number.",
+        "quote": "Prior to burning, read the rules then call 479-855-3771",
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Hours, distances, conditions",
+        "status": "confirmed",
+        "summary": "Stay close, have water nearby, stop if wind picks up, and have the fire out by dark.",
+        "quote": "Have the fire extinguished by dark.",
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "not found",
+        "summary": "Fire pits are not mentioned, except that all outdoor fires stop during a burn ban. The city code is on Municode, which refused my reader.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "The city has no regular pickup. Residents can pay Republic Services for weekly pickup, April through November.",
+        "quote": "The city does not contract for regular pickup of yard waste, but residents can set up this service directly with Republic Services by calling 800-431-1507",
+        "url": "https://www.bellavistaar.gov/residents/utilities/trash___recycling.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "A Benton County ban stops all outdoor fires in the city.",
+        "quote": "Outdoor fires of any kind are prohibited during a burn ban issued by Benton County or the Bella Vista Fire Department.",
+        "url": "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Bella Vista requires a burn permit before any residential burning.",
+      "lines": [
+        "Call 479-855-3771 before burning.",
+        "A Benton County burn ban stops all outdoor fires in the city.",
+        "Yard waste pickup is available for a fee: 800-431-1507."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0524550",
+    "name": "Fort Smith",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "not found",
+        "summary": "Blocked. The city fire ordinance page returned \"Access Denied.\" Search excerpts say the city prohibits general open burning, but I could not open the page, so this is a lead.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "Blocked.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "We haven't confirmed Fort Smith's burning rule.",
+      "lines": [
+        "Ask the Fort Smith Fire Department before burning."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0509460",
+    "name": "Bryant",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "Yard waste burning has a season, November 1 through March 31. Parcels of 2 acres or more are exempt from the season but not from the other rules. No burning on listed holidays.",
+        "quote": "No burning is permitted: Easter, Thanksgiving Day, or the day following Thanksgiving, Christmas Eve, Christmas Day, New Year's Eve, or New Year's Day.",
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "sourceDate": "2022-10-25",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "confirmed",
+        "summary": "Burning trash, garbage or rubbish is prohibited. So is burning construction waste.",
+        "quote": "Open burning of trash, garbage, and/or rubbish by any resident or business for the purpose of incineration.",
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "sourceDate": "2022-10-25",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "No permit step is printed for yard waste. Site clearing needs a Fire Marshal permit. This is the fire department number.",
+        "quote": "Please contact the Fire Department if you have any questions at (501) 943-0943",
+        "url": "https://www.bryantar.gov/pages/departments/fire/faq.php",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Hours, distances, conditions",
+        "status": "confirmed",
+        "summary": "On lots under 1 acre: piles up to 5 feet wide and 2 feet high, at least 10 feet from any structure or property line, two at a time. Attended, with water, and out by sunset.",
+        "quote": "Pile(s) shall be no less than 10 feet from any structure or property line.",
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "sourceDate": "2022-10-25",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "confirmed",
+        "summary": "Recreational fires: at least 10 feet from a structure, dry seasoned wood, up to 3 feet wide and 2 feet high. No permit. Bonfires: 50 feet, and the fire department must approve the site.",
+        "quote": "The location of recreational fires shall be a minimum of 10 feet from a structure.",
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "sourceDate": "2022-10-25",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Tuesday curbside pickup is the normal service. The city said on September 17, 2026, that it was suspended because of a burn ban, and the notice was still up when I read it.",
+        "quote": "The Bryant Yard Waste Program is currently suspended due to the ongoing burn ban.",
+        "url": "https://www.bryantar.gov/pages/departments/public_works/yardwaste.php",
+        "sourceDate": "2026-09-17",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "The ordinance prohibits any burning during a ban, and lists the County Judge among those who may issue one.",
+        "quote": "Any burning activity when an appropriate governmental agency or executive institutes a burn ban as listed above.",
+        "url": "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
+        "sourceDate": "2022-10-25",
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Bryant bans yard waste burning April through October on lots under 2 acres.",
+      "lines": [
+        "In season, fires must be 10 feet from structures and property lines and out by sunset.",
+        "No burning during a county or city burn ban, or on listed holidays.",
+        "Questions: Bryant Fire Department, 501-943-0943."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0563020",
+    "name": "Searcy",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "Burning trash, leaves, limbs or brush is prohibited citywide, with limited exceptions.",
+        "quote": "There shall be a general prohibition, subject to the exceptions outlined in this Article 9-6-2, on the open burning of trash, leaves, limbs, or brush all areas in the City of Searcy.",
+        "url": "https://www.cityofsearcy.org/s/2023-30-Ordinance_Amending-portions-of-Searcy-Maintenance-of-Property-Regulations-burn-policy-Copy.pdf",
+        "sourceDate": "2023-07-11",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "The Searcy Fire Department. Other burning needs its written approval. Construction burns go to the Fire Chief.",
+        "quote": "please call 501-279-1066",
+        "url": "https://www.cityofsearcy.org/fire-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "conflicting",
+        "summary": "The ordinance allows fire pits with untreated wood or gas at least 10 feet from structures. The fire department page says only that burning is prohibited. Show the prohibition first.",
+        "quote": "so long as they are at least ten (10) feet from any structure or other combustible material",
+        "url": "https://www.cityofsearcy.org/s/2023-30-Ordinance_Amending-portions-of-Searcy-Maintenance-of-Property-Regulations-burn-policy-Copy.pdf",
+        "sourceDate": "2023-07-11",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire department wording",
+        "status": "conflicting",
+        "summary": "The stricter summary of the same ordinance.",
+        "quote": "burning within the city limits is prohibited",
+        "url": "https://www.cityofsearcy.org/fire-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "Leaf and limb pickup inside the city.",
+        "quote": "Leaf and limb pickup is available in the City of Searcy city limits.",
+        "url": "https://www.cityofsearcy.org/sanitation",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "not found",
+        "summary": "No official statement found.",
+        "quote": null,
+        "url": null,
+        "sourceDate": null,
+        "readAt": null
+      }
+    ],
+    "draft": {
+      "headline": "Searcy prohibits burning leaves, limbs, brush and trash inside the city.",
+      "lines": [
+        "Fire pits have separate limits, including 10 feet from any structure.",
+        "The city offers leaf and limb pickup.",
+        "Fire Department: 501-279-1066."
+      ],
+      "needsSecondCheck": true
+    }
+  },
+  {
+    "geoid": "0546580",
+    "name": "Monticello",
+    "state": "AR",
+    "facts": [
+      {
+        "topic": "Standing rule",
+        "status": "confirmed",
+        "summary": "A permit is required for yard waste, site clearing and farm burning.",
+        "quote": "Permit required for all permissible burning as listed in Section 2. subsection A - D.",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Trash",
+        "status": "confirmed",
+        "summary": "Burning trash, garbage or rubbish is prohibited.",
+        "quote": "Open burning of trash, garbage, and / or rubbish by any resident or business for the purpose of incineration.",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Who gives permission",
+        "status": "confirmed",
+        "summary": "The Monticello Fire Department central station issues a free permit during business hours.",
+        "quote": "Permit shall be issued free of charge form the Monticello Fire Department central station during normal business hours.",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "City phone",
+        "status": "confirmed",
+        "summary": "Main city number. No separate fire department number was found on the city site.",
+        "quote": "(870) 367-4400",
+        "url": "https://www.monticelloarkansas.us/fire-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Hours, distances, conditions",
+        "status": "confirmed",
+        "summary": "Yard waste: at least 50 feet from any structure, with exceptions for small piles (25 feet) and approved containers (15 feet). Attended, with water ready. From one hour before sunrise to two hours after sunset.",
+        "quote": "less than 50 feet ( 15 240 mm) from any structure",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Fire pits and recreational fires",
+        "status": "confirmed",
+        "summary": "Fire pits: at least 25 feet from a structure, pile up to 3 feet wide and 2 feet high. Bonfires: 50 feet, and the fire department must approve the site.",
+        "quote": "The location of recreational fires shall be a minimum of twenty -five ( 25) feet from a structure or combustible material.",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Yard waste alternatives",
+        "status": "confirmed",
+        "summary": "The Street Department lists yard waste collection. No schedule was found.",
+        "quote": "yard waste collection",
+        "url": "https://www.monticelloarkansas.us/street-department",
+        "sourceDate": null,
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "County burn ban inside the city",
+        "status": "confirmed",
+        "summary": "The ordinance prohibits burning during a ban, and lists the County Judge among those who may issue one.",
+        "quote": "C. County Judge.",
+        "url": "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
+        "sourceDate": "2020-06-23",
+        "readAt": "2026-12-28"
+      },
+      {
+        "topic": "Two versions online",
+        "status": "conflicting",
+        "summary": "An unsigned draft is also on the city site. It adds a duty to call the fire department before every burn. The signed ordinance leaves that out. Asking people to call covers both.",
+        "quote": "Permit holder is required to call the Monticello Fire Department before conducting any burns.",
+        "url": "https://www.monticelloarkansas.us/ordinance-amend-ordinance-defining-and-limiting-conditions-open-burning-within-city-limits",
+        "sourceDate": "2020 draft, unsigned",
+        "readAt": "2026-12-28"
+      }
+    ],
+    "draft": {
+      "headline": "Monticello requires a Fire Department permit before burning yard waste.",
+      "lines": [
+        "Yard waste fires must be 50 feet from structures, with limited exceptions.",
+        "No burning during a county or city burn ban.",
+        "City of Monticello: 870-367-4400."
+      ],
+      "needsSecondCheck": true
+    }
+  }
+]
