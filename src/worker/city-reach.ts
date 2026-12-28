@@ -115,8 +115,20 @@ export function prohibits(report: Pick<CountyStatus, "sourceId" | "scopeNote">):
   return ORDER_COVERAGE[report.sourceId ?? ""]?.[report.scopeNote ?? ""]?.prohibits === true;
 }
 
+/**
+ * Mississippi county boards can restrict burning only on unincorporated land (Miss. Code 49-19-351(3)), so "no county ban" says
+ * nothing about a city. A county ban still leads on city pages, because leaving it out could make a city look freer than it is.
+ */
+export function clearsOnlyOutside(report: Pick<CountyStatus, "status" | "scope">, state: string): boolean {
+  return state === "MS" && report.status === "none" && report.scope !== "state" && report.scope !== "part";
+}
+
+/** Whether a review linked one of this source's rules to the city. */
+export function isLinkedTo(sourceId: string, id: string): boolean {
+  return Object.values(ORDER_PLACES[sourceId] ?? {}).some((link) => placesIn(link).includes(id));
+}
+
 /** True when the source only publishes rules we have linked to other places. */
 export function isLinkedElsewhere(sourceId: string, id: string): boolean {
-  const scopes = ORDER_PLACES[sourceId];
-  return Boolean(scopes) && !ORDER_COVERAGE[sourceId] && !Object.values(scopes).some((link) => placesIn(link).includes(id));
+  return Boolean(ORDER_PLACES[sourceId]) && !ORDER_COVERAGE[sourceId] && !isLinkedTo(sourceId, id);
 }
