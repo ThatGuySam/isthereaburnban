@@ -80,6 +80,7 @@ import { moLocalCalendars } from "./mo/local-rules";
 import { moMountainView } from "./mo/mountain-view";
 import { moShowMeFireBans } from "./mo/show-me-fire";
 import { moYardWaste } from "./mo/yard-waste";
+import { msClintonNotices } from "./ms/clinton";
 import { mtDeqFall } from "./mt/deq-fall";
 import { mtDeqWinter } from "./mt/deq-winter";
 import { mtDnrcRestrictions } from "./mt/dnrc";
@@ -226,6 +227,7 @@ export const SOURCES: readonly Source[] = [
   ...wiLocalRules.map(({ source }) => source),
   wiVernonNotices,
   wiMenomoneeNotices,
+  msClintonNotices,
   mnRestrictions,
   mnOlmstedOrders,
   ...mnLocalCalendars.map(({ source }) => source),
