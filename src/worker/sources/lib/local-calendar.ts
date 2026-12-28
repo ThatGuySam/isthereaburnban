@@ -12,7 +12,7 @@ import type { ActiveSource } from "../types";
 
 export type LocalCalendarRule = Pick<CalendarRule, "label" | "note" | "scopeNote" | "seasons" | "hours" | "hoursByDay" | "effectiveDates">;
 export type LocalCalendarEvidence =
-  | { kind: "html"; digest: string; selector: string; startsWith?: string; spaceBlocks?: boolean }
+  | { kind: "html"; digest: string; selector: string; startsWith?: string; spaceBlocks?: boolean; skipScripts?: true; links?: true }
   | { kind: "html-blocks"; digest: string; section: string; blocks: string }
   | { kind: "html-heading"; digest: string; selector: string; heading: string }
   | ({ kind: "html-anchors"; digest: string } & Parameters<typeof reviewedAnchoredHtmlDigest>[1])
@@ -39,7 +39,7 @@ type ReviewedLocalCalendar = {
 async function matchesReview(input: Response, review: LocalCalendarEvidence): Promise<boolean> {
   switch (review.kind) {
     case "html":
-      return await reviewedHtmlDigest(input, review.selector, review.startsWith, review.spaceBlocks) === review.digest;
+      return await reviewedHtmlDigest(input, review.selector, review.startsWith, review.spaceBlocks, review) === review.digest;
     case "html-blocks": {
       const blocks = await htmlStatusBlocks(input, review.section, review.blocks);
       return blocks.length > 0 && await sha256(blocks.join("\n")) === review.digest;

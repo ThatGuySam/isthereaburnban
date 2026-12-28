@@ -85,17 +85,16 @@ const rules: readonly Rule[] = [
   {
     id: "bella-vista-permit", area: "Benton", scopeNote: "City of Bella Vista", stack: "Revize / HTML",
     sourceName: "Bella Vista Fire Department", sourceUrl: "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
-    review: { kind: "html-blocks", section: "#freeform-main", blocks: "#freeform-main > .subheader, #freeform-main > ul > li",
-      digest: "5979e8d2544ea70eaa5d1d742a35446a24c7c22df04afb5e3cd3294607d7d1c2" },
+    review: { kind: "html", selector: "#freeform-main", spaceBlocks: true, skipScripts: true, digest: "857c0adda37b906fedcc5e5ae39d15bb636747b74b9c1854bd3adca39e66e1b8" },
     label: "Bella Vista requires a controlled burn permit before burning leaves, limbs or brush, and allows no open burning after sunset",
-    note: "Contact the city before every burn: 479-855-3771. Someone must stay with the fire, with water nearby. Household trash and construction waste are prohibited. A Benton County or city burn ban stops all outdoor fires.",
+    note: "Contact the city before every burn: 479-855-3771. The sunset limit comes from city Ordinance 2021-22. The city's page says fires must be out by dark. Someone must stay with the fire, with water nearby. Household trash and construction waste are prohibited. A Benton County or city burn ban stops all outdoor fires.",
   },
   {
-    // The FAQ names the ordinance in force, so a replacement ordinance changes the page we check.
+    // The FAQ names the ordinance in force and links to it, so a replacement ordinance changes what we check.
     id: "bryant-yard-waste", area: "Saline", scopeNote: "City of Bryant", stack: "City website / HTML and ordinance PDF",
     sourceName: "Bryant Fire Department", sourceUrl: "https://www.bryantar.gov/pages/departments/fire/faq.php",
     officialUrl: "https://www.bryantar.gov/grab/departments/fire/open_burning_ord_2022-29.pdf",
-    review: { kind: "html", selector: ".acc-item", startsWith: "Is open burning allowed", spaceBlocks: true, digest: "6966e99b45fc1d4c03001efec78fa6efc03b8cdaad40ef0451387a28e416179c" },
+    review: { kind: "html", selector: ".acc-item", startsWith: "Is open burning allowed", spaceBlocks: true, links: true, digest: "e9ec5df81f9a617942b7a1aaf7c00c3e0d3e825d3e01ebafce1fecec02838a1f" },
     label: "Bryant limits yard waste burning to November 1 through March 31, except on parcels of 2 acres or more",
     note: "Parcels of 2 acres or more are exempt from the season but not from the other rules. Yard waste fires must be attended and out by sunset. Burning trash is prohibited. A state, county or city burn ban stops burning inside Bryant.",
     additionalRules: [
@@ -123,7 +122,7 @@ const rules: readonly Rule[] = [
     id: "little-rock-permit", area: "Pulaski", scopeNote: "City of Little Rock", stack: "WordPress / HTML",
     sourceName: "Little Rock Fire Department",
     sourceUrl: "https://littlerock.gov/government/city-departments/fire-department/fees-permits/",
-    review: { kind: "html-heading", selector: ".entry-content", heading: "Burn Permits", digest: "35fa070264f9fb71530ea6437c6e6405776bbde8564373f10bb2cd36f7c909ce" },
+    review: { kind: "html", selector: ".entry-content", spaceBlocks: true, skipScripts: true, digest: "4de45a9117da84699d94b2c801bd44c7bdb362178d5f5354cb6fbaa86a705cfa" },
     label: "Little Rock has a burn permit system, but we haven't confirmed the full rule. Ask the fire department before any fire: 501-918-3700",
     note: "The city collects yard waste once a week. North Little Rock is a separate city with its own rules.",
   },
@@ -138,11 +137,13 @@ const rules: readonly Rule[] = [
     note: "Get the permit at the central fire station during business hours. Yard waste fires generally must be 50 feet from structures and attended. A county or city burn ban stops burning. We suggest calling the fire department before each burn: 870-367-5433.",
   },
   {
+    // The page says burning is prohibited. Its exceptions are in the linked ordinance, which gets a new address when the city replaces the file.
     id: "searcy-open-burning", area: "White", scopeNote: "City of Searcy", stack: "Squarespace / HTML",
     sourceName: "Searcy Fire Department", sourceUrl: "https://www.cityofsearcy.org/fire-department",
-    review: { kind: "html", selector: ".sqs-html-content", startsWith: "Searcy Burning Policy", spaceBlocks: true, digest: "c1dee99570dd915f1419f1afc5ef38e1da530a9d7a4adf443afd5a6323e9e879" },
+    officialUrl: "https://static1.squarespace.com/static/605fcc465a2b921a692e4835/t/650c5d1158b74f59a341aaed/1695309073608/2023-30+Ordinance_Amending+portions+of+Searcy+Maintenance+of+Property+Regulations%2C+burn+policy+-+Copy.pdf",
+    review: { kind: "html", selector: ".sqs-html-content", startsWith: "Searcy Burning Policy", spaceBlocks: true, links: true, digest: "80d1cf10cce601c68d7402ea9daa9fc0cbc7eb76738b5de9ae32c0cc01308829" },
     label: "Searcy prohibits burning trash, leaves, limbs and brush, with few exceptions",
-    note: "Bonfires and other exceptions need fire department approval first: 501-279-1066. The only exception without approval is a recreational fire pit or chimenea at least 10 feet from structures and anything that can burn. Check for a burn ban first. The city picks up leaves and limbs: 501-279-1000.",
+    note: "Bonfires and other exceptions need fire department approval first: 501-279-1066. The only exception without approval is a recreational fire pit or chimenea burning untreated wood, propane or natural gas, at least 10 feet from structures and anything that can burn. Check for a burn ban first. The city picks up leaves and limbs: 501-279-1000.",
   },
   {
     id: "texarkana-permit", area: "Miller", scopeNote: "City of Texarkana, Arkansas", stack: "Revize / fee schedule PDF",
@@ -153,11 +154,11 @@ const rules: readonly Rule[] = [
     note: "The fee schedule lists a $200 permit from the Fire Marshal and doesn't say which fires qualify. Texarkana, Texas is a separate city with different rules.",
   },
   {
-    // The list names the burn code in force, so a replacement ordinance changes the page we check.
+    // The list names the burn code in force and links to it, so a new or replacement ordinance changes what we check.
     id: "ward-permission", area: "Lonoke", scopeNote: "City of Ward", stack: "Fire department website / HTML and ordinance PDF",
     sourceName: "Ward Fire Department", sourceUrl: "https://fire.wardarkansas.org/ordinances",
     officialUrl: "https://fire.wardarkansas.org/documents/1549/O-2020-11_Control_of_Open_Burning_-_Adopted.pdf",
-    review: { kind: "html", selector: "li.document-item", startsWith: "City Burn Code", spaceBlocks: true, digest: "a068a9ac227a13e328a3eecc0db400e7427800f816b2529ee0d7f1438648a67a" },
+    review: { kind: "html", selector: "#accordion_docs", spaceBlocks: true, skipScripts: true, links: true, digest: "eda38f5d8c66c7d670a95824de44e33aacae35154a144f1b88f6ce0fcf2350c2" },
     label: "Ward requires fire department permission before burning yard waste. Call first: 501-286-6106",
     note: "Yard waste fires must be 25 feet from structures and attended by an adult. Don't start an open burn when wind is over 10 mph or humidity is under 30%. No open burning during a governor, county or city burn ban.",
   },

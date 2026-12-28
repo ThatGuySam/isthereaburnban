@@ -16,7 +16,7 @@ export const scBeaufortPermit = reviewedLocalCalendar({
     label: "Beaufort prohibits yard debris burning without a Fire Department permit. Permits cover only the first full week of March, April, November and December",
     note: "Permitted burning is limited to 9 a.m. to 6 p.m. Permits: 843-525-7055. Permit holders must also call 843-525-7032 each burn day. The city hauler collects yard waste: 843-757-2722.",
   },
-  review: { kind: "html-blocks", section: "#divTabbedf07b6565-abc1-4d67-b317-8eee04825204 .cpTabPanels", blocks: "#divTabbedf07b6565-abc1-4d67-b317-8eee04825204 .fr-view",
-    digest: "2dbc15e12c8bf7c3426176f489b970ae81fea1d0f9961c87983213ad4c3c809f" },
+  review: { kind: "html", selector: "#divTabbedf07b6565-abc1-4d67-b317-8eee04825204 .cpTabPanels", spaceBlocks: true, skipScripts: true,
+    digest: "296da6a85a446f2b08963739343b524252d365d9d2d459e5ea06da67a8509d39" },
   zone: US_ZONES.Eastern, hour: 10,
 });
