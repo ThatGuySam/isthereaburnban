@@ -134,7 +134,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
     review: { kind: "html", selector: ".field--name-bp-text", spaceBlocks: true, digest: "bd0a85e0b31a73efdba96a1925e51cfe6b0f7db3cc8175a3b721b853dbd4e440" },
     label: "Monticello requires a free fire department permit before burning yard waste",
-    note: "Get the permit at the central fire station during business hours. Yard waste fires generally must be 50 feet from structures and attended. A county or city burn ban stops burning. We suggest calling the fire department before each burn: 870-367-5433.",
+    note: "Get the permit at the central fire station during business hours. Yard waste fires generally must be 50 feet from structures and attended. A county or city burn ban stops burning. The city's posted ordinance text requires permit holders to call the fire department before each burn: 870-367-5433.",
   },
   {
     // The page says burning is prohibited. Its exceptions are in the linked ordinance, which gets a new address when the city replaces the file.

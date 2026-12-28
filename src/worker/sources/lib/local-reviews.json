@@ -30,7 +30,7 @@
   "ar-harrison-permit": ["2026-11-25T00:00:00.000Z", "58cce0a6769fdd96dc00a596f5004d8cd7fc25eeabc7daf84340ea4a9d177498", "ar/fixtures/harrison-permit-2026-11-24.html"],
   "ar-jacksonville-open-burning": ["2026-12-27T15:44:58.000Z", "5f005d3b591f8a854858e656c21a6222edaf83396463022aa6a4b72e63b782af", "ar/fixtures/jacksonville-open-burning-2026-12-27.pdf"],
   "ar-little-rock-permit": ["2026-12-27T16:36:35.000Z", "ac353564e17053ff52a89a403bd70dc46fbc6910eaac3eb6356e09d52cc0ebc7", "ar/fixtures/little-rock-permit-2026-12-27.html"],
-  "ar-monticello-permit": ["2026-12-27T15:45:04.000Z", "71eaea36528fdf20d0d0332450cdf3f345737b4a86426986c1d454f9fe57ca64", "ar/fixtures/monticello-permit-2026-12-27.html"],
+  "ar-monticello-permit": ["2026-12-27T15:45:04.000Z", "ed6c4650e9c3a959ffefb3e899af60df04b435c2506a0b82868f644a52c99424", "ar/fixtures/monticello-permit-2026-12-27.html"],
   "ar-paragould-rule": ["2026-12-12T00:00:00.000Z", "b4b6aadff3496ad8a3efb3250313152ae248307dc3c51075bc68ec45cc1d947f", "ar/fixtures/paragould-rule-2026-12-11.html"],
   "ar-pine-bluff-permit": ["2026-11-25T00:00:00.000Z", "d2a698641767b1a9246936e82524a16c9ddef718b1d7c8d6ac8426aef73c9c09", "ar/fixtures/pine-bluff-permit-2026-11-24.html"],
   "ar-russellville-permit": ["2026-11-25T00:00:00.000Z", "ccc5a48bc58ac9b935babe12e091ee6b93133d8e4e269f59cdbc933628a805b7", "ar/fixtures/russellville-permit-2026-11-24.html"],

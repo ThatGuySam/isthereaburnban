@@ -282,6 +282,9 @@ describe("wording limits from the review", () => {
     expect(text).toContain("The sunset limit comes from city Ordinance 2021-22.");
     expect(text).toContain("The city's page says fires must be out by dark.");
   });
+  test("Monticello says permit holders must call before each burn", async () => {
+    expect(await textOf("ar-monticello-permit")).toContain("requires permit holders to call the fire department before each burn: 870-367-5433.");
+  });
   test("Beebe's February ban is described as past", async () => {
     expect(await textOf("ar-beebe-open-burning")).toContain("In February 2026 a burn ban for Beebe and all of White County stopped all outdoor burning.");
   });
