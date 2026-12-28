@@ -71,6 +71,9 @@ export type ReviewDeclaration = {
   zone?: string;
 };
 
+/** A reviewed rule that no source polls, so its review can only expire or be renewed by hand. */
+export type StandingReview = { id: string; review: ReviewDeclaration };
+
 export type ManualSource = Metadata & {
   mode: "manual";
   cadence: null;

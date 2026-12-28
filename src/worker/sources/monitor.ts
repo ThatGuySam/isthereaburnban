@@ -10,7 +10,7 @@ import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
 import { headDropDeadline, readHeads, type SourceHead } from "./state";
 import { reminderKeys, reviewInventory, reviewPacket } from "./review-inventory";
 import { reviewCovers } from "./statutory-fallback";
-import { isActive, type Source } from "./types";
+import { isActive, type Source, type StandingReview } from "./types";
 
 const expectedCount = (source: Source) => isActive(source)
   ? source.expectedFips?.length ?? (source.mode === "full" ? countiesInState(source.state).length : source.reportingFips?.length ?? null)
@@ -28,7 +28,7 @@ function publicReporting(source: Source, head: SourceHead | undefined, now: numb
   return { dropsAt: Number.isFinite(drops) ? new Date(drops).toISOString() : null, dropped: now >= drops };
 }
 
-export async function pipelineStatus(env: Env, sources: readonly Source[], now = Date.now()) {
+export async function pipelineStatus(env: Env, sources: readonly Source[], now = Date.now(), standing: readonly StandingReview[] = []) {
   const [heads, published, pending, dead, issues] = await Promise.all([
     readHeads(env.DB), readPublication(env.DB),
     env.DB.prepare(`SELECT min(slot) AS oldest FROM (SELECT slot FROM source_jobs UNION ALL SELECT slot FROM snapshot_run)`).first<number>("oldest"),
@@ -41,7 +41,7 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
   const roster = new Map(published?.catalog.sources.map((source) => [source.id, source.counties]));
   const clock = cachedLocalClock();
   return {
-    reviews: reviewInventory(sources, heads, now).map(({ review, ...entry }) => ({ ...entry, ...review })),
+    reviews: reviewInventory(sources, heads, now, standing).map(({ review, ...entry }) => ({ ...entry, ...review })),
     oldestPendingSlot: pending,
     deadLetters: dead.results,
     issues: issues.results,
@@ -81,7 +81,8 @@ const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? 
 const failureClass = (source: Source, head?: SourceHead) =>
   head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
 
-export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number, slot = Math.floor(now / HOUR_MS) * HOUR_MS) {
+export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number, slot = Math.floor(now / HOUR_MS) * HOUR_MS,
+  standing: readonly StandingReview[] = []) {
   const { DB: db } = env;
   const watched = sources.filter((source) => isActive(source) && source.mode === "full").map(({ id }) => id);
   // A source's grace period starts when the monitor first sees it, so a newly deployed source is not overdue before its first slots.
@@ -220,7 +221,7 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     onBackup.sort();
     dropped.sort();
     // Every reviewed backup within 60 days of its due date, failing or not.
-    const due = reviewInventory(sources, heads, now).filter(({ reminder }) => reminder !== null);
+    const due = reviewInventory(sources, heads, now, standing).filter(({ reminder }) => reminder !== null);
     const reviews = reminderKeys(due);
     if (overdue.length || onBackup.length || dropped.length || reviews.length || lastDigest) {
       // Hash the stable list, not the countdown, so an unchanged digest is not resent each day.

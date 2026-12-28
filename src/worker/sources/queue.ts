@@ -8,6 +8,7 @@ import { cachedLocalClock, isDue, READINESS_TIMEOUT_MS } from "./schedule";
 import { advancePublication, currentRun, planPublication } from "./publication";
 import { SOURCES } from "./registry";
 import { pollSource, readHeads } from "./state";
+import { STANDING_REVIEWS } from "./tx/city-rule";
 import { isActive, type ActiveSource, type Source } from "./types";
 
 export type SourceMessage =
@@ -96,7 +97,7 @@ export async function consumeSourceMessage(env: Env, message: SourceMessage, {
   const queue = env.SOURCE_QUEUE;
   if (!queue) throw new Error("Missing SOURCE_QUEUE binding");
   if (message.kind === "monitor") {
-    if (await runSourceMonitor(env, sources, now.getTime(), message.slot)) await queue.send({ kind: "deliver" });
+    if (await runSourceMonitor(env, sources, now.getTime(), message.slot, STANDING_REVIEWS)) await queue.send({ kind: "deliver" });
     return "done";
   }
   if (message.kind === "deliver") {

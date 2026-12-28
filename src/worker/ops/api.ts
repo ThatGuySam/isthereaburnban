@@ -13,6 +13,7 @@ import { snapshotReader } from "../snapshot";
 import { replayDeadLetter } from "../sources/dead-letter";
 import { pipelineStatus } from "../sources/monitor";
 import { SOURCES } from "../sources/registry";
+import { STANDING_REVIEWS } from "../sources/tx/city-rule";
 import { evidenceInEffect } from "../../shared/evidence";
 
 const fips = z.string().regex(/^\d{5}$/).refine((value) => COUNTY_BY_FIPS.has(value));
@@ -161,7 +162,7 @@ export async function opsApi(request: Request, env: Env, url: URL, action: strin
   if (request.method === "GET") {
     if (action === "status") return status(env);
     if (action === "devices") return devices(env, url);
-    if (action === "pipeline") return pipelineStatus(env, SOURCES);
+    if (action === "pipeline") return pipelineStatus(env, SOURCES, Date.now(), STANDING_REVIEWS);
     if (action === "log") return deliveryLog(env, url);
     return;
   }

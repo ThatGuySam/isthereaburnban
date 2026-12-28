@@ -8,6 +8,7 @@ import { COUNTY_BY_FIPS, countyPath } from "./counties";
 import { activeStatus, isScopedBan, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
 import { SOURCES } from "./sources/registry";
+import { texasCityRule } from "./sources/tx/city-rule";
 
 export type City = { id: string; name: string; counties: string[] };
 type Report = CountyReport | ScopedOrder;
@@ -230,5 +231,9 @@ export function cityAnswer(city: City, snapshotFor: (fips: string) => SnapshotDa
     countyAnswer(city, fips, snapshotFor(fips), [...own.values(), ...(ownIn.get(fips) ?? [])], now));
   const status = placeStatus(counties);
   const reports = combine(counties);
+  // Supporting information, added after the answer is settled so it can never change it.
+  const last = reports[reports.length - 1];
+  const stateRule = status === "ban" ? undefined : texasCityRule(last.state, now);
+  if (stateRule) reports[reports.length - 1] = { ...last, others: [...last.others, stateRule] };
   return { status, sentence: headline(city.name, status, reports), reports };
 }

@@ -186,7 +186,7 @@ export type CityReport = ReportSource & {
   sentence: string;
   statusChangedAt?: string | null;
   sourceOutages?: SourceOutage[];
-  others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report"; sentence: string })[];
+  others: (ReportSource & { kind: "also applies" | "might apply" | "outside the city" | "county report" | "state rule"; sentence: string })[];
 };
 
 /** A city's own answer. County rows can be headed by another town's order, so they can't stand in for it. */

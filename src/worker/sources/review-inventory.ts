@@ -1,7 +1,7 @@
 import { reviewExpiry } from "../../shared/evidence";
 import { atLocalTime, shiftDay } from "./lib/dates";
 import type { SourceHead } from "./state";
-import { isActive, type ReviewDeclaration, type Source } from "./types";
+import { isActive, type ReviewDeclaration, type Source, type StandingReview } from "./types";
 
 /**
  * Inventory of every dated human review behind a reviewed fallback, with reminders before it
@@ -97,8 +97,9 @@ function entry(id: string, review: ReviewDeclaration, head: SourceHead | undefin
  * Every reviewed-evidence deadline, whether or not the source is failing. Declared reviews come
  * from the sources; a review seen only in a poll result is listed too so none can expire unseen.
  */
-export function reviewInventory(sources: readonly Source[], heads: Map<string, SourceHead>, now: number): ReviewEntry[] {
-  const entries: ReviewEntry[] = [];
+export function reviewInventory(sources: readonly Source[], heads: Map<string, SourceHead>, now: number, standing: readonly StandingReview[] = []): ReviewEntry[] {
+  // Nothing backs up a standing review, so the rule goes when it expires.
+  const entries = standing.map(({ id, review }): ReviewEntry => ({ ...entry(id, review, undefined, true, now), serving: true, atRisk: true }));
   for (const source of sources) {
     if (!isActive(source)) continue;
     const head = heads.get(source.id);

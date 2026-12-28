@@ -66,6 +66,8 @@ The reviewed areas come from these pages, opened December 26, 2026.
 
 Texas county burn bans normally apply only outside city limits. The state's list gives a yes or no for each county and doesn't say which orders are disaster declarations, so the city page says "normally" and never answers Yes or No from one.
 
+**A state rule shown only on city pages.** `src/worker/sources/tx/city-rule.ts` adds one "State rule" line about household trash to Texas city pages. It is added after the answer is settled, so it can't change it, and it never reaches county pages or the counties API. It keeps the quoted passages, a fixture of the official text and a SHA-256 of the sections it relies on. No source polls it, because the Administrative Code site only works in a browser. The line disappears 90 days after `reviewedAt`, and the daily digest and dashboard count down to that date. To renew it, open the official pages, compare them with the fixture, then move `reviewedAt`.
+
 ### Stack groups
 
 | Inventory stack or shape | Shared helper | Sources and use |
