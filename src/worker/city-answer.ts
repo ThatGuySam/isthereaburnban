@@ -142,6 +142,12 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const addOwnStaleBan = () => {
     if (ownStaleBan) unconfirmed(ownStaleBan, `We can't confirm ${city.name}'s own ban report`);
   };
+  /** Another report can answer while the city's own rule is missing. Say so, or the page reads as if the city had no rule. */
+  const addOwnUnconfirmed = () => {
+    if (!ownActive.length && hasStandingRule(city.id)) {
+      add({ ...mention("might apply", ownReports[0] ?? noCurrentReport(covers), `We can't confirm ${city.name}'s rule right now`), status: "unknown" });
+    }
+  };
   const addOutsideBan = () => {
     if (outside && isBan(outside)) add(mention("outside the city", outside, outsideSentence(outside)));
   };
@@ -162,6 +168,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   }
   if (activeStatus(covers.status) || covers.conflict) {
     addOwn(ownActive);
+    addOwnUnconfirmed();
     addOwnStaleBan();
     addCovering(covering.filter((report) => report !== lead && !(covers.status === "ban" && report.sourceId === covers.sourceId && report.label === covers.label)));
     addMightApply();
