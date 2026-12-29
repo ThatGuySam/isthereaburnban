@@ -445,7 +445,7 @@ const sites: readonly Site[] = [
       digest: "20bf820e68ac83b9c233bf4c196c85dd4ee173a892518bb7da83f1287b632462" },
     label: "Large bonfire and land-clearing permits required",
     scopeNote: "Covered bonfires, land clearing and maintenance in Goochland County",
-    note: "The county requires a permit for very large residential bonfires and for covered land clearing and maintenance burns regardless of pile size. Check the county guidelines for exceptions.",
+    note: "Goochland requires permits for residential bonfires larger than 8 by 8 by 8 feet and all land clearing and maintenance burns. The small-fire exception specifies less than that size. Confirm the exact threshold, location and setbacks with the Fire Marshal. Notify the Sheriff’s Office of the site and time before burning. February 15–April 30, burn only from 4 p.m. to midnight.",
   },
   {
     id: "powhatan", fips: "51145", scope: "county", stack: "CivicPlus PDF / recurring rule",
