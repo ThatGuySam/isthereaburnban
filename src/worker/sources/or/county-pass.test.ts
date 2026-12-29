@@ -23,6 +23,7 @@ import { orCountyRules } from "./local-rules";
 
 const fixture = (file: string) => readFileSync(new URL(`./fixtures/county/${file}`, import.meta.url), "utf8");
 const umatilla = fixture("umatilla-2026-11-25.html");
+const umatillaWind = fixture("umatilla-2026-12-28.html");
 const crook = fixture("crook-2026-11-25.html");
 const multnomah = fixture("multnomah-2026-11-25.html");
 const union = fixture("union-2026-11-25.csv");
@@ -66,6 +67,22 @@ test("Crook's visible Elementor card determines outdoor debris and burn-barrel l
   await expect(parseCrookBurnDay(crook, tomorrow)).rejects.toThrow("stale");
   await expect(parseCrookBurnDay(crook.replaceAll("ae-visibility-hidden", ""), now)).rejects.toThrow("unrecognized");
   await expect(parseCrookBurnDay(crook.replace("Regulated Burn Day", "Pending"), now)).rejects.toThrow("unrecognized");
+});
+
+test("Umatilla reads a day posted on its own line, with or without a reason for closing", async () => {
+  const at = new Date("2026-12-29T00:27:00Z");
+  expect(await parseUmatillaBurnDay(umatillaWind, at)).toMatchObject([
+    { status: "ban", label: "Umatilla County no-burn day", expires: "2026-12-28", sourceUpdated: "2026-12-28T18:59:00.000Z", validUntil: "2026-12-29T08:00:00.000Z" },
+  ]);
+  const reason = /<h2[^>]*><strong>Due to Wind Speeds<\/strong><\/h2>/;
+  expect(await parseUmatillaBurnDay(umatillaWind.replace(reason, ""), at)).toHaveLength(1);
+  const open = umatillaWind.replace("NOT a Burn Day", "a Burn Day");
+  expect(await parseUmatillaBurnDay(open.replace(reason, ""), at)).toMatchObject([{ status: "restricted" }]);
+  // Only a closed day may carry a reason. An open day with one needs a person to read it.
+  await expect(parseUmatillaBurnDay(open, at)).rejects.toThrow("Umatilla");
+  await expect(parseUmatillaBurnDay(umatillaWind.replace("NOT a Burn Day", "Pending"), at)).rejects.toThrow("Umatilla");
+  await expect(parseUmatillaBurnDay(umatillaWind.replace("Monday 12", "Tuesday 12"), at)).rejects.toThrow("weekday");
+  await expect(parseUmatillaBurnDay(umatillaWind, new Date("2026-12-29T08:00:00Z"))).rejects.toThrow("stale");
 });
 
 test("Union County's smoke-line export reports the latest local decision for unincorporated areas", () => {

@@ -5,6 +5,7 @@ The dated decisions are from the November 26, 2026 UTC research session. Several
 | Fixture | Public request | UTC date and time |
 | --- | --- | --- |
 | `umatilla-2026-11-25.html` | GET [Umatilla County burn panel](https://umatillacounty.gov/departments/community-development/agricultural-and-residential-burning) | 2026-11-26 09:48:02 |
+| `umatilla-2026-12-28.html` | GET [Umatilla County burn panel](https://umatillacounty.gov/departments/community-development/agricultural-and-residential-burning) | 2026-12-29 00:27 |
 | `union-2026-11-25.csv` | GET [Union County Smoke Line CSV](https://unioncountyor.gov/smoke/burnlog.csv) | 2026-11-26 09:51:48 |
 | `crook-2026-11-25.html` | GET [Crook County Fire & Rescue](https://crookcountyfireandrescue.com/) | 2026-11-26 09:48:42 |
 | `multnomah-2026-11-25.html` | GET [Multnomah County wood smoke advisory](https://multco.us/info/wood-burning-restrictions) | 2026-11-26 09:48:02 |
