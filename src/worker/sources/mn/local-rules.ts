@@ -218,7 +218,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "11937f2341aa7122946a487d1bebdd17e96ae79b9153f98d18c70acaa3265494", selector: "#post > div", startsWith: "NOTE:" },
     scopeNote: "Covered open burning in McLeod County",
     label: "Daily dispatch notice required for open burning",
-    note: "Call the Sheriff's Office each day before covered open burning and notify it when the fire is completely out. Qualifying recreational fires are exempt from the call. Ask dispatch about temporary restrictions.",
+    note: "In McLeod County, call the Sheriff’s Office before each day’s open burn and again when it’s completely out. Recreational fires are exempt from the call. Check restrictions with the Sheriff’s Office. No burning during county restrictions. Within 50 feet of another person’s home, get the occupant’s verbal or written permission. Watch the fire continuously.",
   },
   {
     id: "mille-lacs-milaca", areas: ["Mille Lacs"], scope: "part", stack: "Municipal Impact / ordinance PDF",
