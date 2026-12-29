@@ -220,6 +220,7 @@ const conditions = {
   "pa-kelly-township-burning": ["sunrise–1 p.m.", "last Saturday", "1/2 inch", "16 or older", "25 feet", "10 feet"],
   "pa-lewistown-burning": ["15 feet", "inspection", "prohibit use in hazardous weather", "fire department supervision"],
   "pa-mahoning-montour-burning": ["public grounds", "excluding holidays", "cooking only", "wood or charcoal", "adult supervision"],
+  "pa-punxsutawney-burning": ["solely for cooking", "regional air quality approval", "borough open-burning permit", "public officer"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

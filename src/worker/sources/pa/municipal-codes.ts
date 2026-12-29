@@ -57,7 +57,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "11592461", sections: ["11592449"],
     digest: "5a27234375b091e35a0cfffac6e273ba901b2d41fce3f1b05027f54449fbef5e",
     label: "Open burning limited by borough ordinance",
-    note: "Punxsutawney Code § 97-5 prohibits open burning including yard waste and domestic refuse. Listed exceptions other than cooking generally require state approval and a borough open-burning permit.",
+    note: "Punxsutawney § 97-5 prohibits open burning, including yard waste and domestic refuse. Except for fires solely for cooking, listed exceptions require state regional air quality approval and a borough open-burning permit. Fires solely for recreation or ceremony must also be set by or under the supervision of a public officer.",
   },
   {
     id: "loyalsock-burning", county: "Lycoming", publisher: "Loyalsock Township",
