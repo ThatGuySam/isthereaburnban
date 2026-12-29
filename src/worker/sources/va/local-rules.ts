@@ -580,7 +580,7 @@ const sites: readonly Site[] = [
       digest: "c238dd18802ee6dc8b24b75223ad8cfc942bd55323ad9a9232a5e074027607aa" },
     label: "Town leaf-burning and land-clearing limits",
     scopeNote: "Town of Appomattox",
-    note: "Chapter 75 limits when residents can burn on-site garden debris, prunings and fallen limbs, and excludes leaf burning from those windows. Covered land-clearing refuse requires a Town Council permit.",
+    note: "Appomattox limits on-site garden debris, shrub prunings and fallen dead limbs to 4 p.m.–midnight the first week of February, March, April and December and the last week of November. These windows exclude leaves and curbside burning. Check setbacks, written consent requirements and any state or county bans. Covered land clearing needs a Town Council permit.",
   },
 ];
 
