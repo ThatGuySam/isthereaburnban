@@ -58,6 +58,24 @@ test("Valley Air publishes eight covered counties and excludes voluntary advisor
   expect(() => valley(new Date("2026-11-26T09:00Z"))).toThrow("no current dated decisions");
 });
 
+test("Placer checks zone boundaries and both dates before publishing hours", async () => {
+  const change = (values) => {
+    const data = JSON.parse(placer.raw);
+    Object.assign(data.features[0].attributes, values);
+    return JSON.stringify(data);
+  };
+  await expect(placer.parse(now, change({ areaDescription: "North Shore except for a closed district" }))).rejects.toThrow();
+  const earlier = Date.parse("2026-11-24T08:00:00Z");
+  await expect(placer.parse(now, change({ statusDateTomorrow: earlier }))).rejects.toThrow();
+  await expect(placer.parse(now, change({ statusDateToday: earlier }))).rejects.toThrow();
+  await expect(placer.parse(now, change({ statusDateToday: earlier, statusDateTomorrow: null, burnStatusTomorrow: "" }))).rejects.toThrow();
+  expect(new URL(placer.source.sourceUrl).searchParams.get("outFields").split(",")).toContain("areaDescription");
+  const next = await placer.parse(new Date("2026-11-26T12:00Z"));
+  expect(next.map(({ status }) => status)).toEqual(Array(6).fill("ban"));
+  const noForecast = change({ statusDateTomorrow: null, burnStatusTomorrow: "" });
+  expect((await placer.parse(now, noForecast)).filter(row => row.status === "ban")).toHaveLength(5);
+});
+
 test("Placer preserves residential zones, local dates and pending versus no-burn codes", async () => {
   const rows = await placer.parse();
   expect(rows.filter(({ expires }) => expires === "2026-11-25")).toHaveLength(3);
