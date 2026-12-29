@@ -560,7 +560,7 @@ const sites: readonly Site[] = [
       digest: "bc3cdbfa93d8e2d17d78deb2ec5b184907bc534a01469bdfa21a4d2b972820aa" },
     label: "Open burning prohibited with exceptions",
     scopeNote: "City of Hampton",
-    note: "City Code section 14-11 generally prohibits open burning and prohibits disposal of waste by burning. Barrel burns and covered land clearing require permits. Small qualifying recreational fires are exempt.",
+    note: "Hampton generally prohibits open burning. Do not burn waste. Barrel burning and covered land clearing require permits. Recreational fires need a permit if the fuel area exceeds 3 feet by 2 feet. After a fire code official orders a fire out, wait at least 24 hours or longer if ordered before relighting.",
   },
   {
     id: "culpeper-town", fips: "51047", scope: "part", stack: "Revize PDF / recurring rule",
