@@ -435,7 +435,7 @@
   "nv-clark-open-burning": ["2026-11-26T00:00:00.000Z", "9320fb0a36b2e58bc0845551936db24e574ad69b2f362bde428bcf3a92191270", "nv/fixtures/county-pass/clark-open-burning.html"],
   "nv-east-fork-burning-permits": ["2026-11-26T00:00:00.000Z", "615a29f4786a516ac42f775bcbf3442a5536bcdf2f5e174119ad4cef58c5fdaf", "nv/fixtures/county-pass/east-fork-permits.html"],
   "nv-elko-district-burning-permits": ["2026-11-26T00:00:00.000Z", "a88d5db615314067ef9bb109978637b0b2009b0081026c8d144a8d5dd0d9bd57", "nv/fixtures/county-pass/elko-permit-policy.pdf"],
-  "nv-ely-open-burning": ["2026-11-26T00:00:00.000Z", "98f074cf6e851be82dcd3a547592d5346df0e8057680e7e700c7c6596212a8eb", "nv/fixtures/county-pass/ely-open-burn-permit.pdf"],
+  "nv-ely-open-burning": ["2026-11-26T00:00:00.000Z", "cf1959ddfec2fb9c449882d703f0d2e260018f8d51b2a167cbbd6a3de54e9455", "nv/fixtures/county-pass/ely-open-burn-permit.pdf"],
   "nv-lincoln-burning-permits": ["2026-11-26T00:00:00.000Z", "8bd49a7a323af1ded1ecfcf87d05f823d1ecca164d1e12f6c5581fa072d0ffe2", "nv/fixtures/county-pass/lincoln-burning-permits.html"],
   "nv-mineral-burning-permits": ["2026-11-26T00:00:00.000Z", "ff4fa7b65037447a554b46e33cdfb539c289fbc52d8dafe9c6fcfbfa7d0f0ffc", "nv/fixtures/county-pass/mineral-burn-permit.html"],
   "nv-named-residential-burning-areas": ["2026-11-26T00:00:00.000Z", "9ab0cc97d2c2c30a75df4f7eef03adf46b3c858e940b497d05e9bd529c7ab729", "nv/fixtures/county-pass/nac-designated-areas.html"],

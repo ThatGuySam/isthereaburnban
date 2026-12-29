@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "nv-ely-open-burning": ["sunrise to noon", "no visible smoke after 1 p.m.", "above 15 mph are forecast", "25 feet", "one weed pile"],
   "ut-wayne-burn-permit-season": ["only when conditions are favorable", "proper clearing index", "prevent escape", "advance notice to Public Safety Dispatch"],
   "ut-salt-lake-city-open-burning": ["3 feet across and 2 feet high", "25 feet", "portable outdoor fireplaces", "15 feet away"],
   "ut-box-elder-burning-permit": ["March 30–May 30", "8 a.m.–6 p.m.", "an hour before sunset", "Sundays", "county fair week"],

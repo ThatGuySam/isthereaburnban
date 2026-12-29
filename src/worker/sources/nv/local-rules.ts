@@ -122,7 +122,7 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://www.cityofelynv.gov/pdf/Forms/Cityofely_openburnpermit.pdf",
     scopeNote: "Covered open burning within Ely city limits",
     label: "Ely Fire Department requires an open-burning permit",
-    note: "The City of Ely permit applies only inside city limits, is valid for the issued dates after inspection, and can be suspended by the Fire Chief.",
+    note: "The City of Ely permit applies only inside city limits after inspection, on the dates issued. The Fire Chief can suspend it. Regular burns run from sunrise to noon, with no visible smoke after 1 p.m. Do not burn if winds above 15 mph are forecast. Stop if winds exceed 15 mph. Keep at least 25 feet from structures and property lines. Attend constantly and burn one weed pile at a time, at most 3 feet across and 2 feet high.",
     fixture: "ely-open-burn-permit.pdf",
     evidence: { kind: "pdf", digest: "caa2940c38cf548beafe5045e78e10e1e6d71932669484c1c2ceac86b87f3d16" },
   },
