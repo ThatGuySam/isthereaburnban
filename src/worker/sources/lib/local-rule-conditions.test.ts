@@ -190,6 +190,7 @@ const conditions = {
   "ny-medina-burning": ["wood only", "15 feet", "barbecue pit", "adult must supervise", "extinguisher or garden hose"],
   "ny-monroe-sanitary-code": ["leaves or lawn and garden debris", "does not qualify as recreation", "excludes Rochester", "local restrictions still apply"],
   "ny-niskayuna-burning": ["No burn barrels", "25 feet", "1 foot above", "seasoned firewood", "Extinguish immediately", "nuisance smoke complaint"],
+  "ny-olean-recreational": ["15 feet", "3 feet in diameter", "2 feet high", "over 18", "Add nothing after 10 p.m."],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

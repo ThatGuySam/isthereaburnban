@@ -47,7 +47,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/33396359",
     officialUrl: "https://ecode360.com/33396359#33396362",
     label: "Olean limits recreational fires",
-    note: "City code requires a small fire in an approved container on a noncombustible surface, with setbacks and adult supervision. No new material may be added after 10 p.m.",
+    note: "Use an approved container on a noncombustible surface, at least 15 feet from structures and combustible material. Keep the pile at most 3 feet in diameter and 2 feet high. Use clean, seasoned firewood. A competent adult over 18 must supervise until the fire is out. Add nothing after 10 p.m. Extinguish before leaving.",
     review: { kind: "html-ecode360", sections: ["33396362", "33396367"],
       digest: "94f7e75969084c7a46c3ad3b7aba6e8ab7758b1c2986fd459fa9ecc97bace6a7" },
   },
