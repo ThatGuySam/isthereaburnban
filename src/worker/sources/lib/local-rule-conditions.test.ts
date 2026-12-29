@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-stafford-local-rule": ["at least 10 days", "4 p.m.–midnight", "adult must stay"],
   "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood"],
   "va-lexington-local-rule": ["private premises", "an attendant", "75 feet", "designated time"],
   "va-goochland-local-rule": ["8 by 8 by 8 feet", "less than that size", "Notify the Sheriff’s Office", "4 p.m. to midnight"],

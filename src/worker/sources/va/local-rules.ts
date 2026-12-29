@@ -528,7 +528,7 @@ const sites: readonly Site[] = [
       digest: "649763317f9f8718f204bb88413774b0cf2eec0b5a2cca2236b551c506eb41eb" },
     label: "Land-clearing permits and burn notification required",
     scopeNote: "Covered burning in Stafford County",
-    note: "County Code sections 12-52 and 12-54 require advance notification for open burning and a permit for land-clearing burns. Land-clearing permits are unavailable during the May through September closure.",
+    note: "Notify Stafford County Emergency Communications before open burning. Apply at least 10 days ahead for a land-clearing permit. No permits May–September. From February 15–April 30, approved burns are limited to 4 p.m.–midnight. A competent adult must stay until out. Check the setback and material limits for the type of fire.",
   },
   {
     id: "winchester", fips: "51840", scope: "part", stack: "Granicus OpenCities PDF / recurring rule",
