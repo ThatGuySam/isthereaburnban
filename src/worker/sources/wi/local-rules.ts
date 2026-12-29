@@ -33,7 +33,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Bayfield", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/12042320#12042339",
     label: "Outdoor burning restricted",
-    note: "Bayfield Code §223-7 generally prohibits outdoor fires. Cooking fires and certain other burns qualify for exceptions. Check with the fire chief before burning under an exception.",
+    note: "Bayfield Code §223-7 generally prohibits outdoor fires. Cooking fires must be contained in a device or structure designed for cooking. Ceremonial campfires and bonfires require prior written approval from the Fire Chief. The Chief can prohibit any fire during hazardous conditions.",
     review: { kind: "html", selector: "[id=\"12042339_content\"]",
       digest: "2ea7844815fc4966c2ac96d12d5047a9dc3dd1ced18091989da6778adca9e036" },
   },
