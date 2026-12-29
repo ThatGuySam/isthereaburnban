@@ -150,7 +150,7 @@ const rules: readonly LocalRule[] = [
       digest: "3f442410bc1e2333ef998341507ba6a8a117ef14adade7a9ca92b3f5154de5ee" },
     label: "Leaf-burning permit required",
     scopeNote: "Platte City",
-    note: "Get the appropriate agency's permit before burning leaves or other covered rubbish. The code separately exempts qualifying recreational fire pits and prohibits burning garbage.",
+    note: "Get a burn permit from the agency with jurisdiction before burning leaves or other covered rubbish. The recreational fire pit exception specifies 25 feet from combustible structures and covers untreated wood, tree branches and logs. No garbage burning.",
   },
   {
     id: "poplar-bluff", fips: ["29023"], stack: "eCode360",

@@ -133,6 +133,7 @@ const conditions = {
   "mo-nevada-local-rule": ["for permission", "7 a.m. to midnight", "15 mph", "25 feet", "6 × 6 × 4", "complaints revoke permission"],
   "mo-ozark-district-local-rule": ["Fremont Hills", "6 a.m.–4 p.m.", "red flag warnings", "drought alerts", "road visibility", "adult must attend"],
   "mo-palmyra-local-rule": ["does not apply in blocks 13, 20, 28, 29, 36, 37, 43 or 67", "8 a.m. and 5 p.m.", "constant attendance"],
+  "mo-platte-city-local-rule": ["25 feet from combustible structures", "untreated wood, tree branches and logs", "No garbage"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
