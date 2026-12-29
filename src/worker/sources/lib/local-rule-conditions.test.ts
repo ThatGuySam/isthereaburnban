@@ -213,6 +213,7 @@ const conditions = {
   "or-columbia-river-fire-permits": ["will not issue permits", "businesses, churches", "building contractors", "multi-dwelling sites", "daily decision"],
   "or-hines-burn-permit": ["before burning", "8 a.m.–5 p.m.", "wind and inversion", "No grass clippings, leaves", "Never leave the fire unattended", "a rake and a shovel"],
   "pa-bedford-borough-burning": ["ban overrides", "15 feet", "50 feet", "No street burning"],
+  "pa-clarion-burning": ["1/2 inch", "noncombustible screen", "Borough Council", "small dried branches"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

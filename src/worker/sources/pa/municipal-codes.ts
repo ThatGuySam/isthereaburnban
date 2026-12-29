@@ -22,7 +22,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "27387108", sections: ["27387109"],
     digest: "2bc6e77820a544fd780910ab8ff6d4a70749e8a30d2c93e0072c2a2dafa67c4c",
     label: "Outdoor burning limited by borough ordinance",
-    note: "Clarion Code § 71-2 generally requires a compliant outdoor fire device and prohibits burning directly on the ground or burning yard waste, except small dried branches used for kindling. It lists exceptions and approval requirements.",
+    note: "Clarion Code § 71-2 generally requires a purpose-built noncombustible device. Wood and fire logs require a noncombustible screen with mesh no larger than 1/2 inch. No ground fires. Yard waste is banned except for small dried branches used as kindling. Ceremonial fires need Borough Council special event approval on the recommendation of the fire chief, police chief and zoning officer.",
   },
   {
     id: "dubois-burning", county: "Clearfield", publisher: "City of DuBois",
