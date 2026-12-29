@@ -129,7 +129,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / adopted fire rules PDF", sourceName: "East Lansing Fire Department",
     sourceUrl: "https://www.cityofeastlansing.com/DocumentCenter/View/674/Fire-Permit-Rules-PDF?bidId=",
     label: "Annual fire permit required in eligible residential zones",
-    note: "East Lansing requires an annual permit for covered contained outdoor fires. Its fire marshal limits permits to eligible residential zones and sets fuel, equipment, wind and clearance requirements.",
+    note: "East Lansing requires an annual permit for contained outdoor fires in R-1 and R-2 zones only. Get landlord permission if the property is not owner-occupied. No fires in winds over 15 mph or during a state fire ban for the area. Keep fire pits more than 25 feet and portable fireplaces more than 15 feet from structures, property lines, driveways, roads and combustibles. Attend continuously and keep water available.",
     review: { kind: "pdf", digest: "c708a156307982efd7051dac8244af0a054cbb22e44986baf3fa06df3843be31" },
   },
   {

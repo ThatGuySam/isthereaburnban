@@ -57,6 +57,7 @@ const conditions = {
   "mi-clark-open-burning": ["calendar year", "on or after May 1", "out by 8 p.m.", "30 feet", "4 by 4", "DNR"],
   "mi-constantine-leaf-burning": ["prohibits burning leaves", "public or private", "October 15 and November 25", "noon through 6 p.m."],
   "mi-dewitt-summer-open-burning": ["14 days", "two acres", "midnight to 6 a.m.", "10 mph", "4 feet across"],
+  "mi-east-lansing-fire-permits": ["R-1 and R-2", "over 15 mph", "state fire ban", "25 feet", "15 feet"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

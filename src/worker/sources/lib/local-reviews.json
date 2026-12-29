@@ -193,7 +193,7 @@
   "mi-crystal-falls-open-burning": ["2026-11-26T00:00:00.000Z", "60e373cee6e7e9eacc793d1a8f70799d248488ec2c6b52556637e85d27ee60b7", "mi/fixtures/local/crystal-falls-open-burning.pdf"],
   "mi-denton-open-ground-burning": ["2026-11-25T00:00:00.000Z", "57d9bc1696faf89dc60b4449e1db7015bfea2ba35d517d5d13f5a5df1ed3b345", "mi/fixtures/county-pass/denton-open-ground-burning.html"],
   "mi-dewitt-summer-open-burning": ["2026-11-26T00:00:00.000Z", "8690134e56eea8bf0ee7d546f71819e8e6e29e9afb906fb45e44c00c53ebeb11", "mi/fixtures/local/dewitt-summer-open-burning.html"],
-  "mi-east-lansing-fire-permits": ["2026-11-25T00:00:00.000Z", "07fed3ed30b675f0cfde29f2b5c09b619a1990a3f75d8f02a754590542a7a532", "mi/fixtures/county-pass/east-lansing-fire-permits.pdf"],
+  "mi-east-lansing-fire-permits": ["2026-11-25T00:00:00.000Z", "e7106efe11e5bea10c3c60b599d6c1b9f640e324a15b72a6befa9424e5bc20a9", "mi/fixtures/county-pass/east-lansing-fire-permits.pdf"],
   "mi-eaton-rapids-township-burning": ["2026-11-26T00:00:00.000Z", "d3a73b4e71118faddeafc0bfe660cad028dfd7f7c434d1227a6c32a3a1319d1c", "mi/fixtures/local/eaton-rapids-township-burning.pdf"],
   "mi-elk-rapids-village-debris": ["2026-11-25T00:00:00.000Z", "99e66d6f14ad446d5cfca0d5b751ec88079e0dbfe51d50754278539b5e1839dd", "mi/fixtures/county-pass/elk-rapids-village-debris.html"],
   "mi-eureka-open-burning": ["2026-11-26T00:00:00.000Z", "cd50094e282f031a346658587e4dfe78f99f9c00f8397dea4e7ac9cc6010afe7", "mi/fixtures/local/eureka-open-burning.pdf"],
