@@ -14,7 +14,7 @@ const DAY_MS = 86_400_000;
 /** Days before the due date at which the digest reminds, in the order they are crossed. */
 export const REVIEW_REMINDER_DAYS = [60, 30, 14, 7] as const;
 export type ReviewReminder = (typeof REVIEW_REMINDER_DAYS)[number] | "overdue";
-const REPO = "https://github.com/ThatGuySam/isthereaburnban/blob/v2-cloudflare/src/worker/sources/";
+const REPO = "https://github.com/ThatGuySam/isthereaburnban/blob/main/src/worker/sources/";
 
 export type ReviewEntry = {
   id: string;
