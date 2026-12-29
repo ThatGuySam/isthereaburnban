@@ -204,7 +204,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Rupert Fire Department", stack: "Municipal HTML",
     sourceUrl: "https://rupert-idaho.com/departments/fire#permits",
     label: "City limits open burning to listed vegetation and conditions",
-    note: "Rupert’s burn permit rules limit open burning to listed vegetation during daylight hours and require separation from buildings, with additional weather limits.",
+    note: "Rupert’s permit covers only leaves, grass, weeds and tree trimmings. Burn only in daylight, more than 50 feet from buildings. No burning on days with air inversions, heavy cloud cover or high humidity. An adult must stay with the fire. Keep a hose with water and a shovel handy. The fire must not pose a health risk or offend neighbors.",
     review: { kind: "html", selector: "#permits",
       digest: "c8ed04d8960e046a26c90995de25565f4629eebf723b4cb430731f80b1ca2707" },
   },

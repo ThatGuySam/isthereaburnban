@@ -161,7 +161,7 @@
   "id-north-blaine-permits": ["2026-11-26T00:00:00.000Z", "e8b48baa95ed266fddef5cd3b5fcd34469089257b9e2fc30603da207d358c142", "id/fixtures/id-north-blaine-permits-2026-11-26.html.gz"],
   "id-payette-city-permits": ["2026-11-26T00:00:00.000Z", "fe5c4b213de756fada82ed41f36d032d61970d1b5e7a3672b47836ef9ce64e52", "id/fixtures/id-payette-city-permits-2026-11-26.html.gz"],
   "id-pocatello-permits": ["2026-12-28T00:00:00.000Z", "750e91588367a403066e024552fd4c2857cf7b08a4482a77bd080229c0a2e793", "id/fixtures/id-pocatello-permits-2026-12-28.html.gz"],
-  "id-rupert-open-burning": ["2026-11-26T00:00:00.000Z", "3b1b2c06bdfac21b0381e4ba7fec84f6f4f7815ae93892f404e07630efb44da9", "id/fixtures/id-rupert-open-burning-2026-11-26.html.gz"],
+  "id-rupert-open-burning": ["2026-11-26T00:00:00.000Z", "a24c1afc2b014c9d59254ef82dfe14874514ff3cdc316969ff8a299eaec50b2e", "id/fixtures/id-rupert-open-burning-2026-11-26.html.gz"],
   "id-sandpoint-open-burning": ["2026-11-26T00:00:00.000Z", "bdd8a211fae93afa0899e354f6806c5f3e2a0a2d2630c2655f3e3ea7a3ec6168", "id/fixtures/id-sandpoint-open-burning-2026-11-26.html.gz"],
   "id-st-maries-permits": ["2026-11-26T00:00:00.000Z", "7d151a2fc6d79661a4ce0b00adb2d73715ef27ed82d7071d14fc88e61090f6c0", "id/fixtures/id-st-maries-permits-2026-11-26.html.gz"],
   "id-teton-burn-permits": ["2026-11-26T00:00:00.000Z", "726e1a95bd2a14d178457ce03522513763c0060637ea0d93876854b350c746ae", "id/fixtures/id-teton-burn-permits-2026-11-26.html.gz"],
