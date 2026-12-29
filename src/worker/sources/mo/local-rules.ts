@@ -70,7 +70,7 @@ const rules: readonly LocalRule[] = [
       digest: "36597f909e0e0c618ec0474896b64fc6176ef7ae0c3b030959533c8d9009bab1" },
     label: "Yard and garden waste burn permit required",
     scopeNote: "City of Lexington",
-    note: "Residents need a Fire Department permit for covered yard and garden waste fires and must extinguish controlled burns by 6 p.m. Permitted campfires and bonfires have separate terms.",
+    note: "Lexington residents need a fire department permit for covered yard and garden waste. Keep flames at most 5 feet high, have a hose and rake and put the fire out by 6 p.m. Campfires or bonfires after 6 p.m. need a site inspection before the permit is issued. Check for a drought ban.",
   },
   {
     id: "aurora", fips: ["29109"], stack: "eCode360",
