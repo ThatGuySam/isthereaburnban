@@ -126,7 +126,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://cityoflisbon.net/2018/08/21/chapter-13-fire-protection-prevention/",
     scopeNote: "Streets, alleys and vacant lots in the City of Lisbon",
     label: "Fire Warden permission required for covered outdoor burning",
-    note: "Lisbon Code §13-204 requires Fire Warden permission to burn covered materials in streets, alleys or vacant lots. The Fire Warden can publish seasonal general permits for qualifying burns.",
+    note: "Lisbon Code §13-204 requires special Fire Warden permission for covered burning in streets, alleys or vacant lots. Use approved screened metal receptacles and follow the warden’s time and weather safeguards. Check for an actual published seasonal permit. That exception requires daylight and constant adult attendance.",
     fixture: "lisbon-fire-warden.html",
     review: { kind: "html", selector: "p", startsWith: "13-204. FIRE IN STREETS OR ALLEYS.",
       digest: "d83c6d3fcb584e0899cfdd9f63367fe7b480f6284416ee87db1d0e3820146c01" },
