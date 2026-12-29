@@ -71,7 +71,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "28668919", sections: ["28668932"],
     digest: "047638fd5f8094eba024fcb7d1a64a48be6dfc41caf5751c752f6dfad9b258a6",
     label: "Outdoor burning limited by borough ordinance",
-    note: "Lewistown Code § 110-32 generally prohibits open fires outdoors. It gives exceptions for certain activities under the Fire Prevention Code, approved and supervised organizational bonfires and specified burning in approved incinerators.",
+    note: "Lewistown Code § 110-32 generally prohibits outdoor open fires. Incinerators for listed materials need location and construction approval, inspection and at least 15 feet from buildings and structures. The fire chief may prohibit use in hazardous weather. Qualifying organizational bonfires require the fire chief’s approval and fire department supervision. Limited Fire Prevention Code exceptions apply.",
   },
   {
     id: "east-stroudsburg-burning", county: "Monroe", publisher: "East Stroudsburg Borough",
