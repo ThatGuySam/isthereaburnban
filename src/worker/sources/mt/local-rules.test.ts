@@ -4,12 +4,10 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
 import { countiesInState } from "../../counties";
-import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { mtDeqFall, parseDeqFall } from "./deq-fall";
 import { mtLocalBurningRules } from "./local-rules";
-import { mtMissoulaSeasons, parseMissoulaSeasons } from "./missoula";
 
 const read = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const now = new Date("2026-11-24T09:25:38Z");
@@ -42,7 +40,6 @@ test("Montana local rules preserve published scope and add only standing restric
   }
   const baseline = [
     { source: mtDeqFall, checked, rows: parseDeqFall(JSON.parse(read("deq-fall-2026-11-24.json").toString()), now) },
-    { source: mtMissoulaSeasons, checked, rows: parseMissoulaSeasons(await extractHtml(read("missoula-2026-11-24.html").toString()), now) },
   ];
   const previous = mergeSources(null, baseline, now).snapshot;
   const { snapshot } = mergeSources(null, [...baseline, ...inputs], now);
@@ -52,7 +49,7 @@ test("Montana local rules preserve published scope and add only standing restric
   expect(countiesInState("MT")
     .filter(({ fips }) => statusFor(snapshot, fips, now.getTime()).status === "unknown")
     .map(({ name }) => name.replace(/ County$/, ""))).toEqual([
-    "Carter", "Daniels", "Liberty", "Meagher", "Sheridan", "Sweet Grass", "Toole", "Treasure", "Wheatland", "Wibaux",
+    "Carter", "Daniels", "Liberty", "Meagher", "Missoula", "Sheridan", "Sweet Grass", "Toole", "Treasure", "Wheatland", "Wibaux",
   ]);
   expect(statusFor(snapshot, "30025", now.getTime()).orders).toEqual(expect.arrayContaining([
     expect.objectContaining({ scopeNote: "Baker Rural Fire District in Fallon County" }),

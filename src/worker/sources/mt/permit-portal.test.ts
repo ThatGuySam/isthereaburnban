@@ -89,7 +89,6 @@ test("blank and past-season winter notices stay unknown as expired publisher rep
     mineral: "blank season notice",
     madison: "(ended 2025, begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
     missoula: "(begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
-    "deer-lodge": "(begins 2026, begins 2026, permit sales 2026, permit sales 2026)",
   };
   for (const [id, detail] of Object.entries(expected)) {
     const { parse, source } = entry(id);
@@ -114,6 +113,38 @@ test("a winter notice whose years match the local season closes seasonal permits
     corrected.replace(" The 2027 burn season will begin on March 1, 2027.", ""),
     corrected.replace("Select a different county", "Activate a permit"),
   ]) await expect(entry("missoula").parse(html, december14)).rejects.toThrow("missing current status");
+});
+
+test("Deer Lodge's current prohibition counts even though its reopening dates name the wrong year", async () => {
+  // Captured December 14, and byte for byte the same on December 29 at 00:27 UTC.
+  const { parse, source } = entry("deer-lodge");
+  const html = live("deer-lodge");
+  const [row, ...extra] = await parse(html, new Date("2026-12-29T00:27:36Z"));
+  expect(extra).toEqual([]);
+  expect(row).toMatchObject({
+    fips: "30023", status: "restricted", scope: "part", label: "County open-burning permit activation prohibited",
+    scopeNote: "County-regulated open burning in Anaconda-Deer Lodge County", since: null, expires: null, validUntil: "2026-12-29T07:00:00.000Z",
+  });
+  expect(row.note).toStartWith("The 2026 burn season has ended. Burning is currently prohibited within the county.");
+  expect(row.note).not.toContain("March 1");
+  expect(await parse(html, new Date("2027-02-28T17:00:00Z"))).toHaveLength(1);
+
+  // Without that exact sentence, or once the ended season is not the latest one, the notice proves nothing.
+  const prohibited = " Burning is currently prohibited within the county.";
+  for (const [changed, day] of [
+    [html.replace(prohibited, ""), "2026-12-29"],
+    [html.replace("The 2026 burn season has ended.", "The 2025 burn season has ended."), "2026-12-29"],
+    [html.replace("The 2026 burn season has ended.", "The current burn season has ended."), "2026-12-29"],
+    [html, "2027-12-05"],
+  ]) {
+    const error = await parse(changed, new Date(`${day}T17:00:00Z`)).catch((reason) => reason);
+    expect(error.message).toStartWith("Expired publisher report: ");
+    expect(classifyFailure(error, source)).toBe("stale-report");
+  }
+  for (const words of [" Burning was prohibited within the county.", prohibited + " Some burning is allowed."]) {
+    await expect(parse(html.replace(prohibited, words), december14)).rejects.toThrow("missing current status");
+  }
+  await expect(parse(html, new Date("2027-03-01T17:00:00Z"))).rejects.toThrow("missing current status");
 });
 
 test("the portal parser rejects mixed statuses, missing sections, county mix-ups and new restriction shapes", async () => {

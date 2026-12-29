@@ -33,7 +33,7 @@ const roster: readonly CountyPermitPage[] = [
     winterMenuNotice: "The burning season is now closed." },
   { code: 2, fips: "30013", portalName: "Cascade", officialUrl: "https://www.cascadecountymt.gov/201/Burn-Permits" },
   { code: 3, fips: "30111", portalName: "Yellowstone", officialUrl: "https://www.yellowstonecountymt.gov/des/BurnPermits/burn.asp" },
-  { code: 4, fips: "30063", portalName: "Missoula", officialUrl: "https://www.missoulacounty.gov/9652" },
+  { code: 4, fips: "30063", portalName: "Missoula", officialUrl: "https://missoulapublichealth.org/environment/air/outdoor-burning/" },
   { code: 5, fips: "30049", portalName: "Lewis and Clark", officialUrl: "https://www.lccountymt.gov/Government/Commission/Burn-Permits" },
   { code: 7, fips: "30029", portalName: "Flathead", officialUrl: "https://flatheadcounty.gov/department-directory/health/environmental-health/burn-permit" },
   { code: 8, fips: "30027", portalName: "Fergus", officialUrl: "https://fergusmt.gov/departments/fire-warden" },
@@ -110,6 +110,9 @@ function staleWinterNotice(county: CountyPermitPage, detail: string) {
  * Read a winter county menu. A recognized season notice whose years match the
  * local season closes the seasonal permit program. A blank notice, or one that
  * names a past season, is an expired publisher report and stays unknown.
+ * One exception: a notice that says the season that just closed "has ended" was
+ * written after it closed. If it also says burning is currently prohibited, that
+ * holds even when the publisher left an old year in its reopening dates.
  */
 async function winterMenuClosure(body: string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction | undefined> {
   const cards = await extractHtmlGrid(body, {
@@ -146,6 +149,11 @@ async function winterMenuClosure(body: string, county: CountyPermitPage, localDa
       }
     }
     if (!begins) return;
+    if (wrong.length && Number(ended[1]) === season && rest.includes(COUNTY_PROHIBITED)) return {
+      label: "County open-burning permit activation prohibited",
+      scopeNote: `County-regulated open burning in ${county.portalName} County`,
+      note: `${first} ${COUNTY_PROHIBITED} ${BURN_SITE_NOTE}`,
+    };
     if (wrong.length) throw staleWinterNotice(county, `names past season years (${wrong.join(", ")}) after the ${season} season`);
   }
   return {
