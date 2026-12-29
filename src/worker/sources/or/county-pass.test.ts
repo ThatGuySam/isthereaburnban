@@ -103,6 +103,15 @@ test("a failed county poll withdraws the last burn hours and keeps a no-burn day
   }
 });
 
+test("Union never combines partial time slots or overrides the decision data with a conflicting opening", () => {
+  for (const fields of [",0,,01,0,", ",0,10,,0,", ",0,1,0,0,", ",0,1,1,0,"]) {
+    expect(() => parseUnionSmokeLine(union.replace(",0,0,1,0,", fields), now)).toThrow("errored");
+  }
+  expect(() => parseUnionSmokeLine(union.replace("BurnMrn=0 BurnAft=1", "BurnMrn=0 BurnAft=0"), now)).toThrow("errored");
+  const friday = union.split("\n").filter((line, i) => i === 0 || line.startsWith("Fri Nov 20")).join("\n");
+  expect(parseUnionSmokeLine(friday, new Date("2026-11-20T19:00Z"))[0].label).toContain("morning burning only");
+});
+
 test("Union County's smoke-line export reports the latest local decision for unincorporated areas", () => {
   expect(parseUnionSmokeLine(union, now)).toMatchObject([{
     fips: "41061", scope: "part", status: "restricted", label: "Union County Smoke Line: afternoon burning only",

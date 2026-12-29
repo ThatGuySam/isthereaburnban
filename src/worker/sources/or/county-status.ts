@@ -124,7 +124,7 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
   if (header?.join(",") !== "Date_Time,Error_Level,Morning_Burn,Afternoon_Burn,UC_Ban,Decision Data" || record?.length !== 6) {
     throw new Error("Union: unrecognized smoke-line history");
   }
-  const [stamp, error, morning, afternoon, closure] = record;
+  const [stamp, error, morning, afternoon, closure, detail] = record;
   const clock = /^([a-z]{3} [a-z]{3}\s+\d{1,2}) (\d{2}:\d{2}:\d{2}) (AM|PM) (PST|PDT) (\d{4})$/i.exec(stamp);
   const date = clock && parseWeekdayDate(`${clock[1]}, ${clock[5]}`);
   const sourceUpdated = clock && date && parseLocalDateTime(`${date} ${clock[2]} ${clock[3]}`, zone);
@@ -133,7 +133,8 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
     throw new Error("Union: no current smoke-line decision");
   }
   const decision = morning + afternoon;
-  if (error !== "0" || !/^[01]{2}$/.test(decision) || !/^[01]$/.test(closure) || (closure === "1" && decision !== "00")) {
+  if (error !== "0" || ![morning, afternoon, closure].every((value) => /^[01]$/.test(value)) ||
+      (decision !== "00" && (closure === "1" || !detail.startsWith(`BurnMrn=${morning} BurnAft=${afternoon} | `)))) {
     throw new Error("Union: unrecognized or errored smoke-line decision");
   }
   const morningOnly = decision === "10";
