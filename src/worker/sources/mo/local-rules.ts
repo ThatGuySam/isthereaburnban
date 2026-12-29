@@ -410,7 +410,7 @@ const rules: readonly LocalRule[] = [
       digest: "3bf6f6dfc406bd0ae593ca98e0405c08b3417c77cc6e2069790721b1a41ec91e" },
     label: "Seasonal residential yard-waste burning limits",
     scopeNote: "City of Fredericktown",
-    note: "The city generally limits residential leaf and yard-waste fires to 10 a.m. through 6 p.m. from March 1 through April 30 and October 15 through December 15. The Fire Chief may authorize exceptions.",
+    note: "Residential leaf and yard-waste fires are generally limited to 10 a.m.–6 p.m., March 1–April 30 and October 15–December 15, unless otherwise authorized by the Fire Chief or designee. Yard waste includes tree limbs only up to 1 inch in diameter. Trees and stumps cannot be burned without the Chief’s safeguards. No fires on paved public streets or sidewalks. Commercial lots require a Missouri DNR permit.",
   },
   {
     id: "palmyra", fips: ["29127"], stack: "eCode360",

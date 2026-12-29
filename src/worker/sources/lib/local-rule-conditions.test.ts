@@ -119,6 +119,7 @@ const conditions = {
   "mo-canton-local-rule": ["R-V Fire Protection District", "Mayor or City Clerk", "Missouri Air Conservation Commission", "Executive Secretary"],
   "mo-cape-girardeau-local-rule": ["on no-burn days", "9 a.m.–5 p.m.", "10 × 10 × 5", "Missouri DNR permit", "only for the day"],
   "mo-carrollton-local-rule": ["daylight through dusk", "written permit", "25 feet", "5 × 5 × 5", "adult must attend", "Missouri DNR and town"],
+  "mo-fredericktown-local-rule": ["1 inch in diameter", "Trees and stumps", "Commercial lots", "Missouri DNR permit", "March 1–April 30", "October 15–December 15"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
