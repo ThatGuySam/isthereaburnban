@@ -38,7 +38,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/46244400",
     areas: [["Asotin", "City of Asotin"]],
     label: "Asotin limits controlled outdoor burning",
-    note: "Asotin limits covered controlled burning to April 1 through May 31 and October 15 through December 15, from 9 a.m. to 4 p.m. The fire chief can withhold permission. Small recreational fires and agricultural burning have separate rules.",
+    note: "Asotin limits covered controlled burning to April 1–May 31 and October 15–December 15. Start no earlier than 9 a.m. Put out all embers by 4 p.m. Keep at least 50 feet from buildings, structures and combustibles. Limit fires to 4 by 4 by 3 feet. Stay until out with water or equipment ready. Confirm fire chief, weather and air-quality restrictions. Campfire and farm rules differ.",
     review: { kind: "html-ecode360", sections: ["46244400","46244412"],
       digest: "444fd3037ee4ba596150e4261ec04d8670fa149b48347b053b8ac171efe1a8bc" },
   },
