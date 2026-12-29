@@ -100,7 +100,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Google Sites / HTML", sourceName: "Galien Township Fire Department",
     sourceUrl: "https://www.galientownship.org/fire-department/burn-permit",
     label: "Township approval required for covered fires",
-    note: "Galien Township requires an approved permit before covered burning. Small recreational fires have an exception, and the Village of Galien has separate rules.",
+    note: "Galien Township says an approved township burn permit is required before any burn. Confirm any exception with the township before lighting a recreational fire. Check separately for the Village of Galien.",
     review: { kind: "html", selector: "p", startsWith: "-An approved Township Burn Permit",
       digest: "3263ec7f79a573497e6f23ab0c965186074a0265f626a2fa65b1fc02bb171b29" },
   },
