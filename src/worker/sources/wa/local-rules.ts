@@ -90,7 +90,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://clark.wa.gov/community-development/outdoor-burning",
     areas: [["Clark", "Unincorporated Clark County"]],
     label: "Permit required for covered debris burning",
-    note: "In areas where yard debris and land clearing burns are allowed, Clark County requires a permit. Large piles and land clearing require a separate application and inspection.",
+    note: "Clark County requires permits for yard debris and land clearing where burning is allowed. Its guidance warns against summer burning because of high fire danger. Do not burn in summer without confirming dates and permission with the county. Check the separate application and inspection requirements for large piles and land clearing.",
     review: { kind: "html", selector: "p", startsWith: "Permits are required for burning yard debris and land clearing",
       digest: "c2da28fbcd7819b4bd36d06022a2482fcde1b8e8b9f1fab4717b677806147de6" },
   },

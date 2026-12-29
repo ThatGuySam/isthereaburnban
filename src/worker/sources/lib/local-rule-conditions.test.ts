@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wa-clark-outdoor-permits": ["Do not burn in summer", "confirming dates and permission"],
   "va-wintergreen-local-rule": ["without exception", "campfires", "almost all in-ground pits", "A screen alone"],
   "va-waynesboro-local-rule": ["10 working days", "5 by 5 by 5 feet", "300 feet", "October 15–December 15", "even with a permit"],
   "va-suffolk-local-rule": ["before 4 p.m.", "including recreational fires", "5 by 5 feet", "more than 25 feet", "Bonfires need a permit"],
