@@ -500,7 +500,7 @@ const rules: readonly LocalRule[] = [
       digest: "1f1aef0fd78a206272dd5a703860f52c9833ab63725bcd99baf65c1202862560" },
     label: "Seasonal yard-waste burning limits",
     scopeNote: "City of Kennett",
-    note: "The city requires Fire Department permission outside October through December for covered on-site yard-waste burning. Weather limits apply year-round, and fires must be out by sundown.",
+    note: "For yard waste generated on site, get Fire Department permission before burning outside October–December. Year-round, no burning at night, in extremely dry conditions or when wind exceeds 7 mph. Extinguish completely by sundown. Someone over 18 must be present. Check for temporary bans first.",
   },
   {
     id: "mound-city", fips: ["29087"], stack: "eCode360",
