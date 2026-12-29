@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-oshkosh-outdoor-burning": ["screens and covers", "15 feet", "lot lines", "responsible adult", "completely out"],
   "wi-monroe-city-burn-permit": ["clean wood", "halt open burning for weather", "suspend permits already issued"],
   "wi-menominee-nation-burn-permit": ["solely for personal warmth", "out before leaving"],
   "wi-grantsburg-burning-rule": ["adult within 50 feet", "clean wood only", "4 feet across", "at least 25 feet", "out by midnight"],

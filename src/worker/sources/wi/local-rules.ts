@@ -429,7 +429,7 @@ const rules: readonly Rule[] = [
     sourceName: "Oshkosh Fire Department", stack: "ASP.NET / HTML",
     sourceUrl: "https://www.oshkoshwi.gov/fire/RiskReduction/Outdoor_Burning_Rules.aspx",
     label: "Campfires and outdoor fireplace fuels restricted",
-    note: "Campfires are limited to approved campgrounds, and Oshkosh reports it has none. Qualifying commercial outdoor fireplaces may burn dry wood, with yard waste prohibited.",
+    note: "Campfires require approved campgrounds. Oshkosh reports none. Use only a commercially made outdoor fireplace with screens and covers in place, more than 15 feet from buildings, combustibles, lot lines, wood decks, porches and patios. Burn only dry wood, never yard waste. Keep extinguishing equipment ready. A responsible adult must supervise until the fire is completely out.",
     review: { kind: "html", selector: "#main-content-body",
       digest: "a0dae7c2ad63dab69aa6c2a7c47534ffc1a4f431881bf5f4f5f8118355aa9ab9" },
   },
