@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { statusFor } from "../../lookup";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -60,6 +61,37 @@ test("Colorado's published decisions preserve municipal, district, and air-quali
   expect(end["08069"].status).toBe("restricted");
   const stale = mergeSources(null, inputs, new Date("2026-11-25T07:07:01Z")).snapshot.counties;
   expect(Object.values(stale).every(({ status }) => status === "unknown")).toBe(true);
+});
+
+test("failed sheriff and district checks retire negative claims without lifting a current fire restriction", async () => {
+  const later = new Date(+now + 3_600_000);
+  const expired = new Date(+now + 24 * 3_600_000);
+  const districtClear = estes.replace(/Stage 1\s+Restrictions/, "No Current Restrictions");
+  const reports = [
+    ...fixtures.filter(([source]) => source !== coDenverAir),
+    [coEstesFire, async () => parseEstesFire(await extractHtml(districtClear, { links: true }), now)],
+  ];
+  let negativeReports = 0;
+  for (const [source, parse] of reports) {
+    const rows = await parse();
+    const { fips, status } = rows[0];
+    const first = { source, rows, checked, staleMs: source.staleMs };
+    const { snapshot } = mergeSources(null, [first], now);
+    expect(statusFor(snapshot, fips, +now).orders[0].label).toBe(rows[0].label);
+    const failed = { ...first, checked: later.toISOString(), lastGood: checked, failedSince: later.toISOString(), error: "unreadable" };
+    const view = statusFor(mergeSources(snapshot, [failed], later).snapshot, fips, +later);
+    if (status === "restricted") {
+      expect(view.status).toBe("restricted");
+      continue;
+    }
+    negativeReports++;
+    for (const answer of [view, statusFor(snapshot, fips, +expired)]) {
+      expect(answer.status).toBe("unknown");
+      expect(answer.orders ?? []).toHaveLength(0);
+      expect(answer.note ?? "").not.toMatch(/lifted|lists no/i);
+    }
+  }
+  expect(negativeReports).toBe(6);
 });
 
 test("Douglas and El Paso require the current county block and reject misleading education text", async () => {

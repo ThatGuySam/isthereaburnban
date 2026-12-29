@@ -45,6 +45,9 @@ function countyReport(publisher: Publisher, name: string, now: Date, decision: D
     state: "CO", scope: "part", county: county.name, fips: county.fips, sourceId: publisher.id,
     sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl, officialUrl: publisher.officialUrl,
     checked: now.toISOString(), expires: null, ...decision,
+    // Only the current order label may say the agency lifted a restriction.
+    // An unknown county's explanatory note can outlive this check.
+    ...(decision.status === "unknown" && { openToday: true as const }),
   }];
 }
 
@@ -68,7 +71,7 @@ export async function parseDouglasFire(data: unknown, now: Date): Promise<County
     status: lifted ? "unknown" : stage === "2" ? "ban" : "restricted",
     label: lifted ? `Sheriff lifted Stage ${stage}` : `Stage ${stage} fire restrictions`,
     note: lifted
-      ? "The sheriff’s status page reports that its order was lifted. Check your local fire authority and land manager for rules at the burn location."
+      ? "Check the sheriff, your local fire authority and land manager for rules at the burn location."
       : "Check the sheriff’s order for the activities it covers and any exceptions.",
     sourceUpdated: updated, since: null,
   });
@@ -92,7 +95,7 @@ export async function parseElPasoFire(data: unknown, now: Date): Promise<CountyS
     scopeNote: "Sheriff fire restrictions in unincorporated El Paso County",
     status: clear ? "unknown" : stageTwo ? "ban" : "restricted",
     label: clear ? "No current El Paso County Sheriff restrictions" : `Stage ${stageTwo ? "2" : "1"} fire restrictions`,
-    note: clear ? "The sheriff lists no current restrictions for the unincorporated area. Open burn permits and local rules still apply."
+    note: clear ? "Check the sheriff’s current order, open burn permits and local rules for unincorporated El Paso County."
       : "See the sheriff’s Fire Information page for activity limits, exceptions and open burn permits.",
     sourceUpdated: modified, since: null,
   });
@@ -115,7 +118,7 @@ export function parseBoulderFire({ blocks }: HtmlParts, now: Date): CountyStatus
     scopeNote: "Seasonal fire orders in unincorporated Boulder County",
     status: clear ? "unknown" : stage === "2" ? "ban" : "restricted",
     label: clear ? "No current Boulder County seasonal fire restrictions" : `Stage ${stage} seasonal fire restrictions`,
-    note: clear ? "The county lists no seasonal fire order for its unincorporated areas. Weather-triggered open-fire restrictions and permit rules still apply."
+    note: clear ? "Check the county’s current seasonal order, weather-triggered open-fire restrictions and permit rules."
       : "Check the county’s current order and burn permit page for activities covered and weather-triggered restrictions.",
     sourceUpdated: null, since: null,
   });
@@ -141,7 +144,7 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
     status: stage === "2" ? "ban" : stage === "1" ? "restricted" : "unknown",
     label: stage ? `Stage ${stage} fire restrictions` : "No current Arapahoe County Sheriff burn ban",
     note: stage ? "The sheriff lists fire restrictions for the unincorporated area. Check the current order for exceptions."
-      : "The sheriff lifted the county's ban. Fire districts and municipalities can have separate orders, and permits may still be required.",
+      : "Check the sheriff’s current status. Fire districts and municipalities can have separate orders, and permits may still be required.",
     sourceUpdated: null, since: stage ? effective : null,
   });
 }
@@ -194,7 +197,7 @@ export function parseLarimerFire(data: unknown, now: Date): CountyStatus[] {
   return countyReport(LARIMER, "Larimer", now, {
     scopeNote: "Larimer County orders for unincorporated areas",
     status: "unknown", label: "No current Larimer County fire restrictions",
-    note: "Larimer Aegis lists no county restrictions at any elevation. Fire districts, municipalities and federal land managers can have separate orders.",
+    note: "Check Larimer Aegis for the current restrictions at your elevation. Fire districts, municipalities and federal land managers can have separate orders.",
     sourceUpdated: updated, since: null,
   });
 }
