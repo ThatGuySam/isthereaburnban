@@ -300,7 +300,7 @@ const rules: readonly LocalRule[] = [
       digest: "7cd5dc6fa8b2d0e9bd0462a1a9e7f13b04b2f9895cb202a29651263f5bd7ea41" },
     label: "Vegetative-debris burning limits",
     scopeNote: "Battlefield Fire Protection District",
-    note: "District guidance for covered open burns requires daily notice, a minimum distance from neighboring occupied buildings and burning only from 6 a.m. until 4 p.m.",
+    note: "Outside Battlefield city limits, the district cites a 200-yard minimum from all neighboring occupied structures. Check separate city rules inside the city. Notify the local fire department each burn day. No burning before 6 a.m. Fires must be completely out by 4 p.m. The district does not issue open burning permits.",
   },
   {
     id: "independence", fips: ["29095"], stack: "Drupal",
