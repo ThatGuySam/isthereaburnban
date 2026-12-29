@@ -190,7 +190,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4591f7d41c0c7df34faea3bd116bad587f04374a6e86d19a6c6a00626fee9a18" },
     label: "Open burning generally prohibited and special events require a permit",
     scopeNote: "Port Royal Borough",
-    note: "Port Royal Code Chapter 7, Part 1 generally prohibits open burning. It allows qualifying cooking and recreational fires on private residential property and requires a permit for covered special events.",
+    note: "Port Royal generally prohibits open burning. The private residential cooking and recreation exceptions are limited to 8 a.m. through midnight and subject to burn bans. An adult must stay until the fire is out. Keep recreational appliances at least 10 feet from buildings and structures. Metal pits may be at most 3 feet across. The borough must receive special-event applications and fees at least 30 days ahead.",
   },
 ];
 
