@@ -719,7 +719,7 @@
   "wi-grantsburg-burning-rule": ["2026-11-25T00:00:00.000Z", "081fd1f50de6afb3feeb42e58512b35b7b744680790c99c6f5bc20c84aa30657", "wi/fixtures/local/grantsburg-burning-rule.html"],
   "wi-green-bay-open-fire-rule": ["2026-11-25T00:00:00.000Z", "f03bd486c9e9183f7720eafc34efdf53ea91e4e89673f78c95251cd0a01e9628", "wi/fixtures/local/green-bay-open-fire-rule.pdf"],
   "wi-hayward-outdoor-burning-rule": ["2026-11-25T00:00:00.000Z", "5b63a98d66dc35f3fca2f24d58cb105584cd52fbebf7292daa7326751e6a8eef", "wi/fixtures/local/hayward-outdoor-burning-rule.pdf"],
-  "wi-janesville-town-burn-permit": ["2026-11-25T00:00:00.000Z", "cfd64f0340a5e0550215a700284f3d0dc2dff73eeec8edbaa26ea6f89ee85d65", "wi/fixtures/local/janesville-town-burn-permit.html"],
+  "wi-janesville-town-burn-permit": ["2026-11-25T00:00:00.000Z", "5457aeb53df041e20ac37e02521c130bd063c4081ed3064004e549b313a3ff8b", "wi/fixtures/local/janesville-town-burn-permit.html"],
   "wi-kewaunee-outdoor-burning-rule": ["2026-11-25T00:00:00.000Z", "7d26a748656389cd82beb67866a605ab9efae4947bc0cbdac23424afa77d8d85", "wi/fixtures/local/kewaunee-outdoor-burning-rule.pdf"],
   "wi-ladysmith-burn-permit": ["2026-11-25T00:00:00.000Z", "cfa54e3d77e9be9c6fd1e4620158b8fda5d30c73c7707b917d21ef77c4eb0e98", "wi/fixtures/local/ladysmith-burn-permit.html"],
   "wi-lake-geneva-burning-rule": ["2026-11-25T00:00:00.000Z", "0b74607316643fa5a45f25072deec62e6170f987a60e9237761f907fd141dcec", "wi/fixtures/local/lake-geneva-burning-rule.html"],

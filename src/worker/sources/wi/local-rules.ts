@@ -366,7 +366,7 @@ const rules: readonly Rule[] = [
     sourceName: "Town of Janesville", stack: "Juniper / HTML",
     sourceUrl: "https://townofjanesville.org/frequently-asked-questions/",
     label: "Permit required for covered outdoor area burns",
-    note: "The Town of Janesville requires a permit for a covered fire intended to spread over an area larger than 25 square feet. The town lists an exception for qualified professional operators.",
+    note: "Town of Janesville requires a permit for intentionally set fires meant to spread outward for fuel over more than 25 square feet. The exception requires a professional company trained and insured for this activity to conduct, control and supervise the burn.",
     review: { kind: "html", selector: "#collapse-Accordion-58bca30e3ff00-58bca30e3ff00-6a0e88f8a9fe1-5",
       digest: "5332b87f2540a0e4779d8420304b341039ad53da2e1820bb0d1fa54b3f959bc1" },
   },
