@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "tx-copperas-cove-open-burning": ["No recreational fires", "objectionable or unsafe", "approved, screened containers", "3 feet across and 2 feet high"],
   "nd-lisbon-fire-warden": ["approved screened metal receptacles", "time and weather", "daylight and constant adult attendance"],
   "mo-stockton-local-rule": ["at least one adult over 18", "6 a.m.–9 p.m."],
   "mo-new-london-local-rule": ["completely out by 6 p.m.", "15 feet", "24 feet across and 6 feet high", "age 16 or older"],
