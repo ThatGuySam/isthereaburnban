@@ -403,7 +403,7 @@
   "nd-williston-open-burning": ["2026-11-26T00:00:00.000Z", "e006c0029d965be3ffeaaed5adcc5390ce8ad2ee0f64aa6cae596cbaa6966c5e", "nd/fixtures/county-pass/williston-open-burning.html"],
   "nh-claremont-burn-zone-rule": ["2026-11-26T00:00:00.000Z", "2520b838dcd9f04fcdd5e93fa2f7fbe90d20bb13125566a86a65312930998a45", "nh/fixtures/claremont-burn-zone-rule-2026-11-26.html"],
   "nh-concord-setback-rule": ["2026-11-26T00:00:00.000Z", "6d0476fab9d62935c2f864ed02c48fb8c36d2e5ef353cb78c3976ad2a67c079b", "nh/fixtures/concord-setback-rule-2026-11-26.html"],
-  "nh-gorham-permit-rule": ["2026-11-26T00:00:00.000Z", "3e061d05622cd5cecfc33341e5cfbabfaf8c265ecc64252cef243d55a20d7710", "nh/fixtures/gorham-permit-rule-2026-11-26.html"],
+  "nh-gorham-permit-rule": ["2026-11-26T00:00:00.000Z", "d0d09a6c94f2c90a7067db10eb64b756051c9589ccdfffccc8928abe4da127bf", "nh/fixtures/gorham-permit-rule-2026-11-26.html"],
   "nh-hanover-snow-rule": ["2026-11-26T00:00:00.000Z", "cde21aa3edab736e1caf7b58de93eb298de96bf7bbbfa92ad196d1717336df7c", "nh/fixtures/hanover-snow-rule-2026-11-26.html"],
   "nh-laconia-permit-rule": ["2026-11-26T00:00:00.000Z", "6a8aaf71b9d0c675299c9a049a51e3ac767a27f2eee51c7bbb164a6222157b0e", "nh/fixtures/laconia-permit-rule-2026-11-26.html"],
   "nh-madison-permit-rule": ["2026-11-26T00:00:00.000Z", "41be736230b6ab93e7af74126c46cd78468323eba421797c572f3565531a895c", "nh/fixtures/madison-permit-rule-2026-11-26.html"],

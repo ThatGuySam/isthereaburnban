@@ -159,6 +159,7 @@ const conditions = {
   "mt-rule-northern-cheyenne-permit": ["under 4 feet", "under 3 feet", "two working days", "at least one hour", "regular business hours"],
   "nd-forman-fire-permits": ["25 feet", "written Fire Chief permit", "approved metal receptacle", "time and weather", "extinguish all embers", "wet down hot ashes"],
   "nd-mandan-open-burning": ["manufacturer instructions", "15 feet", "conflicting metric value", "one- and two-family", "Confirm the required distance"],
+  "nh-gorham-permit-rule": ["No burning on red flag days", "no snow cover", "beginning of each year"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

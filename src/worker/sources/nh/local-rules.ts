@@ -56,7 +56,7 @@ const rules: LocalRule[] = [
     sourceName: "Town of Gorham Emergency Services", stack: "TownCloud / HTML",
     url: "https://www.gorhamnh.gov/pages/emergency-services",
     label: "Gorham annual outdoor fire permits",
-    note: "An outdoor fire permit is required where the ground lacks snow cover. The town says annual permits must be renewed at the beginning of the year.",
+    note: "No burning on red flag days. Check the Fire Department’s notices. Where there is no snow cover, get an open burn permit before starting any outdoor fire. Renew annual permits at the beginning of each year.",
     review: {
       kind: "html", selector: "p", startsWith: "In areas without snow cover, an open burn permit is required",
       digest: "d385f321fc87f00177eef20489f2754ae2e0e0d5e8d05992a46c56f7363a75cd",
