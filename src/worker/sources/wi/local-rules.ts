@@ -505,7 +505,7 @@ const rules: readonly Rule[] = [
     sourceName: "Town of Spring Brook", stack: "WordPress / town ordinance PDF",
     sourceUrl: "https://spring-brook.org/springbrook/wp-content/uploads/2020/01/Ordinance_BurningPermit.pdf",
     label: "Contact fire department and dispatch before burning",
-    note: "Spring Brook Ordinance 2009-2 requires year-round notice to the fire department permit agent and Dunn County Dispatch before covered open burning. Compliant campfires are exempt.",
+    note: "Spring Brook requires year-round contact before covered burning. Contact the fire department permit agent first, then Dunn County Dispatch. A permit covers one fire on its issue date, starting no earlier than 6 a.m., and requires constant attendance. The ordinance gives conflicting end times. Confirm hours before lighting. Compliant campfires are permit-exempt. Confirm notice requirements separately.",
     review: { kind: "pdf", digest: "0ee9bb35abd28dad8bc80e57bb873805e7c2632a88a6da8ad7ea7ab2cc3883f1" },
   },
   {
