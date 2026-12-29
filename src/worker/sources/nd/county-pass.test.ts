@@ -128,6 +128,22 @@ test("reviewed local rules are recurring, scoped and require current reviewed wo
   await expect(fargo.parse(new Response(bonfires.replace("require a permit", "recommend a permit")), now)).rejects.toThrow("changed");
 });
 
+test("Turtle Mountain permits cannot override a ban, Red Flag Warning or unsafe fire forecast", async () => {
+  const tribal = ndLocalBurningRules.find(({ source }) => source.id === "nd-turtle-mountain-permits");
+  const law = fixture(tribal.fixture).toString();
+  const parse = (body) => tribal.parse(new Response(body), new Date("2027-01-01T17:00:00Z"));
+  const [row] = await parse(law);
+  expect(row).toMatchObject({
+    fips: "38079", status: "restricted", scope: "part", standing: true,
+    scopeNote: "Turtle Mountain Band of Chippewa Indians jurisdiction in Rolette County",
+  });
+  expect(row.note).toContain("Permit holders must not ignite a fire on burn ban days");
+  expect(row.note).toContain("Red Flag Warning");
+  expect(row.note).toContain("too risky or extreme");
+  await expect(parse(law.replace("Red Flag Warning", "weather advisory"))).rejects.toThrow("changed");
+  await expect(parse("<h1>Law library unavailable</h1>")).rejects.toThrow("Expected one reviewed HTML rule region");
+});
+
 test("ND county pass replay adds only scoped restrictions to previously unknown counties", async () => {
   const state = { source: ndDesRestrictions, rows: parseNdRestrictions(declarations, ratings, now), checked };
   const locals = await Promise.all([...bulletinFixtures, ...standingFixtures].map(async ({ source, parse }) => {
