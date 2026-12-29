@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-hanover-local-rule": ["urban service area", "R-1 through R-6 and RS", "Fire Marshal approval"],
   "va-hampton-local-rule": ["3 feet by 2 feet", "at least 24 hours", "longer if ordered"],
   "va-fairfax-local-rule": ["May through September", "owner permission", "3 feet across", "25 feet", "AQI exceeds 150", "even with a permit"],
   "va-appomattox-town-local-rule": ["4 p.m.–midnight", "first week of February", "last week of November", "curbside"],
@@ -124,6 +125,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
         expect(rows.length).toBeGreaterThan(0);
         for (const row of rows) {
           expect(row.status).toBe("restricted");
+          if (id === "va-hanover-local-rule") expect(row.scopeNote).toBe("Hanover County urban service area, listed residential zones and the Town of Ashland");
           for (const phrase of phrases) expect(row.note).toContain(phrase);
         }
       }

@@ -59,8 +59,8 @@ const sites: readonly Site[] = [
     review: { kind: "html", selector: "#divEditor33f711ac-a08c-4f1b-b5b1-7f1c39bb69bb .fr-view",
       digest: "4e189175d56e63b163d3a2c7d4845af935495d635051dfdf972ac278127cb627" },
     label: "Zoned areas have standing burn limits",
-    scopeNote: "Hanover County residential zones and the Suburban Service Area",
-    note: "The county restricts covered open burning year-round in designated residential zones and the Suburban Service Area. Check the county maps and approval requirements. The Town of Ashland has separate limits. Small qualifying recreational fires are exempt.",
+    scopeNote: "Hanover County urban service area, listed residential zones and the Town of Ashland",
+    note: "Hanover County restricts open burning year-round in the urban service area, in R-1 through R-6 and RS zones, and in Ashland. Residents in those zones need Fire Marshal approval. Check the county parcel map, Ashland’s ordinance and seasonal limits. Qualifying recreational fires have separate rules.",
   },
   {
     id: "hanover-fall", fips: "51085", scope: "part", stack: "CivicPlus / recurring rule",
