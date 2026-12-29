@@ -119,7 +119,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / HTML", sourceName: "Cheboygan Fire Department",
     sourceUrl: "https://www.cheboygan.org/departments/fire-department/",
     label: "City permit required for covered open burning",
-    note: "Cheboygan requires a permit for covered open burning, including small piles of brush, grass or leaves. Check the city for separate recreational and cooking exceptions.",
+    note: "Cheboygan requires business and residential property owners to get a city permit before any open burning. This includes small piles of brush, grass or leaves and burning in barrels. Confirm any exception directly with the city.",
     review: { kind: "html", selector: "p", startsWith: "Burning Permits:",
       digest: "0682f576a0f9b07f65d651d6ef7ba1a277cbd912c6265a579fd200351cbbde1f" },
   },
