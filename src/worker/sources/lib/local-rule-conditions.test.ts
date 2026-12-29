@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-william-and-mary-local-rule": ["in writing", "7 business days", "more than 25 feet", "fire extinguisher training"],
   "va-stafford-local-rule": ["at least 10 days", "4 p.m.–midnight", "adult must stay"],
   "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood"],
   "va-lexington-local-rule": ["private premises", "an attendant", "75 feet", "designated time"],

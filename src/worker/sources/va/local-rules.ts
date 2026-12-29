@@ -354,7 +354,7 @@ const sites: readonly Site[] = [
       digest: "4839f0bf7c5284f5abb84d1b8eb1600a0238de9c2ade112acfe9e4406354df83" },
     label: "Campus open-flame and burn permits required",
     scopeNote: "William & Mary property within Williamsburg",
-    note: "William & Mary requires a permit for campfires, fire pits and other covered outdoor fires on campus. The university lists exceptions and applies its own permit procedures.",
+    note: "William & Mary requires a permit before lighting campfires, fire pits and other covered open flames on campus. Apply in writing at least 7 business days ahead. Use only seasoned dry firewood and a little paper for ignition. Keep fires in approved containers more than 25 feet from structures. Supervisors need fire extinguisher training. Keep suppression equipment ready and attend until out.",
   },
   {
     id: "henrico", fips: "51087", scope: "part", stack: "WordPress / recurring rule",
