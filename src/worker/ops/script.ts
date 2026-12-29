@@ -97,7 +97,7 @@ async function loadPipeline() {
   const reminders = reviews.filter((review) => review.reminder !== null);
   el("review-summary").textContent = reviews.length + " dated reviews · " + reminders.length + " within 60 days" +
     (reviews.length ? " · next due " + reviews[0].dueAt.slice(0, 10) : "") + ". Renewal is manual.";
-  const repo = "https://github.com/ThatGuySam/isthereaburnban/blob/v2-cloudflare/src/worker/sources/";
+  const repo = "https://github.com/ThatGuySam/isthereaburnban/blob/main/src/worker/sources/";
   const link = (label, url) => {
     const anchor = element("a", label);
     anchor.href = url;
