@@ -70,7 +70,7 @@
   "ca-northern-sierra-city-burning": ["2026-11-25T00:00:00.000Z", "89658bf0d86370fdbc0f093518764d9a23c0b1086b5cd6ac51906b3e5fb1fefb", "ca/fixtures/county/sierra-rule.html"],
   "ca-northern-sierra-open-burning": ["2026-11-25T00:00:00.000Z", "f8dd7f66ed046da4d741559961f1e972900699b467eb49f435583c4a03a5c890", "ca/fixtures/county/sierra-faq-rule.html"],
   "ca-placer-city-open-burning": ["2026-11-25T00:00:00.000Z", "62ea7c7a1436b65ecaba7eac6a4b4434cffd8c4eea2f5da0082c3a3288aefe70", "ca/fixtures/county/placer-rule.html"],
-  "ca-sacramento-rural-yard-burning": ["2026-11-25T00:00:00.000Z", "58176d99c364b4644b35eaf77e979a1d6b90d8b4ae5db906f4cfb4304d9069f7", "ca/fixtures/county/sac-rule-rule.html"],
+  "ca-sacramento-rural-yard-burning": ["2026-12-28T00:00:00.000Z", "dcbde9ecb51e5c2b7bca6e4bc277dce6af9438ccb206f971d97ac638dd7e1d79", "ca/fixtures/county/sac-rule-rule-2026-12-28.html"],
   "ca-san-diego-city-recreational-fires": ["2026-11-25T00:00:00.000Z", "ccdfbb8a4ba02fbd21afc844f6e6cfbe2719f5c3deae9138b059f23ab30381f0", "ca/fixtures/county/sd-city-rule.html"],
   "ca-san-luis-obispo-backyard-permits": ["2026-11-25T00:00:00.000Z", "7a03f31822a6a23ef931271b8320196b7da9ce20d7cc5cd857c50e2624ab6976", "ca/fixtures/county/ss-slo-rule.html"],
   "ca-santa-barbara-pile-burning": ["2026-11-25T00:00:00.000Z", "cabed6a44f486e951abac38cfc3c50478efb28d110d1a88aa908cc378ba5ba06", "ca/fixtures/county/santa-barbara-rule.html"],

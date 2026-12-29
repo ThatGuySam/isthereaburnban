@@ -13,6 +13,7 @@ const outdoor = fixture("lrapa-outdoor-2026-11-24");
 const heating = fixture("lrapa-wood-heating-2026-11-24");
 const valley = fixture("willamette-2026-11-23");
 const weekend = fixture("willamette-2026-11-21-22");
+const winterValley = fixture("willamette-2026-12-28");
 const odfLayer = fixture("odf-layer-2026-11-24", "json");
 const odfAreas = fixture("odf-areas-2026-11-24", "json");
 const captured = new Date("2026-11-24T07:06:00Z");
@@ -80,6 +81,19 @@ test("Willamette reads discrete backyard decisions and keeps agricultural guidan
   const changes = valley.replace("agricultural burning is not recommended", "agricultural burning is not allowed")
     .replace("backyard burning is not allowed", "backyard burning is pending");
   expect(() => parseWillametteBackyard(changes, captured)).toThrow("unrecognized backyard burning");
+});
+
+test("Willamette reads the winter closure sentence as a ban only inside the dates it names", () => {
+  const at = (day, date, text = winterValley) =>
+    parseWillametteBackyard(text.replace("Monday, December 28th, 2026", day), new Date(`${date}T20:00:00Z`));
+  const rows = at("Monday, December 28th, 2026", "2026-12-28");
+  expect(rows).toHaveLength(8);
+  expect(rows.every(({ status, label, expires }) => status === "ban" && label === "Backyard burning prohibited" && expires === "2026-12-28")).toBe(true);
+  expect(at("Wednesday, December 16th, 2026", "2026-12-16")).toHaveLength(8);
+  expect(at("Sunday, February 28th, 2027", "2027-02-28")).toHaveLength(8);
+  expect(() => at("Tuesday, December 15th, 2026", "2026-12-15")).toThrow("unrecognized backyard burning");
+  expect(() => at("Monday, March 1st, 2027", "2027-03-01")).toThrow("unrecognized backyard burning");
+  expect(() => at("Monday, December 28th, 2026", "2026-12-28", winterValley.replace("Dec 16th", "Dec 30th"))).toThrow("unrecognized backyard burning");
 });
 
 test("ODF map only reports restrictions on protected lands in each mapped regulated-use area", () => {

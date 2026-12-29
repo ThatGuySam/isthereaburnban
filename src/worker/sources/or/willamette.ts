@@ -18,6 +18,10 @@ const META = {
 const valleyNames = new Set(["Benton", "Clackamas", "Linn", "Marion", "Multnomah", "Polk", "Washington", "Yamhill"]);
 const counties = countiesInState("OR").filter(({ name }) => valleyNames.has(name.replace(/ County$/, "")));
 
+// The bulletin's seasonal closure, accepted only on days inside the closure it names.
+const WINTER_CLOSURE = "Backyard burning is not allowed from Dec 16th through the month of February.";
+const inWinterClosure = (day: string) => day.slice(5) >= "12-16" || day.slice(5) < "03-01";
+
 export function parseWillametteBackyard(html: string, now: Date): CountyStatus[] {
   const bulletin = htmlText(/<pre\b[^>]*>([\s\S]*?)<\/pre\s*>/i.exec(html)?.[1] ?? "");
   if (!bulletin.includes("WILLAMETTE VALLEY OPEN BURNING ANNOUNCEMENT (NORTH OF LANE COUNTY)") ||
@@ -37,7 +41,8 @@ export function parseWillametteBackyard(html: string, now: Date): CountyStatus[]
     dates.add(day);
     const body = bulletin.slice(heading.index + heading[0].length, reports[index + 1]?.index);
     const decision = /Backyard burning inside special control areas:\s*(.*?)\s*(?:➤|$)/i.exec(body)?.[1];
-    const prohibited = decision === "Based on air quality considerations backyard burning is not allowed.";
+    const prohibited = decision === "Based on air quality considerations backyard burning is not allowed." ||
+      (decision === WINTER_CLOSURE && inWinterClosure(day));
     const hours = /^When allowed locally and based on air quality considerations backyard burning is allowed from (.+?) to (.+)$/.exec(decision ?? "");
     let label = "Backyard burning prohibited";
     if (!prohibited) {

@@ -42,7 +42,7 @@ Sacramento's season-history JSON ties each code to a Pacific calendar date. The 
 | nocopermits-rule.html | 20:16:10 | [North Coast Unified Standard Burn Permits](https://www.ncuaqmd.org/standard-burn-permits) |
 | greatbasin-rule.html | 20:17:13 | [Great Basin Unified Open Outdoor Burning](https://gbuapcd.org/PermittingAndRules/Burning/) |
 | mbard-rule.html and mbard-permits-rule.html | 20:09:47 | [Monterey Bay Burn Permits](https://www.mbard.org/burn-permits) |
-| sac-rule-rule.html | 20:17:13 | [Sacramento rural yard burning](https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)) |
+| sac-rule-rule-2026-12-28.html | 2026-12-29 00:27 UTC | [Sacramento rural yard burning](https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)) |
 | sierra-faq-rule.html | 20:22:14 | [Northern Sierra Burning FAQ](https://www.nsaqmdca.gov/burning-faq) |
 | sierra-rule.html | 20:08:51 | [Northern Sierra Burn Day Status](https://www.nsaqmdca.gov/burn-day-status) |
 | shasta-rule.html | 20:08:51 | [Shasta County Fire Burn Permits](https://shastacountyfire.org/burn-permits/) |
