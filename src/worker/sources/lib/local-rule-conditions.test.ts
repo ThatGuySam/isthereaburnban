@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "tn-madison-rule": ["75 feet", "woodland", "Stay until the fire is out"],
   "tn-lewisburg-rule": ["one day", "over 10 mph", "12 by 12 feet", "more than 50 feet"],
   "tn-davidson-rule": ["under 3 inches", "commercially cut", "designated times"],
   "tn-clarksville-rule": ["one leaf pile", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14"],

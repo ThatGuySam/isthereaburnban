@@ -58,7 +58,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor2184108d-a3e7-4ab6-9c05-2f479bcc4355 .fr-view",
       digest: "f0eb0fe2ab5ef044e87fdabf04f026b1c2d02010b9ff1130efc370919ebd7380" },
     label: "Same-day open or barrel burn permit required", scopeNote: "Areas served by Madison County Fire Department outside Jackson",
-    note: "The department issues permits by phone on the day of the burn when conditions allow. Finish covered burns before dark unless the chief authorizes an exception.",
+    note: "Madison County Fire Department issues permits by phone for one day when conditions allow. Keep at least 75 feet from structures or woodland. Stay until the fire is out and have a way to extinguish it. Finish covered burns before dark unless the chief authorizes an exception. Check small campfire rules separately.",
   },
   {
     id: "rutherford", fips: ["47149"], stack: "GovOffice",
