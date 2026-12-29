@@ -209,7 +209,7 @@ function featherHours(date: string, text: string) {
   const range = /^(\d{1,2}(?::\d{2})?\s*[AP]M)\s*(?:to|[-–])\s*(\d{1,2}(?::\d{2})?\s*[AP]M)( Midnight)?$/i.exec(text);
   if (!range) return false;
   const midnight = /^12(?::00)?\s*AM$/i.test(range[2]);
-  if (range[3] && !midnight) return false;
+  if (Boolean(range[3]) !== midnight) return false;
   const start = parseLocalDateTime(date + " " + range[1], PACIFIC);
   const end = parseLocalDateTime((midnight ? shiftDay(date, 1) : date) + " " + range[2], PACIFIC);
   return start && end && start < end;

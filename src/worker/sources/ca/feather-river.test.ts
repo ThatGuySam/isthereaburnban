@@ -32,6 +32,20 @@ test("Feather River reads only the escaped closure in the affected zone and acti
   expect(all.filter(row => row.fips === "06115" && row.status === "ban")).toHaveLength(8);
 });
 
+test("Feather River requires both ends of each open window and accepts explicit midnight", async () => {
+  const rows = await parse(original);
+  expect(rows.filter(row => row.note.includes("12:00AM Midnight"))).toHaveLength(2);
+  const window = "9:00AM to 4:00PM";
+  for (const changed of ["9:00AM to", "9:00AM to 8:00AM", "9:00AM to 4:60PM", "9:00AM to 4:00PM CLOSED",
+    "9:00AM to 4:00PM Midnight", "9:00AM to 12:00AM", "9:00AM to 13:00PM"]) {
+    await expect(parse(original.replace(window, changed))).rejects.toThrow("burn hours");
+  }
+  const closed = await parse(original.replace(">YES<", ">NO<"));
+  expect(closed[0].status).toBe("ban");
+  expect(closed[0].openToday).toBeUndefined();
+  await expect(parse(original, new Date("2026-11-26T08:00Z"))).rejects.toThrow("no current dated");
+});
+
 test("Feather River rejects unfamiliar markup, ambiguous hours, dates and duplicate tables", async () => {
   for (const code of ["&lt;p&gt;YES&lt;/p&gt;", "&lt;span&gt;NO&lt;/span&gt;", closed + " YES", ""]) {
     await expect(parse(original.replace(">YES<", `>${code}<`))).rejects.toThrow("unrecognized decision");
