@@ -250,7 +250,7 @@ const rules: readonly LocalRule[] = [
       digest: "1a6a12e450763d24f478ca0adf03acb0076d51f3e3743a0e2b3bf66fbd5d4178" },
     label: "Yard-waste burning limited to April and November",
     scopeNote: "City of St. Joseph",
-    note: "The city limits covered residential yard-waste burning to April and November between 8 a.m. and 6 p.m. It requires an approved container and on-site dry material, subject to weather and safety rules.",
+    note: "Residential lots only, April and November, 8 a.m.–6 p.m. Fully extinguish by 6 p.m. Use one upright cylindrical metal container per residence, at most 55 gallons and at least 15 feet from buildings. Burn only dry yard waste grown on site. No trash, paper, lumber or building debris. A person able to control the fire must monitor it on site with firefighting materials available. Check weather restrictions before burning.",
   },
   {
     id: "lebanon", fips: ["29105"], stack: "CivicPlus",

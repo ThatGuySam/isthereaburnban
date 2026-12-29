@@ -136,6 +136,7 @@ const conditions = {
   "mo-platte-city-local-rule": ["25 feet from combustible structures", "untreated wood, tree branches and logs", "No garbage"],
   "mo-raymore-local-rule": ["at least 200 yards", "you do not own", "air-incinerator", "waivers and district approval", "sunrise to sunset"],
   "mo-rogersville-local-rule": ["City Clerk permit", "fire control authority permission", "Supervise the fire throughout", "Missouri DNR permit filed"],
+  "mo-st-joseph-local-rule": ["Fully extinguish by 6 p.m.", "one upright cylindrical metal container", "55 gallons", "at least 15 feet", "dry yard waste grown on site"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
