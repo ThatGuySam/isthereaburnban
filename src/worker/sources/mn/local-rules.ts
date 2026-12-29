@@ -416,7 +416,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "6120dfa2e716aa5af2c941f76f768212c995a6be254ed2a1b0d15ac3574a3609", selector: ".sectionIntro .summary" },
     scopeNote: "Stillwater Township",
     label: "Township burn permit and hours for large vegetation piles",
-    note: "Stillwater Township requires a permit for vegetation piles larger than 3 feet on each side. Covered burns are limited to 6 p.m.–8 a.m. unless the township's snow cover exception to the hours applies. A permit is still required for covered piles.",
+    note: "A DNR permit is required for vegetation piles larger than 3 × 3 × 3 feet. Request it at least 48 hours ahead. Burn on at most 3 days in its 7-day window. Summer hours are 6 p.m.–8 a.m. Winter burning at any hour requires at least 3 inches of snow on the ground and a permit.",
   },
   {
     id: "watonwan-st-james", areas: ["Watonwan"], scope: "part", stack: "CivicPlus / HTML",
