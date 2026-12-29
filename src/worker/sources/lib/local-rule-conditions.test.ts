@@ -51,6 +51,7 @@ const conditions = {
   "id-moscow-yard-waste": ["no burning after dark", "25 feet", "leaves", "grass trimmings", "clean dry wood", "spark"],
   "id-rupert-open-burning": ["50 feet", "inversions", "heavy cloud cover", "high humidity", "daylight", "adult"],
   "mi-bear-creek-outdoor-burning": ["prohibits open burning", "forest land", "Michigan DNR permit"],
+  "mi-benzonia-open-burning": ["DNR ban", "25 feet", "50 feet", "18 or older", "until cold"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

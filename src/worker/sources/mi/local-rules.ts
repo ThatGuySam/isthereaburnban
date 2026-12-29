@@ -64,7 +64,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "Weebly / enacted ordinance PDF", sourceName: "Village of Benzonia",
     sourceUrl: "https://www.villagebenzonia.com/uploads/1/1/8/3/118357380/2020-06_outdoor_burning_ordinance_final110220.pdf",
     label: "Outdoor and yard-waste burning restricted",
-    note: "Benzonia Ordinance 2020-06 generally prohibits outdoor burning, including yard waste. The ordinance lists exceptions for qualifying cooking and recreational fires.",
+    note: "Benzonia generally prohibits outdoor burning, including yard waste. A Michigan DNR ban stops all open fires. Qualifying open fire pits on private property must be more than 25 feet from structures, village rights of way and public places, and more than 50 feet from structures on other property. Someone 18 or older must supervise until cold. Check the pit design and fuel rules in §7.",
     review: { kind: "pdf", digest: "fa9842ca8ddb42d895b6d70f375bd1f395716267637c90946f2ef4d1b0eebccc" },
   },
   {
