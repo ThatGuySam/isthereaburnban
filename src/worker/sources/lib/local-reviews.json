@@ -614,7 +614,7 @@
   "va-arlington-local-rule": ["2026-11-24T00:00:00.000Z", "950b323df9982c0a4cfa3f3a0fb1f7c56ba4088669cf027227a8024ea58bfe1d", "va/fixtures/rule-arlington-2026-11-24.html"],
   "va-blacksburg-local-rule": ["2026-11-24T00:00:00.000Z", "f2ebe16383ab8db68ff0b60cad80e85e8b26239dcfdaf90611f14d8f503f64c2", "va/fixtures/rule-blacksburg-2026-11-24.html"],
   "va-buenavista-local-rule": ["2026-11-24T00:00:00.000Z", "20abbeb55d936f597f05a7c5a15c7a65738629fd7d7c80de7d317c0de3b1a1ba", "va/fixtures/rule-buenavista-2026-11-24.html"],
-  "va-campbell-local-rule": ["2026-11-24T00:00:00.000Z", "22e67d04a8bb3a4a52096ccd2ae950619f1429d977892bf8fc17a68f8d74da75", "va/fixtures/rule-campbell-2026-11-24.html"],
+  "va-campbell-local-rule": ["2026-11-24T00:00:00.000Z", "5bce4b87a6662693d90250b562538541b62c17e64ddb3337e2206a4e2bd9817a", "va/fixtures/rule-campbell-2026-11-24.html"],
   "va-caroline-local-rule": ["2026-11-24T00:00:00.000Z", "eaae4c98c4cae630ff57bf799a3b2d51e9b8a9e616c38a4d2ed19b1a6e699630", "va/fixtures/rule-caroline-2026-11-24.pdf"],
   "va-charlottesville-local-rule": ["2026-11-24T00:00:00.000Z", "b58f05d1fbbf57cf518312a448e8c640a17e3a0d48ae482040690d75826c53aa", "va/fixtures/rule-charlottesville-2026-11-24.html"],
   "va-chesapeake-local-rule": ["2026-12-28T00:00:00.000Z", "137fcd059f8723928af78efd57915f57ffe16e685bbec263f537b3791d7f4e94", "va/fixtures/rule-chesapeake-2026-11-24.html"],

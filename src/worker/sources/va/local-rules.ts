@@ -30,7 +30,7 @@ const sites: readonly Site[] = [
       digest: "7dde6766f11ffd4d5ff3012b4a7f8fb0eb811186a328980dbe2c396047e1d9d7" },
     label: "Open burning limited to eligible brush and landscape waste",
     scopeNote: "Covered open burning in Campbell County",
-    note: "The county limits open burning to eligible brush and landscape waste on private property with the owner's permission. In residentially zoned areas, a 300-foot setback from occupied buildings applies unless occupants grant prior permission.",
+    note: "Campbell County limits burning to eligible brush and landscape waste on private property with owner permission. Keep at least 50 feet from structures, or 300 feet from occupied buildings in residential zones unless occupants give prior permission. February 15–April 30, no burning within 300 feet of flammable material before 4 p.m. and no adding fuel after midnight. Keep extinguishing equipment on site and stay until the fire is out.",
   },
   {
     id: "chesterfield", fips: "51041", scope: "county", stack: "CivicPlus / recurring rule",
