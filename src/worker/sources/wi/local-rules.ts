@@ -114,7 +114,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Darlington", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/51227211#51227175",
     label: "Outdoor burning restricted",
-    note: "Darlington Code §159-13 prohibits burning refuse, garbage and plant materials outdoors except under listed exceptions. These include outdoor cooking, qualifying enclosed campfires and specially approved burns.",
+    note: "Darlington Code §159-13 generally prohibits burning refuse, garbage and plant material outdoors. Check the cooking, enclosed campfire and special approval rules. Covered fires normally cannot exceed 3 feet across. Stay at least 25 feet from property lines and structures. A supervisor age 18 or older must be present until the fire is completely out. Check for emergency bans.",
     review: { kind: "html", selector: "[id=\"51227175_content\"]",
       digest: "144573b87c95ef35dfe5aca81a1a8a53ff7e988727d8e64def7faa05f2db72a7" },
   },

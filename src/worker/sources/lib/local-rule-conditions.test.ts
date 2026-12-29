@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-darlington-burning-rule": ["3 feet across", "25 feet from property lines and structures", "age 18 or older", "completely out"],
   "wi-centuria-burning-rule": ["4 feet across", "25 feet", "clean wood only", "out by 11 p.m.", "age 16 or older"],
   "wi-beaver-dam-town-burn-permit": ["notify the fire department", "200 feet", "Daylight only", "out and cold"],
   "wi-bayfield-city-ordinance": ["designed for cooking", "prior written approval", "prohibit any fire"],
