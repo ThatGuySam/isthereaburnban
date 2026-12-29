@@ -104,6 +104,25 @@ test("district tables and notices keep activity and zone boundaries", async () =
   await expect(tehama.parse(now, tehama.raw.replace("Pruning’s only agricultural burn day", "unknown decision"))).rejects.toThrow("unrecognized daily decision");
 });
 
+test("Butte never publishes a permissive day over a suspension or under the wrong activity", async () => {
+  for (const changed of [
+    butte.raw.replace("lifted on Sunday", "reinstated on Sunday"),
+    butte.raw.replace(/was\s+lifted/, "is still in effect, not lifted"),
+    butte.raw.replace("Burn hours are 8:45 AM", "Burn hours are suspended from 8:45 AM"),
+    butte.raw.replace("additional requirements.", "additional requirements. Burning suspended for wind."),
+    butte.raw.replace("Permissive burn day where burning is allowed.", "Agricultural Burn Day with valid District permit."),
+    butte.raw.replace("8:45 AM", "8:99 AM"),
+  ]) {
+    expect(changed).not.toBe(butte.raw);
+    await expect(butte.parse(now, changed)).rejects.toThrow("Butte");
+  }
+  const alternate = await butte.parse(now, butte.raw.replace("8:45 AM", "9:30 AM"));
+  expect(alternate[0].note).toContain("9:30 AM");
+  const noBurn = butte.raw.replaceAll(/Permissive burn day[^<]+/g, "Residential No-Burn Day").replace("lifted on Sunday", "reinstated on Sunday");
+  expect((await butte.parse(now, noBurn))[0].status).toBe("ban");
+  await expect(butte.parse(new Date("2026-11-27T08:00Z"))).rejects.toThrow("no current dated");
+});
+
 test("Tehama requires complete local hours and does not ignore a changed agricultural decision", async () => {
   const [farm, homes] = await tehama.parse();
   expect(farm.note).toContain("Burn hours for the Capay Fire District are from 8:30AM to 3:00PM.");
@@ -308,7 +327,6 @@ test("San Bernardino County Fire reads its status table when the page is close t
     globalThis.fetch = initialFetch;
   }
 });
-
 
 test("reviewed rules use recurring status, have a seasonal boundary, and reject changed evidence", async () => {
   for (const { source, parse } of localFixtures) {
