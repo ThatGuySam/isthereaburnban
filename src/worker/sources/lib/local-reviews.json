@@ -40,7 +40,7 @@
   "ar-ward-permission": ["2026-12-27T16:36:35.000Z", "68b2ed0a54733ff4bbc055bdb9603a91a5803fb39583b792ac95300adf12ac01", "ar/fixtures/ward-permission-2026-12-27.html"],
   "az-central-arizona-pile-permits": ["2026-11-26T00:00:00.000Z", "cf074e2d139188c01e38d1d7671829a994377bcac184b18a64262ef1cd26fbb9", "az/fixtures/county/central-arizona-pile-permits.html"],
   "az-desert-hills-burn-validation": ["2026-11-26T00:00:00.000Z", "8fa0666c80f779026a853cea210570acd1245a31404ab0560b44de969f8d118d", "az/fixtures/county/desert-hills-burn-validation.pdf"],
-  "az-douglas-open-burn-permits": ["2026-11-26T00:00:00.000Z", "212c23fcebef359752999fcf9c10b6176ba0d27ab8e82a38e4271b877d79c2aa", "az/fixtures/county/douglas-open-burn-permits.html"],
+  "az-douglas-open-burn-permits": ["2026-11-26T00:00:00.000Z", "eea36681cb20658c5c7c3273e1e717af619f6f5c5b1fb8566dce47e991f1fbca", "az/fixtures/county/douglas-open-burn-permits.html"],
   "az-duncan-valley-permits": ["2026-11-26T00:00:00.000Z", "a3c67a32711bf0175f6b290aa250041221622e4f8dffa9b58f92e1e9a976bed1", "az/fixtures/county/duncan-valley-permits.html"],
   "az-eagar-open-burn-permits": ["2026-11-26T00:00:00.000Z", "4f65f675ce6dcaa9886a31f36b3f53e8d71f6d8ec2ebb490821850f6a0a94f29", "az/fixtures/county/eagar-open-burn-permits.json"],
   "az-flagstaff-outdoor-fire-permits": ["2026-11-26T00:00:00.000Z", "8684d2b83f64cb20d37470ee15d894816d6dba93365d97579a565cdde7397257", "az/fixtures/county/flagstaff-outdoor-fire-permits.html"],

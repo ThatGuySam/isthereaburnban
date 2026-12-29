@@ -71,7 +71,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.douglasaz.gov/231/Burn-Permits",
     scopeNote: "City of Douglas",
     label: "City permit required for covered open burning",
-    note: "Douglas requires a permit for covered burning. The fire department suspends permitted burning in unsafe conditions, including high wind, burn bans and poor air quality.",
+    note: "Douglas requires a permit for covered burning and a fire department site evaluation before the burn. Use natural materials only. Keep open piles at least 50 feet from structures and contained burns at least 15 feet away. Avoid overhead utilities and neighboring property. Attend the fire with water and tools ready. Do not burn in high wind, high fire danger, poor air quality, a ban or other unsafe conditions.",
     review: {
       kind: "html", selector: "#divEditoraf76e994-ef0a-4cc5-bb54-6d22aff7c812 .fr-view",
       startsWith: "Conditions", digest: "8563bd6e322ba4922b7675bd084e1bded0b96862cfeac7f48dc00597cd11b2bd",
