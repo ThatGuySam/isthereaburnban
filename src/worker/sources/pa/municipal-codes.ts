@@ -78,7 +78,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "12386954", sections: ["12386955", "12386960", "12386961"],
     digest: "0d9a75f166f4293fdd74f790e0e8e5295d5d8cb365c3099fa5081b6581f91e25",
     label: "Open burning limited by borough ordinance",
-    note: "East Stroudsburg Code §§ 71-1 through 71-3 generally prohibit open fires. The section lists exceptions including covered outdoor barbecues, approved public events and official fire-safety activities.",
+    note: "East Stroudsburg Code §§ 71-1 through 71-3 generally prohibit open fires. The barbecue exception covers only charcoal or wood confined to a commercially built or masonry grill solely for preparing food. Ceremonial bonfires at scheduled official public events need advance approval from Borough Council or Acme Hose Company No. 1. Other official exceptions are limited.",
   },
   {
     id: "mahoning-montour-burning", county: "Montour", publisher: "Mahoning Township",
