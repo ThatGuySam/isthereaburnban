@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mn-carver-chaska-local-rule": ["high winds", "DNR, state or city bans", "25 feet", "17 or older"],
   "mn-beltrami-bemidji-local-rule": ["windy days", "36 inches", "under 24 inches", "25 feet", "10 feet"],
   "mi-owosso-open-fires": ["Tuesdays and Thursdays", "7 a.m. to 7 p.m.", "noon", "10 p.m.", "midnight"],
   "mi-norton-shores-backyard-burning": ["more than 25 feet", "more than 15 feet", "no higher than 2 feet"],
@@ -66,6 +67,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "mn-carver-chaska-local-rule": ["when high winds are blowing", "when any winds are blowing"],
   "id-twin-falls-city-permits": ["later than 7:00", "later than 5:00"],
   "id-jerome-city-permits": ["sunrise and sunset", "noon and sunset"],
 };

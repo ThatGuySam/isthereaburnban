@@ -67,10 +67,11 @@ const rules: readonly Rule[] = [
     id: "carver-chaska", areas: ["Carver"], scope: "part", stack: "CivicPlus / HTML",
     sourceName: "Chaska Fire Department",
     sourceUrl: "https://www.chaskamn.gov/478/Recreational-Fires",
-    review: { kind: "html", digest: "bf6352661df42424e43cb619111e0e14a16cea08655dffa3eeffaae93d1ea71a", selector: "#divEditor1a504619-d7fa-4276-b4ed-7c84a08423d9 .fr-view" },
+    review: { kind: "html", selector: "#page", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "6ce9ac544ae4b892e3fe83dd7213fe02b6e0c9444675bd3c932b73ec9f1b8fb1" },
     scopeNote: "City of Chaska and Chaska Township",
     label: "Chaska prohibits covered open burning",
-    note: "Chaska Fire prohibits covered open burning in the city and township. Qualifying recreational fires have separate conditions and are allowed in both jurisdictions.",
+    note: "Chaska and Chaska Township prohibit open burning. No recreational fires in high winds or during DNR, state or city bans. Use only clean, dry wood in a noncombustible ring at least 25 feet from combustible structures and materials. Limit fires to 3 feet across and 3 feet high. Someone age 17 or older must stay until the fire is out.",
   },
   {
     id: "clay-moorhead", areas: ["Clay"], scope: "part", stack: "Umbraco / HTML",
