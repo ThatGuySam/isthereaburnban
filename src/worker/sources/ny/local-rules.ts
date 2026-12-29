@@ -204,7 +204,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/9295601",
     officialUrl: "https://ecode360.com/9295601#9295602",
     label: "North Hempstead restricts open fires",
-    note: "Town code Chapter 22 prohibits open fires on public ways and places. Where allowed on private property, open fires must meet setbacks and containment and attendance rules.",
+    note: "North Hempstead prohibits open fires on public ways and in public places. Where allowed on private property, keep fires at least 25 feet from buildings and structures and 10 feet from property lines. An adult must supervise continuously. Use a metal container or receptacle that prevents burning material from escaping.",
     review: { kind: "html-ecode360", sections: ["9295602", "9295603", "9295604"],
       digest: "f0b36100d270b3e7067f32f95c7b5c99458da648fff983e0e2a1a499572cbda8" },
   },
