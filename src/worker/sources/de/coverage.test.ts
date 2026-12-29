@@ -9,20 +9,21 @@ import { deActionDays, parseDeActionDays } from "./air-quality";
 import { deOpenBurning, parseDeOpenBurning } from "./open-burning";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
-const guidance = fixture("dnrec-open-burning-2026-11-24.json");
+const guidance = fixture("dnrec-open-burning-2026-12-29.json");
 const currentAir = fixture("airnow-2026-11-24.dat");
 const historicAir = fixture("airnow-2026-07-16.dat");
 const captured = new Date("2026-11-24T14:16:32Z");
+const guidanceDay = new Date("2026-12-29T01:25:19Z");
 const historic = new Date("2026-07-17T15:00:00Z");
 const FIPS = ["10001", "10003", "10005"];
 
 test("Delaware has standing residential limits in all three counties today", async () => {
-  const rows = await parseDeOpenBurning(JSON.parse(guidance), captured);
+  const rows = await parseDeOpenBurning(JSON.parse(guidance), guidanceDay);
   expect(rows).toEqual(FIPS.map((fips) => expect.objectContaining({
     fips, status: "restricted", scope: "state", label: "Residential brush-burning limits",
-    validFrom: "2026-11-24T05:00:00.000Z", validUntil: "2026-11-26T05:00:00.000Z",
-    since: "2026-10-01", expires: "2027-04-30", sourceUpdated: "2025-07-29T20:07:46Z",
-    note: expect.stringContaining("from 8 a.m. to 4 p.m."),
+    validFrom: "2026-12-28T05:00:00.000Z", validUntil: "2026-12-30T05:00:00.000Z",
+    since: "2026-10-01", expires: "2027-04-30", sourceUpdated: "2026-12-14T15:33:09Z",
+    note: expect.stringMatching(/from 8 a\.m\. to 4 p\.m\. Residents must notify their local county fire board before burning\./),
   })));
   expect(parseDeActionDays(currentAir, captured)).toEqual([]);
   expect(SOURCES).toEqual(expect.arrayContaining([deOpenBurning, deActionDays]));
@@ -44,11 +45,13 @@ test("the ozone-season rule takes effect and ends at Eastern midnight", async ()
 });
 
 test("missing or changed WordPress guidance cannot refresh the calendar", async () => {
-  await expect(parseDeOpenBurning(JSON.parse(guidance.replace("4:00 p.m.", "5:00 p.m.")), captured))
+  await expect(parseDeOpenBurning(JSON.parse(guidance.replace("4:00 p.m.", "5:00 p.m.")), guidanceDay))
     .rejects.toThrow("reviewed open-burning guidance changed");
-  await expect(parseDeOpenBurning(JSON.parse(guidance.replace("May 1 through September 30", "May 15 through September 30")), captured))
+  await expect(parseDeOpenBurning(JSON.parse(guidance.replace("May 1 through September 30", "May 15 through September 30")), guidanceDay))
     .rejects.toThrow("reviewed open-burning guidance changed");
-  await expect(parseDeOpenBurning(JSON.parse(guidance).slice(0, 1), captured)).rejects.toThrow("Incomplete WordPress page collection");
+  await expect(parseDeOpenBurning(JSON.parse(guidance.replace("their local county fire board", "local fire control authorities")), guidanceDay))
+    .rejects.toThrow("reviewed open-burning guidance changed");
+  await expect(parseDeOpenBurning(JSON.parse(guidance).slice(0, 1), guidanceDay)).rejects.toThrow("Incomplete WordPress page collection");
   await expect(parseDeOpenBurning(JSON.parse(guidance), new Date("2026-04-01T05:00:00Z")))
     .rejects.toThrow("Future WordPress page update");
 });
@@ -90,7 +93,8 @@ test("AirNow ignores observations, unknown areas and unflagged forecasts", () =>
 });
 
 test("a scoped action day remains visible alongside the statewide rule", async () => {
-  const standing = await parseDeOpenBurning(JSON.parse(guidance), historic);
+  // The July action day came before DNREC's December edit, so replay the page with its earlier edit date.
+  const standing = await parseDeOpenBurning(JSON.parse(guidance.replace("2026-12-14T15:33:09", "2025-07-29T20:07:46")), historic);
   const checked = historic.toISOString();
   const { snapshot } = mergeSources(null, [
     { source: deOpenBurning, rows: standing, checked },
@@ -105,7 +109,7 @@ test("a scoped action day remains visible alongside the statewide rule", async (
 });
 
 for (const [name, parse] of [
-  ["DNREC WordPress calendar", () => parseDeOpenBurning(JSON.parse(guidance), captured)],
+  ["DNREC WordPress calendar", () => parseDeOpenBurning(JSON.parse(guidance), guidanceDay)],
   ["AirNow Code Red", () => parseDeActionDays(historicAir, historic)],
 ] as const) {
   test(`Delaware ${name} fixture uses less than SPEED_LIMIT_MS p95 thread CPU`, async () => {
