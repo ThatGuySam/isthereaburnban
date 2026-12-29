@@ -78,7 +78,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Monroe", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/31935164#31935222",
     label: "Permit required for covered open burning",
-    note: "Monroe Code §7-5-11 requires a permit from the Fire Chief for covered open burning, including leaves, brush and vegetative debris. Compliant campfires are exempt.",
+    note: "Monroe Code §7-5-11 requires a Fire Chief permit before covered open burning, including leaves, brush, clean wood or other vegetative debris. Compliant campfires are permit-exempt. The Fire Chief can halt open burning for weather and suspend permits already issued.",
     review: { kind: "html", selector: "[id=\"31935222_content\"]",
       digest: "9b2e023a39c2aeb883a01fc63a025706b2f922cce4490cc3ed5cdf930923ed31" },
   },
