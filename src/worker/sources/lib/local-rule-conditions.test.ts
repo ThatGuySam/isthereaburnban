@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
   "wi-janesville-town-burn-permit": ["trained and insured", "conduct, control and supervise", "more than 25 square feet"],
   "wi-hayward-outdoor-burning-rule": ["30 inches", "clean, dry wood", "extreme fire danger", "Bonfires need written approval"],
   "wi-fond-du-lac-city-burning": ["11 a.m.", "11 p.m. Sunday–Thursday", "night before a federal holiday", "6 feet", "25 feet", "10 feet"],

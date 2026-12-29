@@ -411,7 +411,7 @@ const rules: readonly Rule[] = [
     sourceName: "Lake Geneva Police Department", stack: "CivicPlus / HTML",
     sourceUrl: "https://www.cityoflakegeneva.gov/228/Burning-Ban",
     label: "Outdoor burning restricted",
-    note: "Lake Geneva prohibits covered burning of leaves, grass, wood and other materials on public ways and premises. The city lists exceptions, including qualifying cooking fires.",
+    note: "Lake Geneva prohibits burning leaves, trash, garbage, wood, grass, rubbish and other materials on public streets, courts, alleys and other premises, with limited exceptions. Confirm an exception with the city before lighting a cooking fire.",
     review: { kind: "html", selector: "#divEditor6b2492db-0bc3-4c21-8a60-1c3917a3ff8a .fr-view",
       digest: "007754a6c0bcff5dd3cb8349f2fe71bbaddd6823f98a73c0bfa0939a53254b1b" },
   },
