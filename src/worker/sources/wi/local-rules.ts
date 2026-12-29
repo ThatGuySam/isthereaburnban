@@ -547,7 +547,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Tomahawk", stack: "GovOffice / city code PDF",
     sourceUrl: "https://www.cityoftomahawkwi.com/vertical/sites/%7B92CBFAD3-200B-4DA9-A326-4B2FE20BC760%7D/uploads/Chapter_30_-_Environment.pdf",
     label: "Fire Chief approval required for covered open burning",
-    note: "Tomahawk Code §30-62 requires approval from the Fire Chief or designee for covered open burning. Outdoor cooking is exempt from approval. Separate wind and safety limits apply.",
+    note: "Tomahawk requires Fire Chief or designee approval for covered open burning. Outdoor cooking is exempt from approval. Outdoor burning is prohibited when wind exceeds 9 mph or local conditions make it potentially hazardous. Limit piles to 4 feet by 3 feet high. Check the approved location and clearances and keep a competent person age 16 or older in constant attendance until out.",
     review: { kind: "pdf", digest: "ac72778b515efe39ba7bd6b39fe22aca032fb94051473897988be6109492893f" },
   },
   {
