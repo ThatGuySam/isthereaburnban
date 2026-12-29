@@ -117,7 +117,7 @@ All failure classes come from one function, `classifyFailure(reason, source)`, i
 **Attempts:** at most 3 builder attempts, spaced 6 h, 24 h and 72 h after the last failure. Before each attempt the runner checks coverage again; if the source is `ok`, the handoff closes as `recovered`.
 
 **States:** `open → building → reviewing → accepted → repaired`. A handoff can also end as `recovered`, `manual` or `needs-sam`.
-- `accepted`: landed on `v2-cloudflare`, waiting for deploy and live verification.
+- `accepted`: landed on `main`, waiting for deploy and live verification.
 - `repaired`: verified `ok` on the live API.
 - `manual`: the registry entry is now `mode: "manual"` with an `error` reason.
 - `needs-sam`: attempts are used up, the reviewer rejected a content change, the fix failed live twice, or the fix needs a file outside the allowlist.
@@ -185,7 +185,7 @@ The runner fills `adapterFiles` with `grep -rlF '"<id>"' src/worker/sources`.
 - `repair run`: `flock -n "$STATE/lock" bun ops/tiki/pass.ts`. If a pass already holds the lock, it exits 0.
 - `repair attach` / `repair detach`: `systemctl --user enable --now` or `disable --now itabb-repair.timer`.
 - `repair status`: timer state, lock holder, handoffs by status, last pass, accepted commits not yet deployed, days left in the budget.
-- `repair deploy`: `bun test && bunx tsc --noEmit && bun run deploy` from the `v2-cloudflare` tip, then writes `deploy/last.json` with the commit and time. Sam runs it by hand; the runner runs it only when `AUTO_DEPLOY=1`.
+- `repair deploy`: `bun test && bunx tsc --noEmit && bun run deploy` from the `main` tip, then writes `deploy/last.json` with the commit and time. Sam runs it by hand; the runner runs it only when `AUTO_DEPLOY=1`.
 
 **One pass**
 1. `curl -fsS https://isthereaburnban.com/api/v1/coverage`, save it, then open, update and close handoffs as above.
@@ -196,10 +196,10 @@ The runner fills `adapterFiles` with `grep -rlF '"<id>"' src/worker/sources`.
    - `transport` reproduces and the 24 h threshold isn't met → back off.
    - Anything else → builder.
 3. **Builder seat.** Take at most `MAX_BUILDS_PER_PASS` handoffs, oldest `needs-sam` risk first, then full sources, then age.
-   - Create a worktree: `git worktree add ~/Code/.itabb-repair/<id>-<n> -b repair/<id>-<n> v2-cloudflare`. It has no `.dev.vars` because that file is git-ignored.
+   - Create a worktree: `git worktree add ~/Code/.itabb-repair/<id>-<n> -b repair/<id>-<n> main`. It has no `.dev.vars` because that file is git-ignored.
    - Run the builder: `env -i HOME="$HOME" PATH="$PATH" TMPDIR="$TMPDIR" timeout 30m claude -p --model claude-opus-5-5 --permission-mode acceptEdits --allowedTools "Read,Edit,Write,Glob,Grep,Bash(bun test:*),Bash(bunx tsc:*),Bash(bun run bench:sources),Bash(bun scripts/run-source.ts:*),Bash(curl -sS -A *),Bash(git diff:*),Bash(git add:*),Bash(git commit:*)" < prompt`, from inside the worktree.
 4. **Gate, no model.** All of these must pass:
-   - Every path in `git diff --name-only v2-cloudflare...` is under `src/worker/sources/**` (adapters, fixtures and tests), `src/data/states.json` or `docs/fetchers-log.md`.
+   - Every path in `git diff --name-only main...` is under `src/worker/sources/**` (adapters, fixtures and tests), `src/data/states.json` or `docs/fetchers-log.md`.
    - The diff does not change `USER_AGENT`, add a `user-agent` header, or delete test files.
    - In each file, the diff does not remove more lines matching `throw new|rejects\.toThrow|maxResponseAgeMs|expectedFips|reportingFips` than it adds.
    - It does not raise any `staleMs`.
@@ -210,7 +210,7 @@ The runner fills `adapterFiles` with `grep -rlF '"<id>"' src/worker/sources`.
 5. **Reviewer seat.** A fresh session in the same worktree, with no builder transcript, runs `timeout 10m claude -p --model claude-opus-5-5 --allowedTools "Read,Glob,Grep,Bash(git diff:*),Bash(git show:*)"`. Its input is the handoff, the diff, the probe body and the safety rules. It returns `{"verdict":"accept"|"reject","reasons":[…]}`.
    - For a `rule-changed` re-pin, it rejects any diff in dates, hours, the permit requirement, the issuing authority or the scope wording; the handoff then goes to `needs-sam`.
    - Reject → the next attempt, or `needs-sam` after the third.
-6. **Land.** `mq2 commit` with message `fix(sources): <id>: <one line>` lands fast-forward on `v2-cloudflare`, re-running the gate if the base moved, then pushes. Status becomes `accepted`. Remove the worktree.
+6. **Land.** `mq2 commit` with message `fix(sources): <id>: <one line>` lands fast-forward on `main`, re-running the gate if the base moved, then pushes. Status becomes `accepted`. Remove the worktree.
 7. **Deploy switch.** If `AUTO_DEPLOY=1` and accepted commits are newer than `deploy/last.json`, run `repair deploy` at most once per pass. Agents cannot touch migrations, so a repair never needs a remote D1 migration.
 8. **Post-deploy check.** An `accepted` handoff becomes `repaired` when coverage shows the source `ok` with `lastAttemptedAt` after both the deploy time and the accept time.
    - Still failing after 2 attempts since the deploy → reopen with the next attempt and the note "fix failed live". The second time → `needs-sam`. A failed repair only leaves that source unknown, which is safe, so there is no rollback for this case.
@@ -280,7 +280,7 @@ Non-full sources reach Sam only through the Tiki digest, and only when they need
 
 ## Open decision for Sam
 
-**Automatic deploy.** Should `AUTO_DEPLOY=1` be allowed, so that accepted source repairs deploy from Tiki at most once per pass and roll back automatically on the regression signal in step 8? Until you say yes, repairs pile up on `v2-cloudflare` and the digest gives you the `repair deploy` command.
+**Automatic deploy.** Should `AUTO_DEPLOY=1` be allowed, so that accepted source repairs deploy from Tiki at most once per pass and roll back automatically on the regression signal in step 8? Until you say yes, repairs pile up on `main` and the digest gives you the `repair deploy` command.
 
 ## Orchestrator amendments (2026-12-09, these override the text above)
 
