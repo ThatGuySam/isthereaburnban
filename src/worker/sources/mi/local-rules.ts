@@ -360,7 +360,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://eurekatownshipmi.gov/wp-content/uploads/2024/10/APPLICATION-FOR-BURNING-PERMIT-11-29-23.pdf",
     officialUrl: "https://eurekatownshipmi.gov/zoning-code-enforcement/",
     label: "Open-burning permit and dispatch notice",
-    note: "Eureka Township requires a permit and advance county dispatch notice for covered open burning. The township limits allowed materials and has separate rules for campfires and other exceptions.",
+    note: "In Eureka Township, call Montcalm County dispatch before a permitted debris burn. Call the township for an updated permit number each four-day period. Burn 8 a.m. to 8 p.m., at least 100 feet from buildings on other properties. Keep trees, logs, brush and stumps at least 1,400 feet from city or village limits. No debris burning during applicable bans or air quality action days. Campfires have separate rules.",
     review: { kind: "pdf", digest: "824cc40133a66841431aa808772e95137c310ef76ef52a8de1f34e831542902e" },
   },
   {
