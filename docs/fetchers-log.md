@@ -2345,3 +2345,8 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 ## 2026-12-29 Tennessee: Knox County's reworded button
 
 - **Knox County (`tn-knox-rule`).** The [open burning page](https://www.knoxcounty.org/airquality/open_burning.php) changed one line. "Click here to apply for an open burning permit" is now a button that says "Open Burning Permit Application", with the same link. All other text in the reviewed section matches the November 24 copy word for word, so the label and note stay the same.
+
+## 2026-12-29 Montana: county-wide prohibitions lead the headline
+
+- **Rule.** When two limits tie, a report marked `countyProhibited` leads one that asks for a permit or approval. The marker means the publisher says the burning it regulates is prohibited or closed across the whole county. It is set where the page is read, not guessed from label words. The Montana portal reader sets it for its three county-wide closures and not for single districts or elevation limits.
+- **Effect.** Deer Lodge, Ravalli and Silver Bow now lead with the county's closure instead of DEQ's winter approval rule. Fergus and Hill list single districts, so DEQ's rule still leads there.

@@ -61,6 +61,7 @@ export type CountyStatus = EvidenceTiming & {
   scopeNote?: string;
   standing?: true; // ongoing, activity-specific rule
   scopedBan?: true; // explicit ban in part of the county
+  countyProhibited?: true; // the publisher says this burning is prohibited across the whole county
   sourceId?: string;
   issuerFor?: string; // aggregator reporting the same county order
   documentId?: string; // independently verified issuer document or notice
@@ -82,7 +83,7 @@ export type ConflictReport = EvidenceTiming & Pick<CountyReport, "status" | "lab
   "sourceId" | "sourceName" | "sourceUpdated" | "sourceUrl" | "officialUrl" | "scopeNote" | "documentId">;
 
 export type ScopedOrder = Pick<CountyStatus, "status" | "label" | "note" | "since" | "expires" |
-  "sourceId" | "sourceName" | "sourceUpdated" | "officialUrl" | "standing" | "scopedBan"> & EvidenceTiming & {
+  "sourceId" | "sourceName" | "sourceUpdated" | "officialUrl" | "standing" | "scopedBan" | "countyProhibited"> & EvidenceTiming & {
   sourceUrl?: string;
   scope: "part" | "county" | "state";
   scopeNote: string;
