@@ -368,7 +368,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.yakimacleanair.org/site/files/file_manager/page/shared/Outdoor%20Burning.pdf",
     areas: [["Yakima", "Outdoor burning regulated by Yakima Regional Clean Air Agency"]],
     label: "Permits and location limits for outdoor burning",
-    note: "The agency requires permits for most outdoor burning and prohibits residential, tumbleweed and land-clearing fires within urban growth areas. It lists exemptions for some recreational and agricultural burns.",
+    note: "Yakima Regional Clean Air Agency bars all listed outdoor fires during any stage of burn ban. Never burn within 50 feet of a structure. No residential, tumbleweed or land-clearing fires in urban growth areas. Most burns need permits. Check exceptions for tumbleweed, recreation and agriculture. Daylight only unless the permit authorizes otherwise, except for fire training and recreation.",
     review: { kind: "pdf", digest: "5dbb7efc00911478983f1837ea2ca864d63523a66d3831b95cec4a5e0f3f72d9" },
   },
   {
