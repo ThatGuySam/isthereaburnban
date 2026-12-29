@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mi-thomas-township-burning": ["inside a barbecue pit", "small recreational fire inside a pit or approved burning container"],
   "ia-rule-clinton": ["name and phone", "exact location, date and time", "adult must attend", "nuisance fires"],
   "az-superstition-open-burn-permits": ["Area A prohibition", "throughout the district", "May 1–September 30", "Do not burn household trash"],
   "wi-township-fire-burn-permit": ["where the material was generated", "completely out by midnight", "Confirm any cooking or recreational exception"],

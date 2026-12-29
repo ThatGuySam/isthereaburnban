@@ -438,7 +438,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / HTML", sourceName: "Thomas Township Fire Department",
     sourceUrl: "https://www.thomastwp.org/departments-services/fire-department/burn-permits/",
     label: "Brush-only open burning with a permit",
-    note: "Thomas Township limits covered open burning to brush and requires a permit. Compliant cooking and small recreational fires follow separate rules.",
+    note: "Thomas Township requires a permit for open burning and limits covered material to brush. The permit exceptions require a cooking fire inside a barbecue pit or a small recreational fire inside a pit or approved burning container.",
     review: { kind: "html", selector: ".entry-content > ol > li", startsWith: "BURNING ANYTHING OTHER THAN BRUSH IS PROHIBITED",
       digest: "fe1e82d75b47ef9d1b84211c16936da24ea1fa662d522f9ea0947997f9103622" },
   },
