@@ -6,12 +6,12 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 11 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 12 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
-| Local reviews, included in automated sources | 1 of 765 read | 1 | 0 | 764 | 764 |
+| Local reviews, included in automated sources | 1 of 765 read | 1 | 1 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
 
-The [per-source file](astra-data-pass-2026-12-29.json) records one run of `bun scripts/run-source.ts <id>` per automated ID between 01:13 and 01:17 UTC, at most six at once and one job per declared host. The scan began on `37cba28` and ended on `e78b40b` as v2-cloudflare advanced. The set of IDs was unchanged. The dates on ten local reviews changed upstream during the scan. This pass renewed none.
+The [per-source file](astra-data-pass-2026-12-29.json) records one run of `bun scripts/run-source.ts <id>` per automated ID between 01:13 and 01:17 UTC, at most six at once and one job per declared host. The scan began on `37cba28` and ended on `e78b40b` as v2-cloudflare advanced. The set of IDs was unchanged. The dates on ten local reviews changed upstream during the scan. The review branch updates only the Turtle Mountain date with a new reading and a corrected summary. A reviewer should decide whether to accept it.
 
 - Read `ok` from the JSON. All 1,139 failures were proxy tunnel refusals (1,135 HTTP 403 and four HTTP 503). The runner called them `parse`. They tell us nothing about publisher health. Every `live` is null because coverage was inaccessible. `dec13Failure` is historical, from the [December 13 audit](source-gaps-2026-12-13.md).
 - Four checks returned zero rows before requesting a page. Alaska's permit season, Georgia's summer rule, Montana's fall rule and Gallatin's permit season were out of season.
@@ -24,6 +24,8 @@ A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting 
 - `offline` records the JSON from `bun scripts/run-source.ts <id>` with a scratch preload, six workers and one job per declared host. For the 765 `saved` inputs the preload served the original local fixture at the source URL. All 765 passed. A simulated 403 for other requests produced 373 blocked, two moved and one parse failure. Four sources made no request.
 - `parser: "benchmark"` means the separate fixture parser ran once at its example date. The scratch run pointed the Iowa benchmark to the pinned December PDF after the November edition failed. An empty result gives no clearance.
 - `review` contains the original review date and fixture path under `src/worker/sources/`. The URL is the public reference. When it differs, `document` is the checked URL. A matching fixture verifies neither the summary nor the current rule. The `dec13Since` fields give the start of each failure in the historical audit.
+
+All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, February 1 and March 1. The first three dates gave 892 restricted rows from 749 rules. March 1 gave 835 from 746. Inactive seasons returned no rows. An unrelated HTML page produced 765 rejections on December 29. These are simulated dates and responses.
 
 ## Fixes for review
 
@@ -41,6 +43,7 @@ A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting 
 | Imperial | A failed recheck kept the earlier opening on screen. | “Today is a No Burn Day”. Tested an opening by changing the decision in memory. | [Publisher](https://apcd.imperialcounty.org/) | 2026-12-29, [Nov 25 captures](../../src/worker/sources/ca/fixtures/county/README.md#decision-publishers) | [d7a0100](https://github.com/ThatGuySam/isthereaburnban/commit/d7a01009d641f2beb3ddbeb5990ad985326003e0) |
 | Ventura | A failed recheck kept the earlier opening on screen. | “Early Morning (7 am - 10 am)” → “No”. Tested one synthetic Yes among the closures. | [Publisher](https://www.vcapcd.org/forecast-report/) | 2026-12-29, [Nov 25 captures](../../src/worker/sources/ca/fixtures/county/README.md#decision-publishers) | [d7a0100](https://github.com/ThatGuySam/isthereaburnban/commit/d7a01009d641f2beb3ddbeb5990ad985326003e0) |
 | Valley Air | A failed recheck kept the earlier opening on screen. | “Above 1,000 feet only” and “No Burning Unless Registered” stay. Tested a synthetic Yes for pile burning. | [Forecast data](https://valleyair.org/aqinfo/WebPageForecast01.json) | 2026-12-29, [Nov 25 captures](../../src/worker/sources/ca/fixtures/county/README.md#decision-publishers) | [d7a0100](https://github.com/ThatGuySam/isthereaburnban/commit/d7a01009d641f2beb3ddbeb5990ad985326003e0) |
+| Turtle Mountain, ND | Mentioned possible permit suspension without explaining when even a permit holder must stop. | §26.20.100(e)(5)–(7) forbids “Ignite the fire on days when a Burn Ban is in place” and “Ignite any fire or conduct any burning when the National Weather Service has declared a Red Flag Warning.” Unsafe fire ratings and forecasts also preclude burning. | [Tribal Code](https://law.tmchippewa.com/us/nsn/tmchippewa/council/code/26.20.100) | 2026-12-29 01:26 UTC, [dated article](https://github.com/ThatGuySam/isthereaburnban/blob/a8d7e54e9e0936fa449f622c391ef645d501de2f/src/worker/sources/nd/fixtures/county-pass/turtle-mountain-permits-2026-12-29.html) | [a8d7e54](https://github.com/ThatGuySam/isthereaburnban/commit/a8d7e54e9e0936fa449f622c391ef645d501de2f) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
@@ -57,4 +60,6 @@ On `astra/wrong-answers`, three new Texas tests failed on the original code. Typ
 
 The California regressions failed before the changes. At `d143f7c`, typecheck and 1,383 tests passed with the Montana update from `eb7819d`. Typecheck and 1,376 tests passed on the data branch. The update kept all 1,145 IDs. Missoula’s [new page](https://missoulapublichealth.org/environment/air/outdoor-burning/) supersedes the URL in the earlier scan.
 
-Next, check other statewide feeds and archived ordinance wording. Continue the failed-check tests for Nevada and Oregon, then verify the Iowa links and benchmark. Reopen current pages when accessible.
+The Turtle Mountain test failed before the wording change. The 19 focused tests passed, including the unrecognizable page and changed rule. Typecheck and 1,384 tests passed at `a8d7e54` with all California changes. The Tribal Code article was byte-identical to the November capture. The original summary understated subsection (e). In the JSON, `changed` for this source means a wording correction.
+
+Next, check other statewide feeds including CARB table qualifiers and archived ordinance wording. Continue the failed-check tests for Nevada and Oregon, then verify the Iowa links and benchmark. Reopen current pages when accessible.
