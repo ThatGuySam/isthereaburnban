@@ -404,7 +404,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "Revize / city code PDF", sourceName: "City of Evart",
     sourceUrl: "https://cms5.revize.com/revize/evartminew/general_offenses/Chapter-692-BURNING.pdf",
     label: "Outdoor burning restricted",
-    note: "Evart Code ch. 692 generally prohibits open and outdoor burning, with exceptions for qualifying activities including certain recreational fires.",
+    note: "Evart prohibits open and outdoor burning unless the ordinance permits it. For qualifying campfires the code recommends mineral soil or a fire ring, at least 30 feet from structures and 10 feet from logs, stumps, trees or forest debris that could catch fire. Choose a spot free of overhanging branches and keep equipment handy to control the fire.",
     review: { kind: "pdf", digest: "d1501912cb8d54b93b9a5f9062c95c34dd23f15574257f11d62cb0e0ad01032f" },
   },
   {
