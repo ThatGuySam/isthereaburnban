@@ -30,6 +30,7 @@ test("Central Lyon maps the current local decision into one scoped district row"
   expect(await parse(centralLyon)).toEqual([expect.objectContaining({
     fips: "32019", status: "restricted", scope: "part",
     officialUrl: "https://beforeyouburn.com/a/central-lyon-fire/areas",
+    note: expect.stringContaining("Mark Twain (Lyon County)"),
     validFrom: "2026-11-26T08:00:00.000Z", validUntil: "2026-11-27T08:00:00.000Z",
   })]);
   const replaceStatus = (badge, statement) => centralLyon
@@ -41,6 +42,33 @@ test("Central Lyon maps the current local decision into one scoped district row"
   await expect(parse(replaceStatus("Open", "Closed"))).rejects.toThrow("contradictory");
   await expect(parse(centralLyon.replace("Mark Twain (Lyon County)", "Mark Twain (Storey County)")))
     .rejects.toThrow("changed Before You Burn area");
+});
+
+test("Central Lyon never carries an opening beyond the district's confirmed season", async () => {
+  const parse = (input, at = captured) => nvCentralLyonBurnStatus.parse(new Response(input), at);
+  for (const day of ["2027-01-01", "2027-02-01", "2027-03-01", "2027-05-25"]) {
+    expect(await parse(centralLyon, new Date(day + "T17:00Z"))).toMatchObject([{ status: "restricted", validFrom: expect.stringContaining(day) }]);
+  }
+  for (const at of ["2026-10-31T08:00Z", "2027-05-26T07:00Z", "2027-12-01T18:00Z"]) {
+    await expect(parse(centralLyon, new Date(at))).rejects.toThrow("season");
+  }
+  for (const page of ["", centralLyon.replace("through May 25", "through Dec 31"),
+    centralLyon.replace("Oct 31 – May 25", "Dec 1 – May 25"), centralLyon.replace("Open. Burn season", "Open. Closed today. Burn season")]) {
+    await expect(parse(page)).rejects.toThrow();
+  }
+});
+
+test("Central Lyon withdraws an unconfirmed opening and retains a same-day closure", async () => {
+  const later = new Date(+captured + 3_600_000);
+  const { source, parse } = nvCentralLyonBurnStatus;
+  for (const closed of [false, true]) {
+    const page = closed ? centralLyon.replace(">Open</span>", ">Closed</span>").replace("Open. Burn season through May 25", "Closed") : centralLyon;
+    const first = { source, rows: await parse(new Response(page), captured), checked: captured.toISOString() };
+    const { snapshot } = mergeSources(null, [first], captured);
+    const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+    const answer = statusFor(mergeSources(snapshot, [failed], later).snapshot, "32019", +later);
+    expect([answer.status, answer.orders?.length ?? 0]).toEqual(closed ? ["restricted", 1] : ["unknown", 0]);
+  }
 });
 
 test("Nevada standing restrictions stay scoped and require matching publisher evidence", async () => {
