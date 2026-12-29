@@ -168,7 +168,7 @@ const rules: readonly ReviewedRule[] = [
     stack: ecode360, sourceName: "City of Salem",
     sourceUrl: "https://ecode360.com/12295821",
     label: "Outdoor burning limited to local code exceptions",
-    note: "Salem City Code § 157-1 restricts outdoor burning. Qualifying residential recreational fires must use approved containers and comply with fuel, size and location requirements.",
+    note: "Outdoor burning is limited to code exceptions. For qualifying residential recreational fires, use seasoned firewood in an approved screened noncombustible container in the rear yard, at least 25 feet from structures and combustible exterior walls. Limit fires to 3 feet in diameter and 2 feet in height. No yard waste or lumber. The code excepts kindling for ignition. Attend until extinguished, have approved firefighting equipment ready and put the fire out by midnight.",
     review: { kind: "html-ecode360", sections: ["12295821"],
       digest: "a47cc61ac437de5b421b4574b76ae2c88e33c69603a77163b28be767de62fe03" },
   },
