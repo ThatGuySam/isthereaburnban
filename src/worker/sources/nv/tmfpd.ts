@@ -14,12 +14,13 @@ const META = {
 } as const;
 
 const BANNER = {
-  row: "section#section-737-190",
+  // Section 849 replaced 737 by 2026-12-28. Both at once fail as two banners.
+  row: "section#section-737-190, section#section-849-190",
   // The district rebuilt the headline block on 2026-12-13 (new element id, "PILE BURN CODE /" prefix),
   // so match the section's only h4 by class. Any extra h4 fails the cell count or the status pattern.
-  cell: "h4.ct-headline, #code_block-857-190 p, #text_block-19-3379",
+  cell: "h4.ct-headline, #code_block-857-190 p, #text_block-19-3379, #code_block-880-190 p, #text_block-20-3380",
 };
-const DECISION = /^(?:PILE BURN CODE \/ )?Pile Burning is (OPEN|CLOSED)$/i;
+const DECISION = /^(?:PILE BURN CODE \/ )?Pile Burning is (OPEN|CLOSED|PROHIBITED)$/i;
 
 export async function parseTmfpdPileBurning(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const [banner, ...others] = await extractHtmlGrid(input, BANNER);
@@ -36,7 +37,7 @@ export async function parseTmfpdPileBurning(input: Response | string, now: Date)
     throw new Error("Truckee Meadows: daily effective date does not match today in Pacific time");
   }
 
-  const closed = value === "CLOSED";
+  const closed = value !== "OPEN";
   if (!closed) {
     const range = /^Pile Burning is allowed with an approved permit and weather permitting effective (\S+)\s*[–—-]\s*(\S+)$/i.exec(terms ?? "");
     const start = range && parseUsDate(range[1]);
