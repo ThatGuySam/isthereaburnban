@@ -340,7 +340,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "27f275292af332d5fd83ceb88f07ca547a474d7dc53bbe47fd24f420464d38fb" },
     scopeNote: "Covered open burning in Renville County",
     label: "Daily dispatch notice required for open burning",
-    note: "The county general permit requires notifying law enforcement dispatch before covered open burning each day, including days when the fire carries over. Qualifying recreational fires have separate rules, and cities may further restrict burning.",
+    note: "No open or recreational fires during a complete county burning ban or MPCA air quality alert. For general-permit wood and vegetation fires, notify law enforcement dispatch before burning each day, including carryovers. Within 50 feet of another home, get the occupant’s written permission. Winds must blow away from neighboring occupied buildings, public roads, airports and landing strips. Keep recreational fires at least 25 feet from structures and combustible material. Cities may impose stricter rules.",
   },
   {
     id: "rice-northfield", areas: ["Rice"], scope: "part", stack: "Duda / HTML",

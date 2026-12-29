@@ -110,6 +110,7 @@ const conditions = {
   "mn-ramsey-gem-lake-local-rule": ["below 10 mph", "over 10 mph", "25 feet", "15 feet", "10 a.m. to 11 p.m.", "during a ban"],
   "mn-red-lake-local-rule": ["no open or recreational fires", "MPCA air quality alerts", "sheriff daily", "after 3 p.m.", "by 7 a.m.", "10 mph or less", "50 feet"],
   "mn-redwood-falls-local-rule": ["at least 25 feet", "adult must be present", "extinguisher nearby", "No garbage"],
+  "mn-renville-local-rule": ["complete county burning ban", "MPCA air quality alert", "including carryovers", "50 feet", "at least 25 feet"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
