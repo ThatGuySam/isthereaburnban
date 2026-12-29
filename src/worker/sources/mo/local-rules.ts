@@ -88,9 +88,9 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://ecode360.com/27580851",
     review: { kind: "html", selector: "[id=\"27580821_content\"]",
       digest: "b716418d7c30576e4d21c672f22987bc1ca205a98570c73112c23454d144f804" },
-    label: "Covered open burns require local approval",
+    label: "Trade-waste fires require city, fire district and state approval",
     scopeNote: "City of Canton",
-    note: "Trade-waste burning may be approved only where it is the sole feasible disposal method and is in the public interest. Apply to the city and obtain the Fire Chief's approval. The code lists separate exceptions.",
+    note: "Trade-waste burning requires proof it is the only feasible disposal method and in the public interest. Obtain R-V Fire Protection District Chief approval and provide the Mayor or City Clerk with permission from the Missouri Air Conservation Commission’s Executive Secretary before the city issues a permit. Separate exceptions apply.",
   },
   {
     id: "troy", fips: ["29113"], stack: "eCode360",
