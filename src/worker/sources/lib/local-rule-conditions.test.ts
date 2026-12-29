@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-beaver-dam-town-burn-permit": ["notify the fire department", "200 feet", "Daylight only", "out and cold"],
   "wi-bayfield-city-ordinance": ["designed for cooking", "prior written approval", "prohibit any fire"],
   "wi-appleton-fireplace-permit": ["inspection of both the appliance and the site", "approval", "Nuisance complaints"],
   "ny-newark-burning": ["Planned Unit Development", "3 feet across", "150 feet", "outside the development", "supervision"],

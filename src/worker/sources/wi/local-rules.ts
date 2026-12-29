@@ -489,7 +489,7 @@ const rules: readonly Rule[] = [
     sourceName: "Town of Beaver Dam", stack: "Municipal One / town code PDF",
     sourceUrl: "https://www.townofbeaverdam.gov/tools-data/documents/ch22.pdf",
     label: "Permit required for covered open burning",
-    note: "Town Code ch. 22 generally requires an approved permit for open burning. Compliant campfires have an exception, and local fire officials may suspend permits.",
+    note: "In the Town of Beaver Dam, notify the fire department and obtain an approved permit for covered burns. Compliant campfires are permit-exempt. Except for campfires, keep covered burns at least 200 feet from the nearest building on another property. Daylight only except campfires and permitted bonfires. A competent adult must supervise continuously until the fire is out and cold. Check for permit suspensions.",
     review: { kind: "pdf", digest: "57862bb7206a596c6cceb53519981004d0a4fa565a9b5303946491b334de9a33" },
   },
   {
