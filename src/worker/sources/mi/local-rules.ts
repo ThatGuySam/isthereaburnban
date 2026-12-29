@@ -146,7 +146,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / township ordinance summary PDF", sourceName: "Bear Creek Township",
     sourceUrl: "https://bearcreektownshipmi.gov/wp-content/uploads/2019/01/TWP_BC-37-18-Outdoor-Burning-Ordinance-Summary.pdf",
     label: "Outdoor burning restricted",
-    note: "Bear Creek Township’s ordinance summary lists outdoor burning prohibitions and exceptions, with separate requirements for covered permits and qualifying recreational fires.",
+    note: "Bear Creek Township prohibits open burning unless the ordinance specifically permits it. Certain burns on or next to forest land require a Michigan DNR permit. Check the full ordinance before assuming a recreational fire qualifies.",
     review: { kind: "pdf", digest: "b3b02882a0354de6e55e7cd1fd3df77d876ac6eb0f26eb5b679ba0ad4fbe6f77" },
   },
   {
