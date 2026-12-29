@@ -115,6 +115,7 @@ const conditions = {
   "mn-washington-stillwater-township-local-rule": ["3 days", "7-day window", "6 p.m.–8 a.m.", "at least 3 inches", "and a permit"],
   "mn-white-earth-local-rule": ["written permission", "time and place in advance", "air pollution alerts", "50 feet", "200 feet", "campfire and ceremonial"],
   "mo-aurora-local-rule": ["sunrise to sunset", "at least 25 feet", "5 × 5 × 5", "55 gallons", "adult must attend", "Missouri DNR and city permits"],
+  "mo-bolivar-local-rule": ["no-burn days", "over 10 mph", "10 × 10 × 5", "2 feet tall", "written permit", "adult must attend", "untreated wood"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

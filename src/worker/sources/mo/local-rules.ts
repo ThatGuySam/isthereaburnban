@@ -440,7 +440,7 @@ const rules: readonly LocalRule[] = [
       digest: "f95b982add235f2cd0de2f27645545a1214fbe4bb0c2258e4f9d306fadc6b854" },
     label: "Yard-waste and commercial burning limits",
     scopeNote: "City of Bolivar",
-    note: "The city limits eligible yard-waste fires to daylight hours unless the Fire Department authorizes otherwise. Covered commercial open burning requires a city permit and is limited to eligible untreated wood.",
+    note: "Check city no-burn days. No open burning then without specific Fire Chief or designee permission. Criteria include sustained winds or frequent gusts over 10 mph. Unless authorized otherwise, burn eligible yard waste only sunrise to sunset, up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires need a written permit. Never burn under utility cables. Keep a rake and hose nearby where city or well water is available. An adult must attend until out. Covered business waste needs a city permit and only untreated wood is considered.",
   },
   {
     id: "new-london", fips: ["29173"], stack: "eCode360",
