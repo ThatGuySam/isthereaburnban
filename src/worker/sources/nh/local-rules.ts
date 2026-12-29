@@ -67,7 +67,7 @@ const rules: LocalRule[] = [
     sourceName: "Hanover Communications Center", stack: "CivicPlus / HTML",
     url: "https://hanovernh.org/274/Burning-Permit-Information",
     label: "Hanover winter fire permit threshold",
-    note: "Hanover requires a burning permit when snow cover is less than six inches.",
+    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} p`, startsWith: "Once snow coverage reaches less than 6 inches",
       digest: "51f8f25cae404af70678b48c7570e7181953fe2a7cdef37956cec4fdf8df8292",

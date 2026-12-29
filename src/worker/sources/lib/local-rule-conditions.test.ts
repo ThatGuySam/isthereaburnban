@@ -160,6 +160,7 @@ const conditions = {
   "nd-forman-fire-permits": ["25 feet", "written Fire Chief permit", "approved metal receptacle", "time and weather", "extinguish all embers", "wet down hot ashes"],
   "nd-mandan-open-burning": ["manufacturer instructions", "15 feet", "conflicting metric value", "one- and two-family", "Confirm the required distance"],
   "nh-gorham-permit-rule": ["No burning on red flag days", "no snow cover", "beginning of each year"],
+  "nh-hanover-snow-rule": ["less than 6 inches", "after 5 p.m.", "Fire Warden", "steady, soaking rain"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
