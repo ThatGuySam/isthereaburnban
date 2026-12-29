@@ -141,10 +141,10 @@ const rules: readonly LocalRule[] = [
     stack: "Joomla / YOOtheme HTML", sourceName: "North Lake Tahoe Fire Protection District",
     sourceUrl: "https://nltfpd.org/en-us/outdoor-burning",
     scopeNote: "Outdoor burning in the Nevada North Lake Tahoe Fire Protection District",
-    label: "North Lake Tahoe Fire District requires an operational burn permit",
-    note: "The district requires an operational burn permit for covered recreational fires, gas fire pits and open pile burning. Check the district's burn status for temporary restrictions.",
+    label: "North Lake Tahoe Fire District requires an operational permit",
+    note: "The district requires an operational permit for recreational fires, gas fire pits, outdoor wood stoves, open pile burning and commercial outdoor cooking. Check the district's burn status for temporary restrictions.",
     fixture: "north-lake-tahoe-permits.html",
-    evidence: { kind: "html", selector: "#article-8 [property=text] > p", startsWith: "All recreational fires", digest: "d75577c5a0c6c49fd1a365864db2f984b6622409c209391e7e85701548721aa9" },
+    evidence: { kind: "html", selector: "#article-8 [property=text] > p", startsWith: "All recreational fires", digest: "3028c54b43983e79baf96692e7bf60976db281e5e9ce590f3ee510c07d9a7d19" },
   },
   {
     id: "named-residential-burning-areas",

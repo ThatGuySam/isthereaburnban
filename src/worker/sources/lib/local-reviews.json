@@ -439,7 +439,7 @@
   "nv-lincoln-burning-permits": ["2026-11-26T00:00:00.000Z", "8bd49a7a323af1ded1ecfcf87d05f823d1ecca164d1e12f6c5581fa072d0ffe2", "nv/fixtures/county-pass/lincoln-burning-permits.html"],
   "nv-mineral-burning-permits": ["2026-11-26T00:00:00.000Z", "ff4fa7b65037447a554b46e33cdfb539c289fbc52d8dafe9c6fcfbfa7d0f0ffc", "nv/fixtures/county-pass/mineral-burn-permit.html"],
   "nv-named-residential-burning-areas": ["2026-11-26T00:00:00.000Z", "9ab0cc97d2c2c30a75df4f7eef03adf46b3c858e940b497d05e9bd529c7ab729", "nv/fixtures/county-pass/nac-designated-areas.html"],
-  "nv-north-lake-tahoe-burning-permits": ["2026-11-26T00:00:00.000Z", "8e23c712b679fc216b4d0d934544e812e8820cbf472a2f43567365eb30725c66", "nv/fixtures/county-pass/north-lake-tahoe-permits.html"],
+  "nv-north-lake-tahoe-burning-permits": ["2026-12-29T01:25:19.000Z", "a32a36797233e5cbdd4437dadecd08241a13adc0aaa633367733a49bc9d75d64", "nv/fixtures/county-pass/north-lake-tahoe-permits.html"],
   "nv-pahrump-residential-burning": ["2026-11-26T00:00:00.000Z", "d2fd686075e64558ef9c6542ae5a0ab518f227e0b48fb9b0a490f422c5703001", "nv/fixtures/county-pass/pahrump-residential-burning.html"],
   "nv-storey-burning-permits": ["2026-11-26T00:00:00.000Z", "b6027795a1b7bfcb5b235a346d284a8f405810f399d927a430396f58ac4cb333", "nv/fixtures/county-pass/storey-permits.html"],
   "nv-tahoe-douglas-burning-permits": ["2026-11-26T00:00:00.000Z", "401eb8984b03489e72d1e9c79e7a04066ead1df6e28d6ff73610fed38bc239ad", "nv/fixtures/county-pass/tahoe-douglas-permits.html"],
