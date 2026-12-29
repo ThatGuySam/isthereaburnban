@@ -6,7 +6,7 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 0 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 1 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
 | Local reviews, included in automated sources | 1 of 765 read | 1 | 0 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
@@ -29,7 +29,9 @@ A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting 
 
 | Source | Previous answer | Official wording | Address | Evidence read UTC | Commit |
 | --- | --- | --- | --- | --- | --- |
-| No fixes in the initial inventory | — | — | — | — | — |
+| Texas text backup | No ban for every omission, including all 254 counties on a zero-count header. Could lift a newer ban. | “82 Texas Burn Bans - 11/23/2026 10:52:12 AM” followed only by names of counties with bans. Keep the other 172 Unsure. Reject empty or replayed backups. | [TAMFS](https://tfsfrp.tamu.edu/WILDFIRES/BURNBAN.txt) | 2026-12-29, [saved Nov 23 edition](../../src/worker/adapters/fixtures/tx.txt) | [7380cf6](https://github.com/ThatGuySam/isthereaburnban/commit/7380cf605641644bfe766a16994e1a8f2e73447d) |
+
+Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass.
 
 ## Human checks
 
@@ -40,4 +42,6 @@ A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting 
 
 Frozen install and typecheck passed. The full suite excluding `ops/tiki/**` passed 1,366 tests on `37cba28` and 1,372 on `e78b40b`.
 
-Next, test which daily burn permissions survive a failed follow-up check, then verify the Iowa links and benchmark. Record current site checks separately when available.
+On `astra/wrong-answers`, three new Texas tests failed on the original code. Typecheck and 1,375 tests passed after the change at `7380cf6`, including a simulated newer Travis County ban with no false lift.
+
+Next, check other statewide feeds and archived local ordinance wording. In parallel, test which daily burn permissions survive a failed follow-up check, then verify the Iowa links and benchmark. Record current site checks separately when available.
