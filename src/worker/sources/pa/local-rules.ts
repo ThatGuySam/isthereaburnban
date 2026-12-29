@@ -37,7 +37,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor vegetation burning limited to designated days",
     scopeNote: "Bedford Borough",
-    note: "The borough limits burning of eligible vegetation to the first and third Wednesday and the second and fourth Saturday of each month, 8 a.m. to 6 p.m. Qualifying small cooking, ceremonial and recreational fires follow separate rules.",
+    note: "A borough burn ban overrides the schedule. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance.",
   },
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
