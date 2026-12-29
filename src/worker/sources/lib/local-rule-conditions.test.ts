@@ -209,6 +209,7 @@ const conditions = {
   "ny-rensselaer-burning": ["50 feet", "15 feet for approved containers", "25 feet for piles", "barbecue pit", "Attend until extinguished"],
   "ny-seneca-falls-burning": ["36 inches", "2 feet high", "15 feet", "No excessive smoke", "written Fire Chief approval"],
   "ny-watkins-glen-fire-pits": ["No open fires during bans", "Schuyler County", "4–11 p.m.", "25 feet", "3 feet across", "2 feet high"],
+  "or-bend-open-burning": ["always closed", "Do not burn yard debris at any time"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

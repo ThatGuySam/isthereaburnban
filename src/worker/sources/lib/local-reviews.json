@@ -491,7 +491,7 @@
   "ok-tahlequah-permit": ["2026-12-27T15:45:04.000Z", "7e3c55f1cb802a402d841a099278549d4be52b82c5c69941ee5c431114d9b2bf", "ok/fixtures/tahlequah-permit-2026-12-27.html"],
   "or-astoria-piles": ["2026-11-26T00:00:00.000Z", "1b8c8dcbef7fb9bada02065bd5c3abc6ba584f363d6367395ba9d50058090225", "or/fixtures/county/astoria-piles.html"],
   "or-baker-city-permit": ["2026-11-26T00:00:00.000Z", "43bcdbe7a614f9feb10d350ce4c56f59876af27233e02b7b11dc584b75dd8a46", "or/fixtures/county/baker-city-permit.html"],
-  "or-bend-open-burning": ["2026-11-26T00:00:00.000Z", "6361a9c553b4bb730d64ba28e1c77d0380961cea181a4de1ee7b94d63ef03757", "or/fixtures/county/bend-open-burning.html"],
+  "or-bend-open-burning": ["2026-11-26T00:00:00.000Z", "d493d897236a8b26e2b85a707d7ab18a6870de673f2511886b76427d03d010da", "or/fixtures/county/bend-open-burning.html"],
   "or-boardman-open-burning": ["2026-11-26T00:00:00.000Z", "d1d095cb418dc9104d62f53df4c7584668ee39166369c7557b69aef4a02c9d1e", "or/fixtures/county/boardman-open-burning.html"],
   "or-columbia-river-fire-permits": ["2026-11-26T00:00:00.000Z", "4f6292329496a3f14719b425aaa1714e5de143b9557c5cf7604caa1bd2aeb1c6", "or/fixtures/county/columbia-river-fire-permits.html"],
   "or-corvallis-season": ["2026-11-26T00:00:00.000Z", "317c94f84b66fb8d54e6bcc5271fb3ae08f6a670ac597a158ccefd4c703fbfd6", "or/fixtures/county/corvallis-season.html"],

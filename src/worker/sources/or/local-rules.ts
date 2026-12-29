@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     },
     scopeNote: "Bend city limits",
     label: "Yard-debris burning prohibited in Bend",
-    note: "Bend Code 5.30.005 prohibits outdoor burning of yard debris and several other materials. The code lists exceptions for specified small fires and fire department training or fuel reduction.",
+    note: "Bend Fire & Rescue lists debris burning as always closed within Bend city limits. Do not burn yard debris at any time. Check with the department about other types of fires.",
   },
   {
     id: "boardman-open-burning", fips: "41049", name: "Boardman Fire Rescue District", stack: "Streamline",
