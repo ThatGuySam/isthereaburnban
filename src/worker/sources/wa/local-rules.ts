@@ -68,7 +68,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.co.chelan.wa.us/fire-prevention-and-investigation/pages/fire-danger-restrictions",
     areas: [["Chelan", "Unincorporated Chelan County"]],
     label: "Annual summer yard-waste burning restriction",
-    note: "The county restricts open burning of yard waste from June 1 until October 1. The Fire Marshal can adjust limits. Check the county's scheduled and current restrictions for campfires and charcoal.",
+    note: "Unincorporated Chelan County prohibits yard waste burning from June 1 until October 1. The county also prohibits residential recreational campfires and charcoal briquettes beginning July 1. Check current orders for changes and end dates. Home campfires need an approved pit or device even when permitted.",
     seasons: [["06-01","09-30"]],
     review: { kind: "html", selector: "p", startsWith: "From June 1 to Oct. 1, burning yard waste",
       digest: "77f5c4094a13c16e55fe1ea10cfc0aa364f6aa9e95709a277f7731184273c20b" },

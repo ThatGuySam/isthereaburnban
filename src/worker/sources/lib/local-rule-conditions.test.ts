@@ -275,6 +275,7 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
 // These summer rules are inactive during the current review window.
 // A matching response next summer can restrict burning. An expired copy cannot.
 const summerConditions = {
+  "wa-chelan-summer": ["residential recreational campfires", "charcoal briquettes beginning July 1", "approved pit or device"],
   "wa-okanogan-county-season": ["June 15 through October 15", "start earlier or extend later", "recreational fires", "do not establish an exception"],
   "wa-clallam-summer": ["can start early", "recreational cooking fire", "do not confirm an exemption"],
   "wa-adams-summer": ["25 feet", "charged water line", "constant attendance", "written exemption", "Outside fire districts"],
