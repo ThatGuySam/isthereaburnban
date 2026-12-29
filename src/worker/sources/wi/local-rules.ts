@@ -497,7 +497,7 @@ const rules: readonly Rule[] = [
     sourceName: "Door County Sheriff", stack: "CivicPlus / county code PDF",
     sourceUrl: "https://www.doorcountysheriff.org/DocumentCenter/View/5807/CHAPTER-31-Public-Protection-and-Safety_Peace-and-Order_and-Other-Interests?bidId=",
     label: "Open-burning permit required",
-    note: "Door County Code §31.05 generally requires an open-burning permit from the Fire Chief, Town Chair or designee. Compliant campfires are exempt. An overlapping town ordinance takes precedence for the provisions it covers.",
+    note: "Door County Code §31.05 generally requires an open-burning permit from the Fire Chief, Town Chair or designee. Keep covered burns at least 100 feet from the nearest building on another property. Compliant campfires do not need a permit. Weather restrictions can suspend existing permits. An overlapping town ordinance controls the provisions it covers.",
     review: { kind: "pdf", digest: "f5787d7bd379e441fc18780c6e8ea193aa4393d687def8dc08171be797f1ce03" },
   },
   {
