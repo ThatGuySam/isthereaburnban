@@ -223,6 +223,7 @@ const conditions = {
   "pa-punxsutawney-burning": ["solely for cooking", "regional air quality approval", "borough open-burning permit", "public officer"],
   "pa-selinsgrove-burning": ["ceramic, brick or steel chiminea", "wood chips or charcoal", "no general recreational exception"],
   "pa-tunkhannock-burning": ["fire safety advisories", "screen or other device", "18 or older", "Extinguish completely by 5 p.m."],
+  "pa-wellsboro-burning": ["bonfire permit", "72 hours", "owner or agent", "18 or older", "No accelerants"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

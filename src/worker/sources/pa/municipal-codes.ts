@@ -113,7 +113,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "32634334", sections: ["32634315"],
     digest: "113c8fbd28d3251193149e37aa7a2f83857aed307b11c28d7857d7b9202d842a",
     label: "Open burning limited by borough ordinance",
-    note: "Wellsboro Code § 10-405 prohibits open burning of yard waste, refuse and specified materials. It lists exceptions, including qualifying cooking, recreational and ceremonial fires.",
+    note: "Wellsboro § 10-405 generally prohibits open burning, including yard waste and refuse. Cooking, recreational and ceremonial exceptions have limits. Obtain a borough bonfire permit at least 72 hours ahead. Public demonstrations involving burning need a separate permit. The owner or agent, age 18 or older, must attend with extinguishing equipment until the fire is out. No accelerants.",
   },
   {
     id: "warren-city-burning", county: "Warren", publisher: "City of Warren",
