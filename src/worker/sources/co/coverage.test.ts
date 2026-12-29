@@ -94,6 +94,50 @@ test("failed sheriff and district checks retire negative claims without lifting 
   expect(negativeReports).toBe(6);
 });
 
+// Simulated additions to the saved current-status sections, separate from stage guides.
+test("Douglas rejects a second order between the lift and the stage guide", async () => {
+  const data = JSON.parse(douglas);
+  data.content.rendered = data.content.rendered.replace("Castle Pines.</span></h2>",
+    "Castle Pines.</span></h2><h2>Stage 2 Fire Restrictions Are in Effect for Unincorporated Douglas County, Colorado. This includes Larkspur and Castle Pines.</h2>");
+  await expect(parseDouglasFire(data, now)).rejects.toThrow();
+});
+
+test("El Paso cannot clear a restriction in the status banner or the current section", async () => {
+  const stage = "Stage II Fire Restrictions are in effect.";
+  const text = "There are no fire restrictions at this time.";
+  await expect(parseElPasoFire(JSON.parse(elPaso.replace(text, stage)), now)).rejects.toThrow();
+  const data = JSON.parse(elPaso);
+  data.content.rendered = data.content.rendered.replace(/<p>There are no fire restrictions[^<]*<\/p>/, `$&<p>${stage}</p>`);
+  await expect(parseElPasoFire(data, now)).rejects.toThrow();
+});
+
+test("Boulder rejects an additional prohibition before the seasonal guidance", async () => {
+  const changed = boulder.replace("unincorporated Boulder County.</p>",
+    "unincorporated Boulder County.</p><p>Stage 2 fire restrictions are in effect throughout unincorporated Boulder County.</p>");
+  const parts = await extractHtml(changed);
+  expect(() => parseBoulderFire(parts, now)).toThrow();
+});
+
+test("Arapahoe rejects a competing burn status table", async () => {
+  const changed = arapahoe.replace("</table>",
+    "</table><table><tr><td>Stage 2 Burn Ban<br />Effective 11-23-2026</td></tr></table>");
+  const parts = await extractHtml(changed);
+  expect(() => parseArapahoeFire(parts, now)).toThrow();
+});
+
+test("Estes rejects a second district decision even if the first matches the signed edition", async () => {
+  const changed = estes.replace("Restrictions</strong></p>",
+    "Restrictions</strong></p><p>ESTES VALLEY FIRE PROTECTION DISTRICT: Stage 2 Restrictions</p>");
+  const parts = await extractHtml(changed);
+  expect(() => parseEstesFire(parts, now)).toThrow();
+});
+
+test("Larimer rejects a new prohibition below the old county overview", () => {
+  const data = JSON.parse(larimer);
+  data.widgets.widget_1190.config.text += "<p>Stage 2 restrictions now in effect throughout the county.</p>";
+  expect(() => parseLarimerFire(data, now)).toThrow();
+});
+
 test("Douglas and El Paso require the current county block and reject misleading education text", async () => {
   await expect(parseDouglasFire(JSON.parse(douglas.replace("updated on 9/17/2026", "updated on 11/25/2026")), now))
     .rejects.toThrow("status date");

@@ -56,14 +56,16 @@ export async function parseDouglasFire(data: unknown, now: Date): Promise<County
   const scope = /^Fire Restrictions For Unincorporated Douglas County, Colorado$/i;
   const headings = blocks.filter(({ tag, text }) => tag === "h2" && scope.test(text));
   if (headings.length !== 1) throw new Error("Douglas County: expected one jurisdiction heading");
-  const [date, status] = blocks.slice(blocks.indexOf(headings[0]) + 1);
+  const [date, status, guide] = blocks.slice(blocks.indexOf(headings[0]) + 1);
   const stamp = date?.tag === "p" && /^updated on (.+)$/i.exec(date.text);
   const updated = stamp && parseUsDate(stamp[1]);
   if (!updated || updated > localClock(new Date(modified), US_ZONES.Mountain).date) {
     throw new Error("Douglas County: missing or future status date");
   }
   const decision = status?.tag === "h2" && /^Stage ([12]) Fire Restrictions (Have Been Lifted|Are in Effect) for Unincorporated Douglas County, Colorado\.? (This includes Larkspur and Castle Pines\.)$/i.exec(status.text);
-  if (!decision) throw new Error("Douglas County: unrecognized restriction status or scope");
+  if (!decision || guide?.tag !== "h2" || !/^These are the two stages of fire restrictions\s*:$/i.test(guide.text)) {
+    throw new Error("Douglas County: unrecognized restriction status or scope");
+  }
   const [, stage, change] = decision;
   const lifted = /lifted/i.test(change);
   return countyReport(DOUGLAS, "Douglas", now, {
@@ -84,12 +86,16 @@ export async function parseElPasoFire(data: unknown, now: Date): Promise<CountyS
       !blocks.some(({ tag, text }) => tag === "p" && /^Note: Fire Restriction information .* for the unincorporated area of El Paso County, Colorado, pursuant to Ordinance No\. 22-001/i.test(text))) {
     throw new Error("El Paso County: missing status heading or jurisdiction");
   }
-  const [current] = blockAfterHeading(blocks, heading);
+  const [current, ...guides] = blockAfterHeading(blocks, heading);
   const clear = current?.tag === "p" && /^There are no fire restrictions at this time\.$/i.test(current.text);
   const stage = current?.tag === "p"
     ? /^Stage (I{1,2}|[12]) Fire Restrictions(?: (?:are )?in effect)?\.?$/i.exec(current.text)?.[1]
     : undefined;
-  if (!clear && !stage) throw new Error("El Paso County: unrecognized current fire restrictions");
+  // The page repeats its negative in a banner above the current decision.
+  if ((!clear && !stage) || (clear && !blocks.some(({ tag, text }) => tag === "h3" && text === current.text)) ||
+      guides.some(({ tag, text }) => tag !== "li" || !/^(?:Full Text of Ordinance #22-001|Stage II? (?:Infographic|Text Version))$/.test(text))) {
+    throw new Error("El Paso County: unrecognized current fire restrictions");
+  }
   const stageTwo = stage === "2" || stage?.toUpperCase() === "II";
   return countyReport(EL_PASO, "El Paso", now, {
     scopeNote: "Sheriff fire restrictions in unincorporated El Paso County",
@@ -108,7 +114,9 @@ export function parseBoulderFire({ blocks }: HtmlParts, now: Date): CountyStatus
   }
   const section = blockAfterHeading(blocks, heading);
   const [current] = section;
-  if (!section.some(({ tag, text }) => tag === "h2" && /^Fire Restrictions in Boulder County$/i.test(text))) {
+  if (!section[1]?.text.startsWith("Seasonal Fire Restrictions are put in place when ") ||
+      !section[2]?.text.startsWith("When a fire ban is active, ") ||
+      section[3]?.tag !== "h2" || !/^Fire Restrictions in Boulder County$/i.test(section[3].text)) {
     throw new Error("Boulder County: missing county restrictions section");
   }
   const clear = current?.tag === "p" && /^There are currently no fire restrictions in place in unincorporated Boulder County\.$/i.test(current.text);
@@ -140,8 +148,11 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
       !blocks.some(({ text }) => text.includes("Arapahoe County Ordinance #2026-03"))) {
     throw new Error("Arapahoe County: missing current status section or county ordinance");
   }
-  const statusTables = tables.filter(({ heading }) => heading === title);
-  const statusRows = statusTables[0]?.rows;
+  // The decision itself is an h2 inside the first table. A second
+  // adjoining table inherits that decision as its heading.
+  const statusTables = tables.filter(({ heading }) => heading === title ||
+    /^(?:No Burn Ban|Stage \d+ (?:Burn Ban|Fire Restrictions)) Effective /i.test(heading));
+  const statusRows = statusTables.length === 1 && statusTables[0].heading === title ? statusTables[0].rows : undefined;
   const status = statusRows?.length === 1 && statusRows[0].length === 1 &&
     /^(No Burn Ban|Stage ([12]) (?:Burn Ban|Fire Restrictions)) Effective (.+)$/i.exec(statusRows[0][0]);
   const effective = status && parseUsDate(status[3]);
@@ -169,7 +180,9 @@ export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyS
   const updated = date && parseUsDate(date[1]);
   if (!updated || updated > localClock(now, US_ZONES.Mountain).date) throw new Error("Estes Valley: invalid update date");
   const status = current?.tag === "p" && /^Estes Valley Fire Protection District: (Stage ([12]) Restrictions|No (?:Current )?Restrictions)$/i.exec(current.text);
-  if (!status) throw new Error("Estes Valley: unrecognized current district restrictions");
+  if (!status || blocks.filter(({ text }) => /^Estes Valley Fire Protection District:/i.test(text)).length !== 1) {
+    throw new Error("Estes Valley: unrecognized current district restrictions");
+  }
   const stage = status[2];
   // Use the effective hour only for the signed order linked from this edition.
   const signed = stage === "1" && updated === "2026-09-04" &&
@@ -199,8 +212,9 @@ export function parseLarimerFire(data: unknown, now: Date): CountyStatus[] {
   const updated = page.success && msToIso(page.data.publishTimestamp);
   if (!page.success || !updated || updated > now.toISOString()) throw new Error("Larimer County: invalid fire danger publication");
   const { widget_1190: overview, ...elevations } = page.data.widgets;
-  const [heading] = parseHtml(overview.config.text).blocks;
+  const [heading, reminder, ...extra] = parseHtml(overview.config.text).blocks;
   if (heading?.tag !== "h3" || heading.text !== "No Restrictions Are In Effect Throughout Unincorporated Larimer County" ||
+      reminder?.tag !== "p" || reminder.text !== "Check back for updates." || extra.length ||
       Object.values(elevations).some(({ config }) => htmlText(config.text) !== "No restrictions are in place.")) {
     throw new Error("Larimer County: unrecognized county or elevation-zone status");
   }
