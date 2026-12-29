@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "tx-santa-fe-permit": ["until the Fire Marshal confirms", "posted start and finish times conflict", "15 feet", "property lines"],
   "tn-milan-rule": ["4:30 p.m.", "50 feet", "100 feet", "three days’ notice"],
   "tn-madison-rule": ["75 feet", "woodland", "Stay until the fire is out"],
   "tn-lewisburg-rule": ["one day", "over 10 mph", "12 by 12 feet", "more than 50 feet"],

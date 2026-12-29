@@ -28,7 +28,7 @@ const rules: readonly Rule[] = [
     sourceName: "Santa Fe Fire Marshal", sourceUrl: "https://www.santafetx.gov/1312/Burn-Permits",
     review: { kind: "html", selector: "#divEditor6b645b5e-bbaf-4d1c-bd5d-2454661a2515 .fr-view", spaceBlocks: true, digest: "8284914f3e889b49701570eb19aac565a9766e2a0088bf62790a27361857fcca" },
     label: "Santa Fe requires the Fire Marshal's permit and a pile inspection before burning, and allows only brush and limbs",
-    note: "Household garbage and trash are prohibited. Fire Marshal: 409-925-6412. Check for a city burn ban first. A county burn order covers only land outside city limits, and the city posts its own bans.",
+    note: "Do not burn until the Fire Marshal confirms the hours and city ban status. Call 409-925-6412. The posted start and finish times conflict. Keep a hose and water ready, supervise continuously and stay at least 15 feet from structures and adjacent property lines. No trash or household garbage. County orders cover only unincorporated land.",
   },
 ];
 
