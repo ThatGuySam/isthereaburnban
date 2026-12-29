@@ -41,6 +41,8 @@ Give each town, city, fire or air district, tribal authority, or land manager a 
 
 Use `reportingFips` for a positive-only source with a verified county footprint so an outage can appear on those county results, including before a first successful poll. A reviewed statutory fallback keeps its own review dates and local validity window. The last live check remains separate, and a confirmed change in the publisher's rule suspends the fallback pending verification.
 
+**Rewording can send an alert.** The alert tracker compares a source's `label` and `scopeNote` between checks, and it cannot tell our edit from the publisher's. Changing either one sends one alert to followers of each county where that limit is active. Dates and clock times in a label are ignored. Reword only when the text is wrong or unclear, and take extra care with statewide sources.
+
 ### City pages
 
 A city page never borrows a county row, because that row can be headed by another town's order. `src/worker/city-answer.ts` picks from the city's own rule and the reports that cover it. The stricter one leads and the other is listed beside it. Every active report that could reach the city is shown.
