@@ -53,6 +53,20 @@ test("county-pass fixtures add only scoped restrictions on top of the Michigan D
   expect(statusFor(result.snapshot, "26001", +now).scopeNote).toContain("Dispersed areas of Huron-Manistee National Forests");
 });
 
+test("Perry Area Fire limits the recreational exception to controlled fires without yard waste or trash", async () => {
+  const { source, bytes, run, parse } = reviewed.find(({ source }) => source.id === "mi-ssesa-open-burning");
+  const { snapshot } = mergeSources(null, [{ source, rows: await run(), checked }], now);
+  const result = statusFor(snapshot, "26155", +now);
+  expect(result.status).toBe("restricted");
+  expect(result.note).toContain("small, controlled and not used for yard waste or trash");
+  expect(result.note).toContain("brush, yard waste, agricultural and land-clearing debris");
+  for (const altered of [
+    bytes.toString().replace("and not used for yard waste or trash", ""),
+    bytes.toString().replace("Open burning (permit required)", "Open burning (prohibited)"),
+    "<p>Checking your browser</p>", "",
+  ]) await expect(parse(new Response(altered), now)).rejects.toThrow();
+});
+
 test("reviewed seasonal dates and changed publisher evidence gate standing local restrictions", async () => {
   const township = reviewed.find(({ source }) => source.id === "mi-chesterfield-debris-seasons");
   expect(await township.run()).toMatchObject([{ since: "2026-11-23", expires: "2027-03-31" }]);

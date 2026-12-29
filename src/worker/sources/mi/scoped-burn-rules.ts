@@ -363,7 +363,7 @@ const rules: readonly ScopedMichiganRule[] = [
     // The 2026 site redesign removed /burning-regulations/; the rule moved to the Burn Permits section.
     sourceUrl: "https://perryareafirerescue.com/services/",
     label: "Fire authority permit required for covered burning",
-    note: "The alliance requires a permit for brush, yard waste, agricultural and land-clearing open burning. Small recreational fires need no permit. Check the member municipality's linked burn ordinance before applying.",
+    note: "The alliance requires a permit for brush, yard waste, agricultural and land-clearing debris fires. It exempts recreational campfires, fire pits, chimineas and backyard bonfires only when small, controlled and not used for yard waste or trash. Read your municipality's burn ordinance before applying.",
     review: { kind: "html", selector: "p", startsWith: "Recreational fire (no permit needed):", spaceBlocks: true,
       digest: "1ed8adefb3325427ece4c4af698a4527fae4dcd86f395875f4b7e2a954cc0654" },
   },
