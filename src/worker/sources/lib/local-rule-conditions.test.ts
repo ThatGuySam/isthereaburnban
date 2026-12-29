@@ -59,6 +59,7 @@ const conditions = {
   "mi-dewitt-summer-open-burning": ["14 days", "two acres", "midnight to 6 a.m.", "10 mph", "4 feet across"],
   "mi-east-lansing-fire-permits": ["R-1 and R-2", "over 15 mph", "state fire ban", "25 feet", "15 feet"],
   "mi-evart-open-burning": ["30 feet", "10 feet", "fire ring"],
+  "mi-frenchtown-outdoor-burning": ["two business days", "wet leaves", "more than 30 feet", "adult"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

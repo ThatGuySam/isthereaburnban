@@ -360,7 +360,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://frenchtownmi.gov/DocumentCenter/View/272/Outdoor-Burning-Regulation-Ordinance-Ord-No-175-PDF",
     officialUrl: "https://frenchtownmi.gov/175/Fire",
     label: "Seasonal yard-debris burning and permit limits",
-    note: "Ordinance 175 limits covered yard-debris burns to April 15–30 and October 20–November 30 with fire department authorization and conditions. Other burn types and exceptions have separate rules.",
+    note: "Frenchtown requires a permit for covered yard debris burning April 15–30 and October 20–November 30. Apply at least two business days ahead. Confirm any extension with the fire chief. Never burn wet leaves or trash. Stay more than 30 feet from structures and have an adult supervise until the fire is completely out.",
     review: { kind: "pdf", digest: "f4d7d72946caa85eb1f63078122d7ee237953d578bacfac52c3293ff3b510c17" },
   },
   {
