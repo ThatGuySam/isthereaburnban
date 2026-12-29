@@ -98,6 +98,10 @@ test("Hamilton's dated air bureau bulletin applies to permitted open burning", a
     validFrom: "2026-11-24T05:00:00.000Z", validUntil: "2026-11-25T05:00:00.000Z",
   });
   expect(rows[0].note).toContain("9:00 a.m. to 3:30 p.m. Eastern");
+  const dashed = hamilton.replace("9:00 a.m. to 3:30 p.m.", "9:00 a.m. - 3:30 p.m. <br>");
+  expect(dashed).not.toBe(hamilton);
+  expect(await parseHamiltonBurnDecision(dashed, captured)).toEqual(rows);
+  await expect(parseHamiltonBurnDecision(dashed.replace("3:30 p.m.", "sunset"), captured)).rejects.toThrow("permitted burn hours");
   const noBurn = hamilton.replace('class="widget-text-b2">Yes', 'class="widget-text-b2">No');
   expect((await parseHamiltonBurnDecision(noBurn, captured))[0].label).toBe("Hamilton County no-burn day");
   expect(await parseHamiltonBurnDecision(hamilton, new Date("2026-11-25T05:00:00Z"))).toEqual([]);
