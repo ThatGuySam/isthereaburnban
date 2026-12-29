@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-blacksburg-local-rule": ["Report planned open burning", "non-emergency line", "before lighting", "even overnight"],
   "nv-named-residential-burning-areas": ["All open burning must be attended and controlled at all times", "concurrence"],
   "nv-ely-open-burning": ["sunrise to noon", "no visible smoke after 1 p.m.", "above 15 mph are forecast", "25 feet", "one weed pile"],
   "ut-wayne-burn-permit-season": ["only when conditions are favorable", "proper clearing index", "prevent escape", "advance notice to Public Safety Dispatch"],
@@ -234,6 +235,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "va-blacksburg-local-rule": ["All open burning must be reported", "Only large burns must be reported"],
   "ut-salt-lake-city-open-burning": ["Recreational fires shall not be conducted within 25 feet", "Recreational fires shall not be conducted within 50 feet"],
   "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
   "va-wintergreen-local-rule": ["Almost all in-ground fire pits", "All in-ground fire pits"],

@@ -612,7 +612,7 @@
   "ut-wayne-burn-permit-season": ["2026-11-26T00:00:00.000Z", "130e9b82c5a28bbb2ffee818ab2898f4eb9d3a27b0098cd555d33c7307f637a0", "ut/fixtures/county/wayne.html"],
   "va-appomattox-town-local-rule": ["2026-11-24T00:00:00.000Z", "519c940c025a1c3814894f16dbc1b610236a96bdc73eb0f66be7a65a794bdf51", "va/fixtures/rule-appomattox-town-2026-11-24.pdf"],
   "va-arlington-local-rule": ["2026-11-24T00:00:00.000Z", "950b323df9982c0a4cfa3f3a0fb1f7c56ba4088669cf027227a8024ea58bfe1d", "va/fixtures/rule-arlington-2026-11-24.html"],
-  "va-blacksburg-local-rule": ["2026-11-24T00:00:00.000Z", "a09eb5a74d2b99be2c029eac5e2d0e7a525dea9fed62033c99fad7d8246f3d60", "va/fixtures/rule-blacksburg-2026-11-24.html"],
+  "va-blacksburg-local-rule": ["2026-11-24T00:00:00.000Z", "f2ebe16383ab8db68ff0b60cad80e85e8b26239dcfdaf90611f14d8f503f64c2", "va/fixtures/rule-blacksburg-2026-11-24.html"],
   "va-buenavista-local-rule": ["2026-11-24T00:00:00.000Z", "20abbeb55d936f597f05a7c5a15c7a65738629fd7d7c80de7d317c0de3b1a1ba", "va/fixtures/rule-buenavista-2026-11-24.html"],
   "va-campbell-local-rule": ["2026-11-24T00:00:00.000Z", "22e67d04a8bb3a4a52096ccd2ae950619f1429d977892bf8fc17a68f8d74da75", "va/fixtures/rule-campbell-2026-11-24.html"],
   "va-caroline-local-rule": ["2026-11-24T00:00:00.000Z", "eaae4c98c4cae630ff57bf799a3b2d51e9b8a9e616c38a4d2ed19b1a6e699630", "va/fixtures/rule-caroline-2026-11-24.pdf"],
