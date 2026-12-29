@@ -485,7 +485,7 @@
   "ny-seneca-falls-burning": ["2026-11-26T00:00:00.000Z", "912228595dccd6bceaa2779e80e1e32b65fe3f0ed74c2bd897e9d15378774868", "ny/fixtures/county-pass/seneca-falls-burning.html"],
   "ny-syracuse-burning": ["2026-11-26T00:00:00.000Z", "da451222f6b01b5cc04f9bc702676ed9336b30437a1e013ae9e4635b14c95385", "ny/fixtures/county-pass/syracuse-burning.html"],
   "ny-warwick-controlled-burns": ["2026-11-26T00:00:00.000Z", "f163c3377f87babf37bfc91ff1eaa27e7e08a97cbfd1563973576db494f28522", "ny/fixtures/county-pass/warwick-controlled-burns.html"],
-  "ny-watkins-glen-fire-pits": ["2026-11-26T00:00:00.000Z", "e3abe7253e34f36a9e82de510127b691ba95cfa8b5b90c525e00602a132b7cb3", "ny/fixtures/county-pass/watkins-glen-fire-pits.pdf"],
+  "ny-watkins-glen-fire-pits": ["2026-11-26T00:00:00.000Z", "466cf966152b6e01458b6eccc449d88c2f50e685f461cc7eb39dbe7a0f2dfb14", "ny/fixtures/county-pass/watkins-glen-fire-pits.pdf"],
   "ok-idabel-permit": ["2026-12-27T16:36:37.000Z", "1122857edf59113015c93139e53a86f292de943228c7a14ff14f9d54853f98b5", "ok/fixtures/idabel-permit-2026-12-27.html"],
   "ok-norman-open-burning": ["2026-12-27T16:36:37.000Z", "545eb912d535b2b141a1e060871e7d67bf7d19017c6b3396d7d682476cbd6d3e", "ok/fixtures/norman-open-burning-2026-12-27.html"],
   "ok-tahlequah-permit": ["2026-12-27T15:45:04.000Z", "7e3c55f1cb802a402d841a099278549d4be52b82c5c69941ee5c431114d9b2bf", "ok/fixtures/tahlequah-permit-2026-12-27.html"],

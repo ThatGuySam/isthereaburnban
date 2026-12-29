@@ -351,7 +351,7 @@ const rules: readonly CountyRule[] = [
     stack: "Village local law PDF", sourceName: "Village of Watkins Glen",
     sourceUrl: "https://www.watkinsglen.us/pdf/document_library/no-6-of-2026use-of-fire-pits-in-the-village.pdf",
     label: "Watkins Glen limits recreational fires and fire pits",
-    note: "Local Law 6 of 2026 limits recreational fires to approved residential fire pits. The normal window is 4 to 11 p.m., and fuel, location and supervision limits apply.",
+    note: "No open fires during bans declared by New York State, Schuyler County or the Village Fire Department. Under Local Law 6 of 2026, approved residential fire pits are limited to 4–11 p.m. unless the Fire Chief authorizes other hours. Fires must be at least 25 feet from structures, vehicles and combustibles and no more than 3 feet across and 2 feet high. Use clean dry firewood or charcoal. An adult must attend until out with extinguishing equipment. Do not start if smoke, embers or flames could create a hazard or nuisance for neighbors.",
     review: { kind: "pdf",
       digest: "cd751347661d6306537630a92e7284a0c66c0a734a4bb14e66c4107d6ee0a8f1" },
   },
