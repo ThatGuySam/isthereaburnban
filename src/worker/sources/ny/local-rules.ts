@@ -332,7 +332,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/8402848",
     officialUrl: "https://ecode360.com/8402848#8402862",
     label: "Niskayuna restricts outdoor fires",
-    note: "Town code Chapter 107 generally prohibits open burning and identifies exceptions for contained cooking, portable fireplaces and qualifying recreational fires.",
+    note: "Outdoor fires are prohibited outside town code exceptions. No burn barrels. Qualifying recreational fires need an approved device on a noncombustible surface, at least 25 feet from structures, fences and combustible material. Limit fuel to 3 feet across and 2 feet high, with fire no more than 1 foot above the burning surface. Use only seasoned firewood or manufactured logs. An adult must attend until out. Extinguish immediately upon a nuisance smoke complaint. Stop if wind carries embers or smoke toward buildings or combustibles. Check multifamily restrictions.",
     review: { kind: "html-ecode360", sections: ["8402862", "8402884", "30546196"],
       digest: "ef24e048d5f4ce390b1d48d92cf7ecca7e38cbfadfd59108efad928482326b8b" },
   },

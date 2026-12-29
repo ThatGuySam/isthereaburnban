@@ -189,6 +189,7 @@ const conditions = {
   "ny-lockport-open-fires": ["prohibits open burning and open fires", "open-flame cooking devices", "LP-gas", "New York State Fire Code"],
   "ny-medina-burning": ["wood only", "15 feet", "barbecue pit", "adult must supervise", "extinguisher or garden hose"],
   "ny-monroe-sanitary-code": ["leaves or lawn and garden debris", "does not qualify as recreation", "excludes Rochester", "local restrictions still apply"],
+  "ny-niskayuna-burning": ["No burn barrels", "25 feet", "1 foot above", "seasoned firewood", "Extinguish immediately", "nuisance smoke complaint"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
