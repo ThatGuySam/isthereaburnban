@@ -141,6 +141,7 @@ const conditions = {
   "mo-warrenton-local-rule": ["excludes stumps, roots", "before sunrise", "after sunset", "easements", "hazardous or objectionable", "immediate extinguishment"],
   "mt-deq-winter-open-burning": ["on Friday before 3 p.m.", "by 4 p.m. the day before", "DEQ approval"],
   "mt-rule-blaine-permit": ["renew it each calendar year", "January 1 through December 31", "after sunset"],
+  "mt-rule-fergus-permit": ["Activate each burn day", "less than 48 inches", "nonflammable surround", "no county restrictions", "exactly 48 inches"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

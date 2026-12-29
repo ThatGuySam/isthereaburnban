@@ -372,7 +372,7 @@
   "mt-rule-custer-activation": ["2026-11-26T00:00:00.000Z", "c6d706b92a055297d1b51273c7db98214ed9f5b37fef07322c9905b6d48ca616", "mt/fixtures/rule-custer-activation-2026-11-26.html"],
   "mt-rule-fallon-baker": ["2026-11-26T00:00:00.000Z", "bdbf456eceb0382370f9ae116474c080acfc9a7ff6612016c1c97c7fbf23115b", "mt/fixtures/rule-fallon-baker-2026-11-26.html"],
   "mt-rule-fallon-plevna": ["2026-11-26T00:00:00.000Z", "d68ef679ecf1e5b1d28919ba169ce90efe8622d956afcf7144291e3998e213d1", "mt/fixtures/rule-fallon-plevna-2026-11-26.html"],
-  "mt-rule-fergus-permit": ["2026-11-26T00:00:00.000Z", "a7d2692331fd405db1e7d6d5a4fb204a6297167804e8bb010b81dec6ec826bb0", "mt/fixtures/rule-fergus-permit-2026-11-26.pdf"],
+  "mt-rule-fergus-permit": ["2026-11-26T00:00:00.000Z", "d7b5645163c487ea61ed877e7f7d7dab4d3f18ae2f799f03ba5f90cb06d3c864", "mt/fixtures/rule-fergus-permit-2026-11-26.pdf"],
   "mt-rule-flathead-permit": ["2026-11-26T00:00:00.000Z", "5cbff6e450951cd2a7cf3d1cdc51f3dbd94cca0f0f33877cd8a777ebf1061d7e", "mt/fixtures/rule-flathead-permit-2026-11-26.html"],
   "mt-rule-flathead-reservation-debris": ["2026-11-26T00:00:00.000Z", "08fa66c71ba693d8d22024ac7677604548ef320b7e15768d823caaaa543b3a49", "mt/fixtures/rule-flathead-reservation-debris-2026-11-26.html"],
   "mt-rule-flathead-summer": ["2026-11-26T00:00:00.000Z", "b64165b56da6c6f2270ed47d74c508233c29f03902ca9c690bc51f1db323ada2", "mt/fixtures/rule-flathead-summer-2026-11-26.html"],

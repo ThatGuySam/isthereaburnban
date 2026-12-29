@@ -96,7 +96,7 @@ const rules: readonly ReviewedRule[] = [
     officialUrl: "https://fergusmt.gov/departments/fire-warden",
     scopeNote: "Open burning covered by the Fergus County permit program",
     label: "Year-round permit requirement for covered open fires",
-    note: "The fire warden requires a permit for covered slash, debris and land-clearing fires. The county's FAQ describes a small recreational-fire exception and requires activation each burn day.",
+    note: "A permit is required year-round for covered slash, land-clearing and debris fires and for other open fires over 48 inches in diameter. Activate each burn day. Burn only natural vegetation, never during a closure or hazardous conditions. Stay until fully out. The small-fire exception requires less than 48 inches in diameter, a nonflammable surround and no county restrictions. Confirm the rule for exactly 48 inches with the fire warden.",
     review: { kind: "pdf", digest: "13c0017ae5a66b9267fcab2313183232e812d7a799e734400cf290d27532db02" },
   },
   {
