@@ -172,7 +172,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "79c6ee5f4d367aa6de63b3233335753471460a31d38d40e3696fd98ce419b170" },
     scopeNote: "City of Mora",
     label: "Leaf burning limited to October 17–November 7 by permit",
-    note: "Mora allows leaf burning by permit from October 17 through November 7 when conditions permit. Setbacks, attendance and fire suppression requirements apply.",
+    note: "Mora limits leaf burning to October 17 through November 7 with a city permit. No fires during a burning ban or air pollution alert. Stay at least 50 feet from structures and off streets, alleys, sidewalks, curbs and gutters. Attend constantly with a way to put the fire out. The application prohibits other outdoor burning.",
   },
   {
     id: "koochiching-international-falls", areas: ["Koochiching"], scope: "part", stack: "WordPress / PDF",
