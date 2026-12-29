@@ -421,7 +421,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/5084428",
     officialUrl: "https://ecode360.com/5084428#5084429",
     label: "Newark limits outdoor burning",
-    note: "Village code § 104-1 bans outdoor burning of specified materials. Cooking fires and small recreational fires in specified zoning districts may qualify under the ordinance.",
+    note: "Newark Village Code §104-1 bans outdoor burning of wood, brush, trash, paper, rubbish and garbage. The recreational exception is limited to Planned Unit Development zoning, fires at most 3 feet across and at least 150 feet from permanent structures outside the development. Confirm these limits for cooking fires. Use supervision and a cooking device fueled only by propane, natural gas, wood or charcoal.",
     review: { kind: "html-ecode360", sections: ["5084429"],
       digest: "c90bd1b7dd8360e2d75dfffa4376246d8b2d925575965e92f1b8976ac7aeb029" },
   },
