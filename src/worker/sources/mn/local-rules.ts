@@ -86,10 +86,11 @@ const rules: readonly Rule[] = [
     id: "cottonwood-windom", areas: ["Cottonwood"], scope: "part", stack: "Revize / HTML",
     sourceName: "Windom Fire and Rescue",
     sourceUrl: "https://www.windommn.gov/government/departments/fire_rescue/notification_of_open_burning.php",
-    review: { kind: "html", digest: "1254747dc124508fa5d02888464637b12568aaa4d780bf9701e90a9bbef5675b", selector: ".rz-rte-element", startsWith: "Please review the City Ordinance" },
+    review: { kind: "html", selector: "#post", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "0667ad31e0f23229819145c2a239791383a05ac3d6c2034c66d60cd847bd8dcb" },
     scopeNote: "City of Windom",
     label: "Notify the city and obtain fire chief approval for open burning",
-    note: "Windom requires its notice form and fire chief signature before covered open burning. Ordinance 140 limits permitted burning and materials.",
+    note: "Windom requires a completed notice and the fire chief’s signature before open burning. Call police on the burn day. No burning in streets, during a burn ban or during an air pollution alert, warning or emergency declared by the Pollution Control Agency. Attend continuously and check Ordinance 140 for permitted materials.",
   },
   {
     id: "crow-wing-baxter", areas: ["Crow Wing"], scope: "part", stack: "CivicPlus / HTML",
