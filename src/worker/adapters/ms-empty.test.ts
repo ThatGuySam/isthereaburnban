@@ -1,16 +1,46 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test, spyOn } from "bun:test";
+import { statusFor } from "../lookup";
 import { mergeSources } from "../sources/merge";
 import { SOURCES } from "../sources/registry";
 import { sandbox } from "../sources/pipeline-test-fixtures";
 import { pollSource, readHeads, sourceInputs } from "../sources/state";
-import { confirmEmptyEdition, ms, msEditionIds } from "./ms";
+import { confirmEmptyEdition, ms, msEditionIds, parse } from "./ms";
 
 const html = await Bun.file(import.meta.dir + "/fixtures/ms-empty-2026-12-13.html").text();
 const flags = await Bun.file(import.meta.dir + "/fixtures/ms-flags-2026-12-13.json").json();
 const layer = { serviceItemId: "dcb1866143464373a0626966bdd3e2fc", editingInfo: { dataLastEditDate: 1797145531621 } };
 const modified = "Sun, 13 Dec 2026 07:05:31 GMT";
 const now = new Date("2026-12-13T07:36:00Z");
+const populated = await Bun.file(import.meta.dir + "/fixtures/ms.json").json();
+const ids = msEditionIds(await Bun.file(import.meta.dir + "/fixtures/ms-edition.html").text());
+
+test("MS cannot use an expired table or unreadable end date to clear other counties in 2027", () => {
+  for (const day of ["2027-01-01", "2027-02-01", "2027-03-01"]) {
+    const checked = day + "T17:00:00Z";
+    const rows = parse(populated, checked, ids);
+    expect(rows).toHaveLength(82);
+    expect(rows.filter(row => row.status === "none")).toHaveLength(0);
+    expect(rows.find(row => row.county === "Lawrence County").note).toContain("1214/26");
+    expect(rows.find(row => row.county === "Humphreys County").status).toBe("unknown");
+    const dated = structuredClone(populated);
+    dated.find(row => row.value.counties === "Lawrence").value.expires = "12/14/26";
+    expect(parse(dated, checked, ids).every(row => row.status === "unknown")).toBe(true);
+  }
+});
+
+test("MS negatives expire at the last confirmed order boundary even without another poll", () => {
+  const checked = "2026-12-31T05:59:59.000Z";
+  const source = SOURCES.find(s => s.id === "ms");
+  const rows = parse(populated, checked, ids);
+  const { snapshot } = mergeSources(null, [{ source, rows, checked }], new Date(checked));
+  const harrison = rows.find(row => row.county === "Harrison County");
+  expect(statusFor(snapshot, harrison.fips, Date.parse(checked)).status).toBe("none");
+  expect(statusFor(snapshot, harrison.fips, Date.parse("2026-12-31T06:00:00Z")).status).toBe("unknown");
+  const ahead = structuredClone(populated);
+  for (const { value } of ahead) Object.assign(value, { issued: "1/1/27", expires: "1/5/27" });
+  expect(parse(ahead, checked, ids).some(row => row.status === "none")).toBe(false);
+});
 
 test("MS requires an intact empty primary edition and a recent full roster of explicit negatives", async () => {
   const fetch = spyOn(globalThis, "fetch");
