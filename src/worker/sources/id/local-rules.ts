@@ -155,7 +155,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://storage.googleapis.com/juniper-media-library/234/2025/04/Burn-Permit.pdf",
     officialUrl: "https://wendell.id.gov/forms-permits/",
     label: "City permit required for covered vegetation burning",
-    note: "Wendell Fire requires a permit for covered open burning and limits permitted fires to specified vegetation and weed-control burns. Fires must be out by sunset.",
+    note: "Wendell’s open burn permit lasts 10 consecutive days from issue. Burn only the specified weeds and tree debris from sunrise to sunset. A competent adult must attend constantly with firefighting equipment ready. Keep 50 feet from structures unless a listed exception applies. No fire or smoke may remain at sunset.",
     zone: "Mountain",
     review: { kind: "pdf",
       digest: "7778b4173357fe8e0e7879664d1a3dcf19bd2a7dbf702cfdebc88fce52b9122b" },

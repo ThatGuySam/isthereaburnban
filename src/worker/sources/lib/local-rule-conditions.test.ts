@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "id-wendell-open-burning": ["10 consecutive days", "sunrise to sunset", "50 feet", "adult"],
   "id-twin-falls-city-permits": ["11:59 p.m. December 31", "8 a.m. to 7 p.m.", "No open fires in wind"],
   "id-jerome-city-permits": ["sunrise to sunset", "10 mph", "3 feet", "2 feet"],
   "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff", "Don’t burn in wind"],
