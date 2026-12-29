@@ -319,20 +319,6 @@ export const CALENDAR_RULES: Record<string, CalendarRule> = {
     label: "Air-quality open-burning hours", hours: [18 * 60, 8 * 60],
     note: "State air-quality rules limit when covered land-clearing and right-of-way burns can start and when those fires and residential yard-waste fires can take more fuel. Check the rule for the conditions on each activity and any Air Quality Action Day for your county.",
   },
-  MT_MISSOULA_GENERAL: {
-    state: "MT", zone: US_ZONES.Mountain, status: "restricted", scope: "part",
-    officialUrl: "https://www.missoulacounty.gov/9652", counties: new Set(["missoula"]),
-    scopeNote: "General outdoor burning under Missoula County’s permit program",
-    label: "General outdoor burning season closed", seasons: [["09-01", "02-29"]],
-    note: "Missoula Public Health’s regular season for burning yard debris and untreated vegetation generated on site is March 1 through August 31. The county lists separate permits and seasons for other activities.",
-  },
-  MT_MISSOULA_AGRICULTURE: {
-    state: "MT", zone: US_ZONES.Mountain, status: "restricted", scope: "part",
-    officialUrl: "https://www.missoulacounty.gov/9652", counties: new Set(["missoula"]),
-    scopeNote: "Essential agricultural burning under Missoula County’s permit program",
-    label: "Essential agricultural burning season closed", seasons: [["11-01", "02-29"]],
-    note: "Missoula Public Health’s regular essential agricultural burning season is March 1 through October 31. Check the permit system for daily decisions for other types of burning.",
-  },
   DC: {
     state: "DC", zone: US_ZONES.Eastern, status: "restricted", scope: "state",
     officialUrl: "https://doee.dc.gov/sites/default/files/dc/sites/ddoe/publication/attachments/aqd.revch6_.pdf#page=4",
