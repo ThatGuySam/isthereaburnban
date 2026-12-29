@@ -114,7 +114,7 @@ const RULES: readonly LocalRule[] = [
     stack: "Streamline / permit guidance", url: "https://www.ntfdutah.gov/residential-open-burn-season-permits",
     scopeNote: "Outdoor fires in Stansbury Park",
     label: "Outdoor fires limited to small cooking and recreational fires",
-    note: "North Tooele Fire District says Stansbury Park allows small cooking or recreational fires in a fire pit or fireplace. Yard debris, grass and land-clearing burns are prohibited.",
+    note: "In Stansbury Park, North Tooele Fire District limits small cooking or recreational fires to an in-ground fire pit or an above-ground fireplace. Do not burn yard debris, grass, weeds, leaves or land-clearing material.",
     review: { kind: "html", selector: "main#page-content p", startsWith: "Stansbury Park only allows", digest: "e4024a1588a8cdd9e2ba2c2ddc44c43ea412c99593dfec470bfd97bc1b3e0d07" },
   },
   {
