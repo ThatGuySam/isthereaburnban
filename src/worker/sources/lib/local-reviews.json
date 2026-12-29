@@ -700,7 +700,7 @@
   "wa-yakima-summer": ["2026-11-26T00:00:00.000Z", "3f59dba69b26d829f07d3b70f3f4eb64a9e0f6b63149951044eae1c65bff8f55", "wa/fixtures/local-rules/yakima-summer.pdf"],
   "wi-appleton-fireplace-permit": ["2026-11-25T00:00:00.000Z", "9bc023c9cd1642ee99cfa0071949591f4deec016024c1cd2287d03f7cb9768cc", "wi/fixtures/local/appleton-fireplace-permit.html"],
   "wi-ashland-city-burn-permit": ["2026-11-25T00:00:00.000Z", "b697203496aa2d1887111285c80e0ee58011d736598b2ab46ede3e247769bbdf", "wi/fixtures/local/ashland-city-burn-permit.pdf"],
-  "wi-baraboo-burning-rule": ["2026-11-25T00:00:00.000Z", "4e90627d33433dbabe7408a258c1f2854b34124bcdf2e96e73b95a1b3e3cf4a4", "wi/fixtures/local/baraboo-burning-rule.html"],
+  "wi-baraboo-burning-rule": ["2026-11-25T00:00:00.000Z", "a48087453c93482771dfb15d44574e9dc84bbfbf7f232f706c9ed8656e428ad3", "wi/fixtures/local/baraboo-burning-rule.html"],
   "wi-bayfield-city-ordinance": ["2026-11-25T00:00:00.000Z", "c870c80bfe0c2912810df28930968abb5a6a211b8218ef49692a4813029840b6", "wi/fixtures/local/bayfield-city-ordinance.html"],
   "wi-beaver-dam-town-burn-permit": ["2026-11-25T00:00:00.000Z", "89c4c3dcf96d7423c73e8107a05e2a794e32a2bd1715268683b8e3f906f3c0cc", "wi/fixtures/local/beaver-dam-town-burn-permit.pdf"],
   "wi-black-river-falls-burn-permission": ["2026-11-25T00:00:00.000Z", "d49ae24dab528feab971e091584daf8908afdabc75efa8488885695d2d49662e", "wi/fixtures/local/black-river-falls-burn-permission.pdf"],

@@ -384,7 +384,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Baraboo", stack: "GovOffice / HTML",
     sourceUrl: "https://baraboowi.gov/index.asp?DE=%7BD3CDB4B2-F4C7-401D-A270-0D77FE3886F9%7D&SEC=%7BB55D077F-2005-4BE3-AABC-7447CCA3F2C6%7D&Type=B_BASIC",
     label: "Open burning restricted",
-    note: "Baraboo’s open-burning rule prohibits covered burning of leaves and other combustible material. Compliant recreational and cooking fires and permitted prescribed vegetation management follow separate conditions.",
+    note: "Baraboo prohibits open burning of leaves and other combustible material. For prescribed vegetation management, apply to the City Clerk at least 7 calendar days ahead for a Fire Chief permit. Recreational and cooking fires must meet City Ordinance 5.09(2).",
     review: { kind: "html", selector: ".jodit-content",
       digest: "98ba1e12b70b8cee0147a62132a7d99f708bf8b7a5c674c6e1ed38a79e2f99f0" },
   },
