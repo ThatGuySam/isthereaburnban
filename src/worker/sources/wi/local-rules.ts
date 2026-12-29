@@ -276,7 +276,7 @@ const rules: readonly Rule[] = [
     sourceName: "Town of Dodgeville", stack: "Juniper / HTML",
     sourceUrl: "https://townofdodgeville.com/burning-permits/",
     label: "Dispatch notice required for controlled burning",
-    note: "Notify the Iowa County Sheriff’s Department before a controlled burn in the Town of Dodgeville. In January through May, the town generally requires a permit for brush burning when the ground is free of snow. Exceptions are subject to declared bans.",
+    note: "In the Town of Dodgeville, notify the Iowa County Sheriff’s Department before a controlled burn even when no town permit is needed. Brush burning generally requires a town permit January–May without snow. Check for bans and separate state permits. Attend every fire and put it completely out before leaving.",
     review: { kind: "html", selector: ".Textblock-1736532088943",
       digest: "080ea090205789a3ac49149d2c3a8e1ebcf2981aa46ac7c5dcf14509bc1261ad" },
   },
