@@ -226,7 +226,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / official city publication", sourceName: "City of Mount Pleasant",
     sourceUrl: "https://mpcityblog.com/2017/05/19/city-amends-outdoor-burning-regulations/",
     label: "Open burning restricted",
-    note: "Mount Pleasant’s city fire rules prohibit burning yard waste, leaves and other specified materials. Qualifying gas recreational fires and permitted bonfires have separate requirements.",
+    note: "Mount Pleasant bans burning yard waste or leaves and forbids wood or waste campfires. No fires during bans or high fire risk. Propane or natural gas campfires at one- or two-family homes need a UL-certified container off decks and balconies, 20 feet from structures, combustibles, lot lines, roads, alleys and fences. Request a paid event bonfire permit at least 10 days ahead.",
     review: { kind: "html", selector: "#post-617 .entry-content",
       digest: "3c559923222fe7ba8c2fa54f4361a718676662dd826a7fb15712f6f561b611a2" },
   },
