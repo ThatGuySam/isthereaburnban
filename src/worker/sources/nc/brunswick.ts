@@ -71,7 +71,8 @@ export async function parseBrunswickStatusPage(html: string, now: Date): Promise
   }
   const widgets = await extractHtmlGrid(html, {
     row: "section.widgetNewsFlash",
-    cell: "section.widgetNewsFlash .widgetHeader h3 a, section.widgetNewsFlash li.widgetItem h4.widgetTitle a, section.widgetNewsFlash li.widgetItem .widgetDesc",
+    cell: [".widgetHeader h2 a", ".widgetHeader h3 a", "li.widgetItem h3.widgetTitle a", "li.widgetItem h4.widgetTitle a", "li.widgetItem .widgetDesc"]
+      .map((part) => `section.widgetNewsFlash ${part}`).join(", "),
   });
   const items = new Map<string, { title: string; body: string }>();
   let fireMarshalWidgets = 0;
