@@ -150,7 +150,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://ecode360.com/11378438",
     officialUrl: "https://ecode360.com/11378438#11378437",
     label: "Open burning restricted and covered bonfires require a permit",
-    note: "Stafford Code Chapter 147 restricts open burning on public and private property. The chapter allows specified contained fires and requires a special permit for covered recreational or ceremonial fires such as bonfires.",
+    note: "Stafford limits open burning on public and private property. Covered recreational or ceremonial fires, including bonfires, need a special permit. Submit a written request and fee to the Fire Prevention Subcode Official at least 10 days before the fire. Check the separate rules for contained cooking fires and fireplaces.",
     review: { kind: "html-ecode360", sections: ["11378437", "11378438", "11378441"],
       digest: "f112abd5b00922fd879ece961286c99ae8806c975e03d5e82b4c13d4726981ef" },
   },
