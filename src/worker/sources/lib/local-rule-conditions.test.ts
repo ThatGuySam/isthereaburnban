@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-township-fire-burn-permit": ["where the material was generated", "completely out by midnight", "Confirm any cooking or recreational exception"],
   "wi-tomahawk-open-burning-approval": ["wind exceeds 9 mph", "4 feet by 3 feet high", "age 16 or older", "until out"],
   "wi-spring-brook-dispatch-notice": ["permit agent first", "one fire on its issue date", "conflicting end times", "Confirm notice requirements separately"],
   "wi-sheboygan-town-burning": ["250 feet", "another property", "4–9 p.m.", "until cold", "Fire Chief or DNR bans"],

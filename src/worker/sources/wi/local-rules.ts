@@ -267,7 +267,7 @@ const rules: readonly Rule[] = [
     sourceName: "Township Fire Department", stack: "WordPress / HTML",
     sourceUrl: "https://townshipfire.org/burning-permits/",
     label: "Open-burning permit required",
-    note: "Township Fire requires a permit year-round for covered open burning. Qualifying cooking and recreational fires are exempt under specified conditions. Follow your town’s regulations and check whether you also need a DNR permit.",
+    note: "Township Fire requires a permit year-round for open burning. Burn only where the material was generated and size piles so the fire is completely out by midnight. Confirm any cooking or recreational exception, town rules and any additional DNR permit before burning.",
     review: { kind: "html", selector: "p", startsWith: "Burning permits are required for all open burning, year round.",
       digest: "1b6431e5edd155702dcd39d15b8defe91e5e6706a98058e17793e6305774cce4" },
   },
