@@ -414,7 +414,7 @@
   "nh-sullivan-warden-rule": ["2026-11-26T00:00:00.000Z", "709321cd447bed4a014df6f0ddaf1cd5709ebaba3d6affc69f3d0c1f2e0fedf4", "nh/fixtures/sullivan-warden-rule-2026-11-26.pdf"],
   "nj-atlantic-county-parks": ["2026-11-26T00:00:00.000Z", "6691d678dacd9457c8f4bd5f24b6140342559ba032e189791b7e7f5f53843bd1", "nj/fixtures/county-pass/atlantic-county-parks.html"],
   "nj-burlington-county-parks": ["2026-11-26T00:00:00.000Z", "5c3bfe8a38a9ac4cb37af79cc37a1ac89489823127b09e2c4b28bdf26c3bbb12", "nj/fixtures/county-pass/burlington-county-parks.pdf"],
-  "nj-camden-pennsauken-burning": ["2026-11-26T00:00:00.000Z", "796e7ec9f4e89ce27c0c0f99e2945504bcd8d7b005cfc3acc48684c1d7e6d2ae", "nj/fixtures/county-pass/camden-pennsauken-burning.html"],
+  "nj-camden-pennsauken-burning": ["2026-11-26T00:00:00.000Z", "fddde6b0cadb31c750633d13cdd882eccb1598bc546903f21d650330bf43f854", "nj/fixtures/county-pass/camden-pennsauken-burning.html"],
   "nj-cape-may-ocean-city-burning": ["2026-11-26T00:00:00.000Z", "a4a6739b500797b2c7e7ef9dfec000b0433aec6b2a55ecdf7da25622b4171872", "nj/fixtures/county-pass/cape-may-ocean-city-burning.html"],
   "nj-cumberland-bridgeton-burning": ["2026-11-26T00:00:00.000Z", "4140b6e01b2652ba9bfc03c138cebdc28406b3972b6bf6fa3b411ccc1de44f94", "nj/fixtures/county-pass/cumberland-bridgeton-burning.html"],
   "nj-essex-county-parks": ["2026-11-26T00:00:00.000Z", "3549c368a13044a0b7865af7d851b4c33d52ef87eabda5968f9a87e181ce95d5", "nj/fixtures/county-pass/essex-county-parks.html"],

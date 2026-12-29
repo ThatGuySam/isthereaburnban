@@ -47,7 +47,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://ecode360.com/30413628",
     officialUrl: "https://ecode360.com/30413628#11308001",
     label: "Open burning restricted and patio wood fires require a permit",
-    note: "Pennsauken Code § 162-16 prohibits outdoor burning outside its listed exceptions and requires a Fire Official permit for patio wood-burning units, including covered fire pits. It also lists cooking exemptions and separate rules for multifamily buildings.",
+    note: "Outdoor burning is prohibited outside code exceptions. For residential patio wood fires get a Fire Official permit and keep it on hand. Use clean, dry wood in an approved unit with an ember-suppressing lid (lid or screen for stone or block pits) at least 15 feet from off-property structures and 5 feet from combustible structures on site. No decks, porches or balconies. Have a hose stretched to the fire or an approved extinguisher within 10 feet. Open fires in private apartment or multifamily areas require a separate exemption.",
     review: { kind: "html-ecode360", sections: ["11308001"],
       digest: "07ca6fbec6f2ec9e03a0f1c31046c5db88ca49a798f03de0b209a7d91b9a3f27" },
   },
