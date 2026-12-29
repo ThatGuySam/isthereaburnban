@@ -203,7 +203,7 @@ const sites: readonly Site[] = [
       digest: "f4270c337488d2dabc6e79bd8d1a310d7ead78929834b4a3fedd1c3dd66c71db" },
     label: "Most open fires prohibited",
     scopeNote: "City of Emporia",
-    note: "The city generally prohibits open fires on public and private property. The city lists exceptions for certain cooking, recreation, ceremonies and fires authorized by the Fire Chief.",
+    note: "Emporia generally prohibits open fires on public and private property. Cooking, recreational and ceremonial fires cannot create a fire or smoke hazard or nuisance. Attend recreational and ceremonial fires continuously and extinguish them completely after use. Public-interest burns need a permit from the Fire Chief and fire official before ignition.",
   },
   {
     id: "lynchburg", fips: "51680", scope: "part", stack: "CivicPlus / recurring rule",
