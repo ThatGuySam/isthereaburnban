@@ -170,7 +170,7 @@ const rules: readonly LocalRule[] = [
       digest: "2cb2611a832b284576113218a601a31cefd07ff2a56edd6d297edcd3a14dff5a" },
     label: "Yard-waste burn permit required",
     scopeNote: "City of Rogersville",
-    note: "Get a City Clerk permit for burning leaves, brush or broken tree limbs. The city issues permits for eligible material generated on-site when weather permits. Recreational fires have separate terms.",
+    note: "Get a City Clerk permit for your own on-site leaves, brush and broken tree limbs. The permit requires fire control authority permission and favorable weather. Supervise the fire throughout. Scrap building material requires a separate Missouri DNR permit filed with the Clerk before burning. Recreational fires have separate terms.",
   },
   {
     id: "scott-city", fips: ["29031", "29201"], stack: "eCode360",

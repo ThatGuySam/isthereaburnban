@@ -135,6 +135,7 @@ const conditions = {
   "mo-palmyra-local-rule": ["does not apply in blocks 13, 20, 28, 29, 36, 37, 43 or 67", "8 a.m. and 5 p.m.", "constant attendance"],
   "mo-platte-city-local-rule": ["25 feet from combustible structures", "untreated wood, tree branches and logs", "No garbage"],
   "mo-raymore-local-rule": ["at least 200 yards", "you do not own", "air-incinerator", "waivers and district approval", "sunrise to sunset"],
+  "mo-rogersville-local-rule": ["City Clerk permit", "fire control authority permission", "Supervise the fire throughout", "Missouri DNR permit filed"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
