@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mi-georgetown-yard-waste": ["homeowners", "before burning", "weekday office hours"],
   "mi-flushing-township-debris": ["sunrise to 30 minutes after sunset", "50 feet", "Attend the fire"],
   "mi-eureka-open-burning": ["each four-day period", "8 a.m. to 8 p.m.", "100 feet", "1,400 feet"],
   "mi-eaton-rapids-township-burning": ["Unless the permit says otherwise", "sunrise to sunset", "Air Quality Action Day"],

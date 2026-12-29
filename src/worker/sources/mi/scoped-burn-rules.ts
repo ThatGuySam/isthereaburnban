@@ -333,7 +333,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / HTML", sourceName: "Georgetown Charter Township Fire Department",
     sourceUrl: "https://www.georgetown-mi.gov/m/faq?cat=22",
     label: "Brush and yard waste burning limited by zoning and permit",
-    note: "Georgetown allows covered yard debris burning in eligible zoning districts only. The township requires a permit and advance notification to its office.",
+    note: "Georgetown Township limits brush and yard waste burning to homeowners in eligible zoning districts with a permit. Call the township office before burning. For a weekend burn, call during weekday office hours.",
     review: { kind: "html", selector: ".accordion-text", startsWith: "We allow homeowners to burn brush or yard waste",
       digest: "c549d2b25b6607cc35be739c643db8526a78fb74fb51e0af76683f78432a4dde" },
   },

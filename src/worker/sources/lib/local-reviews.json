@@ -205,7 +205,7 @@
   "mi-garfield-open-burning": ["2026-11-26T00:00:00.000Z", "acbf087b287b455fd6fd95b26c3d16d01ea13113d7699374ae29fd7c6222048f", "mi/fixtures/local/garfield-open-burning.pdf"],
   "mi-gaylord-open-burning": ["2026-11-26T00:00:00.000Z", "3d8f587e13569ef01a72f28f54551fd7e9c9dee3ac6e08b81434afd83cfcf78e", "mi/fixtures/local/gaylord-open-burning.pdf"],
   "mi-genesee-township-permits": ["2026-11-26T00:00:00.000Z", "40981642a62fe1f53342b22c65111cabd871896f24dc0e16399b6b5a12f07341", "mi/fixtures/local/genesee-township-permits.html"],
-  "mi-georgetown-yard-waste": ["2026-11-25T00:00:00.000Z", "63ad8cea5250dde339b3c6871fd4f8f32d8b33a52797ae705277c8cc971b8bac", "mi/fixtures/county-pass/georgetown-yard-waste.html"],
+  "mi-georgetown-yard-waste": ["2026-11-25T00:00:00.000Z", "7fafe0852848b293bc097922eda8d66e2b0f4eafd79b09dd60201e0ab4ad8a90", "mi/fixtures/county-pass/georgetown-yard-waste.html"],
   "mi-gladwin-city-open-fires": ["2026-11-25T00:00:00.000Z", "eb1d57d16e45cf483e4d4c1856751b72acd542d64afdf548ce7537da870ed50d", "mi/fixtures/county-pass/gladwin-city-open-fires.pdf"],
   "mi-grand-haven-township-rule": ["2026-11-26T00:00:00.000Z", "bb47c60c231dea75430edb64ee7c2f962f3008b0dac26947ad2addfe9382bb6d", "mi/fixtures/local/grand-haven-township-rule.pdf"],
   "mi-grand-rapids-recreational-fire": ["2026-11-26T00:00:00.000Z", "99f1b658f5496dc6f87b1c23ad2a845eb305a4ab00959f711cfde3f388937027", "mi/fixtures/local/grand-rapids-recreational-fire.html"],
