@@ -480,7 +480,7 @@ const rules: readonly LocalRule[] = [
       digest: "0b9e1e273a740850b337859923e76b48a930d036edcd6f447698473b6c36e281" },
     label: "Bonfire permits and yard-waste burning limits",
     scopeNote: "City of Warrenton",
-    note: "Get a Fire Department permit for bonfires. The code limits yard-waste burning to daylight hours and prohibits burning it on public rights-of-way.",
+    note: "Get a Fire Department permit for bonfires. Yard waste excludes stumps, roots and shrubs with intact root balls. No yard-waste burning before sunrise, after sunset or on streets, alleys, easements or other public rights-of-way. No offensive, hazardous or objectionable open burning due to smoke, weather or local conditions. The Police Chief or designee may order immediate extinguishment.",
   },
   {
     id: "savannah", fips: ["29003"], stack: "eCode360",

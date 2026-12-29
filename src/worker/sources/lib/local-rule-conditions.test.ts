@@ -138,6 +138,7 @@ const conditions = {
   "mo-rogersville-local-rule": ["City Clerk permit", "fire control authority permission", "Supervise the fire throughout", "Missouri DNR permit filed"],
   "mo-st-joseph-local-rule": ["Fully extinguish by 6 p.m.", "one upright cylindrical metal container", "55 gallons", "at least 15 feet", "dry yard waste grown on site"],
   "mo-sunrise-local-rule": ["above 10 mph", "below 30% humidity", "by dark", "after sundown require a permit", "Never leave it unattended", "25 feet"],
+  "mo-warrenton-local-rule": ["excludes stumps, roots", "before sunrise", "after sunset", "easements", "hazardous or objectionable", "immediate extinguishment"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
