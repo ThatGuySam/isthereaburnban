@@ -196,7 +196,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor584c6596-db8d-4a9e-99ef-0026f406a7a5 .fr-view",
       digest: "108b6d00437d82ab983052a136a15825c46a19a0e82e19c3210aecc2df8c1a66" },
     label: "Yard burning limited and larger piles require a permit", scopeNote: "City of Clarksville",
-    note: "Clarksville limits which materials can be burned and requires permits for piles over five feet across. Call the city on the planned burn day to confirm current conditions.",
+    note: "Call Clarksville for the day’s decision. For leaves, start after 7 a.m. and finish before local sunset. Burn one leaf pile at a time, under 5 feet across. Stay at least 25 feet from structures and property lines. No burning in winds over 15 mph March 15–October 14 or over 10 mph October 15–March 14. Larger piles over 5 feet require a permit. Follow the smaller limit for leaves.",
   },
   {
     id: "alcoa", fips: ["47009"], stack: "CivicPlus",

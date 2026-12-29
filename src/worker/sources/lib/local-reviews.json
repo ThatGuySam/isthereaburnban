@@ -567,7 +567,7 @@
   "tn-athens-rule": ["2026-11-24T00:00:00.000Z", "bb847c8f6c1a1ee08254be90af310ba653317dafbf64462dcae6044803416cd4", "tn/fixtures/rule-athens-2026-11-24.pdf"],
   "tn-baneberry-rule": ["2026-11-24T00:00:00.000Z", "8df5b3cd24fc4e8f831391a61d6a45004a71e77ba777dd36c6480ffd1d313ae2", "tn/fixtures/rule-baneberry-2026-11-24.html"],
   "tn-baxter-rule": ["2026-11-24T00:00:00.000Z", "2a9fe46102dc12a9b537ed9b884912b47b3ead4d9c277d390ad8cc73bdcf2d88", "tn/fixtures/rule-baxter-2026-11-24.html"],
-  "tn-clarksville-rule": ["2026-11-24T00:00:00.000Z", "5a78d6d3610eb7b3fc06eea57b1f0abd7f842af035c2d2613babb0627b3f5397", "tn/fixtures/rule-clarksville-2026-11-24.html"],
+  "tn-clarksville-rule": ["2026-11-24T00:00:00.000Z", "9dfb9f53375d5e8f55b44d4f1d93eca36472f81f0e3b965fbc71b666e5ebfc47", "tn/fixtures/rule-clarksville-2026-11-24.html"],
   "tn-cleveland-rule": ["2026-11-24T00:00:00.000Z", "6fe83edda45f30e3ece6a6b9c8a11309fa43276c981490d41d9d271029ada3c9", "tn/fixtures/rule-cleveland-2026-11-24.html"],
   "tn-columbia-rule": ["2026-11-24T00:00:00.000Z", "93f3386e8731b8072c8529f5108a6fa9a3dc2c71c08cbf33c2941b391f17c8f0", "tn/fixtures/rule-columbia-2026-11-24.html"],
   "tn-covington-rule": ["2026-11-24T00:00:00.000Z", "414532ab8c289b6b31310fa4b2d3beb1cc242a8bcf3d7a27141e5568625762e7", "tn/fixtures/rule-covington-2026-11-24.html"],
