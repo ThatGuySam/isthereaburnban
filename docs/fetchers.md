@@ -60,6 +60,7 @@ The reviewed areas come from these pages, opened December 26, 2026.
 | Rule | Where the places come from |
 | --- | --- |
 | California air districts | [CARB air district boundaries](https://services6.arcgis.com/x7ftScCDR8g2kVFB/arcgis/rest/services/Air_District_WFL1/FeatureServer) laid over Census place boundaries. A place with at least 95% of its land inside is covered. |
+| Sacramento yard burning | [Rule 407, section 303](https://www.airquality.org/ProgramCoordination/Documents/rule407.pdf) names Galt and Isleton and bars this burning north of a line it draws along named roads. Sacramento, Citrus Heights, Folsom and Rancho Cordova are north of it on the district's [zone map](https://www.airquality.org/StationarySources/Documents/Burning%20Zone%20Map.pdf). The line runs through Elk Grove, so that city stays "might apply". Read December 29, 2026. |
 | Oregon DEQ zones | [DEQ's domestic burning map](https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Domestic_v5/FeatureServer/0), laid over Census place boundaries the same way. |
 | Washington urban growth areas | [WAC 173-425-040](https://app.leg.wa.gov/wac/default.aspx?cite=173-425-040) bars this burning in urban growth areas, and [RCW 36.70A.110](https://app.leg.wa.gov/rcw/default.aspx?cite=36.70A.110) puts every city in a planning county inside one. NWCAA, ORCAA, Benton Clean Air, Grant County and Ecology publish their own lists. |
 | Yakima Regional Clean Air | The agency covers Yakima County outside Yakama Nation land. Harrah, Toppenish and Wapato stay "might apply". |

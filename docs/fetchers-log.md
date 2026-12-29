@@ -2335,3 +2335,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 ## 2026-12-29 Pennsylvania: Altoona's new site
 
 - **Altoona (`pa-altoona-burn-permit`).** The city rebuilt its site on WordPress, and `/departments/fire/guide-to-recreational-fires` returns 404. The Fire Department's [guide](https://altoonapa.gov/departments/fire-department/guide-to-recreational-fires/) is at a new address, found through the city's own search. The rule is the same: any fire that is not a recreational fire or a portable outdoor fireplace fire is "strictly by permit only", including bonfires and brush burning. The guide now cites the 2021 International Fire Code instead of 2018. The check covers the whole rule section, so any changed sentence stops the reading.
+
+## 2026-12-29 California: Rule 407 linked to Sacramento-area cities
+
+- **Rule.** [Rule 407](https://www.airquality.org/ProgramCoordination/Documents/rule407.pdf), section 303, bars burning refuse or yard waste "at any time" north of a line along named roads, and "within the incorporated cities of" Isleton and Galt. Recreational and cooking fires are exempt.
+- **Cities.** Sacramento, Citrus Heights, Folsom and Rancho Cordova are north of the line. That was checked against the district's [zone map](https://www.airquality.org/StationarySources/Documents/Burning%20Zone%20Map.pdf) and Census place boundaries.
+- **Elk Grove.** The line runs along Elk Grove Boulevard, and about half of the city is south of it. The district's [web page](https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)) says "all cities within county boundaries", but the rule and the map don't. The city stays Unsure with the rule shown.
