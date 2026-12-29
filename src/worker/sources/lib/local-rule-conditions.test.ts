@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-grantsburg-burning-rule": ["adult within 50 feet", "clean wood only", "4 feet across", "at least 25 feet", "out by midnight"],
   "wi-door-county-burn-permit": ["100 feet", "on another property", "suspend existing permits", "town ordinance controls"],
   "wi-colby-burn-permit": ["one-time permit", "compliant campfires are permit-exempt", "suspend existing permits"],
   "wi-baraboo-burning-rule": ["City Clerk", "at least 7 calendar days", "5.09(2)"],

@@ -42,7 +42,7 @@ const rules: readonly Rule[] = [
     sourceName: "Village of Grantsburg", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/32762883#32762876",
     label: "Open burning restricted",
-    note: "Grantsburg Code §294-8 generally prohibits open burning within the village. The Village Board sets days and times for covered yard waste. Cooking and certain permitted fires can qualify for exceptions.",
+    note: "Grantsburg Code §294-8 generally prohibits open burning. Burnable yard waste is limited to private property on Village Board dates and times, under the supervision of an adult within 50 feet. Recreational pits must use clean wood only, be at most 4 feet across, be at least 25 feet from structures and be out by midnight. Check cooking and permit rules and any Fire Chief ban.",
     review: { kind: "html", selector: "[id=\"32762876_content\"]",
       digest: "50012ad290a692755768210a5cf4db04badf564cf639235bad08ab001f754c56" },
   },
