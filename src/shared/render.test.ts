@@ -1,6 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under `bun test`, not the Worker build.
 import { describe, expect, test } from "bun:test";
-import { alertText, currentAlerts, renderAlertLineHtml, renderReportDetailsHtml, renderStatusHtml } from "./render";
+import { alertText, currentAlerts, renderAlertLineHtml, renderReportDetailsHtml, renderStatusHtml, statusSentence } from "./render";
 
 // 2026-11-24 12:00 CST
 const NOW = Date.parse("2026-11-24T18:00:00Z");
@@ -61,11 +61,14 @@ describe("NWS fire-weather line", () => {
 
 test("the headline keeps the scoped answer and source while details carry dates and exemptions", () => {
   const report = { ...tulsa, status: "restricted", scope: "part", scopeNote: "Tulsa Fire District",
-    label: "Burn ban in Tulsa Fire District", note: "Exemptions apply to covered permits.",
+    label: "Burn ban: Tulsa Fire District", note: "Exemptions apply to covered permits.",
     since: "2026-11-20", firstSeenAt: "2026-11-21T17:00:00Z", statusChangedAt: "2026-11-22T17:00:00Z",
     sourceUpdated: "2026-11-23T20:00:00Z" };
   const hero = renderStatusHtml(report, { relativeTimeBase: NOW });
-  expect(hero).toContain("Burn ban in Tulsa Fire District");
+  expect(statusSentence(report)).toBe("Burn ban: Tulsa Fire District");
+  // Snapshots stored before the wording changed keep the old label.
+  expect(statusSentence({ ...report, label: "Burn ban in Tulsa Fire District" })).toBe("Burn ban in Tulsa Fire District");
+  expect(hero).toContain("Burn ban: Tulsa Fire District");
   expect(hero).toContain("checked");
   expect(hero).not.toContain("Exemptions apply");
   expect(hero).not.toContain("Nov 20, 2026");

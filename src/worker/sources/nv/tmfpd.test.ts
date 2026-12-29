@@ -1,6 +1,7 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { nvTmfpdPileBurning, parseTmfpdPileBurning } from "./tmfpd";
 
@@ -26,6 +27,8 @@ test("a CLOSED daily banner is a pile-burning prohibition within the district", 
   ], captured);
   expect(Object.keys(snapshot.counties)).toEqual(["32031"]);
   expect(snapshot.counties["32031"]).toMatchObject({ status: "restricted", orders: [{ status: "ban", scope: "part" }] });
+  expect(statusFor(snapshot, "32031", captured.getTime()).label)
+    .toBe("Burn ban: Pile burning within the Truckee Meadows Fire Protection District");
 });
 
 test("the effective date must match today in Pacific time", async () => {

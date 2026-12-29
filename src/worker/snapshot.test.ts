@@ -118,9 +118,9 @@ test("a district ban overrides a county-level negative in public answers and ale
   const answer = statusFor(_wcl(next.snapshot), county.fips, t1.getTime());
   expect(answer).toMatchObject({ status: "restricted", scope: "part", scopeNote: "Example Fire District",
     countywide: { status: "none" }, orders: [{ status: "ban", scopeNote: "Example Fire District" }] });
-  expect(resultSentence(answer)).toContain("Burn ban in Example Fire District");
-  expect(renderStatusHtml(answer)).toContain("Burn ban in Example Fire District");
-  expect(alertNotices(next.transitions, next.snapshot)[0].body).toContain("Burn ban in Example Fire District");
+  expect(resultSentence(answer)).toContain("Burn ban: Example Fire District");
+  expect(renderStatusHtml(answer)).toContain("Burn ban: Example Fire District");
+  expect(alertNotices(next.transitions, next.snapshot)[0].body).toContain("Burn ban: Example Fire District");
   expect(activeBans(next.snapshot, "OK", t1.getTime()).counties[0]).toMatchObject({ status: "restricted", scope: "part" });
   expect(next.transitions).toEqual([{ fips: county.fips, oldStatus: "none", newStatus: "restricted", at: t1.toISOString() }]);
   expect(statusFor(next.snapshot, county.fips, Date.parse(expires)).status).toBe("none");
@@ -228,7 +228,7 @@ test("a scoped emergency ban can trigger an alert when a standing rule already m
   const baseline = buildSnapshot(null, adapters, [ok([county]), ok([standing]), ok([])], t0);
   const next = buildSnapshot(baseline.snapshot, adapters, [ok([county]), ok([standing]), ok([district])], t1);
   expect(next.transitions).toHaveLength(1);
-  expect(alertNotices(next.transitions, next.snapshot)[0].title).toBe("Burn ban in Example Fire District");
+  expect(alertNotices(next.transitions, next.snapshot)[0].title).toBe("Burn ban: Example Fire District");
   const nextCheck = buildSnapshot(next.snapshot, adapters, [ok([county]), ok([standing]), ok([district])], t2);
   expect(nextCheck.transitions).toEqual([]);
 });

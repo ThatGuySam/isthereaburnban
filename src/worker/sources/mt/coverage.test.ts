@@ -152,7 +152,7 @@ test("Missoula's closure leads the county page and reaches the city", async () =
   const at = missoulaDay.getTime();
   const rows = await parseMissoulaClosure(missoula, missoulaDay);
   const { snapshot } = mergeSources(null, [{ source: mtMissoulaSeasons, checked: missoulaDay.toISOString(), rows }], missoulaDay);
-  expect(statusFor(snapshot, "30063", at)).toMatchObject({ status: "restricted", scopedBan: true, label: "Burn ban in Missoula County, including the city of Missoula" });
+  expect(statusFor(snapshot, "30063", at)).toMatchObject({ status: "restricted", scopedBan: true, label: "Burn ban: Missoula County, including the city of Missoula" });
   expect(statusFor(snapshot, "30063", Date.parse(rows[0].validUntil)).status).toBe("unknown");
   const city = { id: "3050200", name: "Missoula" };
   expect(reach(rows[0], city)).toBe("covers");

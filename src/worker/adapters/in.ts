@@ -1,5 +1,6 @@
 import type { BanStatus, CountyStatus } from "../../shared/types";
 import { type Adapter, type ArcgisResponse, type Row, arcgisRows, arcgisUrl, completeLayer, countyByName, publisherDate, str, toStatuses } from "./common";
+import { scopedBanLabel } from "../county-decision";
 
 const LAYER = "https://services8.arcgis.com/mRWfR9ONMmLivkAh/arcgis/rest/services/WebEOC_prod_BurnBans/FeatureServer/0";
 const FIELDS = ["orginating_county", "countyburnbanstatus", "burnbandatetime"];
@@ -38,7 +39,7 @@ export function parse(json: ArcgisResponse, checked: string): CountyStatus[] {
     return [{
       county,
       ...c,
-      ...(c.status === "restricted" ? { scope: "part" as const, scopedBan: true as const, scopeNote, label: `Burn ban in ${scopeNote}` } : {}),
+      ...(c.status === "restricted" ? { scope: "part" as const, scopedBan: true as const, scopeNote, label: scopedBanLabel(scopeNote) } : {}),
       sourceUpdated: reported,
       note: "Fire chiefs, cities and towns can issue their own restrictions.",
     }];

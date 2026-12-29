@@ -81,7 +81,7 @@ export function statusSentence(cs: CountyStatus): string {
     case "restricted": {
       const label = cs.label?.trim() || "Burning restrictions";
       if (cs.scope === "part") {
-        if (/^Burn ban in /i.test(label)) return label;
+        if (/^Burn ban(?: in|:) /i.test(label)) return label;
         return `${label}${cs.scopeNote && !label.includes(cs.scopeNote) ? ` in ${cs.scopeNote}` : ""}`;
       }
       return `${label} in ${place}`;

@@ -1,7 +1,7 @@
 import { evidenceInEffect } from "../../shared/evidence";
 import { shortDate } from "../../shared/render";
 import type { CountyReport, CountyStatus, SnapshotData, StoredCountyStatus, VerifiedOrder } from "../../shared/types";
-import { activeStatus, isScopedBan } from "../county-decision";
+import { activeStatus, isScopedBan, scopedBanLabel } from "../county-decision";
 import { transitionNotice, type Transition } from "../notification-message";
 
 type Evidence = CountyReport | NonNullable<StoredCountyStatus["orders"]>[number];
@@ -113,7 +113,7 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
         const row: CountyStatus = { ...report, status: newStatus };
         if (isScopedBan(report)) {
           row.scopedBan = true;
-          row.label = `Burn ban in ${report.scopeNote ?? report.county}`;
+          row.label = scopedBanLabel(report.scopeNote ?? report.county);
         }
         const notice = transitionNotice(event, row);
         const subject = key.status === "ban" ? "Burn ban" : "Burning restrictions";

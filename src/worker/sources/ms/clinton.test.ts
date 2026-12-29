@@ -114,7 +114,7 @@ test("Clinton answers Yes, Hinds County is Limited, and other cities in the coun
   const [before, after] = [forestryOnly(), await publish(posts())];
   expect(ask(after)).toMatchObject({ status: "ban", sentence: "City of Clinton burn ban posted October 12, 2026, until further notice",
     reports: [{ basis: "city", since: "2026-10-12", expires: null, sourceName: "City of Clinton", officialUrl: "https://clintonms.org/city-of-clinton-issues-burn-ban/" }] });
-  expect(statusFor(after, "28049", captured.getTime())).toMatchObject({ status: "restricted", scopedBan: true, label: "Burn ban in City of Clinton",
+  expect(statusFor(after, "28049", captured.getTime())).toMatchObject({ status: "restricted", scopedBan: true, label: "Burn ban: City of Clinton",
     countywide: { status: "none" }, orders: [{ sourceId: "ms-clinton-burn-notices", status: "ban" }] });
   const others = hinds.filter(({ geoid }) => geoid !== clinton.id);
   expect(others.map(({ name }) => name)).toContain("Jackson");
@@ -134,7 +134,7 @@ test("a Clinton ZIP answers Limited and names the city's ban", async () => {
   };
   expect((await zip(forestryOnly(now))).answer).toBe("none");
   expect(await zip(await publish(posts(), now))).toMatchObject({ answer: "restricted",
-    results: [{ fips: "28049", status: "restricted", label: "Burn ban in City of Clinton", officialUrl: "https://clintonms.org/city-of-clinton-issues-burn-ban/" }] });
+    results: [{ fips: "28049", status: "restricted", label: "Burn ban: City of Clinton", officialUrl: "https://clintonms.org/city-of-clinton-issues-burn-ban/" }] });
 });
 
 test("no later check turns Clinton back to Nope", async () => {

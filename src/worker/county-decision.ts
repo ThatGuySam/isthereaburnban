@@ -154,7 +154,7 @@ function selectReports(base: CountyStatus, all: Report[], now: number, saveDecis
     const status = selectedLocal ? selectedActive ? "restricted" : "unknown" : report.status;
     let label = selectedLocal && !selectedActive ? "Countywide status unconfirmed" : report.label;
     if (selectedLocal && selectedActive && report.status === "ban" && !publishing) {
-      label = `Burn ban in ${(report.scopeNote ?? report.label).replace(/^within /i, "")}`;
+      label = scopedBanLabel(report.scopeNote ?? report.label);
     } else if (selectedLocal && selectedActive && report.scopeNote && !label.includes(report.scopeNote)) {
       label += ` (${report.scopeNote})`;
     }
@@ -215,9 +215,14 @@ function oldDecision(row: CountyStatus, now: number): CountyStatus {
     sourceUpdated: current.sourceUpdated, officialUrl: current.officialUrl,
   } : undefined);
   return { ...withOrders, sourceCheckFailed: undefined, sourceFailedSince: undefined, lastAttemptedAt: undefined, staleMs: undefined, ruleReview: undefined,
-    ...report, scopeNote, label: status === "ban" ? `Burn ban in ${scopeNote.replace(/^within /i, "")}` : label,
+    ...report, scopeNote, label: status === "ban" ? scopedBanLabel(scopeNote) : label,
     status: "restricted", scopedBan: isScopedBan(selected) ? true : undefined,
     sourceUrl: sourceUrl || report.officialUrl, countywide };
+}
+
+/** A scope note can start with a place or an activity, and this reads properly for both. */
+export function scopedBanLabel(area: string): string {
+  return `Burn ban: ${area.replace(/^within /i, "")}`;
 }
 
 /** With a local rule missing, a county's "no burn ban" would hide it. Limits and bans still stand. */
