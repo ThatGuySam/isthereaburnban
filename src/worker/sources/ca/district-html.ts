@@ -304,7 +304,9 @@ export const tehamaBurnDay = californiaDailySource({
     const farm = { date, county: "Tehama", scopeNote: "Agricultural burning covered by the Tehama County air district" };
     const homes = { date, county: "Tehama", scopeNote: "Residential open burning in Tehama County outside Red Bluff" };
     const farmText = agricultural[0].text;
-    const homesText = residential[0].text;
+    const cityBan = "Residential burning is banned within the city limits of Red Bluff.";
+    const redBluff = residential[0].text.startsWith(cityBan);
+    const homesText = redBluff ? residential[0].text.slice(cityBan.length).trim() : residential[0].text;
     const farmHours = agricultural.find(({ text }) => text.startsWith("Burn hours for "));
     const homesHours = residential.find(({ text }) => text.startsWith("Burn hours are "));
     const farmDecision = /\b(?:no[- ]burn day for agricultural burning|no (?:agricultural burning|agricultural burn day))\b/i.test(farmText)
@@ -315,9 +317,14 @@ export const tehamaBurnDay = californiaDailySource({
           ? allowed(farm) : undefined;
     const homesDecision = /\b(?:no[- ]burn day for residential burning|no residential burn(?:ing| day))\b/i.test(homesText)
       ? noBurn(homes, "Residential no-burn day", homesText)
-      : /\bpermissive residential burn day in all other areas of Tehama County\b/i.test(homesText) && homesHours
+      : redBluff && /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i.test(homesText) && homesHours
         ? limited(homes, "Residential burning limited to approved hours", homesHours.text) : undefined;
     if (!farmDecision || !homesDecision) throw new Error("Tehama: unrecognized daily decision");
-    return [farmDecision, homesDecision];
+    const decisions = [farmDecision, homesDecision];
+    if (redBluff) {
+      decisions.push(noBurn({ date, county: "Tehama", scopeNote: "Red Bluff city limits" },
+        "Residential burning is banned in Red Bluff", cityBan));
+    }
+    return decisions;
   },
 });

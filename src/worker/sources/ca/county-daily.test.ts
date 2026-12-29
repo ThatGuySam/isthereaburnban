@@ -10,6 +10,7 @@ import { mendocinoDaily, parseSacramentoWoodSmoke, parseValleyBurnDeclarations, 
 import { placerBurnMap, southCoastWoodSmoke } from "./district-maps";
 import { sanBernardinoFire, parseSanBernardinoFire } from "./fire-district";
 import { portolaCurtailment, portolaSource } from "./portola";
+import { cityAnswer } from "../../city-answer";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
@@ -97,9 +98,27 @@ test("district tables and notices keep activity and zone boundaries", async () =
   expect(await tehama.parse()).toMatchObject([
     { fips: "06103", label: "Agricultural burning limited to prunings" },
     { fips: "06103", scopeNote: expect.stringContaining("outside Red Bluff"), status: "restricted" },
+    { fips: "06103", scopeNote: "Red Bluff city limits", status: "ban", expires: "2026-11-25" },
   ]);
   await expect(ventura.parse(now, ventura.raw.replace(/6\s*(?:\ventura.raw.replace("6 &gt; 3k ft", "8")gt;|>)\s*3k ft/, "8"))).rejects.toThrow("unknown burn region or code");
   await expect(tehama.parse(now, tehama.raw.replace("Pruning’s only agricultural burn day", "unknown decision"))).rejects.toThrow("unrecognized daily decision");
+});
+
+test("Tehama's residential exception is a dated prohibition in Red Bluff alone", async () => {
+  const rows = await tehama.parse();
+  const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: now.toISOString(), rows }], now);
+  const city = (id, name, at = now) => cityAnswer({ id, name, counties: ["06103"] }, () => snapshot, +at);
+  const bluff = city("0659892", "Red Bluff");
+  expect(bluff.status).toBe("restricted");
+  expect(bluff.sentence).toContain("Residential burning is banned");
+  expect(JSON.stringify(bluff)).not.toContain("Residential open burning in Tehama County outside Red Bluff");
+  expect(JSON.stringify(city("0616322", "Corning"))).not.toContain("Residential burning is banned");
+  expect(city("0659892", "Red Bluff", new Date("2026-11-26T08:00Z")).status).toBe("unknown");
+  await expect(tehama.parse(new Date("2026-11-26T08:00Z"))).rejects.toThrow("no current dated decisions");
+  for (const changed of ["", tehama.raw.replace("banned within", "allowed within"),
+    tehama.raw.replace("Red Bluff", "Corning"), tehama.raw.replace("all other areas", "some areas")]) {
+    await expect(tehama.parse(now, changed)).rejects.toThrow();
+  }
 });
 
 test("Colusa publishes a dated burning suspension as a no-burn decision and never replays it", async () => {
