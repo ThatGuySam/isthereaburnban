@@ -100,7 +100,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.co.cowlitz.wa.us/570/Burn-Permits-Burn-Bans",
     areas: [["Cowlitz", "Cowlitz County Fire Marshal jurisdiction"]],
     label: "Open burning requires a permit where allowed",
-    note: "The county requires a permit for open burning outside designated no-burn areas. Recreational fires have separate conditions. See the county's maps for Kelso, Longview, Castle Rock and Woodland.",
+    note: "Outside Cowlitz County’s no-burn areas, nonrecreational open burning requires a permit. Keep the completed general permit on site. It covers piles up to 10 feet in diameter. Larger piles require a Department of Natural Resources permit. Check area maps and separate recreational rules.",
     review: { kind: "html", selector: "p", startsWith: "Open Burning other than recreational fires is allowed by permit",
       digest: "098cce69747d7a57154015d18304bf3dc25ce649987a717057063896d9fef0cc" },
   },
