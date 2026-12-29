@@ -321,7 +321,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "For covered general-permit burning outside city limits, notify the sheriff and burn only from 3 p.m. to 7 a.m. The county sets material and setback limits and limits wind speeds to 10 mph or less. Temporary restrictions can add limits.",
+    note: "Outside cities, no open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",

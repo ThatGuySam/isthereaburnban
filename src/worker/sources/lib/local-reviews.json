@@ -294,7 +294,7 @@
   "mn-pipestone-city-local-rule": ["2026-11-25T00:00:00.000Z", "0d1e90758b0ebd37d23c8ce44bf44625a880fe2a3e008506902de1b38b9d11d8", "mn/fixtures/rule-pipestone-city-2026-11-24.pdf"],
   "mn-pope-local-rule": ["2026-11-25T00:00:00.000Z", "23fac882a6a1fd77853cc9a7461bc31584eeef91033697b47ef8e3b678f03d3e", "mn/fixtures/rule-pope-2026-11-24.pdf"],
   "mn-ramsey-gem-lake-local-rule": ["2026-11-25T00:00:00.000Z", "1de62d45bb62c202fe7c7122996528e555f797aff47fee252e797ab0597722f3", "mn/fixtures/rule-ramsey-gem-lake-2026-11-24.pdf"],
-  "mn-red-lake-local-rule": ["2026-11-25T00:00:00.000Z", "6d9d047cfcc5b3759ad46fdd8597c67b31c9dbe00da8acaf30f1dec91002ab5d", "mn/fixtures/rule-red-lake-2026-11-24.pdf"],
+  "mn-red-lake-local-rule": ["2026-11-25T00:00:00.000Z", "e3ae20e1fa7bf7a4d1f03237c7a52e38af5cffb82136c9295d50b1c1c932c511", "mn/fixtures/rule-red-lake-2026-11-24.pdf"],
   "mn-redwood-falls-local-rule": ["2026-11-25T00:00:00.000Z", "2578a89fd9fbbc35b751d74dcf0a876cd09199b52d1e1e2df9567d685617f12f", "mn/fixtures/rule-redwood-falls-2026-11-24.html.gz"],
   "mn-renville-local-rule": ["2026-11-25T00:00:00.000Z", "4f9009b3f07c8683b754a931f0ac5cea885cb8a256f0133fcb583181497aa48b", "mn/fixtures/rule-renville-2026-11-24.pdf"],
   "mn-rice-northfield-local-rule": ["2026-11-25T00:00:00.000Z", "51b33a992d5df66d4dd4afe6a3cd66d3e9d579e33f5c87ac9799a713ab74e850", "mn/fixtures/rule-rice-northfield-2026-11-24.html.gz"],
