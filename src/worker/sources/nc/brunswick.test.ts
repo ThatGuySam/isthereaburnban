@@ -27,6 +27,15 @@ test("Brunswick's December 4 lift notice returns no rows", async () => {
   expect(await parseBrunswickStatusPage(html, now)).toEqual([]);
 });
 
+test("Brunswick's raised widget headings read the same as the older ones", async () => {
+  const raised = (html) => html.replace(/<h3><a([^]*?)<\/a><\/h3>/, '<h2 class="headerTitle"><a$1</a></h2>')
+    .replace('<h4 class="widgetTitle">', '<h3 id="newsFlashItemHeader" class="widgetTitle">').replace("</h4>", "</h3>");
+  expect(raised(widget("884", LIFT_TITLE, LIFT_DESC))).not.toContain("<h4");
+  expect(await parseBrunswickStatusPage(page(raised(widget("884", LIFT_TITLE, LIFT_DESC))), now)).toEqual([]);
+  expect(await parseBrunswickStatusPage(page(raised(widget("806", BAN_TITLE, BAN_DESC))), now)).toMatchObject([{ status: "ban", scope: "part", since: "2026-06-08" }]);
+  await expect(parseBrunswickStatusPage(page(raised(widget("806", BAN_TITLE, BAN_DESC)).replace("AID=806", "AID=x")), now)).rejects.toThrow("news link");
+});
+
 test("Brunswick reports a scoped ban, never a countywide one", async () => {
   const [row, ...extra] = await parseBrunswickStatusPage(page(widget("806", BAN_TITLE, BAN_DESC)), now);
   expect(extra).toEqual([]);

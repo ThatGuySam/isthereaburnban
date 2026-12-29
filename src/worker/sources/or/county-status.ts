@@ -48,7 +48,15 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const blocks = await htmlStatusBlocks(input, "main#page-content", ".well > h2, .well > p");
   const heading = "UMATILLA COUNTY BURN INFO";
   const start = blocks.indexOf(heading);
-  const [dateText, second, third] = blocks.slice(start + 1, start + 4);
+  let [dateText, second, third, fourth] = blocks.slice(start + 1, start + 5);
+  // The day can also stand alone, with an optional weekday, above its decision.
+  const alone = /^(?:([a-z]+day),? )?(\d{1,2}\/\d{1,2}\/\d{4})$/i.exec(dateText ?? "");
+  if (alone) {
+    if (alone[1] && !parseWeekdayDate(`${alone[1]} ${alone[2]}`)) throw new Error("Umatilla: weekday does not match its date");
+    // A closed day can carry its reason in one more heading.
+    if (/^Is NOT /i.test(second ?? "") && /^Due to /i.test(third ?? "")) third = fourth;
+    [dateText, second] = [`${alone[2]} ${second}`, third];
+  }
   // Single days can combine the numeric date and decision in one heading.
   const single = /^(\d{1,2}\/\d{1,2}\/\d{4}) (.+)$/.exec(dateText ?? "");
   const decision = single ? single[2] : second;

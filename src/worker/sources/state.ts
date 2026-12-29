@@ -8,7 +8,7 @@ import type { Env } from "../env";
 import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
 import { BlockedError, HttpError, type Validators } from "./lib/http";
-import type { SourceInput } from "./merge";
+import { lostRuleCounties, type SourceInput } from "./merge";
 import { SOURCES } from "./registry";
 import { reviewCovers, RuleChangedError } from "./statutory-fallback";
 import { isActive, type ActiveSource, type Source, type SourceResult } from "./types";
@@ -25,6 +25,8 @@ type Health = {
   failedSince?: string;
   ruleReview?: RuleReview;
   ruleChanged?: true;
+  /** Latest check that saw the change. Only a review made after it can serve again. */
+  ruleChangedAt?: string;
   blocked?: boolean;
   validators?: Validators;
   boundaries?: string[];
@@ -79,7 +81,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
   }
   const ordered = rows.map((row) => {
     const { fips, state, county, label, since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scopeNote, validFrom, validUntil, standing, scopedBan, issuerFor, documentId } = row;
+      scopeNote, validFrom, validUntil, openToday, standing, scopedBan, issuerFor, documentId } = row;
     const scope = source.scope === "part" ? source.scope : row.scope ?? source.scope;
     if (state !== source.state || COUNTY_BY_FIPS.get(fips)?.state !== source.state || !BY_VALIDITY.has(row.status) ||
       (validFrom && !Number.isFinite(Date.parse(validFrom))) || (validUntil && !Number.isFinite(Date.parse(validUntil))) ||
@@ -91,7 +93,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
     const status = row.status === "none" && source.mode === "positive-only" && scope !== "part" && !issuerFor ? "unknown" : row.status;
     return { fips, state, county, status, label: status === row.status ? label : "Countywide status unconfirmed",
       since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scope, scopeNote, sourceId: source.id, validFrom, validUntil, standing, scopedBan, issuerFor, documentId };
+      scope, scopeNote, sourceId: source.id, validFrom, validUntil, openToday, standing, scopedBan, issuerFor, documentId };
   });
   const boundaries = [...new Set(ordered.flatMap(({ validFrom, validUntil }) =>
     [validFrom, validUntil].filter((value): value is string => Boolean(value))))].sort();
@@ -158,7 +160,8 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
   let hash = previous?.hash ?? null;
   let health: Health = { checked, pendingReview: previous?.pendingReview, structure: previous?.structure, structureChangedAt: previous?.structureChangedAt,
     lastGood: previous?.lastGood, validators: previous?.validators,
-    boundaries: previous?.boundaries, ruleReview: previous?.ruleReview, ruleChanged: previous?.ruleChanged };
+    boundaries: previous?.boundaries, ruleReview: previous?.ruleReview,
+    ruleChanged: previous?.ruleChanged, ruleChangedAt: previous?.ruleChangedAt };
   let incoming: ReturnType<typeof normalize> | undefined;
   let mappedCount: number | undefined;
   const failedSince = previous?.error ? previous.failedSince ?? previous.checked : checked;
@@ -177,7 +180,10 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
         mappedCount = mapped.size;
       }
       if ("fallback" in result && result.fallback && previous?.ruleChanged) {
-        throw new Error(RULE_CHANGED);
+        // Heads stored before `ruleChangedAt` only know when the failure began.
+        const changedAt = previous.ruleChangedAt ?? previous.failedSince ?? previous.checked;
+        if (!(Date.parse(result.fallback.reviewedAt) > Date.parse(changedAt))) throw new Error(RULE_CHANGED);
+        health.ruleChanged = health.ruleChangedAt = undefined;
       }
       incoming = normalize(source, result, now);
     }
@@ -197,11 +203,14 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
         if (previous?.structure && signature !== previous.structure) health.structureChangedAt = checked;
         health.structure = signature;
       }
-      health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined };
+      health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined, ruleChangedAt: undefined };
       // A mismatched backup does not invalidate the live primary, but disables
       // pinned guidance until the copy can be verified again.
       const backup = health.routes?.[1];
-      if (backup?.status === "changed" || (backup?.status === "unavailable" && previous?.ruleChanged)) health.ruleChanged = true;
+      if (backup?.status === "changed" || (backup?.status === "unavailable" && previous?.ruleChanged)) {
+        health.ruleChanged = true;
+        health.ruleChangedAt = backup.status === "changed" ? checked : previous?.ruleChangedAt ?? previous?.checked;
+      }
     }
   } catch (reason) {
     health.failure = classifyFailure(reason, source);
@@ -216,6 +225,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
     health.blocked = reason instanceof BlockedError;
     if (reason instanceof RuleChangedError) {
       health.ruleChanged = true;
+      health.ruleChangedAt = checked;
       health.validators = undefined;
       if (health.ruleReview) health.ruleReview = { ...health.ruleReview, reviewBy: checked };
     }
@@ -277,7 +287,7 @@ export function materialRevisions(sources: readonly Source[], heads: Map<string,
     const dropped = time >= headDropDeadline(source, head);
     return [...identity, weatherHashes?.get(source.id) ?? head.hash, head.ruleReview?.reviewBy, head.ruleChanged,
       head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : []),
-      ...(dropped ? ["dropped"] : [])];
+      ...(dropped ? ["dropped"] : []), ...(lostRuleCounties(source, head, now).length ? ["rule lost"] : [])];
   });
 }
 

@@ -8,6 +8,7 @@ All captures used public GET requests. The LRAPA fixtures retain the visible dat
 | `lrapa-wood-heating-2026-11-24.html` | [LRAPA current home wood heating advisory](https://aqi.lrapa-or.gov/HwhBlckMstRcnt/Index) | 2026-11-24 07:05:59 |
 | `willamette-2026-11-23.html` | [Willamette Valley current bulletin](https://smkmgt.com/burn.php) | 2026-11-24 07:04:18 |
 | `willamette-2026-11-21-22.html` | [Willamette Valley November 20 afternoon bulletin](https://smkmgt.com/archives/burn_advisories/2026_1120_1450_PST_Burn_Advisory.htm) | 2026-11-24 07:10:19 |
+| `willamette-2026-12-28.html` | [Willamette Valley current bulletin](https://smkmgt.com/burn.php) | 2026-12-29 00:27 |
 | `odf-layer-2026-11-24.json` | [ODF public regulated-use layer metadata](https://gis.odf.oregon.gov/odfags/rest/services/Hosted/Fire_Industrial_Fire_Precaution_Level_View/FeatureServer/0?f=json) | 2026-11-24 07:19:08 |
 | `odf-areas-2026-11-24.json` | [ODF public regulated-use attributes](https://gis.odf.oregon.gov/odfags/rest/services/Hosted/Fire_Industrial_Fire_Precaution_Level_View/FeatureServer/0/query?where=1%3D1&outFields=regusearea%2Cdistrict%2CSHAPE__Area%2Creguseineffect%2Cdebrisburning%2Copenfire%2Copenfireother%2Copenfirewoodburning&returnGeometry=false&f=json) | 2026-11-24 07:19:09 |
 

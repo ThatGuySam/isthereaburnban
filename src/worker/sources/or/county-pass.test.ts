@@ -1,12 +1,14 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
 import { countyDecision } from "../../county-decision";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
+import { applyChecks, sourceInputs } from "../state";
 import { HOUR_MS, isDue } from "../schedule";
 import {
   orCrookBurnDay, orMultnomahWoodSmoke, orUmatillaBurnDay, orUnionSmokeLine,
@@ -21,6 +23,7 @@ import { orCountyRules } from "./local-rules";
 
 const fixture = (file: string) => readFileSync(new URL(`./fixtures/county/${file}`, import.meta.url), "utf8");
 const umatilla = fixture("umatilla-2026-11-25.html");
+const umatillaWind = fixture("umatilla-2026-12-28.html");
 const crook = fixture("crook-2026-11-25.html");
 const multnomah = fixture("multnomah-2026-11-25.html");
 const union = fixture("union-2026-11-25.csv");
@@ -64,6 +67,22 @@ test("Crook's visible Elementor card determines outdoor debris and burn-barrel l
   await expect(parseCrookBurnDay(crook, tomorrow)).rejects.toThrow("stale");
   await expect(parseCrookBurnDay(crook.replaceAll("ae-visibility-hidden", ""), now)).rejects.toThrow("unrecognized");
   await expect(parseCrookBurnDay(crook.replace("Regulated Burn Day", "Pending"), now)).rejects.toThrow("unrecognized");
+});
+
+test("Umatilla reads a day posted on its own line, with or without a reason for closing", async () => {
+  const at = new Date("2026-12-29T00:27:00Z");
+  expect(await parseUmatillaBurnDay(umatillaWind, at)).toMatchObject([
+    { status: "ban", label: "Umatilla County no-burn day", expires: "2026-12-28", sourceUpdated: "2026-12-28T18:59:00.000Z", validUntil: "2026-12-29T08:00:00.000Z" },
+  ]);
+  const reason = /<h2[^>]*><strong>Due to Wind Speeds<\/strong><\/h2>/;
+  expect(await parseUmatillaBurnDay(umatillaWind.replace(reason, ""), at)).toHaveLength(1);
+  const open = umatillaWind.replace("NOT a Burn Day", "a Burn Day");
+  expect(await parseUmatillaBurnDay(open.replace(reason, ""), at)).toMatchObject([{ status: "restricted" }]);
+  // Only a closed day may carry a reason. An open day with one needs a person to read it.
+  await expect(parseUmatillaBurnDay(open, at)).rejects.toThrow("Umatilla");
+  await expect(parseUmatillaBurnDay(umatillaWind.replace("NOT a Burn Day", "Pending"), at)).rejects.toThrow("Umatilla");
+  await expect(parseUmatillaBurnDay(umatillaWind.replace("Monday 12", "Tuesday 12"), at)).rejects.toThrow("weekday");
+  await expect(parseUmatillaBurnDay(umatillaWind, new Date("2026-12-29T08:00:00Z"))).rejects.toThrow("stale");
 });
 
 test("Union County's smoke-line export reports the latest local decision for unincorporated areas", () => {
@@ -124,6 +143,47 @@ test("Before You Burn districts validate the zone identity and explicit debris d
   const depoeClosed = depoe.replace(">Open<", ">Closed<").replace("Open. Burn season through May 31", "Closed. Burn season opens Oct 15");
   expect(await parseDepoeBay(depoeClosed, countyCheck)).toMatchObject([{ scope: "part", status: "restricted", fips: "41041" }]);
   await expect(parseDepoeBay(depoeClosed.replace("Burn season opens Oct 15", "Permit required"), countyCheck)).rejects.toThrow("unrecognized");
+});
+
+test("Crooked River Ranch accepts a closure with its reason, and never an opening with unknown words", async () => {
+  const windy = fixture("crooked-river-ranch-2026-12-28.html");
+  const at = new Date("2026-12-28T20:05:00Z");
+  expect(windy).toContain("<dd>Closed. Closed due to forecasted winds.</dd>");
+  expect(await parseCrookedRiverRanch(windy, at)).toMatchObject(["41017", "41031"].map((fips) =>
+    ({ fips, status: "ban", scope: "part", expires: "2026-12-28", validUntil: "2026-12-29T08:00:00.000Z" })));
+  for (const [page, old, replacement] of [
+    [ranch, "<dd>Open</dd>", "<dd>Open. Closed after noon.</dd>"],
+    [windy, "<dd>Closed. Closed due to forecasted winds.</dd>", "<dd>Open. Closed due to forecasted winds.</dd>"],
+    [windy, "<dd>Closed. Closed due to forecasted winds.</dd>", "<dd>Closed until noon</dd>"],
+  ]) {
+    expect(page).toContain(old);
+    await expect(parseCrookedRiverRanch(page.replace(old, replacement), at)).rejects.toThrow("unrecognized daily burning decision");
+  }
+});
+
+test("a failed noon check withdraws Crooked River Ranch's morning opening, but not a closure", async () => {
+  const morning = new Date("2026-12-28T14:05:00Z");
+  const noon = new Date("2026-12-28T20:05:00Z");
+  const read = async (page, status) => {
+    // Through the poll's own normalization, then a noon poll that can't read the page.
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(page, { headers: { date: new Date().toUTCString() } }));
+    const [first] = await sourceInputs([orCrookedRiverRanch], null, morning);
+    fetch.mockRestore();
+    expect(first.error).toBeUndefined();
+    const { snapshot } = mergeSources(null, [first], morning);
+    const failed = { ...first, checked: noon.toISOString(), lastGood: morning.toISOString(), failedSince: noon.toISOString(), error: "unrecognized" };
+    // Before the next merge, the read path applies the failure to the published rows.
+    const published = structuredClone(snapshot);
+    applyChecks(published, new Map([[orCrookedRiverRanch.id, { id: orCrookedRiverRanch.id, slot: 1, hash: "a", stored: 1,
+      checked: noon.toISOString(), lastGood: morning.toISOString(), failedSince: noon.toISOString(), error: "unrecognized" }]]), noon);
+    for (const view of [mergeSources(snapshot, [failed], noon).snapshot, published]) {
+      const answer = statusFor(view, "41031", +noon);
+      expect([answer.status, answer.orders?.length ?? 0]).toEqual(status === "restricted" ? ["unknown", 0] : ["restricted", 1]);
+    }
+    return statusFor(snapshot, "41031", +morning);
+  };
+  expect(await read(ranch, "restricted")).toMatchObject({ status: "restricted" });
+  expect(await read(fixture("crooked-river-ranch-2026-12-28.html"), "ban")).toMatchObject({ status: "restricted", scopedBan: true });
 });
 
 test("TVF&R reads the published ban overlay rather than the base service area or its hidden historical text", () => {

@@ -63,6 +63,20 @@ test("the December 13 rebuilt headline (new id, PILE BURN CODE prefix) still nee
   await expect(parseTmfpdPileBurning(rebuilt + rebuilt, at)).rejects.toThrow("banner");
 });
 
+test("the December 28 banner closes pile burning with the word PROHIBITED", async () => {
+  const banner = await Bun.file(new URL("./fixtures/tmfpd-pile-burning-2026-12-28.html", import.meta.url)).text();
+  const at = new Date("2026-12-29T00:27:00Z");
+  const rows = await parseTmfpdPileBurning(banner, at);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ fips: "32031", status: "ban", scope: "part", since: "2026-12-28", label: "District pile burning closed",
+    validFrom: "2026-12-28T08:00:00.000Z", validUntil: "2026-12-29T08:00:00.000Z" });
+  await expect(parseTmfpdPileBurning(banner, new Date("2026-12-29T08:00:00Z"))).rejects.toThrow("effective date");
+  // An open day still needs the permit terms, which this banner replaces with a fire restriction notice.
+  await expect(parseTmfpdPileBurning(banner.replace(">PROHIBITED<", ">OPEN<"), at)).rejects.toThrow("permit");
+  await expect(parseTmfpdPileBurning(banner.replace(">PROHIBITED<", ">LIMITED<"), at)).rejects.toThrow("status");
+  await expect(parseTmfpdPileBurning(banner + fixture, at)).rejects.toThrow("banner");
+});
+
 test("a last good report cannot extend into the next local date", async () => {
   const rows = await parseTmfpdPileBurning(fixture, captured);
   const { snapshot } = mergeSources(null, [

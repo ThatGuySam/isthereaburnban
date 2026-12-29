@@ -31,6 +31,7 @@ export type EvidenceTiming = {
   lastAttemptedAt?: string;
   sourceCheckFailed?: true;
   sourceFailedSince?: string;
+  openToday?: true; // the publisher allows burning today. A failed later check withdraws it (see shared/evidence.ts)
 };
 
 export type SourceOutage = {
@@ -72,7 +73,11 @@ export type CountyStatus = EvidenceTiming & {
 };
 
 export type CountyReport = Omit<CountyStatus, "fips" | "state" | "county" | "firstSeenAt" | "statusChangedAt" | "countywide" | "orders" | "alerts" | "conflict" | "sourceOutages">;
-export type StoredCountyStatus = CountyStatus & { candidates?: CountyReport[] };
+export type StoredCountyStatus = CountyStatus & {
+  candidates?: CountyReport[];
+  /** A reviewed local rule in this county can't be confirmed right now, so "no burn ban" can't be the county's answer. */
+  localRuleLost?: true;
+};
 export type ConflictReport = EvidenceTiming & Pick<CountyReport, "status" | "label" | "note" | "since" | "expires" |
   "sourceId" | "sourceName" | "sourceUpdated" | "sourceUrl" | "officialUrl" | "scopeNote" | "documentId">;
 

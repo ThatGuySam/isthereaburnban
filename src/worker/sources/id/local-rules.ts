@@ -8,6 +8,8 @@ type Rule = LocalCalendarRule & Pick<ActiveSource, "id" | "sourceName" | "source
   officialUrl?: string;
   review: LocalCalendarEvidence;
   zone?: keyof typeof US_ZONES;
+  /** Day the reviewed copy was saved. */
+  captured?: string;
 };
 
 const rules: readonly Rule[] = [
@@ -37,8 +39,9 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://pocatello.gov/204/Licenses-Permits",
     label: "City permit required for open burning",
     note: "Pocatello requires a burn permit for open burning, with exceptions for cooking and warming fires.",
-    review: { kind: "html", selector: "#divEditor5c2fa718-6cf7-43b5-a8c4-23a0626688e6 .fr-view > p", startsWith: "Open burning in Pocatello requires",
+    review: { kind: "html", selector: "#divEditorecf3749a-8280-45bd-8c05-c9bb11e45799 .fr-view > p", startsWith: "Open burning in Pocatello requires",
       digest: "a4a00697b4d02a98ebf9ace86df67d02f4f3340be5f069faac6c30ce4e012a3a" },
+    captured: "2026-12-28",
   },
   {
     id: "id-st-maries-permits", counties: ["Benewah"], scopeNote: "City of St. Maries",
@@ -134,6 +137,7 @@ const rules: readonly Rule[] = [
     note: "Mountain Home Fire Department requires approval before covered open fires and bonfires. Qualifying small recreational fires have separate rules.",
     review: { kind: "html", selector: "#page .fr-view p", startsWith: "Burn Permits are required by any individual",
       digest: "99b36bb50635ad0cfaad2575e8a37999e833f54ee2f4805107cc8c4efa1aa265" },
+    captured: "2026-12-28",
   },
   {
     id: "id-franklin-permit-season", counties: ["Franklin"], scopeNote: "Franklin County Fire District",
@@ -273,7 +277,7 @@ const rules: readonly Rule[] = [
 ];
 
 export const idCountyCalendars = rules.map(({
-  id, counties, sourceName, sourceUrl, officialUrl = sourceUrl, stack, review, zone = "Mountain", ...rule
+  id, counties, sourceName, sourceUrl, officialUrl = sourceUrl, stack, review, zone = "Mountain", captured = "2026-11-26", ...rule
 }) => {
   const state = "ID";
   const mapped = counties.map((name) => {
@@ -288,6 +292,6 @@ export const idCountyCalendars = rules.map(({
   return {
     source: { ...source, reportingFips: mapped.map(({ fips }) => fips) },
     parse,
-    fixture: `${id}-2026-11-26.${review.kind === "pdf" ? "pdf" : "html.gz"}`,
+    fixture: `${id}-${captured}.${review.kind === "pdf" ? "pdf" : "html.gz"}`,
   };
 });

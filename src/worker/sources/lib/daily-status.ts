@@ -10,7 +10,8 @@ export type DailyDecision = {
   officialUrl?: string;
 } & (
   | { status: "allowed" | "pending" }
-  | { status: "ban" | "restricted"; label: string; note: string }
+  /** `openToday` marks a limit that says burning is allowed today, so a failed later check withdraws it. */
+  | { status: "ban" | "restricted"; label: string; note: string; openToday?: true }
 );
 
 type Publisher = Pick<ActiveSource, "id" | "state" | "sourceName" | "sourceUrl" | "officialUrl">;
@@ -51,6 +52,7 @@ export function dailyStatusRows(
       scopeNote, status: decision.status, label: decision.label, note: decision.note, checked,
       sourceId: publisher.id, sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl,
       officialUrl: decision.officialUrl ?? publisher.officialUrl, sourceUpdated: null, since: null, expires: date,
+      ...(decision.openToday && { openToday: true as const }),
     });
   }
   if (!fresh) throw new Error(`${publisher.id}: no current dated decisions`);

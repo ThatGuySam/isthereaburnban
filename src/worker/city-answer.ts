@@ -22,8 +22,10 @@ function reportsIn(row: StoredCountyStatus): Report[] {
 const toCandidate = (report: Report): CountyReport => ({ ...report, sourceUrl: report.sourceUrl ?? report.officialUrl });
 
 /** The county decision, made from only the reports we pass in. */
-function decide(snapshot: SnapshotData, fips: string, base: CountyStatus | undefined, reports: Report[], now: number): CountyStatus {
+function decide(snapshot: SnapshotData, fips: string, base: StoredCountyStatus | undefined, reports: Report[], now: number): CountyStatus {
   const counties: SnapshotData["counties"] = base && reports.length ? { [fips]: { ...base,
+    // Each city answers for its own lost rule. A neighbor's says nothing here.
+    localRuleLost: undefined,
     candidates: reports.filter((report) => report.scope !== "part").map(toCandidate),
     orders: reports.filter((report): report is ScopedOrder => report.scope === "part") } } : {};
   return statusFor({ ...snapshot, counties }, fips, now);

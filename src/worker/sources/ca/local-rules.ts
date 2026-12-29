@@ -74,8 +74,8 @@ const rules: readonly LocalRule[] = [
   {
     id: "sacramento-rural-yard-burning", counties: ["Sacramento"],
     sourceName: "Sacramento Metropolitan Air Quality Management District", stack: "SharePoint / HTML",
-    url: "https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)", fixture: "sac-rule-rule.html",
-    review: { kind: "html", selector: "#WebPartWPQ3 .ms-rtestate-field", startsWith: "Open burning is illegal in most parts of Sacramento County", digest: "5c0c49dfc8847e39a732ecc6d0273310645f68ffaa4bf0299a28ccaf9340dac6" },
+    url: "https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)", fixture: "sac-rule-rule-2026-12-28.html",
+    review: { kind: "html", selector: "#WebPartWPQ3 .ms-rtestate-field", startsWith: "Open burning is illegal in most parts of Sacramento County", digest: "72ad5e8d956f608a74e25dc97ce9e59fe47e4f58cf0bdcf443b08ac37ef95237" },
     label: "Yard burning limited to permitted rural areas",
     scopeNote: "Sacramento County, rural yard and open vegetation burning under Rule 407",
     note: "The district prohibits covered open burning in most areas, including all cities. In the designated rural areas, a local fire department permit and a legal burn day are required. Check the district's zone map.",

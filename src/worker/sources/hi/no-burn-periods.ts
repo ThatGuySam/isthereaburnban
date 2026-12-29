@@ -25,11 +25,12 @@ const GROUPS = new Map([
   ["north and south kona", ["north kona", "south kona"]],
   ["north and south hilo", ["north hilo", "south hilo"]],
   ["north and south kohala", ["north kohala", "south kohala"]],
+  ["north and south hilo, kohala, and hamakua", ["north hilo", "south hilo", "north kohala", "south kohala", "hamakua"]],
   ["hamakua, north and south hilo, and puna", ["hamakua", "north hilo", "south hilo", "puna"]],
 ]);
 const AREA = /^HAWAI[ʻ‘’']?I ISLAND [–—-] (.+?) Districts?$/i;
-const CURRENT = /^The [“"]NO BURN[”"] is currently in effect until (.+)\.$/i;
-const DEADLINE = /^(12 noon|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?), (.+, \d{4})$/i;
+const CURRENT = /^The [“"]NO BURN[”"] is currently in effect (?:from (.+?),? )?until (.+)\.$/i;
+const INSTANT = /^(12 noon|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?), (.+, \d{4})$/i;
 const TITLE = "NO BURN PERIODS:";
 const INTRO = "The Clean Air Branch is issuing a mandatory No Burn Period for the following areas:";
 const TERMS = "Agricultural and conditionally allowed open burning is prohibited while a No Burn Period is in effect unless a waiver is provided by the Director.";
@@ -44,17 +45,22 @@ function districtNames(text: string) {
   });
 }
 
-function expiration(text: string) {
-  const end = CURRENT.exec(text)?.[1];
-  if (end?.toLowerCase() === "further notice") return { expires: null };
-  const match = end && DEADLINE.exec(end);
-  if (match) {
-    const [, clock, date] = match;
-    const expires = parseWeekdayDate(date);
-    const validUntil = expires && parseLocalDateTime(`${expires} ${clock.toLowerCase() === "12 noon" ? "12 p.m." : clock}`, ZONE);
-    if (expires && validUntil) return { expires, validUntil };
+/** "9:00 a.m., Sunday, December 27, 2026". The branch sometimes puts a comma after the month. */
+function instant(text: string) {
+  const match = INSTANT.exec(text);
+  const day = match && parseWeekdayDate(match[2].replace(/([a-z]), (\d{1,2}, \d{4})$/i, "$1 $2"));
+  const at = day && parseLocalDateTime(`${day} ${match[1].toLowerCase() === "12 noon" ? "12 p.m." : match[1]}`, ZONE);
+  return at ? { day, at } : null;
+}
+
+function period(text: string) {
+  const [, from, until] = CURRENT.exec(text) ?? [];
+  const start = from ? instant(from) : undefined;
+  const end = until?.toLowerCase() === "further notice" ? undefined : until ? instant(until) : null;
+  if (start === null || end === null || (start && end && end.at <= start.at)) {
+    throw new Error(`Hawaiʻi Clean Air Branch: unrecognized notice deadline "${text}"`);
   }
-  throw new Error(`Hawaiʻi Clean Air Branch: unrecognized notice deadline "${text}"`);
+  return { since: start?.day ?? null, expires: end?.day ?? null, ...(start && { validFrom: start.at }), ...(end && { validUntil: end.at }) };
 }
 
 export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountyStatus[] {
@@ -85,7 +91,7 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
   for (let i = 0; i < entries.length; i += 2) {
     const [area, notice] = entries.slice(i, i + 2);
     if (area.tag !== "p" || notice.tag !== "li") throw new Error("Hawaiʻi Clean Air Branch: invalid no-burn entry");
-    const window = expiration(notice.text);
+    const window = period(notice.text);
     for (const district of districtNames(area.text)) {
       if (seen.has(district)) throw new Error(`Hawaiʻi Clean Air Branch: duplicate notice for ${district}`);
       seen.add(district);
@@ -95,7 +101,7 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
         scope: META.scope, scopeNote: `${district} District, agricultural and conditionally approved burning`,
         status: "ban", label: "Clean Air Branch no-burn period",
         note: "The Clean Air Branch prohibits agricultural burning and conditionally allowed burning under HAR § 11-60.1-52(e) during this period unless the director grants a waiver.",
-        checked, since: null, sourceUpdated: null,
+        checked, sourceUpdated: null,
         sourceName: META.sourceName, sourceUrl: URL, officialUrl: URL,
       });
     }

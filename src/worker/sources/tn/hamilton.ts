@@ -14,7 +14,7 @@ const META = {
 
 const WIDGET = ".dark-box > .widget-box-right";
 const DATE_AND_DETAIL = /^([A-Za-z]+ \d{1,2}, \d{4})(?:\s+(.+))?$/;
-const TIME = /^(\d{1,2}:\d{2} [ap]\.m\.) to (\d{1,2}:\d{2} [ap]\.m\.)(?:\s|$)/i;
+const TIME = /^(\d{1,2}:\d{2} [ap]\.m\.) (?:to|[-–]) (\d{1,2}:\d{2} [ap]\.m\.)(?:\s|$)/i;
 
 export async function parseHamiltonBurnDecision(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const rows = await extractHtmlGrid(input, {

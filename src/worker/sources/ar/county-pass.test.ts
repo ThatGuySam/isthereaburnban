@@ -99,6 +99,10 @@ test("the Salem and Conway notices apply to their own service areas", async () =
     scopeNote: "City of Conway", validUntil: "2026-11-25T06:00:00.000Z",
   }]);
   await expect(parseConwayStatus(conway.replace(/<font [^>]+>.*?<\/font>/, ""), captured)).resolves.toEqual([]);
+  const allowed = '<font color="green">Burning Allowed Today!</font>';
+  await expect(parseConwayStatus(conway.replace(/<font [^>]+>.*?<\/font>/, allowed), captured)).resolves.toEqual([]);
+  await expect(parseConwayStatus(conway.replace(/<font [^>]+>.*?<\/font>/, allowed.replace("Today", "After 3 PM")), captured)).rejects.toThrow("unrecognized");
+  await expect(parseConwayStatus(conway.replace("<font ", `${allowed}<font `), captured)).rejects.toThrow("unrecognized");
 });
 
 test("each standing rule is recurring and produces only a scoped restriction", async () => {
