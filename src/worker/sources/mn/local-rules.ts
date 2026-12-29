@@ -22,7 +22,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "09a1e8377f291c41d5bbbc56f369824f90671e5063543d495f0a483bc8ed1d6b" },
     scopeNote: "City of Nowthen",
     label: "Nowthen open-burning hours and permit limits",
-    note: "Nowthen limits covered open burning to 6 p.m.–8 a.m. and prohibits it in winds above 10 mph. Larger piles require a permit unless the site's snow cover qualifies for the local exception. The city has separate size limits and rules for running fires.",
+    note: "Nowthen limits covered fires to 6 p.m.–8 a.m., with no fires in winds over 10 mph. Piles over 3 by 3 feet need a permit unless at least 3 inches of snow cover the ground. Permits last 3 days. Burn one pile at a time. For a pile at the 15-by-15-foot maximum, confirm eligibility with the city first. Running fires need both DNR and local fire department approval. Check bans even with snow cover.",
   },
   {
     id: "beltrami-bemidji", areas: ["Beltrami"], scope: "part", stack: "Catalis GovOffice / PDF",
