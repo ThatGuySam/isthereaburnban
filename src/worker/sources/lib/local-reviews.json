@@ -442,7 +442,7 @@
   "nv-north-lake-tahoe-burning-permits": ["2026-12-29T01:25:19.000Z", "a32a36797233e5cbdd4437dadecd08241a13adc0aaa633367733a49bc9d75d64", "nv/fixtures/county-pass/north-lake-tahoe-permits.html"],
   "nv-pahrump-residential-burning": ["2026-11-26T00:00:00.000Z", "d2fd686075e64558ef9c6542ae5a0ab518f227e0b48fb9b0a490f422c5703001", "nv/fixtures/county-pass/pahrump-residential-burning.html"],
   "nv-storey-burning-permits": ["2026-11-26T00:00:00.000Z", "b6027795a1b7bfcb5b235a346d284a8f405810f399d927a430396f58ac4cb333", "nv/fixtures/county-pass/storey-permits.html"],
-  "nv-tahoe-douglas-burning-permits": ["2026-11-26T00:00:00.000Z", "401eb8984b03489e72d1e9c79e7a04066ead1df6e28d6ff73610fed38bc239ad", "nv/fixtures/county-pass/tahoe-douglas-permits.html"],
+  "nv-tahoe-douglas-burning-permits": ["2026-11-26T00:00:00.000Z", "bdd58da529cdb07135a1d83d475f9e6e29fdf5e981dc5317634a5caa28eb70b3", "nv/fixtures/county-pass/tahoe-douglas-permits.html"],
   "nv-white-pine-burning-permits": ["2026-12-28T00:00:00.000Z", "5ad0cfed2fd6f0e84cdb24922afcc189b3c24aa08b71c7c188c561c1eea4e905", "nv/fixtures/county-pass/white-pine-ordinance-531.pdf"],
   "ny-albany-recreational": ["2026-11-26T00:00:00.000Z", "068b73c5df208981c367a475764707c92c59f06a96f426376fae4d7c8f376c0f", "ny/fixtures/county-pass/albany-recreational.html"],
   "ny-attica-burning": ["2026-11-26T00:00:00.000Z", "a9997496979d3a201259b541a07005acfdb9c1975ca67869975f5d738f654052", "ny/fixtures/county-pass/attica-burning.pdf"],

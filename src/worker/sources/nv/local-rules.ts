@@ -39,7 +39,7 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://tahoefire.org/prevention/burning-regulations/",
     scopeNote: "Residential green-waste burning in Tahoe Douglas Fire Protection District",
     label: "Tahoe Douglas Fire District limits residential green-waste burning",
-    note: "Green-waste burning requires an on-site evaluation and permit. The district offers burning in spring and fall when conditions allow. Contact the district for current conditions.",
+    note: "Tahoe Douglas Fire limits open burn permits to excess natural vegetation deemed a fire hazard. An on-site evaluation must confirm a safe pile location and green waste only. Burning is seasonal, in spring or fall when conditions allow. Confirm current conditions and obtain the permit before lighting.",
     fixture: "tahoe-douglas-permits.html",
     evidence: { kind: "html", selector: ".et_pb_text_1 .et_pb_text_inner", digest: "3e9dc970a34c79f4936c0e2e0f8d35f65ff53c8275cb6ffa118b8c99f583218d" },
   },
