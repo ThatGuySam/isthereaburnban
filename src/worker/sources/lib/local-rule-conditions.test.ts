@@ -48,6 +48,7 @@ const conditions = {
   "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
   "id-boise-city": ["60 or higher", "even with a permit", "25 feet", "15 feet", "IR1"],
   "id-lewiston-open-burning": ["25 feet", "15 feet", "3 feet", "2 feet", "adult", "until out"],
+  "id-moscow-yard-waste": ["no burning after dark", "25 feet", "leaves", "grass trimmings", "clean dry wood", "spark"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -84,6 +85,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "id-moscow-yard-waste": ["no burning after dark", "no burning after noon"],
   "id-ammon-permits": ["ten (10) mph", "five (5) mph"],
   "mn-cottonwood-windom-local-rule": ["an air pollution alert", "any smoke advisory or an air pollution alert"],
   "mn-carver-chaska-local-rule": ["when high winds are blowing", "when any winds are blowing"],
