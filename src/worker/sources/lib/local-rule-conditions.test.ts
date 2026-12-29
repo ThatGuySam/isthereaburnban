@@ -192,6 +192,7 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
 // These summer rules are inactive during the current review window.
 // A matching response next summer can restrict burning. An expired copy cannot.
 const summerConditions = {
+  "wa-clallam-summer": ["can start early", "recreational cooking fire", "do not confirm an exemption"],
   "wa-adams-summer": ["25 feet", "charged water line", "constant attendance", "written exemption", "Outside fire districts"],
 };
 for (const [id, phrases] of Object.entries(summerConditions)) {

@@ -79,7 +79,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.clallamcountywa.gov/884/Burning-Restrictions",
     areas: [["Clallam", "Clallam County fire safety jurisdiction"]],
     label: "Annual fire safety burn season",
-    note: "The county publishes a July 1 to October 1 fire-safety season for covered outdoor burning. Recreational cooking fires are generally exempt. Dates can change with conditions, so check the current county notice.",
+    note: "Clallam County’s seasonal burn ban normally runs July 1 through October 1. It can start early or run longer. Check the current county order before burning, including for a recreational cooking fire. The published dates do not confirm an exemption.",
     seasons: [["07-01","10-01"]],
     review: { kind: "html", selector: ".fr-view > ul > li", startsWith: "The County Burn Ban is effective July 1 through October 1",
       digest: "6d1b3efd6c3e267fa42997f236682328c0232b0922f0a22a3cfc647107764731" },
