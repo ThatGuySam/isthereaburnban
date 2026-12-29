@@ -63,6 +63,7 @@ const conditions = {
   "mi-galien-township-open-burning": ["before any burn", "Confirm any exception", "Village of Galien"],
   "mi-gladwin-city-open-fires": ["private property", "Ordinance 276", "15 feet", "property lines", "ashes are cold"],
   "mi-ishpeming-open-burning": ["designated campground receptacles", "small enclosed", "solely for food", "local or state bans"],
+  "mi-lapeer-city-fire-code": ["portable outdoor fireplaces", "May 1 through October 31", "outside local bans", "by appointment"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

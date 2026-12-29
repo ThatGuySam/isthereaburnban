@@ -237,7 +237,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://cms4files.revize.com/lapeermi/Ordinances/CH%2018%20Fire%20Code.pdf",
     officialUrl: "https://cms4files.revize.com/lapeermi/Ordinances/CH%2018%20Fire%20Code.pdf#page=4",
     label: "Open burning and recreational fires generally prohibited",
-    note: "Lapeer Fire Code §307 generally prohibits open burning, bonfires and recreational fires in city limits. Cooking, certain fire-official permits and the designated park fire pit have separate terms.",
+    note: "Lapeer generally prohibits open burning, bonfires, recreational fires and portable outdoor fireplaces. Check §307 for cooking and fire official permit exceptions. The Water Tower Travel Trailer Park pit is limited to May 1 through October 31, outside local bans, for campground guests and for city residents by appointment. Confirm permits with the fire code official and attend until out.",
     review: { kind: "pdf", digest: "f1f0607971d775f4b633ca4d551551684c0e845a1a4b7378a0df8761bdf461d0" },
   },
   {

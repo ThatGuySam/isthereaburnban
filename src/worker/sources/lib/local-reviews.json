@@ -220,7 +220,7 @@
   "mi-isle-royale-fire-rings": ["2026-11-25T00:00:00.000Z", "64b84e4b25357f6509795f80dae7e78382ae34cb10b6eb70fd09b764576c160c", "mi/fixtures/county-pass/isle-royale-fire-rings.html"],
   "mi-ithaca-open-burning": ["2026-11-26T00:00:00.000Z", "c62af00838c5b9f089e32f631f4f6e8b496c5581d9a8d84de42ba895d1b6e2a4", "mi/fixtures/local/ithaca-open-burning.pdf"],
   "mi-kalamazoo-leaf-brush": ["2026-11-26T00:00:00.000Z", "95d3807950cf66384aa205ac2016eee52265ceedc14d2265a74bc7578a259910", "mi/fixtures/local/kalamazoo-leaf-brush.html"],
-  "mi-lapeer-city-fire-code": ["2026-11-25T00:00:00.000Z", "7211049a16c199116dce978658b06b54ba4d73ac1cf32c8ad1bad0c60c9f71e2", "mi/fixtures/county-pass/lapeer-city-fire-code.pdf"],
+  "mi-lapeer-city-fire-code": ["2026-11-25T00:00:00.000Z", "f40ee9f6fbb639ce04430eac37c8e39d2443d1bde1dfe1e151319bdb207cf3e1", "mi/fixtures/county-pass/lapeer-city-fire-code.pdf"],
   "mi-lapeer-township-controlled-burning": ["2026-11-26T00:00:00.000Z", "077d08aa8a1dd06b4b5e2d382ae57f406763e1d0ae183b8d4038b6a6f2fbdb4c", "mi/fixtures/local/lapeer-township-controlled-burning.html"],
   "mi-lawton-open-burning": ["2026-11-25T00:00:00.000Z", "820c9cff0172d7333c79fd681db946d6594f3bbdeb0b936e91ca8223abc2c343", "mi/fixtures/county-pass/lawton-open-burning.pdf"],
   "mi-leland-open-burning": ["2026-11-26T00:00:00.000Z", "8aac19d3b09d602e9cfa07e05be8779bbfe0a9915e1ba1f661c3dec053526cea", "mi/fixtures/local/leland-open-burning.pdf"],
