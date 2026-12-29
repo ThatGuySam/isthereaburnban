@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "burn barrels", "campground"],
   "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet"],
   "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold"],
   "pa-port-royal-burning": ["8 a.m. through midnight", "subject to burn bans", "10 feet", "30 days"],
@@ -115,6 +116,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "sd-miner-notification": ["may ignite a fire in a burn barrel", "may ignite any fire in a burn barrel"],
   "id-moscow-yard-waste": ["no burning after dark", "no burning after noon"],
   "id-ammon-permits": ["ten (10) mph", "five (5) mph"],
   "mn-cottonwood-windom-local-rule": ["an air pollution alert", "any smoke advisory or an air pollution alert"],

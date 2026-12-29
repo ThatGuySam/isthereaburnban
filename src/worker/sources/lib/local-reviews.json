@@ -557,7 +557,7 @@
   "sd-hutchinson-notification": ["2026-11-26T00:00:00.000Z", "8c9568662948c329a0f89ca8cd23e76f853f33f3c03fa1ea82dbaddd7a1e4610", "sd/fixtures/county-pass/hutchinson-notification.pdf"],
   "sd-madison-open-burning": ["2026-11-26T00:00:00.000Z", "dc594c7773a4bb7aeb8e257a194249f7097a965242e3c9ec369c4c65e95497b0", "sd/fixtures/county-pass/madison-open-burning.pdf"],
   "sd-mccook-controlled-burn": ["2026-11-26T00:00:00.000Z", "57c7319b62209a41427de1741490ee42a5a10da8bb416824b15d4379ee81c9e5", "sd/fixtures/county-pass/mccook-controlled-burn.pdf"],
-  "sd-miner-notification": ["2026-11-26T00:00:00.000Z", "89212aba8869fd8662743384ef449c84133fc8562cf47f3aad4311700c256eb8", "sd/fixtures/county-pass/miner-notification.html"],
+  "sd-miner-notification": ["2026-11-26T00:00:00.000Z", "1237d9a02c2b670082243a25123357646adad5619901b20a0b0366eb36defb74", "sd/fixtures/county-pass/miner-notification.html"],
   "sd-mobridge-controlled-burn": ["2026-11-26T00:00:00.000Z", "e17565ddd36179abdf88e20e020208895065fb335cc6fa374ad74dec66a21397", "sd/fixtures/county-pass/mobridge-controlled-burn.pdf"],
   "sd-sioux-falls-burning": ["2026-11-26T00:00:00.000Z", "adebcf0ed8acc641abe5e390963f13fd74cd9568edf0076d3676e5572f6297b7", "sd/fixtures/county-pass/sioux-falls-burning.html"],
   "sd-sturgis-open-burning": ["2026-11-26T00:00:00.000Z", "536579fe33f23847c745eed9c9b42667b5d1ef6587e0d1bdb89c4f7b2ed61b32", "sd/fixtures/county-pass/sturgis-open-burning.html"],
