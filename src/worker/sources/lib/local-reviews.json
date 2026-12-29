@@ -316,7 +316,7 @@
   "mo-bolivar-local-rule": ["2026-11-24T00:00:00.000Z", "59b00ad60a5cce9c1dc3003f8b602820aa402a8bc0d40ea98bff9408f20555da", "mo/fixtures/rule-bolivar-2026-11-24.html"],
   "mo-canton-local-rule": ["2026-11-24T00:00:00.000Z", "e077233e97d082a17db0929f65b8f31d929b8b3099b41b65d7b35cd417641834", "mo/fixtures/rule-canton-2026-11-24.html"],
   "mo-cape-girardeau-local-rule": ["2026-11-24T00:00:00.000Z", "7a43ad19f770b90f7eb77664287ba710b7f7a963541efb5f822e8275339f4d0a", "mo/fixtures/rule-cape-girardeau-2026-11-24.html"],
-  "mo-carrollton-local-rule": ["2026-11-24T00:00:00.000Z", "702346de51d6d09028289e21e39efe2d9703e3db3b9f3fef37d8c80b9b20ad00", "mo/fixtures/rule-carrollton-2026-11-24.html"],
+  "mo-carrollton-local-rule": ["2026-11-24T00:00:00.000Z", "545a3d4d146f72387d8c11056a24502f5935ee08275ecbca244aeb1e4843132e", "mo/fixtures/rule-carrollton-2026-11-24.html"],
   "mo-central-jackson-local-rule": ["2026-11-24T00:00:00.000Z", "3c13ec4c3bde932440644dbc9f5b4668901f11c74a6f61aafa780b67b1ee13a8", "mo/fixtures/rule-central-jackson-2026-11-24.html"],
   "mo-columbia-local-rule": ["2026-11-24T00:00:00.000Z", "7562813bcb76aadb7b982d20ac2d8b21a78feef879b6ae72a5cc0d447a8a11c3", "mo/fixtures/rule-columbia-2026-11-24.html"],
   "mo-cuba-local-rule": ["2026-11-24T00:00:00.000Z", "2d0940697242beb80d16fbb6f4e6d7122852a12074f556c1705b1614cfff7e8e", "mo/fixtures/rule-cuba-2026-11-24.html"],

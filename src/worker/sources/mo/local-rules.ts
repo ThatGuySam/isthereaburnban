@@ -30,7 +30,7 @@ const rules: readonly LocalRule[] = [
       digest: "ddb2f621511b8f7f886c03f124f55f62dff08fa1f3881358b134e88732eec5d7" },
     label: "Yard-waste burning requires notice or a permit",
     scopeNote: "Town of Carrollton",
-    note: "Notify the Fire Department before burning on-site yard waste during hours and dates authorized by the Fire Chief. Off-site yard waste and covered commercial land-clearing burns require approval.",
+    note: "Limit yard-waste fires to daylight through dusk. Landowners must give the Fire Department the time and location before burning on-site yard waste during dates and hours authorized by the Fire Chief. Off-site yard waste requires a written permit from the Chief or designee. Use only a little paper to light yard fires. Keep them at least 25 feet from premises, at most 5 × 5 × 5 feet, with a 55-gallon limit for upright metal containers. An adult must attend with extinguishing equipment until out. Commercial land clearing needs Missouri DNR and town permits.",
   },
   {
     id: "lockwood", fips: ["29057"], stack: "eCode360",

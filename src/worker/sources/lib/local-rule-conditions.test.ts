@@ -118,6 +118,7 @@ const conditions = {
   "mo-bolivar-local-rule": ["no-burn days", "over 10 mph", "10 × 10 × 5", "2 feet tall", "written permit", "adult must attend", "untreated wood"],
   "mo-canton-local-rule": ["R-V Fire Protection District", "Mayor or City Clerk", "Missouri Air Conservation Commission", "Executive Secretary"],
   "mo-cape-girardeau-local-rule": ["on no-burn days", "9 a.m.–5 p.m.", "10 × 10 × 5", "Missouri DNR permit", "only for the day"],
+  "mo-carrollton-local-rule": ["daylight through dusk", "written permit", "25 feet", "5 × 5 × 5", "adult must attend", "Missouri DNR and town"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
