@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mo-stockton-local-rule": ["at least one adult over 18", "6 a.m.–9 p.m."],
   "mo-new-london-local-rule": ["completely out by 6 p.m.", "15 feet", "24 feet across and 6 feet high", "age 16 or older"],
   "mo-lockwood-local-rule": ["Do not burn in windy or extremely dry conditions", "Paper, garbage, tires", "burn barrels are prohibited"],
   "mo-battlefield-local-rule": ["Outside Battlefield city limits", "200-yard", "each burn day", "completely out by 4 p.m."],

@@ -360,7 +360,7 @@ const rules: readonly LocalRule[] = [
       digest: "39ec60b1425f857587aa601fb8a46afc90711053b868a88a93a45ce2a331b94b" },
     label: "Open-burning hours and bonfire attendance",
     scopeNote: "City of Stockton",
-    note: "The city limits covered burning to 6 a.m. through 9 p.m. and requires adult supervision for bonfires. The Fire Chief may prohibit hazardous burning or impose safeguards.",
+    note: "Stockton limits covered burning to 6 a.m.–9 p.m. A bonfire must be monitored by at least one adult over 18. The Fire Chief can prohibit hazardous burning or require specific safeguards.",
   },
   {
     id: "gallatin", fips: ["29061"], stack: "eCode360",
