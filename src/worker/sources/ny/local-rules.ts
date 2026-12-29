@@ -194,7 +194,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/32199639",
     officialUrl: "https://ecode360.com/32199639#32199613",
     label: "Canajoharie requires a permit for eligible open burning",
-    note: "Village code Chapter 49 generally prohibits open burning and requires a village fire chief permit for covered burns. Cooking and other listed exceptions have separate rules.",
+    note: "The village prohibits open burning outside code exceptions. Covered fires need a valid permit from the Fire Chief or authorized representative. The Chief or Montgomery County Fire Coordinator may declare a weather moratorium and suspend permits already issued. Violations void the permit. A qualifying outdoor campfire must still follow all other chapter rules.",
     review: { kind: "html-ecode360", sections: ["32199613", "32199644"],
       digest: "f8c8738e66d31818bedaaf931291e167f6b58f8d8bcd6c78c731690d9617a8de" },
   },

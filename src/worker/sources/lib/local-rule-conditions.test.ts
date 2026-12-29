@@ -167,6 +167,7 @@ const conditions = {
   "nj-salem-city-burning": ["rear yard", "at least 25 feet", "3 feet in diameter", "2 feet in height", "by midnight", "approved firefighting equipment"],
   "nv-pahrump-residential-burning": ["8 a.m.–4 p.m. weekdays", "8 a.m.–noon weekends", "legal holidays", "over 5 mph", "conflicting setbacks", "call before burning each day"],
   "ny-attica-burning": ["grills used for cooking", "permanent masonry fireplace with a chimney", "nonprofit barbecues and roasts"],
+  "ny-canajoharie-burning": ["weather moratorium", "suspend permits already issued", "Violations void the permit", "outdoor campfire"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
