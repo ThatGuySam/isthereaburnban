@@ -2350,3 +2350,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 
 - **Rule.** When two limits tie, a report marked `countyProhibited` leads one that asks for a permit or approval. The marker means the publisher says the burning it regulates is prohibited or closed across the whole county. It is set where the page is read, not guessed from label words. The Montana portal reader sets it for its three county-wide closures and not for single districts or elevation limits.
 - **Effect.** Deer Lodge, Ravalli and Silver Bow now lead with the county's closure instead of DEQ's winter approval rule. Fergus and Hill list single districts, so DEQ's rule still leads there.
+
+## 2026-12-29 Utah: Washington County's permit portal has two pages
+
+- **Washington County (`ut-washington-municipal-permits`).** The [portal](https://washingtonutah.gov/burn/permits.php) swaps between two layouts. A closed day has a centered heading, "There are no permits currently open". An open day has no heading. It has the line "Burn Permit is for today only (December 29, 2026)" above the permit form. The reader only knew the closed layout, so it failed on every open day and kept showing the old closure until it went stale.
+- **Reading.** Both layouts are now real captures. An open form with today's date publishes nothing, so the county shows Unsure, never an all-clear. A missing or unknown line, another date, or both lines at once fails.
+- **No alerts.** Checks from December 27 to 29 found permits closed every night and open in the daytime on Monday and Tuesday. The source is marked `recurring`, so the nightly closure sends no alert.

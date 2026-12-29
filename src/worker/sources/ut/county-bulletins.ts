@@ -6,26 +6,30 @@ const ZONE = US_ZONES.Mountain;
 const cadence = { kind: "daily", zone: ZONE, hours: [2, 8, 14, 20] } as const;
 
 const WASHINGTON_PERMITS = "https://washingtonutah.gov/burn/permits.php";
+/** The portal serves two pages. An open day puts this line above the permit form. A closed day has no form and says so in a heading. */
+const PERMITS_OPEN = /<div style="[^"]*max-width:\s*700px[^"]*">\s*Burn Permit is for today only \(([A-Z][a-z]+ \d{1,2}, \d{4})\)\s*<br/g;
+const PERMITS_CLOSED = "There are no permits currently open";
 export const utWashingtonMunicipalPermits = countyStatusBulletin({
   id: "ut-washington-municipal-permits", state: "UT", county: "Washington",
   stack: "PHP / HTML permit banner", sourceName: "Washington County Interagency Burn Permit Management",
   sourceUrl: WASHINGTON_PERMITS, officialUrl: WASHINGTON_PERMITS,
   scopeNote: "Residential open burning in municipalities served by the interagency permit portal",
-  cadence, staleMs: 8 * 3_600_000,
+  // Permits close every night, so a closure isn't news and sends no alert.
+  cadence, staleMs: 8 * 3_600_000, recurring: true,
   async read(input, now) {
-    const { status, match } = await matchHtmlStatus(input, {
-      section: 'div[style="text-align: center"]', blocks: "h1, h2, h3",
-      choices: [
-        ["closed", /^There are no permits currently open$/im],
-        ["open", /^Burn Permit is for today only \(([^)]+)\)$/im],
-      ],
-    });
-    if (status === "open") {
-      if (!match[1] || parseUsDate(match[1]) !== localClock(now, ZONE).date) {
-        throw new Error("Washington County: permit form does not show today's date");
+    const html = (await input.text()).replace(/<!--[\s\S]*?-->/g, "");
+    const [open, ...more] = html.matchAll(PERMITS_OPEN);
+    if (open) {
+      if (more.length || html.includes(PERMITS_CLOSED) || !/<form\b[^>]*action="permits\.php"/.test(html)) {
+        throw new Error("Washington County: permit page is not clearly open or closed");
       }
+      if (parseUsDate(open[1]) !== localClock(now, ZONE).date) throw new Error("Washington County: permit form does not show today's date");
       return;
     }
+    await matchHtmlStatus(html, {
+      section: 'div[style="text-align: center"]', blocks: "h1, h2, h3",
+      choices: [["closed", new RegExp(`^${PERMITS_CLOSED}$`, "im")]],
+    });
     return {
       status: "restricted", label: "Residential burn permits closed",
       note: "The interagency permit portal is closed for residential open burning in its participating municipalities. Check with the county fire warden for unincorporated property or a different type of burn.",
