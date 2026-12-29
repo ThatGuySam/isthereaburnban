@@ -309,7 +309,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.swcleanair.gov/burning/burnpermits.asp",
     areas: [["Skamania", "Skamania County outdoor burning regulated by SWCAA"]],
     label: "Permit required for covered outdoor burning",
-    note: "SWCAA requires a permit to burn natural vegetation where allowed and publishes distinct residential and land-clearing application links for Skamania County.",
+    note: "SWCAA requires a valid permit for natural vegetation grown and cut on the property, outside urban growth areas and permanent no-burn areas. Outdoor burning is normally banned July through September. Dates can vary by county. Check Skamania’s current ban and residential or land-clearing permit requirements.",
     review: { kind: "html", selector: "p", startsWith: "The outdoor burning of natural vegetation (branches, limbs, brush etc.)",
       digest: "751810018eae9bf092943459e90e80c4fa4d9304f7d7af5a62f09f714481b56f" },
   },
