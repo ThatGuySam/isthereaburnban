@@ -94,14 +94,14 @@ cp "$TEST_ROOT/worker-deployed.json" "$TEST_ROOT/worker-history.json"
     put(join(bin, "codex"), '#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_ROOT/builder.args"\n', 0o700);
     put(join(bin, "git"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TEST_ROOT/git.calls"\nif [ -f "$TEST_ROOT/builder-finished" ]; then printf "%s %s\\n" "$PWD" "$*" >> "$TEST_ROOT/git.after-builder"; fi\nexec /usr/bin/git "$@"\n', 0o700);
 
-    git("init", "-q", "-b", "v2-cloudflare");
+    git("init", "-q", "-b", "main");
     git("config", "user.email", "repair@example.invalid");
     git("config", "user.name", "Repair test");
     git("add", ".");
     git("commit", "-qm", "base");
     git("init", "--bare", "-q", remote);
     git("remote", "add", "origin", remote);
-    git("push", "-q", "origin", "v2-cloudflare");
+    git("push", "-q", "origin", "main");
   } catch (error) {
     rmSync(root, { recursive: true, force: true });
     throw error;
@@ -177,7 +177,7 @@ test("triage imports the base adapter through the gate sandbox", () => {
     `);
     fixture.git("add", "scripts/run-source.ts", "src/worker/sources/triage-fixture.ts");
     fixture.git("commit", "-qm", "add fixture adapter");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     writeFileSync(adapter, readFileSync(adapter, "utf8").replace("base adapter", "uncommitted adapter"));
     writeFileSync(join(fixture.checkout, ".dev.vars"), "TEST_ONLY=true\n");
     writeFileSync(join(fixture.checkout, "uncommitted.txt"), "local only\n");
@@ -213,7 +213,7 @@ test.each([
     `);
     fixture.git("add", "scripts/run-source.ts");
     fixture.git("commit", "-qm", "set triage fixture output");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
 
     expect(fixture.dryRun()).toContain("second-source: local run passed");
     expect(fixture.handoff("handoffs").localRun).toEqual(expected);
@@ -231,7 +231,7 @@ test.each(["export", "sandbox"])("triage infrastructure failures hold and publis
     writeFileSync(join(fixture.checkout, "scripts/run-source.ts"), 'throw new Error("fixture adapter crashed");');
     fixture.git("add", "scripts/run-source.ts");
     fixture.git("commit", "-qm", "set crashing adapter fixture");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     fixture.preload(`import childProcess from "node:child_process";
       import { existsSync } from "node:fs";
       import { mock } from "bun:test";
@@ -248,7 +248,7 @@ test.each(["export", "sandbox"])("triage infrastructure failures hold and publis
         },
       }));`);
 
-    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     heldPass(fixture, 1);
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", attempts: [], localRun: {
       ok: false, failure: "infrastructure", error: expect.stringContaining(`simulated ${failure} failure`),
@@ -283,7 +283,7 @@ test("triage selftest runs the source with a throwaway HOME", () => {
     `);
     fixture.git("add", "scripts/run-source.ts");
     fixture.git("commit", "-qm", "add triage selftest fixture");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
 
     expect(fixture.selftest("--seat", "triage")).toContain("PASS triage live source nws-fire-weather");
     expect(existsSync(join(fixture.root, "home", "triage-selftest-marker"))).toBe(false);
@@ -385,7 +385,7 @@ case "$1" in
     if [ "$3" = 'docs: update repair status' ]; then
       git add docs/repair-status.md
       git commit -qm digest
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
     elif [ "$4" = --no-push ]; then
       git commit -qm local
       git rev-parse HEAD > "$TEST_ROOT/local-sha"
@@ -404,7 +404,7 @@ test.each([100, 125])("builder, reviewer and gate submit with mq2 priority %s", 
       mkdirSync(config, { recursive: true });
       writeFileSync(join(config, "config"), `MQ2_PRIORITY=${priority}\n`);
     }
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main');
     fixture.pass();
     const submissions = readFileSync(join(fixture.root, "submissions"), "utf8").trim().split("\n");
     expect(submissions).toHaveLength(3);
@@ -420,7 +420,7 @@ test("a gate hold refunds the attempt and preserves review until a passing gate 
   try {
     const at = Date.now();
     fixture.clock(0, at);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', `
       if [ "$8" = selftest ]; then
         echo passed > "$5/result"
         touch "$TEST_ROOT/gate-recovered"
@@ -489,9 +489,9 @@ test("repeated infrastructure failures charge each held tree and escalate after 
     for (const n of [1, 2, 3]) {
       fixture.clock(0, now);
       writeFileSync(join(fixture.state, "digest/last-sent"), day(now));
-      const baseBeforeHold = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+      const baseBeforeHold = fixture.git("ls-remote", "origin", "refs/heads/main");
       heldPass(fixture, 1);
-      expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).not.toBe(baseBeforeHold);
+      expect(fixture.git("ls-remote", "origin", "refs/heads/main")).not.toBe(baseBeforeHold);
       expect(fixture.handoff("handoffs").attempts).toHaveLength(n - 1);
       expect(fixture.selftest("--seat", "gate")).toContain("PASS gate trusted result");
 
@@ -570,7 +570,7 @@ test("a builder queued past 30 minutes can run and save its candidate", () => {
   try {
     const submitted = Date.now();
     fixture.clock(0, submitted, 1);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined,
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', undefined, undefined,
       'cp "$TEST_ROOT/now" "$TEST_ROOT/submitted"', undefined, undefined, `
       if [ "$(cat "$TEST_ROOT/agents")" = codex ]; then
         elapsed=$(($(cat "$TEST_ROOT/now") - $(cat "$TEST_ROOT/submitted")))
@@ -660,7 +660,7 @@ test.each([true, false])("gate selftest runs the executed gate and requires its 
     put("node_modules/.bin/tsc", "#!/bin/sh\necho GATE_TYPECHECK_RAN\n", 0o700);
     fixture.git("add", "package.json", "scripts", "ops/tiki/excluded.test.ts");
     fixture.git("commit", "-qm", "add gate selftest fixture");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     fixture.mq(`#!/bin/sh
 set -eu
 case "$1" in
@@ -821,7 +821,7 @@ esac
 });
 
 function queueBuilder(fixture: ReturnType<typeof runner>, { log, status }: { log?: string; status?: string } = {}) {
-  landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, `
+  landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', undefined, undefined, `
     printf '%s\\n' "$ITABB_BUILDER_STARTED" > "$TEST_ROOT/launcher-path"
     mv "$ITABB_BUILDER_STARTED" "$TEST_ROOT/launcher"
     echo queued > "$TEST_ROOT/q1.status"
@@ -849,7 +849,7 @@ test("a digest publishes while a builder queues and its candidate lands on the n
     rmSync(join(fixture.state, "digest/last-sent"));
 
     fixture.pass(0);
-    const ref = "refs/remotes/origin/v2-cloudflare";
+    const ref = "refs/remotes/origin/main";
     expect(fixture.git("show", `${ref}:docs/repair-status.md`)).toContain("mq2 q1 queued");
     expect(fixture.status()).toContain("mq2 q1 queued");
     const digestCommit = fixture.git("rev-parse", ref);
@@ -952,7 +952,7 @@ test("a real hook edit during a queued build publishes the hold and fails after 
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining("Git metadata") });
     expect(existsSync(join(fixture.state, "coverage", `${iso(heldAt)}.json`))).toBe(true);
     expect(existsSync(join(fixture.state, "pass-in-progress.json"))).toBe(false);
-    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     expect(published).toContain(`Git metadata hold (started ${iso(heldAt)})`);
     expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(published);
     expect(existsSync(join(fixture.root, "unexpected-hook"))).toBe(false);
@@ -989,7 +989,7 @@ test("a stale Git metadata hold prints its removal command and coverage still ru
     heldPass(fixture);
     expect(existsSync(join(fixture.state, "coverage", `${iso(at)}.json`))).toBe(true);
     expect(readFileSync(join(fixture.state, "passes", iso(at), "status.md"), "utf8")).toContain(removal);
-    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     expect(published).toContain("Git metadata hold (stale");
     expect(published).not.toContain("rm --");
     expect(published).not.toContain(fixture.root);
@@ -1214,7 +1214,7 @@ test.each(["reviewer", "gate"])("a queued %s is adopted without rerunning comple
   const fixture = runner();
   try {
     fixture.clock(0, Date.now(), 1);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main',
       stage === "gate" ? 'echo live > "$5/result"; echo queued > "$TEST_ROOT/q2.status"; echo q2' : undefined,
       undefined, undefined, undefined, stage === "reviewer" ? 'echo queued > "$TEST_ROOT/q1.status"' : undefined);
     fixture.pass();
@@ -1275,7 +1275,7 @@ test.each([false, true])("a completed review survives a failed verdict write wit
     rmSync(join(dirname(attempt.review), "review-verdict.json"), { recursive: true });
     if (moved) {
       fixture.git("commit", "--allow-empty", "-qm", "advance base without changing candidate files");
-      fixture.git("push", "-q", "origin", "v2-cloudflare");
+      fixture.git("push", "-q", "origin", "main");
     }
     fixture.clock(0, now + 7 * 3_600_000);
     fixture.pass(0);
@@ -1401,7 +1401,7 @@ test("a rebuilt candidate with a different tree needs a new reviewer verdict", (
   const fixture = runner();
   try {
     fixture.clock(0, Date.now(), 1);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main',
       undefined, undefined, undefined, undefined, `
       if [ "$(wc -l < "$TEST_ROOT/agents")" -eq 2 ]; then
         echo queued > "$TEST_ROOT/q1.status"
@@ -1418,7 +1418,7 @@ test("a rebuilt candidate with a different tree needs a new reviewer verdict", (
     fixture.pass(0);
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\nclaude\n");
-    expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:src/worker/sources/ia/fixtures/2026-12-10.html"))
+    expect(fixture.git("show", "refs/remotes/origin/main:src/worker/sources/ia/fixtures/2026-12-10.html"))
       .toBe("updated fixture body");
   } finally {
     fixture.cleanup();
@@ -1505,13 +1505,13 @@ esac
 test("a completed builder without the launcher marker cannot land or create a hold", () => {
   const fixture = runner();
   try {
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2", ":");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', "echo q2", ":");
     fixture.pass(1);
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", attempts: [],
       note: expect.stringContaining("without the restricted Codex launcher marker") });
     expect(fixture.status()).not.toContain("Hold: launcher");
     expect(existsSync(join(fixture.state, "builds.json"))).toBe(false);
-    expect(fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/fetchers-log.md")).toBe("## Repairs");
+    expect(fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/fetchers-log.md")).toBe("## Repairs");
   } finally {
     fixture.cleanup();
   }
@@ -1554,7 +1554,7 @@ case "$1" in
   commit)
     git add docs/repair-status.md
     git commit -qm digest
-    git push -q origin HEAD:refs/heads/v2-cloudflare ;;
+    git push -q origin HEAD:refs/heads/main ;;
 esac
 `);
     if (held) {
@@ -1563,7 +1563,7 @@ esac
       expect(fixture.status()).toContain(stderr);
       const local = readFileSync(join(fixture.state, "passes", iso(at), "status.md"), "utf8");
       expect(local).toContain(stderr);
-      const publicDigest = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+      const publicDigest = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
       expect(publicDigest).toContain("launcher");
       expect(publicDigest).not.toContain(stderr.split(":")[0]);
       expect(readFileSync(join(fixture.root, "notified"), "utf8").trim()).toBe(publicDigest);
@@ -1603,7 +1603,7 @@ test.each(["builder submission", "builder seat limit", "review submission", "rev
         echo "usage limit reached" > "$dir/agent.stderr.log"
         echo q1; exit 0` : undefined;
       const gate = scenario === "gate submission" ? failSubmit : undefined;
-      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', gate, builder,
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', gate, builder,
         undefined, undefined, review);
 
       fixture.pass(1);
@@ -1615,7 +1615,7 @@ test.each(["builder submission", "builder seat limit", "review submission", "rev
 
       rmSync(join(fixture.root, "q1.status"), { force: true });
       fixture.clock(0, now + 3_600_000);
-      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+      landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main');
       fixture.pass(1);
       expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted", attempts: [expect.any(Object)] });
     } finally {
@@ -1678,7 +1678,7 @@ test("six consecutive mq2 submission errors publish a queue hold until a success
       now += 3_600_000;
       return fixture.pass(builds);
     };
-    const digest = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const digest = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     const config = join(fixture.root, "home/.config/itabb-repair");
     mkdirSync(config, { recursive: true });
     writeFileSync(join(config, "notify"), '#!/bin/sh\nexec cat "$1" > "$TEST_ROOT/notified"\n', { mode: 0o700 });
@@ -1744,7 +1744,7 @@ test.each(["existing hold", "renewed failure"])("queue hold clears on a clean pa
     writeFileSync(coveragePath, healthy);
     fixture.pass(1);
     expect(fixture.status()).not.toContain("Hold: queue");
-    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const published = fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     expect(published).not.toContain("mq2 submission failed in 6 consecutive repair passes");
     const agents = join(fixture.root, "agents");
     if (renewed) expect(readFileSync(agents, "utf8")).toBe("codex\n");
@@ -1794,7 +1794,7 @@ test.each(["review", "gate", "landing"])("a launcher hold lets an already-built 
   try {
     const now = Date.now();
     fixture.clock(0, now);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main');
     const approval = join(fixture.state, "first-approved");
     rmSync(approval);
     fixture.pass(1);
@@ -1833,7 +1833,7 @@ test.each([
 ])("static import rejects builder output containing %s", (_, change, reason) => {
   const fixture = runner();
   try {
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', "echo q2",
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', "echo q2",
       "codex exec -s workspace-write", change);
     fixture.pass();
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: expect.stringContaining(reason) });
@@ -1965,7 +1965,7 @@ test("an interrupted state rename preserves the handoff and removes the temporar
 test("a fixture swapped for an outside symlink during import never enters the candidate", () => {
   const fixture = runner();
   try {
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main');
     const sentinel = "outside-export test fixture";
     writeFileSync(join(fixture.root, "outside.html"), sentinel);
     fixture.preload(`import fs from "node:fs";
@@ -1993,7 +1993,7 @@ test("a fixture swapped for an outside symlink during import never enters the ca
     fixture.pass();
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam" });
     expect(existsSync(join(fixture.root, "local-sha"))).toBe(false);
-    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(fixture.git("rev-parse", "HEAD"));
+    expect(fixture.git("ls-remote", "origin", "refs/heads/main")).toStartWith(fixture.git("rev-parse", "HEAD"));
     const patches = Array.from(new Bun.Glob("**/candidate.patch").scanSync({ cwd: fixture.state, absolute: true }));
     expect(patches.map((path) => readFileSync(path, "utf8")).join("\n")).not.toContain(sentinel);
   } finally {
@@ -2020,7 +2020,7 @@ test.each([false, true])("the read-only reviewer gets bounded evidence with a fu
       done
       exec cat "$TEST_ROOT/coverage.json"
     `);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main',
       '[ ! -e "$3/.repair-review" ]; echo live > "$5/result"; echo q2',
       undefined, "rm src/worker/sources/obsolete.ts", undefined, `
       cp -R .repair-review "$TEST_ROOT/evidence"
@@ -2059,7 +2059,7 @@ test.each([false, true])("the read-only reviewer gets bounded evidence with a fu
     expect(prompt).toContain("inputs the old parser accepted");
     expect(prompt).toContain("explicitly name each unreadable input and reject");
     expect(readFileSync(join(fixture.root, "submissions"), "utf8").split("\n")[1]).toStartWith("agent claude --model opus ");
-    expect(fixture.git("ls-tree", "refs/remotes/origin/v2-cloudflare", ".repair-review")).toBe("");
+    expect(fixture.git("ls-tree", "refs/remotes/origin/main", ".repair-review")).toBe("");
   } finally {
     fixture.cleanup();
   }
@@ -2071,7 +2071,7 @@ test("imports edits and deletions while reviewer and gate writes stay out of lan
     landCandidate(fixture, `
       [ ! -e src/worker/sources/obsolete.ts ]
       [ ! -e package.json ]
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
     `, `
       [ ! -e "$3/package.json" ]
       echo changed > "$3/package.json"
@@ -2083,7 +2083,7 @@ test("imports edits and deletions while reviewer and gate writes stay out of lan
     `);
     fixture.pass();
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
-    const remote = "refs/remotes/origin/v2-cloudflare";
+    const remote = "refs/remotes/origin/main";
     expect(fixture.git("show", `${remote}:src/worker/sources/ia/source.test.ts`)).toContain("caseName");
     expect(fixture.git("ls-tree", remote, "src/worker/sources/obsolete.ts", "package.json")).toBe("");
     const builderPath = readFileSync(join(fixture.root, "builder-path"), "utf8");
@@ -2097,7 +2097,7 @@ test("imports edits and deletions while reviewer and gate writes stay out of lan
 test("a MANUAL line in the executed gate log cannot demote a live repair", () => {
   const fixture = runner();
   try {
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined,
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', undefined, undefined, undefined,
       "printf '%s\\n' MANUAL LIVE_OK");
     fixture.pass();
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "accepted" });
@@ -2110,11 +2110,11 @@ test.each(["manual", "missing"])("the trusted gate result must agree with the re
   const fixture = runner();
   try {
     const original = fixture.git("rev-parse", "HEAD");
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare',
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main',
       outcome === "manual" ? 'echo manual > "$5/result"; echo q2' : "echo q2");
     fixture.pass();
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", note: "Executed gate result did not match the registry diff" });
-    const remote = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare");
+    const remote = fixture.git("ls-remote", "origin", "refs/heads/main");
     expect(remote.startsWith(original)).toBe(true);
   } finally {
     fixture.cleanup();
@@ -2128,9 +2128,9 @@ test("a real registry demotion selects the manual gate and lands as manual", () 
     writeFileSync(join(fixture.checkout, registry), `export const SOURCES = [{id: "${fixture.id}", mode: "full"}];\n`);
     fixture.git("add", registry);
     fixture.git("commit", "-qm", "source registry");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     symlinkSync(dirname(fileURLToPath(import.meta.resolve("typescript/package.json"))), join(fixture.checkout, "node_modules/typescript"), "dir");
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', `
       [ "$8" = manual ]
       echo manual > "$5/result"
       echo q2
@@ -2149,8 +2149,8 @@ test("an ignored candidate file stops before review", () => {
     writeFileSync(join(fixture.checkout, ".gitignore"), `/node_modules\n/${path}\n`);
     fixture.git("add", ".gitignore");
     fixture.git("commit", "-qm", "Ignore the candidate fixture");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare');
+    fixture.git("push", "-q", "origin", "main");
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main');
     fixture.pass();
     expect(fixture.handoff("handoffs")).toMatchObject({ status: "open", note: expect.stringContaining("ignored") });
     expect(fixture.handoff("handoffs").note).toContain(path);
@@ -2183,23 +2183,23 @@ test("landing mismatch requires a manual override naming the reviewed deploy tip
   const fixture = runner();
   try {
     landCandidate(fixture, `
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
       echo 'changed after review' >> docs/fetchers-log.md
       git add docs/fetchers-log.md
       git commit -qm newer
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
     `);
     fixture.pass();
-    const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare").split("\t")[0];
+    const remoteTip = fixture.git("ls-remote", "origin", "refs/heads/main").split("\t")[0];
     expect(fixture.handoff("closed")).toMatchObject({ status: "needs-sam", remoteCommit: remoteTip });
     expect(() => fixture.deploy()).toThrow("Deploy blocked by recorded remote landing mismatch");
     expect(existsSync(join(fixture.state, "deploy/in-progress.json"))).toBe(false);
     const calls = readFileSync(join(fixture.root, "git.calls"), "utf8");
-    expect(calls).toContain("refs/heads/v2-cloudflare:refs/remotes/origin/v2-cloudflare");
+    expect(calls).toContain("refs/heads/main:refs/remotes/origin/main");
     expect(calls).not.toContain("FETCH_HEAD");
-    fixture.git("merge", "--ff-only", "refs/remotes/origin/v2-cloudflare");
+    fixture.git("merge", "--ff-only", "refs/remotes/origin/main");
     fixture.git("commit", "-qm", "unrelated successor", "--allow-empty");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     expect(() => fixture.deploy()).toThrow(`recorded remote landing mismatch ${remoteTip}`);
     expect(() => fixture.deploy("--force-reviewed", remoteTip)).toThrow("is not deployment tip");
     fixture.mq(`#!/bin/sh
@@ -2236,11 +2236,11 @@ test.each([false, true])("a failed push retries on the next pass without another
           echo 'outside the repair paths' > "$TEST_ROOT/checkout/unrelated.md"
           git -C "$TEST_ROOT/checkout" add unrelated.md
           git -C "$TEST_ROOT/checkout" commit -qm unrelated
-          git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+          git -C "$TEST_ROOT/checkout" push -q origin main
         ` : ":"}
         exit 1
       fi
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
     `);
     fixture.pass();
     const open = fixture.handoff("handoffs");
@@ -2253,7 +2253,7 @@ test.each([false, true])("a failed push retries on the next pass without another
     expect(landed.attempts[0]).toMatchObject({ n: 1, builder: open.attempts[0].builder, at: open.attempts[0].at });
     expect(readFileSync(join(fixture.root, "agents"), "utf8")).toBe("codex\nclaude\n");
     expect(readFileSync(join(fixture.root, "gates"), "utf8")).toBe(advanced ? "gate\ngate\n" : "gate\n");
-    expect(fixture.git("ls-remote", "origin", "refs/heads/v2-cloudflare")).toStartWith(landed.commit);
+    expect(fixture.git("ls-remote", "origin", "refs/heads/main")).toStartWith(landed.commit);
   } finally {
     fixture.cleanup();
   }
@@ -2265,9 +2265,9 @@ test("a landing on a different parent marks the handoff and still requires the d
     landCandidate(fixture, `
       candidate=$(git rev-parse HEAD)
       git -C "$TEST_ROOT/checkout" commit -qm parallel --allow-empty
-      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+      git -C "$TEST_ROOT/checkout" push -q origin main
       git -C "$TEST_ROOT/checkout" cherry-pick "$candidate" >/dev/null
-      git -C "$TEST_ROOT/checkout" push -q origin v2-cloudflare
+      git -C "$TEST_ROOT/checkout" push -q origin main
     `);
     fixture.pass();
     const landed = fixture.git("rev-parse", "HEAD");
@@ -2324,7 +2324,7 @@ esac
     writeFileSync(join(fixture.checkout, "unrelated.md"), "contributor update\n");
     fixture.git("add", "unrelated.md");
     fixture.git("commit", "-qm", "contributor update");
-    fixture.git("push", "-q", "origin", "v2-cloudflare");
+    fixture.git("push", "-q", "origin", "main");
     const nextWorker = { id: rollbackWorker.id, version: "33333333-3333-4333-8333-333333333333" };
     writeFileSync(join(fixture.root, "worker-deployed.json"), workerHistory(previousWorker, deployedWorker, nextWorker));
     writeFileSync(join(fixture.root, "worker-deploy-event.json"), JSON.stringify({ type: "deploy", version: 1, version_id: nextWorker.version }));
@@ -2652,8 +2652,8 @@ test("deploy and regression holds publish daily and whenever the hold set change
   try {
     const at = Date.parse("2026-12-10T19:00:00Z");
     const hour = 3_600_000;
-    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
-    const tip = () => fixture.git("--git-dir", join(fixture.root, "remote"), "rev-parse", "v2-cloudflare");
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
+    const tip = () => fixture.git("--git-dir", join(fixture.root, "remote"), "rev-parse", "main");
     queueBuilder(fixture);
     fixture.clock(0, at);
     writeFileSync(join(fixture.state, "digest/last-sent"), day(at));
@@ -2706,7 +2706,7 @@ test("a hold report before the digest hour leaves the daily report due", () => {
     const directory = join(fixture.state, "deploy");
     mkdirSync(directory);
     const hold = join(directory, "regression.json");
-    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "v2-cloudflare:docs/repair-status.md");
+    const published = () => fixture.git("--git-dir", join(fixture.root, "remote"), "show", "main:docs/repair-status.md");
     writeFileSync(hold, JSON.stringify({ at: iso(before), note: "first report" }));
     fixture.clock(0, before);
     heldPass(fixture);
@@ -2782,11 +2782,11 @@ set -eu
 [ "$1" = commit ]
 git add docs/repair-status.md
 git commit -qm digest
-git push -q origin HEAD:refs/heads/v2-cloudflare
+git push -q origin HEAD:refs/heads/main
 `);
     fixture.pass(0);
-    fixture.git("fetch", "-q", "origin", "v2-cloudflare");
-    expect(fixture.git("show", "refs/remotes/origin/v2-cloudflare:docs/repair-status.md")).toContain(`pass: interrupted (${at})`);
+    fixture.git("fetch", "-q", "origin", "main");
+    expect(fixture.git("show", "refs/remotes/origin/main:docs/repair-status.md")).toContain(`pass: interrupted (${at})`);
     expect(existsSync(crash)).toBe(false);
     expect(existsSync(join(fixture.state, "pass-interrupted.json"))).toBe(false);
   } finally {
@@ -2805,7 +2805,7 @@ set -eu
 [ "$1" = commit ]
 git add docs/repair-status.md
 git commit -qm digest
-git push -q origin HEAD:refs/heads/v2-cloudflare
+git push -q origin HEAD:refs/heads/main
 echo published >> "$TEST_ROOT/digest-publishes"
 `);
     for (const hour of [0, 1, 6, 24]) {
@@ -2843,10 +2843,10 @@ test("crash recovery verifies the reviewed child of base after the remote advanc
   try {
     landCandidate(fixture, `
       git commit --amend -qm equivalent
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
       git rev-parse HEAD > "$TEST_ROOT/landed-sha"
       git commit -qm subsequent --allow-empty
-      git push -q origin HEAD:refs/heads/v2-cloudflare
+      git push -q origin HEAD:refs/heads/main
       kill -KILL "$PPID"
     `);
     expect(() => fixture.pass()).toThrow();
@@ -2913,7 +2913,7 @@ test("a time deferral saves the build and resumes at review with no new builder"
   const fixture = runner();
   try {
     fixture.clock();
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', undefined, undefined, undefined, `
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', undefined, undefined, undefined, `
       if [ ! -e "$TEST_ROOT/deferred" ]; then
         echo $(($(cat "$TEST_ROOT/now") + 2160000)) > "$TEST_ROOT/now"
         touch "$TEST_ROOT/deferred"
@@ -3000,7 +3000,7 @@ test("gate commands have read-only dependencies and cannot write the trusted res
       }
       ${readFileSync(entry, "utf8")}
     `);
-    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/v2-cloudflare', `
+    landCandidate(fixture, 'git push -q origin HEAD:refs/heads/main', `
       if "$@" > "$TEST_ROOT/gate-process.log" 2>&1; then
         echo done
       else

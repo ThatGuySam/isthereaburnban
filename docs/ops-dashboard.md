@@ -4,7 +4,7 @@ The Worker serves the dashboard at `https://<your-site-host>/ops/<DASH_TOKEN>/`.
 
 ## Release
 
-Run these commands from `v2-cloudflare` with the Cloudflare account and Worker from `wrangler.jsonc` selected.
+Run these commands from `main` with the Cloudflare account and Worker from `wrangler.jsonc` selected.
 
 ```sh
 bunx wrangler d1 migrations apply isthereaburnban --remote

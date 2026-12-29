@@ -62,7 +62,7 @@ Check first that the zone has no other MX records (the old site had none we know
 
 ## Shut down Vercel and the old site's paid services
 
-Do this after the apex serves from Cloudflare and has been checked for a day. The old site (`master` branch: Next.js 9, `api/check.js`, `vercel.json`) used these, any of which may bill on its own:
+Do this after the apex serves from Cloudflare and has been checked for a day. The old site (`v1` branch, formerly `master`: Next.js 9, `api/check.js`, `vercel.json`) used these, any of which may bill on its own:
 
 | Service | Used for | Shut down |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ Do this after the apex serves from Cloudflare and has been checked for a day. Th
 | Facebook app (`FACEBOOK_APP_ID`) | Share meta tag | No billing; delete or leave. |
 | Google Sheet (`SETTINGS_SHEET_KEY`) and `OK_DATA_URL` / `TX_DATA_URL` | Settings and data URLs | No billing; nothing to do. |
 
-Keep the GitHub repo. `master` stays as the history of the old site.
+Keep the GitHub repo. `v1` (formerly `master`) holds the old site. The live site is on `main`, the default branch (formerly `v2-cloudflare`).
 
 ## MCP Registry key and publish
 
