@@ -87,7 +87,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Princeton", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/27427070#27427027",
     label: "Open burning restricted",
-    note: "Princeton Code §188-8 generally prohibits open burning except as specified, including permits and qualifying confined cooking fires. Controlled burning of specified vegetation is limited to 5–9 p.m. from April through October.",
+    note: "Princeton Code §188-8 generally prohibits open burning. Controlled burning of wood, dry grass, dry leaves and garden debris is limited to April 1–October 31, 5–9 p.m., with water available and wind under 10 mph. Limit piles to 4 feet across and 3 feet high. A competent person age 16 or older must supervise until out. Keep piles 25 feet from structures, wood piles, wooden fences, trees and bushes. Check permits and separate cooking rules.",
     review: { kind: "html", selector: "[id=\"27427027_content\"]",
       digest: "7e33e4611421f0c4219ff53de93855859396ee7fe2083b5bce5f5c777eb7e3c9" },
   },
