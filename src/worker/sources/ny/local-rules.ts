@@ -451,7 +451,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/6824618",
     officialUrl: "https://ecode360.com/6824618#44928329",
     label: "Penn Yan limits open burning",
-    note: "Village code Chapter 60 limits outdoor open burning to listed exceptions, including some cooking and contained recreational fires. Follow the village’s fuel, size and location requirements.",
+    note: "Penn Yan prohibits outdoor open burning outside listed exceptions. The campfire and small bonfire exception requires a pit built to prevent spread, materials compliant with state DEC regulations and flames no more than 3 feet above the fuel and no more than 4 feet across. Separate cooking and manufactured fire pit provisions apply.",
     review: { kind: "html-ecode360", sections: ["44928329"],
       digest: "a2c628fbb29fe837bf5d780d04842613f846bb415dcb016fc46d50a60bcb2abb" },
   },
