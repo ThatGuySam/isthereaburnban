@@ -20,6 +20,7 @@ const TOWNSHIP_NOTE = "Use the county dropdown on the DNR map for township rules
 
 type PermitCondition = Required<Pick<CountyStatus, "scope" | "scopeNote" | "label" | "note">> & {
   status: "restricted" | "unknown";
+  openToday?: true;
 };
 // The ArcGIS renderer's numeric colors match the key on DNR's public permit map.
 const CONDITIONS = new Map<number, PermitCondition>([
@@ -28,9 +29,9 @@ const CONDITIONS = new Map<number, PermitCondition>([
     label: "DNR reports open debris burning is closed", note: TOWNSHIP_NOTE,
   }],
   [1, {
-    status: "unknown", scope: "part", scopeNote: "DNR debris-burning permits",
+    status: "unknown", openToday: true, scope: "part", scopeNote: "DNR debris-burning permits",
     label: "DNR shows debris-burning permits available",
-    note: `The DNR map shows debris-burning permits available with precautions. ${TOWNSHIP_NOTE}`,
+    note: `Even when the map shows permits available, DNR precautions and local restrictions apply. ${TOWNSHIP_NOTE}`,
   }],
   [2, {
     status: "restricted", scope: "part", scopeNote: "Township debris-burning permits",
