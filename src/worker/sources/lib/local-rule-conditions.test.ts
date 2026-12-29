@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "id-twin-falls-city-permits": ["11:59 p.m. December 31", "8 a.m. to 7 p.m.", "No open fires in wind"],
   "id-jerome-city-permits": ["sunrise to sunset", "10 mph", "3 feet", "2 feet"],
   "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff", "Don’t burn in wind"],
   "ia-rule-marshalltown": ["single-family backyards", "50 feet", "15 feet", "supervise constantly"],
@@ -51,6 +52,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "id-twin-falls-city-permits": ["later than 7:00", "later than 5:00"],
   "id-jerome-city-permits": ["sunrise and sunset", "noon and sunset"],
 };
 for (const [id, [before, after]] of Object.entries(editedTerms)) {

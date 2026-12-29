@@ -241,9 +241,9 @@ const rules: readonly Rule[] = [
     sourceName: "Twin Falls Fire Department", stack: "CivicPlus / HTML",
     sourceUrl: "https://www.tfid.org/734/Online-Burn-Permits",
     label: "City permit required for burning vegetation grown on site",
-    note: "Twin Falls requires a separate permit for each city address where covered vegetation grown on the property is burned. Qualifying cooking fires, small recreational fires and outdoor fireplaces are exempt.",
-    review: { kind: "html", selector: "#page .fr-view li", startsWith: "Permits are required before burning materials grown",
-      digest: "ac414d8f6797298b069195ad81399013e5e34fb5f6fca1635e97ac2bf669d3d9" },
+    note: "Twin Falls requires a permit per address for vegetation grown on site. Permits expire at 11:59 p.m. December 31. Burn only from 8 a.m. to 7 p.m. with constant supervision. No open fires in wind or near combustible structures. Cooking fires, small recreational fires and outdoor fireplaces are permit exceptions.",
+    review: { kind: "html", selector: "#page .fr-view", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "f2080b24fdd021b756e67ae384602a162a09d229dcfac1ffa6e8268d656734ad" },
   },
   {
     id: "id-cascade-winter-permits", counties: ["Valley"], scopeNote: "Cascade Rural Fire Protection District",
