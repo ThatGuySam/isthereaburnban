@@ -109,6 +109,22 @@ test("Douglas and El Paso require the current county block and reject misleading
   expect((await parseElPasoFire(active, now))[0]).toMatchObject({ status: "restricted", scope: "part" });
 });
 
+test("Boulder distinguishes a seasonal lift from four whole-day weather prohibitions", async () => {
+  const parse = async html => parseBoulderFire(await extractHtml(html), now);
+  const [row] = await parse(boulder);
+  expect(row.status).toBe("unknown");
+  for (const alert of ["Red Flag Warning", "High Wind Warning", "High Wind Watch", "Fire Weather Watch"]) {
+    expect(row.note).toContain(alert);
+    await expect(parse(boulder.replace(`<strong>${alert}</strong>`, "<strong>Different alert</strong>"))).rejects.toThrow("weather");
+  }
+  expect(row.note).toContain("midnight to midnight");
+  await expect(parse(boulder.replace("midnight to midnight", "noon to midnight"))).rejects.toThrow("weather");
+  await expect(parse(boulder.replace("not allowed anywhere", "allowed anywhere"))).rejects.toThrow("weather");
+  const stage = boulder.replace("There are currently <strong>no</strong> fire restrictions in place in unincorporated Boulder County.",
+    "Stage 2 fire restrictions are in effect throughout unincorporated Boulder County.");
+  expect((await parse(stage))[0]).toMatchObject({ status: "ban", scope: "part" });
+});
+
 test("Boulder and Arapahoe distinguish current status, split geography, and unknown stages", async () => {
   const split = boulder.replace("There are currently <strong>no</strong> fire restrictions in place in unincorporated Boulder County.",
     "Stage 2 fire restrictions apply in western Boulder County.");

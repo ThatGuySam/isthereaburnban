@@ -114,11 +114,21 @@ export function parseBoulderFire({ blocks }: HtmlParts, now: Date): CountyStatus
   const clear = current?.tag === "p" && /^There are currently no fire restrictions in place in unincorporated Boulder County\.$/i.test(current.text);
   const stage = current?.tag === "p" && /^Stage ([12]) fire restrictions are (?:currently )?in (?:effect|place) (?:throughout|in all of) unincorporated Boulder County\.$/i.exec(current.text)?.[1];
   if (!clear && !stage) throw new Error("Boulder County: unrecognized status or geographic split");
+  if (clear) {
+    const weather = blockAfterHeading(section, "When is Open Burning Not Allowed?", { requireUnique: true });
+    const alerts = ["Red Flag Warning", "High Wind Warning", "High Wind Watch", "Fire Weather Watch"];
+    if (weather.length !== 6 ||
+        weather[0].text !== "Open burning is not allowed anywhere in unincorporated Boulder County during certain weather alerts from the National Weather Service. These alerts include:" ||
+        alerts.some((alert, i) => weather[i + 1].tag !== "li" || !weather[i + 1].text.startsWith(alert + ":")) ||
+        weather[5].text !== "If any of these alerts are active, open burning is not allowed from midnight to midnight on the date of the event.") {
+      throw new Error("Boulder County: unrecognized weather restrictions");
+    }
+  }
   return countyReport(BOULDER, "Boulder", now, {
     scopeNote: "Seasonal fire orders in unincorporated Boulder County",
     status: clear ? "unknown" : stage === "2" ? "ban" : "restricted",
     label: clear ? "No current Boulder County seasonal fire restrictions" : `Stage ${stage} seasonal fire restrictions`,
-    note: clear ? "Check the county’s current seasonal order, weather-triggered open-fire restrictions and permit rules."
+    note: clear ? "Check National Weather Service alerts. In unincorporated Boulder County, a Red Flag Warning, High Wind Warning, High Wind Watch or Fire Weather Watch prohibits open burning from midnight to midnight on the event date. Check county orders and permits too."
       : "Check the county’s current order and burn permit page for activities covered and weather-triggered restrictions.",
     sourceUpdated: null, since: null,
   });
