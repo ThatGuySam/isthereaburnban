@@ -441,7 +441,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://villageofatticany.gov/documents/310/OUTDOOR_BURNING.pdf",
     officialUrl: "https://villageofatticany.gov/ordinances",
     label: "Attica restricts outdoor burning and recreational fires",
-    note: "Village code § 35-1 restricts outdoor burning and requires an approved container for recreational fires. The code lists separate exceptions for fire department training and nonprofit fundraising. This applies within the village in Genesee and Wyoming counties.",
+    note: "Village Code §35-1 prohibits burning trash, lumber, leaves, straw and other combustible material, with an exception for properly permitted Fire Department training. Recreational fires require an approved container. The definition lists gas, propane or charcoal grills used for cooking, or a permanent masonry fireplace with a chimney. The open-pit fundraising exception is limited to specified nonprofit barbecues and roasts. This applies within the village in Genesee and Wyoming counties.",
     review: { kind: "pdf",
       digest: "62b1a1936d01540acfaff310d53e693493b509c22a0e1031a8483492e8d84a6c" },
   },
