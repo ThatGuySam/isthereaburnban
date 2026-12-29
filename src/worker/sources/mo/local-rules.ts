@@ -420,7 +420,7 @@ const rules: readonly LocalRule[] = [
       digest: "c4bddeb37d463b7e60d6bc821ca4f9595e8fff1e7e46a1f2fdaf025793e908cf" },
     label: "Yard-waste and solid-waste burning limits",
     scopeNote: "City of Palmyra",
-    note: "The city restricts burning solid waste. Where the code permits covered leaves or wood to be burned, it requires attendance and limits burning to 8 a.m. through 5 p.m. Check the excluded city blocks and state material rules.",
+    note: "The city restricts solid-waste burning. The exception for leaves and wood products does not apply in blocks 13, 20, 28, 29, 36, 37, 43 or 67. Where it applies, burn only between 8 a.m. and 5 p.m. with constant attendance. Check state material rules.",
   },
   {
     id: "sikeston", fips: ["29143", "29201"], stack: "eCode360",
