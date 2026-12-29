@@ -14,15 +14,14 @@ type CountyBulletin = Pick<ActiveSource, "id" | "sourceName" | "sourceUrl" | "st
     read(input: Response | string, now: Date): Promise<Decision>;
   };
 
-const noOrder = (note: string): Decision => ({
-  status: "none", label: "No countywide burn ban reported", note,
+// A failed recheck replaces the label but keeps the note. Only standing guidance belongs there.
+const noOrder = (): Decision => ({
+  status: "none", label: "No countywide burn ban reported", note: "Local ordinances and permits may apply.",
 });
 
 const unconfirmed = (note: string): Decision => ({
   status: "unknown", label: "Countywide status unconfirmed", note,
 });
-
-const localRules = "Local ordinances and permits may apply.";
 
 function countyBulletin({ county, fips, read, ...meta }: CountyBulletin) {
   const parse = async (input: Response | string, now: Date): Promise<CountyStatus[]> => [{
@@ -64,7 +63,7 @@ export const cedar = countyBulletin({
     if (!at || at > now.toISOString()) return unconfirmed("Read Cedar County's effective time in the burn-ban banner.");
     if (heading.text === "No Burn Ban in Effect" && /^there is no burn ban in place for Cedar County$/i.test(effective[2]) &&
         cells[3]?.text === "IOWA CODE SECTION 100.40 (Includes full code and what is not included in burn ban.)") {
-      return noOrder(`Cedar County Emergency Management shows the countywide ban lifted. ${localRules}`);
+      return noOrder();
     }
     if (heading.text === "Burn Ban in Effect" && /^(?:there is a burn ban in place for|open burning is prohibited throughout) (?:all of )?Cedar County$/i.test(effective[2])) {
       return {
@@ -91,7 +90,7 @@ export const pottawattamie = countyBulletin({
     const [current, ...details] = panel[0].text.split(/(?<=\.)\s+/);
     if (current === "There are currently no fire restrictions at this time." &&
         details.join(" ") === "As a reminder, open burning may be prohibited under a community's local ordinances. Always check with your local fire department or city clerk's office before conducting open burns within city limits.") {
-      return noOrder(`The county fire conditions page reports no active county restrictions. ${localRules}`);
+      return noOrder();
     }
     if (/^(?:An open burning ban is (?:currently )?in effect|Open burning is prohibited) (?:for all of|throughout) Pottawattamie County\.$/i.test(current)) {
       return {
@@ -119,7 +118,7 @@ export const decatur = countyBulletin({
     const requested = dates && parseLocalDateTime(dates[1], ZONE);
     const lifted = dates && parseLocalDateTime(dates[2], ZONE);
     if (requested && lifted && requested < lifted && lifted <= now.toISOString()) {
-      return noOrder(`The county's current burn-ban panel gives a lift date after the request. ${localRules}`);
+      return noOrder();
     }
     const issue = /^CLICK HERE\s*to view proclamation\s+(?:EFFECTIVE|IN EFFECT):\s*(.+?)\s+(?:FOR )?ALL OF DECATUR COUNTY\.?$/i.exec(text);
     const at = issue && parseLocalDateTime(issue[1], ZONE);
@@ -149,7 +148,7 @@ export const mills = countyBulletin({
     const lift = /^Mills County has lifted the Open Burning Ban effective (.+?)\.?$/i.exec(text);
     const lifted = lift && parseUsDate(lift[1]);
     if (heading === "Burn Ban Lifted" && lifted && lifted <= localClock(new Date(posted), ZONE).date) {
-      return { ...noOrder(`The active county alert reports a countywide lift. ${localRules}`), officialUrl: url, sourceUpdated: posted };
+      return { ...noOrder(), officialUrl: url, sourceUpdated: posted };
     }
     const issue = /^(?:An )?open burning ban is in effect for all of Mills County effective (.+?)\.?$/i.exec(text);
     const at = issue && parseLocalDateTime(issue[1], ZONE);

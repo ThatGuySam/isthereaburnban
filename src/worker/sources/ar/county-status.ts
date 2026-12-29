@@ -78,7 +78,7 @@ export async function parseBaxterStatus(input: Response | string, now: Date) {
     case "County Burn Ban Is Off":
       return rows(BAXTER, now, {
         status: "none", label: "No active Baxter County burn ban",
-        note: "The county reports its burn ban is off. City rules and standing burning restrictions can still apply.",
+        note: "City rules and standing burning restrictions can still apply.",
       });
     default:
       throw new Error("Baxter: unrecognized county burn-ban flag");

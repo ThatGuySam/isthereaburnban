@@ -95,6 +95,12 @@ test("a stale county bulletin cannot give an all-clear", async () => {
     const { snapshot } = mergeSources(null, [{ source, rows, checked: captured.toISOString() }], captured);
     expect(statusFor(snapshot, rows[0].fips, +captured).status).toBe("none");
     expect(statusFor(snapshot, rows[0].fips, +captured + 10 * 3_600_000).status).toBe("unknown");
+    const later = new Date(+captured + 900_000);
+    const failed = { source, rows, checked: later.toISOString(), lastGood: captured.toISOString(),
+      failedSince: later.toISOString(), error: "unreadable" };
+    const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, rows[0].fips, +later);
+    expect(result.status).toBe("unknown");
+    expect(result.note ?? "").not.toMatch(/lift|no current ban|is allowed/i);
   }
 });
 

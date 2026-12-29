@@ -110,6 +110,12 @@ test("missing or stale Iowa bulletins cannot supply countywide all-clears", asyn
     const { snapshot } = mergeSources(null, [{ source: bulletin.source, rows, checked }], now);
     expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("none");
     expect(statusFor(snapshot, rows[0].fips, +now + 6 * 3_600_000).status).toBe("unknown");
+    const later = new Date(+now + 900_000);
+    const failed = { source: bulletin.source, rows, checked: later.toISOString(), lastGood: now.toISOString(),
+      failedSince: later.toISOString(), error: "unreadable" };
+    const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, rows[0].fips, +later);
+    expect(result.status).toBe("unknown");
+    expect(result.note ?? "").not.toMatch(/lift|no active|no (?:countywide )?ban/i);
   }
 });
 
