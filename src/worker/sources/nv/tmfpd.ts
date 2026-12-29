@@ -49,7 +49,7 @@ export async function parseTmfpdPileBurning(input: Response | string, now: Date)
 
   return [{
     fips: "32031", county: "Washoe County", state: META.state, sourceId: META.id, scope: META.scope,
-    scopeNote: "Pile burning within the Truckee Meadows Fire Protection District",
+    scopeNote: "Truckee Meadows Fire Protection District, pile burning only",
     status: closed ? "ban" : "restricted",
     label: closed ? "District pile burning closed" : "District pile burning open with permit",
     note: closed
