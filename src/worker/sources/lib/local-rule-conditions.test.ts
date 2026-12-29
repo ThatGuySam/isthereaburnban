@@ -163,6 +163,7 @@ const conditions = {
   "nh-hanover-snow-rule": ["less than 6 inches", "after 5 p.m.", "Fire Warden", "steady, soaking rain"],
   "nh-sullivan-warden-rule": ["100 feet", "Category 2 and 3", "5 p.m.–9 a.m.", "Class 3", "under 5 inches", "suppression equipment"],
   "nj-camden-pennsauken-burning": ["15 feet from off-property", "5 feet from combustible", "No decks", "within 10 feet", "multifamily areas require a separate exemption"],
+  "nj-middlesex-woodbridge-burning": ["3 feet in diameter", "2 feet high", "at least 10 feet", "branches under 3 inches", "Attend continuously", "by 1 a.m."],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

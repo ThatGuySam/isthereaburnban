@@ -120,7 +120,7 @@ const rules: readonly ReviewedRule[] = [
     stack: ecode360, sourceName: "Woodbridge Township",
     sourceUrl: "https://ecode360.com/35052984",
     label: "Residential fires limited by fuel, container and hours",
-    note: "Woodbridge Code § 24-2.3 limits covered residential fires to approved, screened containers and qualifying firewood. It prohibits burning yard waste and requires fires to be out by 1 a.m.",
+    note: "For covered residential fires, use an approved noncombustible container with all openings screened. Limit fires to 3 feet in diameter and 2 feet high, at least 10 feet from structures and combustible exterior walls. Keep fires off buildings, porches, decks and balconies and out from under overhangs. Use only qualifying firewood. No yard waste or branches under 3 inches in diameter. Attend continuously and extinguish by 1 a.m.",
     review: { kind: "html-ecode360", sections: ["35052977", "35052984"],
       digest: "7f7c44f7738e5af0510db913c6822654bbe66e923ae9cc9bf3a70c9d76f44566" },
   },
