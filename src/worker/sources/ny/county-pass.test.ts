@@ -64,6 +64,14 @@ test("NY publishes scoped, recurring local restrictions and retains distinct jur
   expect(expired.transitions).toEqual([]);
 });
 
+test("Lockport’s appliance exception only covers compliant cooking equipment", async () => {
+  const { parse, fixture } = nyCountyCalendars.find(({ source }) => source.id === "ny-lockport-open-fires");
+  const [row] = await parse(await fixtureResponse(fixture), now);
+  expect(row.status).toBe("restricted");
+  expect(row.note).not.toMatch(/recreational/i);
+  expect(row.note).toContain("open-flame cooking devices");
+});
+
 test("NY rule verification rejects substantive ordinance edits and a changed PDF edition", async () => {
   const batavia = nyCountyCalendars.find(({ source }) => source.id === "ny-batavia-burning");
   const html = await countyFixture(batavia.fixture).text();

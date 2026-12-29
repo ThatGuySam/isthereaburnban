@@ -214,7 +214,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/9601481",
     officialUrl: "https://ecode360.com/9601481#9601468",
     label: "Lockport prohibits most open fires",
-    note: "City code § 98-15 prohibits open burning and open fires and lists exceptions for specified cooking and recreational appliances.",
+    note: "Lockport Code §98-15 prohibits open burning and open fires. The listed exceptions are open-flame cooking devices such as charcoal burners and LP-gas cooking devices that comply with the New York State Fire Code. Verify the rule before using any other device.",
     review: { kind: "html-ecode360", sections: ["9601468"],
       digest: "b9731811ec73bf47927f04a92ea672dacda6c9b8bba23c9c69dd09e70b129a55" },
   },
