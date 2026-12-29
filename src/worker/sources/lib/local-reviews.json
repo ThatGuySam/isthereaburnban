@@ -264,7 +264,7 @@
   "mi-wayne-open-burning": ["2026-11-26T00:00:00.000Z", "03701d9e9df7f055250345e955140ddddc12f0108b80834d07baabb4dcc8576c", "mi/fixtures/local/wayne-open-burning.pdf"],
   "mi-ypsilanti-city-open-burning": ["2026-11-25T00:00:00.000Z", "932021de51a8bbef23a63f298cd8c458e7d183f1b8231d242d0fb55b537b3212", "mi/fixtures/county-pass/ypsilanti-city-open-burning.html"],
   "mn-anoka-nowthen-local-rule": ["2026-11-25T00:00:00.000Z", "9e94e3a063cde18472469e05f8eac77ac89fce43bfd6e3507a2a7d50566443e2", "mn/fixtures/rule-anoka-nowthen-2026-11-24.pdf"],
-  "mn-beltrami-bemidji-local-rule": ["2026-11-25T00:00:00.000Z", "2a6ad0f412fe8a9e61b96de973d47902669d2d17e0e18548e27d479ce7c068d3", "mn/fixtures/rule-beltrami-bemidji-2026-11-24.pdf"],
+  "mn-beltrami-bemidji-local-rule": ["2026-11-25T00:00:00.000Z", "f94b77c119825ac16d2969504731fea775d72ef44d8123caca93fad44286a0a9", "mn/fixtures/rule-beltrami-bemidji-2026-11-24.pdf"],
   "mn-big-stone-ortonville-local-rule": ["2026-11-25T00:00:00.000Z", "f11bf927a60784ec79b7f3da8ef541914917a33e23813d692a3ddbc14f0b4b3b", "mn/fixtures/rule-big-stone-ortonville-2026-11-24.pdf"],
   "mn-blue-earth-local-rule": ["2026-11-25T00:00:00.000Z", "da3759f5afe2e215d9bc3ac625c8448929a9404a85902236c801f0df5259e8dd", "mn/fixtures/rule-blue-earth-2026-11-24.html.gz"],
   "mn-brown-local-rule": ["2026-11-25T00:00:00.000Z", "9aee8ee00ef0c8302ed828f2040e552c1ab70ceb559fceb4664125ffb53c50a3", "mn/fixtures/rule-brown-2026-11-24.pdf"],

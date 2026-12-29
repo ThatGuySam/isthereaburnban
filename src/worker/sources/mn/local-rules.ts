@@ -32,7 +32,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "b932cdd2c76b7ce4e3646899c8d6d360ccb4784ea2b1d5f8eadb8dfe660ea71a" },
     scopeNote: "City of Bemidji",
     label: "Debris-burning prohibition and recreational fire limits",
-    note: "Bemidji Fire prohibits open burning for debris disposal, including brush and leaves. Qualifying recreational fires are allowed in residential areas under size, fuel, weather and clearance limits.",
+    note: "Bemidji prohibits debris disposal fires. No recreational fires on windy days, when smoke may bother neighbors or on commercial, industrial or active construction sites. In residential areas use natural firewood shorter than 2 feet. Limit fires to 36 inches across and under 24 inches high. Keep 25 feet from structures and combustibles, or 10 feet for manufactured freestanding pits. An adult must stay until the fire is out.",
   },
   {
     id: "big-stone-ortonville", areas: ["Big Stone"], scope: "part", stack: "WordPress / ordinance PDF",

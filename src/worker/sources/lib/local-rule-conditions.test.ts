@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mn-beltrami-bemidji-local-rule": ["windy days", "36 inches", "under 24 inches", "25 feet", "10 feet"],
   "mi-owosso-open-fires": ["Tuesdays and Thursdays", "7 a.m. to 7 p.m.", "noon", "10 p.m.", "midnight"],
   "mi-norton-shores-backyard-burning": ["more than 25 feet", "more than 15 feet", "no higher than 2 feet"],
   "mi-newberry-open-burning": ["natural wood or charcoal", "15 feet", "25 feet", "50 feet"],
