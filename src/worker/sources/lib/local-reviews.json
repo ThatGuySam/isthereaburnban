@@ -310,7 +310,7 @@
   "mn-winona-city-local-rule": ["2026-11-25T00:00:00.000Z", "ade3b1a44e1da0af08c07dfef9fcf8489dfab372aff2c762b21a8f1b092c79a9", "mn/fixtures/rule-winona-city-2026-11-24.html.gz"],
   "mn-yellow-medicine-local-rule": ["2026-11-25T00:00:00.000Z", "18b92284a2e756230dccb3053ea2326f44420b40e2df3cebe9d2a4c1ec4bbad3", "mn/fixtures/rule-yellow-medicine-2026-11-24.html.gz"],
   "mo-albany-local-rule": ["2026-11-24T00:00:00.000Z", "8c867cca9755adda153dc957868202ae4c65fd7332a9496d4043d2e2f4b2feb6", "mo/fixtures/rule-albany-2026-11-24.html"],
-  "mo-aurora-local-rule": ["2026-11-24T00:00:00.000Z", "a283d35a8ee414a9f2d30a821943390844cd060c61a927928fc1e3b8b84b991b", "mo/fixtures/rule-aurora-2026-11-24.html"],
+  "mo-aurora-local-rule": ["2026-11-24T00:00:00.000Z", "3b866509dda8672ee9f7335eef8c29a2fed9c5f2c3ce5c22e9e3038df7211e76", "mo/fixtures/rule-aurora-2026-11-24.html"],
   "mo-battlefield-local-rule": ["2026-11-24T00:00:00.000Z", "57549c9d73faf17f3c42f50b7878e92a54e1730c33041fba88659e52fdd65e38", "mo/fixtures/rule-battlefield-2026-11-24.html"],
   "mo-bloomfield-local-rule": ["2026-11-24T00:00:00.000Z", "60f3aa076eb8b38dad432abb6895b8cb30b2ebb6215d3f80cb53a82d2a69c273", "mo/fixtures/rule-bloomfield-2026-11-24.html"],
   "mo-bolivar-local-rule": ["2026-11-24T00:00:00.000Z", "f5f8d04012c27abe13e952178cfe21ded2e201078d2509062a682675baebb5fc", "mo/fixtures/rule-bolivar-2026-11-24.html"],

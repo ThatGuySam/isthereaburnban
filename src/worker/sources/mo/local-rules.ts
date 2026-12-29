@@ -80,7 +80,7 @@ const rules: readonly LocalRule[] = [
       digest: "c190b83a6b200ab40d83d5a598c475c83ee7c7aa409869e9878ae7de26458b7a" },
     label: "Open burning limited to specified activities",
     scopeNote: "City of Aurora",
-    note: "Open burning is limited to activities the city code authorizes. Burn eligible yard waste only where it was generated and observe the city's clearance requirements.",
+    note: "Only code-authorized fires qualify. Burn eligible yard waste only where generated, sunrise to sunset. Keep fires at least 25 feet from any premises. Yard fires are limited to 5 × 5 × 5 feet. If contained, burn only what fits in an upright metal container of at most 55 gallons. Use only a little paper to ignite them. An adult must attend until out with a connected hose or other extinguishing equipment. Commercial land clearing requires Missouri DNR and city permits.",
   },
   {
     id: "canton", fips: ["29111"], stack: "eCode360",
