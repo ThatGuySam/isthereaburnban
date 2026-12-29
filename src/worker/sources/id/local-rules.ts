@@ -97,9 +97,10 @@ const rules: readonly Rule[] = [
     sourceName: "Bonneville County Fire District #1", stack: "Umbraco / HTML",
     sourceUrl: "https://www.bcfd1.us/burn-permit/",
     label: "City permit required for covered open burning",
-    note: "The district requires a burn permit within Ammon city limits and lists a fire-code exception for qualifying recreational fires.",
-    review: { kind: "html", selector: ".base-text > p", startsWith: "A burn permit is required if you reside",
-      digest: "ac4edcb09729af336490da8966b1925dcfd4313c66af06c293b6ccd2e1ec03b6" },
+    note: "Ammon’s controlled burn permit lasts seven days unless extended. Notify Bonneville County Fire District 1 before and after burning. Burn only in daylight, at least 50 feet from structures and fences. No controlled burning in winds over 10 mph or during bans. Attend the fire and keep water or extinguishing equipment ready. Only recreational fires meeting all fire code requirements are exempt from the permit.",
+    review: { kind: "html", selector: ".base-text", startsWith: "A burn permit is required if you reside",
+      spaceBlocks: true, skipScripts: true, links: true,
+      digest: "fc3244dad27c9bc762959ae7565a19de1ea57764cd9b2a9aab69888ab760053e" },
   },
   {
     id: "id-arco-permits", counties: ["Butte"], scopeNote: "City of Arco",

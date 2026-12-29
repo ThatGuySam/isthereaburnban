@@ -142,7 +142,7 @@
   "ia-rule-sioux-city": ["2026-11-24T00:00:00.000Z", "9208a195f0843b4a2ab919655c888a1aabc981c8d0f9b3de8eba4502d0488c9b", "ia/fixtures/rule-sioux-city-2026-11-24.pdf"],
   "ia-rule-waukee": ["2026-11-24T00:00:00.000Z", "55d5d8617926a1c1aaab2805d70ec9fb7ec9a63729e28beddc2e155d3efd1624", "ia/fixtures/rule-waukee-2026-11-24.html"],
   "ia-rule-winnebago": ["2026-11-24T00:00:00.000Z", "09923369458d7d5176f8e6bb3767bc3c65a88df0afec6d3af2d5b93e1fcc1161", "ia/fixtures/rule-winnebago-2026-11-24.pdf"],
-  "id-ammon-permits": ["2026-11-26T00:00:00.000Z", "d09105394622ca50ac951324749642378ba4db1e4e8a97144fac84bdfe2f777a", "id/fixtures/id-ammon-permits-2026-11-26.html.gz"],
+  "id-ammon-permits": ["2026-11-26T00:00:00.000Z", "d772e034848e1173c566e24d6c514c27d30f9501049e286feae32b4c4ec54189", "id/fixtures/id-ammon-permits-2026-11-26.html.gz"],
   "id-arco-permits": ["2026-11-26T00:00:00.000Z", "b5f7da1b851d4e7ee5bed945775a56433da8c23585966d2f41e98b9f92fb27b9", "id/fixtures/id-arco-permits-2026-11-26.pdf"],
   "id-blackfoot-registration": ["2026-11-26T00:00:00.000Z", "7583672a5f37a9e57652a90f6c11bf2d5762f990934e9641763bb53165a37ab5", "id/fixtures/id-blackfoot-registration-2026-11-26.html.gz"],
   "id-boise-city": ["2026-11-26T00:00:00.000Z", "7431c9b65e07aceb909c48d42152a22b75db98e3c23a72bc01aaf3b9e194d3a5", "id/fixtures/id-boise-city-2026-11-26.pdf"],

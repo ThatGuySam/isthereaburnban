@@ -45,6 +45,7 @@ const conditions = {
   "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
   "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
   "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
+  "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -81,6 +82,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "id-ammon-permits": ["ten (10) mph", "five (5) mph"],
   "mn-cottonwood-windom-local-rule": ["an air pollution alert", "any smoke advisory or an air pollution alert"],
   "mn-carver-chaska-local-rule": ["when high winds are blowing", "when any winds are blowing"],
   "id-twin-falls-city-permits": ["later than 7:00", "later than 5:00"],
