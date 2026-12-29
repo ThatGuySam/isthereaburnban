@@ -25,6 +25,8 @@ type Health = {
   failedSince?: string;
   ruleReview?: RuleReview;
   ruleChanged?: true;
+  /** Latest check that saw the change. Only a review made after it can serve again. */
+  ruleChangedAt?: string;
   blocked?: boolean;
   validators?: Validators;
   boundaries?: string[];
@@ -158,7 +160,8 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
   let hash = previous?.hash ?? null;
   let health: Health = { checked, pendingReview: previous?.pendingReview, structure: previous?.structure, structureChangedAt: previous?.structureChangedAt,
     lastGood: previous?.lastGood, validators: previous?.validators,
-    boundaries: previous?.boundaries, ruleReview: previous?.ruleReview, ruleChanged: previous?.ruleChanged };
+    boundaries: previous?.boundaries, ruleReview: previous?.ruleReview,
+    ruleChanged: previous?.ruleChanged, ruleChangedAt: previous?.ruleChangedAt };
   let incoming: ReturnType<typeof normalize> | undefined;
   let mappedCount: number | undefined;
   const failedSince = previous?.error ? previous.failedSince ?? previous.checked : checked;
@@ -177,7 +180,10 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
         mappedCount = mapped.size;
       }
       if ("fallback" in result && result.fallback && previous?.ruleChanged) {
-        throw new Error(RULE_CHANGED);
+        // Heads stored before `ruleChangedAt` only know when the failure began.
+        const changedAt = previous.ruleChangedAt ?? previous.failedSince ?? previous.checked;
+        if (!(Date.parse(result.fallback.reviewedAt) > Date.parse(changedAt))) throw new Error(RULE_CHANGED);
+        health.ruleChanged = health.ruleChangedAt = undefined;
       }
       incoming = normalize(source, result, now);
     }
@@ -197,11 +203,14 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
         if (previous?.structure && signature !== previous.structure) health.structureChangedAt = checked;
         health.structure = signature;
       }
-      health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined };
+      health = { ...health, lastGood: checked, validators: result.validators, ruleReview: undefined, ruleChanged: undefined, ruleChangedAt: undefined };
       // A mismatched backup does not invalidate the live primary, but disables
       // pinned guidance until the copy can be verified again.
       const backup = health.routes?.[1];
-      if (backup?.status === "changed" || (backup?.status === "unavailable" && previous?.ruleChanged)) health.ruleChanged = true;
+      if (backup?.status === "changed" || (backup?.status === "unavailable" && previous?.ruleChanged)) {
+        health.ruleChanged = true;
+        health.ruleChangedAt = backup.status === "changed" ? checked : previous?.ruleChangedAt ?? previous?.checked;
+      }
     }
   } catch (reason) {
     health.failure = classifyFailure(reason, source);
@@ -216,6 +225,7 @@ export async function pollSource(env: Env, source: ActiveSource, slot: number, n
     health.blocked = reason instanceof BlockedError;
     if (reason instanceof RuleChangedError) {
       health.ruleChanged = true;
+      health.ruleChangedAt = checked;
       health.validators = undefined;
       if (health.ruleReview) health.ruleReview = { ...health.ruleReview, reviewBy: checked };
     }

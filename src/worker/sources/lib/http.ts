@@ -63,6 +63,7 @@ export function blockedReason(status: number, headers: Headers, prefix = ""): st
   if (/<title>\s*Radware Page\s*<\/title>/i.test(prefix) && /content=["']https:\/\/radware\.com\//i.test(prefix)) {
     return "Radware challenge";
   }
+  if (/<script id="anubis_challenge" type="application\/json">/.test(prefix)) return "Anubis browser check";
   if (status === 403) return headers.get("server")?.includes("Akamai") ? "Akamai Access Denied" : "Forbidden";
 }
 

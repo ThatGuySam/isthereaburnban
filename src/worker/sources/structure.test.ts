@@ -131,3 +131,72 @@ test("a removed local ordinance revokes a held rule until the publisher matches 
     expect(Date.parse((await poll(4)).ruleReview.reviewBy)).toBeGreaterThan(Date.parse(removed.checked));
   } finally { fetch.mockRestore(); }
 });
+
+const checkPage = '<title>Just a moment&hellip;</title><script id="anubis_challenge" type="application/json">{}</script><h1>Checking your browser</h1>';
+
+test("a browser check page serves a reviewed backup and leaves a source without one unread", async () => {
+  const { spyOn } = await import("bun:test");
+  const { SOURCES } = await import("./registry");
+  const reviews = (await import("./lib/local-reviews.json")).default;
+  const box = sandbox();
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(checkPage));
+  const now = new Date("2026-12-28T12:00Z");
+  const poll = async id => {
+    const src = SOURCES.find(s => s.id === id);
+    await pollSource(box.env, src, now.getTime(), now);
+    return (await readHeads(box.env.DB)).get(id);
+  };
+  try {
+    const backed = await poll("co-routt-open-fire");
+    expect(backed.error).toContain("Anubis browser check");
+    expect(backed.failure).toBe("blocked");
+    expect(backed.ruleChanged).toBeUndefined();
+    expect(backed.ruleReview.reviewedAt).toBe(reviews["co-routt-open-fire"][0]);
+    expect(backed.hash).toBeTruthy();
+    expect(reviews["ga-jesup-local-rule"]).toBeUndefined();
+    const bare = await poll("ga-jesup-local-rule");
+    expect(bare.failure).toBe("blocked");
+    expect(bare.ruleReview).toBeUndefined();
+    expect(bare.hash).toBeNull();
+  } finally { fetch.mockRestore(); }
+});
+
+test("a rule seen changing is served from a backup only after a newer review", async () => {
+  const { statutoryFailover, RuleChangedError } = await import("./statutory-fallback");
+  const { BlockedError } = await import("./lib/http");
+  const box = sandbox();
+  let blocked = false, reviewedAt = "2026-12-01T00:00:00.000Z";
+  const makeRows = now => [row("restricted", now.toISOString())];
+  const src = source("or", ({ now, monitorRoutes }) => statutoryFailover({
+    now, monitorRoutes, reviewedAt,
+    primary: { id: "live", fetch: async () => { if (blocked) throw new BlockedError("https://example.org", 200, "Anubis browser check"); return ""; },
+      parse: () => { throw new RuleChangedError("changed"); } },
+    tertiary: { id: "saved", identity: "saved" }, reviewedRows: () => makeRows(now),
+  }), { recurring: true, mode: "positive-only" });
+  const start = Date.parse("2026-12-13T12:00Z");
+  const poll = async day => {
+    const at = start + day * 86400000;
+    await pollSource(box.env, src, at, new Date(at));
+    return (await readHeads(box.env.DB)).get("or");
+  };
+  await poll(0);
+  const latest = await poll(3);
+  expect(latest.failedSince).toBe("2026-12-13T12:00:00.000Z");
+  expect(latest.ruleChangedAt).toBe("2026-12-16T12:00:00.000Z");
+  blocked = true;
+  expect((await poll(4)).error).toContain("needs review");
+  // Reviewed after the failure began, but before the latest check that saw the change.
+  reviewedAt = "2026-12-15T00:00:00.000Z";
+  const held = await poll(5);
+  expect(held.error).toContain("needs review");
+  expect(held.ruleChanged).toBe(true);
+  reviewedAt = "2026-12-18T00:00:00.000Z";
+  const served = await poll(6);
+  expect(served.error).toContain("Anubis browser check");
+  expect(served.ruleReview.reviewedAt).toBe(reviewedAt);
+  expect(served.ruleChanged).toBeUndefined();
+  blocked = false;
+  expect((await poll(7)).ruleChanged).toBe(true);
+  blocked = true;
+  expect((await poll(8)).error).toContain("needs review");
+});

@@ -356,6 +356,11 @@ test("HTTP rejects publisher access-denied HTML, including HTTP 200 error docume
   await expect(fetchSource(url, { fetchImpl: async () => new Response(
     '<title>Radware Page</title><meta property="og:url" content="https://radware.com/">',
   ) })).rejects.toThrow("Radware challenge");
+  await expect(fetchSource(url, { fetchImpl: async () => new Response(
+    '<title>Just a moment&hellip;</title><script id="anubis_challenge" type="application/json">{}</script><h1>Checking your browser</h1>',
+  ) })).rejects.toThrow("Anubis browser check");
+  const article = "<title>Burn rules</title><p>Our Anubis browser check is on.</p>";
+  expect(await (await fetchSource(url, { fetchImpl: async () => new Response(article) })).response.text()).toBe(article);
   await expect(fetchSource(url, { fetchImpl: async () => new Response("missing", { status: 404 }) })).rejects.toBeInstanceOf(HttpError);
 });
 
