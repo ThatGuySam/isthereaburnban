@@ -228,7 +228,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a372a7ff244544a30889c5120a69061f4c40fe3196c578d5fc8edb24d00b2bb9" },
     scopeNote: "City of Milaca",
     label: "Milaca limits open burning to listed exceptions",
-    note: "Milaca Code Chapter 93 limits open burning within the defined boundaries to listed exceptions. Covered fires outside those boundaries require a permit. Check the chapter's boundary definition and recreational fire rules.",
+    note: "Check Milaca’s burn boundary map first. Inside the boundary, listed recreational, ceremonial, cooking and social fires require a fire pit, ring or other designated enclosure and an attendant 18 or older. Use only wood, coal or charcoal. Limit fires to 2 feet across and 2 feet high, at least 10 feet from structures, trees, shrubs and other combustibles and 20 feet from property lines. Covered open burns outside the boundary require a permit.",
   },
   {
     id: "morrison-little-falls", areas: ["Morrison"], scope: "part", stack: "CivicPlus / HTML",
