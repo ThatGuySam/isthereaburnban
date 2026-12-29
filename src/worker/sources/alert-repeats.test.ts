@@ -205,3 +205,67 @@ test("the issuer's own record still alerts when the aggregate feed lists the sam
   expect(alertNotices(issued.transitions, issued.snapshot).map(({ body }) => body)).toEqual([expect.stringContaining("Source: Signed orders")]);
   expect(titles(step(issued.snapshot, at(2, 10), [closed(2, { status: "ban" })], [signed]))).toEqual([]);
 });
+
+const dated = (more) => ({ ...closed(1), since: "2026-12-01", expires: null, validFrom: undefined, validUntil: undefined, ...more });
+const undated = (time, more) => rollingRow(time, { since: null, ...more });
+const BAN = "Burn ban in North district";
+
+test("a dated order that a good check left out alerts when it returns", () => {
+  for (const [status, title] of [["restricted", RESTRICTED], ["ban", BAN]]) {
+    // Back as a listing with no start date, long after the order ended.
+    expect(run([[at(1), [dated({ expires: "2026-12-05", status })]], [at(6), []], [at(15), []], [at(20), [undated(at(20), { status })]]]))
+      .toEqual([[], [], [], [title]]);
+    // The same row, with the same official start.
+    const listed = (n) => [at(n), [dated({ validUntil: at(n + 2).toISOString(), status })]];
+    expect(run([listed(1), [at(3), []], [at(6), []], listed(11), listed(12)])).toEqual([[], [], [], [title], []]);
+    // One missed listing, then no start date.
+    expect(run([listed(1), [at(3), []], [at(4), [undated(at(4), { status })]], [at(4, 10), [undated(at(4, 10), { status })]]]))
+      .toEqual([[], [], [title], []]);
+  }
+  const county = (n) => [at(n), [dated({ validUntil: at(n + 2).toISOString(), status: "ban", scope: "county" })]];
+  expect(run([county(1), [at(3), []], [at(6), []], county(11)])).toEqual([[], [], [], ["Burn ban: Lane County, OR"]]);
+});
+
+test("a dated order stays quiet through an outage, past its end date, and while its replacement waits to start", () => {
+  const order = dated({ expires: "2026-12-05" });
+  expect(run([[at(1), [order]], [at(4), [order], outage(1)], [at(9), [order], outage(1)], [at(10), [order]], [at(11), [order]]]))
+    .toEqual([[], [], [], [], []]);
+  // Listed before it starts: one alert when it takes effect.
+  const upcoming = dated({ since: "2026-12-05", validFrom: day(5), validUntil: day(12) });
+  expect(run([[at(1), []], [at(3), [upcoming]], [at(4), [upcoming]], [at(5), [upcoming]], [at(6), [upcoming]]]))
+    .toEqual([[], [], [], [RESTRICTED], []]);
+  // A later order must not hide that the current one was left out.
+  expect(run([[at(1), [dated()]], [at(2), [upcoming]], [at(3), [dated(), upcoming]]])).toEqual([[], [], [RESTRICTED]]);
+});
+
+test("a changed limit alerts for dated orders too, but new dates or hours in a label do not", () => {
+  const labelled = (n, label, more) => [at(n), [dated({ label, ...more })]];
+  expect(run([labelled(1, "Yellow advisory"), labelled(2, "Red advisory"), labelled(3, "Red advisory")])).toEqual([[], [RESTRICTED], []]);
+  expect(run([[at(1), [closed(1, { label: "Marginal burn day for 2026-12-01" })]], [at(2), [closed(2, { label: "Marginal burn day for 2026-12-02" })]]]))
+    .toEqual([[], []]);
+  expect(run([labelled(1, "Permit hold posted Dec. 1, 2026"), labelled(2, "Permit hold posted December 2")])).toEqual([[], []]);
+});
+
+test("only the record that listed an order can leave it out", () => {
+  const issuer = { ...daily, id: "issuer" };
+  const signed = dated({ issuerFor: "daily", documentId: "order-1" });
+  const steps = (list) => {
+    let prev = null;
+    return list.map(([n, rows, issued, failing = {}]) => {
+      const checked = at(n).toISOString();
+      const result = mergeSources(prev, [
+        { source: daily, rows, checked, lastGood: checked, ...failing.aggregate },
+        { source: issuer, rows: issued, checked, lastGood: checked, ...failing.issuer }], at(n));
+      prev = result.snapshot;
+      return titles(result);
+    });
+  };
+  // The aggregate feed never listed the issuer's order.
+  expect(steps([[1, [], [signed]], [2, [], [signed]], [3, [], [signed]]])).toEqual([[], [], []]);
+  // The issuer never listed the aggregate feed's order.
+  expect(steps([[1, [dated()], []], [2, [dated()], []], [3, [dated()], [], { aggregate: outage(2) }], [4, [dated()], []]])).toEqual([[], [], [], []]);
+  // The order moves between the two records without a gap.
+  expect(steps([[1, [dated()], []], [2, [], [signed]], [3, [dated()], []]])).toEqual([[], [], []]);
+  // The issuer drops its own order while the aggregate feed is failing.
+  expect(steps([[1, [], [signed]], [2, [], [], { aggregate: outage(1) }], [4, [], [signed]]])).toEqual([[], [], [RESTRICTED]]);
+});
