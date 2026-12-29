@@ -19,6 +19,7 @@ const conditions = {
   "co-gilpin-slash": ["4 inches of snow", "10 mph at ignition", "before sunset", "Notify dispatch"],
   "az-douglas-open-burn-permits": ["site evaluation", "50 feet", "15 feet", "high fire danger"],
   "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
+  "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

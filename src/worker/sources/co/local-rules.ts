@@ -45,7 +45,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://custercounty-co.gov/wp-content/uploads/2026/02/Custer-County-Colorado-Open-Burn-Management-Plan-2020.pdf",
     officialUrl: "https://custercounty-co.gov/departments/emergency-management/fire-information/",
     label: "Permit required for covered open burning",
-    note: "The county open burn plan requires covered burns to complete the Wet Mountain Fire Protection District permit process. Separate state permits may also apply.",
+    note: "No open burns, including agricultural burns, on days with High, Very High or Extreme fire danger or a Red Flag Warning. Complete the Wet Mountain Fire Protection District permit process. Burns covered by the state definition require a separate state permit from CDPHE. Stay more than 50 feet from structures and other combustibles. Contact FRECOM dispatch on burn day before ignition. Monitor the burn continuously and plan to put it out by sunset.",
     review: { kind: "pdf", digest: "5e28f086caf143ed0118d28ff6c43b3595e80ce71a66d67d1f84d74b34ccebd0" },
   },
   {
