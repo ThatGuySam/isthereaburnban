@@ -330,7 +330,7 @@ const rules: readonly LocalRule[] = [
       digest: "ce82a5fb4addc202c4414383843119b7a7f72831d449809b0cb4bcb3663b2823" },
     label: "Open-burning limits and ceremonial-fire permits",
     scopeNote: "City of Tipton",
-    note: "The ordinance limits open burning to specified activities. On-site leaves and yard waste may be burned during daylight hours. Larger ceremonial fires require a Fire Chief permit.",
+    note: "Tipton limits on-site leaf and yard waste fires to daylight. Keep open fires at least 25 feet from property lines, streets, buildings and structures. Larger ceremonial fires need a permit signed by the fire chief. Put any fire out if a neighbor, police or fire department officer asks.",
   },
   {
     id: "warrensburg", fips: ["29101"], stack: "CivicPlus",
