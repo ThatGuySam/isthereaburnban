@@ -243,7 +243,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/11938036",
     officialUrl: "https://ecode360.com/11938036#12351586",
     label: "Canandaigua limits open burning to permitted exceptions",
-    note: "City code § 714-36 generally prohibits open burning. Listed exceptions require Fire Chief approval and a valid burn permit. Contained cooking and qualifying recreational fires follow separate provisions.",
+    note: "Canandaigua generally prohibits open burning. Pit cooking and recreational bonfires need fire chief approval and a one-time or event permit. For permitted burns, stay at least 50 feet from structures and combustibles and never burn in windy conditions or when winds above 10 mph are forecast. Check the listed appliance exceptions. Do not burn routine yard cleanup waste.",
     review: { kind: "html-ecode360", sections: ["12351586"],
       digest: "f9e3ad9e55feed0f625c74bb54aff2f568f6116c827d47302f73e5e69177d745" },
   },
