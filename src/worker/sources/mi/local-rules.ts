@@ -308,7 +308,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://clarktwpmi.gov/wp-content/uploads/2024/04/Burn-Ordinance_Nov15_2023.pdf",
     officialUrl: "https://clarktwpmi.gov/forms-ordinances/",
     label: "Permit and hours for nonrecreational burning",
-    note: "Clark Township Ordinance 2024-01 requires a local permit for covered nonrecreational burning and limits it to 8 a.m.–8 p.m. The ordinance also ties local burning to Michigan DNR status. Check the township decision before burning.",
+    note: "Clark Township nonrecreational permits are valid only in the calendar year issued. Reissue is required on or after May 1. Check Michigan DNR burn status and confirm a valid permit with the township. Start no earlier than 8 a.m. and be completely out by 8 p.m. Limit piles to 4 by 4 feet and stay at least 30 feet from public streets, highways, structures and property lines. An adult must supervise with a shovel and water ready.",
     review: { kind: "pdf", digest: "70b7a8d2434e4caf1a46e39f9cc2071616669657723b7b7686f80a2b102815d3" },
   },
   {

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
+import { miLocalRules } from "./local-rules";
 import { miPermits, parseMichiganPermits } from "./permits";
 import { miScopedBurnRules } from "./scoped-burn-rules";
 import { miTownshipBulletins } from "./township-bulletins";
@@ -19,6 +20,21 @@ const reviewed = miScopedBurnRules.map((entry) => {
     ? () => new Response(null, { headers: JSON.parse(bytes.toString()) })
     : () => new Response(bytes);
   return { ...entry, bytes, response, run: () => entry.parse(response(), now) };
+});
+
+test("Clark Township does not carry last year's permit into a new calendar year", async () => {
+  const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-clark-open-burning");
+  const pdf = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).arrayBuffer();
+  for (const day of ["2026-12-31", "2027-01-01", "2027-02-01", "2027-03-01", "2027-05-01"]) {
+    const now = new Date(day + "T17:00:00Z");
+    const rows = await parse(new Response(pdf), now);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: now.toISOString() }], now);
+    const answer = statusFor(snapshot, "26097", +now);
+    expect(answer).toMatchObject({ status: "restricted", scopeNote: "Clark Township" });
+    expect(answer.note).toContain("valid only in the calendar year");
+    expect(answer.note).toContain("on or after May 1");
+    expect(answer.note).toContain("out by 8 p.m.");
+  }
 });
 
 test("county-pass fixtures add only scoped restrictions on top of the Michigan DNR baseline", async () => {
