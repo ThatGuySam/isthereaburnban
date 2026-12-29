@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "id-jerome-city-permits": ["sunrise to sunset", "10 mph", "3 feet", "2 feet"],
   "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff", "Don’t burn in wind"],
   "ia-rule-marshalltown": ["single-family backyards", "50 feet", "15 feet", "supervise constantly"],
   "co-mesa-residential-season": ["March 1–May 31", "September 1–October 30", "under one acre", "one hour before sunset", "invalidate permits"],
@@ -42,6 +43,26 @@ for (const [id, phrases] of Object.entries(conditions)) {
         fetch.mockImplementation(async () => new Response(text));
         await expect(source.fetch({ now })).rejects.toThrow();
       }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// A city can leave its permit headline intact and change the conditions below it.
+const editedTerms = {
+  "id-jerome-city-permits": ["sunrise and sunset", "noon and sunset"],
+};
+for (const [id, [before, after]] of Object.entries(editedTerms)) {
+  test(`${id} rejects an edit outside the permit headline`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const path = reviews[id][2];
+    const bytes = readFileSync(new URL("../" + path, import.meta.url));
+    const html = (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString();
+    expect(html.split(before)).toHaveLength(2);
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(html.replace(before, after)));
+    try {
+      await expect(source.fetch({ now: new Date("2026-12-29T21:00:00Z") })).rejects.toThrow(/rule changed/);
     } finally {
       fetch.mockRestore();
     }

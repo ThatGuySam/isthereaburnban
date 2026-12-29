@@ -174,9 +174,9 @@ const rules: readonly Rule[] = [
     sourceName: "City of Jerome Fire Department", stack: "CivicPlus / HTML",
     sourceUrl: "https://www.ci.jerome.id.us/210/Fire-Burn-Permit",
     label: "City permit required for covered outdoor burning",
-    note: "Apply in person with the Jerome Fire Department for covered outdoor burning under City Code Chapter 8.22. Qualifying recreational fires are exempt from the permit.",
-    review: { kind: "html", selector: "#divEditor11b79efc-c754-466f-828a-2d35a8695f25 .fr-view > p", startsWith: "Please complete a City of Jerome burn permit",
-      digest: "32384199f0a1fc7a60dbcfc0941cbbca656a1fb59243679fece5d2aaeefbb797" },
+    note: "Apply in person at Jerome Fire Station 2. Confirm DEQ allows burning. Burn only from sunrise to sunset, never in winds over 10 mph. Stay with the fire, permit and firefighting equipment at hand. Permit-free recreational fires need an approved incinerator, outdoor fireplace or barbecue pit, no garbage or refuse and fuel no wider than 3 feet or taller than 2 feet.",
+    review: { kind: "html", selector: "#page .fr-view", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "82a169be690500dc3eabcea11e8b2df857bb0e8d9937684ecf33012cf5af5126" },
   },
   {
     id: "id-moscow-yard-waste", counties: ["Latah"], scopeNote: "City of Moscow",
