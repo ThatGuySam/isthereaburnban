@@ -320,7 +320,7 @@ const rules: readonly LocalRule[] = [
       digest: "cf353cd104c57f08e063ea384d00afefa54ab9595443f778a0b92c25f1afa299" },
     label: "Leaf-burning hours and open-burning permits",
     scopeNote: "City of Cape Girardeau",
-    note: "The city limits leaf and yard-waste fires to 9 a.m. through 5 p.m. unless the Fire Chief authorizes other hours. Certain brush piles and land-clearing burns need permits. Check the city's daily decision before burning.",
+    note: "Check the city’s daily decision. No open burning on no-burn days except cooking fires and fires specifically permitted by the Fire Chief or designee. Leaf and yard-waste hours are 9 a.m.–5 p.m. unless they authorize other hours. Outside land clearing, brush piles over 5 × 5 × 5 feet need a city permit and cannot exceed 10 × 10 × 5 feet. Land clearing needs a Missouri DNR permit before city approval. Keep it on site. City permits are valid only for the day specified.",
   },
   {
     id: "tipton", fips: ["29135"], stack: "eCode360",
