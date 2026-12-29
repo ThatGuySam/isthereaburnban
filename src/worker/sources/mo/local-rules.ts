@@ -450,7 +450,7 @@ const rules: readonly LocalRule[] = [
       digest: "a66e145db940941b79f5a4bc7025686c5057f9fa25f344faaaef2f077de12c41" },
     label: "Seasonal landscape-waste burning limits",
     scopeNote: "City of New London",
-    note: "The city's landscape-waste section limits covered burns to material generated on-site from September 1 through May 31, between 6 a.m. and 6 p.m. The city has separate provisions for small branches and leaves.",
+    note: "New London limits covered landscape waste burns to the property of origin, September 1–May 31. Start no earlier than 6 a.m. and put the fire completely out by 6 p.m. Stay at least 15 feet from buildings, fences and other structures. Limit fires to 24 feet across and 6 feet high. A competent person age 16 or older must attend throughout with extinguishing equipment or water. Check weather restrictions and separate provisions for leaves or small branches.",
   },
   {
     id: "bloomfield", fips: ["29207"], stack: "eCode360",
