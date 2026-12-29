@@ -106,7 +106,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "44137497", sections: ["44137513", "44137514"],
     digest: "4f800525e4f3f6cb529ad21701e8709054a8832186eafb914b10b1ef1d6d21d9",
     label: "Outdoor burning limited by borough ordinance",
-    note: "Selinsgrove Code §§ 10-104 and 10-105 generally prohibit outdoor burning and list exceptions for activities such as qualifying cooking, recreational and ceremonial fires.",
+    note: "Selinsgrove §§ 10-104 and 10-105 generally prohibit outdoor burning. The exceptions include fires solely for cooking food or solely for ceremonies. The outdoor heating or lighting exception requires a ceramic, brick or steel chiminea using only wood, wood chips or charcoal. There is no general recreational exception in these sections.",
   },
   {
     id: "wellsboro-burning", county: "Tioga", publisher: "Wellsboro Borough",

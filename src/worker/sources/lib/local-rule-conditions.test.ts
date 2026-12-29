@@ -221,6 +221,7 @@ const conditions = {
   "pa-lewistown-burning": ["15 feet", "inspection", "prohibit use in hazardous weather", "fire department supervision"],
   "pa-mahoning-montour-burning": ["public grounds", "excluding holidays", "cooking only", "wood or charcoal", "adult supervision"],
   "pa-punxsutawney-burning": ["solely for cooking", "regional air quality approval", "borough open-burning permit", "public officer"],
+  "pa-selinsgrove-burning": ["ceramic, brick or steel chiminea", "wood chips or charcoal", "no general recreational exception"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
