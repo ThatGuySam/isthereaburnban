@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wa-snohomish-residential-permits": ["requires a permit", "inside a fire protection district", "outside both urban growth areas"],
   "wa-skamania-burn-permits": ["grown and cut on the property", "permanent no-burn areas", "banned July through September", "Dates can vary by county"],
   "wa-lewis-open-burning-permits": ["garbage, paper or other refuse", "year-round, even with a permit"],
   "wa-cowlitz-outdoor-permits": ["completed general permit on site", "10 feet in diameter", "Larger piles require a Department of Natural Resources permit"],

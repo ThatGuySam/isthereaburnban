@@ -319,7 +319,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.snohomishcountywa.gov/1144/Outdoor-Burning-Information",
     areas: [["Snohomish", "Permit-eligible unincorporated Snohomish County"]],
     label: "Permit required for residential yard debris fires",
-    note: "The county and participating fire districts issue residential burn permits where allowed outside urban growth areas and established no-burn zones. Small qualifying recreational fires have separate rules.",
+    note: "Residential burning requires a permit from the Snohomish County Fire Marshal or a participating fire district. The site must be inside a fire protection district in unincorporated Snohomish County and outside both urban growth areas and established no-burn zones. Check separate conditions for recreational fires.",
     review: { kind: "html", selector: "p", startsWith: "Burn Permits are required and issued by the Office of the Snohomish County Fire Marshal",
       digest: "44d5efad73f4acfc2195dd8fa288509e63e5dc953abffe8cfe9cf97353179feb" },
   },

@@ -690,7 +690,7 @@
   "wa-olympic-urban-debris": ["2026-11-26T00:00:00.000Z", "744e1001551c44715ab29c69b3d6c85fdf72383185eaf87141d94b3d16a59181", "wa/fixtures/local-rules/olympic-urban-debris.html"],
   "wa-puget-urban-yard-waste": ["2026-11-26T00:00:00.000Z", "1f3dce0d2be7dca4951bd640369d46cd87089fa15d8329369173753059a8c9f3", "wa/fixtures/local-rules/puget-urban-yard-waste.html"],
   "wa-skamania-burn-permits": ["2026-11-26T00:00:00.000Z", "43da0bc01cdbf80d547bf268a8a08fd47b8689fab0f2c34a51fb3ed4136df30b", "wa/fixtures/local-rules/skamania-burn-permits.html"],
-  "wa-snohomish-residential-permits": ["2026-11-26T00:00:00.000Z", "36bbf13154440b99dac1d72de5ac3b5cbf6615d98878d07a2bd9e1c9c5d83b3c", "wa/fixtures/local-rules/snohomish-residential-permits.html"],
+  "wa-snohomish-residential-permits": ["2026-11-26T00:00:00.000Z", "22d896df2e8e7ead87e11e669821365f99fa2a60a66276126a2c66eba1e212aa", "wa/fixtures/local-rules/snohomish-residential-permits.html"],
   "wa-southwest-summer": ["2026-11-26T00:00:00.000Z", "571c67b4120c41da6991cf6578875e6a70a8525afe60d7683180c7cfaf7c7496", "wa/fixtures/local-rules/southwest-summer.html"],
   "wa-spokane-land-clearing": ["2026-11-26T00:00:00.000Z", "bfc5bdff764adb8c8f68bf2ce0e6a7d9a4051def9de290d0afa7ea4ef1cbc79d", "wa/fixtures/local-rules/spokane-land-clearing.html"],
   "wa-wahkiakum-burn-notice": ["2026-11-26T00:00:00.000Z", "c14c38ee075dc5a1bb8191079d6a6b66da8fb82882804bdd508f2076327a2cd6", "wa/fixtures/local-rules/wahkiakum-burn-notice.html"],
