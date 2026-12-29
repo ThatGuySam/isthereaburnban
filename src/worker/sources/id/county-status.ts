@@ -11,12 +11,12 @@ export const idElmoreOrders = countyStatusBulletin({
   id: "id-elmore-county-orders", state: "ID", county: "Elmore",
   stack: "CivicPlus / tabbed status bulletin", sourceName: "Elmore County via Mountain Home Fire Department",
   sourceUrl: "https://www.mountain-home.us/174/Fire-Department",
-  officialUrl: "https://www.mountain-home.us/174/Fire-Department#tab903f3159-8f38-40a4-8f08-25ebe1952cc4_1",
+  officialUrl: "https://www.mountain-home.us/174/Fire-Department#tab44100862-ecad-447e-9310-3eb8515f3d30_1",
   cadence: mountain, staleMs: 36 * HOUR,
   scopeNote: "Unincorporated Elmore County outside fire protection districts",
   async read(input, now) {
     const { match: [, from, until] } = await matchHtmlStatus(input, {
-      section: "#tab903f3159-8f38-40a4-8f08-25ebe1952cc4_1",
+      section: "#tab44100862-ecad-447e-9310-3eb8515f3d30_1",
       blocks: ".fr-view > p",
       choices: [["ban", /^From ([^\n]+?) until ([^\n]+?), the Elmore County Board of Commissioners declare a ban on Open Fire, as defined in the Burn Ban Ordinance on all private property and public lands located in Unincorporated Areas of the County Outside Fire Protection Districts, excluding those improved campgrounds operated by Idaho Power company\.$/im]],
     });
@@ -150,7 +150,7 @@ export const idCountyBulletins = [
   { ...idBannockStatus, fixture: "id-bannock-emergency-burn-status-2026-11-26.html.gz" },
   { ...idBonnevilleOrders, fixture: "id-bonneville-county-orders-2026-11-26.html.gz" },
   { ...idCoeurDAleneStatus, fixture: "id-coeur-dalene-fire-status-2026-11-26.html.gz" },
-  { ...idElmoreOrders, fixture: "id-mountain-home-permits-2026-11-26.html.gz" },
+  { ...idElmoreOrders, fixture: "id-mountain-home-permits-2026-12-28.html.gz" },
   { ...idGemFire2Orders, fixture: "id-gem-fire-2-orders-2026-11-26.html.gz" },
   { ...idNorthernLakesStatus, fixture: "id-northern-lakes-fire-status-2026-11-26.html.gz" },
 ];

@@ -45,13 +45,13 @@ These publisher responses were captured on 2026-11-26 UTC. HTML fixtures omit sc
 | `id-lewiston-open-burning-2026-11-26.pdf` | <https://www.cityoflewiston.org/DocumentCenter/View/163/Open-Burning-Versus-Recreational-Fires-PDF> | 06:29:56 |
 | `id-madison-registration-2026-11-26.html.gz` | <https://fdmadison.org/register-a-controlled-burn/> | 06:26:58 |
 | `id-moscow-yard-waste-2026-11-26.html.gz` | <https://www.ci.moscow.id.us/m/faq?cat=19> | 06:36:54 |
-| `id-mountain-home-permits-2026-11-26.html.gz` | <https://www.mountain-home.us/174/Fire-Department> | 06:28:19 |
+| `id-mountain-home-permits-2026-12-28.html.gz` | <https://www.mountain-home.us/174/Fire-Department> | 2026-12-29 00:27 |
 | `id-nampa-permits-2026-11-26.html.gz` | <https://nampafire.org/> | 06:26:58 |
 | `id-nez-perce-reservation-permits-2026-11-26.html.gz` | <https://farr.npterwmairquality.org/> | 06:27:01 |
 | `id-north-blaine-permits-2026-11-26.html.gz` | <https://www.northblainecountyfire.com/permits> | 06:29:56 |
 | `id-northern-lakes-fire-status-2026-11-26.html.gz` | <https://northernlakesfire.com/> | 06:29:57 |
 | `id-payette-city-permits-2026-11-26.html.gz` | <https://payettefiredepartment.com/> | 06:36:55 |
-| `id-pocatello-permits-2026-11-26.html.gz` | <https://pocatello.gov/204/Licenses-Permits> | 06:26:57 |
+| `id-pocatello-permits-2026-12-28.html.gz` | <https://pocatello.gov/204/Licenses-Permits> | 2026-12-29 00:27 |
 | `id-rupert-open-burning-2026-11-26.html.gz` | <https://rupert-idaho.com/departments/fire#permits> | 06:26:59 |
 | `id-sandpoint-open-burning-2026-11-26.html.gz` | <https://hagadonenewsnetwork.com/news/2026/may/26/7-legals-for-may-26-2026/> | 06:45:59 |
 | `id-st-maries-permits-2026-11-26.html.gz` | <https://www.stmariesfire.com/burn-permit> | 06:27:00 |
