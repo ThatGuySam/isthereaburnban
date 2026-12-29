@@ -361,7 +361,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/15694373",
     officialUrl: "https://ecode360.com/15694373#15694392",
     label: "Seneca Falls limits outdoor fires",
-    note: "Town code § 146-3 limits outdoor burning to specified exceptions, including covered fire containers and qualifying fuels. Ceremonial bonfires require written fire chief approval.",
+    note: "Outdoor burning is prohibited outside code exceptions. Use only untreated wood or charcoal in a covered fire pit, grill, fire pit table, chiminea or outdoor fireplace. Keep the opening at most 36 inches across, flames at most 2 feet high and the fire at least 15 feet from structures and combustibles. No excessive smoke or unattended fires. Ceremonial and celebratory bonfires require written Fire Chief approval and untreated wood only. State restrictions still apply.",
     review: { kind: "html-ecode360", sections: ["15694392"],
       digest: "1bf28d4c8240099c766ae2987fdd5e793d7e53e7f179f83822bc67f0f17bb736" },
   },
