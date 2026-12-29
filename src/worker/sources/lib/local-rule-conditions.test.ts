@@ -20,6 +20,7 @@ const conditions = {
   "az-douglas-open-burn-permits": ["site evaluation", "50 feet", "15 feet", "high fire danger"],
   "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
   "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
+  "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

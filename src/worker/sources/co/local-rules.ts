@@ -237,7 +237,7 @@ const rules: readonly Rule[] = [
     stack: "Revize / permit PDF", scopeNote: "City of Ouray",
     sourceUrl: "https://cms5.revize.com/revize/cityofourayco/Burn%20Permit%202013.pdf",
     label: "City permit required for each covered burn",
-    note: "The city’s permit lists October through June and 7 a.m. to 7 p.m. as the authorized months and hours for covered burning. It also requires advance notice to neighbors and the fire department.",
+    note: "Get a state permit before applying for a separate city permit for each burn. Burn only from October through June, starting no earlier than 7 a.m. Fires must be out by 7 p.m. Notify adjacent property owners and the fire department first. Keep at least 20 feet from buildings and other flammables, attend the fire and keep firefighting equipment ready.",
     review: { kind: "pdf", digest: "4eb46f0971dc70d6f0de66a4a4655c8a4e6dba137c1d1b80fb28a7fd5ac75ca7" },
   },
   {
