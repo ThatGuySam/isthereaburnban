@@ -124,6 +124,16 @@ test("Puget Sound rejects a missing or duplicate zone and unrecognized or confli
   await expect(parsePugetSound(puget.replace("status-text no-ban", "status-text burn-ban-stage-one"), now)).rejects.toThrow("text");
 });
 
+test("King requires one decision and the restriction warning before reporting a lift", async () => {
+  for (const changed of [
+    king.replace("Some restrictions still apply", "Stage 2 Fire Safety Burn Ban"),
+    king.replace("Some restrictions still apply", ""),
+    king + "<p>No outdoor fires until further notice.</p>",
+    king.replace("No Fire Safety", "Stage 1 Fire Safety") + "<p>Stage 2 Fire Safety Burn Ban</p>",
+  ]) await expect(parseKing(changed)).rejects.toThrow("unrecognized");
+  expect((await parseKing())[0].note).toContain("Standing outdoor burning rules still apply");
+});
+
 test("King only reads the current fire-safety block and distinguishes the two stages", async () => {
   expect((await parseKing())[0]).toMatchObject({ status: "unknown", scope: "part" });
   expect((await parseKing(king.replace("No Fire Safety", "Stage 1 Fire Safety")))[0]).toMatchObject({ status: "restricted" });
