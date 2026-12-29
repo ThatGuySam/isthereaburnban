@@ -118,6 +118,20 @@ test("Willamette reads discrete backyard decisions and keeps agricultural guidan
   expect(() => parseWillametteBackyard(changes, captured)).toThrow("unrecognized backyard burning");
 });
 
+test("Willamette rejects contradictory openings and requires a matching weekday", () => {
+  const sunday = new Date("2026-11-22T20:00:00Z");
+  const heading = "Sunday, November 22nd, 2026";
+  const conflict = weekend.replace("</pre>", "➤ Backyard burning inside special control areas: Based on air quality considerations backyard burning is not allowed.</pre>");
+  expect(() => parseWillametteBackyard(conflict, sunday)).toThrow();
+  expect(() => parseWillametteBackyard(weekend + valley, sunday)).toThrow();
+  expect(() => parseWillametteBackyard(weekend.replace(heading, "Monday, November 22nd, 2026"), sunday)).toThrow();
+  const at = (date: string, day: string) =>
+    parseWillametteBackyard(weekend.replace(heading, day), new Date(`${date}T20:00:00Z`));
+  expect(() => at("2027-01-01", "Friday, January 1st, 2027")).toThrow();
+  expect(() => at("2027-02-01", "Monday, February 1st, 2027")).toThrow();
+  expect(at("2027-03-01", "Monday, March 1st, 2027")[0].label).toContain("12:00 p.m.–2:30 p.m.");
+});
+
 test("Willamette reads the winter closure sentence as a ban only inside the dates it names", () => {
   const at = (day, date, text = winterValley) =>
     parseWillametteBackyard(text.replace("Monday, December 28th, 2026", day), new Date(`${date}T20:00:00Z`));
