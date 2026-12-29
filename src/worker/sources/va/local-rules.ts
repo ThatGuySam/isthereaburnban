@@ -518,7 +518,7 @@ const sites: readonly Site[] = [
       digest: "39723573c0c1d4e3d3132e0e0cab06e3ab299f01b1b929739544e23bd150483a" },
     label: "Recreational fires generally require a permit",
     scopeNote: "City of Waynesboro",
-    note: "The Fire Marshal's burn policy requires a permit for covered recreational fires. The policy lists allowed devices and separate rules for outdoor worker warming.",
+    note: "Waynesboro requires permits for residential open burning and covered recreational fires. Apply at least 10 working days ahead. Ceremonial bonfires are limited to 5 by 5 by 5 feet and 3 hours. Keep them more than 50 feet from structures, fences and combustibles unless in an approved fire pit. No covered open burning before 4 p.m. within 300 feet of woods, brush or flammable fields February 15–April 30 and October 15–December 15. Check device exceptions and worker warming rules. Hazardous conditions bar open burning even with a permit.",
   },
   {
     id: "stafford", fips: "51179", scope: "county", stack: "County PDF / recurring rule",
