@@ -127,7 +127,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5612a9798f50af872b0a96af3e802c73fd2f324d1e2134c88a5270707eeb17d6" },
     scopeNote: "City of Rushford Village",
     label: "Permit required for covered open burning",
-    note: "The city's outdoor burning ordinance requires a permit for covered burns. It limits materials and sites, and exempts qualifying contained recreational campfires.",
+    note: "Rushford Village requires a Fire Warden permit and 150 feet from the nearest building for covered vegetation burning. Contained recreational campfires have exceptions to the permit and distance rules. Check for bans first. Someone 18 or older must stay until the fire is out and cold. Burn barrels are prohibited.",
   },
   {
     id: "goodhue-red-wing", areas: ["Goodhue"], scope: "part", stack: "CivicPlus / HTML",

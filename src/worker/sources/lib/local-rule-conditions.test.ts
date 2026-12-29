@@ -89,6 +89,7 @@ const conditions = {
   "mn-big-stone-ortonville-local-rule": ["air quality alert", "25 feet", "3 feet high", "one recreational fire", "adult"],
   "mn-brown-local-rule": ["carryovers", "50 feet", "written permission", "Wind must blow away", "smoldering"],
   "mn-dakota-burnsville-local-rule": ["20 mph", "50 feet", "DNR variance", "each day"],
+  "mn-fillmore-rushford-village-local-rule": ["Fire Warden", "150 feet", "18 or older", "Burn barrels are prohibited"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
