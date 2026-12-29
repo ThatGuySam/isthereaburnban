@@ -124,7 +124,7 @@
   "ia-rule-air-permits": ["2026-11-24T00:00:00.000Z", "449ddad3335165971ffb2679b3894ee6d77dbfa87f48d09827bf90259670d043", "ia/fixtures/rule-air-permits-2026-11-24.html"],
   "ia-rule-ames": ["2026-11-24T00:00:00.000Z", "1ee69345eb193ae0b27853e19d972db50d23c3a1949ad1f686d9be9ff9732b9e", "ia/fixtures/rule-ames-2026-11-24.pdf"],
   "ia-rule-butler": ["2026-11-24T00:00:00.000Z", "cb8ad495d381ca9017762cccbeb36f99a2527fd3dac5b911573b193ad4b526b9", "ia/fixtures/rule-butler-2026-11-24.pdf"],
-  "ia-rule-clinton": ["2026-11-24T00:00:00.000Z", "c1ea68ecbf52211e280d60141e73c24924cb5905c2fc859251d3505e3c141a83", "ia/fixtures/rule-clinton-2026-11-24.pdf"],
+  "ia-rule-clinton": ["2026-11-24T00:00:00.000Z", "a0d2b2d59c87ca87144a9a6e9fb13d6e48ad516a4142cbda6c73e1a6674f88a2", "ia/fixtures/rule-clinton-2026-11-24.pdf"],
   "ia-rule-coralville": ["2026-12-28T00:00:00.000Z", "3c9ed68c64db88f2abf1ec03d0785d14975ed5cb00fcd9389925a9c4f0383ee4", "ia/fixtures/rule-coralville-2026-11-24.html"],
   "ia-rule-davenport": ["2026-11-24T00:00:00.000Z", "de69e14265c9a41e3250318268ebe874376ddd1ec77e271500a95b3516b9aa4c", "ia/fixtures/rule-davenport-2026-11-24.html"],
   "ia-rule-decatur": ["2026-11-24T00:00:00.000Z", "440880a3ee5e7dff791e295ba5a7b8e5324d9c851986552d06e00a6182bf2739", "ia/fixtures/rule-decatur-2026-11-24.pdf"],

@@ -36,7 +36,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://clintoncounty-ia.gov/board_of_supervisors/county_ordinances/",
     scopeNote: "Unincorporated areas and cities without their own open-burning ordinance",
     label: "Advance notice required for covered open burning",
-    note: "Chapter 5-11 requires calling Clinton County Communications before covered landscape, field, ditch and similar burns. Public-property burns need authorization and local fire departments can restrict hazardous burns.",
+    note: "Before covered landscape, field, ditch or similar burns, call Clinton County Communications with the responsible person’s name and phone, exact location, date and time. Public property requires separate prior authorization. An adult must attend until out unless the fire department approves another arrangement. Local departments can prohibit hazardous or nuisance fires.",
     review: { kind: "pdf",
       digest: "f61181915093af488b5cf3cc57b2ac4ee095eec4daf74705b65d332a47a04593" },
   },
