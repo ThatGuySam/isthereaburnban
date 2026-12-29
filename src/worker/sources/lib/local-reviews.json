@@ -39,7 +39,7 @@
   "ar-van-buren-city-permit": ["2026-11-25T00:00:00.000Z", "0a22fcd42b337a546778ad9b2eb065cd516e5ee3a3a42fe9ad81658e0e7ee3c1", "ar/fixtures/van-buren-city-permit-2026-11-24.html"],
   "ar-ward-permission": ["2026-12-27T16:36:35.000Z", "68b2ed0a54733ff4bbc055bdb9603a91a5803fb39583b792ac95300adf12ac01", "ar/fixtures/ward-permission-2026-12-27.html"],
   "az-central-arizona-pile-permits": ["2026-11-26T00:00:00.000Z", "cf074e2d139188c01e38d1d7671829a994377bcac184b18a64262ef1cd26fbb9", "az/fixtures/county/central-arizona-pile-permits.html"],
-  "az-desert-hills-burn-validation": ["2026-11-26T00:00:00.000Z", "68f25c0d401560d1e864708fdd50cc44793ab9f9d01a739f585715598dcf7631", "az/fixtures/county/desert-hills-burn-validation.pdf"],
+  "az-desert-hills-burn-validation": ["2026-11-26T00:00:00.000Z", "8fa0666c80f779026a853cea210570acd1245a31404ab0560b44de969f8d118d", "az/fixtures/county/desert-hills-burn-validation.pdf"],
   "az-douglas-open-burn-permits": ["2026-11-26T00:00:00.000Z", "212c23fcebef359752999fcf9c10b6176ba0d27ab8e82a38e4271b877d79c2aa", "az/fixtures/county/douglas-open-burn-permits.html"],
   "az-duncan-valley-permits": ["2026-11-26T00:00:00.000Z", "a3c67a32711bf0175f6b290aa250041221622e4f8dffa9b58f92e1e9a976bed1", "az/fixtures/county/duncan-valley-permits.html"],
   "az-eagar-open-burn-permits": ["2026-11-26T00:00:00.000Z", "4f65f675ce6dcaa9886a31f36b3f53e8d71f6d8ec2ebb490821850f6a0a94f29", "az/fixtures/county/eagar-open-burn-permits.json"],

@@ -1,0 +1,44 @@
+// @ts-nocheck -- Bun supplies the test module at runtime.
+import { expect, spyOn, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { SOURCES } from "../registry";
+import reviews from "./local-reviews.json";
+
+// The content hash cannot catch an omission in the text the reader sees.
+// Check the conditions in the publisher and reviewed paths at the same time.
+const conditions = {
+  "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
+};
+
+for (const [id, phrases] of Object.entries(conditions)) {
+  test(`${id} retains the permit limits on both paths`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const [reviewedAt, , path] = reviews[id];
+    const bytes = readFileSync(new URL("../" + path, import.meta.url));
+    const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
+    const now = new Date("2026-12-29T21:00:00Z");
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
+    try {
+      const original = await source.fetch({ now });
+      expect(original.fallback).toBeUndefined();
+      fetch.mockImplementation(async () => new Response("Forbidden", { status: 403 }));
+      const held = await source.fetch({ now });
+      expect(held.fallback.reviewedAt).toBe(reviewedAt);
+      for (const { rows } of [original, held]) {
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of rows) {
+          expect(row.status).toBe("restricted");
+          for (const phrase of phrases) expect(row.note).toContain(phrase);
+        }
+      }
+      await expect(source.fetch({ now: new Date(held.fallback.reviewBy) })).rejects.toThrow();
+      for (const text of ["", "<p>Permit requirements replaced</p>"]) {
+        fetch.mockImplementation(async () => new Response(text));
+        await expect(source.fetch({ now })).rejects.toThrow();
+      }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}

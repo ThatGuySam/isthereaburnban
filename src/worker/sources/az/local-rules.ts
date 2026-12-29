@@ -206,7 +206,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://deserthillsfire.com/Site_DHFD/Contact_us__files/Burn%20Permit.pdf",
     scopeNote: "Desert Hills Fire Department jurisdiction in Mohave County",
     label: "District validation required for the permitted burn day",
-    note: "The department requires a permit validated for the specific burn day and a call at the start and end. The permit lists allowed hours and materials. Ask the department for current seasonal dates.",
+    note: "Desert Hills must validate the permit for that day. Hours are 8 a.m. to 3 p.m. Call the department at the start and end. Burn only approved material, one pile at a time, with low wind, constant supervision and pressurized water. Keep open and barrel burns 50 feet from structures and large vegetation, mechanical burners 4 feet away. Seasonal restrictions begin May 1. The form gives an invalid September date, so confirm the end date with the department.",
     review: { kind: "pdf", digest: "9a6ac6f78e7fb1839597ade363051eb33f8624098fdc380580d03e15ddaef34a" },
   },
 ];
