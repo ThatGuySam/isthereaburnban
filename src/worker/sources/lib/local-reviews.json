@@ -580,7 +580,7 @@
   "tn-hendersonville-rule": ["2026-11-24T00:00:00.000Z", "44714046e60851ccfbb792f38a59e77979345648ac772b2300cc75a987db0b69", "tn/fixtures/rule-hendersonville-2026-11-24.html"],
   "tn-jonesborough-rule": ["2026-11-24T00:00:00.000Z", "ddbb85de29b1324c74fe5f24e2229e82a7104fbe4e3b181d6ee3e68d64502fe6", "tn/fixtures/rule-jonesborough-2026-11-24.html"],
   "tn-kingsport-rule": ["2026-11-24T00:00:00.000Z", "e562644c23ad154f1d8eb083269f53fc2c667b63e1f217d1f2883398bfe84912", "tn/fixtures/rule-kingsport-2026-11-24.html"],
-  "tn-knox-rule": ["2026-11-24T00:00:00.000Z", "0bb9dc4982209348bd4ae7b3807efb8863c522079554f76d614b50880fa728bd", "tn/fixtures/rule-knox-2026-11-24.html"],
+  "tn-knox-rule": ["2026-12-29T16:32:25.000Z", "04ce5315a6e431cb88bb2d9c5291975ed23c233762beed35319d25e6b3245c10", "tn/fixtures/rule-knox-2026-11-24.html"],
   "tn-lebanon-rule": ["2026-11-24T00:00:00.000Z", "06549c04e3c45002aa3735f5fb3588f1d4f095ff1c9f2dd77cc7ee2572bc842e", "tn/fixtures/rule-lebanon-2026-11-24.html"],
   "tn-lenoir-city-rule": ["2026-11-24T00:00:00.000Z", "afdd943545936a4de4d924b14d1ab0c6521433f56f4deb2b100a1af0c9038eb9", "tn/fixtures/rule-lenoir-city-2026-11-24.html"],
   "tn-lewisburg-rule": ["2026-11-24T00:00:00.000Z", "23267039bf8986fb3df2a0b3d0c34e81b13a5af2a5f5de8cd6e251295f4d04d7", "tn/fixtures/rule-lewisburg-2026-11-24.pdf"],

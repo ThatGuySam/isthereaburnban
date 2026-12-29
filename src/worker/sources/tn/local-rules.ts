@@ -29,7 +29,7 @@ const rules: readonly LocalRule[] = [
     sourceName: "Knox County Air Quality Management",
     sourceUrl: "https://www.knoxcounty.org/airquality/open_burning.php",
     review: { kind: "html", selector: "#page_content .entry",
-      digest: "62d8eb74cee5812ddf2c6f3cd84b5b47e9ce078dc8039f27b3c343f7d440619a" },
+      digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
     note: "The county limits eligible materials and activities. Land management, fire training and special open burns require county approval. Check the number on the permit for today's status. Knoxville also prohibits burning solid waste, including yard waste.",
   },

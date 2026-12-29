@@ -2341,3 +2341,7 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Rule.** [Rule 407](https://www.airquality.org/ProgramCoordination/Documents/rule407.pdf), section 303, bars burning refuse or yard waste "at any time" north of a line along named roads, and "within the incorporated cities of" Isleton and Galt. Recreational and cooking fires are exempt.
 - **Cities.** Sacramento, Citrus Heights, Folsom and Rancho Cordova are north of the line. That was checked against the district's [zone map](https://www.airquality.org/StationarySources/Documents/Burning%20Zone%20Map.pdf) and Census place boundaries.
 - **Elk Grove.** The line runs along Elk Grove Boulevard, and about half of the city is south of it. The district's [web page](https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)) says "all cities within county boundaries", but the rule and the map don't. The city stays Unsure with the rule shown.
+
+## 2026-12-29 Tennessee: Knox County's reworded button
+
+- **Knox County (`tn-knox-rule`).** The [open burning page](https://www.knoxcounty.org/airquality/open_burning.php) changed one line. "Click here to apply for an open burning permit" is now a button that says "Open Burning Permit Application", with the same link. All other text in the reviewed section matches the November 24 copy word for word, so the label and note stay the same.
