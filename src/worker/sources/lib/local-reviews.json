@@ -267,7 +267,7 @@
   "mn-beltrami-bemidji-local-rule": ["2026-11-25T00:00:00.000Z", "f94b77c119825ac16d2969504731fea775d72ef44d8123caca93fad44286a0a9", "mn/fixtures/rule-beltrami-bemidji-2026-11-24.pdf"],
   "mn-big-stone-ortonville-local-rule": ["2026-11-25T00:00:00.000Z", "0a8eba7557a1727973db805eee4ab618271bf1dc3f58de89a6137b75a439988e", "mn/fixtures/rule-big-stone-ortonville-2026-11-24.pdf"],
   "mn-blue-earth-local-rule": ["2026-11-25T00:00:00.000Z", "da3759f5afe2e215d9bc3ac625c8448929a9404a85902236c801f0df5259e8dd", "mn/fixtures/rule-blue-earth-2026-11-24.html.gz"],
-  "mn-brown-local-rule": ["2026-11-25T00:00:00.000Z", "9aee8ee00ef0c8302ed828f2040e552c1ab70ceb559fceb4664125ffb53c50a3", "mn/fixtures/rule-brown-2026-11-24.pdf"],
+  "mn-brown-local-rule": ["2026-11-25T00:00:00.000Z", "52f101dd2127481be7dbf553751b5493061759b61be86af2e17c39156729356f", "mn/fixtures/rule-brown-2026-11-24.pdf"],
   "mn-carver-chaska-local-rule": ["2026-11-25T00:00:00.000Z", "e3c17df36ce6c12caf31efb7ace2c02821568320c0a33cc57b255ce74f77d17e", "mn/fixtures/rule-carver-chaska-2026-11-24.html.gz"],
   "mn-clay-moorhead-local-rule": ["2026-11-25T00:00:00.000Z", "034cdb2f824420a92a1e1ed0deda0c9fd06118f061e6123f7e6c3da69de5ee4a", "mn/fixtures/rule-clay-moorhead-2026-11-24.html.gz"],
   "mn-cottonwood-windom-local-rule": ["2026-11-25T00:00:00.000Z", "4143b841efdbb270c1dd5953762347e5b27877690bbfb7092a1206fed7ca0e71", "mn/fixtures/rule-cottonwood-windom-2026-11-24.html.gz"],

@@ -61,7 +61,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "8144752aeb531883ec4e5075a7e1c53f2ef4a5b04a4d1a110a1187e353bab778" },
     scopeNote: "Covered open burning in Brown County",
     label: "Daily dispatch notice required for open burning",
-    note: "The county ordinance requires notifying law enforcement dispatch before covered open fires each day, including days when the fire carries over. The general permit covers qualifying wood and vegetation. Recreational fires have separate rules, and cities may impose stricter limits.",
+    note: "Notify law enforcement dispatch before each day of covered burning, including carryovers. Brown County’s general permit covers only qualifying wood and vegetation. Within 50 feet of another person’s residence, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. No flameless smoldering. Check separate city and recreational rules.",
   },
   {
     id: "carver-chaska", areas: ["Carver"], scope: "part", stack: "CivicPlus / HTML",
