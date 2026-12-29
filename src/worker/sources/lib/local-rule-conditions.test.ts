@@ -161,6 +161,7 @@ const conditions = {
   "nd-mandan-open-burning": ["manufacturer instructions", "15 feet", "conflicting metric value", "one- and two-family", "Confirm the required distance"],
   "nh-gorham-permit-rule": ["No burning on red flag days", "no snow cover", "beginning of each year"],
   "nh-hanover-snow-rule": ["less than 6 inches", "after 5 p.m.", "Fire Warden", "steady, soaking rain"],
+  "nh-sullivan-warden-rule": ["100 feet", "Category 2 and 3", "5 p.m.–9 a.m.", "Class 3", "under 5 inches", "suppression equipment"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

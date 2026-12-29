@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     sourceName: "Sullivan Forest Fire Wardens", stack: "GovOffice / reviewed PDF",
     url: "https://townofsullivannh.com/vertical/sites/%7B55112C42-38E1-4306-9104-21AA508BD373%7D/uploads/ANSWERS_-_Fire_Department.pdf",
     label: "Sullivan snow and fire-danger permit limits",
-    note: "The town defines complete snow cover as at least four inches deep for 100 feet in all directions. Category I and II permits are limited to Class 1 and 2 fire-danger days, with some seasonal permits allowing Class 3. Check today's conditions with a town fire warden.",
+    note: "Sullivan defines complete snow cover as 4 inches deep for 100 feet in all directions. Check today’s permit and fire weather limits with a warden. Category 2 and 3 fires are limited to 5 p.m.–9 a.m. Category 1 and 2 permits are for Class 1 and 2 days, with some resident seasonal permits extending to Class 3. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance.",
     review: {
       kind: "pdf", digest: "ef7d9beb3ef0e14088e0443bc374219bd4e38924aa786e86b66ec52d6fa89db3",
     },
