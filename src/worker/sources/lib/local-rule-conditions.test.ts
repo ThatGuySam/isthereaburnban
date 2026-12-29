@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mo-independence-local-rule": ["permit and inspection", "Ceremonial open fires", "manufactured residential"],
   "mo-gallatin-local-rule": ["8 a.m.", "before 8 p.m.", "no fuel after 8 p.m.", "no visible smoke", "20 feet"],
   "mo-bloomfield-local-rule": ["20 feet from buildings, structures and property lines", "capable adult", "temporary mayoral ban"],
   "mn-mcleod-local-rule": ["county restrictions", "50 feet", "occupant’s verbal or written permission"],

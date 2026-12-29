@@ -310,7 +310,7 @@ const rules: readonly LocalRule[] = [
       digest: "cd58ddae32794e998d0b9696d8f021c77b9e953ca1e1f811f3155bdf6bbf1654" },
     label: "Yard-waste burning prohibited",
     scopeNote: "City of Independence",
-    note: "The city prohibits burning yard waste, household waste and specified other materials. Some outdoor cooking, recreational and ceremonial fires are allowed under separate conditions.",
+    note: "Independence prohibits burning household waste, vegetation, yard waste, petroleum products and construction or demolition materials. Qualifying commercially manufactured residential outdoor fireplaces or firepits are permit-exempt. Homemade residential recreational fires need a permit and inspection. Ceremonial open fires and ceremonial cooking pits need a permit.",
   },
   {
     id: "cape-girardeau", fips: ["29031", "29201"], stack: "WordPress / Elementor",
