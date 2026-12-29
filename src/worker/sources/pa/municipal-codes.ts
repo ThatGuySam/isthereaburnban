@@ -141,7 +141,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "44776582", sections: ["44776592"],
     digest: "f287d05987642e16b8d33722bfee842c548660ea2739122594923c5490723600",
     label: "Open fires limited by township ordinance",
-    note: "Kelly Township Code § 7-105 restricts open burning to listed activities. It has specified hours for eligible household materials, requires written permission for certain other fires and separately regulates recreational and ceremonial fires.",
+    note: "Kelly Township § 7-105 limits listed dry materials in covered zones to sunrise–sunset Monday, Wednesday and Friday and sunrise–1 p.m. Saturday (sunset on the last Saturday). Use a vented noncombustible container with wire mesh up to 1/2 inch and supervision by someone 16 or older. Extinguish by closing time. Adult-supervised recreational fires need a metal or masonry enclosure up to 3 feet across, 25 feet from structures and 10 feet from adjoining property lines. Specified exceptions require written permission and county emergency notice. Group ceremonies need fire chief or delegate approval and supervision.",
   },
   {
     id: "milford-borough-burning", county: "Pike", publisher: "Milford Borough",
