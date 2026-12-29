@@ -223,7 +223,7 @@
   "mi-lapeer-city-fire-code": ["2026-11-25T00:00:00.000Z", "f40ee9f6fbb639ce04430eac37c8e39d2443d1bde1dfe1e151319bdb207cf3e1", "mi/fixtures/county-pass/lapeer-city-fire-code.pdf"],
   "mi-lapeer-township-controlled-burning": ["2026-11-26T00:00:00.000Z", "077d08aa8a1dd06b4b5e2d382ae57f406763e1d0ae183b8d4038b6a6f2fbdb4c", "mi/fixtures/local/lapeer-township-controlled-burning.html"],
   "mi-lawton-open-burning": ["2026-11-25T00:00:00.000Z", "820c9cff0172d7333c79fd681db946d6594f3bbdeb0b936e91ca8223abc2c343", "mi/fixtures/county-pass/lawton-open-burning.pdf"],
-  "mi-leland-open-burning": ["2026-11-26T00:00:00.000Z", "8aac19d3b09d602e9cfa07e05be8779bbfe0a9915e1ba1f661c3dec053526cea", "mi/fixtures/local/leland-open-burning.pdf"],
+  "mi-leland-open-burning": ["2026-11-26T00:00:00.000Z", "bebe96e7b8861f7e128567bb68b9920819f9676141847a9661c87b1f573537df", "mi/fixtures/local/leland-open-burning.pdf"],
   "mi-livonia-open-burning": ["2026-11-25T00:00:00.000Z", "3f03ea599205c59c06685b21575f498ab73b49bd2261fda5cd7f0777f021602a", "mi/fixtures/county-pass/livonia-open-burning.html"],
   "mi-looking-glass-open-burning": ["2026-11-25T00:00:00.000Z", "39565bc4a68c62918ab19309a8b5061e37fa7565b39f057b102a9845ea3336bc", "mi/fixtures/county-pass/looking-glass-open-burning.html"],
   "mi-macomb-open-burning": ["2026-11-26T00:00:00.000Z", "fdeb39ddb00866d4af98d76277e998021d556beecdbbf9d3e226483f25910b8f", "mi/fixtures/local/macomb-open-burning.pdf"],

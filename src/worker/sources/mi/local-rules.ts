@@ -281,7 +281,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://cms3.revize.com/revize/leelanaucounty/Documents/Townships/Leland/Services/Ordinances%20Plans%20And%20Policies/201001_open_burning_ordinance.pdf",
     officialUrl: "https://lelandfiredept.org/open-burning/",
     label: "Permit required for covered vegetation burning",
-    note: "Leland Township Ordinance 201001 requires a local fire permit for covered vegetation burning, subject to exceptions including continuous snow cover and qualifying campfires. Check the township and Michigan DNR before burning.",
+    note: "Leland Township generally requires a permit to burn vegetation. Confirm any exception for campfires or when the ground is snow covered. The governor’s applicable burn bans still stop vegetation fires. Keep more than 25 feet from combustibles, window openings and exits unless the fire chief authorizes otherwise. Someone 18 or older must supervise until cold. Check township and DNR rules.",
     review: { kind: "pdf", digest: "0daf99647b332b7fc4a2f6e5bf8b09888293222709424ac27700856a65cc0435" },
   },
   {
