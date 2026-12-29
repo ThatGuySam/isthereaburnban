@@ -86,6 +86,7 @@ const conditions = {
   "mi-vassar-daily-burn-permit": ["forecast", "11 mph", "by dusk", "water at hand", "brush and leaves"],
   "mi-warren-burning-ordinance": ["1 a.m. to 11 a.m.", "seasoned firewood", "spark arrestor", "over 18", "Bonfires require a permit"],
   "mn-anoka-nowthen-local-rule": ["3 by 3 feet", "3 inches", "10 mph", "one pile", "3 days", "both DNR"],
+  "mn-big-stone-ortonville-local-rule": ["air quality alert", "25 feet", "3 feet high", "one recreational fire", "adult"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

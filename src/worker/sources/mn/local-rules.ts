@@ -42,7 +42,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a8229213967b604c6ccb7a7ca6eeb6eca92fcc07b43bc0816453fc3f6ea7d081" },
     scopeNote: "City of Ortonville",
     label: "City permit required for covered open burning",
-    note: "Ortonville Code sections 94.62 through 94.69 require a permit for covered open burns and limit the purposes for which permits may be issued. Qualifying recreational fires have separate rules.",
+    note: "Ortonville requires permits for covered open burns and issues them only for listed purposes. Before starting, confirm there is no burn ban or air quality alert. Stay until the fire is out. The recreational exception requires a compliant site no more than 3 feet across, at least 25 feet from structures. Limit the fire to 3 feet high, use dry clean wood and have an adult attend. Only one recreational fire per property at a time.",
   },
   {
     id: "blue-earth", areas: ["Blue Earth"], scope: "part", stack: "CivicPlus / HTML",
