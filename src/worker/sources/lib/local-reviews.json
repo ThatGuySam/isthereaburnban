@@ -216,7 +216,7 @@
   "mi-ionia-open-burning": ["2026-11-26T00:00:00.000Z", "d36363c0d3a06107c685523543702073a96a80facafcfdbd570eea9df99bcd81", "mi/fixtures/local/ionia-open-burning.html"],
   "mi-iron-mountain-open-burning": ["2026-11-26T00:00:00.000Z", "da74c90dcbaedaf57cc4b5b37d8e5eac04035db39e0ce4bc3da77ebfe8899061", "mi/fixtures/local/iron-mountain-open-burning.html"],
   "mi-irving-daily-permits": ["2026-11-26T00:00:00.000Z", "39ccbf1ef3557823c1b6d0fa86c324d3d60b262347e283eb07f90d1ce09d2e4d", "mi/fixtures/local/irving-daily-permits.html"],
-  "mi-ishpeming-open-burning": ["2026-11-25T00:00:00.000Z", "407bf2175ffde06dc2aea7c204d8d95ee061b862568849f00d7e0e993641575f", "mi/fixtures/county-pass/ishpeming-open-burning.pdf"],
+  "mi-ishpeming-open-burning": ["2026-11-25T00:00:00.000Z", "bddc954d0ec7a12e8e4a895e7aeb70209ed10779af3614ae89868d7eb5db7558", "mi/fixtures/county-pass/ishpeming-open-burning.pdf"],
   "mi-isle-royale-fire-rings": ["2026-11-25T00:00:00.000Z", "64b84e4b25357f6509795f80dae7e78382ae34cb10b6eb70fd09b764576c160c", "mi/fixtures/county-pass/isle-royale-fire-rings.html"],
   "mi-ithaca-open-burning": ["2026-11-26T00:00:00.000Z", "c62af00838c5b9f089e32f631f4f6e8b496c5581d9a8d84de42ba895d1b6e2a4", "mi/fixtures/local/ithaca-open-burning.pdf"],
   "mi-kalamazoo-leaf-brush": ["2026-11-26T00:00:00.000Z", "95d3807950cf66384aa205ac2016eee52265ceedc14d2265a74bc7578a259910", "mi/fixtures/local/kalamazoo-leaf-brush.html"],

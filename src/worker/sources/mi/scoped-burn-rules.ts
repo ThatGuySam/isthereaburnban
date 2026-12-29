@@ -278,7 +278,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://ishpemingcity.org/?wpfb_dl=419",
     officialUrl: "https://ishpemingcity.org/departments/fire-department/open-burning-ordinance/",
     label: "Open burning generally requires a permit",
-    note: "Ishpeming Ordinance 4-1100 generally requires a fire chief permit for open burning and prohibits open burning of refuse and use of burn barrels. Qualifying campfires, enclosed fire pits and cooking have exceptions.",
+    note: "Ishpeming generally requires a fire chief permit for open burning and prohibits burning refuse or using burn barrels. Exceptions cover campfires in designated campground receptacles, small enclosed fire pits or fireplaces, and barbecues solely for food preparation. The chief may order even these fires out for safety or during local or state bans.",
     review: { kind: "pdf", digest: "f821c52be60b1ae5c742d32cfe713f980ca64df7a4fc0cc877f24bf99e1966f0" },
   },
   {
