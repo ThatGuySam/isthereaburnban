@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-colby-burn-permit": ["one-time permit", "compliant campfires are permit-exempt", "suspend existing permits"],
   "wi-baraboo-burning-rule": ["City Clerk", "at least 7 calendar days", "5.09(2)"],
   "wa-wahkiakum-burn-notice": ["call the Wahkiakum County Sheriff’s Office", "give your address", "daily burn site list"],
   "wa-snohomish-residential-permits": ["requires a permit", "inside a fire protection district", "outside both urban growth areas"],

@@ -51,7 +51,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Colby", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/36552319#37185031",
     label: "Burn permit required for covered open burning",
-    note: "Colby Code §§207-7 and 207-10 require a permit from Central Fire and EMS for covered open burning, including vegetative debris. Compliant campfires are exempt.",
+    note: "Colby Code §§207-7 and 207-10 require a Central Fire and EMS District permit for covered open burning. Get a one-time permit before burning leaves, brush, clean wood or other vegetative debris. Under this rule, compliant campfires are permit-exempt. Weather moratoriums can stop open burning and suspend existing permits.",
     review: { kind: "html", selector: "[id=\"37185031_content\"]",
       digest: "b9b8f7a5915b58d3320315378925d142eaf76c56eeb82264527d4b4347a1bd86" },
   },
