@@ -312,7 +312,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/11741351",
     officialUrl: "https://ecode360.com/11741351#11741352",
     label: "Rensselaer restricts open burning",
-    note: "City code Chapter 132 requires compliance with local open-burning approval and setback provisions. Covered burning is subject to any applicable air-quality authorization.",
+    note: "Open burning needs local approval and any required air and water quality authorization. Stay at least 50 feet from structures unless a code exception applies. The listed minimums are 15 feet for approved containers and 25 feet for piles up to 3 feet across and 2 feet high. Bonfires and recreational fires must stay at least 25 feet from structures and combustibles unless contained in a barbecue pit. Attend until extinguished with firefighting equipment ready.",
     review: { kind: "html-ecode360", sections: ["11741352", "11741353"],
       digest: "9523b34da8384b58b4b1cd2588b184af60231430be71de895e326ff0e8b46a0b" },
   },

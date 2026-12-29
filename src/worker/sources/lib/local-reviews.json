@@ -481,7 +481,7 @@
   "ny-owego-permits": ["2026-11-26T00:00:00.000Z", "a809b533d3c75b43ebf242dd2a39785b76bfedc5b46ebddd95105ac56393efe3", "ny/fixtures/county-pass/owego-permits.html"],
   "ny-penn-yan-burning": ["2026-11-26T00:00:00.000Z", "a4fa4ecf1cf0477d03005c2ecfeb58fe0c9b3fe4a47adeed458746057a9d4445", "ny/fixtures/county-pass/penn-yan-burning.html"],
   "ny-poughkeepsie-open-fires": ["2026-11-26T00:00:00.000Z", "90cac2d7104a56ac418c1f7220b906a8fec590de34d5f32d5392e47cb2546d53", "ny/fixtures/county-pass/poughkeepsie-open-fires.html"],
-  "ny-rensselaer-burning": ["2026-11-26T00:00:00.000Z", "ffd007feff738cb5351e8d488eb4b9db848dc7f05a77ef9056290fad88c014a3", "ny/fixtures/county-pass/rensselaer-burning.html"],
+  "ny-rensselaer-burning": ["2026-11-26T00:00:00.000Z", "a779baef60e0a5b966b63f835fa7e71396ad4bf5fdd06344240066f11bf70e08", "ny/fixtures/county-pass/rensselaer-burning.html"],
   "ny-seneca-falls-burning": ["2026-11-26T00:00:00.000Z", "83b51645ea5b0585c9e7ac8d94cf86d5fc5dc716a0c19efd9f0deb6c2f1c9324", "ny/fixtures/county-pass/seneca-falls-burning.html"],
   "ny-syracuse-burning": ["2026-11-26T00:00:00.000Z", "da451222f6b01b5cc04f9bc702676ed9336b30437a1e013ae9e4635b14c95385", "ny/fixtures/county-pass/syracuse-burning.html"],
   "ny-warwick-controlled-burns": ["2026-11-26T00:00:00.000Z", "f163c3377f87babf37bfc91ff1eaa27e7e08a97cbfd1563973576db494f28522", "ny/fixtures/county-pass/warwick-controlled-burns.html"],

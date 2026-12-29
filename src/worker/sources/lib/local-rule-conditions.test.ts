@@ -192,6 +192,7 @@ const conditions = {
   "ny-niskayuna-burning": ["No burn barrels", "25 feet", "1 foot above", "seasoned firewood", "Extinguish immediately", "nuisance smoke complaint"],
   "ny-olean-recreational": ["15 feet", "3 feet in diameter", "2 feet high", "over 18", "Add nothing after 10 p.m."],
   "ny-penn-yan-burning": ["pit built to prevent spread", "3 feet above the fuel", "4 feet across", "DEC regulations"],
+  "ny-rensselaer-burning": ["50 feet", "15 feet for approved containers", "25 feet for piles", "barbecue pit", "Attend until extinguished"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
