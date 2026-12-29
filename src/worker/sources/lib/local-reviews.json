@@ -365,7 +365,7 @@
   "mo-warrensburg-local-rule": ["2026-11-24T00:00:00.000Z", "e3f3a932774a5da815adef9844c30d565f03a6b86e2652e58f38dc61b8b3ae93", "mo/fixtures/rule-warrensburg-2026-11-24.html"],
   "mo-warrenton-local-rule": ["2026-11-24T00:00:00.000Z", "b099da0065a1ad079d3c051fc9232cbcf805ca2157ce211f66040df1589182c6", "mo/fixtures/rule-warrenton-2026-11-24.html"],
   "ms-madison-permit": ["2026-12-27T15:45:06.000Z", "13fab4c7e1a147c0fb190caadbdf16d656083b46426f19d9c732f13d922c079a", "ms/fixtures/madison-permit-2026-12-27.html"],
-  "mt-deq-winter-open-burning": ["2026-12-15T00:00:00.000Z", "57f355bed0e9b4a8eca467e4004365ca3111bcc203421fc11e3e1452f3da5169", "mt/fixtures/deq-burning-2026-12-15.html"],
+  "mt-deq-winter-open-burning": ["2026-12-15T00:00:00.000Z", "0617582e693081ab49fc3bd8638a01e481b4977958b72dde0e3a6e372a3b3803", "mt/fixtures/deq-burning-2026-12-15.html"],
   "mt-rule-bighorn-permit": ["2026-11-26T00:00:00.000Z", "92f24ee62fa738340c29c046e22010e2d5638bb7ff110e28de75d1766a3c975d", "mt/fixtures/rule-bighorn-permit-2026-11-26.pdf"],
   "mt-rule-blaine-permit": ["2026-11-26T00:00:00.000Z", "b126f1c3eecdfb5b82d854a73b31d16cf349d2ce4149306754fced94923d341d", "mt/fixtures/rule-blaine-permit-2026-11-26.html"],
   "mt-rule-cascade-great-falls": ["2026-11-26T00:00:00.000Z", "13d3057881bb1cbc0f2e928a8ceb37171a98ecb9bf4b1703f9175973a188d5ad", "mt/fixtures/rule-cascade-great-falls-2026-11-26.html"],
