@@ -545,7 +545,7 @@
   "pa-warren-city-burning": ["2026-11-25T00:00:00.000Z", "8ba7d4ff6f16865888db7e271745c9b9acd4da1bcb188e2bd3c3f8be295d8866", "pa/fixtures/local/warren-city-burning.html"],
   "pa-wellsboro-burning": ["2026-11-25T00:00:00.000Z", "a78eba4ccd9f99c3fb26e6da99f60643ad49a292bb9d75e87465f244fddf9349", "pa/fixtures/local/wellsboro-burning.html"],
   "pa-west-kittanning-burning": ["2026-11-25T00:00:00.000Z", "4b45ce51f6a53df97eccd4ffe643f3cf88abad075363d74bbd222ae923330c23", "pa/fixtures/local/west-kittanning-burning.html"],
-  "sc-beaufort-permit": ["2026-12-27T16:36:37.000Z", "7dfbb6330939fd344424523e940641331cb7c9ac8e6dad501c9d9aa3e927581b", "sc/fixtures/beaufort-permit-2026-12-27.html"],
+  "sc-beaufort-permit": ["2026-12-27T16:36:37.000Z", "dcfb16a83b9bb8c1014f0dbdc241510648cf6e777b044000c7f76f77d36ff7f3", "sc/fixtures/beaufort-permit-2026-12-27.html"],
   "sd-beadle-notification": ["2026-11-26T00:00:00.000Z", "b35843355c272b59163ff4d2a865a69fdccfd9fabb2ef21ccdcde9ffe1da25e3", "sd/fixtures/county-pass/beadle-notification.html"],
   "sd-brookings-city-controlled-burn": ["2026-11-26T00:00:00.000Z", "ecab0e1f149e33d2cba9c9c9ac63bd8bac5fd62182557129ee95287e85c279d7", "sd/fixtures/county-pass/brookings-city-controlled-burn.html"],
   "sd-brown-controlled-burn": ["2026-11-26T00:00:00.000Z", "81e590f4324d676133b51ee2b16e9faa8c1003d223d6ec849e4b38fe2b631c5a", "sd/fixtures/county-pass/brown-controlled-burn.pdf"],
