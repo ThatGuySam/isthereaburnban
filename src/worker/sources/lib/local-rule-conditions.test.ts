@@ -169,6 +169,7 @@ const conditions = {
   "ny-attica-burning": ["grills used for cooking", "permanent masonry fireplace with a chimney", "nonprofit barbecues and roasts"],
   "ny-canajoharie-burning": ["weather moratorium", "suspend permits already issued", "Violations void the permit", "outdoor campfire"],
   "ny-canastota-burning": ["12 months", "state bans", "written owner permission", "3 feet wide and high", "25 feet", "2 feet from property lines", "15 feet"],
+  "ny-corning-burning": ["7 a.m.–11 p.m.", "10 feet clear", "posted prohibitions", "bonfires", "spark arrestor", "attend until out"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

@@ -371,7 +371,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/33577452",
     officialUrl: "https://ecode360.com/33577452#33577437",
     label: "Corning prohibits most open burning",
-    note: "City code Chapter 145 prohibits open burning, burn barrels and rubbish fires except as specified. Residential recreational fires may qualify under the city’s fuel, size, placement and safety conditions.",
+    note: "The code prohibits burn barrels except as specified. No bonfires or yard waste fires. Check for posted prohibitions. Qualifying residential recreational fires are limited to 7 a.m.–11 p.m. Use only natural, seasoned, dry firewood and a small amount of paper to ignite it. Use a manufactured noncombustible freestanding portable fireplace or fire pit with a screen, lid or spark arrestor. Keep at least 10 feet clear of structures and combustibles, attend until out and have extinguishing equipment ready. No burning in hazardous weather or when smoke causes a nuisance.",
     review: { kind: "html-ecode360", sections: ["33577437", "33577438", "33577447"],
       digest: "edc0a18a93c3de07af10b0f362d7e79f7fdf94f2c81c5d9e8326ae8a57fe3cd4" },
   },
