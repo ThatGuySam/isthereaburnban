@@ -145,7 +145,7 @@
   "id-ammon-permits": ["2026-11-26T00:00:00.000Z", "d772e034848e1173c566e24d6c514c27d30f9501049e286feae32b4c4ec54189", "id/fixtures/id-ammon-permits-2026-11-26.html.gz"],
   "id-arco-permits": ["2026-11-26T00:00:00.000Z", "b5f7da1b851d4e7ee5bed945775a56433da8c23585966d2f41e98b9f92fb27b9", "id/fixtures/id-arco-permits-2026-11-26.pdf"],
   "id-blackfoot-registration": ["2026-11-26T00:00:00.000Z", "7583672a5f37a9e57652a90f6c11bf2d5762f990934e9641763bb53165a37ab5", "id/fixtures/id-blackfoot-registration-2026-11-26.html.gz"],
-  "id-boise-city": ["2026-11-26T00:00:00.000Z", "7431c9b65e07aceb909c48d42152a22b75db98e3c23a72bc01aaf3b9e194d3a5", "id/fixtures/id-boise-city-2026-11-26.pdf"],
+  "id-boise-city": ["2026-11-26T00:00:00.000Z", "2f62f28d90544095e3e95bde9684fca0b1ef2e2d1cc4938b29473f6f4b8c5007", "id/fixtures/id-boise-city-2026-11-26.pdf"],
   "id-cascade-winter-permits": ["2026-11-26T00:00:00.000Z", "97c9af32a7b80f7070d7f1b1c223e498694a2340e8536474a23f576bdcb9243b", "id/fixtures/id-cascade-winter-permits-2026-11-26.html.gz"],
   "id-central-fire-registration": ["2026-11-26T00:00:00.000Z", "23fb01ef0e45e31cbe889b2d467bc008e1b62803924e22c73327c7c4990c5d86", "id/fixtures/id-central-fire-registration-2026-11-26.html.gz"],
   "id-fort-hall-fire-notice": ["2026-11-26T00:00:00.000Z", "d0e1c72046154bb49c6e438f9e2b9d65067b725397ca3cfee3dfba31e5bc33e5", "id/fixtures/id-fort-hall-fire-notice-2026-11-26.pdf"],

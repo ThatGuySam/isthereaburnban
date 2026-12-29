@@ -46,6 +46,7 @@ const conditions = {
   "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
   "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
   "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
+  "id-boise-city": ["60 or higher", "even with a permit", "25 feet", "15 feet", "IR1"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

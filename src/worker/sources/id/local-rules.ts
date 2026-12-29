@@ -18,7 +18,7 @@ const rules: readonly Rule[] = [
     sourceName: "Boise Fire Department", stack: "Official fire regulations PDF",
     sourceUrl: "https://www.cityofboise.org/media/19124/openburningregulations.pdf",
     label: "Most open burning prohibited in Boise",
-    note: "Boise generally prohibits open burning and requires permits for certain vegetation burns and bonfires. Qualified recreational fires have separate requirements and are further limited in the foothills.",
+    note: "Boise prohibits all open burning, even with a permit, at an Idaho DEQ air quality index of 60 or higher for any pollutant. Certain vegetation burns and bonfires require permits. Outside restricted areas, recreational fires require firewood only, at most 3 feet across and 2 feet high. Keep 25 feet from structures and combustibles, 15 feet for approved containers. Attend until out. IR1 foothills generally require written fire marshal permission.",
     review: { kind: "pdf",
       digest: "37303c86aa8145808edf41256d59631ad05b1c07ecb7c9a09043fcd0f7e4ffd7" },
   },
