@@ -481,7 +481,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Prairie du Chien", stack: "GovOffice / ordinance PDF",
     sourceUrl: "https://cityofpdc.com/vertical/sites/%7B2B4E3FAC-3791-4F66-96C1-96E5F2FDBF40%7D/uploads/ORDINANCE_2023-09_REPEALING_AND_RECREATING_Chapter_5_%28FIRE_DEPARTMENT%29.pdf",
     label: "Permit required for covered open burning",
-    note: "Prairie du Chien Code §5.15 generally requires a Fire Chief permit for covered open burning. Qualifying recreational fires are exempt from the permit.",
+    note: "Prairie du Chien generally requires a Fire Chief permit for open burning. Permit-exempt recreational fires require an enclosure that contains flames and embers, wood or charcoal only, a fire area up to 36 inches across and flames up to 4 feet high. Keep at least 15 feet from structures, with constant adult supervision and extinguishing equipment ready. A Fire Chief burn ban voids existing permits and stops covered burning.",
     review: { kind: "pdf", digest: "0268c8b174d3f000caa7e379720fb798dd8a63472115efe03ae5e6647e0c73c6" },
   },
   {
