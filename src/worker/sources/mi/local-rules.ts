@@ -326,7 +326,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://www.macomb-mi.gov/DocumentCenter/View/493/Outside-Burning-Ordinance-Chapter-6-Article-1-ADA-UPDATED?bidId=",
     officialUrl: "https://www.macomb-mi.gov/196/Burn-Permits",
     label: "Open-burning permits and material limits",
-    note: "Macomb Township Code §6-1 requires a permit for covered open burning, limits it to daylight and approved materials, and generally prohibits it in subdivisions and certain multiunit developments. Check the township’s exceptions and call-before-burning instructions.",
+    note: "Macomb Township generally prohibits open burning in platted subdivisions, site and attached condos, apartments and mobile home parks. For covered burns, get a permit and verify call instructions. Burn only logs, brush, stumps or branches in daylight, at least 100 feet from structures. No leaves or grass. Limit the burn area to 5 by 5 feet unless the permit says otherwise. Qualifying enclosed devices have separate rules, including at least 15 feet from structures.",
     review: { kind: "pdf", digest: "edb2fcd250d419e2ebf43e10cf489dc0b697e4a2d5986817a3d214362d8a5089" },
   },
   {
