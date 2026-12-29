@@ -219,6 +219,7 @@ const conditions = {
   "pa-honesdale-burning": ["strong winds", "put all fires out", "30 feet", "2-foot height", "screen", "15-foot clearance"],
   "pa-kelly-township-burning": ["sunrise–1 p.m.", "last Saturday", "1/2 inch", "16 or older", "25 feet", "10 feet"],
   "pa-lewistown-burning": ["15 feet", "inspection", "prohibit use in hazardous weather", "fire department supervision"],
+  "pa-mahoning-montour-burning": ["public grounds", "excluding holidays", "cooking only", "wood or charcoal", "adult supervision"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

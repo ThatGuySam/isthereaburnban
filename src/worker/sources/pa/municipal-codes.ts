@@ -85,7 +85,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "12423811", sections: ["7260569", "7260586", "7260590"],
     digest: "e4e52ff67e585074974b123f5628d236e174f88744f4e75b2e07d3e1c6380586",
     label: "Outdoor burning limited by township ordinance",
-    note: "Mahoning Township Code §§ 104-3, 104-6 and 104-8 restrict open refuse fires and list prohibited materials. The ordinance lists limited exceptions and restricts covered outdoor fires to 7 a.m. to 4 p.m. on Tuesdays, Thursdays and Saturdays, excluding holidays.",
+    note: "Mahoning Township, Montour County, bars fires on streets, sidewalks, alleys and public grounds. Other outdoor fires are limited to 7 a.m. to 4 p.m. Tuesday, Thursday and Saturday, excluding holidays. Open refuse and salvage fires are generally prohibited. No garbage, offal, tires, rubber or plastics. Small campfires are for cooking only, using wood or charcoal in a nonflammable enclosed ring with constant adult supervision. Put them out immediately after use.",
   },
   {
     id: "sunbury-burning", county: "Northumberland", publisher: "City of Sunbury",
