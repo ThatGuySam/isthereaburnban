@@ -414,7 +414,7 @@ const sites: readonly Site[] = [
       digest: "0c9eb8434d9bd44b25e49555f018b19352deb5ef5f8c047e38a025fdd9de9476" },
     label: "Leaves and debris burning restricted",
     scopeNote: "City of Lexington",
-    note: "The city generally prohibits fires of leaves, trash and other combustible matter. City Code chapter 190 gives exceptions for approved incinerators and City Council permits.",
+    note: "Lexington generally prohibits burning leaves, trash and other combustible material. Under City Code chapter 190, the approved incinerator exception requires private premises, an attendant and at least 75 feet from any building. City Council permits apply only for the designated time and under the City Manager’s safeguards.",
   },
   {
     id: "staunton", fips: "51790", scope: "part", stack: "eCode360 / recurring rule",
