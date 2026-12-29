@@ -83,6 +83,7 @@ const conditions = {
   "mi-manistee-debris-burning": ["City Manager", "Public Safety Director", "solid waste", "prohibited"],
   "mi-port-huron-township-burning": ["expire March 1", "before sunset", "1,400 feet", "1,000 feet", "school in session"],
   "mi-sherman-huron-permits": ["day you call", "midnight on day three", "building materials", "high winds"],
+  "mi-vassar-daily-burn-permit": ["forecast", "11 mph", "by dusk", "water at hand", "brush and leaves"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

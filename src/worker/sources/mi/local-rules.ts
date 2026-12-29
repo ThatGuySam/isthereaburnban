@@ -492,7 +492,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / HTML", sourceName: "City of Vassar",
     sourceUrl: "https://www.cityofvassar.org/353/Obtaining-a-Daily-Burn-Permit",
     label: "Daily permit limits for covered burns",
-    note: "Vassar limits its daily permits to brush and leaves in designated areas and sets wind and dusk limits. The city lists a snow-cover exception and publishes a separate annual burn-pit permit procedure.",
+    note: "Vassar issues daily permits only in mapped areas for brush and leaves when forecast winds do not exceed 11 mph. Stay with the fire, keep water at hand and extinguish it by dusk. Confirm the snow-cover permit exception and separate annual burn-pit procedure with the city.",
     review: { kind: "html", selector: ".widgetList .widgetBody ul.list", startsWith: "Permits can only be issued for areas shown on the map below",
       digest: "ad624e0e41a73d45cea89dd6d5c2fa2b1042ecdaa0560c8fdcb8305f75de9ee3" },
   },
