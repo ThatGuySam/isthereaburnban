@@ -11,7 +11,10 @@ type MichiganLocalRule = LocalCalendarRule & {
   officialUrl?: string;
   review: LocalCalendarEvidence;
   zone?: string;
+  additionalRules?: readonly LocalCalendarRule[];
 };
+
+const dewittCampfires = "Cooking and campfires require adult supervision and clean firewood. Limit them to 4 feet across and 3 feet high. Check the 25-foot siting rule. No fires in winds over 10 mph or from midnight to 6 a.m.";
 
 const rules: readonly MichiganLocalRule[] = [
   {
@@ -109,8 +112,14 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / Elementor HTML", sourceName: "City of DeWitt Fire Department",
     sourceUrl: "https://dewittmi.gov/fire-department/",
     label: "Summer open-burning restriction",
-    note: "DeWitt closes the covered outdoor burning permit exception from June through August. Qualifying recreational fires follow separate rules.",
-    seasons: [["06-01","08-31"]],
+    note: "DeWitt prohibits open burning of brush, branches, logs and firewood from June through August. " + dewittCampfires,
+    seasons: [["06-01", "08-31"]],
+    additionalRules: [{
+      scopeNote: "City of DeWitt",
+      label: "DeWitt open-burning permit and campfire limits",
+      note: "DeWitt’s open-burning rule covers parcels with a home and at least two acres. Get a city permit, valid for 14 days. Burn only material from that property. Keep water ready and piles no more than 5 feet high and 10 feet wide. " + dewittCampfires,
+      seasons: [["09-01", "05-31"]],
+    }],
     review: { kind: "html", selector: ".elementor-element-b45d3f4 .elementor-widget-container",
       digest: "18fcc03aa551bc1cecf8a0af45ddcb456007f5c15167e633b53fa5d45896631c" },
   },
@@ -516,7 +525,7 @@ const rules: readonly MichiganLocalRule[] = [
 ];
 
 export const miLocalRules = rules.map(({
-  id, counties, stack, sourceName, sourceUrl, officialUrl, review, zone = US_ZONES.Eastern, ...rule
+  id, counties, stack, sourceName, sourceUrl, officialUrl, review, additionalRules, zone = US_ZONES.Eastern, ...rule
 }, index) => {
   const areas = counties.map((name) => {
     const match = countyByName("MI", name);
@@ -526,7 +535,7 @@ export const miLocalRules = rules.map(({
   const { source, parse } = reviewedLocalCalendar({
     publisher: { id: `mi-${id}`, state: "MI", scope: "part", stack, sourceName, sourceUrl, officialUrl: officialUrl ?? sourceUrl },
     counties: areas,
-    rule,
+    rule, additionalRules,
     review,
     zone,
     hour: 5 + index % 14,

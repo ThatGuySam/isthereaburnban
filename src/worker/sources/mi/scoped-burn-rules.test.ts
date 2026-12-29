@@ -22,6 +22,30 @@ const reviewed = miScopedBurnRules.map((entry) => {
   return { ...entry, bytes, response, run: () => entry.parse(response(), now) };
 });
 
+test("DeWitt keeps its permit limits through winter and switches at local midnight", async () => {
+  const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-dewitt-summer-open-burning");
+  const html = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).text();
+  for (const [at, closed] of [
+    ["2027-01-01T17:00Z", false], ["2027-02-01T17:00Z", false], ["2027-03-01T17:00Z", false],
+    ["2027-06-01T03:59Z", false], ["2027-06-01T04:00Z", true],
+    ["2027-09-01T03:59Z", true], ["2027-09-01T04:00Z", false],
+  ]) {
+    const now = new Date(at);
+    const rows = await parse(new Response(html), now);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: now.toISOString() }], now);
+    const answer = statusFor(snapshot, "26037", +now);
+    expect(answer).toMatchObject({ status: "restricted", scopeNote: "City of DeWitt" });
+    expect(answer.note).toContain(closed ? "June through August" : "14 days");
+    expect(answer.note).toContain("10 mph");
+    expect(answer.note).toContain("midnight to 6 a.m.");
+  }
+  const changed = html.replace("14 days", "7 days");
+  expect(changed).not.toBe(html);
+  for (const text of [changed, "", "<p>Unavailable</p>"]) {
+    await expect(parse(new Response(text), new Date("2027-01-01T17:00Z"))).rejects.toThrow();
+  }
+});
+
 test("Clark Township does not carry last year's permit into a new calendar year", async () => {
   const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-clark-open-burning");
   const pdf = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).arrayBuffer();
