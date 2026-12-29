@@ -330,7 +330,7 @@ const rules: readonly Rule[] = [
     sourceName: "Appleton Fire Department", stack: "ASP.NET WebForms / HTML",
     sourceUrl: "https://applications.appleton.org/departments/fire/onlinepermits/firepermit.aspx",
     label: "Outdoor fireplace permit required",
-    note: "Appleton Code §6-12 generally requires an outdoor fireplace permit. The fire department lists exceptions for natural gas, propane and charcoal.",
+    note: "Appleton generally requires an outdoor fireplace permit under §6-12. Obtain Fire Chief or designee approval and an inspection of both the appliance and the site before burning. Nuisance complaints can cost you the permit. Natural gas, propane and charcoal fires are exempt from this permit requirement.",
     review: { kind: "html", selector: "#header-e7a", startsWith: "Section 6-12 of the City of Appleton",
       digest: "d5870895a245c5f1c441f4f90c491a98014695adc953b03cfdb6b779be29f345" },
   },

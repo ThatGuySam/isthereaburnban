@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-appleton-fireplace-permit": ["inspection of both the appliance and the site", "approval", "Nuisance complaints"],
   "ny-newark-burning": ["Planned Unit Development", "3 feet across", "150 feet", "outside the development", "supervision"],
   "wa-yakima-residential-burning": ["any stage of burn ban", "within 50 feet", "urban growth areas", "Daylight only"],
   "wa-spokane-land-clearing": ["residential project", "forest fire hazard", "confirm that classification", "Parcel size alone"],

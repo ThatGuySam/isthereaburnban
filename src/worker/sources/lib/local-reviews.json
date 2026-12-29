@@ -697,7 +697,7 @@
   "wa-whitman-pullman-yard-waste": ["2026-11-26T00:00:00.000Z", "9561d249d7c6c5bad777c14d8d3d50b357025bd3982e7d8ad17dafc9f53484ad", "wa/fixtures/local-rules/whitman-pullman-yard-waste.pdf"],
   "wa-yakima-residential-burning": ["2026-11-26T00:00:00.000Z", "ecbefefb7a2e5df68343a564061ef3c52a850995c492bae69c6f6be0de63e9d7", "wa/fixtures/local-rules/yakima-residential-burning.pdf"],
   "wa-yakima-summer": ["2026-11-26T00:00:00.000Z", "3f59dba69b26d829f07d3b70f3f4eb64a9e0f6b63149951044eae1c65bff8f55", "wa/fixtures/local-rules/yakima-summer.pdf"],
-  "wi-appleton-fireplace-permit": ["2026-11-25T00:00:00.000Z", "9bc023c9cd1642ee99cfa0071949591f4deec016024c1cd2287d03f7cb9768cc", "wi/fixtures/local/appleton-fireplace-permit.html"],
+  "wi-appleton-fireplace-permit": ["2026-11-25T00:00:00.000Z", "d0fad75a3d8b9822fa6e2dc4b38fda078b6a642aae650f3d254d643f1a122d38", "wi/fixtures/local/appleton-fireplace-permit.html"],
   "wi-ashland-city-burn-permit": ["2026-11-25T00:00:00.000Z", "b697203496aa2d1887111285c80e0ee58011d736598b2ab46ede3e247769bbdf", "wi/fixtures/local/ashland-city-burn-permit.pdf"],
   "wi-baraboo-burning-rule": ["2026-11-25T00:00:00.000Z", "a48087453c93482771dfb15d44574e9dc84bbfbf7f232f706c9ed8656e428ad3", "wi/fixtures/local/baraboo-burning-rule.html"],
   "wi-bayfield-city-ordinance": ["2026-11-25T00:00:00.000Z", "c870c80bfe0c2912810df28930968abb5a6a211b8218ef49692a4813029840b6", "wi/fixtures/local/bayfield-city-ordinance.html"],
