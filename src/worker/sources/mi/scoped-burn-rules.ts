@@ -268,7 +268,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://www.cityofwarren.org/wp-content/uploads/2025/04/ordinance-80-788-open-burning.pdf",
     officialUrl: "https://www.cityofwarren.org/departments/fire-department/",
     label: "Open burning limited to approved activities",
-    note: "Warren Ordinance 80-788 limits open burning to specified activities. Outdoor fireplaces are subject to fuel, equipment and hour limits. Check the ordinance for allowable activities and permit exceptions.",
+    note: "Warren permits only listed burning activities. Outdoor fireplaces may burn only dry, seasoned firewood and must be out from 1 a.m. to 11 a.m. Follow the manufacturer’s instructions and spark arrestor rules. Someone over 18 must watch the fire. Do not burn leaves, grass, trash or construction waste. Bonfires require a permit.",
     review: { kind: "pdf", digest: "0ebcb406254bbd05e088ba7d7a65fbf550f0c8d7c8c540bdc595fb0d9afe9689" },
   },
   {

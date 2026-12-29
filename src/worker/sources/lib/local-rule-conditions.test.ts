@@ -84,6 +84,7 @@ const conditions = {
   "mi-port-huron-township-burning": ["expire March 1", "before sunset", "1,400 feet", "1,000 feet", "school in session"],
   "mi-sherman-huron-permits": ["day you call", "midnight on day three", "building materials", "high winds"],
   "mi-vassar-daily-burn-permit": ["forecast", "11 mph", "by dusk", "water at hand", "brush and leaves"],
+  "mi-warren-burning-ordinance": ["1 a.m. to 11 a.m.", "seasoned firewood", "spark arrestor", "over 18", "Bonfires require a permit"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
