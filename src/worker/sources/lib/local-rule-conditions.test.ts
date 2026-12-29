@@ -111,6 +111,7 @@ const conditions = {
   "mn-red-lake-local-rule": ["no open or recreational fires", "MPCA air quality alerts", "sheriff daily", "after 3 p.m.", "by 7 a.m.", "10 mph or less", "50 feet"],
   "mn-redwood-falls-local-rule": ["at least 25 feet", "adult must be present", "extinguisher nearby", "No garbage"],
   "mn-renville-local-rule": ["complete county burning ban", "MPCA air quality alert", "including carryovers", "50 feet", "at least 25 feet"],
+  "mn-todd-long-prairie-local-rule": ["carry a written city permit", "times and conditions", "extinguish it completely", "written permission"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

@@ -301,7 +301,7 @@
   "mn-scott-spring-lake-local-rule": ["2026-11-25T00:00:00.000Z", "5e74fd2b76ba55bb1abf82e86f49a8df15349a8ad96e41eaace2db5e937e1dbe", "mn/fixtures/rule-scott-spring-lake-2026-11-24.pdf"],
   "mn-sibley-local-rule": ["2026-12-28T00:00:00.000Z", "d84cd009c582668f75033f29e02860fc55d2939a6a7426773aa4548aaa994b7a", "mn/fixtures/rule-sibley-2026-11-24.html.gz"],
   "mn-st-cloud-local-rule": ["2026-11-25T00:00:00.000Z", "f2f5db28e620b2ddcf65f106a196d337a0c51d13fcb4af5c04d02c19d05549c9", "mn/fixtures/rule-st-cloud-2026-11-24.pdf"],
-  "mn-todd-long-prairie-local-rule": ["2026-11-25T00:00:00.000Z", "cf812674b0b767b3086bfcc7764084f13baf93808c01d1e51b8af1db2271ed1f", "mn/fixtures/rule-todd-long-prairie-2026-11-24.pdf"],
+  "mn-todd-long-prairie-local-rule": ["2026-11-25T00:00:00.000Z", "6494816f82dd2dafac156ad5195f94aa95e1c07b29a3fc187157b4b54bfe47d5", "mn/fixtures/rule-todd-long-prairie-2026-11-24.pdf"],
   "mn-waseca-local-rule": ["2026-11-25T00:00:00.000Z", "6e7ac76997b45b6b20bf5c92dd14fe5ef7a18f18592798dcc71ae25668e88ad0", "mn/fixtures/rule-waseca-2026-11-24.pdf"],
   "mn-washington-stillwater-township-local-rule": ["2026-11-25T00:00:00.000Z", "96466466bb6c11c68b2215a6e41ab46def5dbb83188060c20583db381292cc17", "mn/fixtures/rule-washington-stillwater-township-2026-11-24.html.gz"],
   "mn-watonwan-st-james-local-rule": ["2026-11-25T00:00:00.000Z", "855ba729b719ef3c914fe0430ef3cd456e4a553585af55d17c2be4fb13707bf6", "mn/fixtures/rule-watonwan-st-james-2026-11-24.html.gz"],

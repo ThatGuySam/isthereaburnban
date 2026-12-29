@@ -388,7 +388,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "795d0e140a5a3b263f6c00a75402d2e9fc6cdb8429ecd6fa38827d5b688f9b1c" },
     scopeNote: "City of Long Prairie",
     label: "City permit required for covered vegetation burning",
-    note: "Long Prairie Code sections 11.600–11.602 require a written city permit for covered vegetation burning. The code lists separate conditions for contained warming or cooking fires and certain other activities.",
+    note: "For eligible vegetation, carry a written city permit and follow its times and conditions. Stay with the fire and extinguish it completely before leaving. If you neither own nor legally control the land, first obtain written permission from the owner, lessee or their agent. Separate rules apply to contained cooking or warming fires.",
   },
   {
     id: "wadena-city", areas: ["Wadena", "Otter Tail"], scope: "part", stack: "Apptegy / PDF",
