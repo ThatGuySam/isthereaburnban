@@ -563,7 +563,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Racine", stack: "Granicus Legistar / ordinance PDF",
     sourceUrl: "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F",
     label: "Open burning restricted",
-    note: "Racine Ordinance 0016-25 generally prohibits open burning, with exceptions including qualifying recreational and cooking fires and certain permitted burns.",
+    note: "Racine Ordinance 0016-25 generally prohibits open burning. Private recreational fires are limited to 3–11 p.m. and clean, dry, untreated wood in an outdoor fireplace or pit. Cover it fully with a solid lid or a spark screen with openings no larger than half an inch. Fuel may be at most 3 feet across and 3 feet high. Keep pits at least 10 feet from structures and lot lines. No recreational fires in hazardous conditions, including gusts over 15 mph, ozone alerts, dry conditions or burn bans. Check separate cooking and bonfire rules.",
     review: { kind: "pdf", digest: "f6faf673f965c63f92462dd579bac94d85b3c6f777b4ae73302096c05b516611" },
   },
   {
