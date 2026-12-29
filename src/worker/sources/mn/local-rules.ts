@@ -154,7 +154,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "133866da6deb0319c802a113ed139282bd831c92ca42c48592287691b83e9f31", selector: "#node-2355 [property=\"content:encoded\"]" },
     scopeNote: "City of Grand Rapids",
     label: "Leaf burning prohibited and brush burns require a permit",
-    note: "Grand Rapids prohibits dried-leaf burning. Contact the fire department for permits to burn covered brush or trees. Qualifying small, contained campfires are exempt.",
+    note: "Grand Rapids prohibits burning leaves. Contact the fire department for permits to burn piled trees or brush. Campfires are permit-exempt only if contained and at most 3 feet across. Constant attendance and full extinguishment before leaving are required.",
   },
   {
     id: "jackson", areas: ["Jackson"], scope: "county", stack: "Catalis GovOffice / HTML",
