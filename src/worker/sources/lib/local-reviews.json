@@ -269,7 +269,7 @@
   "mn-blue-earth-local-rule": ["2026-11-25T00:00:00.000Z", "da3759f5afe2e215d9bc3ac625c8448929a9404a85902236c801f0df5259e8dd", "mn/fixtures/rule-blue-earth-2026-11-24.html.gz"],
   "mn-brown-local-rule": ["2026-11-25T00:00:00.000Z", "9aee8ee00ef0c8302ed828f2040e552c1ab70ceb559fceb4664125ffb53c50a3", "mn/fixtures/rule-brown-2026-11-24.pdf"],
   "mn-carver-chaska-local-rule": ["2026-11-25T00:00:00.000Z", "e3c17df36ce6c12caf31efb7ace2c02821568320c0a33cc57b255ce74f77d17e", "mn/fixtures/rule-carver-chaska-2026-11-24.html.gz"],
-  "mn-clay-moorhead-local-rule": ["2026-11-25T00:00:00.000Z", "064683bcb4185f34c44ba93e3670b09f18bd07621831bf0a7c0c71a3581bd7cf", "mn/fixtures/rule-clay-moorhead-2026-11-24.html.gz"],
+  "mn-clay-moorhead-local-rule": ["2026-11-25T00:00:00.000Z", "034cdb2f824420a92a1e1ed0deda0c9fd06118f061e6123f7e6c3da69de5ee4a", "mn/fixtures/rule-clay-moorhead-2026-11-24.html.gz"],
   "mn-cottonwood-windom-local-rule": ["2026-11-25T00:00:00.000Z", "ef4cead6f94f16cb29c8da2e90f97fe88e815a2238b6952327feb34c268036de", "mn/fixtures/rule-cottonwood-windom-2026-11-24.html.gz"],
   "mn-crow-wing-baxter-local-rule": ["2026-11-25T00:00:00.000Z", "bf6af70b7966a8f2d98cbc6da40b7120de3f4051edcdbe44a6a876318d8e4dd7", "mn/fixtures/rule-crow-wing-baxter-2026-11-24.html.gz"],
   "mn-dakota-burnsville-local-rule": ["2026-11-25T00:00:00.000Z", "ee9c5de26705353a95dda23681bc37419e7690886728439facf08416ed5c0370", "mn/fixtures/rule-dakota-burnsville-2026-11-24.html.gz"],

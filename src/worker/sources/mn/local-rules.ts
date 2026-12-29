@@ -80,7 +80,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "0268d4ac578485f2f1e9d9f2c4e1425ab7d93dfde38211eb3574ffcee734e5e7", selector: ".accordion .repeatable-content > .text", startsWith: "Outdoor burning of natural vegetation is permitted" },
     scopeNote: "City of Moorhead",
     label: "Open-burning permit and location limits",
-    note: "The city limits permitted natural-vegetation burns to qualifying river lots and the Oakport subdivision. Dried-leaf permits are limited to Oakport from September 15 through December 1. The city can suspend burning for hazards or air pollution.",
+    note: "Moorhead limits natural vegetation permits to qualifying river lots and the Oakport subdivision. Permits last at most two months. Dried leaves are limited to Oakport, September 15 through December 1, and prohibited during declared air pollution alerts, warnings or emergencies. The fire department can revoke a permit for hazards or nuisance.",
   },
   {
     id: "cottonwood-windom", areas: ["Cottonwood"], scope: "part", stack: "Revize / HTML",
