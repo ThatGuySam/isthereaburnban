@@ -243,7 +243,7 @@ const sites: readonly Site[] = [
       digest: "01341598fb52542dec85a6182382ce1929b6ca03864efbc8df7cc97b715c7316" },
     label: "Most open fires prohibited",
     scopeNote: "City of Salem",
-    note: "The city allows qualifying recreational fires and bonfires only under its local policy. Bonfires require a permit and inspection from the Fire Marshal.",
+    note: "Salem requires a fire marshal permit and inspection for bonfires, limited to 5 by 5 feet and 3 hours. Recreational fires need 25 feet of clearance from combustibles, fuel at most 3 feet across and flames at most 2 feet high. Use clean, dry firewood. If crews respond before 4 p.m. February 15–April 30, even these fires must be extinguished.",
   },
   {
     id: "suffolk", fips: "51800", scope: "part", stack: "CivicPlus / recurring rule",
