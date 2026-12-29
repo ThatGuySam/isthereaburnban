@@ -94,6 +94,7 @@ const conditions = {
   "mn-mille-lacs-milaca-local-rule": ["2 feet across", "10 feet", "20 feet", "18 or older", "boundary map"],
   "mn-morrison-little-falls-local-rule": ["windy days", "shorter than 2 feet", "3 feet across", "25 feet", "construction activity"],
   "mn-pope-local-rule": ["after 5 p.m.", "earlier start", "out by 8 a.m. the next day", "50 feet", "each day"],
+  "mn-ramsey-gem-lake-local-rule": ["below 10 mph", "over 10 mph", "25 feet", "15 feet", "10 a.m. to 11 p.m.", "during a ban"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

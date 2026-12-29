@@ -311,7 +311,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "525fb17498b5c91863e1d5c56889d22726ae8ec13ed9539773226927c8ae45eb" },
     scopeNote: "City of Gem Lake",
     label: "White Bear Lake Fire Department permit required",
-    note: "Gem Lake Ordinance 77 requires a White Bear Lake Fire Department permit for covered open fires. It exempts supervised recreational or cooking fires in approved rings, pits or grills and prohibits burning yard waste.",
+    note: "No yard waste burning. For covered open burns, get a permit, notify White Bear Lake Fire and Ramsey County dispatch, stay at least 50 feet from structures and burn only below 10 mph. Only qualifying adult-supervised recreational and cooking fires in approved containers outside bans are permit-exempt. No recreational fires during a ban or on days with winds over 10 mph. Light only from 10 a.m. to 11 p.m. Keep pits at least 25 feet from structures and combustibles and 15 feet from property lines.",
   },
   {
     id: "red-lake", areas: ["Red Lake"], scope: "part", stack: "Revize / ordinance PDF",
