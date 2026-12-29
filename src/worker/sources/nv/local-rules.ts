@@ -102,7 +102,7 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://www.pahrumpnv.gov/317/Residential-Burn-Permits",
     scopeNote: "Residential yard-waste burning in the Town of Pahrump",
     label: "Pahrump limits residential yard-waste burning to its permit season",
-    note: "Pahrump publishes a November 1–May 15 season. A permit and same-day notification are required, and local hour, wind and holiday restrictions apply.",
+    note: "Pahrump’s residential season runs November 1–May 15. Get a permit and call before burning each day. Hours are 8 a.m.–4 p.m. weekdays and 8 a.m.–noon weekends. No burning on legal holidays or in winds over 5 mph. Burn only natural vegetation from your property, one pile at a time, with an adult attending and hose nearby. No accelerants. The town gives conflicting setbacks and unclear pile dimensions. Confirm both with Fire & Rescue before burning.",
     fixture: "pahrump-residential-burning.html",
     evidence: { kind: "html-blocks", section: "#divEditor9bf97ea8-2164-49a1-ba8f-d2622ef35c32 .fr-view", blocks: "h1, p, li", digest: "53ab2a75cf64ee9ccff59942788e342d324d37369fe00925350f58ad961850e1" },
   },
