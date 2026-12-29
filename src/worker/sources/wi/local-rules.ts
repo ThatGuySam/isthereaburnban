@@ -24,7 +24,7 @@ const rules: readonly Rule[] = [
     sourceName: "Adams County", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/36178521#36178582",
     label: "Local approval required to burn covered residential yard waste",
-    note: "Adams County Code §§306-7 and 306-19 require local approval and any applicable permits to burn small amounts of eligible residential yard waste, clean wood, or confidential papers on the property where they were generated. The rule covers 16 towns and the Village of Friendship. Check the code for the listed municipalities and exceptions.",
+    note: "The residential exception covers only small amounts of yard waste, confidential papers or clean wood on the property where generated. Local bans still apply. Notify the municipality or fire department and get approval and any permits first. Wood cannot be painted, stained, sealed or treated. For multifamily and nonresidential properties, burning the papers or yard waste is prohibited and clean wood requires a DNR wood-burning facility license. See §§306-7 and 306-19 for participating municipalities and exceptions.",
     review: { kind: "html", selector: "[id=\"36178582_content\"]",
       digest: "cdacca5dc4a87e681594ea42973e0d15449e9d64639994cc749fa81eeaa433ce" },
   },

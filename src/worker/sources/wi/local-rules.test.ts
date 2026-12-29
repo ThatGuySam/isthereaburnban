@@ -74,6 +74,16 @@ test("each reviewed local rule parses its fixture in under SPEED_LIMIT_MS p95", 
 
 test("Adams County still requires the reviewed burning subsection after the littering amendment", async () => {
   const adams = fixtures.find(({ source }) => source.id === "wi-adams-recycling-rule");
+  const { snapshot } = mergeSources(null, [{ source: adams.source, rows: await adams.run(), checked }], captured);
+  const answer = statusFor(snapshot, "55001", +captured);
+  expect(answer.status).toBe("restricted");
+  expect(answer.note).toContain("multifamily and nonresidential");
+  expect(answer.note).toContain("painted, stained, sealed or treated");
+  expect(answer.note).toContain("DNR wood-burning facility license");
+  expect(answer.note).toContain("where generated");
   const changed = adams.bytes.toString().replace("No person shall burn garbage", "A person may burn garbage");
   await expect(adams.parse(new Response(changed), captured)).rejects.toThrow("rule changed");
+  for (const invalid of [adams.bytes.toString().replace("multifamily", "single-family"), "", "<p>Service unavailable</p>"]) {
+    await expect(adams.parse(new Response(invalid), captured)).rejects.toThrow();
+  }
 });
