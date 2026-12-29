@@ -167,7 +167,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://northerncheyenneepd.com/air/",
     scopeNote: "Northern Cheyenne Indian Reservation",
     label: "Northern Cheyenne permit required for covered open burning",
-    note: "The tribe requires permits and advance notification for covered open burning. Its program describes exceptions for qualifying small fires and cultural, traditional and spiritual burning.",
+    note: "For covered open burns, get a permit from the Air Quality Administrator. The small-fire exception requires both under 4 feet in diameter and under 3 feet in height. Check separate cultural, traditional or spiritual provisions. Permit holders must notify the Administrator at least two working days ahead and Northern Cheyenne Fire Protection at least one hour ahead during regular business hours.",
     review: { kind: "html", selector: ".elementor-element-6c79ae5 .elementor-widget-container",
       startsWith: "Open burning without a permit is generally prohibited",
       digest: "8054a46ae54186669ba84eb5dfbc06032f706ac467f50082b64abc2b5351d610" },
