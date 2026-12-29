@@ -329,7 +329,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://spokanecleanair.org/burning/outdoor-burning/",
     areas: [["Spokane", "Land-clearing fires regulated by Spokane Clean Air"]],
     label: "Land-clearing burning generally prohibited",
-    note: "Spokane Clean Air prohibits land-clearing fires. Certain small noncommercial forested parcels may qualify for an exception under the DNR silvicultural burning program.",
+    note: "Spokane Clean Air prohibits land-clearing fires. A residential project to prevent or reduce a forest fire hazard may fall under silvicultural burning rules. Have DNR confirm that classification and verify parcel size, forest cover and noncommercial use before burning. Parcel size alone does not establish eligibility.",
     review: { kind: "html", selector: "p", startsWith: "Land clearing fires are prohibited. However, residential land clearing fires",
       digest: "88d1b1ef6e2c53c9273373ba4636d3fb6195b501221e681ce37c1a6e30d6656c" },
   },
