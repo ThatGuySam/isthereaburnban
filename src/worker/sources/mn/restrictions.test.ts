@@ -56,6 +56,23 @@ test("permit-only conditions and both open-burning closures retain their own sco
   expect(sources[0]).toMatchObject({ counties: 3, bans: 0 });
 });
 
+test("a failed Minnesota check withdraws the permit exception without lifting a ban", () => {
+  const rows = parseMinnesotaRestrictions(dataWith(area("Todd County", code("No Permit Required")),
+    area("Cook County", code("Elevated Burning Restrictions"))), captured);
+  const later = new Date(+captured + 3_600_000);
+  const snapshot = merge(rows);
+  const failed = { source: mnRestrictions, rows, checked: later.toISOString(), lastGood: captured.toISOString(),
+    failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  expect(statusFor(snapshot, "27153", +captured).orders[0].label).toContain("no debris-burning permit required");
+  expect(statusFor(view, "27031", +later).orders[0].status).toBe("ban");
+  for (const answer of [statusFor(view, "27153", +later), statusFor(snapshot, "27153", Date.parse(rows[0].validUntil))]) {
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders ?? []).toHaveLength(0);
+    expect(answer.note ?? "").not.toContain("The DNR map lists no debris-burning permit requirement");
+  }
+});
+
 test("a permit exception, absent rows and unrecognized values never imply a countywide all-clear", () => {
   const rows = parseMinnesotaRestrictions(dataWith(
     area("Todd County", code("No Permit Required")),

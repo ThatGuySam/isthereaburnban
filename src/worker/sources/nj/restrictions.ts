@@ -58,10 +58,10 @@ function restrictions({ RECFIRE_RESTRICTION, AGBURN_RESTRICTION, FROST_EXCEPTION
   if (!reported) return;
 
   const campfireNote = stage?.note ?? (RECFIRE_RESTRICTION === "N"
-    ? "The Forest Fire Service reports no temporary campfire stage here."
+    ? "Check local campfire rules even when no temporary campfire stage is in effect."
     : "The campfire restriction status is unconfirmed.");
   const agriculturalNote = agricultural ? "The Forest Fire Service reports an agricultural open-burning restriction here."
-    : AGBURN_RESTRICTION === "N" ? "The Forest Fire Service reports no temporary agricultural open-burning restriction here."
+    : AGBURN_RESTRICTION === "N" ? "Agricultural burning may require permission even with no temporary agricultural restriction."
     : "The agricultural open-burning restriction status is unconfirmed.";
   const comments = typeof COMMENTS === "string" ? COMMENTS.trim() : "";
   const note = [
@@ -96,6 +96,9 @@ export function parseNjRestrictions(divisions: unknown, counties: unknown, now: 
       const part = scope === "part" && SPLIT_COUNTIES.has(countyKey(county));
       rows.push({
         ...condition, ...window, checked, since: null, expires: null, scope,
+        ...(condition.status === "unknown" && { openToday: true as const }),
+        ...(scope === "part" && report.RECFIRE_RESTRICTION === "N" && report.AGBURN_RESTRICTION === "N" &&
+          { label: "No temporary campfire or agricultural burning restriction reported" }),
         scopeNote: part ? `${area}, part of ${county.name}` : area,
         sourceId: META.id, state: META.state, fips: county.fips, county: county.name,
         sourceName: META.sourceName, sourceUrl, officialUrl: META.officialUrl,

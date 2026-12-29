@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { njRestrictions, parseNjRestrictions } from "./restrictions";
 
@@ -26,6 +27,24 @@ test("NJDEP fixture reports scoped conditions in 18 counties and leaves all coun
   });
   expect(counties["34029"]).toBeUndefined(); // Division B's edit is too old.
   expect(counties["34015"]?.note).toContain("no temporary agricultural"); // Gloucester's inactive row carries a legacy Y.
+});
+
+test("a failed New Jersey check hides a division's negative and keeps another division's restriction", () => {
+  const data = JSON.parse(divisionsJson);
+  division(data, "C").RECFIRE_RESTRICTION = "STAGE2";
+  const rows = parse(data);
+  const snapshot = merge(rows);
+  expect(statusFor(snapshot, "34021", +captured).orders[0].label).toContain("No temporary campfire or agricultural burning restriction reported");
+  const later = new Date(+captured + 3_600_000);
+  const failed = { source: njRestrictions, rows, checked: later.toISOString(), lastGood: captured.toISOString(),
+    failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  expect(statusFor(view, "34001", +later).status).toBe("restricted");
+  for (const answer of [statusFor(view, "34021", +later), statusFor(snapshot, "34021", Date.parse("2026-11-24T18:55:21.100Z"))]) {
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders ?? []).toHaveLength(0);
+    expect(answer.note ?? "").not.toContain("reports no temporary");
+  }
 });
 
 test("the regional stage and agricultural flag stay scoped, including both parts of split counties", () => {
