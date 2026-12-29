@@ -323,7 +323,7 @@ export async function parseConwayStatus(input: Response | string, now: Date) {
     throw new Error("Conway: missing burn permit portal title");
   }
   const matching = notes.filter((note) => /burn permit|burning/i.test(note));
-  if (!matching.length) return [];
+  if (!matching.length || (matching.length === 1 && matching[0] === "Burning Allowed Today!")) return [];
   if (matching.length !== 1 || matching[0] !== "Note: Burning is not allowed today. You may log in but you will not be able to create a Burn Permit") {
     throw new Error("Conway: unrecognized permit closure");
   }
