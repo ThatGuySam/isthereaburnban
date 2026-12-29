@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mo-bloomfield-local-rule": ["20 feet from buildings, structures and property lines", "capable adult", "temporary mayoral ban"],
   "mn-mcleod-local-rule": ["county restrictions", "50 feet", "occupant’s verbal or written permission"],
   "mn-le-sueur-new-prague-local-rule": ["3 feet across", "25 feet", "cooking, warming or ceremonies"],
   "mn-kanabec-mora-local-rule": ["50 feet", "air pollution alert", "other outdoor burning"],

@@ -312,7 +312,7 @@
   "mo-albany-local-rule": ["2026-11-24T00:00:00.000Z", "8c867cca9755adda153dc957868202ae4c65fd7332a9496d4043d2e2f4b2feb6", "mo/fixtures/rule-albany-2026-11-24.html"],
   "mo-aurora-local-rule": ["2026-11-24T00:00:00.000Z", "a283d35a8ee414a9f2d30a821943390844cd060c61a927928fc1e3b8b84b991b", "mo/fixtures/rule-aurora-2026-11-24.html"],
   "mo-battlefield-local-rule": ["2026-11-24T00:00:00.000Z", "57549c9d73faf17f3c42f50b7878e92a54e1730c33041fba88659e52fdd65e38", "mo/fixtures/rule-battlefield-2026-11-24.html"],
-  "mo-bloomfield-local-rule": ["2026-11-24T00:00:00.000Z", "08b4784b2d28ec6ff1b126efac84c36b02e9cd411793e8d1688f355de9151270", "mo/fixtures/rule-bloomfield-2026-11-24.html"],
+  "mo-bloomfield-local-rule": ["2026-11-24T00:00:00.000Z", "60f3aa076eb8b38dad432abb6895b8cb30b2ebb6215d3f80cb53a82d2a69c273", "mo/fixtures/rule-bloomfield-2026-11-24.html"],
   "mo-bolivar-local-rule": ["2026-11-24T00:00:00.000Z", "f5f8d04012c27abe13e952178cfe21ded2e201078d2509062a682675baebb5fc", "mo/fixtures/rule-bolivar-2026-11-24.html"],
   "mo-canton-local-rule": ["2026-11-24T00:00:00.000Z", "7e6125ecad39e64f9d834193a3b1f20571a702737ddad1a9c7c6f63e83100330", "mo/fixtures/rule-canton-2026-11-24.html"],
   "mo-cape-girardeau-local-rule": ["2026-11-24T00:00:00.000Z", "ec881b1b2d829c7e878d1ba3738d90325053f96d60467901b3c230e1128fe19b", "mo/fixtures/rule-cape-girardeau-2026-11-24.html"],

@@ -460,7 +460,7 @@ const rules: readonly LocalRule[] = [
       digest: "5444637c76e9a8a41a2e00be3b5fc7ee49ccd9e7b6da1961fb134fb130ad6520" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Bloomfield",
-    note: "The city allows covered residential leaves and brush only from the property, requires 20 feet of clearance and bars burning in city streets. Cooking and qualifying recreational fires are treated separately.",
+    note: "Bloomfield limits residential yard waste fires to leaves and brush grown on site. Stay at least 20 feet from buildings, structures and property lines, never in a city street. A capable adult must monitor on site with firefighting supplies. Check for a temporary mayoral ban. Cooking and recreational fires have separate rules.",
   },
   {
     id: "milan", fips: ["29211"], stack: "eCode360",
