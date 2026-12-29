@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mt-rule-mccone-dispatch": ["immediately before", "After dusk", "instruction E", "calm days only"],
   "mo-tipton-local-rule": ["25 feet", "property lines", "if a neighbor"],
   "mo-rock-port-local-rule": ["50 feet", "public rights-of-way", "connected hose", "weather bans"],
   "mo-lexington-local-rule": ["5 feet", "hose and rake", "site inspection"],

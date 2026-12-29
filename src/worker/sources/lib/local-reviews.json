@@ -378,7 +378,7 @@
   "mt-rule-flathead-summer": ["2026-11-26T00:00:00.000Z", "b64165b56da6c6f2270ed47d74c508233c29f03902ca9c690bc51f1db323ada2", "mt/fixtures/rule-flathead-summer-2026-11-26.html"],
   "mt-rule-glacier-park-fires": ["2026-11-26T00:00:00.000Z", "e3a67c85f4ea1d460690e54448003b9f211d717c74d2b441a738b69cb36186fb", "mt/fixtures/rule-glacier-park-fires-2026-11-26.html"],
   "mt-rule-golden-valley-permit": ["2026-11-26T00:00:00.000Z", "012ed4ec46084bd17db19d7939cc23e00224abf111bcb1feb3cceb03ae3e75a1", "mt/fixtures/rule-golden-valley-permit-2026-11-26.html"],
-  "mt-rule-mccone-dispatch": ["2026-11-26T00:00:00.000Z", "12c16175284c4f178efc99e1758f455859d310cddb242c57c74cad5598235dbb", "mt/fixtures/rule-mccone-dispatch-2026-11-26.pdf"],
+  "mt-rule-mccone-dispatch": ["2026-11-26T00:00:00.000Z", "8db29f723faf8ebd896c2177ad13f13ccbfafb09ae1d56a33bea24989fb4e1a8", "mt/fixtures/rule-mccone-dispatch-2026-11-26.pdf"],
   "mt-rule-northern-cheyenne-permit": ["2026-11-26T00:00:00.000Z", "a8fdbaf059648cdb8c3fb107fc0b76489353ad3ef9be2dffc303463a25c2b037", "mt/fixtures/rule-northern-cheyenne-permit-2026-11-26.html"],
   "mt-rule-phillips-dispatch": ["2026-11-26T00:00:00.000Z", "29503baa3dfb05e0f6a0313f9004632daa7bd7abedbbe48d8426d2c4009b5afe", "mt/fixtures/rule-phillips-dispatch-2026-11-26.html"],
   "mt-rule-pondera-permit": ["2026-11-26T00:00:00.000Z", "315519634de566d3c55889c5b5c6ab451d805b9b37aefa3d45d4d857fc42744c", "mt/fixtures/rule-pondera-permit-2026-11-26.pdf"],
