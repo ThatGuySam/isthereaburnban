@@ -395,7 +395,7 @@
   "nd-forman-fire-permits": ["2026-11-26T00:00:00.000Z", "bf48c7001628f9e4bcc98a61a32362d5dfbd25b9a28b6dab119b144005869acf", "nd/fixtures/county-pass/forman-fire-code.pdf"],
   "nd-jamestown-open-burning": ["2026-11-26T00:00:00.000Z", "7134e91b303dfe0184911f8fa957e5eb6dd55923346936f8e7dce9e06a3aeab1", "nd/fixtures/county-pass/jamestown-fire-code.pdf"],
   "nd-lisbon-fire-warden": ["2026-11-26T00:00:00.000Z", "b99754d07c5f0901f5f179bb7657e37c223d5c2c7d66fa4267e94d92605bdd97", "nd/fixtures/county-pass/lisbon-fire-warden.html"],
-  "nd-mandan-open-burning": ["2026-11-26T00:00:00.000Z", "7a55804f11b9a51c7657dc7c7474c7c68ba3514bf292e33a618d2e1f862d4b3e", "nd/fixtures/county-pass/mandan-open-burning.html"],
+  "nd-mandan-open-burning": ["2026-11-26T00:00:00.000Z", "67bb23ed914f85ec9240a49cf6576484a1ee974fde447552a996c5ac798a1cad", "nd/fixtures/county-pass/mandan-open-burning.html"],
   "nd-mayville-open-burning": ["2026-11-26T00:00:00.000Z", "1f33e59a25821b095cb43469bea5bcd9282f57458db08731e009bd6432d72f86", "nd/fixtures/county-pass/mayville-open-burning.html"],
   "nd-turtle-mountain-permits": ["2026-12-29T01:26:02.023Z", "5f3e44c1c5ae1f947499ab78f44c7270cfab8fa0f43d5fa08134a89d5e38d625", "nd/fixtures/county-pass/turtle-mountain-permits-2026-12-29.html"],
   "nd-und-open-burning": ["2026-11-26T00:00:00.000Z", "24ab7a00f27e4d606e424c6783644ea72407575d06bc551f4a1602f210876c6c", "nd/fixtures/county-pass/und-open-burning.html"],

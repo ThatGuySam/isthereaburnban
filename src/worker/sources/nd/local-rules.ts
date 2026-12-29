@@ -36,7 +36,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.cityofmandan.com/index.asp?SEC=2AA674C6-2C58-4C1D-82C7-A93C3FB4AE27",
     scopeNote: "City of Mandan",
     label: "Open burning prohibited except in portable outdoor fireplaces",
-    note: "Mandan's fire code prohibits open burning within city limits except in portable outdoor fireplaces. The city publishes separate requirements for their use.",
+    note: "Mandan prohibits open burning except in portable outdoor fireplaces. Follow manufacturer instructions. The city’s clearance from structures and combustible material is listed as 15 feet with a conflicting metric value. It names an exception for one- and two-family dwellings. Confirm the required distance with the Fire Department before use.",
     fixture: "mandan-open-burning.html",
     review: { kind: "html", selector: "div.summary > p", startsWith: "The City of Mandan prohibits any open burning",
       digest: "c060d085662440c3065907fecb71170f8a313f8d98a520cab0bf30ce1e4ded7c" },
