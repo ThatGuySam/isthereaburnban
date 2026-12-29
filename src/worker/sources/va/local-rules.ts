@@ -253,7 +253,7 @@ const sites: readonly Site[] = [
       digest: "147334de10db38c3d8cf62d61320e86dd4c7c2a3afdc6e658e6c727df59da8cd" },
     label: "Open-burning permit required",
     scopeNote: "City of Suffolk",
-    note: "The city requires a Fire Marshal permit for residential and commercial open burning. It closes covered open burning from May through September. Small qualifying recreational fires are exempt from the permit requirement.",
+    note: "Suffolk bars burning before 4 p.m. February 15–April 30, including recreational fires. Open air burning closes May–September. Keep a Fire Marshal permit on site for residential or commercial open burning. Residential piles are yard debris only, at most 5 by 5 feet unless approved. Permit-free recreational fires must be no more than 3 feet across and 2 feet high, more than 25 feet from structures and attended until out. Bonfires need a permit.",
   },
   {
     id: "colonial-heights", fips: "51570", scope: "part", stack: "CivicPlus FAQ / recurring rule",

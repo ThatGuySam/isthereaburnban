@@ -657,7 +657,7 @@
   "va-shenandoah-local-rule": ["2026-11-24T00:00:00.000Z", "040587e14d92b8904cbc1772a24894e8a80459795119ae6005fcb23f6a379b25", "va/fixtures/rule-shenandoah-2026-11-24.html"],
   "va-stafford-local-rule": ["2026-11-24T00:00:00.000Z", "2afb0e0561bf435d43f99afeef8bf14675cb2b2cd81ed74e878c26c69ec84ee7", "va/fixtures/rule-stafford-2026-11-24.pdf"],
   "va-staunton-local-rule": ["2026-11-24T00:00:00.000Z", "d1a2f5e5c1ed1cf59134a5a021fd9e110f2761b6b8d9630a61173aa9dc3afdf8", "va/fixtures/rule-staunton-2026-11-24.html"],
-  "va-suffolk-local-rule": ["2026-11-24T00:00:00.000Z", "268e2b69f7e3d43848a475e8bfb9dae9ebaab270daa42c1d49e091c982490062", "va/fixtures/rule-suffolk-2026-11-24.html"],
+  "va-suffolk-local-rule": ["2026-11-24T00:00:00.000Z", "4d979da4ef05abd336164e7ca9622ec0ae0dc92b1b612ff3bcd7b8bddea59b86", "va/fixtures/rule-suffolk-2026-11-24.html"],
   "va-virginia-beach-local-rule": ["2026-11-24T00:00:00.000Z", "ab3956168928a8042e303bab2a57a7c3309c76a8e54a5ca1dff2d7102dfa02fa", "va/fixtures/rule-virginia-beach-2026-11-24.pdf"],
   "va-waynesboro-local-rule": ["2026-11-24T00:00:00.000Z", "caaac376972c010bc5c5638cae6c570e003c5e96329447fa4f9eb5ae947d89ff", "va/fixtures/rule-waynesboro-2026-11-24.pdf"],
   "va-william-and-mary-local-rule": ["2026-11-24T00:00:00.000Z", "eaf94243e215d69c5a0b4da6c1e6e9b7f3713e774ae5b3c23bbd9abe8c348dc3", "va/fixtures/rule-william-and-mary-2026-11-24.html"],
