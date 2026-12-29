@@ -134,7 +134,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "13964629", sections: ["13964637"],
     digest: "c1748e2a8ac189009e3820942e0832d97548bfa2c2e3a01ddbef7502df04cf5c",
     label: "Police notification required for covered yard-waste burns",
-    note: "Duncannon Code § 94-3 limits open burning to listed activities. It requires notice to borough police before covered yard-waste burns and prohibits covered outdoor burning between sunset and sunrise, except fires solely for cooking.",
+    note: "Duncannon Code § 94-3 bars all fires during drought, extreme weather or a government burn ban. The sunset-to-sunrise ban exempts only fires solely for cooking. A responsible adult must attend with extinguishing equipment. Notify borough police by phone or in person ahead of eligible yard-waste fires, limited to waste generated and burned on the same premises used solely as a home for at most two families.",
   },
   {
     id: "kelly-township-burning", county: "Union", publisher: "Kelly Township",
