@@ -150,7 +150,7 @@ const rules: readonly Rule[] = [
     sourceName: "Menominee Indian Tribe of Wisconsin", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/12091301#12091302",
     label: "Burn permit generally required",
-    note: "Menominee Tribal Code ch. 325 generally requires a permit and constant attendance. Fires solely for warming or cooking and fires when the ground is snow-covered are exempt from the permit requirement.",
+    note: "Menominee Tribal Code ch. 325 generally requires a permit and constant attendance. The permit exceptions cover snow-covered ground and fires solely for personal warmth or cooking food. Put warming and cooking fires out before leaving.",
     review: { kind: "html", selector: "[id=\"12091302_content\"]",
       digest: "51071ccf015e44737a9cd26c64cfbe0bc3ed096915208d976d8bf684bda282bd" },
   },
