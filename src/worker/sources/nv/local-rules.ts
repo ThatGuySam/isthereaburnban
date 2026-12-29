@@ -117,16 +117,6 @@ const rules: readonly LocalRule[] = [
     evidence: { kind: "html-blocks", section: "#burn-permits-content", blocks: ".container > p, .form-question > p", digest: "02969bfa9ec305beb6a1d62c9c77bcec89b129f74762bee23fc677adcd5b9255" },
   },
   {
-    id: "white-pine-burning-permits", areas: [{ county: "White Pine" }],
-    stack: "CivicPlus DocumentCenter / signed ordinance PDF", sourceName: "White Pine County Fire Protection District",
-    sourceUrl: "https://www.whitepinecounty.net/DocumentCenter/View/8503/1c1",
-    scopeNote: "Permit-required open burning under the White Pine County Fire Protection District",
-    label: "White Pine County limits open burning to its permit season",
-    note: "County Ordinance 531 sets November 1–April 30 as the normal season for permit-required burns. Additional permit, inspection and location requirements apply. Check with the district for small-fire exceptions and current closures.",
-    fixture: "white-pine-ordinance-531.pdf",
-    evidence: { kind: "pdf", digest: "34a70caf0d6100169b4d8e0709732a78bacc4a93cf6195702efd9c7192178a98" },
-  },
-  {
     id: "ely-open-burning", areas: [{ county: "White Pine" }],
     stack: "City HTML / PDF", sourceName: "City of Ely Fire Department",
     sourceUrl: "https://www.cityofelynv.gov/pdf/Forms/Cityofely_openburnpermit.pdf",
