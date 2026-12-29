@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mo-lockwood-local-rule": ["Do not burn in windy or extremely dry conditions", "Paper, garbage, tires", "burn barrels are prohibited"],
   "mo-battlefield-local-rule": ["Outside Battlefield city limits", "200-yard", "each burn day", "completely out by 4 p.m."],
   "mn-pennington-thief-river-falls-local-rule": ["fully out by 8 p.m.", "5 feet", "public property or riverbanks", "City Council extension"],
   "mi-thomas-township-burning": ["inside a barbecue pit", "small recreational fire inside a pit or approved burning container"],

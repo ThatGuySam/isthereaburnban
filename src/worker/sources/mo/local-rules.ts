@@ -40,7 +40,7 @@ const rules: readonly LocalRule[] = [
       digest: "56dde55377945eea8ada3c339807c8f044438abbd5d7bb4c8e5319b648d35a4b" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Lockwood",
-    note: "Burn only leaves and brush from vegetation grown on the property between sunrise and sunset, and avoid windy or extremely dry conditions. The city prohibits burn barrels.",
+    note: "Lockwood limits residential yard waste burning to leaves and brush grown on the property, from sunrise to sunset. Do not burn in windy or extremely dry conditions. Paper, garbage, tires, other waste and burn barrels are prohibited.",
   },
   {
     id: "maysville", fips: ["29063"], stack: "eCode360",
