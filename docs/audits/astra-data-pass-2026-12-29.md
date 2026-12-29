@@ -6,7 +6,7 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 40 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 42 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
 | Local reviews, included in automated sources | 1 of 765 read | 1 | 1 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
@@ -74,10 +74,16 @@ All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, F
 | Puget Sound, WA | A failed check left the previous no-ban message visible. | “No Air Quality Burn Ban” for seven zones. An independent fire-safety order keeps its own dates. | [Publisher](https://pscleanair.gov/168/Air-Quality-Burn-Ban-Status) | 2026-12-29, [Nov 24 capture](../../src/worker/sources/wa/fixtures/puget-status-2026-11-24.html) | [9c3b3bd](https://github.com/ThatGuySam/isthereaburnban/commit/9c3b3bd24ce8e8c5c84237c4286faab62a1fe9e7) |
 | Minnesota DNR | A permit exception could outlast its source. | “No Permit Required” is code 5. Tested with a synthetic code 5 row beside a ban. The saved county feed showed code 2. | [Publisher](https://www.dnr.state.mn.us/forestry/fire/firerating_restrictions.html) | 2026-12-29, [Nov 24 capture](../../src/worker/sources/mn/fixtures/legend-2026-11-24.json) | [e716fb5](https://github.com/ThatGuySam/isthereaburnban/commit/e716fb56db38a9ea600361dfe2c05e59cd1906ec) |
 | New Jersey Forest Fire Service | A negative division report could survive failure or expiry. | Division A codes “RECFIRE_RESTRICTION” and “AGBURN_RESTRICTION” were both “N”. The layer defines N as “No”. Keep other divisions’ restrictions. | [Publisher](https://www.arcgis.com/apps/dashboards/ab223d9403e94560a60b31b4141cc46e) | 2026-12-29, [Nov 24 capture](../../src/worker/sources/nj/fixtures/divisions-2026-11-24.json) | [e716fb5](https://github.com/ThatGuySam/isthereaburnban/commit/e716fb56db38a9ea600361dfe2c05e59cd1906ec) |
+| Perry Area Fire, MI | “Small recreational fires need no permit.” | “campfires, fire pits, chimineas, and backyard bonfires — small, controlled, and not used for yard waste or trash.” | [Publisher](https://perryareafirerescue.com/services/) | 2026-12-29, [Dec 15 excerpt](../../src/worker/sources/mi/fixtures/county-pass/ssesa-open-burning.html) | [1df1af2](https://github.com/ThatGuySam/isthereaburnban/commit/1df1af294eba56035630be74b38b1b72e922e88b) |
+| Feather River, CA | Failed on the escaped NO described in the [December 13 audit](source-gaps-2026-12-13.md). | “YES” with “9:00AM to 4:00PM” in Sutter and “9:00AM to 12:00AM Midnight” in Yuba. The test simulates the escaped closure in one cell. | [Publisher](https://www.fraqmdca.gov/burn-day-status) | 2026-12-29, [Nov 25 table](../../src/worker/sources/ca/fixtures/county/sierra-ag-2026-11-25.html) | [7e7c047](https://github.com/ThatGuySam/isthereaburnban/commit/7e7c047ec17313da6516b324fa2b358cf82fbb65) |
+| Siskiyou County, CA | Yreka returned Unsure. Editing the second city list did not retire the prohibition. | “The following cities require residential burn permits year-round: Dorris, Etna, Ft Jones, McCloud, Montague, Mt Shasta, Weed, Yreka.” “Residential burning is prohibited in: Lake Shastina and Tulelake.” | [Publisher](https://www.siskiyoucounty.gov/914/Burn-Day-Information) | 2026-12-29, [Dec 15 excerpt](../../src/worker/sources/ca/fixtures/county/siskiyou-now-rule.html) | [ce1e8a1](https://github.com/ThatGuySam/isthereaburnban/commit/ce1e8a18015f1e2bf94d8d39f80923c56e46eadb) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
 ## Human checks
+
+- Run the [Siskiyou County page](https://www.siskiyoucounty.gov/914/Burn-Day-Information) through the parser before release. The saved excerpt has one content region. Confirm the full page has the same unique city section.
+- Confirm the [Perry Area Fire](https://perryareafirerescue.com/services/) service area against the five municipal ordinances. The automatic check covers the permit paragraph. The member list is separate.
 
 - Check Lawrence County on the [Mississippi Forestry Commission table](https://www.mfc.ms.gov/burning-info/burn-bans/) before treating its malformed November end date as a lift. The parser preserves the reported order and flags the date.
 - Check the [Indiana DHS report](https://www.in.gov/dhs/burn-ban-map/) for Hendricks County against an actual fetch time. Its saved report timestamp is 20:36 UTC, later than the 19:07 UTC reference clock used for the November 23 tests. A report timestamp alone cannot establish the effective time.
@@ -105,4 +111,6 @@ Both Mississippi regression tests failed before the fix. The historical table no
 
 Colorado, Washington, Arizona, Minnesota and New Jersey regressions failed on the prior code. Typecheck and 1,412 tests passed at `e716fb5`. The order disappears when the last check fails, and any remaining Unsure note no longer asserts that burning is open. Per-source `regression` entries link the reviewed fixes to the original saved inputs.
 
-Next, check daily text for dropped qualifiers and reconcile the December 13 failures with saved evidence. Verify the Iowa links and benchmark, then compare the archived ordinances. Production answers remain inaccessible.
+The live branch switched to `main` at `93e84e2`. Both branches include that change. The new Michigan and California tests failed first on the old code. Shiawassee County now shows the control and fuel limits. Yreka receives the residential restriction with no daily clearance. The Feather River change also rejects incomplete hours and an escaped opening. Typecheck and the full suite passed on both branches, 1,413 tests at `1df1af2` and 1,380 at `885a22e`.
+
+Next, finish reconciling the December 13 failures with saved evidence and check the Iowa links and benchmark. Compare the archived ordinances starting with permit exceptions. Production answers remain inaccessible.
