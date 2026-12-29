@@ -665,7 +665,7 @@
   "va-wintergreen-local-rule": ["2026-11-24T00:00:00.000Z", "84185e7c50e550383f8ae66f27fae71d5af022969a42191ee8567fd5b80fb377", "va/fixtures/rule-wintergreen-2026-11-24.html"],
   "va-york-local-rule": ["2026-11-24T00:00:00.000Z", "40547de239589a7ab51c41d2cc8c7b9a6414d9bb33e1b4f7b34c089acbba1546", "va/fixtures/rule-york-2026-11-24.html"],
   "wa-adams-district-5-permit": ["2026-11-26T00:00:00.000Z", "47e1a647439851488065ed41fb6fc7f8c677258f44cc8c30bc5db4128c7e089e", "wa/fixtures/local-rules/adams-district-5-permit.html"],
-  "wa-adams-summer": ["2026-11-26T00:00:00.000Z", "a8854722105fed81f3155583f64b9a236cf6f1cb4d62158351719c9ec73da843", "wa/fixtures/local-rules/adams-summer.html"],
+  "wa-adams-summer": ["2026-11-26T00:00:00.000Z", "a3491aebca018e546b09fac0104971266d31750397abe0de85df94e697c39705", "wa/fixtures/local-rules/adams-summer.html"],
   "wa-asotin-controlled-burning": ["2026-11-26T00:00:00.000Z", "c047efa955aaf7f5f8bc116379fcfe8c5119fb2c93a37a53bea6f429fcbe674e", "wa/fixtures/local-rules/asotin-controlled-burning.html"],
   "wa-benton-urban-debris": ["2026-11-26T00:00:00.000Z", "eef09fd8bdc3fbb46655b885d249284167574b45cbda065c481d77ebc0037916", "wa/fixtures/local-rules/benton-urban-debris.html"],
   "wa-chelan-summer": ["2026-11-26T00:00:00.000Z", "3eb557627fb33036e5ccb4d6537cd363aa1b8fdcf23a74d81d6bc730e1eb8901", "wa/fixtures/local-rules/chelan-summer.html"],

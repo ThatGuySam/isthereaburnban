@@ -27,7 +27,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/49342812",
     areas: [["Adams", "Unincorporated Adams County"]],
     label: "Annual summer outdoor burning restriction",
-    note: "Adams County Code chapter 14.90 restricts residential debris burning, ditch banks and other covered fires June 1 through September 30. Permitted agricultural burning and qualifying campfires have exceptions. The county can extend the season.",
+    note: "Adams County restricts residential debris, ditch bank and other private burning June 1–September 30, with possible extensions. Field and orchard exceptions require Ecology permits and fire precautions. Public campground fires need approved devices and campground permission. Home fire pits need 25 feet of noncombustible space, a charged water line and constant attendance. A separate burn ban requires a written exemption. Outside fire districts the ban bars recreational fires except in approved pits at designated campgrounds on DNR-protected land with DNR permission.",
     seasons: [["06-01","09-30"]],
     review: { kind: "html-ecode360", sections: ["49342805","49342819"],
       digest: "b2c68c8441a05a29b5c66854aa3a44eefb03833decd3506e938bb86d129aa8d3" },

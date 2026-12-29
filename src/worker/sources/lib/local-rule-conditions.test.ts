@@ -188,3 +188,39 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
     }
   });
 }
+
+// These summer rules are inactive during the current review window.
+// A matching response next summer can restrict burning. An expired copy cannot.
+const summerConditions = {
+  "wa-adams-summer": ["25 feet", "charged water line", "constant attendance", "written exemption", "Outside fire districts"],
+};
+for (const [id, phrases] of Object.entries(summerConditions)) {
+  test(`${id} retains the summer limits and rejects expired or changed evidence`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const [reviewedAt, , path] = reviews[id];
+    const bytes = readFileSync(new URL("../" + path, import.meta.url));
+    const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
+    const now = new Date("2027-07-15T21:00:00Z");
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
+    try {
+      const result = await source.fetch({ now });
+      expect(result.fallback).toBeUndefined();
+      expect(result.rows.length).toBeGreaterThan(0);
+      for (const row of result.rows) {
+        expect(row.status).toBe("restricted");
+        for (const phrase of phrases) expect(row.note).toContain(phrase);
+      }
+      fetch.mockImplementation(async () => new Response("Forbidden", { status: 403 }));
+      await expect(source.fetch({ now })).rejects.toThrow();
+      const winter = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(winter.fallback.reviewedAt).toBe(reviewedAt);
+      expect(winter.rows).toEqual([]);
+      for (const text of ["", "<p>New summer restrictions</p>"]) {
+        fetch.mockImplementation(async () => new Response(text));
+        await expect(source.fetch({ now })).rejects.toThrow();
+      }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
