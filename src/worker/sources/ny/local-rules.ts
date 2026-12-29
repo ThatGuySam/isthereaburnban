@@ -75,7 +75,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/8317939",
     officialUrl: "https://ecode360.com/8317939#8317940",
     label: "Jamestown limits open fires and requires event approval",
-    note: "City code § 142-3 permits specified types of open fires. Eligible public and school events need written approval from the Deputy Fire Chief. See Chapter 142 for the cooking exception.",
+    note: "Only specified fires qualify under §142-3 and other applicable laws. Publicly sponsored and school-sponsored events need prior written permission from the Deputy Fire Chief or designee. Listed land-clearing or demolition burns require a New York State DEC permit and additional permission from the Deputy Fire Chief or designee. Keep these burns on site or at an appropriate designated burning area.",
     review: { kind: "html-ecode360", sections: ["8317940"],
       digest: "75c3aea180b5ee88ed24a7ceab03059776e98884152456da3810f277846d8eed" },
   },
