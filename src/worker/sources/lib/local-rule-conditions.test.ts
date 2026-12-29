@@ -66,6 +66,7 @@ const conditions = {
   "mi-lapeer-city-fire-code": ["portable outdoor fireplaces", "May 1 through October 31", "outside local bans", "by appointment"],
   "mi-leland-open-burning": ["snow covered", "burn bans", "25 feet", "18 or older", "until cold"],
   "mi-macomb-open-burning": ["100 feet", "15 feet", "5 by 5 feet", "No leaves or grass", "daylight"],
+  "mi-manistee-debris-burning": ["City Manager", "Public Safety Director", "solid waste", "prohibited"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

@@ -334,7 +334,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / city code PDF", sourceName: "City of Manistee",
     sourceUrl: "https://manisteemi.gov/DocumentCenter/View/271/chpt-674-Safety-Sanitation--Health?bidId=",
     label: "Open-burning permit and material limits",
-    note: "Manistee Code §674.01 regulates the burning of leaves, brush and other listed material and requires a city permit for covered vegetation. See the city rules for location and activity exceptions.",
+    note: "Manistee §674.01 requires a City Manager permit for leaves and lawn clippings and a Public Safety Director permit for brush, stumps or wood. Outdoor burning of solid waste, including building materials, junk and refuse, is prohibited. Check the separate rules for contained cooking fires.",
     review: { kind: "pdf", digest: "ce371118aa0c479240931a69db448645e598298eeff1fc311904038fc2227d8a" },
   },
   {
