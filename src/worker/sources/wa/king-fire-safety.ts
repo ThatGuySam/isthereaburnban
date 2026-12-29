@@ -32,12 +32,13 @@ export function parseKingFireSafety({ blocks }: HtmlParts, now: Date): CountySta
     sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: URL,
     scopeNote: "Fire safety in unincorporated King County",
     status: stage === "2" ? "ban" : stage === "1" ? "restricted" : "unknown",
+    ...(clear && { openToday: true as const }),
     label: stage ? `Stage ${stage} fire safety burn ban` : "No current King County fire safety ban",
     note: stage === "2"
       ? "The fire marshal prohibits outdoor fires in unincorporated King County, with exceptions for certain cooking and heating devices."
       : stage === "1"
         ? "Debris and land-clearing burning are prohibited in unincorporated King County. Qualifying recreational fires have separate rules."
-        : "The fire marshal reports no active fire safety burn ban in unincorporated King County. Standing outdoor burning rules still apply.",
+        : "Check the fire marshal’s current status for unincorporated King County. Standing outdoor burning rules still apply.",
     checked: now.toISOString(), since: null, expires: null, sourceUpdated: null,
   }];
 }

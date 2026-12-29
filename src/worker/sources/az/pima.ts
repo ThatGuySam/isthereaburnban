@@ -32,9 +32,10 @@ export function parsePimaWildfire(parts: HtmlParts, now: Date): CountyStatus[] {
     state: META.state, scope: META.scope, sourceId: META.id, county: county.name, fips: county.fips,
     sourceName: META.sourceName, sourceUrl: URL, officialUrl: URL,
     status: stage ? "restricted" : "unknown", scopeNote: "Pima County-owned property",
-    label: stage ? `Stage ${stage} fire restrictions` : "County-owned property advisory",
+    ...(clear && { openToday: true as const }),
+    label: stage ? `Stage ${stage} fire restrictions` : "No fire restrictions reported on Pima County-owned property",
     note: clear
-      ? "Pima County’s bulletin reports no active fire restrictions on County-owned property. Check the fire authority or land manager for your location."
+      ? "The county bulletin covers County-owned property. Check current restrictions with the fire authority or land manager for your location."
       : "Pima County’s bulletin reports an active stage on County-owned property. Check the bulletin for restrictions and exceptions.",
     checked: now.toISOString(), sourceUpdated: null, since: null, expires: null,
   }];

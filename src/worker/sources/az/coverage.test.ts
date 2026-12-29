@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { azAreaASummer, parseArizonaAreaA } from "./area-a";
 import { azGrandCanyonFire, expiredGrandCanyonBulletin, parseGrandCanyonFire } from "./grand-canyon";
@@ -26,6 +27,20 @@ test("Pima's visible clear advisory leaves countywide status unconfirmed", async
   expect(snapshot.counties["04019"]).toMatchObject({
     status: "unknown", label: "Countywide status unconfirmed", note: expect.stringContaining("County-owned property"),
   });
+});
+
+test("Pima's bulletin cannot suggest a lift after a failed check or expiry", async () => {
+  const rows = parsePimaWildfire(await extractHtml(pima), now);
+  const first = { source: azPimaWildfire, rows, checked, staleMs: azPimaWildfire.staleMs };
+  const { snapshot } = mergeSources(null, [first], now);
+  const later = new Date(+now + 3_600_000);
+  const failed = { ...first, checked: later.toISOString(), lastGood: checked, failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  for (const answer of [statusFor(view, "04019", +later), statusFor(snapshot, "04019", +now + 86_400_000)]) {
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders ?? []).toHaveLength(0);
+    expect(answer.note ?? "").not.toContain("no active fire restrictions");
+  }
 });
 
 test("Pima recognizes an explicit active stage and rejects ambiguous text or scope changes", () => {
