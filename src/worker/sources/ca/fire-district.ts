@@ -1,11 +1,14 @@
 import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
+import { requirePublishedOrderLink } from "../lib/county-bulletin";
 import { US_ZONES } from "../lib/dates";
-import { extractHtml } from "../lib/html";
+import { blockAfterHeading, extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
 
 const sanBernardinoPage = "https://sbcfire.org/openburningstatus/";
+const proclamation = "IMPORTANT NOTICE: Burn Proclamation (Nov 2, 2026)";
+const proclamationUrl = "https://sbcfire.org/wp-content/uploads/sites/46/Revocation-of-the-Suspension-of-Open-Burning-and-Open-Burning-Permits-Nov-2026-002.pdf";
 const SAN_BERNARDINO_MAX_BYTES = 5_000_000;
 const sanBernardino = countyByName("CA", "San Bernardino")!;
 const meta = {
@@ -15,12 +18,23 @@ const meta = {
 const permitRequirement = "You MUST obtain an open fire permit to conduct burning of residential or agricultural vegetation waste within the San Bernardino County Fire Protection District.";
 
 export async function parseSanBernardinoFire(input: Response, now: Date): Promise<CountyStatus[]> {
-  const { blocks, tables } = await extractHtml(input);
+  const { blocks, tables, links } = await extractHtml(input, { links: true });
   const [table, ...extra] = tables.filter(({ heading, rows: [header] }) =>
     heading === "Open Burning Status" && header?.length === 2 && header[0] === "Location" && header[1] === "Burn Status");
   const divisions = table?.rows.slice(1);
   if (!divisions || extra.length || divisions.length !== 5 || !blocks.some(({ text }) => text.startsWith(permitRequirement))) {
     throw new Error("San Bernardino Fire: incomplete division roster or missing permit policy");
+  }
+  // A new suspension can appear above an unchanged table. The saved page
+  // identifies the proclamation by both its text and its attachment.
+  if (divisions.some(([, code]) => code === "Burning Allowed")) {
+    requirePublishedOrderLink(links, sanBernardinoPage, proclamation, proclamationUrl);
+    const [notice, policy, firstDivision] = blockAfterHeading(blocks, "Open Burning Status", { requireUnique: true });
+    if (notice?.text !== proclamation || !policy?.text.startsWith(permitRequirement + " Please use our online burn permit to obtain a permit.") ||
+        /\b(?:suspend\w*|prohibit\w*|ban|closed|no burning)\b/i.test(policy.text) ||
+        !firstDivision || divisions[0][0] !== `Division 1: ${firstDivision.text}`) {
+      throw new Error("San Bernardino Fire: changed burn proclamation or permit policy");
+    }
   }
   return divisions.map(([place, code, ...rest], index) => {
     if (!place.startsWith(`Division ${index + 1}: `) || rest.length || place.length > 350) {

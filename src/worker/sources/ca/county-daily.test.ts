@@ -365,6 +365,21 @@ test("San Bernardino County Fire's explicit status table preserves its division 
   await expect(countyFire.parse(now, countyFire.raw.replace("You MUST obtain", "You can obtain"))).rejects.toThrow("missing permit policy");
 });
 
+test("San Bernardino withholds openings after a changed proclamation or permit warning", async () => {
+  const notice = "IMPORTANT NOTICE: Burn Proclamation (Nov 2, 2026)";
+  const change = (from, to) => countyFire.raw.replace(from, to);
+  for (const changed of [
+    change(notice, "IMPORTANT NOTICE: Open Burning Suspended"),
+    change("Revocation-of-the-Suspension", "New-Suspension"),
+    change("</a></p>", "</a></p><p>Open burning suspended in all divisions.</p>"),
+    change("Please use our", "All permits are suspended. Please use our"),
+    change("<table ", "<p>No burning in Division 1.</p><table "),
+  ]) await expect(countyFire.parse(now, changed)).rejects.toThrow();
+  const closed = change(notice, "IMPORTANT NOTICE: Open Burning Suspended").replaceAll("Burning Allowed", "Burning Suspended");
+  expect((await countyFire.parse(now, closed)).map(({ status }) => status)).toEqual(Array(5).fill("ban"));
+  await expect(countyFire.parse(now, "<h1>Open Burning Status</h1>")).rejects.toThrow();
+});
+
 test("San Bernardino County Fire reads its status table when the page is close to 3 MB", async () => {
   const initialFetch = globalThis.fetch;
   // Measured 2,828,462 bytes on 2026-12-09; the default 2 MB cap rejected it.
