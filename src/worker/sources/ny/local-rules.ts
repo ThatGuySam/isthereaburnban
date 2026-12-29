@@ -164,7 +164,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/26910759",
     officialUrl: "https://ecode360.com/26910759#11245382",
     label: "Geneseo limits outdoor burning to specified uses",
-    note: "Village code § 105-7 restricts outdoor burning and specifies permitted manufactured appliances and conditions for covered fires.",
+    note: "Geneseo limits outdoor burning to manufactured appliances such as enclosed fire pits or grills, using gas, charcoal or burnable wood only from 6 a.m. to 11 p.m. No burning in hazardous conditions. A responsible adult must stay nearby with a connected hose or other extinguishing equipment until the fire is out.",
     review: { kind: "html-ecode360", sections: ["11245382"],
       digest: "b189c6f18b21c9b83802d105ea8fcf096c0890bcfca8c04b00fbe3dc62be5467" },
   },

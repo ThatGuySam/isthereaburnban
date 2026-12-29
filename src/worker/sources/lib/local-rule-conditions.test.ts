@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "ny-geneseo-burning": ["6 a.m. to 11 p.m.", "gas, charcoal or burnable wood", "responsible adult"],
   "ny-canandaigua-burning": ["recreational bonfires", "50 feet", "above 10 mph", "yard cleanup waste"],
   "nv-tahoe-douglas-burning-permits": ["excess natural vegetation deemed a fire hazard", "safe pile location", "green waste only"],
   "nj-ocean-stafford-burning": ["written request and fee", "at least 10 days", "special permit"],
