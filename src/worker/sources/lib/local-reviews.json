@@ -358,7 +358,7 @@
   "mo-sikeston-local-rule": ["2026-11-24T00:00:00.000Z", "b2b3fe1360ba8f6afc10815793f9a17649a10cddceefdcfb4396d4f5a9c86fb0", "mo/fixtures/rule-sikeston-2026-11-24.html"],
   "mo-st-joseph-local-rule": ["2026-11-24T00:00:00.000Z", "02792a19a10141b8610e1a1a3d61fac17eb39884a5bd7519b2e73321f6e4d438", "mo/fixtures/rule-st-joseph-2026-11-24.html"],
   "mo-stockton-local-rule": ["2026-11-24T00:00:00.000Z", "8cff23b6acf4fb443b66c45119138331b11af61c6fdfac71ca9473bbcb457572", "mo/fixtures/rule-stockton-2026-11-24.html"],
-  "mo-sunrise-local-rule": ["2026-11-24T00:00:00.000Z", "91324c0be69d6f3b1580c411ef735aa25314244eceee9db8610ba7a99d656c34", "mo/fixtures/rule-sunrise-2026-11-24.html"],
+  "mo-sunrise-local-rule": ["2026-11-24T00:00:00.000Z", "3e0d8530921945e362675bedf8ce982299f1f8ebe8099f7c21c65c7a545b7006", "mo/fixtures/rule-sunrise-2026-11-24.html"],
   "mo-tipton-local-rule": ["2026-11-24T00:00:00.000Z", "03acf293428e4e976fddf3c6e0bc47b1bd04aa292801ca4a3f40ea7e73e06cc9", "mo/fixtures/rule-tipton-2026-11-24.html"],
   "mo-trenton-local-rule": ["2026-11-24T00:00:00.000Z", "08da5f923f4dfde483eb2404bdf91c609e5eb1358b93a6acf5f3c0c77a857bbb", "mo/fixtures/rule-trenton-2026-11-24.html"],
   "mo-troy-local-rule": ["2026-11-24T00:00:00.000Z", "ca2dc4525119032020d1261ef0532340867354c64d08de781c57e24806faa16b", "mo/fixtures/rule-troy-2026-11-24.html"],
