@@ -367,7 +367,7 @@
   "ms-madison-permit": ["2026-12-27T15:45:06.000Z", "13fab4c7e1a147c0fb190caadbdf16d656083b46426f19d9c732f13d922c079a", "ms/fixtures/madison-permit-2026-12-27.html"],
   "mt-deq-winter-open-burning": ["2026-12-15T00:00:00.000Z", "0617582e693081ab49fc3bd8638a01e481b4977958b72dde0e3a6e372a3b3803", "mt/fixtures/deq-burning-2026-12-15.html"],
   "mt-rule-bighorn-permit": ["2026-11-26T00:00:00.000Z", "92f24ee62fa738340c29c046e22010e2d5638bb7ff110e28de75d1766a3c975d", "mt/fixtures/rule-bighorn-permit-2026-11-26.pdf"],
-  "mt-rule-blaine-permit": ["2026-11-26T00:00:00.000Z", "b126f1c3eecdfb5b82d854a73b31d16cf349d2ce4149306754fced94923d341d", "mt/fixtures/rule-blaine-permit-2026-11-26.html"],
+  "mt-rule-blaine-permit": ["2026-11-26T00:00:00.000Z", "5d31c8115e5161f5c02616fb29f1406284e5ad17b8e2d75e0c8123a99f05f248", "mt/fixtures/rule-blaine-permit-2026-11-26.html"],
   "mt-rule-cascade-great-falls": ["2026-11-26T00:00:00.000Z", "13d3057881bb1cbc0f2e928a8ceb37171a98ecb9bf4b1703f9175973a188d5ad", "mt/fixtures/rule-cascade-great-falls-2026-11-26.html"],
   "mt-rule-custer-activation": ["2026-11-26T00:00:00.000Z", "c6d706b92a055297d1b51273c7db98214ed9f5b37fef07322c9905b6d48ca616", "mt/fixtures/rule-custer-activation-2026-11-26.html"],
   "mt-rule-fallon-baker": ["2026-11-26T00:00:00.000Z", "bdbf456eceb0382370f9ae116474c080acfc9a7ff6612016c1c97c7fbf23115b", "mt/fixtures/rule-fallon-baker-2026-11-26.html"],

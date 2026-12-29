@@ -31,7 +31,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://blainecounty-mt.gov/sheriff-coroner/",
     scopeNote: "Burns regulated by Blaine County's permit program",
     label: "Blaine County permit required for covered burns",
-    note: "The sheriff requires a valid permit at each covered burn and prohibits burning after sunset. Check the appropriate tribal or federal authority on separately managed lands.",
+    note: "Carry a valid burn permit at every covered burn and renew it each calendar year. The permit year runs January 1 through December 31. No burning after sunset. Check the appropriate tribal or federal authority on separately managed lands.",
     review: { kind: "html", selector: ".et_pb_tab_2 .et_pb_tab_content", startsWith: "Fire Burn permits are issued annually",
       digest: "965aef8e4f57851ddec9e4e0eb7ec8d18b19f932ce4b4ac7e68f1f3b1e58e605" },
   },

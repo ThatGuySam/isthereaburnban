@@ -140,6 +140,7 @@ const conditions = {
   "mo-sunrise-local-rule": ["above 10 mph", "below 30% humidity", "by dark", "after sundown require a permit", "Never leave it unattended", "25 feet"],
   "mo-warrenton-local-rule": ["excludes stumps, roots", "before sunrise", "after sunset", "easements", "hazardous or objectionable", "immediate extinguishment"],
   "mt-deq-winter-open-burning": ["on Friday before 3 p.m.", "by 4 p.m. the day before", "DEQ approval"],
+  "mt-rule-blaine-permit": ["renew it each calendar year", "January 1 through December 31", "after sunset"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
