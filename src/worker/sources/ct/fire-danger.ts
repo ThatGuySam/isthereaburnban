@@ -1,10 +1,10 @@
 import type { CountyStatus } from "../../../shared/types";
 import { countiesInState } from "../../counties";
-import { localClock, localDayWindow, parseWeekdayDate, US_ZONES } from "../lib/dates";
+import { isoDay, localClock, localDayWindow, parseWeekdayDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtml } from "../lib/html";
 import { BlockedError, getText } from "../lib/http";
 import type { ActiveSource } from "../types";
-import { listservRows } from "./listserv";
+import { latestMail, listservRows } from "./listserv";
 
 const ZONE = US_ZONES.Eastern;
 const HEADING = "Daily Forest Fire Danger Report";
@@ -17,7 +17,7 @@ const META = {
   officialUrl: "https://portal.ct.gov/deep/forestry/forest-fire/forest-fire-danger-report",
 } as const;
 
-export async function parseCtFireDanger(input: Response | string, now: Date): Promise<CountyStatus[]> {
+async function webReportText(input: Response | string): Promise<string> {
   const { tables } = await extractHtml(input);
   const prefix = REPORT_PREFIX;
   const reports = tables.filter(({ heading, rows }) => heading === HEADING && rows[0]?.[0]?.startsWith(prefix));
@@ -26,27 +26,47 @@ export async function parseCtFireDanger(input: Response | string, now: Date): Pr
     throw new Error("Connecticut DEEP: expected one daily fire danger report cell");
   }
 
-  return parseCtFireDangerText(report.rows[0][0].slice(prefix.length), now);
+  return report.rows[0][0].slice(prefix.length).replace(/\.$/, "");
+}
+
+export async function parseCtFireDanger(input: Response | string, now: Date): Promise<CountyStatus[]> {
+  return parseCtFireDangerText(await webReportText(input), now);
+}
+
+const NEXT_UPDATE = /,? Next update will be (\d{1,2})-(\d{1,2})-(\d{2}) unless conditions change$/i;
+const MAX_REPORT_DAYS = 8;
+
+/**
+ * The Eastern days a report covers: from its own date until (not including) `until`. In quiet weeks DEEP names
+ * its next update, and the report holds until that day, for at most 8 days. Any other report covers one day.
+ */
+export function ctReportDays(text: string): { date: string; until: string } | null {
+  const date = parseWeekdayDate(/^(.+?) is /.exec(text)?.[1] ?? "");
+  if (!date) return null;
+  const next = NEXT_UPDATE.exec(text);
+  const until = next ? isoDay(2000 + Number(next[3]), Number(next[1]), Number(next[2])) : shiftDay(date, 1);
+  return until && until > date && until <= shiftDay(date, MAX_REPORT_DAYS) ? { date, until } : null;
 }
 
 /** Where a validated report came from. The listserv copy links to DEEP's public report page. */
 type ReportOrigin = "web" | "listserv";
 
 /**
- * Validate the text after "The Forest Fire Danger Level for ": a weekday date for today in
+ * Validate the text after "The Forest Fire Danger Level for ": days that include today in
  * Eastern time, a rating, and either no geography, all counties, or a complete county split.
  * Shared by the web report and DEEP's email distribution list.
  */
 export function parseCtFireDangerText(text: string, now: Date, origin: ReportOrigin = "web"): CountyStatus[] {
-  const match = /^(.+?) is (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)(?: (.+))?$/i.exec(text);
+  const match = /^(.+?) is (LOW|MODERATE|HIGH|VERY HIGH|EXTREME)(?: (.+))?$/i.exec(text.replace(NEXT_UPDATE, ""));
   if (!match) throw new Error("Connecticut DEEP: unrecognized fire danger rating");
-  const [, stamp, rawRating, rawAreas] = match;
+  const [, , rawRating, rawAreas] = match;
   // DEEP sometimes adds an outlook such as "until it rains" (December 14). It
   // names no place, and each report only covers its own date, so drop it.
   const areas = rawAreas?.replace(/ until (?:it rains|further notice)$/i, "");
   const rating = rawRating.toUpperCase();
-  const date = localClock(now, ZONE).date;
-  if (parseWeekdayDate(stamp) !== date) throw new Error("Connecticut DEEP: expected today's Eastern report");
+  const today = localClock(now, ZONE).date;
+  const days = ctReportDays(text);
+  if (!days || today < days.date || today >= days.until) throw new Error("Connecticut DEEP: expected today's Eastern report");
   if ((rating === "LOW" || rating === "MODERATE") && !areas) return [];
 
   // Accept a complete named group and its explicit complement. Towns, roads
@@ -61,7 +81,7 @@ export function parseCtFireDangerText(text: string, now: Date, origin: ReportOri
     }
     for (const name of names) byCounty.set(name, split[2].toUpperCase());
   }
-  const window = localDayWindow(date, ZONE);
+  const window = localDayWindow(today, ZONE);
   const checked = now.toISOString();
   return COUNTIES.flatMap(({ fips, name }) => {
     const local = byCounty.get(name.replace(/ County$/, ""))!;
@@ -74,7 +94,7 @@ export function parseCtFireDangerText(text: string, now: Date, origin: ReportOri
       sourceName: META.sourceName, ...(origin === "web"
         ? { sourceUrl: META.sourceUrl, officialUrl: META.sourceUrl }
         : { sourceUrl: META.officialUrl, officialUrl: META.officialUrl }),
-      checked, sourceUpdated: date, since: null, expires: null,
+      checked, sourceUpdated: days.date, since: null, expires: null,
     } satisfies CountyStatus];
   });
 }
@@ -90,6 +110,8 @@ export const ctDeepFireDanger: ActiveSource = {
   pollGroup: CT_DAILY_POLL_GROUP,
   staleMs: 24 * 3_600_000,
   async fetch({ now, kv }) {
+    const today = localClock(now, ZONE).date;
+    let pageRead = false;
     const read = async (headers: HeadersInit) => {
       const html = await getText(META.sourceUrl, { headers, maxBytes: 64_000, attempts: 1 });
       const blocked = (reason: string) => new BlockedError(META.sourceUrl, 200, `Connecticut DEEP: ${reason}`);
@@ -103,7 +125,16 @@ export const ctDeepFireDanger: ActiveSource = {
       if (!html.includes(HEADING) && /<title>\s*Page Not Found\s*<\/title>/i.test(html)) {
         throw blocked("gateway served a Page Not Found page instead of the report");
       }
-      return parseCtFireDanger(html, now);
+      pageRead = true;
+      const text = await webReportText(html);
+      const rows = parseCtFireDangerText(text, now);
+      const date = ctReportDays(text)!.date;
+      // A report from an earlier day holds only while nothing newer has come by mail.
+      const mail = date < today && kv ? await latestMail(kv) : null;
+      if (mail && (mail.date > date || (mail.date === date && mail.text !== text))) {
+        throw new Error("Connecticut DEEP: a newer email replaced the report on the web page");
+      }
+      return rows;
     };
     try {
       return { rows: await read({ accept: "text/html" }) };
@@ -111,9 +142,10 @@ export const ctDeepFireDanger: ActiveSource = {
       try {
         return { rows: await read({ accept: "text/html, application/xhtml+xml;q=0.9", referer: META.officialUrl, "cache-control": "no-cache" }) };
       } catch (second) {
-        // DEEP's email list is the second official route. Only a verified report for today counts.
+        // DEEP's email list is the second official route. Only a verified report that covers today counts.
+        // If the web page was read and did not hold up, an earlier day's email can't stand in for it.
         const mailed = kv ? await listservRows(kv, now) : null;
-        if (mailed) return { rows: mailed.rows, routes: [{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }] };
+        if (mailed && (!pageRead || mailed.receivedDate === today)) return { rows: mailed.rows, routes: [{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }] };
         const detail = `report unavailable after same-day retry (${String(first)}; ${String(second)})`;
         if (first instanceof BlockedError && second instanceof BlockedError) throw new BlockedError(META.sourceUrl, 200, `Connecticut DEEP ${detail}`);
         throw new Error(`Connecticut DEEP ${detail}`);

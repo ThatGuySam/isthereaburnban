@@ -60,5 +60,6 @@ Sacramento's season-history JSON ties each code to a Pacific calendar date. The 
 | lassen-form.pdf | 20:24:49 | [Lassen APCD residential burning brochure](https://www.lassenair.org/DocumentCenter/View/243/Residential-Waste-Brochure-PDF) |
 | sd-city-rule.html | 20:24:49 | [City of San Diego recreational fires](https://www.sandiego.gov/fire/community-risk-reduction/policies/recreational-fires) |
 | placer-rule.html | 20:08:52 | [Placer County residential burn days](https://www.placerair.org/1671/Burn-Days) |
+| portola-2026-12-29.html | December 29, 01:25:19 | [Greater Portola hub](https://www.nsaqmdca.gov/greater-portola-area-hub), the curtailment notice and its table |
 
 The crosswalk uses publisher boundaries. Bay Area jurisdiction includes southwestern Solano and southern Sonoma. Yolo-Solano covers Yolo and northeastern Solano. Great Basin Unified covers Alpine, Inyo and Mono. Valley Air covers seven complete counties plus the San Joaquin Valley basin portion of Kern, with separate declarations for some park and mountain areas. [CARB California air districts](https://ww2.arb.ca.gov/california-air-districts) · [Bay Area jurisdiction](https://www.baaqmd.gov/en/about-the-air-district) · [Great Basin background](https://gbuapcd.org/District/Background/)

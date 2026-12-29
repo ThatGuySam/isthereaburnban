@@ -1,5 +1,6 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { ctDeepFireDanger } from "./fire-danger";
 import { confirmationCookie, listservReviews, listservRows, messageText, receiveListservMail, reportSentence, verifySender } from "./listserv";
 
@@ -168,4 +169,44 @@ test("a LISTSERV subscription confirmation for this list is answered once with i
   expect(sent).toHaveLength(1);
   // Another list's confirmation is not answered.
   expect(confirmationCookie(body.replaceAll("DEEP_FORESTFIREDANGER", "OTHER_LIST"), "")).toBeNull();
+});
+
+const QUIET = "The Forest Fire Danger Level for Wednesday, December 23, 2026 is HIGH All counties HIGH, Next update will be 12-30-26 unless conditions change";
+const page = readFileSync(new URL("./fixtures/fire-danger-2026-12-23.html", import.meta.url), "utf8").replaceAll("LOW", "HIGH");
+const deliver = (store, body, day, at, id) =>
+  receiveListservMail(mail(post(body, { date: `${day} 07:35:00 -0500`, id })), { kv: store, now: new Date(at) });
+async function poll(html, at, store) {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(html);
+  try { return await ctDeepFireDanger.fetch({ now: new Date(at), kv: store }); } finally { globalThis.fetch = original; }
+}
+const BLOCKED = "<html><head><title>Page Not Found</title></head></html>";
+
+test("a mailed quiet-week report covers its days only until its next update or a newer mail", async () => {
+  const store = kv();
+  expect(await deliver(store, QUIET, "Wed, 23 Dec 2026", "2026-12-23T12:40:00Z", "<w1@ct.gov>")).toEqual({ kind: "report", date: "2026-12-23", rows: 8 });
+  expect((await poll(BLOCKED, "2026-12-28T13:05:00Z", store)).rows).toHaveLength(8);
+  await expect(poll(BLOCKED, "2026-12-30T05:00:00Z", store)).rejects.toThrow("Page Not Found");
+  // A newer report replaces it, and covers only its own day.
+  await deliver(store, "The Forest Fire Danger Level for Saturday, December 26, 2026 is EXTREME All counties EXTREME", "Sat, 26 Dec 2026", "2026-12-26T12:40:00Z", "<w2@ct.gov>");
+  expect((await poll(BLOCKED, "2026-12-26T13:05:00Z", store)).rows[0].label).toContain("extreme");
+  await expect(poll(BLOCKED, "2026-12-27T13:05:00Z", store)).rejects.toThrow("Page Not Found");
+});
+
+test("a newer mail we can't read ends the older report by mail and on the web page", async () => {
+  const store = kv();
+  await deliver(store, QUIET, "Wed, 23 Dec 2026", "2026-12-23T12:40:00Z", "<u1@ct.gov>");
+  expect((await poll(page, "2026-12-26T16:05:00Z", store)).rows).toHaveLength(8);
+  await deliver(store, "Fire danger is changing today. Check with your town.", "Sat, 26 Dec 2026", "2026-12-26T16:40:00Z", "<u2@ct.gov>");
+  await expect(poll(BLOCKED, "2026-12-26T20:05:00Z", store)).rejects.toThrow("Page Not Found");
+  await expect(poll(page, "2026-12-26T20:05:00Z", store)).rejects.toThrow("newer email replaced");
+});
+
+test("changed wording on the web page is not covered by an earlier day's mail", async () => {
+  const store = kv();
+  await deliver(store, QUIET, "Wed, 23 Dec 2026", "2026-12-23T12:40:00Z", "<c1@ct.gov>");
+  const changed = page.replace("All counties HIGH", "Most counties HIGH");
+  await expect(poll(changed, "2026-12-28T13:05:00Z", store)).rejects.toThrow("all-counties rating");
+  // Mail that arrived today still counts, as it did before.
+  expect((await poll(changed, "2026-12-23T13:05:00Z", store)).rows).toHaveLength(8);
 });

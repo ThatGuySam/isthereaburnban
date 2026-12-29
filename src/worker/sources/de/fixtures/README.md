@@ -1,10 +1,10 @@
 # Delaware source captures
 
-Requests used the project status-checker User-Agent on November 24, 2026. Times below are UTC.
+Requests used the project status-checker User-Agent on November 24, 2026, unless the table gives another date. Times below are UTC.
 
 | Fixture | Capture time | Request and contents |
 | --- | --- | --- |
-| `dnrec-open-burning-2026-11-24.json` | 14:16:32 | [DNREC WordPress REST pages 8115 and 8117](https://dnrec.delaware.gov/wp-json/wp/v2/pages?include=8115%2C8117&_fields=id%2Cstatus%2Clink%2Cmodified_gmt%2Ccontent), HTTP 200, two published pages. The JSON is formatted for reading. The rendered HTML and dates are intact. |
+| `dnrec-open-burning-2026-12-29.json` | December 29, 01:25:19 | [DNREC WordPress REST pages 8115 and 8117](https://dnrec.delaware.gov/wp-json/wp/v2/pages?include=8115%2C8117&_fields=id%2Cstatus%2Clink%2Cmodified_gmt%2Ccontent), HTTP 200, two published pages. The JSON is formatted for reading. The rendered HTML and dates are intact. DNREC changed the notice rule on December 14: residents now notify their local county fire board. |
 | `airnow-2026-11-24.dat` | 14:16:14 | [EPA AirNow current reporting area file](https://files.airnowtech.org/airnow/today/reportingarea.dat), HTTP 200, Last-Modified 14:11:23. Delaware's four reporting areas had observation records and no forecast records. |
 | `airnow-2026-07-16.dat` | 14:16:14 | [EPA AirNow July 16 archive](https://files.airnowtech.org/airnow/2026/20260716/reportingarea.dat), HTTP 200, Last-Modified July 17 at 05:11:11. DNREC issued Code Red Action Days for July 16 and 17 in the Greater New Castle, Wilmington, Kent and Sussex reporting areas. |
 
