@@ -108,7 +108,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "6d891bc6047916784d642b578ce7af1a8fea18939008e6438cb26204e57173c3", selector: "#divEditor32ae723f-d9d3-45b8-864b-5e88aba67d37 .fr-view" },
     scopeNote: "City of Burnsville",
     label: "Prescribed and open-burn projects require a city permit",
-    note: "Contractors need a permit before each prescribed or open-burn project. Only experienced contractors may conduct covered burns. Notify the fire department and county dispatch before each burn day. Permit conditions include a wind limit and DNR restrictions.",
+    note: "Only contractors experienced in wildland or prairie restoration may conduct these burns. Get a city permit before each project. Notify Burnsville Fire and Dakota Communications Center before starting each day. No burning in winds over 20 mph. Keep the fire at least 50 feet from structures. A DNR permit burn ban requires an approved DNR variance and a copy for the city.",
   },
   {
     id: "faribault", areas: ["Faribault"], scope: "county", stack: "CivicPlus / HTML",
