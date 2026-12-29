@@ -81,6 +81,7 @@ const conditions = {
   "mi-leland-open-burning": ["snow covered", "burn bans", "25 feet", "18 or older", "until cold"],
   "mi-macomb-open-burning": ["100 feet", "15 feet", "5 by 5 feet", "No leaves or grass", "daylight"],
   "mi-manistee-debris-burning": ["City Manager", "Public Safety Director", "solid waste", "prohibited"],
+  "mi-port-huron-township-burning": ["expire March 1", "before sunset", "1,400 feet", "1,000 feet", "school in session"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

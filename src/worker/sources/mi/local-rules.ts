@@ -475,7 +475,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://porthurontownship.org/reference-desk/forms-documents/fire-ordinance-6-11-14.aspx",
     officialUrl: "https://porthurontownship.org/departments/fire-department",
     label: "Outdoor and open burning restricted",
-    note: "Port Huron Township generally prohibits outdoor and open burning unless the township ordinance permits it. Location, fuel and activity limits apply. Check the township’s burn map and exceptions.",
+    note: "Port Huron Township prohibits open burning unless the ordinance allows it. Yard waste burns require annual permits that expire March 1. Burn yard waste only on the property of origin in daylight and put the fire out before sunset. Stay at least 1,400 feet from incorporated city or village limits. No open burning within 1,000 feet of a school in session. Check the township burn map, current bans and separate campfire rules.",
     review: { kind: "pdf", digest: "45d9140d973d993399dcd1ae98d86e8494e4b5f7c0bc3d98b689b43828ed49a8" },
   },
   {

@@ -46,6 +46,21 @@ test("DeWitt keeps its permit limits through winter and switches at local midnig
   }
 });
 
+test("Port Huron Township keeps the March 1 permit expiry and both exclusion areas in the county answer", async () => {
+  const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-port-huron-township-burning");
+  const pdf = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).arrayBuffer();
+  for (const day of ["2027-02-28", "2027-03-01", "2027-03-02"]) {
+    const now = new Date(day + "T17:00:00Z");
+    const rows = await parse(new Response(pdf), now);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: now.toISOString() }], now);
+    const answer = statusFor(snapshot, "26147", +now);
+    expect(answer).toMatchObject({ status: "restricted", scopeNote: "Port Huron Charter Township" });
+    expect(answer.note).toContain("expire March 1");
+    expect(answer.note).toContain("1,400 feet");
+    expect(answer.note).toContain("1,000 feet");
+  }
+});
+
 test("Clark Township does not carry last year's permit into a new calendar year", async () => {
   const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-clark-open-burning");
   const pdf = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).arrayBuffer();

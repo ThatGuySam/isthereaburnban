@@ -244,7 +244,7 @@
   "mi-orangeville-debris-permit": ["2026-11-25T00:00:00.000Z", "b046c3c3b326dadc6c11c0ee0addb5d8fa20dc962b3d2344a618d077180db951", "mi/fixtures/county-pass/orangeville-debris-permit.html"],
   "mi-owosso-open-fires": ["2026-11-26T00:00:00.000Z", "3471c82fc40af035b0920be57930a82a8803e90719b7ea663d81229d603a3737", "mi/fixtures/local/owosso-open-fires.pdf"],
   "mi-pictured-rocks-campfires": ["2026-11-25T00:00:00.000Z", "4a3e7c73c5ab278698f7c211ef8d691502e27b18945fabbd8bf27559017a004f", "mi/fixtures/county-pass/pictured-rocks-campfires.html"],
-  "mi-port-huron-township-burning": ["2026-11-26T00:00:00.000Z", "2f6451298b3b57ae8f228020f773eccb6267d36b01be07507c49854966c47c7c", "mi/fixtures/local/port-huron-township-burning.pdf"],
+  "mi-port-huron-township-burning": ["2026-11-26T00:00:00.000Z", "87fad5999a5448d1ba466e6114e99b5889a4f8031b91fe580e2bac04055bf1fe", "mi/fixtures/local/port-huron-township-burning.pdf"],
   "mi-portage-recreational-fires": ["2026-11-25T00:00:00.000Z", "26d53083a694cdc7d44ac26887ab1fd31c76a883a33a46e87c375db26344e3d1", "mi/fixtures/county-pass/portage-recreational-fires.html"],
   "mi-saginaw-recreational-fire": ["2026-12-28T00:00:00.000Z", "8c3e849d8b35efe9f27cad07e6c762b13792c6ae0e3df76a41e2141f57f1bdf2", "mi/fixtures/county-pass/saginaw-recreational-fire.pdf"],
   "mi-saugatuck-district-open-burning": ["2026-11-25T00:00:00.000Z", "4e33d02a4fd86c24b565603e7b010c255fb80491d44add42bcf5058e4bf1284d", "mi/fixtures/county-pass/saugatuck-district-open-burning.pdf"],
