@@ -278,7 +278,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://lincolncountywa.com/294/Burning-Information",
     areas: [["Lincoln", "Residential yard debris burning in Lincoln County"]],
     label: "Contact the sheriff before burning residential debris",
-    note: "The county directs residents to contact the sheriff’s office before burning yard debris. Its rule limits small piles to 4 by 4 by 3 feet and notes that districts and state authorities can prohibit burning.",
+    note: "Lincoln County residential burning covers natural yard debris from land next to a home, burned there by the owner or a designee. Contact the Sheriff’s Office before burning. Piles must not exceed 4 by 4 by 3 feet under the small-pile rule. Check fire district and state restrictions for high fire danger and air pollution episodes.",
     review: { kind: "html", selector: "p", startsWith: "\"Residential Burning\" means",
       digest: "4d6dfe702ae21d3c563b3a0da62dba0632166b8beb482f34606865203b7dcce1" },
   },
