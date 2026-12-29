@@ -21,7 +21,10 @@ export const davisonBurnStatus = countyStatusBulletin({
     const index = blocks.findIndex(heading);
     if (index < 0 || index !== blocks.findLastIndex(heading)) return;
     const text = blocks[index + 1]?.text ?? "";
-    if (/^Davison County is not currently in a burn ban\.(?:\s|$)/.test(text)) {
+    // The next paragraph starts the explanation of how bans work. A new sentence
+    // or another bulletin before that boundary must be reviewed first.
+    if (blocks[index + 2]?.text === "To see how a burn ban is determined, click on the below links:" &&
+        /^Davison County is not currently in a burn ban\. However, if you are burning, please use precautions, as fires can still spread rapidly\. Before conducting any controlled burns, please call dispatch at \d{3}-\d{3}-\d{4} to let them know\.$/.test(text)) {
       return { ...noBan("The county's burn-ban bulletin reports no current ban. Notify dispatch before a controlled burn."), sourceUpdated: modified };
     }
     if (/^(?:Davison County is currently (?:in|under) a burn ban|A burn ban is (?:currently )?in effect (?:for all of|throughout) Davison County)\.$/i.test(text)) {
@@ -71,6 +74,8 @@ export const spinkBurnStatus = countyStatusBulletin({
     if (/^in effect$|^effective$/i.test(match[1])) {
       return { ...ban("The active county banner lists a burn ban. Contact the county for exceptions."), since: date };
     }
+    // A newer prohibition can say "no open burning" without repeating "burn ban".
+    if (messages.some(part => part !== notices[0] && /\b(?:burn(?:ing|s)?|fires?|ban|ignition)\b/i.test(part))) return;
     return noBan(`The active county banner says the countywide burn ban was lifted on ${date}. Local rules may apply.`);
   },
 });
