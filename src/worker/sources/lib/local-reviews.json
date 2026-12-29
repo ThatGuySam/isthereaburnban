@@ -305,7 +305,7 @@
   "mn-waseca-local-rule": ["2026-11-25T00:00:00.000Z", "6e7ac76997b45b6b20bf5c92dd14fe5ef7a18f18592798dcc71ae25668e88ad0", "mn/fixtures/rule-waseca-2026-11-24.pdf"],
   "mn-washington-stillwater-township-local-rule": ["2026-11-25T00:00:00.000Z", "05a4d5a2f0c020aa2049801cc772f3bbf39841bf7e8cf97def00ba134937fda2", "mn/fixtures/rule-washington-stillwater-township-2026-11-24.html.gz"],
   "mn-watonwan-st-james-local-rule": ["2026-11-25T00:00:00.000Z", "855ba729b719ef3c914fe0430ef3cd456e4a553585af55d17c2be4fb13707bf6", "mn/fixtures/rule-watonwan-st-james-2026-11-24.html.gz"],
-  "mn-white-earth-local-rule": ["2026-11-25T00:00:00.000Z", "da4e8501fa4230b41b6014358ba03b0070a94d68a99ba60f495e9c1d29890e55", "mn/fixtures/rule-white-earth-2026-11-24.pdf"],
+  "mn-white-earth-local-rule": ["2026-11-25T00:00:00.000Z", "f897fa31a3a9d93496f16c32c85a4b8e065a150daeeb6bef126365cc0743bece", "mn/fixtures/rule-white-earth-2026-11-24.pdf"],
   "mn-wilkin-local-rule": ["2026-11-25T00:00:00.000Z", "fe80ff6f1ef402084dd3130ab5a72bf5007c52a666a815d2387fe65f6e06c44c", "mn/fixtures/rule-wilkin-2026-11-24.html.gz"],
   "mn-winona-city-local-rule": ["2026-11-25T00:00:00.000Z", "ade3b1a44e1da0af08c07dfef9fcf8489dfab372aff2c762b21a8f1b092c79a9", "mn/fixtures/rule-winona-city-2026-11-24.html.gz"],
   "mn-yellow-medicine-local-rule": ["2026-11-25T00:00:00.000Z", "18b92284a2e756230dccb3053ea2326f44420b40e2df3cebe9d2a4c1ec4bbad3", "mn/fixtures/rule-yellow-medicine-2026-11-24.html.gz"],

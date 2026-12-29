@@ -435,7 +435,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5e217f4d31f99cbcda335edbb435af1cf542bb8bdefff34c4ff0872f4dd5763b" },
     scopeNote: "Burns covered by the White Earth Conservation Code within the reservation",
     label: "White Earth burn permit and advance notice",
-    note: "The White Earth Conservation Code requires permits for covered open burns and advance notice to local and White Earth natural resources authorities. The code provides snow-cover and recreational fire exceptions. Check with White Earth Natural Resources about jurisdiction and current conditions.",
+    note: "Check jurisdiction and orders with White Earth Natural Resources. For covered burns get written permission, keep the permit with you and stay until the fire is out. Give local authorities and White Earth Natural Resources the time and place in advance. No permitted burning during declared air pollution alerts, warnings, emergencies or significant harm episodes. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied structure. Notify any airport or landing strip within 500 feet before burning. Check snow, campfire and ceremonial exceptions separately.",
   },
   {
     id: "wilkin", areas: ["Wilkin"], scope: "county", stack: "Catalis GovOffice / HTML",

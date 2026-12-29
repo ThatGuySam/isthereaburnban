@@ -113,6 +113,7 @@ const conditions = {
   "mn-renville-local-rule": ["complete county burning ban", "MPCA air quality alert", "including carryovers", "50 feet", "at least 25 feet"],
   "mn-todd-long-prairie-local-rule": ["carry a written city permit", "times and conditions", "extinguish it completely", "written permission"],
   "mn-washington-stillwater-township-local-rule": ["3 days", "7-day window", "6 p.m.–8 a.m.", "at least 3 inches", "and a permit"],
+  "mn-white-earth-local-rule": ["written permission", "time and place in advance", "air pollution alerts", "50 feet", "200 feet", "campfire and ceremonial"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
