@@ -344,7 +344,7 @@
   "mo-mound-city-local-rule": ["2026-11-24T00:00:00.000Z", "2df6bd72cfb71934a2a0a9f1ba604f10e6d96ef4427d4998ecebb89f6eb0a9c6", "mo/fixtures/rule-mound-city-2026-11-24.html"],
   "mo-nevada-local-rule": ["2026-11-24T00:00:00.000Z", "1775be7fd1d3492652bbf8fd666444c7d9d5a7505fddd18595043a32b02dd6c6", "mo/fixtures/rule-nevada-2026-11-24.pdf"],
   "mo-new-london-local-rule": ["2026-11-24T00:00:00.000Z", "b037611aa7fd37b18990648d7af3642316f4ff6cf172075c1c1dd664fdaaad8f", "mo/fixtures/rule-new-london-2026-11-24.html"],
-  "mo-ozark-district-local-rule": ["2026-12-12T00:00:00.000Z", "b3a73bf7f330268878e9feb5162867d745392d654f52e8254817d2d36599c4ce", "mo/fixtures/rule-ozark-district-2026-12-11.html"],
+  "mo-ozark-district-local-rule": ["2026-12-12T00:00:00.000Z", "2f74ebb99123b215f38db4aa1fac20ed4f9e1087160cf20386cd060234c39e4b", "mo/fixtures/rule-ozark-district-2026-12-11.html"],
   "mo-palmyra-local-rule": ["2026-11-24T00:00:00.000Z", "7b914e8d55c70c07d48748de2693482ea3966d488f559366984478e04ca97bb7", "mo/fixtures/rule-palmyra-2026-11-24.html"],
   "mo-platte-city-local-rule": ["2026-11-24T00:00:00.000Z", "49d83ab310a742926b387487b31a0b2755e18bc9d606ac815e99cdc91b8e738a", "mo/fixtures/rule-platte-city-2026-11-24.html"],
   "mo-poplar-bluff-local-rule": ["2026-11-24T00:00:00.000Z", "27323706c6fd0a137f298ee6af8780ab108e40dcc9d7caf6e11072f0e6398595", "mo/fixtures/rule-poplar-bluff-2026-11-24.html"],

@@ -230,7 +230,7 @@ const rules: readonly LocalRule[] = [
       digest: "2bbddcf7fb21144c31da2b7eb61bb10aa0385ca52f149c175bef62d0c958a5bd" },
     label: "Open-burning authorization and material limits",
     scopeNote: "Ozark Fire Protection District",
-    note: "The district limits open burning to authorized activities and materials. The district may require a permit or advance authorization for listed burns. Fremont Hills has a separate open-burning prohibition.",
+    note: "Only authorized burns and materials qualify. Check district permit or advance approval requirements. No open burning in Fremont Hills. No household refuse fires in Ozark. For any approved burn, the hours are 6 a.m.–4 p.m. unless the Fire Code Official approves other hours. No burning during red flag warnings, drought alerts or burn bans, with unsafe winds, when smoke cannot rise or when smoke affects road visibility. An adult must attend with suppression equipment until fully out.",
   },
   {
     id: "joplin", fips: ["29097", "29145"], stack: "Drupal",
