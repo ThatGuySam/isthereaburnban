@@ -174,7 +174,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/9457308",
     officialUrl: "https://ecode360.com/9457308#9457312",
     label: "Canastota requires permits for covered outdoor fires",
-    note: "Village code § 101-4 limits outdoor fires to listed exceptions and requires a controlled-burn permit for covered open recreational fires. Manufactured fireplaces are subject to separate conditions.",
+    note: "Covered open recreational fires require a controlled burn permit, valid at most 12 months and subject to state bans. Only occupants of one- or two-family homes may apply, with written owner permission for nonowners. Burn only dry, seasoned wood or woody material under constant adult supervision. No leaves. Limit fires to 3 feet wide and high, 25 feet or more from residential structures and at least 2 feet from property lines. Outdoor fireplaces need at least 15 feet from residential structures, which include sheds and fences.",
     review: { kind: "html-ecode360", sections: ["9457312"],
       digest: "b7db72102b3334c9fc63f410f173809c4bdfc7ee9043977f6037bbab7bc33b56" },
   },
