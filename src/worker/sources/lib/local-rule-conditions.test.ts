@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wa-lewis-open-burning-permits": ["garbage, paper or other refuse", "year-round, even with a permit"],
   "wa-cowlitz-outdoor-permits": ["completed general permit on site", "10 feet in diameter", "Larger piles require a Department of Natural Resources permit"],
   "wa-clark-outdoor-permits": ["Do not burn in summer", "confirming dates and permission"],
   "va-wintergreen-local-rule": ["without exception", "campfires", "almost all in-ground pits", "A screen alone"],

@@ -268,7 +268,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://burnpermit.lewiscountywa.gov/",
     areas: [["Lewis", "Unincorporated areas regulated by Lewis County"]],
     label: "Seasonal open-burning permit required",
-    note: "Lewis County requires a permit for covered open burning where allowed. Use the county portal to check the boundaries, applicable burn season and current restrictions.",
+    note: "Lewis County requires a permit for open burning where allowed. Burning garbage, paper or other refuse is prohibited year-round, even with a permit. Check the county portal for burn area maps, season dates and current restrictions.",
     review: { kind: "html", selector: "p", startsWith: "A permit is required for open burning.",
       digest: "b1a117e37ef7c2ad22c89a878f2f6280475d15bd02389b06d94774273d18ce92" },
   },
