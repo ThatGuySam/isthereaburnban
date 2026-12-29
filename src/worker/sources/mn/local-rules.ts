@@ -99,7 +99,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "7df5c77371c871fc72211dfc6200239d8c2b5460b69e326664285f1be92c16fd", selector: "#div317fe33e-4fd1-4a92-be10-a2fc00196d46" },
     scopeNote: "City of Baxter",
     label: "Baxter open-burning permit required",
-    note: "Brainerd Fire says Baxter residents must get a permit for covered open burning. Qualifying small recreational campfires are exempt.",
+    note: "Baxter residents need an open burning permit. The recreational campfire exception is for cooking, warming or ceremonies, at most 3 feet across and 3 feet high. Clear combustibles for 5 feet around the base.",
   },
   {
     id: "dakota-burnsville", areas: ["Dakota"], scope: "part", stack: "CivicPlus / HTML",

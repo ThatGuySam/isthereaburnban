@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mn-crow-wing-baxter-local-rule": ["cooking, warming or ceremonies", "3 feet across", "5 feet"],
   "mn-cottonwood-windom-local-rule": ["Call police on the burn day", "during a burn ban", "Pollution Control Agency"],
   "mn-clay-moorhead-local-rule": ["at most two months", "September 15 through December 1", "prohibited during"],
   "mn-carver-chaska-local-rule": ["high winds", "DNR, state or city bans", "25 feet", "17 or older"],
