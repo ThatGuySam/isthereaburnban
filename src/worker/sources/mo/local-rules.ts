@@ -529,7 +529,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "3c7bac5c051e057cb6b0dedf1c68121b8f4a1112c97fd4c63c3ed81562e7d2f7" },
     label: "Open burning requires Fire Department permission",
     scopeNote: "City of Nevada",
-    note: "Call the Nevada Fire Department before covered open burning. The city designates spring and fall yard-waste burn periods and may issue specific permits by phone, depending on conditions.",
+    note: "Call the Nevada Fire Department for permission and get approval before any open fire. Check designated spring and fall yard-waste dates or specific permits. Burn only from 7 a.m. to midnight, with wind at most 15 mph and away from nearby homes. Keep fires in a cleared area at least 25 feet from structures and no larger than 6 × 6 × 4 feet. Attend until fully out with a connected hose or extinguisher. Neighboring property owner complaints revoke permission.",
   },
   {
     id: "marshfield", fips: ["29225"], stack: "eCode360",

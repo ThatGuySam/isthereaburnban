@@ -121,6 +121,7 @@ const conditions = {
   "mo-carrollton-local-rule": ["daylight through dusk", "written permit", "25 feet", "5 × 5 × 5", "adult must attend", "Missouri DNR and town"],
   "mo-fredericktown-local-rule": ["1 inch in diameter", "Trees and stumps", "Commercial lots", "Missouri DNR permit", "March 1–April 30", "October 15–December 15"],
   "mo-kennett-local-rule": ["outside October–December", "extremely dry", "exceeds 7 mph", "sundown", "over 18", "temporary bans"],
+  "mo-nevada-local-rule": ["for permission", "7 a.m. to midnight", "15 mph", "25 feet", "6 × 6 × 4", "complaints revoke permission"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
