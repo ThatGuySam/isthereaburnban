@@ -168,7 +168,7 @@ const rules: readonly Rule[] = [
     sourceName: "Village of Centuria", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/42213443#42213433",
     label: "Outdoor burning restricted",
-    note: "Centuria generally prohibits outdoor fires. Exceptions include qualifying cooking and recreational fires and certain approved burns. Burn barrels are prohibited.",
+    note: "Centuria generally prohibits outdoor fires and bans burn barrels. Qualifying cooking fires and recreational pits have exceptions. Recreational pits must be no more than 4 feet across and at least 25 feet from structures. Burn clean wood only and have the fire out by 11 p.m. A competent person age 16 or older must attend open burning until extinguished.",
     review: { kind: "html", selector: "[id=\"42213433_content\"]",
       digest: "a517406ebf0f1b7e78397df5be03484b2fb8e1a8e924f1dc5a4d45b440959e67" },
   },
