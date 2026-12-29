@@ -256,7 +256,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Next.js / fire department HTML", sourceName: "Chesterfield Township Fire Department",
     sourceUrl: "https://chesterfieldfire.org/how-do-i/request-an-open-burn-permit/",
     label: "Outside the township debris-burning season",
-    note: "Chesterfield Township limits permitted debris burning to April 1 through May 21 and October 1 through November 22. The fire department lists separate rules for campfires.",
+    note: "Chesterfield Township requires a permit for debris burning and considers it only April 1 through May 21 and October 1 through November 22. Burn only in daylight and extinguish the fire completely before sunset. Campfires have separate rules.",
     seasons: [["11-23", "03-31"], ["05-22", "09-30"]],
     review: { kind: "html", selector: "p", startsWith: "Burning of brush, tree stumps",
       digest: "e32f52566f3af074062ba7c3164a0fbead53c0b7025dca0e62341d2d20d526d5" },
