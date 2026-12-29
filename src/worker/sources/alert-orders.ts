@@ -5,6 +5,16 @@ import { activeStatus, isScopedBan } from "../county-decision";
 import { transitionNotice, type Transition } from "../notification-message";
 
 type Evidence = CountyReport | NonNullable<StoredCountyStatus["orders"]>[number];
+type SourceRead = { source: { id: string }; rows: readonly Omit<CountyStatus, "checked">[]; checked: string; lastGood?: string; error?: string };
+
+const HOUR = 3_600_000;
+/** A closure for one local day. 36 hours covers a date-only start read as UTC, plus a 25-hour day. */
+const DAILY_MS = 36 * HOUR;
+/** Closed until midnight, then listed again after the publisher's morning update. */
+const SAME_DAY_MS = 12 * HOUR;
+/** The longest stretch without a good check that can still join two closures. */
+const OUTAGE_MS = 48 * HOUR;
+const CLOCK_TIME = /\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?/gi;
 
 function orderState(report: Evidence): VerifiedOrder {
   return {
@@ -13,6 +23,8 @@ function orderState(report: Evidence): VerifiedOrder {
     document: "documentId" in report ? report.documentId : undefined,
     start: report.since ?? report.validFrom ?? undefined,
     end: report.validUntil ?? report.expires ?? undefined,
+    expires: report.expires ?? undefined,
+    terms: [(report.label ?? "").replace(CLOCK_TIME, "").trim()],
     status: report.status === "ban" || isScopedBan(report) ? "ban" : "restricted",
   };
 }
@@ -25,6 +37,44 @@ function sameOrder(a: VerifiedOrder, b: VerifiedOrder) {
   if (!sameScope(a, b)) return false;
   if (a.document && b.document) return a.document === b.document;
   return !a.start || !b.start || Date.parse(a.start) === Date.parse(b.start);
+}
+
+/** Orders without a fixed official start: one-day decisions, and listings that only say what applies now. */
+function rolling({ start, end }: VerifiedOrder) {
+  return !start || (end !== undefined && Date.parse(end) - Date.parse(start) <= DAILY_MS);
+}
+
+/** Whether a report that starts covering at `from` carries on `prior`. Anything unclear is a new order. */
+function continues(prior: VerifiedOrder, from: number) {
+  if (prior.absent === "withdrawn") return false;
+  if (!prior.end) return true;
+  const uncovered = from - Date.parse(prior.end);
+  return uncovered <= SAME_DAY_MS || (uncovered <= OUTAGE_MS && !prior.absent);
+}
+
+function sameSeries(a: VerifiedOrder, b: VerifiedOrder) {
+  return sameScope(a, b) && rolling(a) && rolling(b) && (!a.document || !b.document || a.document === b.document);
+}
+
+const later = (a?: string, b?: string) => !a || (b && Date.parse(b) > Date.parse(a)) ? b : a;
+
+/** One entry per order. A source can list one twice, such as a fire-danger limit and a Red Flag Warning. */
+function currentOrders(active: CountyStatus[]) {
+  const merged: { report: CountyStatus; key: VerifiedOrder }[] = [];
+  for (const report of active) {
+    const key = orderState(report);
+    const same = merged.find((entry) => sameOrder(entry.key, key) || sameSeries(entry.key, key));
+    if (!same) {
+      merged.push({ report, key });
+      continue;
+    }
+    const prior = same.key;
+    const stricter = key.status === "ban" && prior.status !== "ban";
+    if (stricter) same.report = report;
+    same.key = { ...prior, status: stricter ? "ban" : prior.status, start: later(prior.start, key.start), end: later(prior.end, key.end),
+      expires: later(prior.expires, key.expires), terms: [...new Set([...prior.terms ?? [], ...key.terms ?? []])] };
+  }
+  return merged;
 }
 
 function historicalOrders(snapshot: SnapshotData | null, recurring: Set<string>) {
@@ -50,6 +100,12 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
   const at = now.toISOString();
   const clock = now.getTime();
 
+  function priorListing(fips: string, order: VerifiedOrder) {
+    const row = prev?.counties[fips];
+    const reports = row ? [...row.candidates ?? [row], ...row.orders ?? []] : [];
+    return currentOrders(reports.filter((report) => activeStatus(report.status)) as CountyStatus[]).find(({ key }) => sameOrder(key, order))?.key;
+  }
+
   function observe(evidence: CountyStatus | CountyStatus[], decision: CountyStatus, before?: CountyStatus) {
     // Contradictory current evidence cannot support a notification. Preserve history while it is resolved.
     if (decision.conflict) return [];
@@ -70,6 +126,8 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
       const rescission = Boolean(report.issuerFor && report.documentId && report.validFrom);
       if (!rescission && !full.has(report.sourceId ?? "")) continue;
       const key = orderState(report);
+      // The same read still lists a limit here, so this is not an all-clear.
+      if (!rescission && reports.some((other) => activeStatus(other.status) && sameScope(orderState(other), key))) continue;
       const lifted = orders.filter((order) =>
         (sameScope(order, key) || (!order.source && before?.status === "ban" && order.scope === key.scope)) &&
         (!rescission || !order.start || Date.parse(order.start) <= Date.parse(report.validFrom!)));
@@ -91,23 +149,30 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
     // Prefer an independently verified issuer record when it duplicates an aggregate listing.
     const active = reports.filter((report) => activeStatus(report.status));
     const issuerOrders = active.filter((report) => report.issuerFor).map(orderState);
-    for (const report of active) {
-      const key = orderState(report);
-      if (!report.issuerFor && issuerOrders.some((issuer) => sameOrder(issuer, key))) continue;
-      let index = orders.findIndex((order) => sameOrder(order, key));
-      if (index === -1 && !before?.sourceId) index = orders.findIndex((order) => !order.source && sameOrder({ ...order, source: key.source }, key));
-      const previous = orders[index];
-      const extended = previous?.end && key.end && Date.parse(key.end) > Date.parse(previous.end);
+    const preferred = active.filter((report) => report.issuerFor || !issuerOrders.some((issuer) => sameOrder(issuer, orderState(report))));
+    for (const { report, key } of currentOrders(preferred)) {
+      const matches = orders.filter((order) => sameOrder(order, key) || sameSeries(order, key));
+      const exact = key.start && matches.find((order) => order.start && Date.parse(order.start) === Date.parse(key.start!));
+      const previous = exact || matches.reduce<VerifiedOrder | undefined>((last, order) =>
+        !last || (last.end && (!order.end || Date.parse(order.end) > Date.parse(last.end))) ? order : last, undefined) ||
+        (before?.sourceId ? undefined : orders.find((order) => !order.source && sameOrder({ ...order, source: key.source }, key)));
+      const listed = previous && priorListing(fips, previous);
+      // Records from before `expires` and `terms` existed take them from the last published report.
+      const oldEnd = previous && (previous.expires ?? listed?.expires ?? (previous.start && !report.validUntil ? previous.end : undefined));
+      const oldTerms = previous?.terms ?? listed?.terms;
+      const isRolling = previous && rolling(previous);
+      const from = key.start ? Date.parse(report.validFrom ?? key.start) : Date.parse(report.checked ?? at);
+      const renewed = isRolling && !continues(previous, from);
+      const newTerms = isRolling && oldTerms && key.terms?.some((term) => !oldTerms.includes(term));
+      const extended = previous && !renewed && sameOrder(previous, key) && oldEnd && key.expires && Date.parse(key.expires) > Date.parse(oldEnd);
       const newStatus = key.scope === "countywide" ? key.status : "restricted";
-      if (previous) {
-        const { document = previous.document, start = previous.start, end = previous.end } = key;
-        if (key.status !== previous.status || document !== previous.document || start !== previous.start || end !== previous.end) {
-          orders[index] = { ...key, document, start, end };
-        }
-      } else {
-        orders.push(key);
-      }
-      if ((!extended && previous && previous.status === key.status) || !known(report)) continue;
+      const { document = previous?.document, start = previous?.start, end = previous?.end, expires = oldEnd } = key;
+      const entry = { ...key, document, start, end, expires };
+      // A daily decision replaces the earlier days in its series.
+      if (rolling(entry)) orders = orders.filter((order) => order === previous || !sameSeries(order, entry));
+      if (previous) orders[orders.indexOf(previous)] = entry;
+      else orders.push(entry);
+      if ((previous && previous.status === key.status && !extended && !renewed && !newTerms) || !known(report)) continue;
       const event: Transition = { fips, oldStatus: before?.status ?? "unknown", newStatus, at };
       if (extended || decision.sourceId !== report.sourceId || decision.scopeNote !== report.scopeNote || decision.status !== newStatus) {
         const row: CountyStatus = { ...report, status: newStatus };
@@ -118,7 +183,7 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
         const notice = transitionNotice(event, row);
         const subject = key.status === "ban" ? "Burn ban" : "Burning restrictions";
         event.notice = extended ? { ...notice, emailStatus: "order-extended", title: `${subject} extended: ${report.scopeNote ?? `${report.county}, ${report.state}`}`,
-          body: `${subject} extended through ${shortDate(report.expires ?? key.end)}. Source: ${report.sourceName}. Check the official page before burning.` } : notice;
+          body: `${subject} extended through ${shortDate(key.expires)}. Source: ${report.sourceName}. Check the official page before burning.` } : notice;
       }
       events.push(event);
     }
@@ -135,5 +200,25 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
     return events;
   }
 
-  return { ledger, observe };
+  /** Record which rolling orders a good check left out, so their return counts as new. A failed check proves nothing. */
+  function markAbsent(reads: readonly SourceRead[]) {
+    const bySource = new Map(reads.map((read) => [read.source.id, read]));
+    const listed = new Set<string>();
+    for (const { rows, source } of reads) for (const row of rows) {
+      if (!activeStatus(row.status)) continue;
+      const key = orderState({ ...row, checked: null, sourceId: source.id });
+      listed.add(`${row.fips} ${key.source} ${key.scope}`);
+    }
+    for (const [fips, orders] of Object.entries(ledger)) {
+      const next = orders.map((order) => {
+        const read = bySource.get(order.source);
+        if (order.absent || !read || read.error || !rolling(order) || listed.has(`${fips} ${order.source} ${order.scope}`)) return order;
+        const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < Date.parse(order.end);
+        return { ...order, absent: withdrawn ? "withdrawn" as const : "missing" as const };
+      });
+      if (next.some((order, index) => order !== orders[index])) ledger[fips] = next;
+    }
+  }
+
+  return { ledger, observe, markAbsent };
 }

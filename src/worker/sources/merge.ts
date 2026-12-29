@@ -171,6 +171,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
     }
     counties[fips] = row;
   }
+  tracker.markAbsent(inputs);
   for (const fips of ended) if (!counties[fips] && prev?.counties[fips]) changed[fips] = at;
 
   const snapshot: Snapshot = { version: 1, generated: at, counties, sources, changed, sourceVersions, verifiedOrders: tracker.ledger,

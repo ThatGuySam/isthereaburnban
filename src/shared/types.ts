@@ -136,7 +136,14 @@ export type VerifiedOrder = {
   scope: string;
   document?: string;
   start?: string;
+  /** Last instant the latest read covers. For many sources this is our own freshness limit, not the publisher's end date. */
   end?: string;
+  /** The end date the publisher gives, when it gives one. Only a move of this date is an extension. */
+  expires?: string;
+  /** Labels of the limits in force, without clock times. */
+  terms?: string[];
+  /** A good check left it out: while its last window still ran ("withdrawn") or after that window ("missing"). */
+  absent?: "withdrawn" | "missing";
   status: "ban" | "restricted";
 };
 
