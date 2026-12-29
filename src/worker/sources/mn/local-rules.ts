@@ -302,7 +302,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "c5f15101462be954e6d43e92fb5d7c37e6d1b9aafebdd78d47ab79d8d540a56a" },
     scopeNote: "Covered open burning in Pope County",
     label: "Pope County open-burning hours and notice",
-    note: "Under Ordinance 2013-02, covered burning under the general permit starts after 5 p.m. and must be out by 8 a.m. unless the designated official approves otherwise. Call law enforcement dispatch each burn day. Qualifying recreational fires have separate conditions.",
+    note: "Under Pope County’s general permit, start after 5 p.m. unless the designated fire official approves an earlier start in advance. Put the fire out by 8 a.m. the next day. Notify law enforcement dispatch before starting and each day the fire carries over. Within 50 feet of another person’s residence, get the occupant’s written permission. Winds must blow away from neighboring occupied buildings, public roads, airports and landing strips. Check separate recreational and city rules.",
   },
   {
     id: "ramsey-gem-lake", areas: ["Ramsey"], scope: "part", stack: "WordPress / ordinance PDF",

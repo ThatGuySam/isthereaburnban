@@ -93,6 +93,7 @@ const conditions = {
   "mn-leech-lake-local-rule": ["10 mph", "embers", "ceremonial fires", "6 p.m.–8 a.m.", "current restrictions"],
   "mn-mille-lacs-milaca-local-rule": ["2 feet across", "10 feet", "20 feet", "18 or older", "boundary map"],
   "mn-morrison-little-falls-local-rule": ["windy days", "shorter than 2 feet", "3 feet across", "25 feet", "construction activity"],
+  "mn-pope-local-rule": ["after 5 p.m.", "earlier start", "out by 8 a.m. the next day", "50 feet", "each day"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

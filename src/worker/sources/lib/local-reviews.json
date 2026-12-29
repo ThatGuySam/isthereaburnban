@@ -292,7 +292,7 @@
   "mn-otter-tail-fergus-falls-local-rule": ["2026-11-25T00:00:00.000Z", "c13d9849d9d03075f9bab5d5f479a9e7bf5a18003e6cc319960a878e28f70722", "mn/fixtures/rule-otter-tail-fergus-falls-2026-11-24.html.gz"],
   "mn-pennington-thief-river-falls-local-rule": ["2026-11-25T00:00:00.000Z", "ce743637f259868fe24eb7f919d551c96081aa490f149e1e14d593a9822bd311", "mn/fixtures/rule-pennington-thief-river-falls-2026-11-24.pdf"],
   "mn-pipestone-city-local-rule": ["2026-11-25T00:00:00.000Z", "0d1e90758b0ebd37d23c8ce44bf44625a880fe2a3e008506902de1b38b9d11d8", "mn/fixtures/rule-pipestone-city-2026-11-24.pdf"],
-  "mn-pope-local-rule": ["2026-11-25T00:00:00.000Z", "3cb664e7782ab9cbde3bd479bea84436ac1cc969b0eac865562098a0d33295fe", "mn/fixtures/rule-pope-2026-11-24.pdf"],
+  "mn-pope-local-rule": ["2026-11-25T00:00:00.000Z", "23fac882a6a1fd77853cc9a7461bc31584eeef91033697b47ef8e3b678f03d3e", "mn/fixtures/rule-pope-2026-11-24.pdf"],
   "mn-ramsey-gem-lake-local-rule": ["2026-11-25T00:00:00.000Z", "69a30856cd6585b6fcb8bd7c14cc3cefd71af8fdbad85c325f12145b2ae51ee0", "mn/fixtures/rule-ramsey-gem-lake-2026-11-24.pdf"],
   "mn-red-lake-local-rule": ["2026-11-25T00:00:00.000Z", "6d9d047cfcc5b3759ad46fdd8597c67b31c9dbe00da8acaf30f1dec91002ab5d", "mn/fixtures/rule-red-lake-2026-11-24.pdf"],
   "mn-redwood-falls-local-rule": ["2026-11-25T00:00:00.000Z", "2578a89fd9fbbc35b751d74dcf0a876cd09199b52d1e1e2df9567d685617f12f", "mn/fixtures/rule-redwood-falls-2026-11-24.html.gz"],
