@@ -143,6 +143,7 @@ const conditions = {
   "mt-rule-blaine-permit": ["renew it each calendar year", "January 1 through December 31", "after sunset"],
   "mt-rule-fergus-permit": ["Activate each burn day", "less than 48 inches", "nonflammable surround", "no county restrictions", "exactly 48 inches"],
   "mt-rule-northern-cheyenne-permit": ["under 4 feet", "under 3 feet", "two working days", "at least one hour", "regular business hours"],
+  "nd-forman-fire-permits": ["25 feet", "written Fire Chief permit", "approved metal receptacle", "time and weather", "extinguish all embers", "wet down hot ashes"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

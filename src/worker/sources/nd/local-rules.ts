@@ -147,7 +147,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://formannd.com/ordinances",
     scopeNote: "City of Forman",
     label: "Written permit required for exposed fires in specified locations",
-    note: "Forman Code §4.0203 requires written Fire Chief permission for bonfires or exposed fires on pavement, on oiled streets or within 25 feet of buildings. The rule also requires an approved container and safeguards.",
+    note: "For bonfires or exposed fires on pavement, on oiled streets or within 25 feet of any building, Forman Code §4.0203 requires a written Fire Chief permit and an approved metal receptacle. Follow the Chief’s time and weather safeguards, keep the fire under control, extinguish all embers and remove or wet down hot ashes.",
     fixture: "forman-fire-code.pdf",
     review: { kind: "pdf", digest: "b3d464c38899288f1e6d3e0cc5dfca9b2ead3e12d450f9da72fc6de6dd8e25d0" },
   },
