@@ -624,7 +624,7 @@
   "va-culpeper-town-local-rule": ["2026-11-24T00:00:00.000Z", "555133deb1dca4963555ce56d7ed9f9b2a32b948c42bc6de96940ac3ffef8829", "va/fixtures/rule-culpeper-town-2026-11-24.pdf"],
   "va-danville-local-rule": ["2026-11-24T00:00:00.000Z", "5790c4048c52e8a2714e965bd8f6d2b8dc007d9a8f5fd56fe9ccbbb79aa44f3a", "va/fixtures/rule-danville-2026-11-24.html"],
   "va-emporia-local-rule": ["2026-11-24T00:00:00.000Z", "3ff16ea0f3461758784509bf1d88ea8c075d4478c34c44de0be699926cf6c2b5", "va/fixtures/rule-emporia-2026-11-24.html"],
-  "va-fairfax-local-rule": ["2026-11-24T00:00:00.000Z", "1616145fc0283f27e29c8d18dccf03dd778d02712583e84e16ec6bb58e264b40", "va/fixtures/rule-fairfax-2026-11-24.html"],
+  "va-fairfax-local-rule": ["2026-11-24T00:00:00.000Z", "3cdbf00bd22e84ddc6b8f5aed7fc97ee9e5ae80d073529397ed0b9ed1fd1f65b", "va/fixtures/rule-fairfax-2026-11-24.html"],
   "va-falls-church-local-rule": ["2026-11-24T00:00:00.000Z", "1df3865cb2a9a7935dca6dcd5ad49cdecc5f32d457c4cef5f88d31eb8eba22c1", "va/fixtures/rule-falls-church-2026-11-24.pdf"],
   "va-franklin-city-local-rule": ["2026-11-24T00:00:00.000Z", "74d95fbf107dea795fc3a10a9bbc336c691e25aa3cab08ecae470ecdf7541f68", "va/fixtures/rule-franklin-city-2026-11-24.html"],
   "va-franklin-county-local-rule": ["2026-11-24T00:00:00.000Z", "3e16faf22d87d46608158e4f3837e197b08a5e072ca0e37698c4c5d5644f1151", "va/fixtures/rule-franklin-county-2026-11-24.html"],

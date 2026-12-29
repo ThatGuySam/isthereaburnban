@@ -284,7 +284,7 @@ const sites: readonly Site[] = [
       digest: "78cb1bf3a92e67015b36d0e2c6ac7da1033e34488864a5d6434463e6beef00e0" },
     label: "Bonfire and controlled-burning permits required",
     scopeNote: "Covered fires in Fairfax County and the towns of Clifton, Herndon and Vienna",
-    note: "The Fire Marshal requires a permit for lawful bonfires and controlled burning. Controlled burns are also subject to seasonal and air-quality limits. Qualifying small recreational fires are exempt.",
+    note: "Fairfax County, Clifton, Herndon and Vienna prohibit controlled burning May through September and whenever AQI exceeds 150, even with a permit. Other controlled burns and bonfires require Fire Marshal permits. Permit-exempt recreational fires need owner permission, fuel at most 3 feet across and 2 feet high, and 25 feet from structures and combustibles. Check forestry limits.",
   },
   {
     id: "harrisonburg", fips: "51660", scope: "part", stack: "Drupal / recurring rule",

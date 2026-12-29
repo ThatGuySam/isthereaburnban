@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-fairfax-local-rule": ["May through September", "owner permission", "3 feet across", "25 feet", "AQI exceeds 150", "even with a permit"],
   "va-appomattox-town-local-rule": ["4 p.m.–midnight", "first week of February", "last week of November", "curbside"],
   "ut-stansbury-open-burning": ["in-ground fire pit", "above-ground fireplace", "weeds, leaves"],
   "tx-santa-fe-permit": ["until the Fire Marshal confirms", "posted start and finish times conflict", "15 feet", "property lines"],
