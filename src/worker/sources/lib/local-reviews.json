@@ -509,7 +509,7 @@
   "or-union-burning-permit": ["2026-11-26T00:00:00.000Z", "fb079a0208ab61ef3af7e40b1a7db34176638f63007f21dfba52d4f95ec4524a", "or/fixtures/county/union-burning-permit.html"],
   "or-yachats-open-burning": ["2026-11-26T00:00:00.000Z", "2b32ab30be785998e7c135650dadd0b457e257f8057fcdc58fb3241f070c0d22", "or/fixtures/county/yachats-open-burning.html"],
   "pa-allegheny-open-burning": ["2026-11-25T00:00:00.000Z", "d5104c75d6b0085a3191cd7e4ce8159c1f6df1f20d9703661b6ce44ad5180a54", "pa/fixtures/local/allegheny-open-burning.html"],
-  "pa-altoona-burn-permit": ["2026-11-25T00:00:00.000Z", "27659784a3f1ef423c99acab1a7513e4fa520390e7fae085728a6c0a4a0adb2c", "pa/fixtures/local/altoona-burn-permit.html"],
+  "pa-altoona-burn-permit": ["2026-12-29T09:14:35.000Z", "1edc94e88813f495860035909c073f3b4e47820e8e8190e27770fbe09edd84da", "pa/fixtures/local/altoona-burn-permit.html"],
   "pa-bedford-borough-burning": ["2026-11-25T00:00:00.000Z", "5382ef7df2d4e62456124524c3f2fd915ad18fc41767d1a3f0aa9050370d9638", "pa/fixtures/local/bedford-borough-burning.html"],
   "pa-bloomsburg-burning": ["2026-11-25T00:00:00.000Z", "0c9d549baa03ccf8e6a316b4c92b9184ed3b725fbb4bfdc063b073b77a47da06", "pa/fixtures/local/bloomsburg-burning.html"],
   "pa-bradford-city-burn-permit": ["2026-11-25T00:00:00.000Z", "4ca6fa6411efbeafa46f1a64262b2e45ade21239612e3d497520c439dcc1c762", "pa/fixtures/local/bradford-city-burn-permit.html"],

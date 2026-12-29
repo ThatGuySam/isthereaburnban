@@ -20,7 +20,7 @@ These GET requests used the project status-checker User-Agent. Times are UTC. Th
 | `air-basin-definitions.html` | 2026-11-25 19:29:55 | [Publisher GET](https://www.pacodeandbulletin.gov/secure/pacode/data/025/chapter121/s121.1.html) |
 | `air-basin-rule.html` | 2026-11-25 19:29:56 | [Publisher GET](https://www.pacodeandbulletin.gov/secure/pacode/data/025/chapter129/s129.14.html) |
 | `allegheny-open-burning.html` | 2026-11-25 19:29:12 | [Publisher GET](https://www.alleghenycounty.us/Services/Health-Department/Air-Quality/Resident-Information/Open-Burning) |
-| `altoona-burn-permit.html` | 2026-11-25 19:37:06 | [Publisher GET](https://www.altoonapa.gov/departments/fire/guide-to-recreational-fires) |
+| `altoona-burn-permit.html` | 2026-12-29 09:14:35 | [Publisher GET](https://altoonapa.gov/departments/fire-department/guide-to-recreational-fires/), rule section only |
 | `bedford-borough-burning.html` | 2026-11-25 19:31:16 | [Publisher GET](https://www.bedboro.com/burning/) |
 | `bloomsburg-burning.html` | 2026-11-25 19:33:20 | [Publisher GET](https://ecode360.com/37004592) |
 | `bradford-city-burn-permit.html` | 2026-11-25 19:33:18 | [Publisher GET](https://ecode360.com/49551437) |
