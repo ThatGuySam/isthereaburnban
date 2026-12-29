@@ -368,7 +368,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / HTML", sourceName: "Norton Shores Fire Department",
     sourceUrl: "https://nortonshores.org/fire-faqs",
     label: "Backyard burning limited to recreational fires",
-    note: "Norton Shores only allows qualifying recreational fires using campfire wood in backyards. Its fire department prohibits brush, leaves and other listed materials.",
+    note: "In Norton Shores, backyard fires are recreational only. Use campfire wood, never brush or leaves. Stay more than 25 feet from combustibles, or more than 15 feet with a portable pit. Keep a hose or sand ready. The department recommends a pile under 3 feet and flames no higher than 2 feet.",
     review: { kind: "html", selector: ".jodit-content", startsWith: "Yes, only for recreational fires",
       digest: "187eacfd81792870e8a1294e9a0f6dae0b3726385ee538aa3826749721da5d4a" },
   },
