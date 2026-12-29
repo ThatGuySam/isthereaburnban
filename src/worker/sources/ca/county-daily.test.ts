@@ -121,6 +121,46 @@ test("Tehama's residential exception is a dated prohibition in Red Bluff alone",
   }
 });
 
+test("a failed afternoon check withdraws daily openings and keeps independent closures", async () => {
+  const later = new Date("2026-11-25T21:30Z");
+  // The last two publishers showed only closures on capture day. Exercise their
+  // existing positive codes by changing one decision in the saved response.
+  for (const [publisher, input, fips] of [
+    [butte, butte.raw, "06007"],
+    [mendo, mendo.raw, "06045"],
+    [feather, feather.raw, "06101"],
+    [placer, placer.raw, "06061"],
+    [tehama, tehama.raw, "06103"],
+    [countyFire, countyFire.raw.replace("Burning Allowed", "Burning Suspended"), "06071"],
+    [imperial, imperial.raw.replace("No Burn Day", "Burn Day"), "06025"],
+    [ventura, ventura.raw.replace(">No<", ">Yes<"), "06111"],
+  ]) {
+    const source = publisher.source;
+    const rows = await publisher.parse(now, input);
+    const first = { source, rows, checked: now.toISOString() };
+    const { snapshot } = mergeSources(null, [first], now);
+    expect(statusFor(snapshot, fips, +now).orders.some(row => row.status === "restricted")).toBe(true);
+    const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+    const view = statusFor(mergeSources(snapshot, [failed], later).snapshot, fips, +later);
+    const closures = rows.filter(row => row.fips === fips && row.status === "ban");
+    expect((view.orders ?? []).map(row => row.scopeNote)).toEqual(closures.map(row => row.scopeNote));
+    if (!closures.length) expect(view.status).toBe("unknown");
+  }
+});
+
+test("a failed Valley Air check withdraws burn permits for today without lifting no-burn declarations", () => {
+  const later = new Date("2026-11-25T21:30Z");
+  const rows = valley(now, valleyToday, valleyTomorrow.replace("Above 1,000 feet only", "Yes"));
+  const first = { source: valleyAirBurnDeclarations, rows, checked: now.toISOString() };
+  const { snapshot } = mergeSources(null, [first], now);
+  expect(statusFor(snapshot, "06077", +now).orders).toHaveLength(2);
+  const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  expect(statusFor(view, "06077", +later).orders).toMatchObject([{ label: "Residential wood burning limited to registered devices" }]);
+  expect(statusFor(view, "06099", +later).orders).toHaveLength(2); // Elevation limit and wood-smoke restriction.
+  expect(statusFor(view, "06029", +later).orders.some(row => row.status === "ban")).toBe(true);
+});
+
 test("Colusa publishes a dated burning suspension as a no-burn decision and never replays it", async () => {
   const raw = read("colusa", "html", "2026-12-12");
   const parse = (clock, input = raw) => colusaBurnDay.parse(new Response(input), clock);

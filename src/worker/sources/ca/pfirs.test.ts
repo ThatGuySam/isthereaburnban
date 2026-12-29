@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { parseHtml } from "../lib/html";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { parsePfirs, pfirs } from "./pfirs";
 
@@ -44,6 +45,17 @@ test("no-burn and marginal decisions impact only the mapped scope and only on th
   expect(snapshot(rows).counties["06033"]).toMatchObject({ status: "restricted", label: expect.stringContaining("agricultural and prescribed") });
   expect(snapshot(rows).counties["06035"].orders.some((order) => order.status === "restricted")).toBe(true);
   expect(snapshot(rows, new Date(lake.validUntil)).counties["06033"]).toBeUndefined();
+});
+
+test("a failed check removes the earlier CARB burn day from the displayed orders", () => {
+  const later = new Date("2026-11-24T17:07Z");
+  const rows = parsePfirs(parseHtml(fixture), at);
+  const failed = { source: pfirs, rows, checked: later.toISOString(), lastGood: at.toISOString(), failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot(rows), [failed], later).snapshot;
+  const answer = statusFor(view, "06033", +later);
+  expect(answer.status).toBe("unknown");
+  expect(answer.orders ?? []).toHaveLength(0);
+  expect(answer.note ?? "").not.toContain("CARB burn day");
 });
 
 test("PFIRS rejects dates outside its publication window and challenge-shaped HTML", () => {

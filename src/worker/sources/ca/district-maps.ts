@@ -38,7 +38,7 @@ function placerDecision(stamp: unknown, code: unknown, area: string): DailyDecis
   const hours = typeof code === "string" ? placerHours.get(code) : undefined;
   if (!hours) throw new Error("Placer: unrecognized burn status");
   return {
-    ...base, status: "restricted", label: `Residential burning limited to ${hours}`,
+    ...base, status: "restricted", openToday: true, label: `Residential burning limited to ${hours}`,
     note: "Separate fire agency permits and burn requirements may apply. Check the district's address map.",
   };
 }

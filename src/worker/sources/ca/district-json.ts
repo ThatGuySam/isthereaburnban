@@ -27,7 +27,7 @@ export const mendocinoDaily = californiaDailySource({
     if (data.type === "Permissive" && !allowed) throw new Error("Mendocino: contradictory burn status");
     return [{
       date: data.effective_date, county: "Mendocino", scopeNote: "Open burning covered by the Mendocino air district",
-      status: allowed ? "restricted" : "ban",
+      status: allowed ? "restricted" : "ban", ...(allowed && { openToday: true as const }),
       label: allowed ? "Open burning allowed with permits and limits" : "Mendocino air district no-burn day",
       note: data.BurnMsg.replace(/\s+/g, " "),
     }];
@@ -90,7 +90,7 @@ function hazardReductionDecision(location: ValleyArea, date: string, code: strin
   const elevation = /^Above (\d{1,2},\d{3}|\d{1,4}) feet only$/.exec(code)?.[1];
   if (code !== "Yes" && !elevation) throw new Error("Valley Air: unrecognized hazard-reduction declaration");
   return {
-    ...base, status: "restricted", label: elevation
+    ...base, status: "restricted", ...(code === "Yes" && { openToday: true as const }), label: elevation
       ? `Hazard-reduction pile burning limited to above ${elevation} feet` : "Hazard-reduction pile burning requires a permit",
     note: "The declaration applies to permitted hazard-reduction pile burning. The district limits ignition to 9 a.m. to 4 p.m. Follow any additional fire agency restrictions.",
   };

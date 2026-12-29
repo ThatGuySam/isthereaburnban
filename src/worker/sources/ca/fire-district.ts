@@ -31,7 +31,7 @@ export async function parseSanBernardinoFire(input: Response, now: Date): Promis
     return {
       fips: sanBernardino.fips, county: sanBernardino.name, state: meta.state, scope: meta.scope,
       scopeNote: `County Fire ${place.replace(/\.{2}$/, ".")}`,
-      status: closed ? "ban" : "restricted",
+      status: closed ? "ban" : "restricted", ...(!closed && { openToday: true as const }),
       label: closed ? "County Fire has suspended open burning" : "County Fire requires an open fire permit",
       note: closed ? "The district lists this division as closed to covered open burning. Check the fire district for applicable exemptions."
         : "The district lists burning as allowed with an open fire permit for residential or agricultural vegetation. Confirm the air district decision and report your intent to burn to County Fire.",

@@ -69,6 +69,7 @@ export function parsePfirs(parts: HtmlParts, now: Date): CountyStatus[] {
         if (!county) throw new Error(`Unknown California county in mapped CARB basin: ${name}`);
         rows.push({
           fips: county.fips, county: county.name, state: META.state, sourceId: META.id, status,
+          ...(status === "none" && { openToday: true as const }),
           scope: "part", scopeNote: `${basin}, agricultural and prescribed burning`,
           label: `${label} for ${decisionDay}`,
           note: `CARB's ${decisionDay} basin decision applies to agricultural and prescribed burning. Contact the local air district or fire agency for authorization and residential rules.`,
