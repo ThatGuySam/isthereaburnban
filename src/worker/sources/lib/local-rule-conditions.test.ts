@@ -109,6 +109,7 @@ const conditions = {
   "mn-pope-local-rule": ["after 5 p.m.", "earlier start", "out by 8 a.m. the next day", "50 feet", "each day"],
   "mn-ramsey-gem-lake-local-rule": ["below 10 mph", "over 10 mph", "25 feet", "15 feet", "10 a.m. to 11 p.m.", "during a ban"],
   "mn-red-lake-local-rule": ["no open or recreational fires", "MPCA air quality alerts", "sheriff daily", "after 3 p.m.", "by 7 a.m.", "10 mph or less", "50 feet"],
+  "mn-redwood-falls-local-rule": ["at least 25 feet", "adult must be present", "extinguisher nearby", "No garbage"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -153,6 +154,7 @@ const editedTerms = {
   "mn-carver-chaska-local-rule": ["when high winds are blowing", "when any winds are blowing"],
   "id-twin-falls-city-permits": ["later than 7:00", "later than 5:00"],
   "id-jerome-city-permits": ["sunrise and sunset", "noon and sunset"],
+  "mn-redwood-falls-local-rule": ["At least 25′ away", "At least 50′ away"],
 };
 for (const [id, [before, after]] of Object.entries(editedTerms)) {
   test(`${id} rejects an edit outside the permit headline`, async () => {

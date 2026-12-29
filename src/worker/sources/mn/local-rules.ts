@@ -327,10 +327,10 @@ const rules: readonly Rule[] = [
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",
     sourceName: "City of Redwood Falls",
     sourceUrl: "https://ci.redwood-falls.mn.us/environment/burning-in-the-city-limits/",
-    review: { kind: "html", digest: "e01096c74f5b6f3196e817f92408f64f6fc794c1b8318cb56f9032af635ad5ee", selector: ".fl-node-611414616bb65 .fl-rich-text" },
+    review: { kind: "html", digest: "1c5428262bae532f7386b941b3fd3c69560f8e0c62676e575684c4e192eedd14", selector: ".fl-node-6114147928944", spaceBlocks: true, skipScripts: true, links: true },
     scopeNote: "City of Redwood Falls",
     label: "Redwood Falls open-burning limits",
-    note: "The city generally limits burning to qualifying recreational fires in approved noncombustible burners. Refer to the city for separate permits and exceptions.",
+    note: "The city limits burning to recreational fires in approved noncombustible burners at least 25 feet from any combustible structure. No garbage. An adult must be present throughout, with a garden hose or fire extinguisher nearby. Stop immediately if directed by the Fire Chief. Check with the city about separate permits.",
   },
   {
     id: "renville", areas: ["Renville"], scope: "county", stack: "WordPress / ordinance PDF",
