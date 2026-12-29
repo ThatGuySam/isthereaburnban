@@ -237,7 +237,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "697d90fca07ffcaa0c557caf09a76babf1dd3c84b8a2fcd2f6a615daae523c6f", selector: "#divEditor3a39622f-565e-4e8e-94c7-45cf32277983 .fr-view" },
     scopeNote: "City of Little Falls",
     label: "Debris burning prohibited and recreational fires limited",
-    note: "Little Falls prohibits open burning of brush, leaves, yard waste and other debris. Qualifying recreational fires use short lengths of clean, dry natural firewood. The city sets ring, setback, wind and site conditions.",
+    note: "Little Falls prohibits burning brush, leaves, yard waste and other debris. No recreational fires on windy days or at commercial or industrial sites with construction activity. Use only clean, dry natural firewood shorter than 2 feet in a ring or pit no more than 3 feet across, at least 25 feet from structures and combustibles. An adult must supervise until out. Keep extinguishing equipment handy.",
   },
   {
     id: "mower", areas: ["Mower"], scope: "part", stack: "CivicPlus / HTML",
