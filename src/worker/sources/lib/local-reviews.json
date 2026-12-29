@@ -249,7 +249,7 @@
   "mi-saginaw-recreational-fire": ["2026-12-28T00:00:00.000Z", "8c3e849d8b35efe9f27cad07e6c762b13792c6ae0e3df76a41e2141f57f1bdf2", "mi/fixtures/county-pass/saginaw-recreational-fire.pdf"],
   "mi-saugatuck-district-open-burning": ["2026-11-25T00:00:00.000Z", "4e33d02a4fd86c24b565603e7b010c255fb80491d44add42bcf5058e4bf1284d", "mi/fixtures/county-pass/saugatuck-district-open-burning.pdf"],
   "mi-shelby-village-debris": ["2026-11-25T00:00:00.000Z", "273a5305bc72ee7ecfed5c89c28ca13aa64d7a30f0ca754183f81cf59fb53805", "mi/fixtures/county-pass/shelby-village-debris.html"],
-  "mi-sherman-huron-permits": ["2026-11-26T00:00:00.000Z", "fc7093dc10efea1ceb76eab7d094e74a13ac480d6bf21ab1def9cdd40c57bb0c", "mi/fixtures/local/sherman-huron-permits.html"],
+  "mi-sherman-huron-permits": ["2026-11-26T00:00:00.000Z", "067d3432aee3531505284bf46ea44c0a9c9a928cdc3f1e93d8e25c6962dea825", "mi/fixtures/local/sherman-huron-permits.html"],
   "mi-sleeping-bear-fires": ["2026-11-25T00:00:00.000Z", "4c3cbaf179be8f3d7a9b808500a209bb501235c3c90c348d718a8bb5a59df0d0", "mi/fixtures/county-pass/sleeping-bear-fires.html"],
   "mi-south-haven-permits": ["2026-11-26T00:00:00.000Z", "81bcaea312f23f867ea2b55ab3da31d0204bf5e8a91dc4656d0954e7d5fce5c3", "mi/fixtures/local/south-haven-permits.html"],
   "mi-speaker-township-burning": ["2026-11-26T00:00:00.000Z", "991ba8fb84aef0b3b3a5080c57f7a8a965240580dbd239a5f913074e41a8024c", "mi/fixtures/local/speaker-township-burning.html"],

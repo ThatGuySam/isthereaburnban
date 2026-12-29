@@ -199,7 +199,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / Elementor HTML", sourceName: "Sherman Township Fire Department",
     sourceUrl: "https://shermantwphuronmi.gov/fire-department/",
     label: "Burn permits limited to three days",
-    note: "Sherman Township requires residents to call in covered burns for a permit valid for three days. The fire department’s rules include material, wind and expiration limits.",
+    note: "Call Sherman Township for a burn permit. It covers the day you call and the next two days. Finish by midnight on day three. Do not burn building materials or burn in high winds. Keep the fire manageable and stay with it at all times.",
     review: { kind: "html", selector: ".elementor-element-c3297f1 .elementor-widget-container",
       digest: "29df998571c4b09dbd9a932a71ba8f8d5163e38dc695e6eb66989f84f636f4df" },
   },
