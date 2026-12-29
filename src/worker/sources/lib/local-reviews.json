@@ -662,7 +662,7 @@
   "va-waynesboro-local-rule": ["2026-11-24T00:00:00.000Z", "b7287b793dfb61ad8f6f789ccbe641f4309ba5c06e22223288341a439a51a993", "va/fixtures/rule-waynesboro-2026-11-24.pdf"],
   "va-william-and-mary-local-rule": ["2026-11-24T00:00:00.000Z", "eaf94243e215d69c5a0b4da6c1e6e9b7f3713e774ae5b3c23bbd9abe8c348dc3", "va/fixtures/rule-william-and-mary-2026-11-24.html"],
   "va-winchester-local-rule": ["2026-11-24T00:00:00.000Z", "fa2edafa8382f48cb153e12d5bde6742906123035c08e23a6130c2073e1b31ce", "va/fixtures/rule-winchester-2026-11-24.pdf"],
-  "va-wintergreen-local-rule": ["2026-11-24T00:00:00.000Z", "f99f3d9a60656a1012291ce9af7b948aefd032dabe723245a32ff5f5f52469bc", "va/fixtures/rule-wintergreen-2026-11-24.html"],
+  "va-wintergreen-local-rule": ["2026-11-24T00:00:00.000Z", "84185e7c50e550383f8ae66f27fae71d5af022969a42191ee8567fd5b80fb377", "va/fixtures/rule-wintergreen-2026-11-24.html"],
   "va-york-local-rule": ["2026-11-24T00:00:00.000Z", "40547de239589a7ab51c41d2cc8c7b9a6414d9bb33e1b4f7b34c089acbba1546", "va/fixtures/rule-york-2026-11-24.html"],
   "wa-adams-district-5-permit": ["2026-11-26T00:00:00.000Z", "47e1a647439851488065ed41fb6fc7f8c677258f44cc8c30bc5db4128c7e089e", "wa/fixtures/local-rules/adams-district-5-permit.html"],
   "wa-adams-summer": ["2026-11-26T00:00:00.000Z", "a8854722105fed81f3155583f64b9a236cf6f1cb4d62158351719c9ec73da843", "wa/fixtures/local-rules/adams-summer.html"],
