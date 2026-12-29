@@ -6,9 +6,9 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 60 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 62 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
-| Local reviews, included in automated sources | 1 current, 41 saved of 765 | 1 | 13 | 764 | 764 current, 724 saved |
+| Local reviews, included in automated sources | 1 current, 79 saved of 765 | 1 | 15 | 764 | 764 current, 686 saved |
 | Manual sources | 0 | 0 | 0 | — | 62 |
 
 The [per-source file](astra-data-pass-2026-12-29.json) records one run of `bun scripts/run-source.ts <id>` per automated ID between 01:13 and 01:17 UTC, at most six at once and one job per declared host. The scan began on `37cba28` and ended on `e78b40b` as v2-cloudflare advanced. The set of IDs was unchanged. The dates on ten local reviews changed upstream during the scan. The review branch updates only the Turtle Mountain date with a new reading and a corrected summary. A reviewer should decide whether to accept it.
@@ -126,6 +126,8 @@ For 64 other IDs, `archiveFetch.ok` is null. The missing inputs were 42 Montana 
 | Chesterfield Township Fire Department, MI | Season dates alone omitted daylight and the requirement to have the fire out before sunset. | “Burning of brush, tree stumps, branches, yard clippings, leaves and grass clippings may be allowed between April 1 and May 21, and from October 1 to November 22 each year, after a permit has been secured.” | [Publisher](https://chesterfieldfire.org/how-do-i/request-an-open-burn-permit/) | 2026-12-29, [2026-11-25 review](../../src/worker/sources/mi/fixtures/county-pass/chesterfield-debris-seasons.html) | [9233612](https://github.com/ThatGuySam/isthereaburnban/commit/9233612036d8f541477ecd1814caf624e76c3931) |
 | Wendell City Fire Department, ID | Only the end of the day was shown. The permit also limits its duration, start time, attendance and setbacks. | “Burning hours are from sunrise to sunset.” | [Publisher](https://storage.googleapis.com/juniper-media-library/234/2025/04/Burn-Permit.pdf) | 2026-12-29, [2026-11-26 review](../../src/worker/sources/id/fixtures/id-wendell-open-burning-2026-11-26.pdf) | [0310f1d](https://github.com/ThatGuySam/isthereaburnban/commit/0310f1d71274c01c5ae7eb58564384ca2278a2ff) |
 | City of Crystal Falls, MI | Recreational fires were called separately regulated. The leaf-burning note left out the permit. | “Recreational fires where the location, duration, fuel, and safety precautions have received the written approval of the fire chief in advance.” | [Publisher](https://crystalfalls.org/wp-content/uploads/2023/04/ORD.-NO.-2.16-BURNING.pdf) | 2026-12-29, [2026-11-26 review](../../src/worker/sources/mi/fixtures/local/crystal-falls-open-burning.pdf) | [da5cc0d](https://github.com/ThatGuySam/isthereaburnban/commit/da5cc0db2e39765da039e8913afdbce989305207) |
+| Custer County, CO | Mentioned permits without the danger-day prohibition, state requirement or ignition checks. | “No open burns, including agricultural burns, shall be permitted on days when the Fire Authority has issued a fire danger rating of High, Very High, Extreme or a Red Flag Warning has been issued.” | [Publisher](https://custercounty-co.gov/wp-content/uploads/2026/02/Custer-County-Colorado-Open-Burn-Management-Plan-2020.pdf) | 2026-12-29, [2026-11-26 review](../../src/worker/sources/co/fixtures/county-pass/custer-open-fire.pdf) | [5d079ff](https://github.com/ThatGuySam/isthereaburnban/commit/5d079ffc7bce53a85f634a15dfb573d9fdc0db8f) |
+| Ouray, CO | Gave the city permit window without the state prerequisite, minimum separation or explicit extinguishment deadline. | “Under Colorado law, a State permit must be obtained prior to applying for a City burn permit.” | [Publisher](https://cms5.revize.com/revize/cityofourayco/Burn%20Permit%202013.pdf) | 2026-12-29, [2026-11-26 review](../../src/worker/sources/co/fixtures/county-pass/ouray-city-permit.pdf) | [3153398](https://github.com/ThatGuySam/isthereaburnban/commit/3153398278ea4cfcd5bb912f020ea0d8455610dd) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
@@ -145,7 +147,7 @@ The [December 13 audit](source-gaps-2026-12-13.md) names 52 automated sources. T
 
 ## Archived local rules
 
-On December 29, 41 of 765 saved rules were compared with their summaries. Of these, 19 matched the available text, 12 needed corrections, 10 had only partial support and 0 could not be resolved. 724 saved rules remain. These counts describe the archived editions.
+On December 29, 79 of 765 saved rules were compared with their summaries. Of these, 49 matched the available text, 14 needed corrections, 16 had only partial support and 0 could not be resolved. 686 saved rules remain. These counts describe the archived editions.
 
 Each JSON `review.archive` gives a quotation, read date and comparison. For a PDF, `pdfPage` counts from the first sheet. The address is `review.document` when present, otherwise `url`. Read `check` for the next action on each incomplete case. Phone checks compare digits only. A match does not confirm a working line or current law. The original `review.live` field preserves the publisher check. Only Turtle Mountain had a new official reading.
 
@@ -199,4 +201,6 @@ The full fixture benchmark at `b61e41b` completed. The Iowa PDF measured 0.682 m
 
 All 12 new permit tests failed on the earlier summaries. The checks use saved publisher responses, a simulated outage, the review deadline, changed content and empty bodies. Changing only the start hour in Jerome or end hour in Twin Falls also slipped past the old checks. The updated checks cover the full instructions and links. Typecheck and the full suite passed on both branches with main at `130ebcb`. The safety branch passed 1,448 tests at `da5cc0d`, and the data branch passed 1,389 at `b59b46c`.
 
-Next, compare `mi-eaton-rapids-township-burning` and the remaining local rules with their saved text. Current publisher wording and all production comparisons still need an unrestricted environment.
+The two Colorado summaries failed the new permit tests before correction. The saved Custer plan bars open burning on high-danger days even with a permit. Ouray requires the state permit before the city application. The checks include the primary path, an outage, expiry, an empty reply and a changed document. Typecheck and 1,450 tests passed on `astra/wrong-answers` at `3153398`. Typecheck and 1,389 tests passed on `astra/data-repairs` at `9171d33`. Both include main at `130ebcb`.
+
+Next, continue with the remaining conditional rules, including the scanned Butler and Jackson County ordinances in Iowa. Use the linked publisher to resolve any incomplete excerpts before renewing.
