@@ -505,7 +505,7 @@
   "or-north-bend-burn-permit": ["2026-11-26T00:00:00.000Z", "438a126a3f04d872f33e45ba8ba70039ebec27bf4fad1d39e1601fd04bf52eb9", "or/fixtures/county/north-bend-burn-permit.html"],
   "or-ontario-burn-permit": ["2026-11-26T00:00:00.000Z", "ff8c8527c86c14c9a4261eb931d8a76f9ca0b25977c80ac3b0a231257a3135a1", "or/fixtures/county/ontario-burn-permit.html"],
   "or-parkdale-burn-permit": ["2026-11-26T00:00:00.000Z", "ae061376e9909fc3cac5f90eaa471fceb6a3b55de4fb9199d6434f7057a8ee6f", "or/fixtures/county/parkdale-burn-permit.html"],
-  "or-roseburg-open-burning": ["2026-11-26T00:00:00.000Z", "8529c4ddf6cb23b97d1b346d986f4d2c053e4951e15add4f07d42e0d8abe07f0", "or/fixtures/county/roseburg-open-burning.html"],
+  "or-roseburg-open-burning": ["2026-11-26T00:00:00.000Z", "cd7c2564d14ef08451e85318b3d8a622a5a257ad0bf492d5f4b1b9857dcb71cc", "or/fixtures/county/roseburg-open-burning.html"],
   "or-union-burning-permit": ["2026-11-26T00:00:00.000Z", "fb079a0208ab61ef3af7e40b1a7db34176638f63007f21dfba52d4f95ec4524a", "or/fixtures/county/union-burning-permit.html"],
   "or-yachats-open-burning": ["2026-11-26T00:00:00.000Z", "2b32ab30be785998e7c135650dadd0b457e257f8057fcdc58fb3241f070c0d22", "or/fixtures/county/yachats-open-burning.html"],
   "pa-allegheny-open-burning": ["2026-11-25T00:00:00.000Z", "d5104c75d6b0085a3191cd7e4ce8159c1f6df1f20d9703661b6ce44ad5180a54", "pa/fixtures/local/allegheny-open-burning.html"],

@@ -164,7 +164,7 @@ const rules: LocalRule[] = [
     review: code("43087794", "40b6ed80074cf8f8ece3b280bee9db198679ca01287b872a854ab80e6af29aa2"),
     scopeNote: "Roseburg city limits",
     label: "Roseburg restricts outdoor burning year-round",
-    note: "Municipal Code 7.04.110 requires a permit for covered fires. The Fire Chief ordinarily issues residential yard-waste permits April 15–May 15 and October 1–31, and may adjust those dates. Certain small cooking fires and approved appliances are exempt.",
+    note: "Roseburg requires a permit for residential yard waste fires, normally limited to April 15–May 15 and October 1–31. The fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Check separate cooking and approved appliance exceptions.",
   },
   {
     id: "union-burning-permit", fips: "41061", name: "Union County Smoke Management", stack: "WordPress / Elementor",
