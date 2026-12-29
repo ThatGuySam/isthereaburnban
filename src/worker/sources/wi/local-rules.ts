@@ -580,7 +580,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://cityofhaywardwi.gov/wp-content/uploads/Burning-Open-Chpater-163-1.pdf",
     officialUrl: "https://cityofhaywardwi.gov/ordinances/",
     label: "Outdoor burning restricted",
-    note: "Hayward Code ch. 163 generally prohibits outdoor fires except under listed conditions. Compliant cooking and warming fires and certain written approvals are exceptions. Burn barrels are prohibited.",
+    note: "Hayward generally prohibits outdoor fires and bans burn barrels. Cooking, warming and campfires require clean, dry wood in an attended metal, masonry or stone receptacle no more than 30 inches across. Put the fire completely out after use. This exception stops during extreme fire danger, emergency forest fire regulations or Fire Department restrictions. Bonfires need written approval.",
     review: { kind: "pdf", digest: "2dc6b5c61265a359dbac2a2c62462f6683b3bb345a6f184115b6d268041ae0d9" },
   },
   {

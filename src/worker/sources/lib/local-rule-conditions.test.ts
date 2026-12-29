@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-hayward-outdoor-burning-rule": ["30 inches", "clean, dry wood", "extreme fire danger", "Bonfires need written approval"],
   "wi-fond-du-lac-city-burning": ["11 a.m.", "11 p.m. Sunday–Thursday", "night before a federal holiday", "6 feet", "25 feet", "10 feet"],
   "wi-dodgeville-town-burn-notice": ["even when no town permit is needed", "separate state permits", "completely out before leaving"],
   "wi-darlington-burning-rule": ["3 feet across", "25 feet from property lines and structures", "age 18 or older", "completely out"],
