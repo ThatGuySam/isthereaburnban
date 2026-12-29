@@ -135,7 +135,7 @@
   "ia-rule-jackson": ["2026-11-24T00:00:00.000Z", "bc381e2d6464aa76e803ca3879ee68ce1b8134db117edaea596c38e4236a9c62", "ia/fixtures/rule-jackson-2026-11-24.pdf"],
   "ia-rule-jasper": ["2026-11-24T00:00:00.000Z", "ed21358e11e247e6e575a12e3fa1b48670ffd95ed5c44a37a6a6e4c91dfc027a", "ia/fixtures/rule-jasper-2026-11-24.pdf"],
   "ia-rule-jefferson": ["2026-11-24T00:00:00.000Z", "926a0d206da67273b5b09801465e212ccef513e3deefca00cc4d9c4fc58defc6", "ia/fixtures/rule-jefferson-2026-11-24.pdf"],
-  "ia-rule-marshalltown": ["2026-11-24T00:00:00.000Z", "0e522f3df113458a0ff71a7716c523b6f9994e22996401639d2876e78ed198b2", "ia/fixtures/rule-marshalltown-2026-11-24.html"],
+  "ia-rule-marshalltown": ["2026-11-24T00:00:00.000Z", "36e6fddf48bfc16ce9d95ff33bc3438cc3e8311a4ae2cf23db080e114cee6c16", "ia/fixtures/rule-marshalltown-2026-11-24.html"],
   "ia-rule-mills": ["2026-11-24T00:00:00.000Z", "33a9ff8ff458fd313888a7f9e09f7711cf9d50e906d1c7b1f86592b816b3d2a2", "ia/fixtures/rule-mills-2026-11-24.pdf"],
   "ia-rule-muscatine": ["2026-11-24T00:00:00.000Z", "4e33f4866aa15407def5dd413f95fb983a7e2ccf71d6a95992b7c1870001ec08", "ia/fixtures/rule-muscatine-2026-11-24.html"],
   "ia-rule-poweshiek": ["2026-11-24T00:00:00.000Z", "e796b980cebac4058a5dad8ade20331d494a079478986e92f13112b3a220df7d", "ia/fixtures/rule-poweshiek-2026-11-24.pdf"],
