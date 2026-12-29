@@ -52,7 +52,7 @@
   "az-pima-rural-permits": ["2026-11-26T00:00:00.000Z", "46bb0aa40fe4fa28a9c95da4e95ff316db7016937e41fe39b84997112882febe", "az/fixtures/county/pima-rural-permits.html"],
   "az-pine-strawberry-open-burn-permits": ["2026-11-26T00:00:00.000Z", "020954d26250ef60b8765ca0f3e613e74683a5749990ef6891321d1e682c522e", "az/fixtures/county/pine-strawberry-open-burn-permits.html"],
   "az-rio-rico-burn-approval": ["2026-11-26T00:00:00.000Z", "5b893524e8d97f90de67cb060583bc0c00fba65490ff597361254468815e8a0b", "az/fixtures/county/rio-rico-burn-approval.html"],
-  "az-superstition-open-burn-permits": ["2026-11-26T00:00:00.000Z", "91967902ce31130089fac5be0d9a6b08c5edb7a040710b512329e9e89f35117d", "az/fixtures/county/superstition-open-burn-permits.html"],
+  "az-superstition-open-burn-permits": ["2026-11-26T00:00:00.000Z", "10b94cb8e8dcc85b63e83d6ba57bf4041f74b7edefbb25fea242e9933034afa2", "az/fixtures/county/superstition-open-burn-permits.html"],
   "az-yuma-rural-open-burn-permits": ["2026-11-26T00:00:00.000Z", "1618c8ad7420d7d7ebb0a7847e7e38853e2eba54edcade50534f2904361e7896", "az/fixtures/county/yuma-rural-open-burn-permits.html"],
   "ca-amador-open-burning-rule": ["2026-11-25T00:00:00.000Z", "222a0b59e30cee7e76db96bda6b2931ffdfb04e299febe0c15c1eb742717a37b", "ca/fixtures/county/amador-303-rule.html"],
   "ca-bay-area-open-burning": ["2026-11-25T00:00:00.000Z", "3c155b0d7bc0c2e12f40ae0b9f79ab8d93f3b190e5349493cce59eaf906fd669", "ca/fixtures/county/bay-status-rule.html"],

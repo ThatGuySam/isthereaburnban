@@ -59,11 +59,9 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://sfmd.az.gov/fire-prevention/burn-permits/",
     scopeNote: "Superstition Fire & Medical District in Pinal County",
     label: "Permit required for covered plant-material burning",
-    note: "The district directs residents to Pinal County Air Quality for permits to dispose of plant material from their property during limited daytime hours. Separate seasonal and emergency restrictions can apply.",
-    review: {
-      kind: "html", selector: ".post-entry-2271 .avia_textblock > p#isPasted",
-      startsWith: "Open burning permits are issued", digest: "c027b50cfd46e8c0df21160337b8dbf65f163d1342352802d4214e6f3f53f0d5",
-    },
+    note: "Superstition Fire & Medical District says the Area A prohibition on open outdoor fires applies throughout the district May 1–September 30. For covered plant material from your own property, a Pinal County Air Quality permit covers only limited daytime hours. Do not burn household trash. Check emergency restrictions before burning.",
+    review: { kind: "html", selector: ".post-entry-2271", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "2a01bbc219e660ff6cc52041353ed20ccf80d2b2fe18fb26f4e8e3fb1291cd44" },
   },
   {
     id: "douglas-open-burn-permits", county: "Cochise", stack: "CivicPlus / HTML",

@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "az-superstition-open-burn-permits": ["Area A prohibition", "throughout the district", "May 1–September 30", "Do not burn household trash"],
   "wi-township-fire-burn-permit": ["where the material was generated", "completely out by midnight", "Confirm any cooking or recreational exception"],
   "wi-tomahawk-open-burning-approval": ["wind exceeds 9 mph", "4 feet by 3 feet high", "age 16 or older", "until out"],
   "wi-spring-brook-dispatch-notice": ["permit agent first", "one fire on its issue date", "conflicting end times", "Confirm notice requirements separately"],
@@ -208,6 +209,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
   "va-wintergreen-local-rule": ["Almost all in-ground fire pits", "All in-ground fire pits"],
   "sd-miner-notification": ["may ignite a fire in a burn barrel", "may ignite any fire in a burn barrel"],
   "id-moscow-yard-waste": ["no burning after dark", "no burning after noon"],
