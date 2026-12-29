@@ -103,7 +103,7 @@ const rules: LocalRule[] = [
     review: html("#divEditor656f240a-9276-4a2d-be2e-453f46a48526 .fr-view", "861576b57b3da4d4c415ab675b5df7a90816904481e0582f3d4b17527c275ff8"),
     scopeNote: "Hines city limits",
     label: "Hines requires an open-burning permit and dispatch notification",
-    note: "The city publishes a burn permit form, limits burning to 8 a.m.–5 p.m. and requires a call to dispatch at 541-573-6156 before burning.",
+    note: "Get an open-burning permit and call dispatch at 541-573-6156 before burning. Burn only 8 a.m.–5 p.m. when wind and inversion conditions are suitable. No grass clippings, leaves, dead animals, garbage, plastics or other odor-causing materials. Never leave the fire unattended. Keep water, a rake and a shovel nearby.",
   },
   {
     id: "john-day-burn-permit", fips: "41023", name: "John Day Fire Department", stack: "PDF",

@@ -211,6 +211,7 @@ const conditions = {
   "ny-watkins-glen-fire-pits": ["No open fires during bans", "Schuyler County", "4–11 p.m.", "25 feet", "3 feet across", "2 feet high"],
   "or-bend-open-burning": ["always closed", "Do not burn yard debris at any time"],
   "or-columbia-river-fire-permits": ["will not issue permits", "businesses, churches", "building contractors", "multi-dwelling sites", "daily decision"],
+  "or-hines-burn-permit": ["before burning", "8 a.m.–5 p.m.", "wind and inversion", "No grass clippings, leaves", "Never leave the fire unattended", "a rake and a shovel"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
