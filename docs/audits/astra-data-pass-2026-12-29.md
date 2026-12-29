@@ -17,6 +17,14 @@ The [per-source file](astra-data-pass-2026-12-29.json) records one run of `bun s
 - Four checks returned zero rows before requesting a page. Alaska's permit season, Georgia's summer rule, Montana's fall rule and Gallatin's permit season were out of season.
 - Two registered law library exports were reachable. [Turtle Mountain §26.20.100](https://raw.githubusercontent.com/tmchippewa/law-html/HEAD/us/nsn/tmchippewa/council/code/26.20.100/index.html) supports one restriction under tribal jurisdiction in Rolette County. [Maryland COMAR 26.11.07.03C](https://raw.githubusercontent.com/maryland-dsd/law-html/HEAD/us/md/exec/comar/26.11.07.03/index.html) supports no December row. Replaying that text for 2027 gave the named 11 counties and Baltimore City on June 1 and August 31 and no active rows on May 31 or September 1.
 
+## Offline checks
+
+A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting any publisher. The JSON keeps those results under `replays`, separate from the original `automated` scan. In all, 1,103 IDs have a saved local document or a benchmark example. None of these checks establishes a current right to burn.
+
+- `offline` records the JSON from `bun scripts/run-source.ts <id>` with a scratch preload, six workers and one job per declared host. For the 765 `saved` inputs the preload served the original local fixture at the source URL. All 765 passed. A simulated 403 for other requests produced 373 blocked, two moved and one parse failure. Four sources made no request.
+- `parser: "benchmark"` means the separate fixture parser ran once at its example date. The scratch run pointed the Iowa benchmark to the pinned December PDF after the November edition failed. An empty result gives no clearance.
+- `review` contains the original review date and fixture path under `src/worker/sources/`. The URL is the public reference. When it differs, `document` is the checked URL. A matching fixture verifies neither the summary nor the current rule. The `dec13Since` fields give the start of each failure in the historical audit.
+
 ## Fixes for review
 
 | Source | Previous answer | Official wording | Address | Evidence read UTC | Commit |
@@ -32,4 +40,4 @@ The [per-source file](astra-data-pass-2026-12-29.json) records one run of `bun s
 
 Frozen install and typecheck passed. The full suite excluding `ops/tiki/**` passed 1,366 tests on `37cba28` and 1,372 on `e78b40b`.
 
-Next, compare decisions that can yield an all-clear with the saved official responses. Record current site checks separately when available.
+Next, test which daily burn permissions survive a failed follow-up check, then verify the Iowa links and benchmark. Record current site checks separately when available.
