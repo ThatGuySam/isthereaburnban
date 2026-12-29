@@ -184,6 +184,7 @@ const conditions = {
   "ny-canastota-burning": ["12 months", "state bans", "written owner permission", "3 feet wide and high", "25 feet", "2 feet from property lines", "15 feet"],
   "ny-corning-burning": ["7 a.m.–11 p.m.", "10 feet clear", "posted prohibitions", "bonfires", "spark arrestor", "attend until out"],
   "ny-fulton-burning": ["one- or two-family dwellings", "11 p.m. and 7 a.m.", "at least 25 feet", "3 feet across", "1 foot high", "adult must attend"],
+  "ny-huntington-burning": ["at least 50 feet", "25 feet", "property lines and structures", "attend until fully extinguished"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

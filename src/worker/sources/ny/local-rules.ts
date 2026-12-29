@@ -381,7 +381,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/7222824",
     officialUrl: "https://ecode360.com/7222824#7222824",
     label: "Huntington limits open-burning pile size",
-    note: "Town code § 111-97 generally limits open-burning piles to three feet in diameter and two feet in height. The code lists exceptions subject to other applicable rules.",
+    note: "Huntington Code §111-97 generally limits piles to 3 feet in diameter and 2 feet high. For recreational fires stay at least 50 feet from property lines and structures if uncontained, or 25 feet if in a barbecue pit or other container. Use only qualifying wood or charcoal and attend until fully extinguished. Agriculture and live fire training have separate size provisions.",
     review: { kind: "html-ecode360", sections: ["7222824"],
       digest: "2272a922a16d1dc36736942c9db8cbbb35203cdf453d216887a08dbd53a07d7a" },
   },
