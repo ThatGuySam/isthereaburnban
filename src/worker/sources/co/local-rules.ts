@@ -119,7 +119,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://apps.mesacounty.us/BurnPermits/",
     scope: "county",
     label: "Residential open burning requires a seasonal permit",
-    note: "Mesa County requires seasonal permits for residential open burning. The regulation sets spring and fall seasons. Check Public Health for the permitted dates, exemptions and air-quality holds.",
+    note: "Mesa County requires a residential permit. Seasons run March 1–May 31 and September 1–October 30. On parcels under one acre, only irrigation ditch and lateral maintenance may qualify, with a separate limited permit. Start at least one hour after sunrise and fully extinguish at least one hour before sunset. No stumps, leaf or grass clipping piles, or vegetation over one inch in diameter. Check setbacks and daily limits. Local air pollution emergencies and weather or fire safety alerts invalidate permits while in effect.",
     review: { kind: "pdf", digest: "3e12b0c4820284fd646cfcdc9790a70f3fefd74f9aabe010aebf138ea7cef3e5" },
   },
   {
