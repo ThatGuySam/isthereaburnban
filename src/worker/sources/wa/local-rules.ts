@@ -339,7 +339,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.co.wahkiakum.wa.us/494/Burn-Permits",
     areas: [["Wahkiakum", "Wahkiakum County permitted outdoor burning"]],
     label: "Notify county dispatch before burning",
-    note: "The county requires advance notice to its dispatch office for permitted burning. Check the county’s small and land-clearing burn permit instructions and current ban notices.",
+    note: "Before burning under a permit, call the Wahkiakum County Sheriff’s Office and give your address for the daily burn site list. Check current burn bans and the county’s instructions for small or land-clearing burns first.",
     review: { kind: "html", selector: "p", startsWith: "Prior to burning you must call the Wahkiakum County Sheriff",
       digest: "0f89b39067f78d72ac41aed7bd736ba326d538640013fd27d0cd0ff16f5c9c19" },
   },

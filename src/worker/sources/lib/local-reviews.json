@@ -693,7 +693,7 @@
   "wa-snohomish-residential-permits": ["2026-11-26T00:00:00.000Z", "22d896df2e8e7ead87e11e669821365f99fa2a60a66276126a2c66eba1e212aa", "wa/fixtures/local-rules/snohomish-residential-permits.html"],
   "wa-southwest-summer": ["2026-11-26T00:00:00.000Z", "571c67b4120c41da6991cf6578875e6a70a8525afe60d7683180c7cfaf7c7496", "wa/fixtures/local-rules/southwest-summer.html"],
   "wa-spokane-land-clearing": ["2026-11-26T00:00:00.000Z", "bfc5bdff764adb8c8f68bf2ce0e6a7d9a4051def9de290d0afa7ea4ef1cbc79d", "wa/fixtures/local-rules/spokane-land-clearing.html"],
-  "wa-wahkiakum-burn-notice": ["2026-11-26T00:00:00.000Z", "c14c38ee075dc5a1bb8191079d6a6b66da8fb82882804bdd508f2076327a2cd6", "wa/fixtures/local-rules/wahkiakum-burn-notice.html"],
+  "wa-wahkiakum-burn-notice": ["2026-11-26T00:00:00.000Z", "0adf54d814738fc4d947968d0720fc0c3434811adb2e78e04135faef4679f962", "wa/fixtures/local-rules/wahkiakum-burn-notice.html"],
   "wa-walla-walla-residential-permits": ["2026-11-26T00:00:00.000Z", "dc1b4a6bbf86fadc3d5706565ccab24fda2dd5550df838c19ea7a33559acc3da", "wa/fixtures/local-rules/walla-walla-residential-permits.html"],
   "wa-whitman-pullman-yard-waste": ["2026-11-26T00:00:00.000Z", "9561d249d7c6c5bad777c14d8d3d50b357025bd3982e7d8ad17dafc9f53484ad", "wa/fixtures/local-rules/whitman-pullman-yard-waste.pdf"],
   "wa-yakima-residential-burning": ["2026-11-26T00:00:00.000Z", "bcc83b22b6a90cae9f89a1824fbe95c729643650585de0be375f07c306cf98cc", "wa/fixtures/local-rules/yakima-residential-burning.pdf"],
