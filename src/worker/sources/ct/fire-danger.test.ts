@@ -167,3 +167,31 @@ test("Connecticut splits named counties from an explicit remainder without filli
     await expect(parseCtFireDanger(bad, captured)).rejects.toThrow("county split");
   }
 });
+
+const quiet = readFileSync(new URL("./fixtures/fire-danger-2026-12-23.html", import.meta.url), "utf8");
+
+test("Connecticut holds a quiet-week report until the next update it names, and never past 8 days", async () => {
+  const captured = new Date("2026-12-29T01:25:19Z");
+  expect(await parseCtFireDanger(quiet, captured)).toEqual([]);
+  const high = quiet.replaceAll("LOW", "HIGH");
+  for (const [at, from, until] of [
+    ["2026-12-23T13:05:00Z", "2026-12-23T05:00:00.000Z", "2026-12-24T05:00:00.000Z"],
+    ["2026-12-30T04:59:00Z", "2026-12-29T05:00:00.000Z", "2026-12-30T05:00:00.000Z"],
+  ]) {
+    const rows = await parseCtFireDanger(high, new Date(at));
+    expect(rows).toHaveLength(8);
+    expect(rows[0]).toMatchObject({ sourceUpdated: "2026-12-23", validFrom: from, validUntil: until });
+  }
+  const late = "today's Eastern report";
+  await expect(parseCtFireDanger(quiet, new Date("2026-12-23T04:59:00Z"))).rejects.toThrow(late);
+  await expect(parseCtFireDanger(quiet, new Date("2026-12-30T05:00:00Z"))).rejects.toThrow(late);
+  expect(await parseCtFireDanger(quiet.replace("12-30-26", "12-31-26"), new Date("2026-12-31T04:59:00Z"))).toEqual([]);
+  // Nine days ahead, on or before its own date, or not a date: the report is not used at all.
+  for (const next of ["01-01-27", "12-23-26", "12-30-25", "13-30-26"]) {
+    await expect(parseCtFireDanger(quiet.replace("12-30-26", next), new Date("2026-12-23T13:05:00Z"))).rejects.toThrow(late);
+  }
+  for (const wording of ["Next update may be 12-30-26 unless conditions change", "Next update will be 12-30-26 except in Litchfield"]) {
+    await expect(parseCtFireDanger(quiet.replace("Next update will be 12-30-26 unless conditions change", wording), new Date("2026-12-23T13:05:00Z")))
+      .rejects.toThrow("all-counties rating");
+  }
+});
