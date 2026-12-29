@@ -188,6 +188,7 @@ const conditions = {
   "ny-jamestown-burning": ["prior written permission", "New York State DEC permit", "additional permission", "designated burning area"],
   "ny-lockport-open-fires": ["prohibits open burning and open fires", "open-flame cooking devices", "LP-gas", "New York State Fire Code"],
   "ny-medina-burning": ["wood only", "15 feet", "barbecue pit", "adult must supervise", "extinguisher or garden hose"],
+  "ny-monroe-sanitary-code": ["leaves or lawn and garden debris", "does not qualify as recreation", "excludes Rochester", "local restrictions still apply"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

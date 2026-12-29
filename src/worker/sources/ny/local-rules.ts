@@ -184,7 +184,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.monroecounty.gov/files/health/ArticleVOpenBurning.pdf",
     officialUrl: "https://www.monroecounty.gov/files/health/ArticleVOpenBurning.pdf#page=3",
     label: "Monroe County limits open burning of refuse",
-    note: "Sanitary Code § 569-40 limits refuse burning to listed activities. The controlled agricultural-materials exception excludes Rochester. Cooking and non-nuisance recreation are among the separate exceptions.",
+    note: "Monroe County Sanitary Code §569-40 limits refuse burning to listed activities and local restrictions still apply. The cooking exception covers food preparation in outdoor grills and fireplaces. Recreation must not create a nuisance. Burning leaves or lawn and garden debris does not qualify as recreation. The controlled agricultural exception excludes Rochester.",
     review: { kind: "pdf",
       digest: "3d76be284bc59c1531abbbe0a4154d450179410bdc630bb84244c3cc82c121cf" },
   },
