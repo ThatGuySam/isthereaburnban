@@ -283,7 +283,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "e4c61654e367951b932d1ac4245ab42c7bc973fc3ebe52bf4aea414b589593aa" },
     scopeNote: "City of Thief River Falls",
     label: "Leaf burning limited to October 1–November 15",
-    note: "Within the city, covered leaf burning is limited to October 1 through November 15, 8 a.m.–8 p.m. Air pollution alerts or temporary city restrictions can stop burning during that window.",
+    note: "Thief River Falls normally limits leaf burning to October 1–November 15. No starts before 8 a.m. Fires must be fully out by 8 p.m. Keep at least 5 feet from property lines and attend until out. Private citizens cannot burn leaves on public property or riverbanks. Air pollution alerts and city closures can stop burning. Confirm any City Council extension before relying on it.",
   },
   {
     id: "pipestone-city", areas: ["Pipestone"], scope: "part", stack: "Revize / ordinance PDF",

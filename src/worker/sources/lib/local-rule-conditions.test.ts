@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mn-pennington-thief-river-falls-local-rule": ["fully out by 8 p.m.", "5 feet", "public property or riverbanks", "City Council extension"],
   "mi-thomas-township-burning": ["inside a barbecue pit", "small recreational fire inside a pit or approved burning container"],
   "ia-rule-clinton": ["name and phone", "exact location, date and time", "adult must attend", "nuisance fires"],
   "az-superstition-open-burn-permits": ["Area A prohibition", "throughout the district", "May 1–September 30", "Do not burn household trash"],

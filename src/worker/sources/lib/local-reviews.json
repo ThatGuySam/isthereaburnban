@@ -290,7 +290,7 @@
   "mn-nicollet-local-rule": ["2026-11-25T00:00:00.000Z", "4761f72c6427c4ec4c4dc8063c35041a570b20106038ab0274a2cae6f2071f43", "mn/fixtures/rule-nicollet-2026-11-24.html.gz"],
   "mn-olmsted-rochester-local-rule": ["2026-11-25T00:00:00.000Z", "4f1e3c28ee9667fcfbc804efb374bb3cfd273815a6c9444dbac5082b92b95917", "mn/fixtures/rule-olmsted-rochester-2026-11-24.html.gz"],
   "mn-otter-tail-fergus-falls-local-rule": ["2026-11-25T00:00:00.000Z", "c13d9849d9d03075f9bab5d5f479a9e7bf5a18003e6cc319960a878e28f70722", "mn/fixtures/rule-otter-tail-fergus-falls-2026-11-24.html.gz"],
-  "mn-pennington-thief-river-falls-local-rule": ["2026-11-25T00:00:00.000Z", "ce743637f259868fe24eb7f919d551c96081aa490f149e1e14d593a9822bd311", "mn/fixtures/rule-pennington-thief-river-falls-2026-11-24.pdf"],
+  "mn-pennington-thief-river-falls-local-rule": ["2026-11-25T00:00:00.000Z", "19a6de4bda3f904e5d65a989b6be33a0f359906f42a53a1655f776170acd7595", "mn/fixtures/rule-pennington-thief-river-falls-2026-11-24.pdf"],
   "mn-pipestone-city-local-rule": ["2026-11-25T00:00:00.000Z", "0d1e90758b0ebd37d23c8ce44bf44625a880fe2a3e008506902de1b38b9d11d8", "mn/fixtures/rule-pipestone-city-2026-11-24.pdf"],
   "mn-pope-local-rule": ["2026-11-25T00:00:00.000Z", "23fac882a6a1fd77853cc9a7461bc31584eeef91033697b47ef8e3b678f03d3e", "mn/fixtures/rule-pope-2026-11-24.pdf"],
   "mn-ramsey-gem-lake-local-rule": ["2026-11-25T00:00:00.000Z", "1de62d45bb62c202fe7c7122996528e555f797aff47fee252e797ab0597722f3", "mn/fixtures/rule-ramsey-gem-lake-2026-11-24.pdf"],
