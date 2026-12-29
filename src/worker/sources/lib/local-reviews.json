@@ -583,7 +583,7 @@
   "tn-knox-rule": ["2026-11-24T00:00:00.000Z", "0bb9dc4982209348bd4ae7b3807efb8863c522079554f76d614b50880fa728bd", "tn/fixtures/rule-knox-2026-11-24.html"],
   "tn-lebanon-rule": ["2026-11-24T00:00:00.000Z", "06549c04e3c45002aa3735f5fb3588f1d4f095ff1c9f2dd77cc7ee2572bc842e", "tn/fixtures/rule-lebanon-2026-11-24.html"],
   "tn-lenoir-city-rule": ["2026-11-24T00:00:00.000Z", "afdd943545936a4de4d924b14d1ab0c6521433f56f4deb2b100a1af0c9038eb9", "tn/fixtures/rule-lenoir-city-2026-11-24.html"],
-  "tn-lewisburg-rule": ["2026-11-24T00:00:00.000Z", "23267039bf8986fb3df2a0b3d0c34e81b13a5af2a5f5de8cd6e251295f4d04d7", "tn/fixtures/rule-lewisburg-2026-11-24.pdf"],
+  "tn-lewisburg-rule": ["2026-11-24T00:00:00.000Z", "a36e4743003e9a36d42028611e7cc66371ef5a25e6535e30a26657afaa574285", "tn/fixtures/rule-lewisburg-2026-11-24.pdf"],
   "tn-madison-rule": ["2026-11-24T00:00:00.000Z", "735b2b91c74d1ea6598069b15c69feb1f5f856354775a984a66b09edae1af267", "tn/fixtures/rule-madison-2026-11-24.html"],
   "tn-manchester-rule": ["2026-11-24T00:00:00.000Z", "78a6602829efefdfda57ec5437c73b9f8a65b1a42571c210bb99230aed3e1fb0", "tn/fixtures/rule-manchester-2026-11-24.html"],
   "tn-milan-rule": ["2026-11-24T00:00:00.000Z", "15a81fed4af7b41fe8446f69b368a131b29b10b81dc095aec1ece59d48037f5d", "tn/fixtures/rule-milan-2026-11-24.html"],

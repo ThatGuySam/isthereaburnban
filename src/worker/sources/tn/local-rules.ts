@@ -277,7 +277,7 @@ const rules: readonly LocalRule[] = [
     officialUrl: "https://lewisburgtn.gov/permits/",
     review: { kind: "pdf", digest: "4e782181af0bd8c4def137f90329986b193f8c3bcf9be2c71ce14bc1524bcc15" },
     label: "Controlled burn permit required", scopeNote: "City of Lewisburg",
-    note: "The city requires a controlled-burn permit and a same-day call before covered burning. Permitted hours are 8 a.m. to 5 p.m. on weekdays, excluding holidays. Separate exceptions apply.",
+    note: "Lewisburg requires a controlled-burn permit, normally for one day, and a call to the fire department before lighting each day. Burn only natural vegetation grown on site, 8 a.m. to 5 p.m. weekdays excluding holidays. No burning when NOAA reports winds over 10 mph. Limit piles to 12 by 12 feet and stay more than 50 feet from structures and lot lines. Check separate exceptions.",
   },
   {
     id: "milan", fips: ["47053"], stack: "Wix",
