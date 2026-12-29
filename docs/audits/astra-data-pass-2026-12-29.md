@@ -6,7 +6,7 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 44 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 45 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
 | Local reviews, included in automated sources | 1 of 765 read | 1 | 1 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
@@ -26,6 +26,8 @@ A second pass at `e78b40b` exercised all 1,145 automated IDs without contacting 
 - `review` contains the original review date and fixture path under `src/worker/sources/`. The URL is the public reference. When it differs, `document` is the checked URL. A matching fixture verifies neither the summary nor the current rule. The `dec13Since` fields give the start of each failure in the historical audit.
 
 All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, February 1 and March 1. The first three dates gave 892 restricted rows from 749 rules. March 1 gave 835 from 746. Inactive seasons returned no rows. An unrelated HTML page produced 765 rejections on December 29. These are simulated dates and responses.
+
+For the other 42 IDs, `test` identifies the closest retained evidence. This includes shared alert and portal tests. A test of a template cannot confirm a particular county’s current status. Where a URL changed, `scanUrl` preserves the earlier address. North Lake Tahoe’s entry records the newer review on main separately.
 
 ## Fixes for review
 
@@ -90,6 +92,7 @@ All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, F
 | Davison, SD | Unsure still repeated a clearance after failure. | “Davison County is not currently in a burn ban.” is the November capture, with no confirmation after a failed poll. | [Publisher](https://www.davisoncounty.org/departments/emergency-management/) | 2026-12-29, [capture](../../src/worker/sources/sd/fixtures/county-pass/davison.json) | [3c03282](https://github.com/ThatGuySam/isthereaburnban/commit/3c03282e783432817aeffbf66c71f352c8bbfc15) |
 | Spink, SD | Unsure still repeated a clearance after failure. | “Burn Ban cancelled on 9/22/26” is the November capture, with no confirmation after a failed poll. | [Publisher](https://spinkcounty-sd.org/emergency.html) | 2026-12-29, [capture](../../src/worker/sources/sd/fixtures/county-pass/spink.html) | [3c03282](https://github.com/ThatGuySam/isthereaburnban/commit/3c03282e783432817aeffbf66c71f352c8bbfc15) |
 | Yankton, SD | Unsure still repeated a clearance after failure. | “Yankton County Open Burning is allowed 11-23-2026” is the November capture, with no confirmation after a failed poll. | [Publisher](https://yanktonoem.com/) | 2026-12-29, [capture](../../src/worker/sources/sd/fixtures/county-pass/yankton.html) | [3c03282](https://github.com/ThatGuySam/isthereaburnban/commit/3c03282e783432817aeffbf66c71f352c8bbfc15) |
+| Iowa area air code | Seven links opened the demolished-building provision on p. 20. The benchmark tried the rejected November PDF. | The five exemptions “are unavailable within the cities of Cedar Rapids, Marion, Hiawatha, Council Bluffs, Carter Lake, Des Moines, West Des Moines, Clive, Windsor Heights, Urbandale, and Pleasant Hill.” The tree exemption “shall not apply within the area classified as the PM10 (inhalable) particulate Group II area of Mason City.” | [Publisher](https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf#page=18) | 2026-12-29, [Dec 29 PDF, pp. 18–19](../../src/worker/sources/ia/fixtures/rule-area-air-code-2026-12-28.pdf) | [474d18f](https://github.com/ThatGuySam/isthereaburnban/commit/474d18f2b4fe4df3bdfcb0c9ce907f3ca822a343) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
@@ -128,4 +131,6 @@ The live branch switched to `main` at `93e84e2`. Both branches include that chan
 
 Both review branches include main at `130ebcb`. Simulating a failed recheck 15 minutes after 2,874 county results from 975 source IDs exposed eight Unsure notes still reporting a lift or permission. These eight now keep only standing guidance or a bulletin date. The California and Oregon contradictions were simulated with dated official captures. All new tests failed on the previous readings. Typecheck and 1,424 tests passed on `astra/wrong-answers` at `3c03282`, and typecheck and 1,387 tests passed on `astra/data-repairs` at `cf2a8f1`. The per-source scan preserves review dates as they stood at scan end. North Lake Tahoe was subsequently updated on main.
 
-Next, check the remaining saved status notices for contradictory wording, then reconcile December 13 failures and verify the Iowa code links and benchmark. The production lookup is still inaccessible.
+The Iowa benchmark failed on an older PDF and two link tests failed before correction. The December edition now sends six county rows to page 18 and the Mason City PM₁₀ boundary to page 19. All 175 Iowa and city-rule checks passed. The full benchmark finished on the updated live base with Iowa at 0.66 ms p95. It flagged the Olmsted fixture and two aggregate jobs for timing review. Typecheck and the full suite passed on both branches, 1,424 tests at `3c03282` and 1,388 at `474d18f`.
+
+Next, finish reconciling the 52 failure histories and the December 28 repair list. Then compare the 765 archived rules starting with conditional exceptions. Production answers remain inaccessible.
