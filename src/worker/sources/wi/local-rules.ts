@@ -177,7 +177,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Park Falls", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/35299769#35299762",
     label: "Outdoor burning restricted",
-    note: "Park Falls Code §215-1 generally prohibits outdoor fires. Qualifying cooking fires, contained campfires and other approved or permitted burning can qualify for exceptions.",
+    note: "Park Falls Code §215-1 generally prohibits outdoor fires. Cooking fires need a device or structure designed for cooking. Campfires and bonfires must be attended and contained in a purpose-built device or structure. Check permit conditions and any Fire Chief prohibition. Never burn on a street, curb, gutter or sidewalk.",
     review: { kind: "html", selector: "[id=\"35299762_content\"]",
       digest: "e6ba5485056bc40aa228d7eb1e1e64195955322c346aed3922e7ee44ff480459" },
   },
