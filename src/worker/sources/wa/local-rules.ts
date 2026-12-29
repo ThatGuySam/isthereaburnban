@@ -298,7 +298,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://www.okanogancounty.gov/406/Burn-Ban-Information",
     areas: [["Okanogan", "Private property in unincorporated Okanogan County"]],
     label: "Annual Okanogan County debris burning restriction",
-    note: "The county’s standard restriction is June 15 through October 15 and may be adjusted. It covers field, pile, yard vegetation and non-emergency agricultural burning. Qualifying recreational fires are allowed under the restriction.",
+    note: "Okanogan County’s normal restriction runs June 15 through October 15. It may start earlier or extend later. Check the current county notice for field, pile, yard waste, agricultural and recreational fires. The seasonal dates alone do not establish an exception.",
     seasons: [["06-15","10-15"]],
     review: { kind: "html", selector: "p", startsWith: "The Burn Restriction is activated by a set date",
       digest: "71defff1c1253da8d514ab1b174cbc98b3bdd3bd60f45d53ac02c8c8d4f222a3" },
