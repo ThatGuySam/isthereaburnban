@@ -286,7 +286,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#comp-mls5zbch",
       digest: "9b68119aa335c1ef150c2b012a92273875bfbf9b5c8e0f15b4de71e88e4d516b" },
     label: "City open-burning permit required", scopeNote: "City of Milan",
-    note: "Milan requires a permit for covered burns. Apply no more than 24 hours ahead. Permitted burning normally runs from 8 a.m. to 3:30 p.m., with separate exceptions.",
+    note: "Milan requires covered burn permits no more than 24 hours ahead. Normal hours are 8 a.m. to 3:30 p.m. Smoke must clear by 4:30 p.m. Stay at least 50 feet from structures and 100 feet from wooded land. No burning leaves or grass. Bonfires need written fire chief approval and at least three days’ notice.",
   },
   {
     id: "white-house", fips: ["47147", "47165"], stack: "CivicPlus",

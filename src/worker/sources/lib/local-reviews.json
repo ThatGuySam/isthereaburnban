@@ -586,7 +586,7 @@
   "tn-lewisburg-rule": ["2026-11-24T00:00:00.000Z", "a36e4743003e9a36d42028611e7cc66371ef5a25e6535e30a26657afaa574285", "tn/fixtures/rule-lewisburg-2026-11-24.pdf"],
   "tn-madison-rule": ["2026-11-24T00:00:00.000Z", "35597e16826b299203b5705b82675efc12d8591fa4067bbd66f36c519c43d0ed", "tn/fixtures/rule-madison-2026-11-24.html"],
   "tn-manchester-rule": ["2026-11-24T00:00:00.000Z", "78a6602829efefdfda57ec5437c73b9f8a65b1a42571c210bb99230aed3e1fb0", "tn/fixtures/rule-manchester-2026-11-24.html"],
-  "tn-milan-rule": ["2026-11-24T00:00:00.000Z", "15a81fed4af7b41fe8446f69b368a131b29b10b81dc095aec1ece59d48037f5d", "tn/fixtures/rule-milan-2026-11-24.html"],
+  "tn-milan-rule": ["2026-11-24T00:00:00.000Z", "d3cf82fe31915b90d282ce346e8b799fc989877f7a11b5d1df81731bfef3b320", "tn/fixtures/rule-milan-2026-11-24.html"],
   "tn-rocky-top-rule": ["2026-11-24T00:00:00.000Z", "4e03f82b5bfc9af1b6d57c98407ad55fedff04fea66ea658e0675630c67eea38", "tn/fixtures/rule-rocky-top-2026-11-24.html"],
   "tn-rutherford-rule": ["2026-11-24T00:00:00.000Z", "711200fec844e58df19e9c186845c06e98ad3cc963ac0ceb3d8ccf373896537d", "tn/fixtures/rule-rutherford-2026-11-24.html"],
   "tn-sevierville-rule": ["2026-11-24T00:00:00.000Z", "bc4fa153822ef5bffdf16ea45717c3bf3f61b5f3344e294ecabc4a16d54de264", "tn/fixtures/rule-sevierville-2026-11-24.html"],
