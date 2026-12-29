@@ -217,7 +217,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / enacted ordinance PDF", sourceName: "City of Crystal Falls",
     sourceUrl: "https://crystalfalls.org/wp-content/uploads/2023/04/ORD.-NO.-2.16-BURNING.pdf",
     label: "Open burning restricted",
-    note: "Crystal Falls Ordinance 2.16 prohibits open burning except specified uses. Qualifying recreational campfires are regulated separately and the fire department may allow leaf burning when it is safe.",
+    note: "Crystal Falls Ordinance 2.16 prohibits open burning except specified uses. Recreational fires need the fire chief’s advance written approval of location, duration, fuel and precautions. For dead leaves, dead brush, dead branches and yard trimmings, obtain a fire department permit and follow its time, place and conditions.",
     zone: US_ZONES.Central,
     review: { kind: "pdf", digest: "864c54518ae67ef38b4cfa50f427683212c4b9ecbfe0a6582c3abc86408ecb56" },
   },
