@@ -1,7 +1,7 @@
 import type { CountyStatus } from "../../../shared/types";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
-import { extractHtmlGrid } from "../lib/html";
+import { blockAfterHeading, extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
 
@@ -62,7 +62,8 @@ export const cedar = countyBulletin({
     const effective = /^Effective (.+?), (.+?)\.?$/i.exec(detail.text);
     const at = effective && parseLocalDateTime(effective[1], ZONE);
     if (!at || at > now.toISOString()) return unconfirmed("Read Cedar County's effective time in the burn-ban banner.");
-    if (heading.text === "No Burn Ban in Effect" && /^there is no burn ban in place for Cedar County$/i.test(effective[2])) {
+    if (heading.text === "No Burn Ban in Effect" && /^there is no burn ban in place for Cedar County$/i.test(effective[2]) &&
+        cells[3]?.text === "IOWA CODE SECTION 100.40 (Includes full code and what is not included in burn ban.)") {
       return noOrder(`Cedar County Emergency Management shows the countywide ban lifted. ${localRules}`);
     }
     if (heading.text === "Burn Ban in Effect" && /^(?:there is a burn ban in place for|open burning is prohibited throughout) (?:all of )?Cedar County$/i.test(effective[2])) {
@@ -87,8 +88,9 @@ export const pottawattamie = countyBulletin({
     if (extra.length || title?.length !== 1 || title[0].text !== "Burn Bans & Fire Conditions" || panel?.length !== 1) {
       throw new Error("Pottawattamie County: missing fire conditions panel");
     }
-    const [current] = panel[0].text.split(/(?<=\.)\s+/);
-    if (current === "There are currently no fire restrictions at this time.") {
+    const [current, ...details] = panel[0].text.split(/(?<=\.)\s+/);
+    if (current === "There are currently no fire restrictions at this time." &&
+        details.join(" ") === "As a reminder, open burning may be prohibited under a community's local ordinances. Always check with your local fire department or city clerk's office before conducting open burns within city limits.") {
       return noOrder(`The county fire conditions page reports no active county restrictions. ${localRules}`);
     }
     if (/^(?:An open burning ban is (?:currently )?in effect|Open burning is prohibited) (?:for all of|throughout) Pottawattamie County\.$/i.test(current)) {
@@ -110,9 +112,9 @@ export const decatur = countyBulletin({
     const [cells = [], ...extra] = await extractHtmlGrid(input, {
       row: content, cell: `${content} > .container > h2, ${content} > .container > p`,
     });
-    const headings = cells.flatMap(({ text }, i) => /^\**CURRENT BURN BAN INFORMATION$/i.test(text) ? [i] : []);
-    if (extra.length || headings.length !== 1) throw new Error("Decatur County: missing current burn-ban section");
-    const text = cells[headings[0] + 1]?.text ?? "";
+    const section = blockAfterHeading(cells, /^\**CURRENT BURN BAN INFORMATION$/i, { requireUnique: true });
+    if (extra.length || !section.length) throw new Error("Decatur County: missing current burn-ban section");
+    const text = section.map(block => block.text).join(" ").trim();
     const dates = /^CLICK HERE\s*to view proclamation\s+REQUESTED:\s*(.+?)\s+LIFTED:\s*(.+)$/i.exec(text);
     const requested = dates && parseLocalDateTime(dates[1], ZONE);
     const lifted = dates && parseLocalDateTime(dates[2], ZONE);
@@ -137,7 +139,7 @@ export const mills = countyBulletin({
   sourceUrl: millsAlertCenter,
   async read(input, now) {
     const alerts = await civicPlusActiveAlerts(input, millsAlertCenter);
-    const notices = alerts.filter(({ title }) => /\bburn(?:ing)?\s+ban\b/i.test(title));
+    const notices = alerts.filter(({ title, text }) => /\b(?:burn(?:ing|s)?|fire (?:ban|restrictions?)|open fires?)\b/i.test(title + " " + text));
     const unknown = unconfirmed("Check the Mills County Alert Center for the county's latest order or lift.");
     if (notices.length !== 1) return unknown;
     const { title, text, url, published } = notices[0];

@@ -2,6 +2,8 @@
 
 The November 24, 2026 captures were made between 22:48 and 23:14 UTC. HTML fixtures retain the publisher's live status region or reviewed rule wording. The surrounding navigation and scripts were removed. The signed orders and ordinances were reviewed for the affected area, effective terms and exceptions.
 
+On December 29 the four saved November 24 bulletins were checked for competing restrictions. Tests add a simulated prohibition inside the Cedar notice, Decatur proclamation section, Pottawattamie introduction and a second active Mills alert. No such extra order appears in the captures.
+
 | Bulletin capture | Request | Observed status |
 | --- | --- | --- |
 | `cedar-2026-11-24.html` | [Cedar County EMA](https://cedarcounty.iowa.gov/emergency_management/) | Current county banner gives a March 6, 2026 lift |
