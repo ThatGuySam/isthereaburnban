@@ -212,7 +212,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Lewiston Fire Department", stack: "CivicPlus / city fire code guidance PDF",
     sourceUrl: "https://www.cityoflewiston.org/DocumentCenter/View/163/Open-Burning-Versus-Recreational-Fires-PDF",
     label: "City prohibits most open burning",
-    note: "Lewiston prohibits open burning inside city limits subject to exceptions, including qualifying barbecues, recreational fires and fire-chief-directed activities.",
+    note: "Lewiston prohibits open burning with limited exceptions, including barbecues and recreational fires. Keep recreational fires at least 25 feet from structures, fences and other combustibles. Piles may be at most 3 feet across and 2 feet high. Keep portable outdoor fireplaces at least 15 feet from structures and combustibles. Both require an adult to stay until out and firefighting equipment ready.",
     zone: "Pacific",
     review: { kind: "pdf",
       digest: "225355890cca63e7c9f38c20eb02d9baa06c29db3f7f9bd800c24deaa95499ec" },

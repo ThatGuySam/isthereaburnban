@@ -47,6 +47,7 @@ const conditions = {
   "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
   "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
   "id-boise-city": ["60 or higher", "even with a permit", "25 feet", "15 feet", "IR1"],
+  "id-lewiston-open-burning": ["25 feet", "15 feet", "3 feet", "2 feet", "adult", "until out"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
