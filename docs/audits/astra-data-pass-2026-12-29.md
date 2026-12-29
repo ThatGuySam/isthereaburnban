@@ -6,7 +6,7 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 45 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 48 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
 | Local reviews, included in automated sources | 1 of 765 read | 1 | 1 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
@@ -103,10 +103,29 @@ For the other 42 IDs, `test` identifies the closest retained evidence. This incl
 | Placer, CA | Applied hours despite changed area boundaries or conflicting forecast dates. | “North Shore in Placer County” had “4-8to6” then “6-noburn”. Six zones have Pacific dates. | [Publisher](https://www.placerair.org/1671/Burn-Days) | 2026-12-29, [capture](../../src/worker/sources/ca/fixtures/county/placer-2026-11-25.json) | [1b3fd38](https://github.com/ThatGuySam/isthereaburnban/commit/1b3fd38c5be183ff2cf406cd5437e129c1588911) |
 | San Bernardino, CA | Could display “Burning Allowed” after replacement of the proclamation. | “IMPORTANT NOTICE: Burn Proclamation (Nov 2, 2026)” links to a revocation. Check that link and the permit instruction before reporting openings. | [Publisher](https://sbcfire.org/openburningstatus/) | 2026-12-29, [capture](../../src/worker/sources/ca/fixtures/county/sbcfire-2026-11-25.html) | [7d1a055](https://github.com/ThatGuySam/isthereaburnban/commit/7d1a05579c6b3127fbce3995338be7ae8f8b78be) |
 | Union, OR | Trusted an opening even with truncated or contradictory data. | “BurnMrn=0 BurnAft=1” on November 25, preceded by “BurnMrn=0 BurnAft=0” on November 24. The export puts the newest day first. | [Publisher](https://unioncountyor.gov/smoke/burnlog.php) | 2026-12-29, [capture](../../src/worker/sources/or/fixtures/county/union-2026-11-25.csv) | [b557a89](https://github.com/ThatGuySam/isthereaburnban/commit/b557a891c6beb595c032c3bfcd1c58594c4444b3) |
+| Spring Lake Township, MI | Listed eligible Saturdays without the geographic exclusion. | “No burning is allowed within 1400 feet of the City of Ferrysburg or the Village of Spring Lake.” | [Publisher](https://www.springlaketwp.org/9/How-Do-I) | 2026-12-29, [Nov 25 local commit](../../src/worker/sources/mi/fixtures/local/spring-lake-brush-burning.html) | [e852bf9](https://github.com/ThatGuySam/isthereaburnban/commit/e852bf96b9f8d8b047a7a6ee61f278544cac8c73) |
+| Adams County, WI | Left out the property exclusions and treated-wood limit. | “The burning of confidential papers and yard waste generated from multifamily and nonresidential properties is prohibited.” C(2)(c) separately requires a DNR facility license for their clean wood. | [Publisher](https://ecode360.com/36178521#36178582) | 2026-12-29, [Dec 13 excerpt](../../src/worker/sources/wi/fixtures/local/adams-recycling-rule.html) | [14844ba](https://github.com/ThatGuySam/isthereaburnban/commit/14844ba7fa5562ed3101608af153264b896aa020) |
+| Union County parks, NJ | Referred to setbacks and supervision without the actual requirements. | “No fire, charcoal grill or barbecue shall be built within ten (10) feet of any tree or building, or beneath the branches of any tree or in any underbrush.” | [Publisher](https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227) | 2026-12-29, [Dec 13 PDF, pp. 227–228](../../src/worker/sources/nj/fixtures/county-pass/union-county-parks.pdf) | [ab630d9](https://github.com/ThatGuySam/isthereaburnban/commit/ab630d9f702a44a0c751d4492ef8f82104867d92) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
+## Earlier failures
+
+The [December 13 audit](source-gaps-2026-12-13.md) names 52 automated sources. The [December 28 list](../repair-status.md) names 21, including two entries for Willamette counted once. Twelve IDs overlap. Each of the 61 sources has a `historyCheck` in the JSON with its earlier failure, available evidence and one next check. Earlier successes belong to the [December 13 review](../handoffs/source-review-2026-12-13.md) and [December 14 follow-up](../handoffs/digest-23-sources-2026-12-14.md). The history cannot establish production health on December 29.
+
+| Disposition | IDs | Action |
+| --- | ---: | --- |
+| Repair on these branches | 7 | Verify the changed answer or parser against the full source before release. |
+| Earlier repair or review in main | 13 | Confirm the next production result. |
+| Existing alternate | 7 | Verify the alternate’s date and limits independently. |
+| Dated review | 11 | Read the current publisher rule before deciding whether to renew. |
+| Publication time or HTTP age | 11 | Require the correct edition. No age limit was extended. |
+| Insufficient evidence | 6 | Keep the decision unknown until the required register, signed order or update is available. |
+| Assigned elsewhere | 6 | Check the assigned repair and confirm the next public result. |
+
 ## Human checks
+
+- Confirm the roster in Adams County § 306-7. The [saved § 306-19 excerpt](../../src/worker/sources/wi/fixtures/local/adams-recycling-rule.html) covers property restrictions but cannot establish the list of participating municipalities.
 
 - Run the [Siskiyou County page](https://www.siskiyoucounty.gov/914/Burn-Day-Information) through the parser before release. The saved excerpt has one content region. Confirm the full page has the same unique city section.
 - Confirm the [Perry Area Fire](https://perryareafirerescue.com/services/) service area against the five municipal ordinances. The automatic check covers the permit paragraph. The member list is separate.
@@ -145,4 +164,6 @@ The Iowa benchmark failed on an older PDF and two link tests failed before corre
 
 Ten existing source IDs have additional regression tests. The conflicting notices, interrupted rows, boundary changes and contradictory dates were simulated on saved November captures. All failed before correction. The San Bernardino test verifies the existing proclamation link and wording only. A person should read any replacement PDF before accepting an opening. Both branches include main at `130ebcb`. Typecheck and 1,434 tests passed on `astra/wrong-answers` at `b557a89`. Typecheck and 1,388 tests passed on `astra/data-repairs` at `9c6049c`.
 
-Next, verify the outstanding December failures and the fixture benchmark, then compare conditional local rules against their archived wording. The live site remains unverified.
+The three county answers failed the new fixture tests before correction. The tests then passed with changed text, altered distances, empty responses and changed PDF bytes rejected as applicable. Typecheck and the full suite passed on the two code trees, 1,435 tests at `14844ba` and 1,389 at `ab630d9`.
+
+Next, compare the wording, boundaries, times and exceptions of 765 local rules with their archived text. Begin with conditional permissions. Keep requests for fresh official evidence separate from these historical comparisons.
