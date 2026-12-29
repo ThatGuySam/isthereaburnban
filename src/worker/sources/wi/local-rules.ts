@@ -69,7 +69,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Fond du Lac", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/15559225#15559301",
     label: "Outdoor fires restricted",
-    note: "Fond du Lac Code §343-10 generally prohibits outdoor fires. Qualifying recreational fires and certain vegetation-clearing burns can qualify for exceptions.",
+    note: "Fond du Lac generally prohibits outdoor fires. Ordinary recreational hours start at 11 a.m. and end at 11 p.m. Sunday–Thursday or midnight Friday, Saturday and the night before a federal holiday. Use an approved pit or fireplace at least 6 feet from adjoining property lines. An adult must supervise until out. Keep pits at least 25 feet from buildings and 10 feet from wooden fences, decks and combustibles. Check wind, fuel, vegetation clearing and special event rules.",
     review: { kind: "html", selector: "[id=\"15559301_content\"]",
       digest: "5bf54a9f30fab6c14b367bf7ba5454307efead08ddb8928e2640e2056ee557db" },
   },
