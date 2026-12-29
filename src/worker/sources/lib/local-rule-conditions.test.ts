@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mi-eaton-rapids-township-burning": ["Unless the permit says otherwise", "sunrise to sunset", "Air Quality Action Day"],
   "mi-crystal-falls-open-burning": ["advance written approval", "fire department permit", "time, place and conditions"],
   "mi-chesterfield-debris-seasons": ["only in daylight", "completely before sunset"],
   "id-wendell-open-burning": ["10 consecutive days", "sunrise to sunset", "50 feet", "adult"],

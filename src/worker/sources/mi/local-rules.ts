@@ -138,7 +138,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / fire department PDF", sourceName: "Eaton Rapids Township Fire Department",
     sourceUrl: "https://eatonrapidstwp.org/wp-content/uploads/2022/06/Fire-Department-Eatoon-Rapids-Twp.pdf",
     label: "Permit required for covered burning",
-    note: "Eaton Rapids Township requires a fire department permit for covered open burning and limits what can be burned. The township guide identifies qualifying campfire and other exceptions.",
+    note: "Eaton Rapids Township requires a fire department permit for covered burning. Unless the permit says otherwise, burn only from sunrise to sunset with the named adult present until the fire is out. No burning under an applicable state ban or on an Air Quality Action Day. Check the township guide for fuel limits and campfire exceptions.",
     review: { kind: "pdf", digest: "d804c6fafe17217bc08f49f0c8491365587b63458cb571bc45996a39c33dbb14" },
   },
   {
