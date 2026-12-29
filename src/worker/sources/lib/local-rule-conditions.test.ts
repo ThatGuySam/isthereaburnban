@@ -61,6 +61,7 @@ const conditions = {
   "mi-evart-open-burning": ["30 feet", "10 feet", "fire ring"],
   "mi-frenchtown-outdoor-burning": ["two business days", "wet leaves", "more than 30 feet", "adult"],
   "mi-galien-township-open-burning": ["before any burn", "Confirm any exception", "Village of Galien"],
+  "mi-gladwin-city-open-fires": ["private property", "Ordinance 276", "15 feet", "property lines", "ashes are cold"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

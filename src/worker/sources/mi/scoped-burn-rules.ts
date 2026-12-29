@@ -167,7 +167,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Revize / city code PDF", sourceName: "City of Gladwin",
     sourceUrl: "https://cms9files.revize.com/gladwinmi/Documents%20Center/Department/Planning%20%26%20Zoning/Fire.pdf",
     label: "Open fires generally prohibited",
-    note: "Gladwin Code §92.21 generally prohibits open fires. Its code lists exceptions and conditions for compliant recreational fires and other listed activities.",
+    note: "Gladwin generally prohibits open fires. Recreational fires on private property require an above-ground pit approved by the fire chief or described in Attachment A to Ordinance 276, at least 15 feet from buildings, property lines and combustibles. Use only clean, seasoned dry firewood or commercially produced fuel products. Keep extinguishing equipment ready and supervise until the ashes are cold.",
     review: { kind: "pdf", digest: "01ea97f673b382bb2be08e6b8e27f19d88f4020cc8d6c96e49f5f35a0b811004" },
   },
   {
