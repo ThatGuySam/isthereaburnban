@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "ut-salt-lake-city-open-burning": ["3 feet across and 2 feet high", "25 feet", "portable outdoor fireplaces", "15 feet away"],
   "ut-box-elder-burning-permit": ["March 30–May 30", "8 a.m.–6 p.m.", "an hour before sunset", "Sundays", "county fair week"],
   "tx-copperas-cove-open-burning": ["No recreational fires", "objectionable or unsafe", "approved, screened containers", "3 feet across and 2 feet high"],
   "nd-lisbon-fire-warden": ["approved screened metal receptacles", "time and weather", "daylight and constant adult attendance"],
@@ -219,6 +220,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "ut-salt-lake-city-open-burning": ["Recreational fires shall not be conducted within 25 feet", "Recreational fires shall not be conducted within 50 feet"],
   "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
   "va-wintergreen-local-rule": ["Almost all in-ground fire pits", "All in-ground fire pits"],
   "sd-miner-notification": ["may ignite a fire in a burn barrel", "may ignite any fire in a burn barrel"],

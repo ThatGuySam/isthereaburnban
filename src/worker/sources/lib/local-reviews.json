@@ -605,7 +605,7 @@
   "ut-kanab-burning-permit": ["2026-11-26T00:00:00.000Z", "f65f0f1f10ec7e2bd92d7e00b2ec35c2133d2a4235fea2149029171c51e2648a", "ut/fixtures/county/kanab.html"],
   "ut-layton-open-burning": ["2026-11-26T00:00:00.000Z", "ace183d65f8e41e99c6ce356f1b394276fc738dc90f041167bde667a7138ab51", "ut/fixtures/county/layton.html"],
   "ut-morgan-highlands-open-burning": ["2026-11-26T00:00:00.000Z", "34bb6e39bf3a530952325fbc1b1c5f0d1caec9e97f15faca21f7f3d8df445f39", "ut/fixtures/county/morgan-other.html"],
-  "ut-salt-lake-city-open-burning": ["2026-11-26T00:00:00.000Z", "eacd413c04e2acf098952962f087f46221da60f577f9a12391d48681fee211de", "ut/fixtures/county/slc.html"],
+  "ut-salt-lake-city-open-burning": ["2026-11-26T00:00:00.000Z", "8637b449593ec8892d1502e6b26f97745520c314b50485aad04049ccfe948f7a", "ut/fixtures/county/slc.html"],
   "ut-stansbury-open-burning": ["2026-11-26T00:00:00.000Z", "b033ce17bafd0067af39de557f8dad9da42265aa9933371e0012832be924bced", "ut/fixtures/county/tooele.html"],
   "ut-unified-residential-open-burning": ["2026-11-26T00:00:00.000Z", "7466a7c937041406533dfc444afe4463b6f257b5ed8513fa13d4bf2de6af0dde", "ut/fixtures/county/ufaperm.html"],
   "ut-utah-county-open-burning-permit": ["2026-11-26T00:00:00.000Z", "cb9ea2f96a6a761c0f47314e15a8be18e301eda3f5de9f90ae22d85c9ca6e45a", "ut/fixtures/county/ucounty-intent.html"],
