@@ -64,7 +64,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "13036035", sections: ["13036034", "13036035", "13036042", "13036043", "13036044", "13331644", "13331645", "13331649"],
     digest: "664015f44b1897370e9b6633c28d947539345e623d3948a871663674d374108b",
     label: "Outdoor burning limited by township ordinance",
-    note: "Loyalsock Code Chapter 94 generally prohibits outdoor burning including brush and yard debris. It allows qualifying recreational and cooking fires and lists separate conditions for approved burns and limited paper burning.",
+    note: "Loyalsock Township prohibits brush and yard debris burning. Keep recreational fires at least 20 feet from buildings, structures, trees and shrubs. Only owners meeting the water or sewer exception may burn paper not required to be recycled, weekdays from sunrise to sunset. Stay 300 feet from adjoining inhabited structures and check container and supervision rules. Cooking fires have separate safeguards.",
   },
   {
     id: "lewistown-burning", county: "Mifflin", publisher: "Lewistown Borough",

@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "pa-loyalsock-burning": ["20 feet", "paper not required to be recycled", "weekdays from sunrise to sunset"],
   "or-roseburg-open-burning": ["at most two weeks", "before dark", "unless the permit expressly allows longer"],
   "ny-north-hempstead-open-fires": ["25 feet", "10 feet", "metal container", "adult"],
   "ny-geneseo-burning": ["6 a.m. to 11 p.m.", "gas, charcoal or burnable wood", "responsible adult"],
