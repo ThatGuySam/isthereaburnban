@@ -283,7 +283,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/14876924",
     officialUrl: "https://ecode360.com/14876924#14876928",
     label: "Fulton requires permits for covered outdoor fires",
-    note: "City code Chapter 335 requires a permit for covered bonfires, open burning and recreational fires. Domestic food preparation is treated separately. Recreational fires may not be started from 11 p.m. to 7 a.m.",
+    note: "Get a permit before recreational fires, open burns or bonfires. Permits are limited to one- or two-family dwellings. Check 50-foot setbacks for open burns and bonfires and areas where bonfires are banned. Domestic cooking has separate rules. Do not start recreational fires between 11 p.m. and 7 a.m. Keep them at least 25 feet from structures, combustibles, lot lines, sidewalks and streets. Use an approved manufactured device with a screen or spark arrester, up to 3 feet across and fuel at most 1 foot high. An adult must attend until out with a 4-A extinguisher or hose.",
     review: { kind: "html-ecode360", sections: ["14876928", "14876944", "14876952"],
       digest: "1027fba91f99ab76b91daee681cf9da437d402028be681a4961bf904de05a667" },
   },
