@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mn-le-sueur-new-prague-local-rule": ["3 feet across", "25 feet", "cooking, warming or ceremonies"],
   "mn-kanabec-mora-local-rule": ["50 feet", "air pollution alert", "other outdoor burning"],
   "mn-itasca-grand-rapids-local-rule": ["at most 3 feet", "attendance", "extinguishment before leaving"],
   "mn-crow-wing-baxter-local-rule": ["cooking, warming or ceremonies", "3 feet across", "5 feet"],

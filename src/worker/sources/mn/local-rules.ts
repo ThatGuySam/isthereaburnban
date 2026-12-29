@@ -190,7 +190,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "58f211b61170b7bcc8e7d28409487b30a4b5af92972f909f6caf820383dde7df", selector: "article.summaryDisplay .jodit-content", startsWith: "City of New Prague Ordinance" },
     scopeNote: "City of New Prague within the county",
     label: "New Prague prohibits covered open burning",
-    note: "City Ordinance 92.60 prohibits covered open burning. The city allows qualifying contained recreational fires on private property with clearance and adult attendance.",
+    note: "New Prague Ordinance 92.60 prohibits open burning. The private-property recreational exception covers cooking, warming or ceremonies. Limit fires to 3 feet across inside a noncombustible border, at least 25 feet from any structure. An adult must tend the fire at all times.",
   },
   {
     id: "leech-lake", areas: ["Beltrami", "Cass", "Hubbard", "Itasca"], scope: "part", stack: "Tribal ordinance PDF",

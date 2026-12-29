@@ -280,7 +280,7 @@
   "mn-itasca-grand-rapids-local-rule": ["2026-11-25T00:00:00.000Z", "ad562981a81a13a851cdba65bc556b0aec8479676402e924346d2c8d12c87f8e", "mn/fixtures/rule-itasca-grand-rapids-2026-11-24.html.gz"],
   "mn-jackson-local-rule": ["2026-11-25T00:00:00.000Z", "c3c01e3db5f4b3713b7b0483ee914483fc86acf2da585c68abdb78363c2e9a9e", "mn/fixtures/rule-jackson-2026-11-24.html.gz"],
   "mn-kanabec-mora-local-rule": ["2026-11-25T00:00:00.000Z", "6ba7220b1af0d732e8b145c0a8fd2ead4818d7c00b65ed5453208fe41bf50b78", "mn/fixtures/rule-kanabec-mora-2026-11-24.pdf"],
-  "mn-le-sueur-new-prague-local-rule": ["2026-11-25T00:00:00.000Z", "d7eafd8aac2577e849c70aa798426cbc2bb41d5ff0c532c0cdab3a419aded198", "mn/fixtures/rule-le-sueur-new-prague-2026-11-24.html.gz"],
+  "mn-le-sueur-new-prague-local-rule": ["2026-11-25T00:00:00.000Z", "f7a3a24e831a955bfda37c6be0fdd674c374e13ea0b42b36f12a9e72333595e0", "mn/fixtures/rule-le-sueur-new-prague-2026-11-24.html.gz"],
   "mn-leech-lake-local-rule": ["2026-11-25T00:00:00.000Z", "44c2b716ba1d7cba2f99b2479b27df6002ff6f0a6642b486da96f251fde96e7f", "mn/fixtures/rule-leech-lake-2026-11-24.pdf"],
   "mn-lyon-minneota-local-rule": ["2026-11-25T00:00:00.000Z", "3962f7fe94af8373e5f6af379c5573bbf74d2af7fe3ce727df23ba78f7923a74", "mn/fixtures/rule-lyon-minneota-2026-11-24.pdf"],
   "mn-mcleod-local-rule": ["2026-11-25T00:00:00.000Z", "f2f75430f76588fbcd8c7aae7f16f571947eebace95a1c6821fc104aeaa2ac94", "mn/fixtures/rule-mcleod-2026-11-24.html.gz"],
