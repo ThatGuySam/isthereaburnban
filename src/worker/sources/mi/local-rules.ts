@@ -419,7 +419,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / HTML", sourceName: "Spring Lake Township",
     sourceUrl: "https://www.springlaketwp.org/9/How-Do-I",
     label: "Brush burning limited to designated Saturdays",
-    note: "Spring Lake Township limits brush burning to the third Saturday of March, May, July, September and November with an annual permit. Leaf burning is prohibited. Check the township for eligible locations and current hours.",
+    note: "No burning is allowed within 1,400 feet of the City of Ferrysburg or the Village of Spring Lake. Leaf burning is prohibited. Spring Lake Township limits brush burning to the third Saturday of March, May, July, September and November with a permit valid for the calendar year. Confirm current hours with the township.",
     review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
       startsWith: "There are several ways to connect with Township services",
       digest: "60d451aec26848e868cd09d155b2db3bb16e8ba2d7eb6a7be67d2bd172439edf" },
