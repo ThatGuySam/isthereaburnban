@@ -55,6 +55,7 @@ const conditions = {
   "mi-brighton-township-burning": ["50 feet", "sunrise to sunset", "5 feet", "25 feet", "3 feet", "2 feet", "permit"],
   "mi-cheboygan-city-permits": ["before any open burning", "small piles", "barrels"],
   "mi-clark-open-burning": ["calendar year", "on or after May 1", "out by 8 p.m.", "30 feet", "4 by 4", "DNR"],
+  "mi-constantine-leaf-burning": ["prohibits burning leaves", "public or private", "October 15 and November 25", "noon through 6 p.m."],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

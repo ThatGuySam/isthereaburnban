@@ -383,7 +383,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / HTML", sourceName: "Village of Constantine",
     sourceUrl: "https://constantinemi.com/village-staffcouncil/fire-department/burn-permits/",
     label: "Leaf burning limited by dates and hours",
-    note: "The village restricts leaf burning during the October 15 to November 25 period and limits other days to noon through 6 p.m. Check the village guidance for boundary dates and permits.",
+    note: "Constantine prohibits burning leaves on public or private property between October 15 and November 25. At other times the village limits leaf burning to noon through 6 p.m. Confirm the two boundary dates and any permit requirement with the village before burning.",
     review: { kind: "html", selector: "p", startsWith: "*Village Ordinance Sec 30-28",
       digest: "f80895d3cd9f06f005fd4cf7bb7399b69daa9af32fe73e1037d03f4dd24bb448" },
   },
