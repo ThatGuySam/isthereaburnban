@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { orLrapaHeating, orLrapaOutdoor, parseLrapaHeating, parseLrapaOutdoor } from "./lrapa";
 import { orOdfPublicUse, parseOdfPublicUse } from "./odf";
@@ -31,6 +32,24 @@ test("LRAPA maps the seven published outdoor areas without using the calculated 
   });
   expect(rows.find(({ scopeNote }) => scopeNote.startsWith("Eugene city limits"))?.status).toBe("ban");
   expect(rows.find(({ scopeNote }) => scopeNote.startsWith("Eugene urban growth boundary"))?.note).toContain("Closed till March 1st");
+});
+
+test("a failed air district check withdraws burn windows, including tomorrow's, without losing prohibitions", async () => {
+  const lane = new Date("2026-11-24T19:00Z");
+  const saturday = new Date("2026-11-21T17:00Z");
+  for (const [source, rows, now, fips, bans] of [
+    [orLrapaOutdoor, await parseLrapaOutdoor(outdoor, lane), lane, "41039", 5],
+    [orWillametteBackyard, parseWillametteBackyard(weekend, saturday), saturday, "41003", 1],
+  ]) {
+    const later = new Date(+now + 3_600_000);
+    const first = { source, rows, checked: now.toISOString() };
+    const { snapshot } = mergeSources(null, [first], now);
+    expect(statusFor(snapshot, fips, +now).orders.some(row => row.status === "restricted")).toBe(true);
+    const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+    const view = statusFor(mergeSources(snapshot, [failed], later).snapshot, fips, +later);
+    expect(view.orders).toHaveLength(bans);
+    expect(view.orders.every(row => row.status === "ban")).toBe(true);
+  }
 });
 
 test("LRAPA rejects stale, unissued, contradictory or geographically changed outdoor decisions", async () => {

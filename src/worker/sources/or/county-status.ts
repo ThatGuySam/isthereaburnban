@@ -85,7 +85,7 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const days = (inclusiveRange ? tomorrow <= last : dates.includes(tomorrow)) ? [today, tomorrow] : [today];
   return dailyStatusRows(umatilla, zone, days.map((date): DailyDecision => ({
     date, county: "Umatilla", scopeNote: "Open burning under Umatilla County's burn permit program",
-    status: ban ? "ban" : "restricted",
+    status: ban ? "ban" : "restricted", ...(!ban && { openToday: true as const }),
     label: ban ? "Umatilla County no-burn day" : "Umatilla County open burning requires a permit",
     note: "The county posts the decision for burning covered by its permit program. Check the county burn line at 541-278-6397 and any city, fire district, tribal or forestry rules for your address.",
   })), now).map((row) => ({ ...row, sourceUpdated, validFrom: row.validFrom! > sourceUpdated ? row.validFrom : sourceUpdated }));
@@ -113,7 +113,7 @@ export async function parseCrookBurnDay(input: string | Response, now: Date) {
   }
   return dailyStatusRows(crook, zone, [{
     county: "Crook", date, scopeNote: "Outdoor burning in the Crook County Fire & Rescue service area",
-    status: choice[1], label: choice[2],
+    status: choice[1], label: choice[2], ...(choice[1] === "restricted" && { openToday: true as const }),
     note: "Crook County Fire & Rescue's daily determination covers debris piles and burn barrels in its service area. Check the burn line at 541-447-2876 for updates and permit requirements.",
   }], now);
 }
@@ -144,7 +144,7 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
     : "Union County requires a same-day open-burning permit";
   return dailyStatusRows(union, zone, [{
     county: "Union", date, scopeNote: "Open burning outside incorporated city limits under Union County Ordinance 2024-02",
-    status: decision === "00" ? "ban" : "restricted", label,
+    status: decision === "00" ? "ban" : "restricted", label, ...(decision !== "00" && { openToday: true as const }),
     note: "The county Smoke Line governs covered open burning outside city limits. Where burning is authorized, follow Ordinance 2024-02 and check the day’s conditions at 541-963-4040. Separate rules apply to exempt uses.",
   }], now).map((row) => ({ ...row, sourceUpdated, validFrom: sourceUpdated }));
 }

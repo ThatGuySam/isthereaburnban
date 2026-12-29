@@ -85,6 +85,24 @@ test("Umatilla reads a day posted on its own line, with or without a reason for 
   await expect(parseUmatillaBurnDay(umatillaWind, new Date("2026-12-29T08:00:00Z"))).rejects.toThrow("stale");
 });
 
+test("a failed county poll withdraws the last burn hours and keeps a no-burn day", async () => {
+  const later = new Date(+now + 3_600_000);
+  for (const [source, rows, fips, remaining] of [
+    [orUnionSmokeLine, parseUnionSmokeLine(union, now), "41061", 0],
+    [orCrookBurnDay, await parseCrookBurnDay(crook, now), "41013", 0],
+    [orUmatillaBurnDay, await parseUmatillaBurnDay(umatilla.replace("ARE NOT A BURN DAY", "ARE BURN DAYS"), now), "41059", 0],
+    [orUmatillaBurnDay, await parseUmatillaBurnDay(umatilla, now), "41059", 2],
+  ]) {
+    const first = { source, rows, checked: now.toISOString() };
+    const { snapshot } = mergeSources(null, [first], now);
+    expect(statusFor(snapshot, fips, +now).status).toBe("restricted");
+    const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+    const answer = statusFor(mergeSources(snapshot, [failed], later).snapshot, fips, +later);
+    expect(answer.orders ?? []).toHaveLength(remaining);
+    expect(answer.status).toBe(remaining ? "restricted" : "unknown");
+  }
+});
+
 test("Union County's smoke-line export reports the latest local decision for unincorporated areas", () => {
   expect(parseUnionSmokeLine(union, now)).toMatchObject([{
     fips: "41061", scope: "part", status: "restricted", label: "Union County Smoke Line: afternoon burning only",

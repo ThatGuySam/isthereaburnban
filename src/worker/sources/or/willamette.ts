@@ -56,7 +56,7 @@ export function parseWillametteBackyard(html: string, now: Date): CountyStatus[]
       rows.push({
         fips: county.fips, county: county.name, state: META.state, sourceId: META.id, scope: META.scope,
         scopeNote: "Special Open Burning Control Areas inside Willamette Valley Zone 604",
-        status: prohibited ? "ban" : "restricted", label,
+        status: prohibited ? "ban" : "restricted", label, ...(!prohibited && { openToday: true as const }),
         note: `The ${day} DEQ and ODF bulletin applies to backyard burning in the special control areas. Check your address and local fire district rules before burning.`,
         checked: now.toISOString(), since: day, expires: day, sourceUpdated: null, ...window,
         sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
