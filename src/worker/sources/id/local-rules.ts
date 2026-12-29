@@ -77,7 +77,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://idahocity.municipalimpact.com/documents/170/Burn_Permit..pdf",
     officialUrl: "https://idahocity.municipalimpact.com/forms",
     label: "City permit required for covered open burning",
-    note: "Idaho City’s open-burning ordinance requires permits for covered yard debris, weed-control and other listed outdoor burns. It allows cooking fires and attended campfires under separate rules.",
+    note: "Idaho City’s permit for piled yard debris limits burning to early morning or late afternoon. Call the Boise County Sheriff’s Office first. Don’t burn in wind. Keep a hose and shovel ready and attend the fire until it’s out. Check the city’s separate requirements for other fires.",
     zone: "Mountain",
     review: { kind: "pdf",
       digest: "f2e105c6ecd835145b339e546c330f6d09969fcf821293516c9f2551772c981b" },
