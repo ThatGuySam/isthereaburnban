@@ -52,6 +52,7 @@ const conditions = {
   "id-rupert-open-burning": ["50 feet", "inversions", "heavy cloud cover", "high humidity", "daylight", "adult"],
   "mi-bear-creek-outdoor-burning": ["prohibits open burning", "forest land", "Michigan DNR permit"],
   "mi-benzonia-open-burning": ["DNR ban", "25 feet", "50 feet", "18 or older", "until cold"],
+  "mi-brighton-township-burning": ["50 feet", "sunrise to sunset", "5 feet", "25 feet", "3 feet", "2 feet", "permit"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

@@ -290,7 +290,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://brightonareafire.com/wp-content/uploads/2025/02/Open-Burning-Rules-BTP-GTP-04242023-1.pdf",
     officialUrl: "https://brightonareafire.com/resources/open-burning/",
     label: "Open-burning hours, materials and permits",
-    note: "For Brighton and Genoa townships, the authority limits eligible yard-waste burning to daylight and requires a permit for approved ceremonial or special-event bonfires. Check the rules for location and recreational fires.",
+    note: "In Brighton and Genoa townships, burn eligible yard waste only from sunrise to sunset, at least 50 feet from structures and combustibles. Limit it to 5 feet across unless enclosed by noncombustible material. Enclosed campfires require seasoned dry firewood, at most 3 feet across and 2 feet high, with 25 feet of clearance. An adult must stay until the fire is out. Bonfires need a Fire Authority permit for a religious ceremony or special event.",
     review: { kind: "pdf", digest: "83b9af2ef69b06b4014a63ddf2414ca402cab13193488e97de9b52b479f4d588" },
   },
   {
