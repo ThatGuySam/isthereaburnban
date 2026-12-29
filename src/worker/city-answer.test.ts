@@ -123,6 +123,16 @@ describe("city answers", () => {
     expect(got.word).toBe("Yes");
   });
 
+  test("Missoula's outdoor burning closure reaches the city as a Yes and the county as Limited", async () => {
+    const closure = report("mt-missoula-outdoor-burning-seasons", "Missoula County, including the city of Missoula", "Outdoor burning closed for the season", { status: "ban" });
+    const debris = report("mt-rule-flathead-reservation-debris", "Debris burning on the Flathead Indian Reservation", "Flathead Reservation seasonal debris-burning restrictions");
+    const got = await ask("Missoula", "MT", [row("30063", [closure, debris])]);
+    expect([got.word, got.json.answer]).toEqual(["Yes", "ban"]);
+expect(got.sentence).toContain("Outdoor burning closed for the season");
+    // When the page can't be read, the reservation's rule alone never answers for the city.
+    expect((await ask("Missoula", "MT", [row("30063", [debris])])).word).toBe("Unsure");
+  });
+
   test("the City of Burlington does not inherit the Town of Burlington's rule", async () => {
     const town = report("wi-burlington-town-burning-rule", "Town of Burlington", "Open burning limited to noon–7 p.m.");
     const got = await ask("Burlington", "WI", [row("55101", [town])]);

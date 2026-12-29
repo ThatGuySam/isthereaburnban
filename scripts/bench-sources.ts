@@ -119,7 +119,7 @@ import { mtDeqFall, parseDeqFall } from "../src/worker/sources/mt/deq-fall";
 import { mtDnrcRestrictions, parseDnrcRestrictions } from "../src/worker/sources/mt/dnrc";
 import { parseGallatin } from "../src/worker/sources/mt/gallatin";
 import { mtLocalBurningRules } from "../src/worker/sources/mt/local-rules";
-import { mtMissoulaSeasons, parseMissoulaSeasons } from "../src/worker/sources/mt/missoula";
+import { mtMissoulaSeasons, parseMissoulaClosure } from "../src/worker/sources/mt/missoula";
 import { mtPermitPortals } from "../src/worker/sources/mt/permit-portal";
 import { ncAirHours, parseNcAirHours } from "../src/worker/sources/nc/air-hours";
 import { applyNcOrders, ncForestOrders, parseNcNewsroom, parseNcOrder } from "../src/worker/sources/nc/forest-orders";
@@ -666,11 +666,12 @@ const mtDeq = utf8("mt/fixtures/deq-fall-2026-11-24.json");
 const mtDnrcLayer = utf8("mt/fixtures/dnrc-layer-2026-11-24.json");
 const mtDnrcOrders = utf8("mt/fixtures/dnrc-orders-2026-11-24.json");
 const mtGallatin = utf8("mt/fixtures/gallatin-2026-11-24.html");
-const mtMissoula = utf8("mt/fixtures/missoula-2026-11-24.html");
+const mtMissoula = utf8("mt/fixtures/missoula-2026-12-29.html");
 const parseMtDeq = () => parseDeqFall(JSON.parse(mtDeq), mtCaptured);
 const parseMtDnrc = () => parseDnrcRestrictions(JSON.parse(mtDnrcLayer), JSON.parse(mtDnrcOrders), mtCaptured);
 const parseMtGallatin = () => parseGallatin(mtGallatin, new Date("2026-11-20T19:00:00Z"));
-const parseMtMissoula = async () => parseMissoulaSeasons(await extractHtml(mtMissoula), mtCaptured);
+const mtMissoulaDay = new Date("2026-12-29T01:17:19Z");
+const parseMtMissoula = () => parseMissoulaClosure(mtMissoula, mtMissoulaDay);
 const mtCountyCaptured = new Date("2026-11-26T07:40:00Z");
 const mtPortalFixtures = ["flathead", "hill", "missoula", "yellowstone", "sanders", "lincoln"].map((county) => {
   const adapter = mtPermitPortals.find(({ source }) => source.id === `mt-permit-${county}`);
@@ -1074,7 +1075,7 @@ recordedInputs.push(
   { source: utClosedFireSeason, rows: parseUtStatute(utCaptured), checked: utCaptured.toISOString() },
   { source: mtDeqFall, rows: parseMtDeq(), checked: mtCaptured.toISOString() },
   { source: mtDnrcRestrictions, rows: parseMtDnrc(), checked: mtCaptured.toISOString() },
-  { source: mtMissoulaSeasons, rows: await parseMtMissoula(), checked: mtCaptured.toISOString() },
+  { source: mtMissoulaSeasons, rows: await parseMtMissoula(), checked: mtMissoulaDay.toISOString() },
   { source: wyCountyOrders, rows: parseWyCountyFixture(), checked: wyCaptured.toISOString() },
   { source: wyStateLands, rows: parseWyLandFixture(), checked: wyCaptured.toISOString() },
   { source: ndDesRestrictions, rows: parseNdFixture(), checked: ndCaptured.toISOString() },
@@ -1315,7 +1316,7 @@ const jobs: Array<[string, () => unknown]> = [
   ["MT DEQ fall open-burning decisions", parseMtDeq],
   ["MT DNRC interagency ArcGIS dashboard", parseMtDnrc],
   ["MT Gallatin district status table", parseMtGallatin],
-  ["MT Missoula seasonal closures", parseMtMissoula],
+  ["MT Missoula seasonal closure", parseMtMissoula],
   ...mtPortalFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ...mtRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["AK DNR permit zone statuses", parseAkZones],

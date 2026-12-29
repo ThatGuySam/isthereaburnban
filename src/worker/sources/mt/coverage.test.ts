@@ -2,20 +2,22 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
-import { extractHtml } from "../lib/html";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
+import { isLimited, reach } from "../../city-reach";
 import { mtDeqFall, parseDeqFall } from "./deq-fall";
 import { parseDnrcRestrictions } from "./dnrc";
 import { parseGallatin } from "./gallatin";
-import { mtMissoulaSeasons, parseMissoulaSeasons } from "./missoula";
+import { mtMissoulaSeasons, parseMissoulaClosure } from "./missoula";
 
 const read = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const deq = read("deq-fall-2026-11-24.json");
 const dnrcLayer = read("dnrc-layer-2026-11-24.json");
 const dnrcOrders = read("dnrc-orders-2026-11-24.json");
 const gallatin = read("gallatin-2026-11-24.html");
-const missoula = read("missoula-2026-11-24.html");
+const missoula = read("missoula-2026-12-29.html");
 const now = new Date("2026-11-24T09:25:38Z");
+const missoulaDay = new Date("2026-12-29T01:17:19Z");
 const gallatinDay = new Date("2026-11-20T19:00:00Z");
 
 test("Montana DEQ maps the real Tuesday decisions to 16 counties with local-day bounds", () => {
@@ -109,28 +111,60 @@ test("Gallatin maps Big Sky across the county line and skips unknown district st
   expect(rows).toHaveLength(3);
 });
 
-test("Missoula's published activity-specific closures recur without clock-driven alerts", async () => {
-  const parts = await extractHtml(missoula);
+test("Missoula's dated closure holds only between the two dates on the page", async () => {
   expect(mtMissoulaSeasons.recurring).toBe(true);
-  expect(parseMissoulaSeasons(parts, now).map((row) => row.label)).toEqual([
-    "General outdoor burning season closed", "Essential agricultural burning season closed",
-  ]);
-  expect(parseMissoulaSeasons(parts, new Date("2026-11-01T05:59:59Z"))).toHaveLength(1);
-  expect(parseMissoulaSeasons(parts, new Date("2026-11-01T06:00:00Z"))).toHaveLength(2);
-  expect(parseMissoulaSeasons(parts, new Date("2028-02-29T19:00:00Z"))).toHaveLength(2);
-  expect(parseMissoulaSeasons(parts, new Date("2028-03-01T07:00:00Z"))).toEqual([]);
-  const changed = await extractHtml(missoula.replace("March 1 to Aug. 31", "March 1 to Sept. 30"));
-  expect(() => parseMissoulaSeasons(changed, now)).toThrow("seasons changed");
+  expect(mtMissoulaSeasons.officialUrl).toBe("https://missoulapublichealth.org/environment/air/outdoor-burning/");
+  const [row, ...extra] = await parseMissoulaClosure(missoula, missoulaDay);
+  expect(extra).toEqual([]);
+  expect(row).toMatchObject({
+    fips: "30063", status: "ban", scope: "part", label: "Outdoor burning closed for the season",
+    since: "2026-12-01", expires: "2027-02-28", validFrom: "2026-12-28T07:00:00.000Z", validUntil: "2026-12-29T07:00:00.000Z",
+  });
+  expect(row.note).toContain("will reopen March 1, 2027.");
+  expect(await parseMissoulaClosure(missoula, new Date("2026-12-01T07:00:00Z"))).toHaveLength(1);
+  await expect(parseMissoulaClosure(missoula, new Date("2026-12-01T06:59:59Z"))).rejects.toThrow("do not fit together");
+  expect((await parseMissoulaClosure(missoula, new Date("2027-03-01T06:59:59Z")))[0].validUntil).toBe("2027-03-01T07:00:00.000Z");
+  // The county says the date depends on weather, so its arrival proves nothing about reopening.
+  const past = await parseMissoulaClosure(missoula, new Date("2027-03-01T07:00:00Z")).catch((error) => error);
+  expect(past.message).toBe("Expired publisher report: Missoula County: the posted reopening date has passed");
+});
+
+test("Missoula stops at any wording it has not read before", async () => {
+  const swap = (from, to) => {
+    const html = missoula.replace(from, to);
+    expect(html).not.toBe(missoula);
+    return parseMissoulaClosure(html, missoulaDay);
+  };
+  const banner = "banner changed or is missing";
+  await expect(swap("The outdoor burning is closed and will reopen March 1, 2027.", "Outdoor burning is open.")).rejects.toThrow(banner);
+  await expect(swap("March 1, 2027.", "March 1, 2027. Valley burning has reopened.")).rejects.toThrow(banner);
+  await expect(swap("Dec. 1, 2026", "")).rejects.toThrow(banner);
+  await expect(swap('class="mid-page-banner container-fluid"', 'class="banner"')).rejects.toThrow(banner);
+  await expect(swap("March 1, 2027", "March 1, 2026")).rejects.toThrow("do not fit together");
+  await expect(swap("March 1, 2027", "March 1, 2028")).rejects.toThrow("do not fit together");
+  const rules = "seasons or exceptions changed";
+  await expect(swap("Dec. 1 to Feb. 28", "Dec. 1 to Jan. 31")).rejects.toThrow(rules);
+  await expect(swap("only if the property is outside of city limits", "in every part of the county")).rejects.toThrow(rules);
+  await expect(parseMissoulaClosure("<main></main>", missoulaDay)).rejects.toThrow(banner);
+});
+
+test("Missoula's closure leads the county page and reaches the city", async () => {
+  const at = missoulaDay.getTime();
+  const rows = await parseMissoulaClosure(missoula, missoulaDay);
+  const { snapshot } = mergeSources(null, [{ source: mtMissoulaSeasons, checked: missoulaDay.toISOString(), rows }], missoulaDay);
+  expect(statusFor(snapshot, "30063", at)).toMatchObject({ status: "restricted", scopedBan: true, label: "Burn ban in Missoula County, including the city of Missoula" });
+  expect(statusFor(snapshot, "30063", Date.parse(rows[0].validUntil)).status).toBe("unknown");
+  const city = { id: "3050200", name: "Missoula" };
+  expect(reach(rows[0], city)).toBe("covers");
+  expect(isLimited(rows[0])).toBe(false);
 });
 
 test("Montana summaries retain scoped orders and leave other counties without a status", async () => {
   const { snapshot } = mergeSources(null, [
     { source: mtDeqFall, checked: now.toISOString(), rows: parseDeqFall(JSON.parse(deq), now) },
-    { source: mtMissoulaSeasons, checked: now.toISOString(), rows: parseMissoulaSeasons(await extractHtml(missoula), now) },
   ], now);
-  expect(Object.values(snapshot.counties)).toHaveLength(17);
+  expect(Object.values(snapshot.counties)).toHaveLength(16);
   expect(Object.values(snapshot.counties).every((row) => row.status === "restricted")).toBe(true);
-  expect(snapshot.counties["30063"].orders).toHaveLength(2);
   expect(snapshot.counties["30111"]).toBeUndefined();
 });
 
@@ -138,7 +172,7 @@ for (const [name, run] of [
   ["DEQ ArcGIS", () => parseDeqFall(JSON.parse(deq), now)],
   ["DNRC ArcGIS", () => parseDnrcRestrictions(JSON.parse(dnrcLayer), JSON.parse(dnrcOrders), now)],
   ["Gallatin WordPress", () => parseGallatin(gallatin, gallatinDay)],
-  ["Missoula calendar and HTML", async () => parseMissoulaSeasons(await extractHtml(missoula), now)],
+  ["Missoula HTML", () => parseMissoulaClosure(missoula, missoulaDay)],
 ]) {
   test(`Montana ${name} parses its real fixtures within the Worker CPU budget`, async () => {
     for (let i = 0; i < 10; i++) await run();
