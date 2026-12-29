@@ -389,7 +389,7 @@
   "nd-bismarck-open-burning": ["2026-11-26T00:00:00.000Z", "567c5658df28ad39edc9a6ae4accdf3ee925b1c7399a9c34c07c74a46eb51b24", "nd/fixtures/county-pass/bismarck-fire-code.pdf"],
   "nd-cando-fire-permits": ["2026-11-26T00:00:00.000Z", "85b25e094c0fa4e671a219c9b1ce995ebfd363399a14b9f1b063ed5b36903898", "nd/fixtures/county-pass/cando-fire-code.pdf"],
   "nd-cavalier-controlled-burns": ["2026-11-26T00:00:00.000Z", "a8ab1b0258dd20a1b5e9ca27ced7a207df1a9f37e8b9b401a3116197291a4e17", "nd/fixtures/county-pass/cavalier-controlled-burns.html"],
-  "nd-devils-lake-fire-permits": ["2026-11-26T00:00:00.000Z", "c1fda531f0ddbba8f1c100c30efc6ee96c72ceba8cd3c4bf6d131f0d6e959947", "nd/fixtures/county-pass/devils-lake-fire-permits.html"],
+  "nd-devils-lake-fire-permits": ["2026-11-26T00:00:00.000Z", "a48d1707e81728f7ea9fbcfafd5228a35213bb6369858cd7a5dd80c4350952f0", "nd/fixtures/county-pass/devils-lake-fire-permits.html"],
   "nd-edgeley-refuse": ["2026-11-26T00:00:00.000Z", "adecd3185461d303c9add5da0886c92ed4482e8011b8fa3d54cd20a1dc83282b", "nd/fixtures/county-pass/edgeley-ordinances.pdf"],
   "nd-fargo-bonfires": ["2026-11-26T00:00:00.000Z", "8f2559b3303ba3cfe1c8a0ed91d03e6ee7a0452f50554c5834c553ea9270fb4b", "nd/fixtures/county-pass/fargo-bonfires.html"],
   "nd-forman-fire-permits": ["2026-11-26T00:00:00.000Z", "b5b4f6e70b4795e54b572c7751c5d4df66dc72ba2df525d42056029565e44987", "nd/fixtures/county-pass/forman-fire-code.pdf"],

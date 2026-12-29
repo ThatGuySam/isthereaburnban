@@ -136,7 +136,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.dvlnd.com/departments/fire-department/fire-safety-and-education/p/item/2600/recreational-fires",
     scopeNote: "City of Devils Lake",
     label: "Fire Department permit required outside recreational-fire limits",
-    note: "Devils Lake requires a Fire Department permit for fires above its recreational size limits or for uses outside its recreational-fire rules. Check the city page for the limits and permitted fuels.",
+    note: "Devils Lake limits recreational fires to a fuel area at most 3 feet across and 2 feet high. Larger fires and other uses require a Fire Department permit. Check the city definition for qualifying activities and equipment.",
     fixture: "devils-lake-fire-permits.html",
     review: { kind: "html", selector: "p", startsWith: "A recreational fire is an outdoor fire, where",
       digest: "440c189c1fde2ecc78a92eeffc578ebbf45f39d7a9e71e76313f6497d52f3b98" },
