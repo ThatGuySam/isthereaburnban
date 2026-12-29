@@ -457,7 +457,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://ci.owosso.mi.us/Portals/0/Files/Documents/OpenBurningRegulations.pdf",
     officialUrl: "https://ci.owosso.mi.us/Departments-Services/Fire-EMS",
     label: "Open fires limited under city code",
-    note: "Owosso Code §13-4 generally prohibits open fires and sets exceptions and conditions for certain waste burning, recreational fires, cooking and permitted bonfires. Check the city’s days and times and applicable state material restrictions.",
+    note: "Owosso generally prohibits open fires. At one- and two-family homes, eligible waste burns are limited to Tuesdays and Thursdays, 7 a.m. to 7 p.m. Recreational fires must wait until noon and end by 10 p.m. Sunday–Thursday or midnight Friday–Saturday. Check state fuel limits, supervision and setbacks. Bonfires require a permit.",
     review: { kind: "pdf", digest: "33230d812bed14165602aa2dc8d6180e80ca375ca8e6e88f5abf48cdc695fd78" },
   },
   {
