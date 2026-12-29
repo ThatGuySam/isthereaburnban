@@ -171,7 +171,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "8b3f353797e6f60558d4e8b5cae0d938fc735f22965e0441ed413f5b59abb4be" },
     label: "Outdoor burning limited by borough ordinance",
     scopeNote: "Honesdale Borough",
-    note: "Ordinance No. 732 generally prohibits open burning, including yard waste. It replaced the previous leaf-burning schedule and lists exceptions, including qualifying cooking, recreational and ceremonial fires.",
+    note: "Ordinance 732 generally bans open burning, including yard waste. Fire weather advisories, strong winds, drought or inversions suspend noncooking fires. If hazards develop, put all fires out. Cooking units must be at least 15 feet from combustibles and off residential porches and balconies. Recreational and ceremonial fires need 30 feet from structures and combustibles. Fuel has a 2-foot height and 3-foot diameter limit. Fire pits require untreated wood, a screen with openings at most one inch square and 15-foot clearance from structures and combustibles. Adults must attend with extinguishing equipment.",
   },
   {
     id: "tunkhannock-burning", county: "Wyoming", scope: "part", publisher: "Tunkhannock Borough",

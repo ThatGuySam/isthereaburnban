@@ -216,6 +216,7 @@ const conditions = {
   "pa-clarion-burning": ["1/2 inch", "noncombustible screen", "Borough Council", "small dried branches"],
   "pa-duncannon-burning": ["all fires during drought", "government burn ban", "sunset-to-sunrise", "Notify borough police", "two families"],
   "pa-east-stroudsburg-burning": ["charcoal or wood", "masonry grill", "Ceremonial bonfires", "advance approval", "Acme Hose"],
+  "pa-honesdale-burning": ["strong winds", "put all fires out", "30 feet", "2-foot height", "screen", "15-foot clearance"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
