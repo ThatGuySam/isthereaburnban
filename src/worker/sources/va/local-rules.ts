@@ -113,7 +113,7 @@ const sites: readonly Site[] = [
       digest: "f396ce6d9f6248c2ef530b60eadd95c846d565e97a42fc8bae2d5068024afd8f" },
     label: "Standing open-burning prohibition",
     scopeNote: "Built-up areas and listed towns in Loudoun County",
-    note: "Open burning is prohibited year-round in county subdivisions and other built-up areas, including in Leesburg, and within Lovettsville, Middleburg, Purcellville and Round Hill. A seasonal May through September restriction applies countywide. The Fire Marshal lists a qualifying cooking-fire exception.",
+    note: "Loudoun prohibits open burning countywide May 1–September 30 and year-round in subdivisions and built-up areas including in Leesburg, and within Lovettsville, Middleburg, Purcellville and Round Hill. Exempt cooking campfires must be at most 3 feet across and 2 feet high and at least 50 feet from a structure. Fire pits require a wire mesh cover, clean seasoned wood, continuous attendance and a way to put the fire out.",
   },
   {
     id: "new-kent", fips: "51127", scope: "county", stack: "CivicPlus / recurring rule",

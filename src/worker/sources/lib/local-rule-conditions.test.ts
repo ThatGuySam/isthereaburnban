@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood"],
   "va-lexington-local-rule": ["private premises", "an attendant", "75 feet", "designated time"],
   "va-goochland-local-rule": ["8 by 8 by 8 feet", "less than that size", "Notify the Sheriff’s Office", "4 p.m. to midnight"],
   "va-emporia-local-rule": ["fire or smoke hazard", "continuously", "completely after use", "Fire Chief and fire official"],
