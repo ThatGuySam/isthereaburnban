@@ -22,7 +22,7 @@ const rules: readonly LocalRule[] = [
     officialUrl: "https://www.nashville.gov/departments/health/environmental-health/air-pollution-control/pollution-downloads",
     review: { kind: "pdf", digest: "17996a4a9cfcfc1ed7616792f954e3d748eddbaf3370e9997a62f487acb2c936" },
     label: "Open burning limited by Metro air rules", scopeNote: "Davidson County under Metro air-pollution rules",
-    note: "Metro Regulation No. 1 prohibits open burning except for listed activities. Residential leaves and small limbs may be burned only where the Director determines collection is unavailable. Recreational fires have separate rules, and approved land-clearing burns require permits.",
+    note: "Metro Regulation 1 prohibits open burning except for listed uses. The residential exception covers leaves and limbs under 3 inches only where the Director finds collection unavailable. No commercially cut trees or limbs. Land-clearing burns need a permit, approved equipment and designated times. Recreational fires have separate limits.",
   },
   {
     id: "knox", fips: ["47093"], scope: "county", stack: "County PHP HTML",
