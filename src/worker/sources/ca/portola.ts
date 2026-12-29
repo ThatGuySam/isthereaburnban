@@ -12,6 +12,10 @@ const sentence = /^(\d{1,2}\/\d{1,2}(?:(?:,\s*| and )\d{1,2}\/\d{1,2})*) (?:is|a
 const ruleUrl = "https://www.nsaqmdca.gov/files/4f1c6bbc5/Rule%2B231%2B-%2BWood%2BBurning%2Band%2BOpen%2BBurning.pdf";
 const ruleDigest = "2acc54ed8accebef76c50b15c1e31709c148a8f10bfef01e130ac7ad4453ed44";
 const shortNotice = /^(\d{1,2}\/\d{1,2}) is not a curtailment day however, (\d{1,2}\/\d{1,2}) and (\d{1,2}\/\d{1,2}) are not curtailment days\. (\d{1,2}\/\d{1,2}), and (\d{1,2}\/\d{1,2}) will be curtailment days\. Using an uncertified wood stove and outdoor residential burning will be prohibited at this time\. For information about the wood stove change out program please email [\w.]+@nsaqmdca\.gov or call [\d-]+ ext\. \d+\.$/i;
+// December 27 wording. "Not forecasted" is a forecast, so those days are never reported as a decision to allow burning.
+const DATES = String.raw`\d{1,2}\/\d{1,2}(?:(?:, and |, | and )\d{1,2}\/\d{1,2})*`;
+const forecastNotice = new RegExp(`^(${DATES}) will be (?:a )?curtailment days?, using an uncertified wood stove and outdoor residential burning will be prohibited at this time\\. (${DATES}) (?:is|are) not forecasted for curtailment\\. For information about the wood stove change out program please email [\\w.]+@nsaqmdca\\.gov or call [\\d-]+ ext\\. \\d+\\.$`, "i");
+const listed = (dates: string) => dates.split(/, and |, | and /);
 
 export function portolaSource(readRule = async () => {
   const result = await monitorPdf(ruleUrl);
@@ -34,17 +38,25 @@ export function portolaSource(readRule = async () => {
         throw new Error("Portola: changed curtailment season");
       }
 
-      const groups: { dates: string[]; curtailed: boolean }[] = [];
+      const groups: { dates: string[]; curtailed: boolean; forecast?: true }[] = [];
       const short = shortNotice.exec(match[4]);
-      if (short && seasonStart === "2026-09-01") {
-        const [, earlier, a, b, c, d] = short;
+      const forecast = forecastNotice.exec(match[4]);
+      // These notices leave out the zone, so the page's table and the adopted rule both have to agree with them.
+      const confirm = async (...expected: string[][]) => {
         const reports = tables.filter(({ rows }) => rows[0]?.[1] === "CURTAILMENT DAY?");
-        const expected = [["DATE", "CURTAILMENT DAY?"], [a + ", " + b, "NO"], [c + ", " + d, "YES"]];
         if (reports.length !== 1 || reports[0].heading !== "Wood Stove Curtailment Status" ||
-            JSON.stringify(reports[0].rows) !== JSON.stringify(expected)) {
+            JSON.stringify(reports[0].rows) !== JSON.stringify([["DATE", "CURTAILMENT DAY?"], ...expected])) {
           throw new Error("Portola: missing or conflicting curtailment table");
         }
         if (await readRule() !== ruleDigest) throw new Error("Portola: Zone 1 rule changed");
+      };
+      if (forecast && seasonStart === "2026-09-01") {
+        const [curtailed, clear] = [listed(forecast[1]), listed(forecast[2])];
+        await confirm([curtailed.join(", "), "YES"], [clear.join(", "), "NO"]);
+        groups.push({ dates: curtailed, curtailed: true }, { dates: clear, curtailed: false, forecast: true });
+      } else if (short && seasonStart === "2026-09-01") {
+        const [, earlier, a, b, c, d] = short;
+        await confirm([a + ", " + b, "NO"], [c + ", " + d, "YES"]);
         groups.push({ dates: [earlier, a, b], curtailed: false }, { dates: [c, d], curtailed: true });
       } else {
         const long = /^(.+?) Using uncertified wood stoves in the Nonattainment Area is prohibited at this time\. Outdoor residential burning in Zone 1 is also prohibited on a curtailment day\./i.exec(match[4]);
@@ -68,7 +80,8 @@ export function portolaSource(readRule = async () => {
           const outdoors = { date, county: "Plumas", scopeNote: "Zone 1 outside City of Portola, outdoor residential burning" };
           const indoors = { date, county: "Plumas", scopeNote: "Greater Portola Zone 1, uncertified wood stoves" };
           if (!group.curtailed) {
-            decisions.push({ ...outdoors, status: "allowed" }, { ...indoors, status: "allowed" });
+            const status = group.forecast ? "pending" : "allowed";
+            decisions.push({ ...outdoors, status }, { ...indoors, status });
           } else {
             decisions.push({
               ...outdoors, status: "ban", label: "Zone 1 outdoor burn curtailment",
