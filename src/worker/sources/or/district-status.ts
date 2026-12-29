@@ -27,14 +27,14 @@ export async function parseCrookedRiverRanch(input: Response | string, now: Date
     id: 894, name: "Crooked River Ranch District", agency: "Crooked River Ranch Fire Rescue",
   });
   if (area.season !== "Set day to day by the agency" ||
-      !((area.status === "Open" && area.today === "Open") || (area.status === "Closed" && area.today === "Closed"))) {
+      !((area.status === "Open" && area.today === "Open") || (area.status === "Closed" && /^Closed(?:\. \S.*)?$/.test(area.today)))) {
     throw new Error("Crooked River Ranch: unrecognized daily burning decision");
   }
   const open = area.status === "Open";
   const date = localClock(now, zone).date;
   const scopeNote = "Crooked River Ranch Rural Fire Protection District";
   return dailyStatusRows(crRanch, zone, ["Deschutes", "Jefferson"].map((county): DailyDecision => ({
-    county, date, scopeNote, status: open ? "restricted" : "ban",
+    county, date, scopeNote, status: open ? "restricted" : "ban", ...(open && { openToday: true as const }),
     label: open ? "Crooked River Ranch requires advance debris-burn registration" : "Crooked River Ranch debris burning closed",
     note: "The district posts its daily decision on Before You Burn and requires registration before outdoor debris burning. Call 541-923-4633 with questions.",
   })), now);

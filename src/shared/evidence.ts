@@ -83,7 +83,9 @@ export function checkDeadline(checked: string | null | undefined, staleMs = DEFA
   return Number.isFinite(time) ? time + staleMs : -Infinity;
 }
 
-export function evidenceDeadline({ checked, staleMs, validUntil, ruleReview }: EvidenceTiming): number {
+export function evidenceDeadline({ checked, staleMs, validUntil, ruleReview, openToday, sourceCheckFailed }: EvidenceTiming): number {
+  // "Open today" lasts only while the latest check succeeds: the publisher may have closed since. A closure keeps its own dates.
+  if (openToday && sourceCheckFailed) return -Infinity;
   const freshness = ruleReview ? Date.parse(ruleReview.reviewBy) : checkDeadline(checked, staleMs);
   return Math.min(freshness, validUntil ? Date.parse(validUntil) : Infinity);
 }

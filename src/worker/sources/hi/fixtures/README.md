@@ -4,10 +4,13 @@
 | --- | --- | --- |
 | [cab-no-burn-2026-11-24.html](cab-no-burn-2026-11-24.html) | https://health.hawaii.gov/cab/ | 2026-11-24 17:14:33 |
 | [cab-open-burning-2026-11-24.html](cab-open-burning-2026-11-24.html) | https://health.hawaii.gov/cab/open-burning-and-agricultural-burning-permits-in-hawaii/ | 2026-11-24 17:14:35 |
+| [cab-no-burn-2026-12-28.html](cab-no-burn-2026-12-28.html) | https://health.hawaii.gov/cab/ | 2026-12-29 00:27:31 |
 
-Both GETs returned HTTP 200. The fixtures retain the original headings, rule paragraphs and no-burn table. The fetcher requests the canonical homepage because WordPress pagination and cached search copies can show different expiration dates. The public WordPress REST page routes 192 and 55 returned HTTP 401 with `itsec_rest_api_access_restricted`. The HTML bulletin has no publication time, so the fetcher checks HTTP response age and records its check time. Hawaiʻi Island district names follow the county's map. [District maps](https://www.planning.hawaiicounty.gov/resources/zone-maps) · [Official PDF map](https://gis.hawaiicounty.gov/public/downloads/plhyperlinks/CDP/NorthKohala.pdf)
+The GETs returned HTTP 200. The fixtures retain the original headings, rule paragraphs and no-burn table. The fetcher requests the canonical homepage because WordPress pagination and cached search copies can show different expiration dates. The public WordPress REST page routes 192 and 55 returned HTTP 401 with `itsec_rest_api_access_restricted`. The HTML bulletin has no publication time, so the fetcher checks HTTP response age and records its check time. Hawaiʻi Island district names follow the county's map. [District maps](https://www.planning.hawaiicounty.gov/resources/zone-maps) · [Official PDF map](https://gis.hawaiicounty.gov/public/downloads/plhyperlinks/CDP/NorthKohala.pdf)
 
 The November 24 bulletin says North and South Kona are in a no-burn period through noon HST on November 30. Kaʻū remains in a no-burn period until further notice. Hawaiʻi Administrative Rules § 11-60.1-55 applies to agricultural burning and conditionally allowed burning under § 11-60.1-52(e), subject to applicable waivers. Countywide temporary status and any activity outside the notice's scope require separate confirmation. [Air pollution rules, § 11-60.1-55](https://health.hawaii.gov/cab/files/2024/02/HAR_11-60_1_searchable.pdf#page=67)
+
+The December 28 capture still listed a period for "North and South Hilo, Kohala, and Hamakua Districts" that ended at noon HST that day. We read "North and South" as covering Kohala too, because the county map has no undivided Kohala district.
 
 ## November 24 inventory checks
 

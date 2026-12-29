@@ -8,6 +8,7 @@ import { cityAnswer } from "./city-answer";
 import { COUNTY_BY_FIPS } from "./counties";
 import { countyDecision } from "./county-decision";
 import { statusFor } from "./lookup";
+import { projectMapStatus } from "./map-status";
 import { mergeSources } from "./sources/merge";
 import { parseClintonNotices } from "./sources/ms/clinton";
 import { SOURCES } from "./sources/registry";
@@ -371,6 +372,25 @@ describe("an older city rule whose source fails", () => {
     expect(beside(bluffs, { ...lost, lastGood: "2026-11-01T00:00:00Z" }).status).toBe("unknown");
     const reviewed = { ...lost, ruleChanged: undefined, ruleReview: { reviewedAt: "2026-09-01T00:00:00Z", reviewBy: "2026-11-30T00:00:00Z" } };
     expect(beside(bluffs, reviewed).status).toBe("unknown");
+  });
+
+  test("leaves the county Unsure too, and other towns in it with the county's answer", () => {
+    const pottawattamie = (input) => statusFor(merged([input, county(bluffs, "none", now)], now), "19155", +now);
+    expect(pottawattamie(lost)).toMatchObject({ status: "unknown", label: "Local burning rule unconfirmed",
+      note: "County agency reports no burn ban, but we can't confirm a local burning rule in part of the county right now." });
+    expect(pottawattamie({ ...lost, ruleChanged: undefined, error: "HTTP 503" }).status).toBe("unknown");
+    expect(pottawattamie({ ...lost, lastGood: "2026-11-01T00:00:00Z" }).status).toBe("unknown");
+    expect(projectMapStatus("r", [merged([lost, county(bluffs, "none", now)], now)], +now).counties).toEqual({});
+    // A ban or limit still stands, and a healthy check or a dated review clears the doubt.
+    expect(statusFor(merged([lost, county(bluffs, "ban", now)], now), "19155", +now).status).toBe("ban");
+    expect(pottawattamie({ source, rows: [], checked: now.toISOString() }).status).toBe("none");
+    const review = { reviewedAt: "2026-12-01T00:00:00Z", reviewBy: "2027-03-01T00:00:00Z" };
+    expect(pottawattamie({ ...lost, ruleChanged: undefined, ruleReview: review }).status).toBe("none");
+    // The next good check clears a stored mark.
+    const before = merged([lost, county(bluffs, "none", now)], now);
+    expect(statusFor(merged([{ source, rows: [], checked: now.toISOString() }, county(bluffs, "none", now)], now, before), "19155", +now).status).toBe("none");
+    const treynor = { id: "1979050", name: "Treynor", counties: ["19155"], state: "IA" };
+    expect(answer(treynor, merged([lost, county(treynor, "none", now)], now), now).status).toBe("none");
   });
 
   test("lets the county answer when the source is healthy or its review holds, and never touches another city", () => {

@@ -32,7 +32,8 @@ function currentReport<T extends Report>(report: T, now: number, start = report.
   }
   if (!(now < deadline)) {
     const ended = report.validUntil && Date.parse(report.validUntil) <= now;
-    const label = ended ? "Source decision expired" : report.ruleReview ? "Statutory rule needs review" : "Last successful source check is too old";
+    const label = ended ? "Source decision expired" : report.openToday && report.sourceCheckFailed ? "No current confirmation from the source"
+      : report.ruleReview ? "Statutory rule needs review" : "Last successful source check is too old";
     return { ...report, status: "unknown", label,
       note: undefined, since: null, expires: null };
   }
@@ -59,7 +60,7 @@ export function isNoCurrentReport(row: Pick<CountyStatus, "status" | "label" | "
 export function toCountyReport(row: StoredCountyStatus): CountyReport {
   const { fips: _fips, state: _state, county: _county, firstSeenAt: _first, statusChangedAt: _change,
     countywide: _broad, orders: _orders, alerts: _alerts, candidates: _candidates, conflict: _conflict,
-    sourceOutages: _outages, ...report } = row;
+    sourceOutages: _outages, localRuleLost: _lost, ...report } = row;
   return report;
 }
 
@@ -219,7 +220,20 @@ function oldDecision(row: CountyStatus, now: number): CountyStatus {
     sourceUrl: sourceUrl || report.officialUrl, countywide };
 }
 
+/** With a local rule missing, a county's "no burn ban" would hide it. Limits and bans still stand. */
+export function withoutLostRule(decision: CountyStatus, lost: boolean | undefined): CountyStatus {
+  if (!lost) return decision;
+  const { localRuleLost: _lost, ...answer }: StoredCountyStatus = decision;
+  if (answer.status !== "none") return answer;
+  return { ...answer, status: "unknown", label: "Local burning rule unconfirmed",
+    note: `${answer.sourceName} reports no burn ban, but we can't confirm a local burning rule in part of the county right now.` };
+}
+
 export function countyDecision(row: StoredCountyStatus, now: number): CountyStatus {
+  return withoutLostRule(decideCounty(row, now), row.localRuleLost);
+}
+
+function decideCounty(row: StoredCountyStatus, now: number): CountyStatus {
   if (row.candidates) return selectReports(row, [...row.candidates, ...(row.orders ?? [])], now);
   // A single stored report (or an older shape) whose source passed the cutoff keeps only its surviving orders.
   if (reportDropped(row, now)) return selectReports(row, row.orders ?? [], now);

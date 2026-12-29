@@ -17,7 +17,7 @@ const read = (file: string, extension: string) =>
 const ruleEvidence = iaLocalCalendars.map((entry) => {
   const metadataOnly = entry.kind === "pdf-etag";
   const fixture = entry.id === "area-air-code"
-    ? readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-13.pdf", import.meta.url))
+    ? readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-28.pdf", import.meta.url))
     : read(`rule-${entry.id}`, metadataOnly ? "json" : entry.kind);
   const init = metadataOnly ? JSON.parse(fixture.toString()) : undefined;
   return { ...entry, fixture, load: () => new Response(metadataOnly ? null : fixture, init) };
@@ -107,11 +107,14 @@ test("reviewed Iowa rule fixtures fit the source CPU budget", async () => {
   }
 });
 
-test("Iowa's December edition keeps seven scoped links on page 20 and rejects the old PDF", async () => {
+test("Iowa's December edition keeps seven scoped links on page 20 and rejects the older PDFs", async () => {
   const area = ruleEvidence.find(({ id }) => id === "area-air-code");
-  const date = new Date("2026-12-13T14:00Z");
+  const date = new Date("2026-12-29T00:27Z");
   const rows = await area.parse(area.load(), date);
   expect(rows).toHaveLength(7);
   for (const row of rows) expect(row.officialUrl).toEndWith("#page=20");
-  await expect(area.parse(new Response(read("rule-area-air-code", "pdf")), date)).rejects.toThrow("rule changed");
+  const previous = readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-13.pdf", import.meta.url));
+  for (const old of [read("rule-area-air-code", "pdf"), previous]) {
+    await expect(area.parse(new Response(old), date)).rejects.toThrow("rule changed");
+  }
 });

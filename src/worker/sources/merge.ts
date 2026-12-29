@@ -1,6 +1,6 @@
 import { discrepancies } from "./discrepancies";
-import type { CityRule, CountyReport, CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth } from "../../shared/types";
-import { countyDecision, isScopedBan, storeCountyReports } from "../county-decision";
+import type { CityRule, CountyReport, CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth, StoredCountyStatus } from "../../shared/types";
+import { countyDecision, isScopedBan, storeCountyReports, withoutLostRule } from "../county-decision";
 import { checkDeadline, evidenceInEffect, reportDropped } from "../../shared/evidence";
 export { STALE_MS } from "../county-decision";
 import { orderTracker } from "./alert-orders";
@@ -8,7 +8,7 @@ import type { Transition } from "../notification-message";
 import type { ActiveSource, Source } from "./types";
 
 export type SourceInput = {
-  source: Pick<Source, "id" | "state" | "mode" | "product"> & Partial<Pick<ActiveSource, "scope" | "officialUrl" | "recurring" | "staleMs" | "dropAfterMs">>;
+  source: Pick<Source, "id" | "state" | "mode" | "product"> & Partial<Pick<ActiveSource, "scope" | "officialUrl" | "recurring" | "staleMs" | "dropAfterMs" | "localRuleFips">>;
   rows: (Omit<CountyStatus, "checked"> & Partial<Pick<CountyStatus, "checked">>)[];
   fireWeather?: FireWeatherReport[];
   lastGood?: string;
@@ -20,6 +20,13 @@ export type SourceInput = {
   ruleChanged?: true;
   version?: string;
 };
+
+/** Counties whose reviewed local rule nobody can vouch for: its last check failed and no dated review covers it. */
+export function lostRuleCounties(source: SourceInput["source"], { error, ruleReview, ruleChanged }: Pick<SourceInput, "error" | "ruleReview" | "ruleChanged">,
+  now: Date): readonly string[] {
+  if (!error || (ruleReview && !ruleChanged && now.getTime() < Date.parse(ruleReview.reviewBy))) return [];
+  return source.localRuleFips?.(now) ?? [];
+}
 
 /** Merge independently scoped reports before comparing any county status with its previous value. */
 export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], now: Date) {
@@ -33,6 +40,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
   const sourceVersions: Record<string, string> = {};
   const groups = new Map<string, CountyStatus | CountyStatus[]>();
   const ended = new Set<string>();
+  const lost = new Set<string>();
   const fireWeather: NonNullable<Snapshot["fireWeather"]> = {};
   const cityRules = new Map<string, CityRule>();
   let weatherChecked: string | undefined;
@@ -50,6 +58,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
     const successful = lastGood ?? (error ? null : checked);
     const attempted = source.mode !== "manual" && error !== "Awaiting first source refresh";
     const outage = error && attempted ? failedSince ?? checked : undefined;
+    if (outage) for (const fips of lostRuleCounties(source, { error, ruleReview, ruleChanged }, now)) lost.add(fips);
     const { dropAfterMs } = source;
     const health = { checked, lastAttemptedAt: attempted ? checked : null,
       lastSuccessfulAt: successful, ok: !error, error, failedSince: outage, staleMs, ruleReview, ruleChanged,
@@ -133,7 +142,10 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
   }
 
   for (const [fips, group] of groups) {
-    const { row, answer: decision } = storeCountyReports(group, clock);
+    const { row, answer }: { row: StoredCountyStatus; answer: CountyStatus } = storeCountyReports(group, clock);
+    if (lost.has(fips)) row.localRuleLost = true;
+    else delete row.localRuleLost;
+    const decision = withoutLostRule(answer, row.localRuleLost);
     const previous = prev?.counties[fips];
     row.firstSeenAt = previous?.firstSeenAt ?? at;
     row.statusChangedAt = previous?.statusChangedAt ?? null;

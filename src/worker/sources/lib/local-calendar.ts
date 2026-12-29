@@ -125,6 +125,7 @@ export function reviewedLocalCalendar({
         ...(reviewSeasons(rules) && { seasons: reviewSeasons(rules), zone }),
       },
     }),
+    localRuleFips: (now) => rowsAt(now).map(({ fips }) => fips),
     keepRowLinks: counties.some(({ officialUrl }) => officialUrl !== undefined) || undefined,
     cadence: { kind: "daily", zone, hours: [hour] },
     async fetch({ now, monitorRoutes }) {

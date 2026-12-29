@@ -10,6 +10,7 @@ The dated decisions are from the November 26, 2026 UTC research session. Several
 | `multnomah-2026-11-25.html` | GET [Multnomah County wood smoke advisory](https://multco.us/info/wood-burning-restrictions) | 2026-11-26 09:48:02 |
 | `deq-domestic-2026-11-26.json` | GET [DEQ Domestic_v5 attributes](https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Domestic_v5/FeatureServer/0/query?where=1%3D1&outFields=FID%2CRuleRef%2CCounty%2CBurnYesNo%2CMessage&returnGeometry=false&f=json) | 2026-11-26 09:50:54 |
 | `crooked-river-ranch-2026-11-26.html` | GET [Crooked River Ranch zone](https://beforeyouburn.com/a/crooked-river-ranch-fire-rescue/areas) | 2026-11-26 10:01:10 |
+| `crooked-river-ranch-2026-12-28.html` | GET [Crooked River Ranch zone](https://beforeyouburn.com/a/crooked-river-ranch-fire-rescue/areas) | 2026-12-29 00:27:29 |
 | `depoe-bay-2026-11-26.html` | GET [Depoe Bay zone](https://beforeyouburn.com/a/depoe-bay-rural-fire-protection-district/areas) | 2026-11-26 09:49:53 |
 | `tvfr-webmap-2026-11-26.json` | GET [TVF&R WebMap item data](https://www.arcgis.com/sharing/rest/content/items/9095153e83074dbc8f8d04769bf40d4d/data?f=json) | 2026-11-26 10:01:10 |
 | `tillamook-bay-2026-11-26.html` | GET [Tillamook Bay Fire homepage](https://www.tillamookfiredistrict.com/) | 2026-11-26 09:49:43 |

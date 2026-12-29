@@ -8,7 +8,7 @@ import type { Env } from "../env";
 import { classifyFailure } from "./failure";
 import { sha256 } from "./lib/hash";
 import { BlockedError, HttpError, type Validators } from "./lib/http";
-import type { SourceInput } from "./merge";
+import { lostRuleCounties, type SourceInput } from "./merge";
 import { SOURCES } from "./registry";
 import { reviewCovers, RuleChangedError } from "./statutory-fallback";
 import { isActive, type ActiveSource, type Source, type SourceResult } from "./types";
@@ -79,7 +79,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
   }
   const ordered = rows.map((row) => {
     const { fips, state, county, label, since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scopeNote, validFrom, validUntil, standing, scopedBan, issuerFor, documentId } = row;
+      scopeNote, validFrom, validUntil, openToday, standing, scopedBan, issuerFor, documentId } = row;
     const scope = source.scope === "part" ? source.scope : row.scope ?? source.scope;
     if (state !== source.state || COUNTY_BY_FIPS.get(fips)?.state !== source.state || !BY_VALIDITY.has(row.status) ||
       (validFrom && !Number.isFinite(Date.parse(validFrom))) || (validUntil && !Number.isFinite(Date.parse(validUntil))) ||
@@ -91,7 +91,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
     const status = row.status === "none" && source.mode === "positive-only" && scope !== "part" && !issuerFor ? "unknown" : row.status;
     return { fips, state, county, status, label: status === row.status ? label : "Countywide status unconfirmed",
       since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scope, scopeNote, sourceId: source.id, validFrom, validUntil, standing, scopedBan, issuerFor, documentId };
+      scope, scopeNote, sourceId: source.id, validFrom, validUntil, openToday, standing, scopedBan, issuerFor, documentId };
   });
   const boundaries = [...new Set(ordered.flatMap(({ validFrom, validUntil }) =>
     [validFrom, validUntil].filter((value): value is string => Boolean(value))))].sort();
@@ -277,7 +277,7 @@ export function materialRevisions(sources: readonly Source[], heads: Map<string,
     const dropped = time >= headDropDeadline(source, head);
     return [...identity, weatherHashes?.get(source.id) ?? head.hash, head.ruleReview?.reviewBy, head.ruleChanged,
       head.error ? head.blocked ? "blocked" : "failed" : "ok", stale, reached, ...(head.failure ? [head.failure] : []),
-      ...(dropped ? ["dropped"] : [])];
+      ...(dropped ? ["dropped"] : []), ...(lostRuleCounties(source, head, now).length ? ["rule lost"] : [])];
   });
 }
 

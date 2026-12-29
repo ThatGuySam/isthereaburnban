@@ -203,7 +203,7 @@ const rules: readonly Rule[] = [
     scopeNote: "Local areas named in Iowa Administrative Code 567—23.2(3)",
     label: "Local open-burning exemptions limited",
     note: "Iowa Administrative Code 567—23.2 limits which materials can be burned in this area. Read the cited provision for the boundary, affected materials and variance requirements.",
-    review: { kind: "pdf", digest: "7a6b9e2bcc46f563f6c63a1f5357b2fbf93d0a6a8843101691aaedb1a1a40fe2" },
+    review: { kind: "pdf", digest: "4a87ce84296393119cfb5863a403c5040d0491490d39155a7dedcdb2c47f623e" },
     countyLinks: {
       "19033": { scopeNote: "Mason City PM₁₀ Group II area, for off-site trees and tree trimmings", officialUrl: `${AIR_CODE}#page=20` },
       "19049": { scopeNote: "Clive, Urbandale and West Des Moines city limits", officialUrl: CITY_EXEMPTIONS },
