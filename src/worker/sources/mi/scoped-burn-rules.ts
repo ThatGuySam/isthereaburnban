@@ -158,7 +158,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Umbraco / fire guidance PDF", sourceName: "Flushing Charter Township",
     sourceUrl: "https://flushingtownship.com/media/yjljlvha/burn-ordinance.pdf",
     label: "Leaf and grass-clipping burning prohibited",
-    note: "The township prohibits burning leaves and grass clippings. Trees, logs, brush and stumps may be burned subject to township conditions and other applicable restrictions.",
+    note: "Flushing Township prohibits burning leaves and grass clippings. For trees, logs, brush and stumps, the usual limits are sunrise to 30 minutes after sunset and at least 50 feet from any structure. Attend the fire and never light it if it could spread. Check bans and township exceptions first.",
     review: { kind: "pdf", digest: "c521d87803debc477d2154490a0226f4c010c6c4ae347df1740d814685aa9415" },
   },
   {

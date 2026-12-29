@@ -199,7 +199,7 @@
   "mi-eureka-open-burning": ["2026-11-26T00:00:00.000Z", "cd50094e282f031a346658587e4dfe78f99f9c00f8397dea4e7ac9cc6010afe7", "mi/fixtures/local/eureka-open-burning.pdf"],
   "mi-evart-open-burning": ["2026-11-26T00:00:00.000Z", "e0ed8cd8d41867542e2a56ec14b5aa7335cfc6a6bbf762cfeb4e373ec5dcdf35", "mi/fixtures/local/evart-open-burning.pdf"],
   "mi-fabius-park-burning": ["2026-11-26T00:00:00.000Z", "6ada7ea4e74e32e8be76f0d8b5e1a3e768a3de65502a15033d181c624bd23198", "mi/fixtures/local/fabius-park-burning.html"],
-  "mi-flushing-township-debris": ["2026-11-25T00:00:00.000Z", "68d59bd3ef8f66b0a30108f0e5a22122b839be50d0ff662c46e20c3acc201703", "mi/fixtures/county-pass/flushing-township-debris.pdf"],
+  "mi-flushing-township-debris": ["2026-11-25T00:00:00.000Z", "11de2c4a35700f332c7c7529292906e59007b09dc6d1f414613398fdaac90c85", "mi/fixtures/county-pass/flushing-township-debris.pdf"],
   "mi-frenchtown-outdoor-burning": ["2026-11-26T00:00:00.000Z", "cad13026f233b50d5e8d8285e212efd6be2630de985b458556688580a5f7c217", "mi/fixtures/local/frenchtown-outdoor-burning.pdf"],
   "mi-galien-township-open-burning": ["2026-11-25T00:00:00.000Z", "3ab4f500239a5ead2f4f84b9dd49cfe8063705048c94647a7467de1eb115009d", "mi/fixtures/county-pass/galien-township-open-burning.html"],
   "mi-garfield-open-burning": ["2026-11-26T00:00:00.000Z", "acbf087b287b455fd6fd95b26c3d16d01ea13113d7699374ae29fd7c6222048f", "mi/fixtures/local/garfield-open-burning.pdf"],
