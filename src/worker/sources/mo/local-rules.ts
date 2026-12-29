@@ -20,7 +20,7 @@ const rules: readonly LocalRule[] = [
       digest: "1466f811233a3eb058d1431d7bf88d1d1d3402929cb1bbe182640476291764d9" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Rock Port",
-    note: "Leaves and yard waste may be burned where they originated, from 15 minutes after dawn to 15 minutes before sunset. The code lists separate exceptions and approvals for other open burns.",
+    note: "Rock Port limits leaf and yard waste fires to the property of origin, off public rights-of-way, from 15 minutes after dawn to 15 minutes before sunset. Stay at least 50 feet from structures. Stay until the fire is out with a connected hose or other extinguishing equipment ready. Check for weather bans and separate approvals for other burns.",
   },
   {
     id: "carrollton", fips: ["29033"], stack: "eCode360",
