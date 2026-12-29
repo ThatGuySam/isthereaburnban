@@ -258,7 +258,7 @@ const rules: readonly Rule[] = [
     sourceName: "Madison Fire Department", stack: "Drupal / HTML",
     sourceUrl: "https://www.cityofmadison.com/fire/permits-inspections/licenses-permits/burn",
     label: "Permit required for covered outdoor burning",
-    note: "Madison requires permits for activities such as bonfires, ceremonial fires and prescribed burning. Cooking fires, designated campground campfires and approved fireplaces or fire pits have exceptions.",
+    note: "Madison Fire Department says outdoor burning requires a permit, including bonfires, ceremonial fires and prescribed burns. Confirm any exception for cooking, a campground, an outdoor fireplace or a fire pit with the department before burning.",
     review: { kind: "html", selector: "p", startsWith: "A burn permit is required for any outdoor burning",
       digest: "ae459f1dd85bcdc6774e5e3fa1d136c9489aa657d6f747a666f826a3f4da79c6" },
   },
