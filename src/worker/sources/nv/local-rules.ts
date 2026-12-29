@@ -149,7 +149,7 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://www.leg.state.nv.us/NAC/NAC-445B.html#NAC445BSec22067",
     scopeNote: "Single-family residences in places named by NAC 445B.22067",
     label: "Open burning at covered residences requires authorization",
-    note: "NAC 445B.22067(2)(e) requires authorization from a state or local officer and concurrence from the state environmental director. Local rules may prohibit a burn. Small recreational, educational, ceremonial, heating or cooking wood fires have a separate provision.",
+    note: "NAC 445B.22067(2)(e) requires authorization from a state or local officer and concurrence from the state environmental director. Local rules may prohibit a burn. Small recreational, educational, ceremonial, heating or cooking wood fires have a separate provision. All open burning must be attended and controlled at all times.",
     fixture: "nac-designated-areas.html",
     evidence: {
       kind: "html-anchors", startAnchor: "NAC445BSec22067", endAnchor: "NAC445BSec2207", encoding: "windows-1252", digest: "1d94540bea8bd67009720041fe5c58e9e5a62e50a99e26ec2938d7fd4b4a21ed",
