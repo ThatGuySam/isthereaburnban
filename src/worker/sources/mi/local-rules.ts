@@ -298,7 +298,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "eCode360 / HTML", sourceName: "Village of Newberry",
     sourceUrl: "https://ecode360.com/40698414",
     label: "Yard-waste and refuse burning prohibited",
-    note: "Newberry Code ch. 125 generally prohibits open burning, including yard waste and refuse. The village allows qualifying campfires in approved screened outdoor fireplaces.",
+    note: "Newberry prohibits open burning of yard waste and refuse. For campfires, use only natural wood or charcoal in a commercially designed outdoor fireplace with a fully enclosing screen. Stay at least 15 feet from your structures, 25 feet from neighbors’ structures and 50 feet from woods. Attend constantly and check fire danger restrictions.",
     review: { kind: "html", selector: "#page-content",
       digest: "e04f2134e2782d28a1e3802e87d930cc7d33638d92a37af581791ae9d5fcecda" },
   },

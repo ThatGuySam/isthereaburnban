@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "mi-newberry-open-burning": ["natural wood or charcoal", "15 feet", "25 feet", "50 feet"],
   "mi-mt-pleasant-outdoor-burning": ["20 feet", "at least 10 days", "high fire risk"],
   "mi-georgetown-yard-waste": ["homeowners", "before burning", "weekday office hours"],
   "mi-flushing-township-debris": ["sunrise to 30 minutes after sunset", "50 feet", "Attend the fire"],
