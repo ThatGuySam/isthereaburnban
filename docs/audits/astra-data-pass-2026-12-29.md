@@ -6,7 +6,7 @@ The environment proxy refused the [coverage API](https://isthereaburnban.com/api
 
 | Check | Checked | Confirmed against publisher | Fixed | Blocked | Still to compare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Automated sources | 1,145 | 2 | 28 | 1,139 | 1,143 |
+| Automated sources | 1,145 | 2 | 29 | 1,139 | 1,143 |
 | Production comparisons | 0 | 0 | 0 | 1,145 | 1,145 |
 | Local reviews, included in automated sources | 1 of 765 read | 1 | 1 | 764 | 764 |
 | Manual sources | 0 | 0 | 0 | — | 62 |
@@ -61,10 +61,14 @@ All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, F
 | Tullahoma, TN | The form could be hidden or stale. Leaf-burning conditions were missing. | “You may not burn more than 3 cubic yards at a time without prior inspection and approval from Fire Department personnel”. Also require natural materials, attendance and water. The captured form was on weather hold. | [Publisher](https://www.tullahomatn.gov/departments/fire_department/burn_permit.php) | 2026-12-29, [Nov 25 capture](../../src/worker/sources/tn/fixtures/tullahoma-permit-page-2026-11-24.html) | [5b7fbe0](https://github.com/ThatGuySam/isthereaburnban/commit/5b7fbe0d1f2d69eade09ea379165c58fa2f46fcb) |
 | Gwinnett, GA | A burn-day statement outlived the check or its date, even under Unsure. | “Monday, November 23rd, 2026, is a BURN DAY in Gwinnett County”. Drop that claim at expiry or failure. | [Publisher](https://www.gwinnettcounty.gov/government/departments/fire-emergency/outdoor-burning-information) | 2026-12-29, [Nov 24 capture](../../src/worker/sources/ga/fixtures/gwinnett-2026-11-24.html) | [7fc81f9](https://github.com/ThatGuySam/isthereaburnban/commit/7fc81f92044941e4c0edff9d7ec57264c8ca7468) |
 | Michigan DNR | An expired or failed check could still say permits were available. | “FIPS2” “083”, “STATUS” 1, “PullStamp” 1795478404000. Keep the availability message only while current. | [Publisher](https://www2.dnr.state.mi.us/burnpermits/) | 2026-12-29, [Nov 24 capture](../../src/worker/sources/mi/fixtures/permits-2026-11-24.json) | [7fc81f9](https://github.com/ThatGuySam/isthereaburnban/commit/7fc81f92044941e4c0edff9d7ec57264c8ca7468) |
+| Mississippi | Replaying the populated list in 2027 gave 81 negatives after the last readable expiration. | “Humphreys” expires “12/30/26”. “Lawrence” has “1214/26”. End negative reports at the last verified active order boundary. | [MFC table](https://www.mfc.ms.gov/burning-info/burn-bans/) | 2026-12-29, [saved November edition](../../src/worker/adapters/fixtures/ms.json) | [76c68d2](https://github.com/ThatGuySam/isthereaburnban/commit/76c68d20123faf858eba15cd641c51bdefa11624) |
 
 Fixed counts overlap with blocked checks. They describe local evidence and code on review branches. The live release is unchanged by this pass. Count each source once even where it needed two changes. The daily permission tests simulate a later unreadable poll. They do not claim those November permissions apply today.
 
 ## Human checks
+
+- Check Lawrence County on the [Mississippi Forestry Commission table](https://www.mfc.ms.gov/burning-info/burn-bans/) before treating its malformed November end date as a lift. The parser preserves the reported order and flags the date.
+- Check the [Indiana DHS report](https://www.in.gov/dhs/burn-ban-map/) for Hendricks County against an actual fetch time. Its saved report timestamp is 20:36 UTC, later than the 19:07 UTC reference clock used for the November 23 tests. A report timestamp alone cannot establish the effective time.
 
 - Recheck Central Lyon’s dated season and the zone card together before enabling openings beyond May 25, 2027.
 
@@ -85,4 +89,6 @@ The CARB and six Midwest regression cases use simulated changes to the original 
 
 The Nevada, Oregon, Tennessee, Michigan and Georgia regressions failed before correction. Typecheck and 1,404 tests passed on `astra/wrong-answers` at `7fc81f9`. Checks included simulated failed polls, changed text, contradictory hours and expired permits.
 
-Next, continue checking daily notices against saved restrictions, statewide feeds and archived ordinance wording. Next repair the Iowa links and benchmark. Live answers still need a reachable network.
+Both Mississippi regression tests failed before the fix. The historical table no longer supplies any negatives in the January, February and March 2027 replays. The independent empty-table checks are unchanged. Typecheck and 1,406 tests passed on `astra/wrong-answers` at `76c68d2`. Typecheck and 1,376 passed on `astra/data-repairs` with the same live base, `eb7819d`.
+
+Next, reconcile the December 13 failures with the current registry and saved evidence. Check the Iowa links and benchmark. Then compare the archived ordinance text. Live answers still need a reachable network.
