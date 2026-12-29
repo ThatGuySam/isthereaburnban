@@ -71,6 +71,13 @@ test("Central Lyon withdraws an unconfirmed opening and retains a same-day closu
   }
 });
 
+test("North Lake Tahoe's permit rule names every fire the district added", async () => {
+  const { parse } = stand.find(({ source }) => source.id === "nv-north-lake-tahoe-burning-permits");
+  const [row] = await parse();
+  expect(row.label).toBe("North Lake Tahoe Fire District requires an operational permit");
+  expect(row.note).toContain("recreational fires, gas fire pits, outdoor wood stoves, open pile burning and commercial outdoor cooking");
+});
+
 test("Nevada standing restrictions stay scoped and require matching publisher evidence", async () => {
   for (const { source, parse } of stand) {
     expect(SOURCES).toContain(source);

@@ -25,7 +25,7 @@ const META = {
 
 // Reviewed against 7 DE Admin. Code 1113 §§ 4–7. Check date, activity and exemption changes before updating.
 const OZONE_TEXT = "addfc6755be4f908a697ee23e422dbbd03063c424a6eca07ed68c1164f23f512";
-const RESIDENTIAL_TEXT = "3c3a6891647db67be5426ac1382f508e6f019c94f774e69407431bb280ef9088";
+const RESIDENTIAL_TEXT = "7833b723d815795d5c599488a16d24c6d9b3a857eb35f60c92721520c90663e6";
 
 export async function parseDeOpenBurning(data: unknown, now: Date) {
   const [ozone, residential] = await parseWpPagesBlocks(data, PAGES, now);

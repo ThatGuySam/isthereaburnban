@@ -14,6 +14,10 @@ The coordinator's GET on 2026-12-13 returned HTTP 200 with the same report layou
 
 The Dec 14 digest failed with a parse error. The 23:57 Eastern GET through the adapter's client returned HTTP 200 with the same layout for Monday, December 14, 2026: **MODERATE** and **All counties MODERATE until it rains**. The trailing outlook names no place, and each report covers only its own date, so the parser drops only the exact phrases "until it rains" or "until further notice". Any other trailing text still fails as uncertain geography. `fire-danger-2026-12-14.html` is the December 13 redacted capture with that date and line changed to match the live page. A bare curl GET without the project client got the gateway's "requested URL was rejected" page.
 
+## December 23 quiet-week capture
+
+On December 29 at 01:25:19 UTC the report page still showed Wednesday, December 23, 2026: **LOW** and **All counties LOW, Next update will be 12-30-26 unless conditions change**. `fire-danger-2026-12-23.html` keeps the heading and report table. The parser holds such a report until the day of its stated next update, for at most 8 days. A newer list email replaces it, even one the parser cannot read, and changed wording stops it.
+
 ## November 24 inventory checks
 
 All eight URLs returned HTTP 200 to a direct GET with the project User-Agent. The Legislature chapter URL had a certificate-chain error on direct curl and was checked through web search. It is a legal reference.

@@ -293,10 +293,11 @@ const parseNmAngelFixture = () => parseAngelFirePermits(nmAngelHtml, nmCaptured)
 const parseNmStateCodeFixture = () => parseNmOpenBurning(nmStateCode, "state", nmCaptured);
 const parseNmBernalilloCodeFixture = () => parseNmOpenBurning(nmBernalilloCode, "bernalillo", nmCaptured);
 const deCaptured = new Date("2026-11-24T14:16:32Z");
-const deGuidance = utf8("de/fixtures/dnrec-open-burning-2026-11-24.json");
+const deGuidance = utf8("de/fixtures/dnrec-open-burning-2026-12-29.json");
 const deAirNow = utf8("de/fixtures/airnow-2026-11-24.dat");
 const deActionDay = utf8("de/fixtures/airnow-2026-07-16.dat");
-const parseDeGuidance = () => parseDeOpenBurning(JSON.parse(deGuidance), deCaptured);
+const deGuidanceDay = new Date("2026-12-29T01:25:19Z");
+const parseDeGuidance = () => parseDeOpenBurning(JSON.parse(deGuidance), deGuidanceDay);
 const parseDeCurrentAir = () => parseDeActionDays(deAirNow, deCaptured);
 const parseDeArchivedAir = () => parseDeActionDays(deActionDay, new Date("2026-07-17T15:00:00Z"));
 const maCaptured = new Date("2026-11-24T14:38:39Z");
@@ -1007,7 +1008,7 @@ recordedInputs.push(
   { source: nmAngelFirePermits, rows: await parseNmAngelFixture(), checked: nmCaptured.toISOString() },
   { source: nmOpenBurning, rows: await parseNmStateCodeFixture(), checked: nmCaptured.toISOString() },
   { source: nmBernalilloOpenBurning, rows: await parseNmBernalilloCodeFixture(), checked: nmCaptured.toISOString() },
-  { source: deOpenBurning, rows: await parseDeGuidance(), checked: deCaptured.toISOString() },
+  { source: deOpenBurning, rows: await parseDeGuidance(), checked: deGuidanceDay.toISOString() },
   { source: deActionDays, rows: parseDeCurrentAir(), checked: deCaptured.toISOString() },
   { source: maAirAdvisories, rows: await parseMaAdvisories(maCaptured), checked: maCaptured.toISOString() },
   { source: maOpenBurning, rows: await parseMaGuidance(), checked: maCaptured.toISOString() },

@@ -1,13 +1,14 @@
 import type { CountyStatus } from "../../../shared/types";
 import { localClock, US_ZONES } from "../lib/dates";
 import { sha256 } from "../lib/hash";
-import { parseCtFireDangerText, REPORT_PREFIX } from "./fire-danger";
+import { ctReportDays, parseCtFireDangerText, REPORT_PREFIX } from "./fire-danger";
 
 /*
  * Connecticut DEEP's forest fire danger email list (DEEP_ForestFireDanger on list.ct.gov).
  * The web report blocks Cloudflare Worker egress, so the list is a second, official route.
  * Mail is archived for audit; only a verified, dated, fully validated report becomes evidence,
- * and the poller reads it only for the same Eastern day. Silence never means "low".
+ * and the poller reads it only for the days the report itself covers. The newest fire danger mail
+ * always replaces the one before it, even when we can't read it. Silence never means "low".
  * https://portal.ct.gov/DEEP/Forestry/Forest-Protection/Forest-Fire-Danger-ListServ
  */
 
@@ -16,19 +17,20 @@ export const LISTSERV_NAME = "DEEP_FORESTFIREDANGER";
 const LISTSERV_COMMANDS = "LISTSERV@LIST.CT.GOV";
 const KEY = "listserv:ct-deep:";
 export const REVIEW_PREFIX = `${KEY}review:`;
-const reportKey = (date: string) => `${KEY}report:${date}`;
+const LATEST = `${KEY}latest`;
 const MAX_RAW = 256 * 1024;
 const ARCHIVE_BYTES = 96 * 1024;
 const DAY_S = 86_400;
 const ARCHIVE_TTL = 180 * DAY_S;
 const REVIEW_TTL = 14 * DAY_S;
-const REPORT_TTL = 3 * DAY_S;
+const LATEST_TTL = 9 * DAY_S;
 const MAX_AGE_MS = 36 * 3_600_000;
 const MAX_SKEW_MS = 15 * 60_000;
 const ZONE = US_ZONES.Eastern;
 
 type Header = [name: string, value: string];
-export type StoredReport = { receivedAt: string; text: string; message: string };
+/** The newest verified fire danger mail. `text` is null when its report could not be read. */
+export type LatestMail = { receivedAt: string; text: string | null; message: string };
 export type Outcome =
   | { kind: "rejected"; reason: string }
   | { kind: "duplicate" }
@@ -215,6 +217,11 @@ export async function receiveListservMail(message: InboundMail, { kv, send, now 
   const subject = clip(header(headers, "subject"));
   const dated = Date.parse(header(headers, "date") ?? "");
   const text = messageText(binary);
+  const remember = async (report: string | null) => {
+    const previous = await kv.get<LatestMail>(LATEST, "json");
+    if (previous && previous.receivedAt > receivedAt) return;
+    await kv.put(LATEST, JSON.stringify({ receivedAt, text: report, message: archiveKey } satisfies LatestMail), { expirationTtl: LATEST_TTL });
+  };
   let outcome: Outcome;
   let review: string | undefined;
   if (unverified) {
@@ -229,14 +236,10 @@ export async function receiveListservMail(message: InboundMail, { kv, send, now 
     if (sentence) {
       try {
         const rows: CountyStatus[] = parseCtFireDangerText(sentence, now, "listserv");
-        const date = localClock(now, ZONE).date;
-        const previous = await kv.get<StoredReport>(reportKey(date), "json");
-        if (!previous || previous.receivedAt <= receivedAt) {
-          await kv.put(reportKey(date), JSON.stringify({ receivedAt, text: sentence, message: archiveKey } satisfies StoredReport),
-            { expirationTtl: REPORT_TTL });
-        }
-        outcome = { kind: "report", date, rows: rows.length };
+        await remember(sentence);
+        outcome = { kind: "report", date: ctReportDays(sentence)!.date, rows: rows.length };
       } catch (error) {
+        await remember(null);
         review = `report did not validate: ${clip(error instanceof Error ? error.message : String(error))}: "${clip(sentence, 160)}"`;
         outcome = { kind: "archived", review };
       }
@@ -255,7 +258,10 @@ export async function receiveListservMail(message: InboundMail, { kv, send, now 
       outcome = { kind: "confirmation", cookie, sent };
     } else {
       // LISTSERV notices (welcome, command results) and any report wording the parser does not know yet.
-      if (/fire danger/i.test(`${subject} ${text}`)) review = "unrecognized fire danger message format";
+      if (/fire danger/i.test(`${subject} ${text}`)) {
+        review = "unrecognized fire danger message format";
+        await remember(null);
+      }
       outcome = { kind: "archived", review };
     }
   }
@@ -272,11 +278,19 @@ export async function receiveListservMail(message: InboundMail, { kv, send, now 
   return outcome;
 }
 
-/** Rows from today's verified listserv report, or null when no report arrived for today's Eastern date. */
-export async function listservRows(kv: Pick<KVNamespace, "get">, now: Date): Promise<{ rows: CountyStatus[]; receivedAt: string } | null> {
-  const stored = await kv.get<StoredReport>(reportKey(localClock(now, ZONE).date), "json");
-  if (!stored) return null;
-  return { rows: parseCtFireDangerText(stored.text, now, "listserv"), receivedAt: stored.receivedAt };
+/** The newest verified fire danger mail and the Eastern day it arrived. */
+export async function latestMail(kv: Pick<KVNamespace, "get">) {
+  const latest = await kv.get<LatestMail>(LATEST, "json");
+  return latest && { ...latest, date: localClock(new Date(latest.receivedAt), ZONE).date };
+}
+
+/** Rows from the newest mail, or null when it could not be read or does not cover today's Eastern date. */
+export async function listservRows(kv: Pick<KVNamespace, "get">, now: Date) {
+  const mail = await latestMail(kv);
+  const days = mail?.text ? ctReportDays(mail.text) : null;
+  const today = localClock(now, ZONE).date;
+  if (!mail?.text || !days || today < days.date || today >= days.until) return null;
+  return { rows: parseCtFireDangerText(mail.text, now, "listserv"), receivedAt: mail.receivedAt, receivedDate: mail.date };
 }
 
 /** Open review items for the ops monitor. */

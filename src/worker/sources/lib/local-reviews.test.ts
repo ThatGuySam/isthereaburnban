@@ -7,8 +7,8 @@ import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-// After the newest capture (Turtle Mountain, December 29).
-const now = new Date("2026-12-29T02:00:00Z");
+// After the December 29 captures, including Turtle Mountain and North Lake Tahoe.
+const now = new Date("2026-12-29T21:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {
   "wi-racine-city-burning-rule": "racine-fire-faq",

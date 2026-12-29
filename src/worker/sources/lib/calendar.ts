@@ -216,7 +216,7 @@ export const CALENDAR_RULES: Record<string, CalendarRule> = {
     scopeNote: "Statewide residential brush-burning limits",
     officialUrl: "https://dnrec.delaware.gov/air/open-burning/residential/",
     label: "Residential brush-burning limits", seasons: [["10-01", "04-30"]],
-    note: "From October 1 through April 30, residential brush burning is limited to eligible branches, limbs and shrubbery from the property, up to 27 cubic feet, from 8 a.m. to 4 p.m. Notify the county fire board before burning. Qualifying recreational fires have separate rules. Check Air Quality Action Days and State Fire Marshal orders.",
+    note: "From October 1 through April 30, residential brush burning is limited to eligible branches, limbs and shrubbery from the property, up to 27 cubic feet, from 8 a.m. to 4 p.m. Residents must notify their local county fire board before burning. Qualifying recreational fires have separate rules. Check Air Quality Action Days and State Fire Marshal orders.",
   },
   NY: {
     state: "NY", zone: US_ZONES.Eastern, status: "restricted", scope: "state", scopeNote: "Statewide residential brush-burning rule",

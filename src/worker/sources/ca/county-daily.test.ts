@@ -439,3 +439,25 @@ test("Portola short notice needs a matching table and the adopted Zone 1 rule", 
   await expect(portolaSource(async () => "changed").parse(new Response(html), today)).rejects.toThrow("rule changed");
   await expect(verified.parse(new Response(html), new Date("2026-12-15T08:01Z"))).rejects.toThrow("no current");
 });
+
+test("Portola's forecast notice bans only the named day and never reports the other days as allowed", async () => {
+  const html = read("portola", "html", "2026-12-29");
+  const rule = readFileSync(new URL("./fixtures/county/rule231-2026-12-13.pdf", import.meta.url));
+  const verified = portolaSource(async () => new Bun.CryptoHasher("sha256").update(rule).digest("hex"));
+  const parse = (day, input = html, source = verified) => source.parse(new Response(input), new Date(day));
+  // December 27 is read on that day and the evening before.
+  for (const day of ["2026-12-26T20:00Z", "2026-12-27T20:00Z"]) {
+    expect(await parse(day)).toMatchObject([
+      { fips: "06063", status: "ban", scope: "part", scopeNote: "Zone 1 outside City of Portola, outdoor residential burning", expires: "2026-12-27" },
+      { fips: "06063", status: "restricted", scope: "part", scopeNote: "Greater Portola Zone 1, uncertified wood stoves", expires: "2026-12-27" },
+    ]);
+  }
+  for (const day of ["2026-12-28T20:00Z", "2026-12-29T01:25Z", "2026-12-31T07:59Z"]) expect(await parse(day)).toEqual([]);
+  await expect(parse("2026-12-31T08:00Z")).rejects.toThrow("no current dated decisions");
+  const today = "2026-12-29T01:25Z";
+  await expect(parse(today, html.replace(">NO<", ">YES<"))).rejects.toThrow("conflicting curtailment table");
+  await expect(parse(today, html.replace("12/28, 12/29, and 12/30 are", "12/28 and 12/30 are"))).rejects.toThrow("conflicting curtailment table");
+  await expect(parse(today, html, portolaSource(async () => "changed"))).rejects.toThrow("Zone 1 rule changed");
+  await expect(parse(today, html.replace("not forecasted for curtailment.", "not forecasted for curtailment. 12/29 may change."))).rejects.toThrow("missing season or scope");
+  await expect(parse(today, html.replace("not forecasted", "forecasted"))).rejects.toThrow("missing season or scope");
+});
