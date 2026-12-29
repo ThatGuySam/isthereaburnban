@@ -190,7 +190,7 @@ const rules: readonly LocalRule[] = [
       digest: "6c9cfe064e102d348a1315336eab93c4e080facdedf134d96f3db5c8d616f068" },
     label: "Vegetative-waste burn permit required",
     scopeNote: "City of Raymore",
-    note: "Get a South Metropolitan Fire Protection District permit before burning vegetative waste or untreated wood. The city limits these burns to daylight hours and sets clearance and supervision requirements.",
+    note: "Get a South Metropolitan Fire Protection District permit before burning. Only vegetative waste and untreated wood qualify. Burn only sunrise to sunset with constant supervision. Stay at least 200 yards from the nearest structure you do not own unless using an air-incinerator with owner or occupant waivers and district approval.",
   },
   {
     id: "columbia", fips: ["29019"], stack: "WordPress / Elementor",
