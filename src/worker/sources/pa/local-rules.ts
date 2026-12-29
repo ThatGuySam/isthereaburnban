@@ -180,7 +180,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "04447f8d838f4672fc24e343c6c62b63661373e10f5a3d8c9b12e04bb5fefccc" },
     label: "Open burning of leaves and other yard debris prohibited",
     scopeNote: "Tunkhannock Borough",
-    note: "Ordinance No. 1994-3 prohibits burning leaves, trimmings, clippings and other listed materials. Its exceptions for specified paper materials have separate limits, including Tuesday, Thursday or Saturday from 9 a.m. to 5 p.m. when conditions permit.",
+    note: "Tunkhannock Ordinance 1994-3 prohibits leaves, tree trimmings, clippings and other listed materials. Eligible paper fires are limited to Tuesday, Thursday or Saturday, 9 a.m. to 5 p.m., subject to conditions and fire safety advisories. Use a screen or other device to keep fire, cinders, ash and sparks on site. Someone 18 or older must supervise continuously. No smoldering. Extinguish completely by 5 p.m.",
   },
   {
     id: "port-royal-burning", county: "Juniata", scope: "part", publisher: "Port Royal Borough",
