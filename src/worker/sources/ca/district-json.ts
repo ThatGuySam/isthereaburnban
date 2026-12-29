@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { dailyStatusRows, type DailyDecision } from "../lib/daily-status";
-import { localClock, parseUsDate } from "../lib/dates";
+import { localClock, parseLocalDateTime, parseUsDate, parseWeekdayDate } from "../lib/dates";
+import { htmlStatusBlocks } from "../lib/html";
 import { getText, pacedTextReader } from "../lib/http";
 import type { ActiveSource } from "../types";
 import { californiaDailySource, californiaFootprint, PACIFIC, winterWoodSmokeDate } from "./daily";
 
 const mendocinoPage = "https://mcaqmd.org/mendocino-county-burn-day-status/";
 const mendocinoData = z.object({
+  html: z.string().optional(),
   data: z.object({
     effective_date: z.iso.date(),
     type: z.enum(["Permissive", "NoBurn"]),
@@ -22,14 +24,30 @@ export const mendocinoDaily = californiaDailySource({
   },
   counties: ["Mendocino"], hours: [0, 9, 15], http: { accept: "application/json" },
   async read(input) {
-    const { data } = mendocinoData.parse(await input.json());
-    const allowed = data.type === "Permissive" && data.BurnStatus === "Permissive Burn";
-    if (data.type === "Permissive" && !allowed) throw new Error("Mendocino: contradictory burn status");
+    const { data, html } = mendocinoData.parse(await input.json());
+    const allowed = data.type === "Permissive";
+    if (allowed !== (data.BurnStatus === "Permissive Burn")) throw new Error("Mendocino: contradictory burn status");
+    const note = data.BurnMsg.replace(/\s+/g, " ");
+    if (allowed) {
+      // The response also carries the dated widget the public sees. Do not
+      // publish a permission when its status, day or limits disagree.
+      const [stamp, status, message, ...extra] = await htmlStatusBlocks(html ?? "", ".mcaqmd-burn-display",
+        ".mcaqmd-burn-date span, .mcaqmd-burn-status, .mcaqmd-burn-instructions");
+      const displayed = message?.replace(/ • /g, " ").replace(/ More Details$/, "");
+      const hours = /^Burn permits are required for ALL open burning\. Burn hours are (\d{1,2}(?::\d{2})? [ap]\.m\.) to (\d{1,2}(?::\d{2})? [ap]\.m\.) /i.exec(note);
+      const from = hours && parseLocalDateTime(`${data.effective_date} ${hours[1]}`, PACIFIC);
+      const to = hours && parseLocalDateTime(`${data.effective_date} ${hours[2]}`, PACIFIC);
+      if (extra.length || status !== data.BurnStatus || displayed !== note || !stamp?.endsWith(" is") ||
+          parseWeekdayDate(stamp.slice(0, -3)) !== data.effective_date || !hours || !from || !to || from >= to ||
+          !/^Burn piles are limited to \d+[’'] x \d+[’'], unless otherwise stated by a fire agency\. You can only burn vegetative matter\.$/.test(note.slice(hours[0].length))) {
+        throw new Error("Mendocino: changed or contradictory burn display or hours");
+      }
+    }
     return [{
       date: data.effective_date, county: "Mendocino", scopeNote: "Open burning covered by the Mendocino air district",
       status: allowed ? "restricted" : "ban", ...(allowed && { openToday: true as const }),
       label: allowed ? "Open burning allowed with permits and limits" : "Mendocino air district no-burn day",
-      note: data.BurnMsg.replace(/\s+/g, " "),
+      note,
     }];
   },
 });

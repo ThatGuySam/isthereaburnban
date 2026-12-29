@@ -104,6 +104,38 @@ test("district tables and notices keep activity and zone boundaries", async () =
   await expect(tehama.parse(now, tehama.raw.replace("Pruning’s only agricultural burn day", "unknown decision"))).rejects.toThrow("unrecognized daily decision");
 });
 
+test("Mendocino never publishes an opening against the dated public display or an unreadable limit", async () => {
+  const parse = changes => {
+    const doc = JSON.parse(mendo.raw);
+    changes(doc);
+    return mendo.parse(now, JSON.stringify(doc));
+  };
+  for (const change of [
+    doc => { doc.html = ""; },
+    doc => { doc.html = doc.html.replace("Permissive Burn", "No Burn"); },
+    doc => { doc.html = doc.html.replace("Wednesday, November 25", "Tuesday, November 24"); },
+    doc => { doc.html = doc.html.replace("3 p.m.", "1 p.m."); },
+    doc => { doc.data.BurnMsg = "No burning today. Permits suspended."; },
+    doc => {
+      doc.data.BurnMsg = doc.data.BurnMsg.replace("3 p.m.", "7 a.m.");
+      doc.html = doc.html.replace("3 p.m.", "7 a.m.");
+    },
+    doc => { doc.data.type = "NoBurn"; },
+  ]) await expect(parse(change)).rejects.toThrow();
+  await expect(mendo.parse(new Date("2026-11-26T08:00Z"))).rejects.toThrow("no current dated");
+  const shorter = await parse(doc => {
+    doc.data.BurnMsg = doc.data.BurnMsg.replace("3 p.m.", "1:30 p.m.");
+    doc.html = doc.html.replace("3 p.m.", "1:30 p.m.");
+  });
+  expect(shorter[0].note).toContain("1:30 p.m.");
+  const closed = await parse(doc => {
+    Object.assign(doc.data, { type: "NoBurn", BurnStatus: "No Burn", BurnMsg: "No burning today." });
+    doc.html = doc.html.replace("Permissive Burn", "No Burn");
+  });
+  expect(closed[0].status).toBe("ban");
+  expect(closed[0].openToday).toBeUndefined();
+});
+
 test("Butte never publishes a permissive day over a suspension or under the wrong activity", async () => {
   for (const changed of [
     butte.raw.replace("lifted on Sunday", "reinstated on Sunday"),
