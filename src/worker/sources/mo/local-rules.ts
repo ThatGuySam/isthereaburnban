@@ -240,7 +240,7 @@ const rules: readonly LocalRule[] = [
       digest: "66ab2b8dca5fa76c6c99d811d0306e6267d04f5eff100b5d12be48814d6314b4" },
     label: "Residential vegetative-debris burn permit required",
     scopeNote: "City of Joplin",
-    note: "The city requires a permit to burn residential vegetative material. Call the Fire Department each day to confirm burning is allowed. Qualifying cooking fires have separate requirements.",
+    note: "Joplin requires a three-day permit for residential vegetation. Call the Fire Department each day for clearance. Stop by sunset. Keep piles under 3 feet across, at most 2 feet high and at least 50 feet from structures. An adult must stay with a hose or extinguisher. Permit-exempt cooking equipment must be approved and at least 15 feet from structures.",
   },
   {
     id: "st-joseph", fips: ["29021"], stack: "CivicPlus / FAQ",
