@@ -274,7 +274,7 @@ const sites: readonly Site[] = [
       digest: "683882ae5860af255da573471ee40f60d6587605ea82f7b8f8f455508a48086b" },
     label: "Yard-waste burning restricted",
     scopeNote: "Covered open burning in Prince William County",
-    note: "The county prohibits burning leaves, brush and other yard waste outside approved controlled burns. Bonfires and controlled burns need a permit. Small recreational fires are exempt from the permit requirement.",
+    note: "Prince William prohibits yard waste fires outside approved controlled burns. Apply and pay for controlled burn and bonfire permits at least 72 hours ahead. Notify the County Communications Center before and after burning. February 15–April 30, burn only 4 p.m. to midnight. May–September, only permitted bonfires and qualifying permit-exempt recreational fires are allowed.",
   },
   {
     id: "fairfax", fips: "51059", scope: "county", stack: "Drupal / recurring rule",

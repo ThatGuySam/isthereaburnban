@@ -648,7 +648,7 @@
   "va-newport-news-local-rule": ["2026-11-24T00:00:00.000Z", "c0b5c32fe363420ccfdb093708b1588486083a05b6a0fec20a60c5e62f9422c1", "va/fixtures/rule-newport-news-2026-11-24.html"],
   "va-poquoson-local-rule": ["2026-11-24T00:00:00.000Z", "5c32b0a887a3dc7298212d2fed4e8799dcb95ad32df795d2ee821a119351be53", "va/fixtures/rule-poquoson-2026-11-24.pdf"],
   "va-powhatan-local-rule": ["2026-11-24T00:00:00.000Z", "e1922e6d8c498dfb3a174d54ada248a1271c83da89bcfae99c3e5fb27f09feb4", "va/fixtures/rule-powhatan-2026-11-24.pdf"],
-  "va-prince-william-local-rule": ["2026-11-24T00:00:00.000Z", "ba6cb2f6a55d8c0c17349f0a5218d7b95ab7af22fabf736301cf7b7764087214", "va/fixtures/rule-prince-william-2026-11-24.html"],
+  "va-prince-william-local-rule": ["2026-11-24T00:00:00.000Z", "3a3611521bb5745b720b69c3c8df03b7145a69a198824a92d413456943ea6117", "va/fixtures/rule-prince-william-2026-11-24.html"],
   "va-richmond-local-rule": ["2026-11-24T00:00:00.000Z", "c219270da54c71d0816b01bec0ef51261ebf6ef50e66304879f05a9d80f338f8", "va/fixtures/rule-richmond-2026-11-24.html"],
   "va-roanoke-city-local-rule": ["2026-11-24T00:00:00.000Z", "7a2976a1cfbe5d2a7bc29bae24efdedbe717ab6e3e25a7a5f0bac8c5d11d01c7", "va/fixtures/rule-roanoke-city-2026-11-24.pdf"],
   "va-roanoke-county-local-rule": ["2026-11-24T00:00:00.000Z", "4c44f7a86261ee4215201af23b3d52b74c6ae73c160d3ae8dc90c9f54a2f4ba3", "va/fixtures/rule-roanoke-county-2026-11-24.html"],
