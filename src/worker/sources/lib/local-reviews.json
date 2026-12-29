@@ -652,7 +652,7 @@
   "va-richmond-local-rule": ["2026-11-24T00:00:00.000Z", "c219270da54c71d0816b01bec0ef51261ebf6ef50e66304879f05a9d80f338f8", "va/fixtures/rule-richmond-2026-11-24.html"],
   "va-roanoke-city-local-rule": ["2026-11-24T00:00:00.000Z", "7a2976a1cfbe5d2a7bc29bae24efdedbe717ab6e3e25a7a5f0bac8c5d11d01c7", "va/fixtures/rule-roanoke-city-2026-11-24.pdf"],
   "va-roanoke-county-local-rule": ["2026-11-24T00:00:00.000Z", "4c44f7a86261ee4215201af23b3d52b74c6ae73c160d3ae8dc90c9f54a2f4ba3", "va/fixtures/rule-roanoke-county-2026-11-24.html"],
-  "va-rockingham-local-rule": ["2026-11-24T00:00:00.000Z", "f2b966680a927261213fbcc3c4c9ed13e1df537be019ddd76060b0d1507b45ee", "va/fixtures/rule-rockingham-2026-11-24.html"],
+  "va-rockingham-local-rule": ["2026-11-24T00:00:00.000Z", "20c52d871e63b1be75e6ca3df8439c7aef2a52a13a3f736fd7efc9f5254c25d7", "va/fixtures/rule-rockingham-2026-11-24.html"],
   "va-salem-local-rule": ["2026-11-24T00:00:00.000Z", "d79859be4eea74dccb61bef4bf09cfb0cd3d9aea2d9f9a1bb58d5a233683a448", "va/fixtures/rule-salem-2026-11-24.html"],
   "va-shenandoah-local-rule": ["2026-11-24T00:00:00.000Z", "040587e14d92b8904cbc1772a24894e8a80459795119ae6005fcb23f6a379b25", "va/fixtures/rule-shenandoah-2026-11-24.html"],
   "va-stafford-local-rule": ["2026-11-24T00:00:00.000Z", "2afb0e0561bf435d43f99afeef8bf14675cb2b2cd81ed74e878c26c69ec84ee7", "va/fixtures/rule-stafford-2026-11-24.pdf"],

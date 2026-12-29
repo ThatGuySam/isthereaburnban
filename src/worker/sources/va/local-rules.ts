@@ -143,7 +143,7 @@ const sites: readonly Site[] = [
       digest: "1c6e578209c462d1c1c0c245f4b1c340ecd1d71ac5948c470680f0eb1ba71dc8" },
     label: "Brush and landscape-waste permit required",
     scopeNote: "Covered open burning in Rockingham County",
-    note: "The county requires a permit for brush and landscape-waste fires and activation before each burn. Small recreational and cooking fires do not require the permit.",
+    note: "Rockingham County requires a permit for brush and landscape waste. Activate it at least 10 minutes before each burn. Keep 50 feet from structures. February 15–April 30, wait until 4 p.m. within 300 feet of anything flammable. Add no fuel after midnight. Stay until the fire is out. Small recreational and cooking fires are permit-exempt.",
   },
   {
     id: "shenandoah", fips: "51171", scope: "county", stack: "CivicPlus / recurring rule",
