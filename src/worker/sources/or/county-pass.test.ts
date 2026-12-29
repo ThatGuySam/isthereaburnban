@@ -103,6 +103,18 @@ test("a failed county poll withdraws the last burn hours and keeps a no-burn day
   }
 });
 
+test("Union rejects a truncated reading, contradictory detail or competing same-day record", () => {
+  const [header, opening, closed] = union.split("\n");
+  const sameDay = closed.replace("Tue Nov 24 05:30:03", "Wed Nov 25 07:00:00");
+  for (const changed of [
+    opening.split("AvgSpdMrn")[0] + "UC_Ban=1",
+    opening.replace("AQI=21", "AQI=21 | BurnMrn=0 BurnAft=0"),
+    opening + "\n" + sameDay,
+    opening.replace("AQI=21", "AQI="),
+  ]) expect(() => parseUnionSmokeLine(header + "\n" + changed, now)).toThrow();
+  expect(parseUnionSmokeLine([header, opening, closed].join("\r\n"), now)[0].label).toContain("afternoon burning only");
+});
+
 test("Union never combines partial time slots or overrides the decision data with a conflicting opening", () => {
   for (const fields of [",0,,01,0,", ",0,10,,0,", ",0,1,0,0,", ",0,1,1,0,"]) {
     expect(() => parseUnionSmokeLine(union.replace(",0,0,1,0,", fields), now)).toThrow("errored");

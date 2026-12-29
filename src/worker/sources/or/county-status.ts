@@ -120,7 +120,7 @@ export async function parseCrookBurnDay(input: string | Response, now: Date) {
 
 export function parseUnionSmokeLine(csv: string, now: Date) {
   // The public history is newest first. Today's decision, if issued, is its first row.
-  const [header, record] = parseCsv(csv.split(/\r?\n/, 2).join("\n"));
+  const [header, record, previous] = parseCsv(csv.split(/\r?\n/, 3).join("\n"));
   if (header?.join(",") !== "Date_Time,Error_Level,Morning_Burn,Afternoon_Burn,UC_Ban,Decision Data" || record?.length !== 6) {
     throw new Error("Union: unrecognized smoke-line history");
   }
@@ -133,9 +133,16 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
     throw new Error("Union: no current smoke-line decision");
   }
   const decision = morning + afternoon;
+  const reading = /^BurnMrn=([01]) BurnAft=([01]) \| AvgSpdMrn=\d+ MxHtMrn=\d+ AvgSpdAft=\d+ MixHtAft=\d+ \| AQI=\d+$/.exec(detail);
   if (error !== "0" || ![morning, afternoon, closure].every((value) => /^[01]$/.test(value)) ||
-      (decision !== "00" && (closure === "1" || !detail.startsWith(`BurnMrn=${morning} BurnAft=${afternoon} | `)))) {
+      (decision !== "00" && (closure === "1" || reading?.[1] !== morning || reading[2] !== afternoon))) {
     throw new Error("Union: unrecognized or errored smoke-line decision");
+  }
+  // The adjacent entry must be from an earlier day, not a competing update.
+  if (previous && decision !== "00") {
+    const stamp = /^([a-z]{3} [a-z]{3}\s+\d{1,2}) .+ (\d{4})$/i.exec(previous[0]);
+    const priorDay = stamp && parseWeekdayDate(`${stamp[1]}, ${stamp[2]}`);
+    if (!priorDay || priorDay >= date) throw new Error("Union: conflicting smoke-line dates");
   }
   const morningOnly = decision === "10";
   const afternoonOnly = decision === "01";
