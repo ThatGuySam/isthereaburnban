@@ -370,7 +370,7 @@ const rules: readonly LocalRule[] = [
       digest: "02c3440a8ed7ca4e5be322c7af46622db34825d34234018377d00ea565a48817" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Gallatin",
-    note: "The city limits open burning to eligible residential yard waste and other activities the code allows. Covered fires must start before 8 p.m. and be out by 10 p.m.",
+    note: "Gallatin limits covered yard waste fires to residential property, never a street right-of-way or ditch. Start no earlier than 8 a.m. and before 8 p.m. Add no fuel after 8 p.m. By 10 p.m. the fire must be out with no visible smoke. Stay at least 20 feet from buildings, structures and property lines. Supervise with firefighting supplies and check for local bans.",
   },
   {
     id: "hermann", fips: ["29073"], stack: "eCode360",
