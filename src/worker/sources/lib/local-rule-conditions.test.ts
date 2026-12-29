@@ -90,6 +90,7 @@ const conditions = {
   "mn-brown-local-rule": ["carryovers", "50 feet", "written permission", "Wind must blow away", "smoldering"],
   "mn-dakota-burnsville-local-rule": ["20 mph", "50 feet", "DNR variance", "each day"],
   "mn-fillmore-rushford-village-local-rule": ["Fire Warden", "150 feet", "18 or older", "Burn barrels are prohibited"],
+  "mn-leech-lake-local-rule": ["10 mph", "embers", "ceremonial fires", "6 p.m.–8 a.m.", "current restrictions"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

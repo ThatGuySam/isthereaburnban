@@ -281,7 +281,7 @@
   "mn-jackson-local-rule": ["2026-11-25T00:00:00.000Z", "c3c01e3db5f4b3713b7b0483ee914483fc86acf2da585c68abdb78363c2e9a9e", "mn/fixtures/rule-jackson-2026-11-24.html.gz"],
   "mn-kanabec-mora-local-rule": ["2026-11-25T00:00:00.000Z", "6ba7220b1af0d732e8b145c0a8fd2ead4818d7c00b65ed5453208fe41bf50b78", "mn/fixtures/rule-kanabec-mora-2026-11-24.pdf"],
   "mn-le-sueur-new-prague-local-rule": ["2026-11-25T00:00:00.000Z", "f7a3a24e831a955bfda37c6be0fdd674c374e13ea0b42b36f12a9e72333595e0", "mn/fixtures/rule-le-sueur-new-prague-2026-11-24.html.gz"],
-  "mn-leech-lake-local-rule": ["2026-11-25T00:00:00.000Z", "44c2b716ba1d7cba2f99b2479b27df6002ff6f0a6642b486da96f251fde96e7f", "mn/fixtures/rule-leech-lake-2026-11-24.pdf"],
+  "mn-leech-lake-local-rule": ["2026-11-25T00:00:00.000Z", "3da030253e84e3d02b923e6b549d02b6877a2f2cf6981ac79ccb4a797e6ffacc", "mn/fixtures/rule-leech-lake-2026-11-24.pdf"],
   "mn-lyon-minneota-local-rule": ["2026-11-25T00:00:00.000Z", "3962f7fe94af8373e5f6af379c5573bbf74d2af7fe3ce727df23ba78f7923a74", "mn/fixtures/rule-lyon-minneota-2026-11-24.pdf"],
   "mn-mcleod-local-rule": ["2026-11-25T00:00:00.000Z", "35da6156a608fbd2b76a0f42839c28854838befa35ce7819376c639bccc37d60", "mn/fixtures/rule-mcleod-2026-11-24.html.gz"],
   "mn-mille-lacs-milaca-local-rule": ["2026-11-25T00:00:00.000Z", "ba14ed3aba5b35b7fc19a45fcba06e7bf7b358bdd475ef567219c0f3f0712d89", "mn/fixtures/rule-mille-lacs-milaca-2026-11-24.pdf"],

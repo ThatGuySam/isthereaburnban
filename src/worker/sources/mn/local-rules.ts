@@ -200,7 +200,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "ffc605d63900821bbe3ae553d60fca0ef03d9acac6f6cdebb220d2cfa0aa8f2f" },
     scopeNote: "Burns under Leech Lake Reservation jurisdiction within the county",
     label: "Leech Lake open-burning permit and hours",
-    note: "The Band's ordinance requires a permit for covered fires and generally limits open burning to 6 p.m.–8 a.m. unless the permit specifies otherwise. Warming, cooking and ceremonial fires have exceptions. Consult the Division of Resource Management for the applicable permit issuer.",
+    note: "Leech Lake requires a permit for covered burns, normally 6 p.m.–8 a.m. unless the permit specifies otherwise. No burning in winds over 10 mph or when sparks or embers could spread beyond the burn plan. Only ceremonial fires with all reasonable precautions have a wind exception. Check with the Division of Resource Management for current restrictions, permit issuers and conditions for warming, cooking and ceremonial fires.",
   },
   {
     id: "lyon-minneota", areas: ["Lyon"], scope: "part", stack: "Municipal code PDF",
