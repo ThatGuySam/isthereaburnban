@@ -62,7 +62,7 @@ const rules: LocalRule[] = [
     review: html("p", "fead8bd61562f3450ee8390ee9eef10ea528a9ce5ea86fb14cff60cb6d06b465", "As required by ORS 478.960, burning permits are required"),
     scopeNote: "Columbia River Fire & Rescue service area in Columbia County",
     label: "Open burning requires a Columbia River Fire & Rescue permit",
-    note: "The district requires permits for covered open burning, with an exception for small recreational fires. St. Helens and Columbia City publish their own open periods. Call 503-397-4800 for the district’s daily decision.",
+    note: "Columbia River Fire & Rescue requires permits for all open burning except small recreational fires. It will not issue permits to businesses, churches, industries, institutions, building contractors or multi-dwelling sites. Check district and city restrictions and the district’s daily decision before burning.",
   },
   {
     id: "corvallis-season", fips: "41003", name: "Corvallis Fire Department", stack: "Drupal",

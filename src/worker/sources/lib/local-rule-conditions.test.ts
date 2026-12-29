@@ -210,6 +210,7 @@ const conditions = {
   "ny-seneca-falls-burning": ["36 inches", "2 feet high", "15 feet", "No excessive smoke", "written Fire Chief approval"],
   "ny-watkins-glen-fire-pits": ["No open fires during bans", "Schuyler County", "4–11 p.m.", "25 feet", "3 feet across", "2 feet high"],
   "or-bend-open-burning": ["always closed", "Do not burn yard debris at any time"],
+  "or-columbia-river-fire-permits": ["will not issue permits", "businesses, churches", "building contractors", "multi-dwelling sites", "daily decision"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

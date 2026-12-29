@@ -493,7 +493,7 @@
   "or-baker-city-permit": ["2026-11-26T00:00:00.000Z", "43bcdbe7a614f9feb10d350ce4c56f59876af27233e02b7b11dc584b75dd8a46", "or/fixtures/county/baker-city-permit.html"],
   "or-bend-open-burning": ["2026-11-26T00:00:00.000Z", "d493d897236a8b26e2b85a707d7ab18a6870de673f2511886b76427d03d010da", "or/fixtures/county/bend-open-burning.html"],
   "or-boardman-open-burning": ["2026-11-26T00:00:00.000Z", "d1d095cb418dc9104d62f53df4c7584668ee39166369c7557b69aef4a02c9d1e", "or/fixtures/county/boardman-open-burning.html"],
-  "or-columbia-river-fire-permits": ["2026-11-26T00:00:00.000Z", "4f6292329496a3f14719b425aaa1714e5de143b9557c5cf7604caa1bd2aeb1c6", "or/fixtures/county/columbia-river-fire-permits.html"],
+  "or-columbia-river-fire-permits": ["2026-11-26T00:00:00.000Z", "e7eb98835a19eda1a17f02e80e72bf37dbfefaa6a8131b8702d4b166dbe4b1cb", "or/fixtures/county/columbia-river-fire-permits.html"],
   "or-corvallis-season": ["2026-11-26T00:00:00.000Z", "317c94f84b66fb8d54e6bcc5271fb3ae08f6a670ac597a158ccefd4c703fbfd6", "or/fixtures/county/corvallis-season.html"],
   "or-crook-county-permit": ["2026-11-26T00:00:00.000Z", "14473782f8e4f7a29efa77efee08ef9d61f54d54ad51db737dd3c7ec89bda367", "or/fixtures/county/crook-county-permit.html"],
   "or-grants-pass-burn-windows": ["2026-11-26T00:00:00.000Z", "48684dd72ad1cfa0a240364202e75718b759061e2faa9246913c3b16b76fbfbf", "or/fixtures/county/grants-pass-burn-windows.html"],
