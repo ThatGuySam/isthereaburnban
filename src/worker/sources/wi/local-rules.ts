@@ -195,7 +195,7 @@ const rules: readonly Rule[] = [
     sourceName: "Town of Sheboygan", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/40067776#40067795",
     label: "Vegetative debris burning restricted",
-    note: "Town of Sheboygan Code ch. 127 limits qualifying vegetative-debris burning, generally to the property that generated the material and between 4 and 9 p.m. Campfires and permitted bonfires follow separate conditions.",
+    note: "In the Town of Sheboygan, generally burn vegetative debris only where it was generated. Except for campfires, keep at least 250 feet from the nearest building on another property. Burn only 4–9 p.m. except for campfires and permitted bonfires. A competent adult must supervise the fire continuously until cold. Check for Fire Chief or DNR bans and separate containment and clearance rules.",
     review: { kind: "html", selector: "[id=\"40067795_content\"]",
       digest: "0d755be3b29ba431c78e1d9c74addd8c851f6f1a1a262e60bb7467c715614ce0" },
   },

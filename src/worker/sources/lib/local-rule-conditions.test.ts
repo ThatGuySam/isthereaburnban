@@ -8,6 +8,7 @@ import reviews from "./local-reviews.json";
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-sheboygan-town-burning": ["250 feet", "another property", "4–9 p.m.", "until cold", "Fire Chief or DNR bans"],
   "wi-racine-city-burning-rule": ["3–11 p.m.", "3 feet across", "10 feet", "gusts over 15 mph", "ozone alerts"],
   "wi-prairie-du-chien-burn-permit": ["36 inches", "4 feet", "15 feet", "adult supervision", "voids existing permits"],
   "wi-park-falls-burning-rule": ["must be attended and contained", "Fire Chief prohibition", "street, curb, gutter or sidewalk"],
