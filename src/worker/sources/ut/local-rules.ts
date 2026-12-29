@@ -132,7 +132,7 @@ const RULES: readonly LocalRule[] = [
     url: "https://waynecountyutah.gov/pages/emergency-services",
     scopeNote: "Residential vegetation burning authorized by the Wayne County Fire District",
     label: "Residential burn permit season closed",
-    note: "Wayne County lists residential burn permit windows of March 1 through May 30 and September 15 through November 15. Agricultural burning can occur outside those windows when it meets the county's conditions.",
+    note: "Wayne County may issue residential burn permits March 1–May 30 and September 15–November 15 only when conditions are favorable. Agricultural burning outside those windows requires a proper clearing index, precautions to prevent escape and advance notice to Public Safety Dispatch.",
     seasons: [["05-31", "09-14"], ["11-16", "02-29"]],
     review: { kind: "html-heading", selector: "article", heading: "Special Service District #3 Fire District", digest: "27ed1814c43683fbbfa496d9d3e26c348e64ba73b1ffe222ed852bb002574726" },
   },

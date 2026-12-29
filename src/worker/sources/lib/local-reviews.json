@@ -609,7 +609,7 @@
   "ut-stansbury-open-burning": ["2026-11-26T00:00:00.000Z", "b033ce17bafd0067af39de557f8dad9da42265aa9933371e0012832be924bced", "ut/fixtures/county/tooele.html"],
   "ut-unified-residential-open-burning": ["2026-11-26T00:00:00.000Z", "7466a7c937041406533dfc444afe4463b6f257b5ed8513fa13d4bf2de6af0dde", "ut/fixtures/county/ufaperm.html"],
   "ut-utah-county-open-burning-permit": ["2026-11-26T00:00:00.000Z", "cb9ea2f96a6a761c0f47314e15a8be18e301eda3f5de9f90ae22d85c9ca6e45a", "ut/fixtures/county/ucounty-intent.html"],
-  "ut-wayne-burn-permit-season": ["2026-11-26T00:00:00.000Z", "ead7588f05403dafa8446acbe599960d1b951081739bf51ee56995301c299bbb", "ut/fixtures/county/wayne.html"],
+  "ut-wayne-burn-permit-season": ["2026-11-26T00:00:00.000Z", "130e9b82c5a28bbb2ffee818ab2898f4eb9d3a27b0098cd555d33c7307f637a0", "ut/fixtures/county/wayne.html"],
   "va-appomattox-town-local-rule": ["2026-11-24T00:00:00.000Z", "519c940c025a1c3814894f16dbc1b610236a96bdc73eb0f66be7a65a794bdf51", "va/fixtures/rule-appomattox-town-2026-11-24.pdf"],
   "va-arlington-local-rule": ["2026-11-24T00:00:00.000Z", "950b323df9982c0a4cfa3f3a0fb1f7c56ba4088669cf027227a8024ea58bfe1d", "va/fixtures/rule-arlington-2026-11-24.html"],
   "va-blacksburg-local-rule": ["2026-11-24T00:00:00.000Z", "a09eb5a74d2b99be2c029eac5e2d0e7a525dea9fed62033c99fad7d8246f3d60", "va/fixtures/rule-blacksburg-2026-11-24.html"],
