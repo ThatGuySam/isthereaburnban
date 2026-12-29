@@ -57,6 +57,11 @@ test("LRAPA wood-heating colors use the published 4 p.m. window and scoped effec
     sourceUpdated: "2026-11-23T22:00:00.000Z", validFrom: "2026-11-24T00:00:00.000Z", validUntil: "2026-11-25T00:00:00.000Z",
   });
   await expect(parseLrapaHeating(colors, new Date("2026-11-25T00:00:00Z"))).rejects.toThrow("stale");
+  const noted = (html, note) => html.replace(/("HWHLevelCd": "[A-Z][a-z]+)"/g, (_, level) => `${level}\\u003cdiv class=HWH_note\\u003e${note}\\u003c/div\\u003e"`);
+  expect(noted(heating, "20% max opacity.  Use dry wood and dampers open")).not.toBe(heating);
+  expect(await parseLrapaHeating(noted(heating, "20% max opacity.  Use dry wood and dampers open"), captured)).toEqual([]);
+  expect(await parseLrapaHeating(noted(colors, "No visible smoke"), captured)).toEqual(rows);
+  await expect(parseLrapaHeating(noted(heating, "No fires tonight"), captured)).rejects.toThrow("Invalid option");
   await expect(parseLrapaHeating(heating.replace('HWHLevelNm": "Allowed"', 'HWHLevelNm": "Undetermined"'), captured)).rejects.toThrow("Invalid option");
   const offSeason = colors.replaceAll("11/24/2026", "06/03/2026").replaceAll("2026-11-24", "2026-06-03").replaceAll("2026-11-23", "2026-06-02");
   expect(await parseLrapaHeating(offSeason, new Date("2026-06-03T01:00:00Z"))).toEqual([]);

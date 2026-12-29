@@ -42,6 +42,13 @@ const heatingAreas = new Map([
 const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
 const outdoorLevel = z.enum(["Allowed", "Prohibited"]);
 const heatingLevel = z.enum(["Allowed", "Caution", "Prohibited"]);
+// The level code can carry its advisory note. An "Allowed" note must keep the reviewed wood-burning wording.
+const heatingCode = z.string().transform((value, context) => {
+  const [, level, note] = /^(Allowed|Caution|Prohibited)(?:<div class=HWH_note>([^<]*)<\/div>)?$/.exec(value) ?? [];
+  if (level && (level !== "Allowed" || note === undefined || /^\d{1,3}% max opacity\. +Use dry wood and dampers open$/.test(note))) return level;
+  context.addIssue({ code: "custom", message: "Invalid option: unrecognized wood heating level" });
+  return z.NEVER;
+});
 const outdoorGrid = z.array(z.object({
   AdvisoryAreaCd: z.string(),
   AdvisoryAreaNm: z.string(),
@@ -61,7 +68,7 @@ const heatingGrid = z.array(z.object({
   HWHBlckId: z.number().int().positive(),
   HWHBlckDtFor: localDateTime,
   HWHBlckPblshDttm: localDateTime,
-  HWHLevelCd: heatingLevel,
+  HWHLevelCd: heatingCode,
   HWHLevelNm: heatingLevel,
 })).length(heatingAreas.size);
 
