@@ -29,6 +29,14 @@ All 765 saved rules were also replayed at 17:00 UTC on December 29, January 1, F
 
 For the other 42 IDs, `test` identifies the closest retained evidence. This includes shared alert and portal tests. A test of a template cannot confirm a particular county’s current status. Where a URL changed, `scanUrl` preserves the earlier address. North Lake Tahoe’s entry records the newer review on main separately.
 
+### End-to-end fixture checks
+
+At `ccce2cf`, 1,081 of the 1,145 automated IDs completed the source reader and output validation with saved inputs. That includes all 765 local reviews, 316 others, 47 of the December 13 failures and 53 of the 61 combined failure histories. The tests used 1,159 simulated requests. Of these readers, 35 needed multiple replies, 17 checked headers only and 112 returned zero rows. An empty response is no clearance. None of these results confirms a live source.
+
+The JSON `archiveFetch` records the replay time, row count and files under `src/worker/sources/` or the existing `review.fixture`. The scratch harness called `sourceInputs` with no prior snapshot. It replayed responses in request order, supplied fresh HTTP dates and used a simulated clock for each case, including December 29 at 17:00 UTC for local rules. Times are test inputs, not publisher timestamps. North Dakota used the requested counties and columns from two saved layers. South Carolina used the 46 county entries in its saved collection. A pass checks the reader and the stored edition. It cannot test live transport, redirects, age headers or whether another document has since replaced the capture.
+
+For 64 other IDs, `archiveFetch.ok` is null. The missing inputs were 42 Montana form exchanges, five pairs of ArcGIS metadata and state records, three Georgia county enablement responses, five complete forest alert sequences and nine other complete request sequences. Use the linked parser evidence where available. The original CLI scan is unchanged.
+
 ## Fixes for review
 
 | Source | Previous answer | Official wording | Address | Evidence read UTC | Commit |
@@ -166,4 +174,6 @@ Ten existing source IDs have additional regression tests. The conflicting notice
 
 The three county answers failed the new fixture tests before correction. The tests then passed with changed text, altered distances, empty responses and changed PDF bytes rejected as applicable. Typecheck and the full suite passed on the two code trees, 1,435 tests at `14844ba` and 1,389 at `ab630d9`.
 
-Next, compare the wording, boundaries, times and exceptions of 765 local rules with their archived text. Begin with conditional permissions. Keep requests for fresh official evidence separate from these historical comparisons.
+The full fixture benchmark at `b61e41b` completed. The Iowa PDF measured 0.682 ms p95, and both Olmsted cases stayed under 7 ms in this run. The current merge and 51-area projection measured 47.173 and 14.884 ms p95 on this computer. Review those two aggregate paths against the deployed CPU budget separately. Typecheck and 1,435 tests passed at `14844ba` and 1,389 at `ccce2cf`, both including main at `130ebcb`.
+
+Next, check the 765 saved local rules sentence by sentence, starting with conditional permissions. Current publisher wording and all production comparisons still need an unrestricted environment.
