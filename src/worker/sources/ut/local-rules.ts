@@ -21,7 +21,7 @@ const RULES: readonly LocalRule[] = [
     officialUrl: "https://www.boxeldercountyut.gov/218/Fire",
     scopeNote: "Open burning in unincorporated Box Elder County",
     label: "Open-burning permit required",
-    note: "Box Elder County Ordinance 385 requires a county permit for covered burning. It lists exceptions including attended recreational campfires and cooking devices. The fire marshal posts residential permit windows separately.",
+    note: "Box Elder County Ordinance 385 requires a permit for covered burning. It lists residential cleanup windows of March 30–May 30 and September 15–October 30. Verify dates and clearing index with the Fire Marshal. Normal permit limits require starting within 8 a.m.–6 p.m. and being out an hour before sunset. No permitted burning Sundays or Monday–Saturday of county fair week. Check separate orchard permits and attended campfire and cooking exceptions. Stay on site throughout.",
     review: { kind: "pdf", digest: "f435a95aeb823a25ecc6ea3db8bbe3b210d052e3acb858c5a06dc61b447db5a2" },
   },
   {

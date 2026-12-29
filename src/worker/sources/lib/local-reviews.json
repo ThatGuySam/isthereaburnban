@@ -596,7 +596,7 @@
   "tn-williamson-rule": ["2026-11-24T00:00:00.000Z", "3411b39d522fecfc99c760a35b16ad118e6433f865fb7fb3878dea7754de750d", "tn/fixtures/rule-williamson-2026-11-24.html"],
   "tx-copperas-cove-open-burning": ["2026-12-27T15:45:06.000Z", "205051f22f2e0ff47a3f6f724e398ec9bbd466720a560140d0b6355b85509e1e", "tx/fixtures/copperas-cove-open-burning-2026-12-27.pdf"],
   "tx-santa-fe-permit": ["2026-12-27T15:45:07.000Z", "919be8ea47bf53aff719a71bc1e92c708234c8ffb0bc69eafb80e5230eca85df", "tx/fixtures/santa-fe-permit-2026-12-27.html"],
-  "ut-box-elder-burning-permit": ["2026-11-26T00:00:00.000Z", "104aa58028b89a7bb1790d48df8b8386f12fd9026f9f9af0398d33aa4948f2c7", "ut/fixtures/county/box-ordinance.pdf"],
+  "ut-box-elder-burning-permit": ["2026-11-26T00:00:00.000Z", "74cbbc926fb08beb56c2b9a9973cd589b1cc7ab90578e7d7d740a740a1f20916", "ut/fixtures/county/box-ordinance.pdf"],
   "ut-cache-open-burning-permit": ["2026-11-26T00:00:00.000Z", "d078ea9c86baa57e0b846233d9857f41ae006d1d4a64124b1544cecc54d8c947", "ut/fixtures/county/cache.html"],
   "ut-fayette-residential-burning-season": ["2026-12-14T00:00:00.000Z", "8a33d8093f437ece73571b6fc7e59467be5938857661b71eac70eed418fc0532", "ut/fixtures/county/fayette.pdf"],
   "ut-grand-open-burning-permit": ["2026-11-26T00:00:00.000Z", "4156de994e313e2d09ba24ed676efe75caef72b1f29096e6a622c53dc9450c4a", "ut/fixtures/county/grand.html"],
