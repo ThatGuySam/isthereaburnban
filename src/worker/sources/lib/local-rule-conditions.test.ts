@@ -187,6 +187,7 @@ const conditions = {
   "ny-huntington-burning": ["at least 50 feet", "25 feet", "property lines and structures", "attend until fully extinguished"],
   "ny-jamestown-burning": ["prior written permission", "New York State DEC permit", "additional permission", "designated burning area"],
   "ny-lockport-open-fires": ["prohibits open burning and open fires", "open-flame cooking devices", "LP-gas", "New York State Fire Code"],
+  "ny-medina-burning": ["wood only", "15 feet", "barbecue pit", "adult must supervise", "extinguisher or garden hose"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

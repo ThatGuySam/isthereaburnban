@@ -273,7 +273,7 @@ const rules: readonly CountyRule[] = [
     sourceUrl: "https://ecode360.com/13953160",
     officialUrl: "https://ecode360.com/13953160#13953161",
     label: "Medina restricts outdoor burning",
-    note: "Village code Chapter 88 prohibits outdoor burning of listed materials unless an exception applies and restricts where bonfires can occur. Follow the code’s cooking and recreational fire provisions.",
+    note: "Outdoor burning is prohibited outside village code exceptions. No bonfires in streets, alleys, vacant lots or open areas. Recreational fires must use wood only. Stay at least 15 feet from buildings, structures and combustible material unless the barbecue pit or outdoor fireplace exception applies. A responsible adult must supervise until extinguished with an extinguisher or garden hose present. Check separate cooking rules.",
     review: { kind: "html-ecode360", sections: ["13953161"],
       digest: "5efcae0fdc0e8efb976bc311084ba82096c486af29f1229451896a3621fa7e50" },
   },

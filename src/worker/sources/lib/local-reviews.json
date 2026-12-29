@@ -468,7 +468,7 @@
   "ny-kent-permits": ["2026-11-26T00:00:00.000Z", "83bce104f2892421de3b14a367301d6041a51b169ccc004c59cc11d95bb62525", "ny/fixtures/county-pass/kent-permits.html"],
   "ny-lockport-open-fires": ["2026-11-26T00:00:00.000Z", "e1ad7ad84c26d7b738108cf5e8204fec8fe6e54632151352021b68d6e5267909", "ny/fixtures/county-pass/lockport-open-fires.html"],
   "ny-mamaroneck-permits": ["2026-11-26T00:00:00.000Z", "e6ca68b2d8a723677c25396104cd554b712b4053e02faae916cb208d56bc9da2", "ny/fixtures/county-pass/mamaroneck-permits.html"],
-  "ny-medina-burning": ["2026-11-26T00:00:00.000Z", "b8760dbdd5c92b11f08c6a880fc6f6d802cf8aada9ca0e60591b041620580f3a", "ny/fixtures/county-pass/medina-burning.html"],
+  "ny-medina-burning": ["2026-11-26T00:00:00.000Z", "bb112658c0c3565f540e53eefa298b9450187c1e3a379fc7d0fbdb11f1e23fd2", "ny/fixtures/county-pass/medina-burning.html"],
   "ny-monroe-sanitary-code": ["2026-11-26T00:00:00.000Z", "855d72713ab89ccc8def47b7371cd09318d4135f259dd34c60fa21efbd202a4f", "ny/fixtures/county-pass/monroe-sanitary-code.pdf"],
   "ny-monroe-village-permits": ["2026-11-26T00:00:00.000Z", "2b4e5d3e803fd4f7441ce2ab73b4d99069b276f225004669865ee5efb083b10c", "ny/fixtures/county-pass/monroe-village-permits.html"],
   "ny-newark-burning": ["2026-11-26T00:00:00.000Z", "eac3e4d54f69aeb840b261a647353b90855b6f96080aecec72d2a5741b3e7280", "ny/fixtures/county-pass/newark-burning.html"],
