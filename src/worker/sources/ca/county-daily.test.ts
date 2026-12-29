@@ -104,6 +104,21 @@ test("district tables and notices keep activity and zone boundaries", async () =
   await expect(tehama.parse(now, tehama.raw.replace("Pruning’s only agricultural burn day", "unknown decision"))).rejects.toThrow("unrecognized daily decision");
 });
 
+test("Tehama requires complete local hours and does not ignore a changed agricultural decision", async () => {
+  const [farm, homes] = await tehama.parse();
+  expect(farm.note).toContain("Burn hours for the Capay Fire District are from 8:30AM to 3:00PM.");
+  expect(homes.note).toContain("10:00AM to 5:00PM in all other");
+  expect(homes.note).toContain("All fires must be completely out");
+  for (const page of [
+    tehama.raw.replace("8:30AM to 5:00PM", "8:30AM to"),
+    tehama.raw.replace("10:00AM to 5:00PM", "10:00AM to 8:30AM"),
+    tehama.raw.replace("Burn hours for orchard waste", "Burn hours withheld for orchard waste"),
+    tehama.raw.replace("Today is a Pruning’s", "Today is not a Pruning’s"),
+    tehama.raw.replace("</p>", "</p><p>Burning suspended after noon.</p>"),
+    tehama.raw.replace("All fires must be completely out", "All burning is suspended"),
+  ]) await expect(tehama.parse(now, page)).rejects.toThrow();
+});
+
 test("Tehama's residential exception is a dated prohibition in Red Bluff alone", async () => {
   const rows = await tehama.parse();
   const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: now.toISOString(), rows }], now);

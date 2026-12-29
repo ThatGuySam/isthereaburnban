@@ -1,7 +1,7 @@
 import type { DailyDecision } from "../lib/daily-status";
-import { parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
+import { parseLocalDateTime, parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
 import { blockAfterHeading, cleanText, extractHtml, htmlStatusBlocks, statusTableRows, type Table } from "../lib/html";
-import { californiaDailySource } from "./daily";
+import { californiaDailySource, PACIFIC } from "./daily";
 
 type DailyBase = Pick<DailyDecision, "date" | "county" | "scopeNote">;
 
@@ -280,6 +280,14 @@ export const butteBurnDay = californiaDailySource({
   },
 });
 
+function validBurnHours(date: string, hours: string) {
+  const range = /^(\d{1,2}(?::\d{2})?\s*[AP]M)\s*to\s*(\d{1,2}(?::\d{2})?\s*[AP]M)$/i.exec(hours);
+  if (!range) return false;
+  const from = parseLocalDateTime(`${date} ${range[1]}`, PACIFIC);
+  const to = parseLocalDateTime(`${date} ${range[2]}`, PACIFIC);
+  return from && to && from < to;
+}
+
 const tehamaPage = "https://www.tehcoapcd.net/todays-burn-day-decision/";
 
 export const tehamaBurnDay = californiaDailySource({
@@ -309,18 +317,27 @@ export const tehamaBurnDay = californiaDailySource({
     const cityBan = "Residential burning is banned within the city limits of Red Bluff.";
     const redBluff = residential[0].text.startsWith(cityBan);
     const homesText = redBluff ? residential[0].text.slice(cityBan.length).trim() : residential[0].text;
-    const farmHours = agricultural.find(({ text }) => text.startsWith("Burn hours for "));
-    const homesHours = residential.find(({ text }) => text.startsWith("Burn hours are "));
+    const hoursFor = (paragraphs: typeof agricultural, heading: string, pattern: RegExp) => {
+      const [, title, hours] = paragraphs;
+      if (paragraphs.length !== 3 || title.text !== heading || hours.tag !== "p") return;
+      const ranges = pattern.exec(hours.text);
+      if (ranges && ranges.slice(1).every((range) => validBurnHours(date, range))) return hours.text;
+    };
+    const farmHours = hoursFor(agricultural, "Agricultural Burn Hours:",
+      /^Burn hours for orchard waste are from (.+?)\. Burn hours for the Capay Fire District are from (.+?)\.$/i);
+    const homesHours = hoursFor(residential, "Residential Burn Hours:",
+      /^Burn hours are (.+?) in the Capay Fire District\. Burn hours are (.+?) in all other state and local response areas of Tehama County\. All fires must be completely out by the end of burn time for your area\.$/i);
+    const farmStatus = farmText.replace(/^Please check with your local fire department regarding their permit requirements\. /, "");
     const farmDecision = /\b(?:no[- ]burn day for agricultural burning|no (?:agricultural burning|agricultural burn day))\b/i.test(farmText)
       ? noBurn(farm, "Agricultural no-burn day", farmText)
-      : /\bprunings?['’]?(?:s)? only agricultural burn day\b/i.test(farmText)
-        ? openWithLimits(farm, "Agricultural burning limited to prunings", [farmText, farmHours?.text].filter(Boolean).join(" "))
-        : /\bpermissive agricultural burn day\b/i.test(farmText)
+      : /^Today is a prunings?['’]?(?:s)? only agricultural burn day in Tehama County\.$/i.test(farmStatus) && farmHours
+        ? openWithLimits(farm, "Agricultural burning limited to prunings", `${farmText} ${farmHours}`)
+        : /^Today is a permissive agricultural burn day in Tehama County\.$/i.test(farmStatus)
           ? allowed(farm) : undefined;
     const homesDecision = /\b(?:no[- ]burn day for residential burning|no residential burn(?:ing| day))\b/i.test(homesText)
       ? noBurn(homes, "Residential no-burn day", homesText)
       : redBluff && /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i.test(homesText) && homesHours
-        ? openWithLimits(homes, "Residential burning limited to approved hours", homesHours.text) : undefined;
+        ? openWithLimits(homes, "Residential burning limited to approved hours", homesHours) : undefined;
     if (!farmDecision || !homesDecision) throw new Error("Tehama: unrecognized daily decision");
     const decisions = [farmDecision, homesDecision];
     if (redBluff) {
