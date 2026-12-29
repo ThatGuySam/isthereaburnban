@@ -102,9 +102,20 @@ test("Haines falls back to the dated ordinance during an access block and stops 
     expect(result.fallback).toMatchObject({ reviewedAt: "2026-11-26T10:44:32.000Z", reason: expect.stringContaining("403") });
     expect(result.rows).toEqual([expect.objectContaining({ fips: "02100", standing: true,
       note: expect.stringContaining("statutory rule was last reviewed"), status: "restricted" })]);
+    const [row] = await haines.parse(new Response(online), now);
+    expect(row.note).toContain("7 a.m. to 8 p.m.");
+    expect(row.note).toContain("larger than 10 feet in diameter and four feet high");
+    expect(row.note).toContain("notify dispatch in advance");
+    expect(row.note).toContain("no added stumps or brush after 8 p.m.");
+    expect(row.note).toContain("Campfires and barbecue grills");
+    expect(result.rows[0].note).toContain(row.note);
+    expect(result.fallback.reviewBy).toBe("2027-02-24T10:44:32.000Z");
     await expect(haines.source.fetch({ now: new Date(result.fallback.reviewBy) })).rejects.toThrow("outside its review window");
     fetch.mockImplementation(async () => new Response(online.replace("An annual burn permit is required", "An annual burn permit is optional")));
     await expect(haines.source.fetch({ now })).rejects.toBeInstanceOf(RuleChangedError);
+    for (const change of [online.replace("8:00 p.m.", "6:00 p.m."), "", "<p>Page unavailable</p>"]) {
+      await expect(haines.parse(new Response(change), now)).rejects.toThrow();
+    }
   } finally {
     fetch.mockRestore();
   }

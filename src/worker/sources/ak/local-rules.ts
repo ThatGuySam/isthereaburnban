@@ -97,7 +97,7 @@ const rules: LocalRule[] = [
     id: "haines-fire-service-permit", fips: "02100", stack: "General Code / Borough Code", sourceName: "Haines Borough",
     sourceUrl: "https://hainesborough.borough.codes/HBC/15.08.080", scopeNote: "Haines Borough fire service areas",
     label: "Haines requires annual burn permits in fire service areas",
-    note: "Haines Borough Code §15.08.080 requires an annual written permit for covered outdoor burning in fire service areas. Campfires and barbecue grills are exempt from this permit rule. Check with the district for permitted hours and current suspensions.",
+    note: "Haines Borough Code §15.08.080 requires an annual written permit in fire service areas and sets burning hours of 7 a.m. to 8 p.m. If a fire is outside a burn barrel and larger than 10 feet in diameter and four feet high, notify dispatch in advance. Stumps that cannot be doused by the deadline may smolder only with approval and no added stumps or brush after 8 p.m. Campfires and barbecue grills are exempt from this section. Check current suspensions.",
     review: { kind: "html-blocks", section: 'article[data-cite="HBC 15.08.080"]', blocks: "p", digest: "9ccff28d87c4da22eb62f626cd490e8f432143bb5c0048dcd1d5b1c96984edbd" },
   },
   {
