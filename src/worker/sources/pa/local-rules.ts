@@ -37,7 +37,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor vegetation burning limited to designated days",
     scopeNote: "Bedford Borough",
-    note: "The borough limits burning of eligible vegetation to the first and third Wednesday and the second and fourth Saturday of each month, 8 a.m. to 6 p.m. Qualifying small cooking, ceremonial and recreational fires follow separate rules.",
+    note: "A borough burn ban overrides the schedule. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance.",
   },
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
@@ -172,7 +172,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "8b3f353797e6f60558d4e8b5cae0d938fc735f22965e0441ed413f5b59abb4be" },
     label: "Outdoor burning limited by borough ordinance",
     scopeNote: "Honesdale Borough",
-    note: "Ordinance No. 732 generally prohibits open burning, including yard waste. It replaced the previous leaf-burning schedule and lists exceptions, including qualifying cooking, recreational and ceremonial fires.",
+    note: "Ordinance 732 generally bans open burning, including yard waste. Fire weather advisories, strong winds, drought or inversions suspend noncooking fires. If hazards develop, put all fires out. Cooking units must be at least 15 feet from combustibles and off residential porches and balconies. Recreational and ceremonial fires need 30 feet from structures and combustibles. Fuel has a 2-foot height and 3-foot diameter limit. Fire pits require untreated wood, a screen with openings at most one inch square and 15-foot clearance from structures and combustibles. Adults must attend with extinguishing equipment.",
   },
   {
     id: "tunkhannock-burning", county: "Wyoming", scope: "part", publisher: "Tunkhannock Borough",
@@ -181,7 +181,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "04447f8d838f4672fc24e343c6c62b63661373e10f5a3d8c9b12e04bb5fefccc" },
     label: "Open burning of leaves and other yard debris prohibited",
     scopeNote: "Tunkhannock Borough",
-    note: "Ordinance No. 1994-3 prohibits burning leaves, trimmings, clippings and other listed materials. Its exceptions for specified paper materials have separate limits, including Tuesday, Thursday or Saturday from 9 a.m. to 5 p.m. when conditions permit.",
+    note: "Tunkhannock Ordinance 1994-3 prohibits leaves, tree trimmings, clippings and other listed materials. Eligible paper fires are limited to Tuesday, Thursday or Saturday, 9 a.m. to 5 p.m., subject to conditions and fire safety advisories. Use a screen or other device to keep fire, cinders, ash and sparks on site. Someone 18 or older must supervise continuously. No smoldering. Extinguish completely by 5 p.m.",
   },
   {
     id: "port-royal-burning", county: "Juniata", scope: "part", publisher: "Port Royal Borough",

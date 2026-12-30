@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     },
     scopeNote: "Bend city limits",
     label: "Yard-debris burning prohibited in Bend",
-    note: "Bend Code 5.30.005 prohibits outdoor burning of yard debris and several other materials. The code lists exceptions for specified small fires and fire department training or fuel reduction.",
+    note: "Bend Fire & Rescue lists debris burning as always closed within Bend city limits. Do not burn yard debris at any time. Check with the department about other types of fires.",
   },
   {
     id: "boardman-open-burning", fips: "41049", name: "Boardman Fire Rescue District", stack: "Streamline",
@@ -62,7 +62,7 @@ const rules: LocalRule[] = [
     review: html("p", "fead8bd61562f3450ee8390ee9eef10ea528a9ce5ea86fb14cff60cb6d06b465", "As required by ORS 478.960, burning permits are required"),
     scopeNote: "Columbia River Fire & Rescue service area in Columbia County",
     label: "Open burning requires a Columbia River Fire & Rescue permit",
-    note: "The district requires permits for covered open burning, with an exception for small recreational fires. St. Helens and Columbia City publish their own open periods. Call 503-397-4800 for the district’s daily decision.",
+    note: "Columbia River Fire & Rescue requires permits for all open burning except small recreational fires. It will not issue permits to businesses, churches, industries, institutions, building contractors or multi-dwelling sites. Check district and city restrictions and the district’s daily decision before burning.",
   },
   {
     id: "corvallis-season", fips: "41003", name: "Corvallis Fire Department", stack: "Drupal",
@@ -103,7 +103,7 @@ const rules: LocalRule[] = [
     review: html("#divEditor656f240a-9276-4a2d-be2e-453f46a48526 .fr-view", "861576b57b3da4d4c415ab675b5df7a90816904481e0582f3d4b17527c275ff8"),
     scopeNote: "Hines city limits",
     label: "Hines requires an open-burning permit and dispatch notification",
-    note: "The city publishes a burn permit form, limits burning to 8 a.m.–5 p.m. and requires a call to dispatch at 541-573-6156 before burning.",
+    note: "Get an open-burning permit and call dispatch at 541-573-6156 before burning. Burn only 8 a.m.–5 p.m. when wind and inversion conditions are suitable. No grass clippings, leaves, dead animals, garbage, plastics or other odor-causing materials. Never leave the fire unattended. Keep water, a rake and a shovel nearby.",
   },
   {
     id: "john-day-burn-permit", fips: "41023", name: "John Day Fire Department", stack: "PDF",
