@@ -18,6 +18,8 @@ function preferred(current: Report | undefined, report: Report): Report {
   if (!current) return report;
   const rank = RANK[report.status] - RANK[current.status];
   if (rank) return rank > 0 ? report : current;
+  // Between two limits, a prohibition across the whole county leads a permit or approval rule.
+  if (report.countyProhibited !== current.countyProhibited) return report.countyProhibited ? report : current;
   if (Boolean(report.sourceCheckFailed) !== Boolean(current.sourceCheckFailed)) {
     return report.sourceCheckFailed ? current : report;
   }

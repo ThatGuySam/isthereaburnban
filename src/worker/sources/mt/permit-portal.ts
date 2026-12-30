@@ -66,7 +66,7 @@ const roster: readonly CountyPermitPage[] = [
     offSeasonNotice: "Free, online Burn Permits are available for Residential Outdoor Burning in the Libby Outdoor Burning Control Area" },
 ];
 
-type PermitRestriction = Pick<CountyStatus, "label" | "note"> & { scopeNote: string };
+type PermitRestriction = Pick<CountyStatus, "label" | "note" | "countyProhibited"> & { scopeNote: string };
 const BURN_SITE_NOTE = "Check the county permit service and the land manager for rules at your burn site.";
 const COUNTY_OPEN = "Burning is currently open across the entire county.";
 const COUNTY_CLOSED = /^Burning is currently prohibited across the entire county\.(?: Reason: (.+))?$/;
@@ -153,6 +153,7 @@ async function winterMenuClosure(body: string, county: CountyPermitPage, localDa
       label: "County open-burning permit activation prohibited",
       scopeNote: `County-regulated open burning in ${county.portalName} County`,
       note: `${first} ${COUNTY_PROHIBITED} ${BURN_SITE_NOTE}`,
+      countyProhibited: true,
     };
     if (wrong.length) throw staleWinterNotice(county, `names past season years (${wrong.join(", ")}) after the ${season} season`);
   }
@@ -160,6 +161,7 @@ async function winterMenuClosure(body: string, county: CountyPermitPage, localDa
     label: "County burn permit season closed",
     scopeNote: `Seasonal burn permits in ${county.portalName} County`,
     note: notice + " " + BURN_SITE_NOTE,
+    countyProhibited: true,
   };
 }
 
@@ -193,6 +195,7 @@ async function portalRestrictions(input: Response | string, county: CountyPermit
       label: "County open-burning permit activation prohibited",
       scopeNote: `County-regulated open burning in ${county.portalName} County`,
       note: [closure[1], BURN_SITE_NOTE].filter(Boolean).join(" "),
+      countyProhibited: true,
     }];
   }
 

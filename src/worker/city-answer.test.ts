@@ -229,6 +229,11 @@ describe("rules that cover a group of places", () => {
   test.each([
     ["Newport", "WA", "wa-ferry-pend-oreille-stevens-urban", "Listed Pend Oreille towns and their urban growth areas", "Residential and land-clearing burning prohibited in listed areas"],
     ["Los Angeles", "CA", rule444.sourceId, rule444.scopeNote, rule444.label],
+    ["Sacramento", "CA", "ca-sacramento-rural-yard-burning", "Sacramento County, rural yard and open vegetation burning under Rule 407", "Yard burning limited to permitted rural areas"],
+    ["Citrus Heights", "CA", "ca-sacramento-rural-yard-burning", "Sacramento County, rural yard and open vegetation burning under Rule 407", "Yard burning limited to permitted rural areas"],
+    ["Folsom", "CA", "ca-sacramento-rural-yard-burning", "Sacramento County, rural yard and open vegetation burning under Rule 407", "Yard burning limited to permitted rural areas"],
+    ["Galt", "CA", "ca-sacramento-rural-yard-burning", "Sacramento County, rural yard and open vegetation burning under Rule 407", "Yard burning limited to permitted rural areas"],
+    ["Rancho Cordova", "CA", "ca-sacramento-rural-yard-burning", "Sacramento County, rural yard and open vegetation burning under Rule 407", "Yard burning limited to permitted rural areas"],
     ["Seattle", "WA", "wa-puget-urban-yard-waste", "Urbanized areas of King County", "Yard-waste burning prohibited in urbanized areas"],
     ["Florissant", "MO", "mo-st-louis-metro-yard-waste", "Yard-waste burning in the St. Louis metro area", "Yard-waste burning limits"],
     ["Allentown", "PA", ...basin("Allentown, Bethlehem, Easton")],

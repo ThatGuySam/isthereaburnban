@@ -2331,3 +2331,28 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Missoula County.** `missoulacounty.gov/9652` returns 404. [Missoula Public Health](https://missoulapublichealth.org/environment/air/outdoor-burning/) now posts a dated banner: "Dec. 1, 2026. The outdoor burning is closed and will reopen March 1, 2027." The reader needs that exact sentence, dates that fit together, and the five seasons and the exceptions our note names. Anything else stops the report. On March 1 it also stops, because the [county's notice](https://missoulapublichealth.org/news/outdoor-burning-closed-for-season/) says reopening depends on the weather. The two calendar rules for general and agricultural seasons are gone, since one closure now covers both.
 - **City of Missoula.** Rule 1.104 of the [air program](https://missoulapublichealth.org/media/ur3fwybo/new-logo-air-rules-final-20230125.pdf) covers the city and the county, so the closure is linked to the city in `order-coverage.json`.
 - **Deer Lodge.** The permit menu says "The 2026 burn season has ended. Burning is currently prohibited within the county." and then gives a March 1, 2026 reopening. The first sentence can only have been written after the 2026 season, so the prohibition is current and the reopening year is a slip. The reader accepts it only with both exact sentences and the right ended year. Missoula, Madison and Mineral have no such sentence on the portal and stay unread.
+
+## 2026-12-29 Pennsylvania: Altoona's new site
+
+- **Altoona (`pa-altoona-burn-permit`).** The city rebuilt its site on WordPress, and `/departments/fire/guide-to-recreational-fires` returns 404. The Fire Department's [guide](https://altoonapa.gov/departments/fire-department/guide-to-recreational-fires/) is at a new address, found through the city's own search. The rule is the same: any fire that is not a recreational fire or a portable outdoor fireplace fire is "strictly by permit only", including bonfires and brush burning. The guide now cites the 2021 International Fire Code instead of 2018. The check covers the whole rule section, so any changed sentence stops the reading.
+
+## 2026-12-29 California: Rule 407 linked to Sacramento-area cities
+
+- **Rule.** [Rule 407](https://www.airquality.org/ProgramCoordination/Documents/rule407.pdf), section 303, bars burning refuse or yard waste "at any time" north of a line along named roads, and "within the incorporated cities of" Isleton and Galt. Recreational and cooking fires are exempt.
+- **Cities.** Sacramento, Citrus Heights, Folsom and Rancho Cordova are north of the line. That was checked against the district's [zone map](https://www.airquality.org/StationarySources/Documents/Burning%20Zone%20Map.pdf) and Census place boundaries.
+- **Elk Grove.** The line runs along Elk Grove Boulevard, and about half of the city is south of it. The district's [web page](https://www.airquality.org/residents/outdoor-burning/open-burning-(rural-yard-burning)) says "all cities within county boundaries", but the rule and the map don't. The city stays Unsure with the rule shown.
+
+## 2026-12-29 Tennessee: Knox County's reworded button
+
+- **Knox County (`tn-knox-rule`).** The [open burning page](https://www.knoxcounty.org/airquality/open_burning.php) changed one line. "Click here to apply for an open burning permit" is now a button that says "Open Burning Permit Application", with the same link. All other text in the reviewed section matches the November 24 copy word for word, so the label and note stay the same.
+
+## 2026-12-29 Montana: county-wide prohibitions lead the headline
+
+- **Rule.** When two limits tie, a report marked `countyProhibited` leads one that asks for a permit or approval. The marker means the publisher says the burning it regulates is prohibited or closed across the whole county. It is set where the page is read, not guessed from label words. The Montana portal reader sets it for its three county-wide closures and not for single districts or elevation limits.
+- **Effect.** Deer Lodge, Ravalli and Silver Bow now lead with the county's closure instead of DEQ's winter approval rule. Fergus and Hill list single districts, so DEQ's rule still leads there.
+
+## 2026-12-29 Utah: Washington County's permit portal has two pages
+
+- **Washington County (`ut-washington-municipal-permits`).** The [portal](https://washingtonutah.gov/burn/permits.php) swaps between two layouts. A closed day has a centered heading, "There are no permits currently open". An open day has no heading. It has the line "Burn Permit is for today only (December 29, 2026)" above the permit form. The reader only knew the closed layout, so it failed on every open day and kept showing the old closure until it went stale.
+- **Reading.** Both layouts are now real captures. An open form with today's date publishes nothing, so the county shows Unsure, never an all-clear. A missing or unknown line, another date, or both lines at once fails.
+- **No alerts.** Checks from December 27 to 29 found permits closed every night and open in the daytime on Monday and Tuesday. The source is marked `recurring`, so the nightly closure sends no alert.
