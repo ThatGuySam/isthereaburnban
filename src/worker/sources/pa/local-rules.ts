@@ -41,11 +41,12 @@ const localRules: readonly LocalRule[] = [
   },
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
-    stack: "Kentico HTML",
-    url: "https://www.altoonapa.gov/departments/fire/guide-to-recreational-fires",
+    stack: "WordPress / Divi HTML",
+    url: "https://altoonapa.gov/departments/fire-department/guide-to-recreational-fires/",
     review: {
-      kind: "html", selector: "#mainContent .fr-view", startsWith: "Guide to Recreational Fires in the City of Altoona limits",
-      digest: "614351cdfe56c0f9c1650d11597dc9bdb4ea4094fd2d200589d3a2033dcec3c5",
+      kind: "html", selector: ".et_pb_section.et_pb_section_3", startsWith: "As fire prevention experts, the Altoona Fire Department",
+      spaceBlocks: true, skipScripts: true,
+      digest: "a23a06a7e376e059d00ff6e25bfe1e59c0cce0f0bd052e2972eb8771341ec050",
     },
     label: "Fire Department permit required for covered outdoor fires",
     scopeNote: "City of Altoona",

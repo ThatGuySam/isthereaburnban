@@ -64,12 +64,32 @@ test("registered Utah local publishers emit verified and explicitly scoped restr
   }
 });
 
+test("Washington County's open permit form lifts the closure for that day only", async () => {
+  const { source, parse } = utCountyBulletins.find(({ source }) => source.id === "ut-washington-municipal-permits");
+  const open = await file("washington-open.html").text();
+  const day = new Date("2026-12-29T16:42:37Z");
+  const banner = "Burn Permit is for today only (December 29, 2026)";
+  expect(open).toContain(banner);
+  // Nothing is published. An open form is never an all-clear.
+  expect(await parse(new Response(open), day)).toEqual([]);
+  // The nightly closure is not news.
+  const night = new Date("2026-12-30T03:09:00Z");
+  const before = mergeSources(null, [{ source, rows: [], checked: day.toISOString() }], day);
+  const closed = await parse(new Response(await file("washington.html").text()), night);
+  expect(closed).toHaveLength(1);
+  expect(mergeSources(before.snapshot, [{ source, rows: closed, checked: night.toISOString() }], night).transitions).toEqual([]);
+  await expect(parse(new Response(open), new Date("2026-12-30T16:42:37Z"))).rejects.toThrow("today's date");
+  for (const words of ["", "Burn Permit is for tomorrow (December 30, 2026)", "Burn Permits are not available today (December 29, 2026)", `<!-- ${banner} -->`]) {
+    await expect(parse(new Response(open.replace(banner, words)), day)).rejects.toThrow("Expected one status section");
+  }
+  for (const changed of [open.replace('action="permits.php"', 'action="closed.php"'), open.replace(banner, `${banner}<br />There are no permits currently open`)]) {
+    await expect(parse(new Response(changed), day)).rejects.toThrow("not clearly open or closed");
+  }
+});
+
 test("permit banners distinguish an explicit closure from an open permit form", async () => {
   const [washington, weber, manila] = bulletins.map(([id]) => utCountyBulletins.find(({ source }) => source.id === id));
   const w = await file("washington.html").text();
-  const open = w.replace("There are no permits currently open", "Burn Permit is for today only (November 26, 2026)");
-  expect(await washington.parse(new Response(open), captured)).toEqual([]);
-  await expect(washington.parse(new Response(open.replace("November 26", "November 25")), captured)).rejects.toThrow("today's date");
   await expect(washington.parse(new Response(w.replace("There are no permits currently open", "Call for permit")), captured)).rejects.toThrow("Unrecognized");
   const district = await file("weber.html").text();
   expect(await weber.parse(new Response(district.replace(">CLOSED<", ">OPEN<")), captured)).toEqual([]);

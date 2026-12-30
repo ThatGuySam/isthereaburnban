@@ -49,7 +49,7 @@ export function datedLocalOrder(
   return { validFrom, validUntil, since: localClock(new Date(validFrom), zone).date, expires };
 }
 
-type Bulletin = Pick<ActiveSource, "id" | "state" | "stack" | "sourceName" | "sourceUrl" | "officialUrl" | "cadence" | "pollGroup"> & {
+type Bulletin = Pick<ActiveSource, "id" | "state" | "stack" | "sourceName" | "sourceUrl" | "officialUrl" | "cadence" | "pollGroup" | "recurring"> & {
   staleMs: number;
   county: string;
   accept?: string;
