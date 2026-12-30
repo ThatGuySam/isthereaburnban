@@ -59,8 +59,9 @@ export const sdBlmFireRestrictions: ActiveSource = {
   cadence: { kind: "daily", zone: US_ZONES.Mountain, hours: [9] },
   staleMs: 26 * 3_600_000,
   async fetch({ now }) {
+    // BLM lets caches keep the order for days, so skip Cloudflare's copy.
     const read = pacedSourceReader({
-      headers: { accept: "text/html, application/pdf" }, maxBytes: 600_000, maxResponseAgeMs: 24 * 3_600_000,
+      headers: { accept: "text/html, application/pdf" }, maxBytes: 600_000, maxResponseAgeMs: 24 * 3_600_000, cache: "no-store",
     });
     const page = await read(PAGE);
     if (page.notModified) throw new Error("Unexpected South Dakota BLM 304");

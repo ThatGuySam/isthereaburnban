@@ -71,6 +71,28 @@ test("South Dakota permit rows with unknown wording or geography establish no st
   expect(parse(permit.replace("6 inches", "8 inches"))[0].note).toContain("8 inches for large piles");
 });
 
+test("South Dakota BLM skips Cloudflare's cache and still rejects an old copy of its order", async () => {
+  const original = globalThis.fetch;
+  const today = new Date();
+  const modes: (string | undefined)[] = [];
+  let orderDate = today;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    modes.push(init.cache);
+    const pdf = url.endsWith(".pdf");
+    return new Response(pdf ? order : blm, { headers: {
+      "content-type": pdf ? "application/pdf" : "text/html", date: (pdf ? orderDate : today).toUTCString(),
+    } });
+  }) as typeof fetch;
+  try {
+    expect((await sdBlmFireRestrictions.fetch({ now: today })).rows).toHaveLength(10);
+    expect(modes).toEqual(["no-store", "no-store"]);
+    orderDate = new Date(today.getTime() - 25 * 3_600_000);
+    await expect(sdBlmFireRestrictions.fetch({ now: today })).rejects.toThrow("stale or undated HTTP response");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("South Dakota BLM requires the current source notice and reviewed signed order", async () => {
   const unavailable = async () => { throw new Error("Should not fetch the order"); };
   for (const changed of [

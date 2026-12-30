@@ -2369,3 +2369,7 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Fix.** The reading now asks for `cache: "no-store"`, which [skips Cloudflare's cache](https://developers.cloudflare.com/workers/examples/cache-using-fetch/). The 12-hour limit is unchanged and still rejects an old copy. The homepage must still link the same "Open Burn Ban" notice, and the PDF must still be the reviewed version.
 - **How sure.** This is inferred. Direct requests to the county always returned a current `Date` and no `Age`, and the failures fit the 12-hour timing. The Worker's own cached response was not captured.
 - **Same error, different cause.** Adams, Gem County Fire 2 and Lonoke send an old `Age` on direct requests, so their own networks hold the old copy. Custer and Weber have no confirmed cause. None of the five changed.
+
+## 2026-12-30 South Dakota: BLM order, same caching problem as Cheyenne County
+
+- **BLM (`sd-blm-fire-restrictions`).** The signed [order](https://www.blm.gov/sites/default/files/docs/2026-10/FPO-SD-Stage1-Oct01-2026.pdf) is also a PDF that caches may keep for days. Direct requests returned a current `Date` and no `Age`. The reading runs daily with a 24-hour limit, passed on December 27 and 28, then failed on December 29. It now uses `cache: "no-store"` with the same limit, notice check and file hash.
