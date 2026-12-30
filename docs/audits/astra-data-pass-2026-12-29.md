@@ -455,6 +455,8 @@ Fifteen summaries failed new checks before correction. An edit to Blacksburg’s
 
 On December 29, the Newark and Wisconsin batch passed typecheck and 1,672 safety tests at `b538624` and 1,389 data tests at `f630cbe` before syncing newer main. The 13 corrections include the Hayward Ranger Station restrictions and Fond du Lac holiday hours.
 
+After merging main at `e82d3ca`, both branches passed typecheck. Bun passed 1,695 tests on `92c871e` and 1,412 on `3d6d2f7`, excluding `ops/tiki/**`. Both Sacramento and Siskiyou coverage entries survived the merge.
+
 ## Resume the audit
 
 1. Fetch main and both review branches. Compare the [review register](../../src/worker/sources/lib/local-reviews.json) with the [per-source results](astra-data-pass-2026-12-29.json). Continue with entries missing `review.archive`. Check the changed Altoona and Knox captures separately. Keep the dated originals and do not renew on archive evidence alone.
