@@ -42,7 +42,7 @@ const localRules: readonly LocalRule[] = [
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
     stack: "WordPress / Divi HTML",
-    url: "https://altoonapa.gov/departments/fire-department/guide-to-recreational-fires/",
+    url: "https://altoonapa.gov/fire-department/guide-to-recreational-fires/",
     review: {
       kind: "html", selector: ".et_pb_section.et_pb_section_3", startsWith: "As fire prevention experts, the Altoona Fire Department",
       spaceBlocks: true, skipScripts: true,

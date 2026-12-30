@@ -2356,3 +2356,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Washington County (`ut-washington-municipal-permits`).** The [portal](https://washingtonutah.gov/burn/permits.php) swaps between two layouts. A closed day has a centered heading, "There are no permits currently open". An open day has no heading. It has the line "Burn Permit is for today only (December 29, 2026)" above the permit form. The reader only knew the closed layout, so it failed on every open day and kept showing the old closure until it went stale.
 - **Reading.** Both layouts are now real captures. An open form with today's date publishes nothing, so the county shows Unsure, never an all-clear. A missing or unknown line, another date, or both lines at once fails.
 - **No alerts.** Checks from December 27 to 29 found permits closed every night and open in the daytime on Monday and Tuesday. The source is marked `recurring`, so the nightly closure sends no alert.
+
+## 2026-12-30 Pennsylvania: Altoona's guide moved again
+
+- **Altoona (`pa-altoona-burn-permit`).** Yesterday's address, `/departments/fire-department/guide-to-recreational-fires/`, returns 404. The guide is now at [`/fire-department/guide-to-recreational-fires/`](https://altoonapa.gov/fire-department/guide-to-recreational-fires/), and the reviewed rule section is unchanged.
+- **Why this address.** The city's homepage links to `/fire-department/`, which links to the guide. The city's search lists it, the page names it as its canonical address, and the original `/departments/fire/` address now redirects to it.
+- **Still settling.** The sitemap and two Fire Department links still use `/departments/fire-department/` paths, so the address could change again. There is no fallback address. A move fails the reading and Altoona shows Unsure.
