@@ -9,6 +9,7 @@ All requests were public GETs made with curl on November 26, 2026 between 11:08 
 | `permit-config.js` | [DAQ county and municipal directory](https://air.utah.gov/OpenBurning/form/js/county.php) |
 | `washington.html` | [Washington County Interagency Burn Permit Management](https://washingtonutah.gov/burn/permits.php) |
 | `weber.html` | [Weber Fire District burning regulations](https://www.weberfiredistrict.com/burning-info) |
+| `washington-open.html` | [Washington County permit portal](https://washingtonutah.gov/burn/permits.php) with the permit form open, captured 2026-12-29 at 16:42:37 UTC |
 | `manila.html` | [Manila current town restrictions](https://manilautah.gov/current-town-restrictions) |
 | `box-ordinance.pdf` | [Box Elder County Ordinance 385](https://www.boxeldercountyut.gov/DocumentCenter/View/1299/County-Ordinance-385) |
 | `cache.html` | [Cache County Fire District open burns](https://www.cachecounty.gov/fire/getburnpermit.html) |

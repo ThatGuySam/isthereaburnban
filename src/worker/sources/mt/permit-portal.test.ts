@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { countyDecision } from "../../county-decision";
 import { statusFor } from "../../lookup";
 import { classifyFailure } from "../failure";
 import { mergeSources } from "../merge";
@@ -124,6 +125,7 @@ test("Deer Lodge's current prohibition counts even though its reopening dates na
   expect(row).toMatchObject({
     fips: "30023", status: "restricted", scope: "part", label: "County open-burning permit activation prohibited",
     scopeNote: "County-regulated open burning in Anaconda-Deer Lodge County", since: null, expires: null, validUntil: "2026-12-29T07:00:00.000Z",
+    countyProhibited: true,
   });
   expect(row.note).toStartWith("The 2026 burn season has ended. Burning is currently prohibited within the county.");
   expect(row.note).not.toContain("March 1");
@@ -173,4 +175,20 @@ test("each real permit portal template parses within SPEED_LIMIT_MS p95 thread C
     samples.sort((a, b) => a - b);
     expect(samples[37]).toBeLessThan(SPEED_LIMIT_MS);
   }
+});
+
+test("a county-wide prohibition leads the state's winter approval rule, in either order, and one district's does not", async () => {
+  const now = new Date("2026-12-29T17:00:00Z");
+  const { parse, source } = entry("deer-lodge");
+  const [county] = await parse(live("deer-lodge"), now);
+  const state = { ...county, countyProhibited: undefined, sourceId: "mt-deq-winter-open-burning", label: "DEQ approval required for winter open burning", scopeNote: "Minor open burning" };
+  const district = { ...county, countyProhibited: undefined, label: "Open-burning permit activation prohibited", scopeNote: "County permit burning in One District within Deer Lodge County" };
+  const headline = (...rows) => {
+    const inputs = rows.map((row) => ({ source: { ...source, id: row.sourceId }, rows: [row], checked: now.toISOString() }));
+    return countyDecision(mergeSources(null, inputs, now).snapshot.counties["30023"], now.getTime());
+  };
+  for (const rows of [[state, county], [county, state]]) {
+    expect(headline(...rows)).toMatchObject({ status: "restricted", sourceId: "mt-permit-deer-lodge" });
+  }
+  expect(headline(state, district)).toMatchObject({ status: "restricted", sourceId: "mt-deq-winter-open-burning" });
 });
