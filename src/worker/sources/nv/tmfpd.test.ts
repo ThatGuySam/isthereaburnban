@@ -1,6 +1,7 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { nvTmfpdPileBurning, parseTmfpdPileBurning } from "./tmfpd";
 
@@ -12,7 +13,7 @@ test("the district's OPEN banner means permitted pile burning in part of Washoe 
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     fips: "32031", county: "Washoe County", state: "NV", status: "restricted", scope: "part",
-    scopeNote: "Pile burning within the Truckee Meadows Fire Protection District",
+    scopeNote: "Truckee Meadows Fire Protection District, pile burning only",
     since: "2026-11-24", sourceUpdated: null,
     validFrom: "2026-11-24T08:00:00.000Z", validUntil: "2026-11-25T08:00:00.000Z",
   });
@@ -26,6 +27,11 @@ test("a CLOSED daily banner is a pile-burning prohibition within the district", 
   ], captured);
   expect(Object.keys(snapshot.counties)).toEqual(["32031"]);
   expect(snapshot.counties["32031"]).toMatchObject({ status: "restricted", orders: [{ status: "ban", scope: "part" }] });
+  expect(statusFor(snapshot, "32031", captured.getTime())).toMatchObject({
+    status: "restricted", scope: "part", scopedBan: true,
+    label: "Burn ban in Truckee Meadows Fire Protection District, pile burning only",
+    note: expect.stringContaining("closes pile burning in its service area"),
+  });
 });
 
 test("the effective date must match today in Pacific time", async () => {

@@ -19,7 +19,7 @@ function publish(prev, day, rows, options = {}) {
   return { snapshot, notices: alertNotices(transitions, snapshot) };
 }
 
-test("an empty bootstrap followed by a verified order sends once, across both outages and sparse disappearance", () => {
+test("an empty bootstrap followed by a verified order sends once across an outage, and again if a good check left it out", () => {
   const bootstrap = publish(null, 0, []);
   const added = publish(bootstrap, 1, [ban]);
   expect(added.notices.map(({ title }) => title)).toEqual(["Burn ban: Tulsa County, OK"]);
@@ -30,7 +30,7 @@ test("an empty bootstrap followed by a verified order sends once, across both ou
   expect(recovered.notices).toEqual([]);
   const missing = publish(recovered, 6, []);
   expect(missing.notices).toEqual([]);
-  expect(publish(missing, 7, [ban]).notices).toEqual([]);
+  expect(publish(missing, 7, [ban]).notices.map(({ title }) => title)).toEqual(["Burn ban: Tulsa County, OK"]);
 });
 
 test("verified extensions and clears alert even after an unknown publication", () => {
