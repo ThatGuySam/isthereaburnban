@@ -47,3 +47,12 @@ test("Bexar accepts the December 13 advisory wording with a daily cutoff time", 
   await expect(parseBexarRescission(bexar, timed.replace("until 4:30 pm", "until further notice"), sunday)).rejects.toThrow("needs review");
   await expect(parseBexarRescission(bexar, timed + "<p>Burn Ban in Effect as of December 13.</p>", sunday)).rejects.toThrow("needs review");
 });
+
+test("Bexar accepts the December 30 advisory, which has no space before pm", async () => {
+  // Reduced from https://www.bexar.org/630/Fire-Marshal as served December 30, 2026.
+  const joined = `<h1>Fire Marshal</h1><p><span><strong>Burning is</strong><strong>&nbsp;recommended until 4:30pm today,</strong></span><strong><span> Wednesday, December 30, 2026.</span></strong></p>`;
+  const wednesday = new Date("2026-12-30T17:07:00Z");
+  expect((await parseBexarRescission(bexar, joined, wednesday))[0]).toMatchObject({ fips: "48029", status: "none", since: "2026-11-03" });
+  await expect(parseBexarRescission(bexar, joined, new Date("2026-12-31T17:07:00Z"))).rejects.toThrow("needs review");
+  await expect(parseBexarRescission(bexar, joined + "<p>Burn Ban in Effect as of December 30.</p>", wednesday)).rejects.toThrow("needs review");
+});

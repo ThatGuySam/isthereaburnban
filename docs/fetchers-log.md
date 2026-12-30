@@ -2373,3 +2373,8 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 ## 2026-12-30 South Dakota: BLM order, same caching problem as Cheyenne County
 
 - **BLM (`sd-blm-fire-restrictions`).** The signed [order](https://www.blm.gov/sites/default/files/docs/2026-10/FPO-SD-Stage1-Oct01-2026.pdf) is also a PDF that caches may keep for days. Direct requests returned a current `Date` and no `Age`. The reading runs daily with a 24-hour limit, passed on December 27 and 28, then failed on December 29. It now uses `cache: "no-store"` with the same limit, notice check and file hash.
+
+## 2026-12-30 Texas: Bexar County's advisory without a space
+
+- **Bexar County (`tx-bexar-county-issuer`).** The [Fire Marshal's page](https://www.bexar.org/630/Fire-Marshal) says "Burning is recommended until 4:30pm today, Wednesday, December 30, 2026." The reader expected "4:30 pm" with a space, so it stopped for review. The space is now optional. The page shows no new order.
+- **Answer unchanged.** The county announced on November 3 that its ban was lifted, but the state forest service still lists the ban that began on September 16. The county shows Unsure while the two disagree.
