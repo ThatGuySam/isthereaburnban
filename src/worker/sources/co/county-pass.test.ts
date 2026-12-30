@@ -95,6 +95,27 @@ test("Cheyenne needs the currently indexed order and its reviewed PDF version", 
     new Response(null, { headers: { ...orderHeaders, etag: '"different-edition"' } }))).rejects.toThrow("newly published");
 });
 
+test("Cheyenne skips Cloudflare's cache and still rejects an old copy of its order", async () => {
+  const original = globalThis.fetch;
+  const now = new Date();
+  const requests: [string, string | undefined][] = [];
+  let orderDate = now;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    requests.push([init.method ?? "GET", init.cache]);
+    return init.method === "HEAD"
+      ? new Response(null, { headers: { ...orderHeaders, date: orderDate.toUTCString() } })
+      : new Response(cheyennePage, { headers: { "content-type": "text/html", date: now.toUTCString() } });
+  }) as typeof fetch;
+  try {
+    expect((await coCheyenneFire.fetch({ now })).rows).toEqual([expect.objectContaining({ status: "ban", scope: "part" })]);
+    expect(requests).toEqual([["GET", "no-store"], ["HEAD", "no-store"]]);
+    orderDate = new Date(now.getTime() - 13 * 3_600_000);
+    await expect(coCheyenneFire.fetch({ now })).rejects.toThrow("stale or undated HTTP response");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("Eagle KML requires agreement across the two unincorporated placemarks", () => {
   const staged = eagleMap.replaceAll("<color>ff589d0f</color>", "<color>ff00b4f4</color>");
   expect(parseEagleFireMap(staged, nov25)).toEqual([expect.objectContaining({ fips: "08037", status: "restricted", scope: "part" })]);

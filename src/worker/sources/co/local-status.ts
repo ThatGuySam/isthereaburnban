@@ -433,7 +433,8 @@ export async function parseCheyenneFire(input: Response | string, now: Date, rea
 export const coCheyenneFire: ActiveSource = {
   ...cheyenne.metadata,
   async fetch({ now }) {
-    const read = pacedSourceReader({ maxResponseAgeMs: 12 * HOUR });
+    // The county lets caches keep the order for 30 days, so skip Cloudflare's copy and ask the county itself.
+    const read = pacedSourceReader({ maxResponseAgeMs: 12 * HOUR, cache: "no-store" });
     const page = await read(cheyenne.metadata.sourceUrl);
     if (page.notModified) throw new Error("Unexpected Cheyenne County page 304");
     return { rows: await parseCheyenneFire(page.response, now, async () => {
