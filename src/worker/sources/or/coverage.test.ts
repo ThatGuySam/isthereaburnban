@@ -66,7 +66,7 @@ test("LRAPA will not report more hours than the display or override a closure no
     expect(rows.filter(row => row.status === "ban")).toEqual(original.filter(row => row.status === "ban"));
     expect(rows.length).toBeLessThan(original.length);
   }
-  for (const closure of ["Burn suspension in effect", "Burning not permitted today", "No outdoor burning today", "Do not burn"]) {
+  for (const closure of ["Today is a No-Burn Day", "No open or recreational fires until further notice", "Permits are not being issued", "Burn suspension in effect", "Burning not permitted today", "No outdoor burning today", "Do not burn"]) {
     const rows = await parseLrapaOutdoor(outdoor.replaceAll("Always remain with fire till fully extinguished", closure), captured);
     expect(rows.every(row => row.status === "ban")).toBe(true);
   }

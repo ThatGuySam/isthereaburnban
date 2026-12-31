@@ -172,8 +172,8 @@ test("Butte never publishes a permissive day over a suspension or under the wron
     butte.raw.replace("additional requirements.", "additional requirements. Burning suspended for wind."),
     butte.raw.replace("Permissive burn day where burning is allowed.", "Agricultural Burn Day with valid District permit."),
     butte.raw.replace("8:45 AM", "8:99 AM"),
-    ...["Burn suspension in effect.", "Burning is not permitted today.", "Do not burn today."].map(text =>
-      butte.raw.replace("Permissive burn day where burning is allowed.", "Permissive burn day where burning is allowed. " + text)),
+    ...closures.map(text =>
+      butte.raw.replace("Permissive burn day where burning is allowed.", "Permissive burn day where burning is allowed. " + text + ".")),
   ]) {
     expect(changed).not.toBe(butte.raw);
     await expect(butte.parse(now, changed)).rejects.toThrow("Butte");
@@ -385,6 +385,7 @@ test("San Bernardino County Fire's explicit status table preserves its division 
 
 const closures = [
   "IMPORTANT NOTICE: Suspension of Open Burning (Jan 2, 2027)", "Burning is not permitted until further notice", "Open burning is banned",
+  "Today is a No-Burn Day", "No open or recreational fires until further notice", "Permits are not being issued", 
   "All burn permits are revoked", "No outdoor burning today", "Do not burn today", "Closure in effect",
 ];
 

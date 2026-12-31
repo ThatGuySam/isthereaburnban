@@ -130,6 +130,8 @@ test("King requires one decision and the restriction warning before reporting a 
     king.replace("Some restrictions still apply", ""),
     king + "<p>No outdoor fires until further notice.</p>",
     king + "<p>Open burning is suspended.</p>",
+    king + "<p>Today is a No-Burn Day.</p>",
+    king + "<p>No open or recreational fires until further notice.</p>",
     king + "<p>Burning is not permitted.</p>",
     king + "<p>All outdoor fires are closed.</p>",
   ]) await expect(parseKing(changed)).rejects.toThrow("unrecognized");
