@@ -66,6 +66,21 @@ test("Montana local rules preserve published scope and add only standing restric
   );
 });
 
+test("Blaine requires a renewed permit across the January 1 boundary", async () => {
+  const { parse, input } = rule("blaine-permit");
+  for (const instant of ["2027-01-01T06:59:59Z", "2027-01-01T07:00:00Z"]) {
+    const rows = await parse(input(), new Date(instant));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe("restricted");
+    expect(rows[0].note).toContain("renew it each calendar year");
+    expect(rows[0].note).toContain("after sunset");
+  }
+  const page = await input().text();
+  const changed = page.replace("each new calendar year", "every two years");
+  expect(changed).not.toBe(page);
+  await expect(parse(new Response(changed), now)).rejects.toThrow(/rule changed/);
+});
+
 test("annual resolutions expire and recurring summer closures follow local dates", async () => {
   const carbon = rule("carbon-season");
   expect(await carbon.parse(carbon.input(), new Date("2026-12-31T23:00:00Z"))).toEqual([

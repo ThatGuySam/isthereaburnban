@@ -41,7 +41,7 @@ const DECISIONS = new Map<number, Pick<CountyStatus, "status" | "label" | "note"
   [4, { status: "ban", label: "DNR elevated burning restrictions",
     note: "The DNR map lists no open burning. The current order may also restrict campfires or other activities." }],
   [5, { status: "unknown", label: "DNR shows no debris-burning permit required",
-    note: "The DNR map lists no debris-burning permit requirement for this area. Other rules may apply." }],
+    note: "Even where the DNR lists no debris-burning permit requirement, local rules may apply. Confirm current conditions on the DNR map." }],
   [6, { status: "restricted", label: "Agency-approved burning permits only",
     note: "The DNR map limits open burning to agency-approved permits. Check with the issuing agency for conditions." }],
 ]);
@@ -88,7 +88,8 @@ function readAreas(text: string, now: Date, map?: Awaited<ReturnType<typeof fetc
     if (!decision) continue;
     const areaName = split?.[1] ?? county.name;
     rows.push({
-      ...decision, ...window, fips: county.fips, county: county.name, state: META.state,
+      ...decision, ...window, ...(status === 5 && { openToday: true as const }),
+      fips: county.fips, county: county.name, state: META.state,
       scope: META.scope, scopeNote: `${areaName} DNR permit area`, sourceId: META.id,
       sourceName: META.sourceName, sourceUrl: map ? MAP_URL : META.sourceUrl, officialUrl: META.officialUrl,
       checked, since: null, expires: null,

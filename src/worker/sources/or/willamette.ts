@@ -1,6 +1,6 @@
 import type { CountyStatus } from "../../../shared/types";
 import { countiesInState } from "../../counties";
-import { localClock, localDayWindow, parseLocalDateTime, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
+import { localClock, localDayWindow, parseLocalDateTime, parseWeekdayDate, shiftDay, US_ZONES } from "../lib/dates";
 import { htmlText } from "../lib/html";
 import { getText } from "../lib/http";
 import type { ActiveSource } from "../types";
@@ -23,7 +23,9 @@ const WINTER_CLOSURE = "Backyard burning is not allowed from Dec 16th through th
 const inWinterClosure = (day: string) => day.slice(5) >= "12-16" || day.slice(5) < "03-01";
 
 export function parseWillametteBackyard(html: string, now: Date): CountyStatus[] {
-  const bulletin = htmlText(/<pre\b[^>]*>([\s\S]*?)<\/pre\s*>/i.exec(html)?.[1] ?? "");
+  const sections = [...html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre\s*>/gi)];
+  if (sections.length !== 1) throw new Error("Willamette: expected one bulletin");
+  const bulletin = htmlText(sections[0][1]);
   if (!bulletin.includes("WILLAMETTE VALLEY OPEN BURNING ANNOUNCEMENT (NORTH OF LANE COUNTY)") ||
       !bulletin.includes("Willamette Valley boundary (Zone 604)")) {
     throw new Error("Willamette: missing bulletin scope");
@@ -34,12 +36,15 @@ export function parseWillametteBackyard(html: string, now: Date): CountyStatus[]
   const dates = new Set<string>();
   const rows: CountyStatus[] = [];
   for (const [index, heading] of reports.entries()) {
-    const day = parseUsDate(heading[1]);
+    const day = parseWeekdayDate(heading[1]);
     if (!day) throw new Error("Willamette: invalid bulletin date");
     if (day < today || day > lastDay) continue;
     if (dates.has(day)) throw new Error("Willamette: duplicate bulletin date");
     dates.add(day);
     const body = bulletin.slice(heading.index + heading[0].length, reports[index + 1]?.index);
+    if (body.match(/Backyard burning inside special control areas:/gi)?.length !== 1) {
+      throw new Error("Willamette: missing or conflicting backyard decisions");
+    }
     const decision = /Backyard burning inside special control areas:\s*(.*?)\s*(?:➤|$)/i.exec(body)?.[1];
     const prohibited = decision === "Based on air quality considerations backyard burning is not allowed." ||
       (decision === WINTER_CLOSURE && inWinterClosure(day));
@@ -48,7 +53,7 @@ export function parseWillametteBackyard(html: string, now: Date): CountyStatus[]
     if (!prohibited) {
       const from = hours && parseLocalDateTime(`${day} ${hours[1]}`, PACIFIC);
       const to = hours && parseLocalDateTime(`${day} ${hours[2]}`, PACIFIC);
-      if (!hours || !from || !to || from >= to) throw new Error("Willamette: unrecognized backyard burning decision");
+      if (inWinterClosure(day) || !hours || !from || !to || from >= to) throw new Error("Willamette: unrecognized backyard burning decision");
       label = `Backyard burning limited to ${hours[1]}–${hours[2]} Pacific where locally allowed`;
     }
     const window = localDayWindow(day, PACIFIC);
@@ -56,7 +61,7 @@ export function parseWillametteBackyard(html: string, now: Date): CountyStatus[]
       rows.push({
         fips: county.fips, county: county.name, state: META.state, sourceId: META.id, scope: META.scope,
         scopeNote: "Special Open Burning Control Areas inside Willamette Valley Zone 604",
-        status: prohibited ? "ban" : "restricted", label,
+        status: prohibited ? "ban" : "restricted", label, ...(!prohibited && { openToday: true as const }),
         note: `The ${day} DEQ and ODF bulletin applies to backyard burning in the special control areas. Check your address and local fire district rules before burning.`,
         checked: now.toISOString(), since: day, expires: day, sourceUpdated: null, ...window,
         sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,

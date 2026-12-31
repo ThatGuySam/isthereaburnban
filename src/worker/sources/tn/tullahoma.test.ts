@@ -1,6 +1,7 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, spyOn, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
+import { evidenceInEffect } from "../../../shared/evidence";
 import { readFileSync } from "node:fs";
 import { parseTullahomaForm, parseTullahomaPermitPage, tnTullahomaDailyBurning, tullahomaRows } from "./tullahoma";
 
@@ -48,6 +49,34 @@ test("the city explicitly defines an absent embed as closed and unexpected pages
   const [row] = tullahomaRows(await parseTullahomaForm(available), captured);
   expect(row.status).toBe("restricted");
   expect(row.note).toContain("must be out by 4 p.m. Central");
+});
+
+test("Tullahoma limits a form-based opening to the city's verified conditions for leaf burning", async () => {
+  for (const [phrase, changed] of [
+    ["leaf burning in the city limits", "recreational fires"],
+    ["burning is allowed for the day and", "burning is suspended and"],
+    ["only burn natural, non-man made products", "burn any materials"],
+    ["3 cubic yards", "1 cubic yard"],
+    ["a water source close by", "a permit"],
+    ["stay with the fire", "check on the fire"],
+  ]) {
+    expect(page).toContain(phrase);
+    await expect(parseTullahomaPermitPage(page.replace(phrase, changed))).rejects.toThrow("permit page");
+  }
+  for (const markup of ["hidden", 'style="display: none;"', 'aria-hidden="true"']) {
+    const hidden = `<body><form ${markup} action="/forms/d/e/example/formResponse"><div role="heading" aria-level="1">Burn Permit</div></form></body>`;
+    await expect(parseTullahomaForm(hidden)).rejects.toThrow("missing active");
+  }
+  const later = +captured + 1_800_000;
+  for (const row of tullahomaRows("open", captured)) {
+    expect(row.note).toContain("leaf burning");
+    expect(row.note).toContain("3 cubic yards");
+    expect(row.note).toContain("water");
+    expect(evidenceInEffect({ ...row, sourceCheckFailed: true }, later)).toBe(false);
+  }
+  for (const row of tullahomaRows("weather-hold", captured)) {
+    expect(evidenceInEffect({ ...row, sourceCheckFailed: true }, later)).toBe(true);
+  }
 });
 
 test("Tullahoma's city page and closure fixture parse below SPEED_LIMIT_MS p95 thread CPU", async () => {

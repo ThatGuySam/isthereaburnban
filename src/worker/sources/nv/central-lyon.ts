@@ -25,17 +25,22 @@ export const nvCentralLyonBurnStatus = countyStatusBulletin({
   staleMs: 4 * 60 * 60_000,
   maxBytes: 160_000,
   async read(input, now) {
-    const { status, today } = await beforeYouBurnArea(input, area);
+    const { status, today, season } = await beforeYouBurnArea(input, area);
     if (status === "Call Local Agency" && /^Call Local Agency(?:\.|$)/.test(today)) return;
 
     const date = localClock(now, zone).date;
     const window = localDayWindow(date, zone);
-    if (status === "Open" && /^Open(?:\. Burn season through [A-Z][a-z]{2} \d{1,2})?$/.test(today)) {
+    if (status === "Open" && (today === "Open" || today === "Open. Burn season through May 25")) {
+      // The 2026–27 district notice opens at sunrise on Oct 31. A whole-day
+      // opening cannot cover that first morning or a later unverified season.
+      if (season !== "Oct 31 – May 25" || date <= "2026-10-31" || date > "2027-05-25") {
+        throw new Error("Central Lyon: opening outside the confirmed burn season");
+      }
       return {
         ...window,
-        status: "restricted",
+        status: "restricted", openToday: true,
         label: "Central Lyon residential debris burning open with permit",
-        note: "The published zone is open for the current local day. A district permit is required. Check your address and current conditions with Central Lyon Fire before burning.",
+        note: "Only residents of Silver Springs, Stagecoach, Mark Twain (Lyon County), Dayton, Mound House and Silver City can apply here. A district permit is required. Check your address and current conditions with Central Lyon Fire before burning.",
       };
     }
     if (status === "Closed" && /^Closed(?:\. Burn season opens [A-Z][a-z]{2} \d{1,2})?$/.test(today)) {

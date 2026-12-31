@@ -35,7 +35,7 @@ export function parse(json: ArcgisResponse, checked: string): CountyStatus[] {
 }
 
 /** BURNBAN.txt: UTF-16LE, header "82 Texas Burn Bans - 11/23/2026 10:52:12 AM", then one county name per line. */
-export function parseTxt(buf: ArrayBuffer, checked: string): CountyStatus[] {
+export function parseTxt(buf: ArrayBuffer, checked: string, lastSuccessfulAt?: string): CountyStatus[] {
   const text = new TextDecoder("utf-16le").decode(buf).replace(/^﻿/, "");
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const header = lines.shift() ?? "";
@@ -46,6 +46,10 @@ export function parseTxt(buf: ArrayBuffer, checked: string): CountyStatus[] {
   if (!sourceUpdated) throw new Error(invalidDate);
   const age = Date.parse(checked) - Date.parse(sourceUpdated);
   if (!Number.isFinite(age) || age < 0 || age >= MAX_BULLETIN_AGE_MS) throw new Error(invalidDate);
+  if (lastSuccessfulAt !== undefined && !(Date.parse(sourceUpdated) > Date.parse(lastSuccessfulAt))) {
+    throw new Error("TX txt: bulletin does not postdate the last successful check");
+  }
+  if (!lines.length) throw new Error("TX txt: empty ban list");
   const banned = new Set<string>();
   for (const name of lines) {
     const county = countyByName("TX", name);
@@ -55,10 +59,11 @@ export function parseTxt(buf: ArrayBuffer, checked: string): CountyStatus[] {
   }
   if (banned.size !== Number(m[1])) throw new Error(`TX txt: header says ${m[1]} bans, matched ${banned.size}`);
   const validUntil = new Date(Date.parse(sourceUpdated) + MAX_BULLETIN_AGE_MS).toISOString();
+  // Only the primary layer publishes an explicit Yes or No for each county.
   const rows = countiesInState("TX").map((c) => ({
     county: c,
-    status: banned.has(c.fips) ? ("ban" as const) : ("none" as const),
-    label: banned.has(c.fips) ? BAN_LABEL : "No county burn ban reported",
+    status: banned.has(c.fips) ? ("ban" as const) : ("unknown" as const),
+    label: banned.has(c.fips) ? BAN_LABEL : "County burn ban status unconfirmed",
     scopeNote: banned.has(c.fips) ? "Unincorporated areas" : undefined,
     sourceUpdated,
     validUntil,
@@ -71,7 +76,7 @@ export const tx: Adapter = {
   mode: "full",
   keepRowLinks: true,
   ...meta,
-  async fetch(now = new Date()) {
+  async fetch(now = new Date(), lastSuccessfulAt) {
     const checked = now.toISOString();
     try {
       return parse(await completeLayer(LAYER, FIELDS), checked);
@@ -79,7 +84,7 @@ export const tx: Adapter = {
       try {
         const reply = await fetchSource(TXT_URL, { headers: { accept: "text/plain" } });
         if (reply.notModified) throw new Error("unexpected 304");
-        return parseTxt(await reply.response.arrayBuffer(), checked);
+        return parseTxt(await reply.response.arrayBuffer(), checked, lastSuccessfulAt);
       } catch (fallback) {
         throw new Error(`TX ArcGIS failed (${String(err)}); text failed (${String(fallback)})`);
       }

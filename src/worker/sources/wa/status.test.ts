@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml } from "../lib/html";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { parseEcologyAir, waEcologyAir } from "./ecology-air";
 import { parseKingFireSafety, waKingFireSafety } from "./king-fire-safety";
@@ -45,6 +46,26 @@ test("Washington's real publisher reports show two scoped bans across six observ
   expect(counties["53077"]).toBeUndefined(); // No current report for Yakima.
   const stale = mergeSources(null, inputs, new Date("2026-11-25T06:23:20Z")).snapshot;
   expect(Object.values(stale.counties).every(({ status }) => status === "unknown")).toBe(true);
+});
+
+test("Puget Sound and King County withdraw their independent negatives on a failed check", async () => {
+  const later = new Date(+now + 3_600_000);
+  const first = await Promise.all(fixtures.slice(1).map(async ([source, parse]) => ({
+    source, checked, rows: await parse(), staleMs: source.staleMs,
+  })));
+  const { snapshot } = mergeSources(null, first, now);
+  for (const { source } of first) {
+    const reports = first.map(item => item.source === source ? {
+      ...item, checked: later.toISOString(), lastGood: checked, failedSince: later.toISOString(), error: "unreadable",
+    } : item);
+    const view = mergeSources(snapshot, reports, later).snapshot;
+    const answer = statusFor(view, "53033", +later);
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders.map(row => row.sourceId)).toEqual(first.filter(item => item.source !== source).map(item => item.source.id));
+  }
+  const stale = statusFor(snapshot, "53033", +now + 86_400_001);
+  expect(stale.orders ?? []).toHaveLength(0);
+  expect(stale.note ?? "").not.toContain("reports no active");
 });
 
 test("Ecology uses its stage markers and checks the issuer's effective window", async () => {
@@ -101,6 +122,16 @@ test("Puget Sound rejects a missing or duplicate zone and unrecognized or confli
   await expect(parsePugetSound(puget.replace(">Kitsap<", ">King<"), now)).rejects.toThrow("duplicate");
   await expect(parsePugetSound(puget.replace("status-text no-ban", "status-text stage-three"), now)).rejects.toThrow("code");
   await expect(parsePugetSound(puget.replace("status-text no-ban", "status-text burn-ban-stage-one"), now)).rejects.toThrow("text");
+});
+
+test("King requires one decision and the restriction warning before reporting a lift", async () => {
+  for (const changed of [
+    king.replace("Some restrictions still apply", "Stage 2 Fire Safety Burn Ban"),
+    king.replace("Some restrictions still apply", ""),
+    king + "<p>No outdoor fires until further notice.</p>",
+    king.replace("No Fire Safety", "Stage 1 Fire Safety") + "<p>Stage 2 Fire Safety Burn Ban</p>",
+  ]) await expect(parseKing(changed)).rejects.toThrow("unrecognized");
+  expect((await parseKing())[0].note).toContain("Standing outdoor burning rules still apply");
 });
 
 test("King only reads the current fire-safety block and distinguishes the two stages", async () => {

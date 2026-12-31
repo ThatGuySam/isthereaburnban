@@ -21,7 +21,7 @@ export const MT_DEQ_WINTER = {
   rule: {
     label: "DEQ approval required for winter open burning",
     scopeNote: "Minor open burning under Montana DEQ's winter air-quality program, outside Missoula, Cascade, Yellowstone and Flathead counties and tribal lands",
-    note: "From December 1 through February 28, Montana DEQ requires a local burn permit, a winter burn request submitted by 4 p.m. the day before, and DEQ approval before you burn. This is an air-quality requirement, not a fire ban. Check local fire restrictions separately.",
+    note: "December 1 through February 28, get a local burn permit and Montana DEQ approval before burning. For weekend burns, submit the request on Friday before 3 p.m. For other burns, submit by 4 p.m. the day before. This is an air-quality requirement, not a fire ban. Check local restrictions separately.",
     seasons: [["12-01", "02-28"]],
   },
   // The whole "Winter Open Burning" panel: dates, the four steps and the four-county exception.

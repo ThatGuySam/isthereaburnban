@@ -1,6 +1,25 @@
 // @ts-nocheck -- Bun test globals
 import { test, expect } from "bun:test";
+import { statusFor } from "../../lookup";
+import { mergeSources } from "../merge";
 import { miLocalRules } from "./local-rules";
+
+test("the Ottawa County answer keeps Spring Lake Township's no-burning buffer on an eligible Saturday", async () => {
+  const { source, parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-spring-lake-brush-burning");
+  const page = await Bun.file(new URL("./fixtures/local/" + fixture, import.meta.url)).text();
+  const now = new Date("2027-03-20T17:00Z");
+  const rows = await parse(new Response(page), now);
+  const { snapshot } = mergeSources(null, [{ source, rows, checked: now.toISOString() }], now);
+  const answer = statusFor(snapshot, "26139", +now);
+  expect(answer).toMatchObject({ status: "restricted", scopeNote: "Spring Lake Township" });
+  expect(answer.note).toContain("No burning is allowed within 1,400 feet of the City of Ferrysburg or the Village of Spring Lake");
+  expect(answer.note).toContain("third Saturday of March, May, July, September and November");
+  expect(answer.note).toContain("calendar year");
+  expect(answer.note).toContain("Leaf burning is prohibited");
+  for (const changed of [page.replace("1400 feet", "2000 feet"), "", "<p>Temporarily unavailable</p>"]) {
+    await expect(parse(new Response(changed), now)).rejects.toThrow();
+  }
+});
 
 test("Spring Lake survives a reissued editor UUID but still requires the full reviewed text", async () => {
   const { parse, fixture } = miLocalRules.find(({ source }) => source.id === "mi-spring-lake-brush-burning");

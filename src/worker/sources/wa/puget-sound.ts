@@ -61,10 +61,11 @@ export async function parsePugetSound(input: Response | string, now: Date): Prom
       state: META.state, sourceId: META.id, scope: META.scope, county: county.name, fips: county.fips, scopeNote,
       sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
       status: stage ? "ban" : "unknown",
+      ...(stage === null && { openToday: true as const }),
       label: stage ? `Stage ${stage} air quality burn ban` : "No current Puget Sound air quality ban",
       note: stage
         ? "Outdoor burning is prohibited in this air-quality area. Check the agency for wood heating restrictions and exceptions."
-        : "The air agency reports no active air quality burn ban in this area. Check local fire safety rules before burning.",
+        : "Check the current air-quality order for your area and local fire safety rules before burning.",
       checked, since: null, expires: null, sourceUpdated: null,
     });
   }

@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { miPermits, parseMichiganPermits } from "./permits";
 
@@ -26,6 +27,22 @@ test("the DNR map reports scoped permit conditions for 49 counties", () => {
     status: "unknown", note: expect.stringContaining("permits available"),
   });
   expect(counties["26099"]).toBeUndefined(); // Gray: local issuer.
+});
+
+test("a failed or expired permit map leaves no current availability claim", () => {
+  const rows = parseMichiganPermits(JSON.parse(fixture), captured);
+  const snapshot = merge(rows);
+  const later = new Date(+captured + 3_600_000);
+  const failed = { source: miPermits, rows, checked: later.toISOString(), lastGood: captured.toISOString(),
+    failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  expect(statusFor(snapshot, "26083", +captured).orders[0].label).toContain("permits available");
+  expect(statusFor(view, "26103", +later).status).toBe("restricted");
+  for (const answer of [statusFor(view, "26083", +later), statusFor(snapshot, "26083", Date.parse("2026-11-24T07:00:04Z"))]) {
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders ?? []).toHaveLength(0);
+    expect(answer.note ?? "").not.toContain("The DNR map shows debris-burning permits available");
+  }
 });
 
 test("brown suspends open debris burning across a county without reporting a general burn ban", () => {

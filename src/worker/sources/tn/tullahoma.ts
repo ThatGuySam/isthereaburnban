@@ -12,11 +12,26 @@ const META = {
   sourceName: "Tullahoma Fire Department", sourceUrl: PAGE, officialUrl: PAGE,
 } as const;
 const PAGE_RULE = "If you do not see a form displayed on this page, burning is not allowed for the day.";
+const PERMIT_CONDITIONS = [
+  "whether leaf burning in the city limits is permissible.",
+  "If you see a form displayed on this page, burning is allowed for the day and you may fill out the form to obtain a burn permit.",
+  "You may only burn natural, non-man made products",
+  "You may not burn more than 3 cubic yards at a time without prior inspection and approval from Fire Department personnel",
+  "You must have a water source close by",
+  "You must stay with the fire while it is burning",
+  "You may not begin burning until 9 am",
+  "Your fire must be completely extinguished by 4 pm",
+];
 const CLOSED_MESSAGE = "The City of Tullahoma is not accepting burn permit requests at this time due to weather conditions that make open burning unsafe.";
 const COUNTY_AREAS = [
   { fips: "47031", county: "Coffee County" },
   { fips: "47051", county: "Franklin County" },
 ];
+
+function hidden(element: { hasAttribute(key: string): boolean; getAttribute(key: string): string | null }) {
+  return element.hasAttribute("hidden") || element.getAttribute("aria-hidden") === "true" ||
+    /display\s*:\s*none|visibility\s*:\s*hidden/i.test(element.getAttribute("style") ?? "");
+}
 
 export async function parseTullahomaPermitPage(input: Response | string): Promise<"embed" | "closed"> {
   let panels = 0;
@@ -34,7 +49,7 @@ export async function parseTullahomaPermitPage(input: Response | string): Promis
     })
     .on("#post iframe", {
       element(element) {
-        if (element.hasAttribute("hidden") || /display\s*:\s*none/i.test(element.getAttribute("style") ?? "")) {
+        if (hidden(element)) {
           throw new Error("Tullahoma: permit embed visibility changed");
         }
         frames.push(element.getAttribute("src"));
@@ -43,8 +58,8 @@ export async function parseTullahomaPermitPage(input: Response | string): Promis
   const response = rewriter.transform(typeof input === "string" ? new Response(input) : input);
   await response.body?.pipeTo(new WritableStream({ write() {} }));
   const overview = cleanText(decodeEntities(text));
-  if (panels !== 1 || completePanels !== 1 || !overview.includes(PAGE_RULE) || !overview.includes("You may not begin burning until 9 am") ||
-      !overview.includes("Your fire must be completely extinguished by 4 pm") ||
+  if (panels !== 1 || completePanels !== 1 || !overview.includes(PAGE_RULE) ||
+      !PERMIT_CONDITIONS.every((phrase) => overview.includes(phrase)) ||
       frames.length > 1 || (frames.length && frames[0] !== FORM)) {
     throw new Error("Tullahoma: unrecognized permit page or embedded form");
   }
@@ -65,6 +80,7 @@ export async function parseTullahomaForm(input: Response | string): Promise<"ope
   let requestForms = 0;
   const rewriter = new HTMLRewriter().on("form[action]", {
     element(element) {
+      if (hidden(element)) return;
       const action = new URL(element.getAttribute("action") ?? "", FORM);
       if (action.origin === "https://docs.google.com" && /^\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?[\w-]+\/formResponse$/.test(action.pathname)) {
         requestForms++;
@@ -79,7 +95,7 @@ export async function parseTullahomaForm(input: Response | string): Promise<"ope
 export function tullahomaRows(decision: "open" | "closed" | "weather-hold", now: Date): CountyStatus[] {
   const { date } = localClock(now, ZONE);
   const note = {
-    open: "The city displays a permit request form. Eligible burns require a permit, may start at 9 a.m. Central and must be out by 4 p.m. Central.",
+    open: "City leaf burning requires a permit. Start no earlier than 9 a.m. Central. Fires must be out by 4 p.m. Central. Burn only natural materials, stay with the fire and keep water nearby. More than 3 cubic yards at once requires prior Fire Department inspection and approval.",
     closed: "The fire department omitted the daily form, which its permit page identifies as a no-burn day for covered fires.",
     "weather-hold": "The city's permit form says it has stopped accepting burn permit requests because weather makes open burning unsafe.",
   }[decision];
@@ -87,6 +103,7 @@ export function tullahomaRows(decision: "open" | "closed" | "weather-hold", now:
   return COUNTY_AREAS.map((county) => ({
     ...localDayWindow(date, ZONE), ...county, state: META.state, scope: META.scope,
     scopeNote: "Residential burning under the City of Tullahoma permit program", status: "restricted",
+    ...(decision === "open" && { openToday: true as const }),
     label, note, checked: now.toISOString(), sourceUpdated: null, since: date, expires: date,
     sourceId: META.id, sourceName: META.sourceName, sourceUrl: PAGE, officialUrl: PAGE,
   }));

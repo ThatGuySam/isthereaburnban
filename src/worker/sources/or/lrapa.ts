@@ -118,16 +118,18 @@ export async function parseLrapaOutdoor(html: string, now: Date): Promise<County
     const prohibited = level === "Prohibited";
     const start = row.BackyardBurnAdvisoryTimeStart;
     const stop = row.BackyardBurnAdvisoryTimeStop;
+    const message = htmlText(row.BackyardBurnAdvisoryMessage ?? "").replace(/\.$/, "");
     if (prohibited ? row.BYBAdvisoryDisplay !== "Prohibited" :
-      !row.BYBAdvisoryDisplay.startsWith("Allowed ") || !start || !stop || start >= stop) {
+      !start || !stop || start >= stop || row.BYBAdvisoryDisplay !== `Allowed ${burnHour(start)} - ${burnHour(stop)}` ||
+      (message && message !== "Always remain with fire till fully extinguished")) {
       throw new Error("LRAPA: conflicting yard-debris decision or hours");
     }
     const label = prohibited ? "Yard debris burning prohibited" :
       `Yard debris burning limited to ${burnHour(start)}–${burnHour(stop)} Pacific`;
-    const message = htmlText(row.BackyardBurnAdvisoryMessage ?? "").replace(/\.$/, "");
     return {
       fips: "41039", county: "Lane County", state: outdoor.state, sourceId: outdoor.id, scope: outdoor.scope,
-      status: prohibited ? "ban" : "restricted", scopeNote: `${area[1]}, residential woody yard debris`, label,
+      status: prohibited ? "ban" : "restricted", ...(!prohibited && { openToday: true as const }),
+      scopeNote: `${area[1]}, residential woody yard debris`, label,
       note: `LRAPA's ${day} decision applies to residential woody yard debris. ${message ? `${message}. ` : ""}Check the local fire district for permits and other restrictions.`,
       since: day, expires: day, ...stamp, sourceName: outdoor.sourceName, sourceUrl: outdoor.sourceUrl, officialUrl: outdoor.officialUrl,
     };

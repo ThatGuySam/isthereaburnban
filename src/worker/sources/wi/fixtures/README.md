@@ -22,6 +22,11 @@ publisher's selected content. PDF fixtures are the original public documents
 because verification compares their byte hashes. These snapshots are used
 to verify local rules and their geographic boundaries.
 
+The [Adams County § 306-19](https://ecode360.com/36178521#36178582) excerpt in
+`local/adams-recycling-rule.html` was updated December 13, 2026 in `f3c2656`.
+The December 29 archive check used C(1)–(3) for materials, property types,
+approval and exceptions. The saved section does not contain the § 306-7 roster.
+
 ## Official notice feeds
 
 - `clinton-orders.json` was captured at about 06:14 UTC on November 25 from the [Town of Clinton WordPress search](https://tn.clinton.wi.gov/wp-json/wp/v2/posts?search=burn+ban&per_page=100&_fields=id%2Cdate_gmt%2Ctitle%2Clink%2Ccontent). It includes the countywide March 1 and March 17, 2024 notices, and both matching cancellations.

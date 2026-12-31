@@ -45,7 +45,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://custercounty-co.gov/wp-content/uploads/2026/02/Custer-County-Colorado-Open-Burn-Management-Plan-2020.pdf",
     officialUrl: "https://custercounty-co.gov/departments/emergency-management/fire-information/",
     label: "Permit required for covered open burning",
-    note: "The county open burn plan requires covered burns to complete the Wet Mountain Fire Protection District permit process. Separate state permits may also apply.",
+    note: "No open burns, including agricultural burns, on days with High, Very High or Extreme fire danger or a Red Flag Warning. Complete the Wet Mountain Fire Protection District permit process. Burns covered by the state definition require a separate state permit from CDPHE. Stay more than 50 feet from structures and other combustibles. Contact FRECOM dispatch on burn day before ignition. Monitor the burn continuously and plan to put it out by sunset.",
     review: { kind: "pdf", digest: "5e28f086caf143ed0118d28ff6c43b3595e80ce71a66d67d1f84d74b34ccebd0" },
   },
   {
@@ -73,7 +73,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.timberlinefire.com/files/d0eeab8e8/OpenBurnRegulations.pdf",
     officialUrl: "https://www.timberlinefire.com/gilpin-county",
     label: "Non-exempt burning requires a permit",
-    note: "The sheriff’s open-burning rules require permits for non-exempt private-land burns. Slash-pile permits also require snow cover and other safeguards.",
+    note: "Non-exempt private-land burns require a Gilpin County sheriff’s permit. Slash piles require at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Start after sunrise and fully extinguish before sunset. Notify dispatch at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. Holidays and holiday weekends need prior authorization.",
     review: { kind: "pdf", digest: "04fb81a58756bf70df55d12dd62158501810ec4264c7810aa8f1621d1d463902" },
   },
   {
@@ -119,7 +119,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://apps.mesacounty.us/BurnPermits/",
     scope: "county",
     label: "Residential open burning requires a seasonal permit",
-    note: "Mesa County requires seasonal permits for residential open burning. The regulation sets spring and fall seasons. Check Public Health for the permitted dates, exemptions and air-quality holds.",
+    note: "Mesa County requires a residential permit. Seasons run March 1–May 31 and September 1–October 30. On parcels under one acre, only irrigation ditch and lateral maintenance may qualify, with a separate limited permit. Start at least one hour after sunrise and fully extinguish at least one hour before sunset. No stumps, leaf or grass clipping piles, or vegetation over one inch in diameter. Check setbacks and daily limits. Local air pollution emergencies and weather or fire safety alerts invalidate permits while in effect.",
     review: { kind: "pdf", digest: "3e12b0c4820284fd646cfcdc9790a70f3fefd74f9aabe010aebf138ea7cef3e5" },
   },
   {
@@ -237,7 +237,7 @@ const rules: readonly Rule[] = [
     stack: "Revize / permit PDF", scopeNote: "City of Ouray",
     sourceUrl: "https://cms5.revize.com/revize/cityofourayco/Burn%20Permit%202013.pdf",
     label: "City permit required for each covered burn",
-    note: "The city’s permit lists October through June and 7 a.m. to 7 p.m. as the authorized months and hours for covered burning. It also requires advance notice to neighbors and the fire department.",
+    note: "Get a state permit before applying for a separate city permit for each burn. Burn only from October through June, starting no earlier than 7 a.m. Fires must be out by 7 p.m. Notify adjacent property owners and the fire department first. Keep at least 20 feet from buildings and other flammables, attend the fire and keep firefighting equipment ready.",
     review: { kind: "pdf", digest: "4eb46f0971dc70d6f0de66a4a4655c8a4e6dba137c1d1b80fb28a7fd5ac75ca7" },
   },
   {

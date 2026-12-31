@@ -14,7 +14,7 @@ const META = {
 
 const WIDGET = ".dark-box > .widget-box-right";
 const DATE_AND_DETAIL = /^([A-Za-z]+ \d{1,2}, \d{4})(?:\s+(.+))?$/;
-const TIME = /^(\d{1,2}:\d{2} [ap]\.m\.) (?:to|[-–]) (\d{1,2}:\d{2} [ap]\.m\.)(?:\s|$)/i;
+const PERMITTED_DETAIL = /^(\d{1,2}:\d{2} [ap]\.m\.) (?:to|[-–]) (\d{1,2}:\d{2} [ap]\.m\.) (?:(Use caution due to windy conditions\.) )?A valid permit is required\.$/i;
 
 export async function parseHamiltonBurnDecision(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const rows = await extractHtmlGrid(input, {
@@ -33,19 +33,20 @@ export async function parseHamiltonBurnDecision(input: Response | string, now: D
 
   let note = "The Air Pollution Control Bureau posted a no-burn day for its open-burning permit program. Separate rules apply to recreational fires.";
   if (flag === "Yes") {
-    const hours = TIME.exec(match[2] ?? "");
+    const hours = PERMITTED_DETAIL.exec(match[2] ?? "");
     const start = hours && parseLocalDateTime(`${date} ${hours[1]}`, ZONE);
     const end = hours && parseLocalDateTime(`${date} ${hours[2]}`, ZONE);
-    if (!hours || !start || !end || end <= start || !/\bA valid permit is required\./i.test(detail)) {
+    if (!hours || !start || !end || end <= start) {
       throw new Error("Hamilton APCB: expected permitted burn hours and a permit requirement");
     }
-    note = `Approved burns require a valid permit and may run only from ${hours[1]} to ${hours[2]} Eastern. Check the Bureau’s bulletin for conditions and contact the local fire department before burning.`;
+    note = `Approved burns require a valid permit and may run only from ${hours[1]} to ${hours[2]} Eastern. ${hours[3] ? `${hours[3]} ` : ""}Check the Bureau’s bulletin for conditions and contact the local fire department before burning.`;
   }
 
   return [{
     ...localDayWindow(date, ZONE), fips: "47065", county: "Hamilton County", state: META.state,
     scope: META.scope, scopeNote: "Open burning covered by the Hamilton County air bureau’s permit program",
     status: "restricted", label: flag === "Yes" ? "Hamilton County permit and daily burn hours" : "Hamilton County no-burn day",
+    ...(flag === "Yes" && { openToday: true as const }),
     note, checked: now.toISOString(), sourceUpdated: null, since: date, expires: date,
     sourceId: META.id, sourceName: META.sourceName, sourceUrl: URL, officialUrl: URL,
   }];

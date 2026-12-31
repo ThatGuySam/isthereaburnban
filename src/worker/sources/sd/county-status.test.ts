@@ -2,6 +2,8 @@
 import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { statusFor } from "../../lookup";
+import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { davisonBurnStatus, sdCountyBulletins, spinkBurnStatus, sullyBurnStatus, yanktonBurnStatus } from "./county-status";
 
@@ -67,6 +69,39 @@ test("Davison ignores the illustrative ban language outside the current bulletin
   expect(await decide(fixture.replace(/Davison County is not currently in a burn ban\.[^<]+/, "Davison County is currently under a burn ban.")))
     .toMatchObject([{ status: "ban" }]);
   await expect(decide(fixture.replace('"id":114', '"id":117'))).rejects.toThrow("Invalid public WordPress page");
+});
+
+test("an old Davison or Spink message cannot clear a newer restriction in the same bulletin", async () => {
+  const davison = fixtures[davisonBurnStatus.source.id];
+  const spink = fixtures[spinkBurnStatus.source.id];
+  const warning = "Open burning is now prohibited throughout the county.";
+  const edits = [
+    [davisonBurnStatus, davison.replace("to let them know.", "to let them know. " + warning)],
+    [davisonBurnStatus, davison.replace("To see how a burn ban", warning + "</p><p>To see how a burn ban")],
+    [spinkBurnStatus, spink.replace("9/22/26...", "9/22/26... " + warning + "...")],
+    [spinkBurnStatus, "<h1>Site unavailable</h1>"],
+  ] as const;
+  for (const [{ source, parse }, changed] of edits) {
+    const rows = await parse(new Response(changed), captured);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: captured.toISOString() }], captured);
+    expect(statusFor(snapshot, rows[0].fips, +captured).status).toBe("unknown");
+  }
+  await expect(davisonBurnStatus.parse(new Response("{}"), captured)).rejects.toThrow("Invalid public WordPress page");
+});
+
+test("a stale county bulletin cannot give an all-clear", async () => {
+  for (const { source, parse } of [davisonBurnStatus, spinkBurnStatus, yanktonBurnStatus]) {
+    const rows = await parse(new Response(fixtures[source.id]), captured);
+    const { snapshot } = mergeSources(null, [{ source, rows, checked: captured.toISOString() }], captured);
+    expect(statusFor(snapshot, rows[0].fips, +captured).status).toBe("none");
+    expect(statusFor(snapshot, rows[0].fips, +captured + 10 * 3_600_000).status).toBe("unknown");
+    const later = new Date(+captured + 900_000);
+    const failed = { source, rows, checked: later.toISOString(), lastGood: captured.toISOString(),
+      failedSince: later.toISOString(), error: "unreadable" };
+    const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, rows[0].fips, +later);
+    expect(result.status).toBe("unknown");
+    expect(result.note ?? "").not.toMatch(/lift|no current ban|is allowed/i);
+  }
 });
 
 test("Sully preserves the partial scope during an emergency and never converts a missing banner to an all-clear", async () => {

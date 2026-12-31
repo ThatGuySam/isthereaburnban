@@ -59,11 +59,9 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://sfmd.az.gov/fire-prevention/burn-permits/",
     scopeNote: "Superstition Fire & Medical District in Pinal County",
     label: "Permit required for covered plant-material burning",
-    note: "The district directs residents to Pinal County Air Quality for permits to dispose of plant material from their property during limited daytime hours. Separate seasonal and emergency restrictions can apply.",
-    review: {
-      kind: "html", selector: ".post-entry-2271 .avia_textblock > p#isPasted",
-      startsWith: "Open burning permits are issued", digest: "c027b50cfd46e8c0df21160337b8dbf65f163d1342352802d4214e6f3f53f0d5",
-    },
+    note: "Superstition Fire & Medical District says the Area A prohibition on open outdoor fires applies throughout the district May 1–September 30. For covered plant material from your own property, a Pinal County Air Quality permit covers only limited daytime hours. Do not burn household trash. Check emergency restrictions before burning.",
+    review: { kind: "html", selector: ".post-entry-2271", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "2a01bbc219e660ff6cc52041353ed20ccf80d2b2fe18fb26f4e8e3fb1291cd44" },
   },
   {
     id: "douglas-open-burn-permits", county: "Cochise", stack: "CivicPlus / HTML",
@@ -71,7 +69,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.douglasaz.gov/231/Burn-Permits",
     scopeNote: "City of Douglas",
     label: "City permit required for covered open burning",
-    note: "Douglas requires a permit for covered burning. The fire department suspends permitted burning in unsafe conditions, including high wind, burn bans and poor air quality.",
+    note: "Douglas requires a permit for covered burning and a fire department site evaluation before the burn. Use natural materials only. Keep open piles at least 50 feet from structures and contained burns at least 15 feet away. Avoid overhead utilities and neighboring property. Attend the fire with water and tools ready. Do not burn in high wind, high fire danger, poor air quality, a ban or other unsafe conditions.",
     review: {
       kind: "html", selector: "#divEditoraf76e994-ef0a-4cc5-bb54-6d22aff7c812 .fr-view",
       startsWith: "Conditions", digest: "8563bd6e322ba4922b7675bd084e1bded0b96862cfeac7f48dc00597cd11b2bd",
@@ -206,7 +204,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://deserthillsfire.com/Site_DHFD/Contact_us__files/Burn%20Permit.pdf",
     scopeNote: "Desert Hills Fire Department jurisdiction in Mohave County",
     label: "District validation required for the permitted burn day",
-    note: "The department requires a permit validated for the specific burn day and a call at the start and end. The permit lists allowed hours and materials. Ask the department for current seasonal dates.",
+    note: "Desert Hills must validate the permit for that day. Hours are 8 a.m. to 3 p.m. Call the department at the start and end. Burn only approved material, one pile at a time, with low wind, constant supervision and pressurized water. Keep open and barrel burns 50 feet from structures and large vegetation, mechanical burners 4 feet away. Seasonal restrictions begin May 1. The form gives an invalid September date, so confirm the end date with the department.",
     review: { kind: "pdf", digest: "9a6ac6f78e7fb1839597ade363051eb33f8624098fdc380580d03e15ddaef34a" },
   },
 ];

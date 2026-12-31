@@ -2,6 +2,7 @@
 import { expect, spyOn, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
+import { evidenceInEffect } from "../../../shared/evidence";
 import { countiesInState } from "../../counties";
 import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
@@ -109,6 +110,22 @@ test("Hamilton's dated air bureau bulletin applies to permitted open burning", a
   await expect(parseHamiltonBurnDecision(hamilton.replace('class="widget-text-b2">Yes', 'class="widget-text-b2">Maybe'), captured)).rejects.toThrow("daily burning widget");
   await expect(parseHamiltonBurnDecision(hamilton + hamilton, captured)).rejects.toThrow("daily burning widget");
   expect(tnHamiltonDailyBurning.mode).toBe("positive-only");
+});
+
+test("Hamilton preserves the wind warning and drops an opening when the bulletin becomes unreadable", async () => {
+  const [row] = await parseHamiltonBurnDecision(hamilton, captured);
+  expect(row.note).toContain("Use caution due to windy conditions.");
+  const [closed] = await parseHamiltonBurnDecision(hamilton.replace('class="widget-text-b2">Yes', 'class="widget-text-b2">No'), captured);
+  const later = +captured + 3_600_000;
+  expect(evidenceInEffect({ ...row, sourceCheckFailed: true }, later)).toBe(false);
+  expect(evidenceInEffect({ ...closed, sourceCheckFailed: true }, later)).toBe(true);
+  const calm = hamilton.replace("Use caution due to windy conditions.", "");
+  expect((await parseHamiltonBurnDecision(calm, captured))[0].note).not.toContain("windy");
+  for (const page of [
+    hamilton.replace("Use caution due to windy conditions.", "Burning suspended due to wind."),
+    hamilton.replace("A valid permit is required.", "A valid permit is required. No burning after noon."),
+    hamilton.replace("3:30 p.m.", "8:30 a.m."),
+  ]) await expect(parseHamiltonBurnDecision(page, captured)).rejects.toThrow("permitted burn hours");
 });
 
 test("the Tennessee merge reports scoped restrictions and keeps uncovered countywide status unknown", async () => {

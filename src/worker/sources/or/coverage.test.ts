@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { orLrapaHeating, orLrapaOutdoor, parseLrapaHeating, parseLrapaOutdoor } from "./lrapa";
 import { orOdfPublicUse, parseOdfPublicUse } from "./odf";
@@ -31,6 +32,35 @@ test("LRAPA maps the seven published outdoor areas without using the calculated 
   });
   expect(rows.find(({ scopeNote }) => scopeNote.startsWith("Eugene city limits"))?.status).toBe("ban");
   expect(rows.find(({ scopeNote }) => scopeNote.startsWith("Eugene urban growth boundary"))?.note).toContain("Closed till March 1st");
+});
+
+test("a failed air district check withdraws burn windows, including tomorrow's, without losing prohibitions", async () => {
+  const lane = new Date("2026-11-24T19:00Z");
+  const saturday = new Date("2026-11-21T17:00Z");
+  for (const [source, rows, now, fips, bans] of [
+    [orLrapaOutdoor, await parseLrapaOutdoor(outdoor, lane), lane, "41039", 5],
+    [orWillametteBackyard, parseWillametteBackyard(weekend, saturday), saturday, "41003", 1],
+  ]) {
+    const later = new Date(+now + 3_600_000);
+    const first = { source, rows, checked: now.toISOString() };
+    const { snapshot } = mergeSources(null, [first], now);
+    expect(statusFor(snapshot, fips, +now).orders.some(row => row.status === "restricted")).toBe(true);
+    const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+    const view = statusFor(mergeSources(snapshot, [failed], later).snapshot, fips, +later);
+    expect(view.orders).toHaveLength(bans);
+    expect(view.orders.every(row => row.status === "ban")).toBe(true);
+  }
+});
+
+test("LRAPA will not report more hours than the display or override a closure note", async () => {
+  for (const changed of [
+    outdoor.replace("Allowed 10 AM - 4 PM", "Allowed 10 AM - 1 PM"),
+    outdoor.replace("Allowed 10 AM - 4 PM", "Allowed only after district approval"),
+    outdoor.replace("Always remain with fire till fully extinguished", "Closed till March 1st"),
+    outdoor.replace('"16:00:00"', '"17:00:00"'),
+  ]) {
+    await expect(parseLrapaOutdoor(changed, captured)).rejects.toThrow("conflicting");
+  }
 });
 
 test("LRAPA rejects stale, unissued, contradictory or geographically changed outdoor decisions", async () => {
@@ -86,6 +116,20 @@ test("Willamette reads discrete backyard decisions and keeps agricultural guidan
   const changes = valley.replace("agricultural burning is not recommended", "agricultural burning is not allowed")
     .replace("backyard burning is not allowed", "backyard burning is pending");
   expect(() => parseWillametteBackyard(changes, captured)).toThrow("unrecognized backyard burning");
+});
+
+test("Willamette rejects contradictory openings and requires a matching weekday", () => {
+  const sunday = new Date("2026-11-22T20:00:00Z");
+  const heading = "Sunday, November 22nd, 2026";
+  const conflict = weekend.replace("</pre>", "➤ Backyard burning inside special control areas: Based on air quality considerations backyard burning is not allowed.</pre>");
+  expect(() => parseWillametteBackyard(conflict, sunday)).toThrow();
+  expect(() => parseWillametteBackyard(weekend + valley, sunday)).toThrow();
+  expect(() => parseWillametteBackyard(weekend.replace(heading, "Monday, November 22nd, 2026"), sunday)).toThrow();
+  const at = (date: string, day: string) =>
+    parseWillametteBackyard(weekend.replace(heading, day), new Date(`${date}T20:00:00Z`));
+  expect(() => at("2027-01-01", "Friday, January 1st, 2027")).toThrow();
+  expect(() => at("2027-02-01", "Monday, February 1st, 2027")).toThrow();
+  expect(at("2027-03-01", "Monday, March 1st, 2027")[0].label).toContain("12:00 p.m.–2:30 p.m.");
 });
 
 test("Willamette reads the winter closure sentence as a ban only inside the dates it names", () => {

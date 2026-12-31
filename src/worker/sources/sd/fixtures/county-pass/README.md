@@ -2,6 +2,8 @@
 
 The worker uses the same request URLs listed below. Times are UTC on November 26, 2026. HTML excerpts retain the selected DOM or literal marquee, with surrounding navigation and scripts removed as needed. PDF fixtures retain the original bytes. The two HEAD fixtures retain only the content type and strong ETag of the reviewed PDF edition.
 
+The December 29 review replayed the archived Davison bulletin and Spink marquee. The additional restrictions and missing notices in the regression tests are simulated. Davison's explanation of what happens when a ban is enacted follows the current notice. Spink repeats the same cancellation alongside an unrelated sandbag message.
+
 | Fixture | Captured at | Publisher request |
 | --- | --- | --- |
 | `davison.json` | 05:49:15 | [WordPress REST page 114](https://www.davisoncounty.org/wp-json/wp/v2/pages/114?_fields=id%2Cstatus%2Clink%2Cmodified_gmt%2Ccontent) |

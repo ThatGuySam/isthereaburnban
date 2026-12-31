@@ -7,7 +7,7 @@ import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-// After the newest capture (city rules, December 27).
+// After the newest capture (Altoona, December 30).
 const now = new Date("2026-12-30T21:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {

@@ -20,10 +20,13 @@ export function parseKingFireSafety({ blocks }: HtmlParts, now: Date): CountySta
       !blocks.some(({ tag, text }) => tag === "p" && /Fire Safety Burn Bans for unincorporated King County\b/i.test(text))) {
     throw new Error("King County: missing current status or jurisdiction");
   }
-  const [first] = blockAfterHeading(blocks, heading);
-  const clear = first?.tag === "p" && first.text === "No Fire Safety Burn Ban";
+  const [first, warning, ...rest] = blockAfterHeading(blocks, heading);
+  const clear = first?.tag === "p" && first.text === "No Fire Safety Burn Ban" &&
+    warning?.tag === "p" && warning.text === "Some restrictions still apply" && !rest.length;
   const stage = first?.tag === "p" && /^Stage (1|2) Fire Safety Burn Ban$/i.exec(first.text)?.[1];
-  if (!clear && !stage) throw new Error("King County: unrecognized fire safety status");
+  if ((!clear && !stage) || [warning, ...rest].some(block => /^(?:No|Stage \d+) Fire Safety Burn Ban/i.test(block?.text ?? ""))) {
+    throw new Error("King County: unrecognized or conflicting fire safety status");
+  }
 
   const county = countyByName("WA", "King");
   if (!county) throw new Error("King County is missing from the county list");
@@ -32,12 +35,13 @@ export function parseKingFireSafety({ blocks }: HtmlParts, now: Date): CountySta
     sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: URL,
     scopeNote: "Fire safety in unincorporated King County",
     status: stage === "2" ? "ban" : stage === "1" ? "restricted" : "unknown",
+    ...(clear && { openToday: true as const }),
     label: stage ? `Stage ${stage} fire safety burn ban` : "No current King County fire safety ban",
     note: stage === "2"
       ? "The fire marshal prohibits outdoor fires in unincorporated King County, with exceptions for certain cooking and heating devices."
       : stage === "1"
         ? "Debris and land-clearing burning are prohibited in unincorporated King County. Qualifying recreational fires have separate rules."
-        : "The fire marshal reports no active fire safety burn ban in unincorporated King County. Standing outdoor burning rules still apply.",
+        : "Check the fire marshal’s current status for unincorporated King County. Standing outdoor burning rules still apply.",
     checked: now.toISOString(), since: null, expires: null, sourceUpdated: null,
   }];
 }

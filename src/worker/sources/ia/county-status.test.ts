@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { ia, parse as parseState } from "../../adapters/ia";
+import { statusFor } from "../../lookup";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
@@ -81,6 +82,41 @@ test("Pottawattamie explicitly distinguishes countywide and partial coverage", a
   expect((await pottawattamie.parse(active, now))[0].status).toBe("ban");
   expect((await pottawattamie.parse(active.replace("throughout Pottawattamie County", "for the Walnut Fire District"), now))[0].status).toBe("unknown");
   await expect(pottawattamie.parse(html + html, now)).rejects.toThrow("panel");
+});
+
+const warning = "Open burning is now prohibited throughout the county.";
+const competing = [
+  [cedar, evidence.get(cedar).replace("<p>IOWA CODE", `<p>${warning}</p><p>IOWA CODE`)],
+  [decatur, evidence.get(decatur).replace("2PM</p>", `2PM</p><p>${warning}</p>`)],
+  [pottawattamie, evidence.get(pottawattamie).replace("As a reminder", warning + " As a reminder")],
+  [mills, evidence.get(mills).replace("</ol>", `
+    <li><div class="alert on"><span class="date">April 3, 2026 3:37 PM</span>
+      <h3><a href="/AlertCenter.aspx?AID=Emergency-50">Emergency order</a></h3>
+      <p>${warning}</p></div></li></ol>`)],
+];
+
+for (const [bulletin, changed] of competing) {
+  test(`${bulletin.source.id} withholds a countywide lift when another restriction appears`, async () => {
+    const rows = await bulletin.parse(changed, now);
+    const { snapshot } = mergeSources(null, [{ source: bulletin.source, rows, checked }], now);
+    expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("unknown");
+  });
+}
+
+test("missing or stale Iowa bulletins cannot supply countywide all-clears", async () => {
+  for (const [bulletin, html] of evidence) {
+    await expect(bulletin.parse("<h1>Unavailable</h1>", now)).rejects.toThrow();
+    const rows = await bulletin.parse(html, now);
+    const { snapshot } = mergeSources(null, [{ source: bulletin.source, rows, checked }], now);
+    expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("none");
+    expect(statusFor(snapshot, rows[0].fips, +now + 6 * 3_600_000).status).toBe("unknown");
+    const later = new Date(+now + 900_000);
+    const failed = { source: bulletin.source, rows, checked: later.toISOString(), lastGood: now.toISOString(),
+      failedSince: later.toISOString(), error: "unreadable" };
+    const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, rows[0].fips, +later);
+    expect(result.status).toBe("unknown");
+    expect(result.note ?? "").not.toMatch(/lift|no active|no (?:countywide )?ban/i);
+  }
 });
 
 test("Iowa county bulletin fixture parsers are well below the Worker CPU budget", async () => {

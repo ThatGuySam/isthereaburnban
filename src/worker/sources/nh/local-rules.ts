@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     sourceName: "Sullivan Forest Fire Wardens", stack: "GovOffice / reviewed PDF",
     url: "https://townofsullivannh.com/vertical/sites/%7B55112C42-38E1-4306-9104-21AA508BD373%7D/uploads/ANSWERS_-_Fire_Department.pdf",
     label: "Sullivan snow and fire-danger permit limits",
-    note: "The town defines complete snow cover as at least four inches deep for 100 feet in all directions. Category I and II permits are limited to Class 1 and 2 fire-danger days, with some seasonal permits allowing Class 3. Check today's conditions with a town fire warden.",
+    note: "Sullivan defines complete snow cover as 4 inches deep for 100 feet in all directions. Check today’s permit and fire weather limits with a warden. Category 2 and 3 fires are limited to 5 p.m.–9 a.m. Category 1 and 2 permits are for Class 1 and 2 days, with some resident seasonal permits extending to Class 3. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance.",
     review: {
       kind: "pdf", digest: "ef7d9beb3ef0e14088e0443bc374219bd4e38924aa786e86b66ec52d6fa89db3",
     },
@@ -56,7 +56,7 @@ const rules: LocalRule[] = [
     sourceName: "Town of Gorham Emergency Services", stack: "TownCloud / HTML",
     url: "https://www.gorhamnh.gov/pages/emergency-services",
     label: "Gorham annual outdoor fire permits",
-    note: "An outdoor fire permit is required where the ground lacks snow cover. The town says annual permits must be renewed at the beginning of the year.",
+    note: "No burning on red flag days. Check the Fire Department’s notices. Where there is no snow cover, get an open burn permit before starting any outdoor fire. Renew annual permits at the beginning of each year.",
     review: {
       kind: "html", selector: "p", startsWith: "In areas without snow cover, an open burn permit is required",
       digest: "d385f321fc87f00177eef20489f2754ae2e0e0d5e8d05992a46c56f7363a75cd",
@@ -67,7 +67,7 @@ const rules: LocalRule[] = [
     sourceName: "Hanover Communications Center", stack: "CivicPlus / HTML",
     url: "https://hanovernh.org/274/Burning-Permit-Information",
     label: "Hanover winter fire permit threshold",
-    note: "Hanover requires a burning permit when snow cover is less than six inches.",
+    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} p`, startsWith: "Once snow coverage reaches less than 6 inches",
       digest: "51f8f25cae404af70678b48c7570e7181953fe2a7cdef37956cec4fdf8df8292",
