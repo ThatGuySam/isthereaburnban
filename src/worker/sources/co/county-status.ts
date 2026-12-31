@@ -45,6 +45,9 @@ function countyReport(publisher: Publisher, name: string, now: Date, decision: D
     state: "CO", scope: "part", county: county.name, fips: county.fips, sourceId: publisher.id,
     sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl, officialUrl: publisher.officialUrl,
     checked: now.toISOString(), expires: null, ...decision,
+    // Only the current order label may say the agency lifted a restriction.
+    // An unknown county's explanatory note can outlive this check.
+    ...(decision.status === "unknown" && { openToday: true as const }),
   }];
 }
 
@@ -53,14 +56,17 @@ export async function parseDouglasFire(data: unknown, now: Date): Promise<County
   const scope = /^Fire Restrictions For Unincorporated Douglas County, Colorado$/i;
   const headings = blocks.filter(({ tag, text }) => tag === "h2" && scope.test(text));
   if (headings.length !== 1) throw new Error("Douglas County: expected one jurisdiction heading");
-  const [date, status] = blocks.slice(blocks.indexOf(headings[0]) + 1);
+  const [date, status, guide] = blocks.slice(blocks.indexOf(headings[0]) + 1);
   const stamp = date?.tag === "p" && /^updated on (.+)$/i.exec(date.text);
   const updated = stamp && parseUsDate(stamp[1]);
   if (!updated || updated > localClock(new Date(modified), US_ZONES.Mountain).date) {
     throw new Error("Douglas County: missing or future status date");
   }
   const decision = status?.tag === "h2" && /^Stage ([12]) Fire Restrictions (Have Been Lifted|Are in Effect) for Unincorporated Douglas County, Colorado\.? (This includes Larkspur and Castle Pines\.)$/i.exec(status.text);
-  if (!decision) throw new Error("Douglas County: unrecognized restriction status or scope");
+  // An added sentence can qualify a lift. It cannot cancel an active stage.
+  if (!decision || (/lifted/i.test(decision[2]) && (guide?.tag !== "h2" || !/^These are the two stages of fire restrictions\s*:$/i.test(guide.text)))) {
+    throw new Error("Douglas County: unrecognized restriction status or scope");
+  }
   const [, stage, change] = decision;
   const lifted = /lifted/i.test(change);
   return countyReport(DOUGLAS, "Douglas", now, {
@@ -68,7 +74,7 @@ export async function parseDouglasFire(data: unknown, now: Date): Promise<County
     status: lifted ? "unknown" : stage === "2" ? "ban" : "restricted",
     label: lifted ? `Sheriff lifted Stage ${stage}` : `Stage ${stage} fire restrictions`,
     note: lifted
-      ? "The sheriff’s status page reports that its order was lifted. Check your local fire authority and land manager for rules at the burn location."
+      ? "Check the sheriff, your local fire authority and land manager for rules at the burn location."
       : "Check the sheriff’s order for the activities it covers and any exceptions.",
     sourceUpdated: updated, since: null,
   });
@@ -81,18 +87,22 @@ export async function parseElPasoFire(data: unknown, now: Date): Promise<CountyS
       !blocks.some(({ tag, text }) => tag === "p" && /^Note: Fire Restriction information .* for the unincorporated area of El Paso County, Colorado, pursuant to Ordinance No\. 22-001/i.test(text))) {
     throw new Error("El Paso County: missing status heading or jurisdiction");
   }
-  const [current] = blockAfterHeading(blocks, heading);
+  const [current, ...guides] = blockAfterHeading(blocks, heading);
   const clear = current?.tag === "p" && /^There are no fire restrictions at this time\.$/i.test(current.text);
   const stage = current?.tag === "p"
     ? /^Stage (I{1,2}|[12]) Fire Restrictions(?: (?:are )?in effect)?\.?$/i.exec(current.text)?.[1]
     : undefined;
-  if (!clear && !stage) throw new Error("El Paso County: unrecognized current fire restrictions");
+  // The page repeats its negative in a banner above the current decision.
+  if ((!clear && !stage) || (clear && (!blocks.some(({ tag, text }) => tag === "h3" && text === current.text) ||
+      guides.some(({ tag, text }) => tag !== "li" || !/^(?:Full Text of Ordinance #22-001|Stage II? (?:Infographic|Text Version))$/.test(text))))) {
+    throw new Error("El Paso County: unrecognized current fire restrictions");
+  }
   const stageTwo = stage === "2" || stage?.toUpperCase() === "II";
   return countyReport(EL_PASO, "El Paso", now, {
     scopeNote: "Sheriff fire restrictions in unincorporated El Paso County",
     status: clear ? "unknown" : stageTwo ? "ban" : "restricted",
     label: clear ? "No current El Paso County Sheriff restrictions" : `Stage ${stageTwo ? "2" : "1"} fire restrictions`,
-    note: clear ? "The sheriff lists no current restrictions for the unincorporated area. Open burn permits and local rules still apply."
+    note: clear ? "Check the sheriff’s current order, open burn permits and local rules for unincorporated El Paso County."
       : "See the sheriff’s Fire Information page for activity limits, exceptions and open burn permits.",
     sourceUpdated: modified, since: null,
   });
@@ -105,17 +115,32 @@ export function parseBoulderFire({ blocks }: HtmlParts, now: Date): CountyStatus
   }
   const section = blockAfterHeading(blocks, heading);
   const [current] = section;
-  if (!section.some(({ tag, text }) => tag === "h2" && /^Fire Restrictions in Boulder County$/i.test(text))) {
+  const areas = section.findIndex(({ tag, text }) => tag === "h2" && /^Fire Restrictions in Boulder County$/i.test(text));
+  if (areas < 0) {
     throw new Error("Boulder County: missing county restrictions section");
   }
   const clear = current?.tag === "p" && /^There are currently no fire restrictions in place in unincorporated Boulder County\.$/i.test(current.text);
   const stage = current?.tag === "p" && /^Stage ([12]) fire restrictions are (?:currently )?in (?:effect|place) (?:throughout|in all of) unincorporated Boulder County\.$/i.exec(current.text)?.[1];
   if (!clear && !stage) throw new Error("Boulder County: unrecognized status or geographic split");
+  if (clear) {
+    if (areas !== 3 || !section[1].text.startsWith("Seasonal Fire Restrictions are put in place when ") ||
+        !section[2].text.startsWith("When a fire ban is active, ")) {
+      throw new Error("Boulder County: missing county restrictions section");
+    }
+    const weather = blockAfterHeading(section, "When is Open Burning Not Allowed?", { requireUnique: true });
+    const alerts = ["Red Flag Warning", "High Wind Warning", "High Wind Watch", "Fire Weather Watch"];
+    if (weather.length !== 6 ||
+        weather[0].text !== "Open burning is not allowed anywhere in unincorporated Boulder County during certain weather alerts from the National Weather Service. These alerts include:" ||
+        alerts.some((alert, i) => weather[i + 1].tag !== "li" || !weather[i + 1].text.startsWith(alert + ":")) ||
+        weather[5].text !== "If any of these alerts are active, open burning is not allowed from midnight to midnight on the date of the event.") {
+      throw new Error("Boulder County: unrecognized weather restrictions");
+    }
+  }
   return countyReport(BOULDER, "Boulder", now, {
     scopeNote: "Seasonal fire orders in unincorporated Boulder County",
     status: clear ? "unknown" : stage === "2" ? "ban" : "restricted",
     label: clear ? "No current Boulder County seasonal fire restrictions" : `Stage ${stage} seasonal fire restrictions`,
-    note: clear ? "The county lists no seasonal fire order for its unincorporated areas. Weather-triggered open-fire restrictions and permit rules still apply."
+    note: clear ? "Check National Weather Service alerts. In unincorporated Boulder County, a Red Flag Warning, High Wind Warning, High Wind Watch or Fire Weather Watch prohibits open burning from midnight to midnight on the event date. Check county orders and permits too."
       : "Check the county’s current order and burn permit page for activities covered and weather-triggered restrictions.",
     sourceUpdated: null, since: null,
   });
@@ -127,12 +152,15 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
       !blocks.some(({ text }) => text.includes("Arapahoe County Ordinance #2026-03"))) {
     throw new Error("Arapahoe County: missing current status section or county ordinance");
   }
-  const statusTables = tables.filter(({ heading }) => heading === title);
-  const statusRows = statusTables[0]?.rows;
+  // The decision itself is an h2 inside the first table. A second
+  // adjoining table inherits that decision as its heading.
+  const statusTables = tables.filter(({ heading }) => heading === title ||
+    /^(?:No Burn Ban|Stage \d+ (?:Burn Ban|Fire Restrictions)) Effective /i.test(heading));
+  const statusRows = statusTables[0]?.heading === title ? statusTables[0].rows : undefined;
   const status = statusRows?.length === 1 && statusRows[0].length === 1 &&
     /^(No Burn Ban|Stage ([12]) (?:Burn Ban|Fire Restrictions)) Effective (.+)$/i.exec(statusRows[0][0]);
   const effective = status && parseUsDate(status[3]);
-  if (!status || !effective || effective > localClock(now, US_ZONES.Mountain).date) {
+  if (!status || (!status[2] && statusTables.length !== 1) || !effective || effective > localClock(now, US_ZONES.Mountain).date) {
     throw new Error("Arapahoe County: unrecognized burn status or effective date");
   }
   const stage = status[2];
@@ -141,7 +169,7 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
     status: stage === "2" ? "ban" : stage === "1" ? "restricted" : "unknown",
     label: stage ? `Stage ${stage} fire restrictions` : "No current Arapahoe County Sheriff burn ban",
     note: stage ? "The sheriff lists fire restrictions for the unincorporated area. Check the current order for exceptions."
-      : "The sheriff lifted the county's ban. Fire districts and municipalities can have separate orders, and permits may still be required.",
+      : "Check the sheriff’s current status. Fire districts and municipalities can have separate orders, and permits may still be required.",
     sourceUpdated: null, since: stage ? effective : null,
   });
 }
@@ -156,7 +184,9 @@ export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyS
   const updated = date && parseUsDate(date[1]);
   if (!updated || updated > localClock(now, US_ZONES.Mountain).date) throw new Error("Estes Valley: invalid update date");
   const status = current?.tag === "p" && /^Estes Valley Fire Protection District: (Stage ([12]) Restrictions|No (?:Current )?Restrictions)$/i.exec(current.text);
-  if (!status) throw new Error("Estes Valley: unrecognized current district restrictions");
+  if (!status || (!status[2] && blocks.filter(({ text }) => /^Estes Valley Fire Protection District:/i.test(text)).length !== 1)) {
+    throw new Error("Estes Valley: unrecognized current district restrictions");
+  }
   const stage = status[2];
   // Use the effective hour only for the signed order linked from this edition.
   const signed = stage === "1" && updated === "2026-09-04" &&
@@ -186,15 +216,16 @@ export function parseLarimerFire(data: unknown, now: Date): CountyStatus[] {
   const updated = page.success && msToIso(page.data.publishTimestamp);
   if (!page.success || !updated || updated > now.toISOString()) throw new Error("Larimer County: invalid fire danger publication");
   const { widget_1190: overview, ...elevations } = page.data.widgets;
-  const [heading] = parseHtml(overview.config.text).blocks;
+  const [heading, reminder, ...extra] = parseHtml(overview.config.text).blocks;
   if (heading?.tag !== "h3" || heading.text !== "No Restrictions Are In Effect Throughout Unincorporated Larimer County" ||
+      reminder?.tag !== "p" || reminder.text !== "Check back for updates." || extra.length ||
       Object.values(elevations).some(({ config }) => htmlText(config.text) !== "No restrictions are in place.")) {
     throw new Error("Larimer County: unrecognized county or elevation-zone status");
   }
   return countyReport(LARIMER, "Larimer", now, {
     scopeNote: "Larimer County orders for unincorporated areas",
     status: "unknown", label: "No current Larimer County fire restrictions",
-    note: "Larimer Aegis lists no county restrictions at any elevation. Fire districts, municipalities and federal land managers can have separate orders.",
+    note: "Check Larimer Aegis for the current restrictions at your elevation. Fire districts, municipalities and federal land managers can have separate orders.",
     sourceUpdated: updated, since: null,
   });
 }

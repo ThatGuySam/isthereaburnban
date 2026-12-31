@@ -98,6 +98,18 @@ test("every NJ county rule fixture parses under SPEED_LIMIT_MS p95 thread CPU", 
   console.log(`NJ standing rule fixture p95 max ${maxP95.toFixed(3)} ms thread CPU (${slowest})`);
 });
 
+test("the Union County park answer includes the restrictions on both pages of § 115-7", async () => {
+  const { source, run } = jobs.find(({ source }) => source.id === "nj-union-county-parks")!;
+  const { snapshot } = mergeSources(null, [{ source, rows: await run(), checked }], audit);
+  const answer = countyDecision(snapshot.counties["34039"], +audit);
+  expect(answer).toMatchObject({ status: "restricted", scopeNote: "Union County parks and recreation facilities" });
+  expect(answer.note).toContain("approved charcoal grills and barbecues");
+  expect(answer.note).toContain("within 10 feet of trees or buildings");
+  expect(answer.note).toContain("under branches or in underbrush");
+  expect(answer.note).toContain("continuous supervision");
+  expect(answer.note).toContain("fully extinguished before leaving");
+});
+
 test("Union park rules require the exact PDF even when the ETag matches", async () => {
   const union = jobs.find(({ source }) => source.id === "nj-union-county-parks")!;
   const altered = Uint8Array.from(union.bytes);
@@ -105,4 +117,7 @@ test("Union park rules require the exact PDF even when the ETag matches", async 
   await expect(union.parse(new Response(altered, {
     headers: { "content-type": "application/pdf", etag: '"17acf5-6513cc8062f00"' },
   }), audit)).rejects.toThrow("rule changed");
+  for (const invalid of ["", "<p>Temporarily unavailable</p>"]) {
+    await expect(union.parse(new Response(invalid), audit)).rejects.toThrow("Expected a PDF document");
+  }
 });

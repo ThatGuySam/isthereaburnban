@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
+import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { gaEpdNonSummer, gaEpdSummer, parseEpdSeasonal } from "./epd";
 import { gaGwinnett, parseGwinnett } from "./gwinnett";
@@ -62,6 +63,20 @@ test("Gwinnett's real BURN DAY heading is advisory and expires at Eastern midnig
   expect(() => parseDaily(gwinnett.replace("Monday", "Tuesday"))).toThrow("decision date does not match");
   expect(() => parseDaily(gwinnett.replace("BURN DAY in", "CHECK CONDITIONS in"))).toThrow("expected one dated");
   expect(() => parseDaily(gwinnett.replace(/<h2[^>]+>Monday[^]*?<\/h2>/, ""))).toThrow("expected one dated");
+});
+
+test("Gwinnett's earlier burn-day heading is gone after a failed check or Eastern midnight", () => {
+  const later = new Date(+decisionDay + 3_600_000);
+  const first = { source: gaGwinnett, rows: parseDaily(), checked: decisionDay.toISOString() };
+  const { snapshot } = mergeSources(null, [first], decisionDay);
+  const failed = { ...first, checked: later.toISOString(), lastGood: first.checked, failedSince: later.toISOString(), error: "unreadable" };
+  const view = mergeSources(snapshot, [failed], later).snapshot;
+  expect(statusFor(snapshot, "13135", +decisionDay).orders[0].label).toContain("Fire Marshal burn day");
+  for (const answer of [statusFor(view, "13135", +later), statusFor(snapshot, "13135", +captured)]) {
+    expect(answer.status).toBe("unknown");
+    expect(answer.orders ?? []).toHaveLength(0);
+    expect(answer.note ?? "").not.toContain("listed a burn day");
+  }
 });
 
 test("Gwinnett's standing Sunday notice restricts Sunday and never replays Saturday's burn day", () => {

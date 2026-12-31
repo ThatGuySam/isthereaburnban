@@ -30,7 +30,7 @@ const sites: readonly Site[] = [
       digest: "7dde6766f11ffd4d5ff3012b4a7f8fb0eb811186a328980dbe2c396047e1d9d7" },
     label: "Open burning limited to eligible brush and landscape waste",
     scopeNote: "Covered open burning in Campbell County",
-    note: "The county limits open burning to eligible brush and landscape waste on private property with the owner's permission. In residentially zoned areas, a 300-foot setback from occupied buildings applies unless occupants grant prior permission.",
+    note: "Campbell County limits burning to eligible brush and landscape waste on private property with owner permission. Keep at least 50 feet from structures, or 300 feet from occupied buildings in residential zones unless occupants give prior permission. February 15–April 30, no burning within 300 feet of flammable material before 4 p.m. and no adding fuel after midnight. Keep extinguishing equipment on site and stay until the fire is out.",
   },
   {
     id: "chesterfield", fips: "51041", scope: "county", stack: "CivicPlus / recurring rule",
@@ -59,8 +59,8 @@ const sites: readonly Site[] = [
     review: { kind: "html", selector: "#divEditor33f711ac-a08c-4f1b-b5b1-7f1c39bb69bb .fr-view",
       digest: "4e189175d56e63b163d3a2c7d4845af935495d635051dfdf972ac278127cb627" },
     label: "Zoned areas have standing burn limits",
-    scopeNote: "Hanover County residential zones and the Suburban Service Area",
-    note: "The county restricts covered open burning year-round in designated residential zones and the Suburban Service Area. Check the county maps and approval requirements. The Town of Ashland has separate limits. Small qualifying recreational fires are exempt.",
+    scopeNote: "Hanover County urban service area, listed residential zones and the Town of Ashland",
+    note: "Hanover County restricts open burning year-round in the urban service area, in R-1 through R-6 and RS zones, and in Ashland. Residents in those zones need Fire Marshal approval. Check the county parcel map, Ashland’s ordinance and seasonal limits. Qualifying recreational fires have separate rules.",
   },
   {
     id: "hanover-fall", fips: "51085", scope: "part", stack: "CivicPlus / recurring rule",
@@ -113,7 +113,7 @@ const sites: readonly Site[] = [
       digest: "f396ce6d9f6248c2ef530b60eadd95c846d565e97a42fc8bae2d5068024afd8f" },
     label: "Standing open-burning prohibition",
     scopeNote: "Built-up areas and listed towns in Loudoun County",
-    note: "Open burning is prohibited year-round in county subdivisions and other built-up areas, including in Leesburg, and within Lovettsville, Middleburg, Purcellville and Round Hill. A seasonal May through September restriction applies countywide. The Fire Marshal lists a qualifying cooking-fire exception.",
+    note: "Loudoun prohibits open burning countywide May 1–September 30 and year-round in subdivisions and built-up areas including in Leesburg, and within Lovettsville, Middleburg, Purcellville and Round Hill. Exempt cooking campfires must be at most 3 feet across and 2 feet high and at least 50 feet from a structure. Fire pits require a wire mesh cover, clean seasoned wood, continuous attendance and a way to put the fire out.",
   },
   {
     id: "new-kent", fips: "51127", scope: "county", stack: "CivicPlus / recurring rule",
@@ -143,7 +143,7 @@ const sites: readonly Site[] = [
       digest: "1c6e578209c462d1c1c0c245f4b1c340ecd1d71ac5948c470680f0eb1ba71dc8" },
     label: "Brush and landscape-waste permit required",
     scopeNote: "Covered open burning in Rockingham County",
-    note: "The county requires a permit for brush and landscape-waste fires and activation before each burn. Small recreational and cooking fires do not require the permit.",
+    note: "Rockingham County requires a permit for brush and landscape waste. Activate it at least 10 minutes before each burn. Keep 50 feet from structures. February 15–April 30, wait until 4 p.m. within 300 feet of anything flammable. Add no fuel after midnight. Stay until the fire is out. Small recreational and cooking fires are permit-exempt.",
   },
   {
     id: "shenandoah", fips: "51171", scope: "county", stack: "CivicPlus / recurring rule",
@@ -203,7 +203,7 @@ const sites: readonly Site[] = [
       digest: "f4270c337488d2dabc6e79bd8d1a310d7ead78929834b4a3fedd1c3dd66c71db" },
     label: "Most open fires prohibited",
     scopeNote: "City of Emporia",
-    note: "The city generally prohibits open fires on public and private property. The city lists exceptions for certain cooking, recreation, ceremonies and fires authorized by the Fire Chief.",
+    note: "Emporia generally prohibits open fires on public and private property. Cooking, recreational and ceremonial fires cannot create a fire or smoke hazard or nuisance. Attend recreational and ceremonial fires continuously and extinguish them completely after use. Public-interest burns need a permit from the Fire Chief and fire official before ignition.",
   },
   {
     id: "lynchburg", fips: "51680", scope: "part", stack: "CivicPlus / recurring rule",
@@ -243,7 +243,7 @@ const sites: readonly Site[] = [
       digest: "01341598fb52542dec85a6182382ce1929b6ca03864efbc8df7cc97b715c7316" },
     label: "Most open fires prohibited",
     scopeNote: "City of Salem",
-    note: "The city allows qualifying recreational fires and bonfires only under its local policy. Bonfires require a permit and inspection from the Fire Marshal.",
+    note: "Salem allows only recreational fires and bonfires. Bonfires need a fire marshal permit and inspection and are limited to 5 by 5 feet and 3 hours. Recreational fires need 25 feet of clearance from combustibles, fuel at most 3 feet across and flames at most 2 feet high. Use clean, dry firewood. If crews respond before 4 p.m. February 15–April 30, even these fires must be extinguished.",
   },
   {
     id: "suffolk", fips: "51800", scope: "part", stack: "CivicPlus / recurring rule",
@@ -253,7 +253,7 @@ const sites: readonly Site[] = [
       digest: "147334de10db38c3d8cf62d61320e86dd4c7c2a3afdc6e658e6c727df59da8cd" },
     label: "Open-burning permit required",
     scopeNote: "City of Suffolk",
-    note: "The city requires a Fire Marshal permit for residential and commercial open burning. It closes covered open burning from May through September. Small qualifying recreational fires are exempt from the permit requirement.",
+    note: "Suffolk bars burning before 4 p.m. February 15–April 30, including recreational fires. Open air burning closes May–September. Keep a Fire Marshal permit on site for residential or commercial open burning. Residential piles are yard debris only, at most 5 by 5 feet unless approved. Permit-free recreational fires must be no more than 3 feet across and 2 feet high, more than 25 feet from structures and attended until out. Bonfires need a permit.",
   },
   {
     id: "colonial-heights", fips: "51570", scope: "part", stack: "CivicPlus FAQ / recurring rule",
@@ -274,7 +274,7 @@ const sites: readonly Site[] = [
       digest: "683882ae5860af255da573471ee40f60d6587605ea82f7b8f8f455508a48086b" },
     label: "Yard-waste burning restricted",
     scopeNote: "Covered open burning in Prince William County",
-    note: "The county prohibits burning leaves, brush and other yard waste outside approved controlled burns. Bonfires and controlled burns need a permit. Small recreational fires are exempt from the permit requirement.",
+    note: "Prince William prohibits yard waste fires outside approved controlled burns. Apply and pay for controlled burn and bonfire permits at least 72 hours ahead. Notify the County Communications Center before and after burning. February 15–April 30, burn only 4 p.m. to midnight. May–September, only permitted bonfires and qualifying permit-exempt recreational fires are allowed.",
   },
   {
     id: "fairfax", fips: "51059", scope: "county", stack: "Drupal / recurring rule",
@@ -284,7 +284,7 @@ const sites: readonly Site[] = [
       digest: "78cb1bf3a92e67015b36d0e2c6ac7da1033e34488864a5d6434463e6beef00e0" },
     label: "Bonfire and controlled-burning permits required",
     scopeNote: "Covered fires in Fairfax County and the towns of Clifton, Herndon and Vienna",
-    note: "The Fire Marshal requires a permit for lawful bonfires and controlled burning. Controlled burns are also subject to seasonal and air-quality limits. Qualifying small recreational fires are exempt.",
+    note: "Fairfax County, Clifton, Herndon and Vienna prohibit controlled burning May through September and whenever AQI exceeds 150, even with a permit. Bonfires and land-clearing burns need Fire Marshal permits. Do not burn yard trimmings. Permit-exempt recreational fires need owner permission, fuel at most 3 feet across and 2 feet high, and 25 feet from structures and combustibles. Check forestry limits.",
   },
   {
     id: "harrisonburg", fips: "51660", scope: "part", stack: "Drupal / recurring rule",
@@ -334,7 +334,7 @@ const sites: readonly Site[] = [
       digest: "8953eef959054d66f12f1a20ebd9dd5f2b936b829304c4f977cee646f14cc2e0" },
     label: "Open burning needs town approval",
     scopeNote: "Town of Blacksburg",
-    note: "Town Code section 17-308 generally prohibits open burning within the town without approval. Check the fire department guidance for exceptions and ask about current conditions.",
+    note: "Blacksburg Town Code §17-308 prohibits open burning without approval. Report planned open burning to the New River Valley regional communications center on its non-emergency line before lighting. Check the annual burn law and current wildfire danger. Someone must stay until the fire is completely out, even overnight.",
   },
   {
     id: "wintergreen", fips: "51125", scope: "part", stack: "Squarespace / recurring rule",
@@ -344,7 +344,7 @@ const sites: readonly Site[] = [
       digest: "da5ce5ccd6995df2f9f1ed2238c690ee79309c2391a09ec1a1e47e8b8dd19599" },
     label: "Open burning prohibited within Wintergreen",
     scopeNote: "Wintergreen community in Nelson County",
-    note: "The fire department prohibits open burning, including unscreened campfires and debris burning. Certain contained, screened recreational devices are allowed under local conditions. High fire danger can suspend their use.",
+    note: "Wintergreen prohibits open burning without exception, including campfires, trash and brush fires. The ban covers many retail fire pits and almost all in-ground pits. A screen alone does not establish permission. Confirm containment, ember protection, clearance and current fire danger with Fire and Rescue before using any device.",
   },
   {
     id: "william-and-mary", fips: "51830", scope: "part", stack: "University HTML / recurring rule",
@@ -354,7 +354,7 @@ const sites: readonly Site[] = [
       digest: "4839f0bf7c5284f5abb84d1b8eb1600a0238de9c2ade112acfe9e4406354df83" },
     label: "Campus open-flame and burn permits required",
     scopeNote: "William & Mary property within Williamsburg",
-    note: "William & Mary requires a permit for campfires, fire pits and other covered outdoor fires on campus. The university lists exceptions and applies its own permit procedures.",
+    note: "William & Mary requires a permit before lighting campfires, fire pits and other covered open flames on campus. Apply in writing at least 7 business days ahead. Use only seasoned dry firewood and a little paper for ignition. Keep fires in approved containers more than 25 feet from structures. Supervisors need fire extinguisher training. Keep suppression equipment ready and attend until out.",
   },
   {
     id: "henrico", fips: "51087", scope: "part", stack: "WordPress / recurring rule",
@@ -414,7 +414,7 @@ const sites: readonly Site[] = [
       digest: "0c9eb8434d9bd44b25e49555f018b19352deb5ef5f8c047e38a025fdd9de9476" },
     label: "Leaves and debris burning restricted",
     scopeNote: "City of Lexington",
-    note: "The city generally prohibits fires of leaves, trash and other combustible matter. City Code chapter 190 gives exceptions for approved incinerators and City Council permits.",
+    note: "Lexington generally prohibits burning leaves, trash and other combustible material. Under City Code chapter 190, the approved incinerator exception requires private premises, an attendant and at least 75 feet from any building. City Council permits apply only for the designated time and under the City Manager’s safeguards.",
   },
   {
     id: "staunton", fips: "51790", scope: "part", stack: "eCode360 / recurring rule",
@@ -445,7 +445,7 @@ const sites: readonly Site[] = [
       digest: "20bf820e68ac83b9c233bf4c196c85dd4ee173a892518bb7da83f1287b632462" },
     label: "Large bonfire and land-clearing permits required",
     scopeNote: "Covered bonfires, land clearing and maintenance in Goochland County",
-    note: "The county requires a permit for very large residential bonfires and for covered land clearing and maintenance burns regardless of pile size. Check the county guidelines for exceptions.",
+    note: "Goochland requires permits for residential bonfires larger than 8 by 8 by 8 feet and all land clearing and maintenance burns. The small-fire exception specifies less than that size. Confirm the exact threshold, location and setbacks with the Fire Marshal. Notify the Sheriff’s Office of the site and time before burning. February 15–April 30, burn only from 4 p.m. to midnight.",
   },
   {
     id: "powhatan", fips: "51145", scope: "county", stack: "CivicPlus PDF / recurring rule",
@@ -518,7 +518,7 @@ const sites: readonly Site[] = [
       digest: "39723573c0c1d4e3d3132e0e0cab06e3ab299f01b1b929739544e23bd150483a" },
     label: "Recreational fires generally require a permit",
     scopeNote: "City of Waynesboro",
-    note: "The Fire Marshal's burn policy requires a permit for covered recreational fires. The policy lists allowed devices and separate rules for outdoor worker warming.",
+    note: "Waynesboro requires permits for residential open burning and covered recreational fires. Apply at least 10 working days ahead. Ceremonial bonfires are limited to 5 by 5 by 5 feet and 3 hours. Keep them more than 50 feet from structures, fences and combustibles unless in an approved fire pit. No covered open burning before 4 p.m. within 300 feet of woods, brush or flammable fields February 15–April 30 and October 15–December 15. Residential burns must stay 300 feet from others’ occupied buildings unless the occupants agree, and are barred where trimmings are collected. Check device exceptions. Hazardous conditions bar open burning even with a permit.",
   },
   {
     id: "stafford", fips: "51179", scope: "county", stack: "County PDF / recurring rule",
@@ -528,7 +528,7 @@ const sites: readonly Site[] = [
       digest: "649763317f9f8718f204bb88413774b0cf2eec0b5a2cca2236b551c506eb41eb" },
     label: "Land-clearing permits and burn notification required",
     scopeNote: "Covered burning in Stafford County",
-    note: "County Code sections 12-52 and 12-54 require advance notification for open burning and a permit for land-clearing burns. Land-clearing permits are unavailable during the May through September closure.",
+    note: "Notify Stafford County Emergency Communications before open burning. Apply at least 10 days ahead for a land-clearing permit. No permits May–September. From February 15–April 30, approved burns are limited to 4 p.m.–midnight. A competent adult must stay until out. Check the setback and material limits for the type of fire.",
   },
   {
     id: "winchester", fips: "51840", scope: "part", stack: "Granicus OpenCities PDF / recurring rule",
@@ -560,7 +560,7 @@ const sites: readonly Site[] = [
       digest: "bc3cdbfa93d8e2d17d78deb2ec5b184907bc534a01469bdfa21a4d2b972820aa" },
     label: "Open burning prohibited with exceptions",
     scopeNote: "City of Hampton",
-    note: "City Code section 14-11 generally prohibits open burning and prohibits disposal of waste by burning. Barrel burns and covered land clearing require permits. Small qualifying recreational fires are exempt.",
+    note: "Hampton generally prohibits open burning. Do not burn waste. Barrel burning and covered land clearing require permits. Recreational fires need a permit if the fuel area exceeds 3 feet by 2 feet. After a fire code official orders a fire out, wait at least 24 hours or longer if ordered before relighting.",
   },
   {
     id: "culpeper-town", fips: "51047", scope: "part", stack: "Revize PDF / recurring rule",
@@ -580,7 +580,7 @@ const sites: readonly Site[] = [
       digest: "c238dd18802ee6dc8b24b75223ad8cfc942bd55323ad9a9232a5e074027607aa" },
     label: "Town leaf-burning and land-clearing limits",
     scopeNote: "Town of Appomattox",
-    note: "Chapter 75 limits when residents can burn on-site garden debris, prunings and fallen limbs, and excludes leaf burning from those windows. Covered land-clearing refuse requires a Town Council permit.",
+    note: "Appomattox limits on-site garden debris, shrub prunings and fallen dead limbs to 4 p.m.–midnight the first week of February, March, April and December and the last week of November. These windows exclude leaves and curbside burning. Check setbacks, written consent requirements and any state or county bans. Covered land clearing needs a Town Council permit.",
   },
 ];
 

@@ -1,14 +1,16 @@
+import { CLOSURE_WORDS } from "../lib/closure-words";
 import type { DailyDecision } from "../lib/daily-status";
-import { parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
+import { parseLocalDateTime, parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
 import { blockAfterHeading, cleanText, extractHtml, htmlStatusBlocks, statusTableRows, type Table } from "../lib/html";
-import { californiaDailySource } from "./daily";
+import { californiaDailySource, PACIFIC } from "./daily";
 
 type DailyBase = Pick<DailyDecision, "date" | "county" | "scopeNote">;
 
 const allowed = (base: DailyBase): DailyDecision => ({ ...base, status: "allowed" });
 const pending = (base: DailyBase): DailyDecision => ({ ...base, status: "pending" });
+const unreadable = (base: DailyBase, reason: string): DailyDecision => ({ ...base, status: "unreadable", reason });
 const noBurn = (base: DailyBase, label: string, note: string): DailyDecision => ({ ...base, status: "ban", label, note });
-const limited = (base: DailyBase, label: string, note: string): DailyDecision => ({ ...base, status: "restricted", label, note });
+const openWithLimits = (base: DailyBase, label: string, note: string): DailyDecision => ({ ...base, status: "restricted", openToday: true, label, note });
 
 function oneTable(tables: readonly Table[], match: (table: Table) => boolean, name: string) {
   const [table, ...extra] = tables.filter(match);
@@ -72,7 +74,9 @@ export const yoloSolanoBurnDay = californiaDailySource({
       if (current === "BURN DAY") return allowed(base);
       if (current === "PENDING") return pending(base);
       if (current === "NO BURN DAY") return noBurn(base, "Air district no-burn day", "The district lists a no-burn day for regulated open burning. Check the district's boundaries and conditions for your activity.");
-      if (current === "MARGINAL BURN DAY") return limited(base, "Marginal air district burn day", "Contact the district for approval and burn limits.");
+      if (current === "MARGINAL BURN DAY") return {
+        ...base, status: "restricted", label: "Marginal air district burn day", note: "Contact the district for approval and burn limits.",
+      };
       throw new Error("Yolo-Solano: unrecognized burn decision");
     });
   },
@@ -96,7 +100,7 @@ export const imperialBurnDay = californiaDailySource({
     const base = { date, county: "Imperial", scopeNote: "Agricultural burning regulated by the Imperial County air district" };
     if (decision === "Today is a No Burn Day") return [noBurn(base, "Agricultural no-burn day", "The Imperial County air district lists a no-burn day in its agricultural burning widget.")];
     if (decision === "Today is a Burn Day" || decision === "Today is a Permissive Burn Day") {
-      return [limited(base, "Agricultural burning requires district authorization", "The district lists a burn day and requires prior authorization. Call the district to confirm burn hours and permit conditions.")];
+      return [openWithLimits(base, "Agricultural burning requires district authorization", "The district lists a burn day and requires prior authorization. Call the district to confirm burn hours and permit conditions.")];
     }
     throw new Error("Imperial: unrecognized burn decision");
   },
@@ -193,7 +197,7 @@ export const venturaAgriculturalBurn = californiaDailySource({
       const base = { date, county: "Ventura", scopeNote: `Ventura air district burn region ${region}, agricultural burning` };
       if (codes.every((code) => code === "No")) return noBurn(base, "Agricultural no-burn day", "The district lists no agricultural burning in this region during any of its published burn windows.");
       const permitHours = venturaPeriods.filter((_, index) => codes[index] === "Yes").join(", ");
-      return limited(base, "Agricultural burning limited to approved hours", `The district lists: ${permitHours}. Confirm authorization and permit requirements before burning.`);
+      return openWithLimits(base, "Agricultural burning limited to approved hours", `The district lists: ${permitHours}. Confirm authorization and permit requirements before burning.`);
     }));
   },
 });
@@ -204,6 +208,16 @@ const featherZones = [
   ["1", "2", "3", "4 - SRA"],
 ];
 const featherHeader = ["County", "Zone", "District Permits", "Permit Hours*", "", "Residential", "Residential Hours"];
+
+function featherHours(date: string, text: string) {
+  const range = /^(\d{1,2}(?::\d{2})?\s*[AP]M)\s*(?:to|[-–])\s*(\d{1,2}(?::\d{2})?\s*[AP]M)( Midnight)?$/i.exec(text);
+  if (!range) return false;
+  const midnight = /^12(?::00)?\s*AM$/i.test(range[2]);
+  if (Boolean(range[3]) !== midnight) return false;
+  const start = parseLocalDateTime(date + " " + range[1], PACIFIC);
+  const end = parseLocalDateTime((midnight ? shiftDay(date, 1) : date) + " " + range[2], PACIFIC);
+  return start && end && start < end;
+}
 
 export const featherRiverBurnDay = californiaDailySource({
   publisher: {
@@ -230,17 +244,23 @@ export const featherRiverBurnDay = californiaDailySource({
         { type: "residential open burning", code: residential, hours: residentialHours },
       ].map(({ type, code, hours }) => {
         const base = { date, county, scopeNote: `Feather River air district zone ${zone} in ${county} County, ${type}` };
-        if (code === "NO") return noBurn(base, "Air district no-burn day", "The district lists no burning for this zone and activity.");
-        if (code !== "YES" || !hours || !/\d+(?::\d{2})?\s*[AP]M\s*(?:to|[-–])\s*/i.test(hours)) {
+        // The HTML reader decodes entities once. Only the observed wrapped closure is a decision.
+        if (code === "NO" || code === "<p>NO</p>") {
+          return noBurn(base, "Air district no-burn day", "The district lists no burning for this zone and activity.");
+        }
+        if (code !== "YES" || !hours || !featherHours(date, hours)) {
           throw new Error("Feather River: unrecognized decision or burn hours");
         }
-        return limited(base, "Open burning limited to approved hours", `The district lists ${cleanText(hours)} for this activity. Confirm any fire agency permit and notification requirements.`);
+        return openWithLimits(base, "Open burning limited to approved hours", `The district lists ${cleanText(hours)} for this activity. Confirm any fire agency permit and notification requirements.`);
       });
     });
   },
 });
 
 const buttePage = "https://www.bcaqmd.org/open-burning";
+// The district rewords these notes often, and the page shows them in full. Reject only words that take the opening back.
+const butteResidential = /^Permissive burn day where burning is allowed\..*\bBurn hours are (?:0?[1-9]|1[0-2]):[0-5]\d\s*AM\s*(?:-|–|to)\s*1 (?:hour|hr) before sunset\b/i;
+const butteAgricultural = /^Agricultural burn day with valid district permit\b/i;
 
 export const butteBurnDay = californiaDailySource({
   publisher: {
@@ -249,7 +269,10 @@ export const butteBurnDay = californiaDailySource({
   },
   counties: ["Butte"], hours: [0, 9, 14, 18],
   async read(input) {
-    const { tables } = await extractHtml(input);
+    const { blocks, tables } = await extractHtml(input);
+    const notices = blockAfterHeading(blocks, "Burn Day Status:", { requireUnique: true });
+    const conflicts = notices.filter(({ text }) => CLOSURE_WORDS.test(text) &&
+      !/^PLEASE NOTE: \*+The CAL FIRE Burn Ban for backyard, residential burning was lifted on Sunday, November 1st \(link here\)\*+$/i.test(text));
     const { rows } = oneTable(tables, ({ heading, rows }) => heading === "Burn Day Status:" && rows.length > 0, "Butte");
     if (rows.length !== 3 && rows.length !== 6) throw new Error("Butte: incomplete decision table");
     const decisions: DailyDecision[] = [];
@@ -267,16 +290,25 @@ export const butteBurnDay = californiaDailySource({
         if (/^No forecast\b/i.test(decision)) decisions.push(pending(base));
         else if (/^(?:Residential |Agricultural )?No[- ]Burn Day\b/i.test(decision)) {
           decisions.push(noBurn(base, `${activity} no-burn day`, decision));
-        } else if (/^Permissive burn day where burning is allowed\./i.test(decision) && /burn hours are\b/i.test(decision)) {
-          decisions.push(limited(base, "Residential burning limited to approved hours", decision));
-        } else if (/^Agricultural burn day with valid district permit\b/i.test(decision)) {
-          decisions.push(limited(base, "Agricultural burning requires a district permit", decision));
-        } else throw new Error("Butte: unrecognized daily decision");
+        } else if (activity === "Residential Burning" && !conflicts.length && butteResidential.test(decision) && !CLOSURE_WORDS.test(decision)) {
+          decisions.push(openWithLimits(base, "Residential burning limited to approved hours", decision));
+        } else if (activity === "Agricultural Burning" && butteAgricultural.test(decision) && !CLOSURE_WORDS.test(decision) &&
+            conflicts.every(({ text }) => /burn ban for backyard, residential burning/i.test(text))) {
+          decisions.push(openWithLimits(base, "Agricultural burning requires a district permit", decision));
+        } else decisions.push(unreadable(base, "Butte: unrecognized daily decision"));
       }
     }
     return decisions;
   },
 });
+
+function validBurnHours(date: string, hours: string) {
+  const range = /^(\d{1,2}(?::\d{2})?\s*[AP]M)\s*to\s*(\d{1,2}(?::\d{2})?\s*[AP]M)$/i.exec(hours);
+  if (!range) return false;
+  const from = parseLocalDateTime(`${date} ${range[1]}`, PACIFIC);
+  const to = parseLocalDateTime(`${date} ${range[2]}`, PACIFIC);
+  return from && to && from < to;
+}
 
 const tehamaPage = "https://www.tehcoapcd.net/todays-burn-day-decision/";
 
@@ -304,20 +336,38 @@ export const tehamaBurnDay = californiaDailySource({
     const farm = { date, county: "Tehama", scopeNote: "Agricultural burning covered by the Tehama County air district" };
     const homes = { date, county: "Tehama", scopeNote: "Residential open burning in Tehama County outside Red Bluff" };
     const farmText = agricultural[0].text;
-    const homesText = residential[0].text;
-    const farmHours = agricultural.find(({ text }) => text.startsWith("Burn hours for "));
-    const homesHours = residential.find(({ text }) => text.startsWith("Burn hours are "));
+    const cityBan = "Residential burning is banned within the city limits of Red Bluff.";
+    const redBluff = residential[0].text.startsWith(cityBan);
+    const homesText = redBluff ? residential[0].text.slice(cityBan.length).trim() : residential[0].text;
+    const hoursFor = (paragraphs: typeof agricultural, heading: string, pattern: RegExp) => {
+      const [, title, hours] = paragraphs;
+      if (paragraphs.length !== 3 || title.text !== heading || hours.tag !== "p") return;
+      const ranges = pattern.exec(hours.text);
+      if (ranges && ranges.slice(1).every((range) => validBurnHours(date, range))) return hours.text;
+    };
+    const farmHours = hoursFor(agricultural, "Agricultural Burn Hours:",
+      /^Burn hours for orchard waste are from (.+?)\. Burn hours for the Capay Fire District are from (.+?)\.$/i);
+    const homesHours = hoursFor(residential, "Residential Burn Hours:",
+      /^Burn hours are (.+?) in the Capay Fire District\. Burn hours are (.+?) in all other state and local response areas of Tehama County\. All fires must be completely out by the end of burn time for your area\.$/i);
+    const farmStatus = farmText.replace(/^Please check with your local fire department regarding their permit requirements\. /, "");
     const farmDecision = /\b(?:no[- ]burn day for agricultural burning|no (?:agricultural burning|agricultural burn day))\b/i.test(farmText)
       ? noBurn(farm, "Agricultural no-burn day", farmText)
-      : /\bprunings?['’]?(?:s)? only agricultural burn day\b/i.test(farmText)
-        ? limited(farm, "Agricultural burning limited to prunings", [farmText, farmHours?.text].filter(Boolean).join(" "))
-        : /\bpermissive agricultural burn day\b/i.test(farmText)
+      : /^Today is a prunings?['’]?(?:s)? only agricultural burn day in Tehama County\.$/i.test(farmStatus) && farmHours
+        ? openWithLimits(farm, "Agricultural burning limited to prunings", `${farmText} ${farmHours}`)
+        : /^Today is a permissive agricultural burn day in Tehama County\.$/i.test(farmStatus)
           ? allowed(farm) : undefined;
     const homesDecision = /\b(?:no[- ]burn day for residential burning|no residential burn(?:ing| day))\b/i.test(homesText)
       ? noBurn(homes, "Residential no-burn day", homesText)
-      : /\bpermissive residential burn day in all other areas of Tehama County\b/i.test(homesText) && homesHours
-        ? limited(homes, "Residential burning limited to approved hours", homesHours.text) : undefined;
-    if (!farmDecision || !homesDecision) throw new Error("Tehama: unrecognized daily decision");
-    return [farmDecision, homesDecision];
+      : redBluff && /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i.test(homesText) && homesHours
+        ? openWithLimits(homes, "Residential burning limited to approved hours", homesHours) : undefined;
+    // The standing Red Bluff ban below must not hide a reading that needs repair.
+    const problem = "Tehama: unrecognized daily decision";
+    if ((!farmDecision && homesDecision?.status !== "ban") || (!homesDecision && farmDecision?.status !== "ban")) throw new Error(problem);
+    const decisions = [farmDecision ?? unreadable(farm, problem), homesDecision ?? unreadable(homes, problem)];
+    if (redBluff) {
+      decisions.push(noBurn({ date, county: "Tehama", scopeNote: "Red Bluff city limits" },
+        "Residential burning is banned in Red Bluff", cityBan));
+    }
+    return decisions;
   },
 });

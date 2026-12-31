@@ -1,17 +1,17 @@
 import { arcgisRows, arcgisUrl, msToIso } from "../lib/arcgis";
 import type { DailyDecision } from "../lib/daily-status";
-import { localClock, parseUsDate } from "../lib/dates";
+import { localClock, parseUsDate, shiftDay } from "../lib/dates";
 import { californiaDailySource, PACIFIC, winterWoodSmokeSeason } from "./daily";
 
 const placerUrl = "https://www.placerair.org/1671/Burn-Days";
 const placerLayer = "https://services9.arcgis.com/NENkjkswKTzMfG3A/arcgis/rest/services/Burn_Day_Status_Public/FeatureServer/0";
 const placerAreas = new Map([
-  ["Lake Tahoe", "North Shore of Lake Tahoe in Placer County"],
-  ["City of Auburn", "City of Auburn"],
-  ["Granite Bay/Loomis (SPFD)", "South Placer Fire District in Granite Bay and Loomis"],
-  ["Eastern Placer County", "CAL FIRE areas east of Cisco Grove outside separately listed zones"],
-  ["Western Placer County", "CAL FIRE areas west of Cisco Grove outside separately listed zones"],
-  ["Eastern Placer County (TFD)", "Truckee Fire District in eastern Placer County"],
+  ["Lake Tahoe", { description: "North Shore in Placer County", scope: "North Shore of Lake Tahoe in Placer County" }],
+  ["City of Auburn", { description: null, scope: "City of Auburn" }],
+  ["Granite Bay/Loomis (SPFD)", { description: "South Placer Fire District", scope: "South Placer Fire District in Granite Bay and Loomis" }],
+  ["Eastern Placer County", { description: "CAL Fire areas in Placer County east of Cisco Grove that are not otherwise listed.", scope: "CAL FIRE areas east of Cisco Grove outside separately listed zones" }],
+  ["Western Placer County", { description: "CAL FIRE areas in Placer County west of Cisco Grove that are not otherwise listed.", scope: "CAL FIRE areas west of Cisco Grove outside separately listed zones" }],
+  ["Eastern Placer County (TFD)", { description: "Truckee Fire District", scope: "Truckee Fire District in eastern Placer County" }],
 ]);
 const placerCities = new Set(["City of Lincoln", "City of Rocklin", "City of Roseville"]);
 const placerHours = new Map([
@@ -38,7 +38,7 @@ function placerDecision(stamp: unknown, code: unknown, area: string): DailyDecis
   const hours = typeof code === "string" ? placerHours.get(code) : undefined;
   if (!hours) throw new Error("Placer: unrecognized burn status");
   return {
-    ...base, status: "restricted", label: `Residential burning limited to ${hours}`,
+    ...base, status: "restricted", openToday: true, label: `Residential burning limited to ${hours}`,
     note: "Separate fire agency permits and burn requirements may apply. Check the district's address map.",
   };
 }
@@ -47,10 +47,11 @@ export const placerBurnMap = californiaDailySource({
   publisher: {
     id: "ca-placer-burn-days", stack: "CivicPlus / ArcGIS FeatureServer",
     sourceName: "Placer County Air Pollution Control District", officialUrl: placerUrl,
-    sourceUrl: arcgisUrl(placerLayer, ["AreaName", "statusDateToday", "burnStatusToday", "statusDateTomorrow", "burnStatusTomorrow"]),
+    sourceUrl: arcgisUrl(placerLayer, ["AreaName", "areaDescription", "statusDateToday", "burnStatusToday", "statusDateTomorrow", "burnStatusTomorrow"]),
   },
   counties: ["Placer"], hours: [0, 9, 15, 19], http: { accept: "application/json" },
-  async read(input) {
+  async read(input, now) {
+    const current = localClock(now, PACIFIC).date;
     const records = arcgisRows(await input.json(), { requireComplete: true });
     if (records.length !== placerAreas.size + placerCities.size) throw new Error("Placer: incomplete burn area roster");
     const seen = new Set<string>();
@@ -61,10 +62,21 @@ export const placerBurnMap = californiaDailySource({
       if (placerCities.has(name)) return [];
       const area = placerAreas.get(name);
       if (!area) throw new Error(`Placer: unknown burn area ${name}`);
-      const today = placerDecision(record.statusDateToday, record.burnStatusToday, area);
-      // Some zones may not publish a second decision until later in the day.
-      if (record.statusDateTomorrow === null && !record.burnStatusTomorrow) return [today];
-      return [today, placerDecision(record.statusDateTomorrow, record.burnStatusTomorrow, area)];
+      let problem = record.areaDescription === area.description ? undefined : `Placer: changed burn area description for ${name}`;
+      const today = placerDecision(record.statusDateToday, record.burnStatusToday, area.scope);
+      const days = [today];
+      // A saved forecast can become today's decision before the layer rolls over.
+      if (record.statusDateTomorrow !== null || record.burnStatusTomorrow) {
+        const tomorrow = placerDecision(record.statusDateTomorrow, record.burnStatusTomorrow, area.scope);
+        if (tomorrow.date !== shiftDay(today.date, 1)) problem ??= "Placer: nonconsecutive burn dates";
+        days.push(tomorrow);
+      }
+      const base = { county: "Placer", scopeNote: today.scopeNote };
+      if (!days.some(({ date }) => date === current)) {
+        days.push({ ...base, date: current, status: "unreadable", reason: `Placer: no current dated decisions for ${name}` });
+      }
+      // Closures stay. A mismatch withholds only this area's openings.
+      return problem ? days.map((day): DailyDecision => day.status === "ban" ? day : { ...base, date: day.date, status: "unreadable", reason: problem }) : days;
     });
   },
 });

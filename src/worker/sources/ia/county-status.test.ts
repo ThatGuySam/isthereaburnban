@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { ia, parse as parseState } from "../../adapters/ia";
+import { statusFor } from "../../lookup";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
@@ -59,6 +60,9 @@ test("Decatur requires a countywide issuance or an explicit lift with valid chro
   const issued = html.replace(/REQUESTED:.*?LIFTED: 3\/3\/2026(?:&nbsp;|\s)*2PM/s,
     "EFFECTIVE: 3/3/2026 2PM FOR ALL OF DECATUR COUNTY");
   expect((await decatur.parse(issued, now))[0]).toMatchObject({ status: "ban", since: "2026-03-03" });
+  const added = issued.replace("DECATUR COUNTY</p>", "DECATUR COUNTY</p><p>Contact your local fire chief.</p>");
+  expect(added).not.toBe(issued);
+  expect((await decatur.parse(added, now))[0].status).toBe("ban");
 });
 
 test("CivicEngage reads the displayed posting time and archives leave Mills unconfirmed", async () => {
@@ -81,6 +85,49 @@ test("Pottawattamie explicitly distinguishes countywide and partial coverage", a
   expect((await pottawattamie.parse(active, now))[0].status).toBe("ban");
   expect((await pottawattamie.parse(active.replace("throughout Pottawattamie County", "for the Walnut Fire District"), now))[0].status).toBe("unknown");
   await expect(pottawattamie.parse(html + html, now)).rejects.toThrow("panel");
+});
+
+const warning = "Open burning is now prohibited throughout the county.";
+const competing = [
+  [cedar, evidence.get(cedar).replace("<p>IOWA CODE", `<p>${warning}</p><p>IOWA CODE`)],
+  [decatur, evidence.get(decatur).replace("2PM</p>", `2PM</p><p>${warning}</p>`)],
+  [pottawattamie, evidence.get(pottawattamie).replace("As a reminder", warning + " As a reminder")],
+  [mills, evidence.get(mills).replace("</ol>", `
+    <li><div class="alert on"><span class="date">April 3, 2026 3:37 PM</span>
+      <h3><a href="/AlertCenter.aspx?AID=Emergency-50">Emergency order</a></h3>
+      <p>${warning}</p></div></li></ol>`)],
+];
+
+for (const [bulletin, changed] of competing) {
+  test(`${bulletin.source.id} withholds a countywide lift when another restriction appears`, async () => {
+    const rows = await bulletin.parse(changed, now);
+    const { snapshot } = mergeSources(null, [{ source: bulletin.source, rows, checked }], now);
+    expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("unknown");
+  });
+}
+
+test("a second fire alert cannot hide an active Mills County ban", async () => {
+  const active = evidence.get(mills).replace("***Burn Ban Lifted***", "Burn Ban")
+    .replace(/Mills County has lifted the Open Burning Ban effective [^<]+/, "Open burning ban is in effect for all of Mills County effective April 2, 2026 3 PM.")
+    .replace("</ol>", `<li><div class="alert on"><span class="date">April 3, 2026 3:37 PM</span>
+      <h3><a href="/AlertCenter.aspx?AID=Red-Flag-50">Red Flag Warning</a></h3><p>Do not burn.</p></div></li></ol>`);
+  expect((await mills.parse(active, now))[0].status).toBe("ban");
+});
+
+test("missing or stale Iowa bulletins cannot supply countywide all-clears", async () => {
+  for (const [bulletin, html] of evidence) {
+    await expect(bulletin.parse("<h1>Unavailable</h1>", now)).rejects.toThrow();
+    const rows = await bulletin.parse(html, now);
+    const { snapshot } = mergeSources(null, [{ source: bulletin.source, rows, checked }], now);
+    expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("none");
+    expect(statusFor(snapshot, rows[0].fips, +now + 6 * 3_600_000).status).toBe("unknown");
+    const later = new Date(+now + 900_000);
+    const failed = { source: bulletin.source, rows, checked: later.toISOString(), lastGood: now.toISOString(),
+      failedSince: later.toISOString(), error: "unreadable" };
+    const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, rows[0].fips, +later);
+    expect(result.status).toBe("unknown");
+    expect(result.note ?? "").not.toMatch(/lift|no active|no (?:countywide )?ban/i);
+  }
 });
 
 test("Iowa county bulletin fixture parsers are well below the Worker CPU budget", async () => {

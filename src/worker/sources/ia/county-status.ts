@@ -1,7 +1,7 @@
 import type { CountyStatus } from "../../../shared/types";
 import { civicPlusActiveAlerts } from "../lib/civicplus";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
-import { extractHtmlGrid } from "../lib/html";
+import { blockAfterHeading, extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
 
@@ -14,15 +14,14 @@ type CountyBulletin = Pick<ActiveSource, "id" | "sourceName" | "sourceUrl" | "st
     read(input: Response | string, now: Date): Promise<Decision>;
   };
 
-const noOrder = (note: string): Decision => ({
-  status: "none", label: "No countywide burn ban reported", note,
+// A failed recheck replaces the label but keeps the note. Only standing guidance belongs there.
+const noOrder = (): Decision => ({
+  status: "none", label: "No countywide burn ban reported", note: "Local ordinances and permits may apply.",
 });
 
 const unconfirmed = (note: string): Decision => ({
   status: "unknown", label: "Countywide status unconfirmed", note,
 });
-
-const localRules = "Local ordinances and permits may apply.";
 
 function countyBulletin({ county, fips, read, ...meta }: CountyBulletin) {
   const parse = async (input: Response | string, now: Date): Promise<CountyStatus[]> => [{
@@ -62,8 +61,9 @@ export const cedar = countyBulletin({
     const effective = /^Effective (.+?), (.+?)\.?$/i.exec(detail.text);
     const at = effective && parseLocalDateTime(effective[1], ZONE);
     if (!at || at > now.toISOString()) return unconfirmed("Read Cedar County's effective time in the burn-ban banner.");
-    if (heading.text === "No Burn Ban in Effect" && /^there is no burn ban in place for Cedar County$/i.test(effective[2])) {
-      return noOrder(`Cedar County Emergency Management shows the countywide ban lifted. ${localRules}`);
+    if (heading.text === "No Burn Ban in Effect" && /^there is no burn ban in place for Cedar County$/i.test(effective[2]) &&
+        cells[3]?.text === "IOWA CODE SECTION 100.40 (Includes full code and what is not included in burn ban.)") {
+      return noOrder();
     }
     if (heading.text === "Burn Ban in Effect" && /^(?:there is a burn ban in place for|open burning is prohibited throughout) (?:all of )?Cedar County$/i.test(effective[2])) {
       return {
@@ -87,9 +87,10 @@ export const pottawattamie = countyBulletin({
     if (extra.length || title?.length !== 1 || title[0].text !== "Burn Bans & Fire Conditions" || panel?.length !== 1) {
       throw new Error("Pottawattamie County: missing fire conditions panel");
     }
-    const [current] = panel[0].text.split(/(?<=\.)\s+/);
-    if (current === "There are currently no fire restrictions at this time.") {
-      return noOrder(`The county fire conditions page reports no active county restrictions. ${localRules}`);
+    const [current, ...details] = panel[0].text.split(/(?<=\.)\s+/);
+    if (current === "There are currently no fire restrictions at this time." &&
+        details.join(" ") === "As a reminder, open burning may be prohibited under a community's local ordinances. Always check with your local fire department or city clerk's office before conducting open burns within city limits.") {
+      return noOrder();
     }
     if (/^(?:An open burning ban is (?:currently )?in effect|Open burning is prohibited) (?:for all of|throughout) Pottawattamie County\.$/i.test(current)) {
       return {
@@ -110,16 +111,16 @@ export const decatur = countyBulletin({
     const [cells = [], ...extra] = await extractHtmlGrid(input, {
       row: content, cell: `${content} > .container > h2, ${content} > .container > p`,
     });
-    const headings = cells.flatMap(({ text }, i) => /^\**CURRENT BURN BAN INFORMATION$/i.test(text) ? [i] : []);
-    if (extra.length || headings.length !== 1) throw new Error("Decatur County: missing current burn-ban section");
-    const text = cells[headings[0] + 1]?.text ?? "";
+    const section = blockAfterHeading(cells, /^\**CURRENT BURN BAN INFORMATION$/i, { requireUnique: true });
+    if (extra.length || !section.length) throw new Error("Decatur County: missing current burn-ban section");
+    const text = section.map(block => block.text).join(" ").trim();
     const dates = /^CLICK HERE\s*to view proclamation\s+REQUESTED:\s*(.+?)\s+LIFTED:\s*(.+)$/i.exec(text);
     const requested = dates && parseLocalDateTime(dates[1], ZONE);
     const lifted = dates && parseLocalDateTime(dates[2], ZONE);
     if (requested && lifted && requested < lifted && lifted <= now.toISOString()) {
-      return noOrder(`The county's current burn-ban panel gives a lift date after the request. ${localRules}`);
+      return noOrder();
     }
-    const issue = /^CLICK HERE\s*to view proclamation\s+(?:EFFECTIVE|IN EFFECT):\s*(.+?)\s+(?:FOR )?ALL OF DECATUR COUNTY\.?$/i.exec(text);
+    const issue = /^CLICK HERE\s*to view proclamation\s+(?:EFFECTIVE|IN EFFECT):\s*(.+?)\s+(?:FOR )?ALL OF DECATUR COUNTY\.?$/i.exec(section[0].text);
     const at = issue && parseLocalDateTime(issue[1], ZONE);
     if (at && at <= now.toISOString()) return {
       status: "ban", label: "Countywide burn ban in effect", since: localClock(new Date(at), ZONE).date,
@@ -137,17 +138,19 @@ export const mills = countyBulletin({
   sourceUrl: millsAlertCenter,
   async read(input, now) {
     const alerts = await civicPlusActiveAlerts(input, millsAlertCenter);
-    const notices = alerts.filter(({ title }) => /\bburn(?:ing)?\s+ban\b/i.test(title));
+    const notices = alerts.filter(({ title, text }) => /\b(?:burn(?:ing|s)?|fire (?:ban|restrictions?)|open fires?)\b/i.test(title + " " + text));
     const unknown = unconfirmed("Check the Mills County Alert Center for the county's latest order or lift.");
-    if (notices.length !== 1) return unknown;
-    const { title, text, url, published } = notices[0];
+    // Any other fire notice blocks a lift. None of them can hide a ban.
+    const orders = notices.filter(({ title }) => /\bburn(?:ing)?\s+ban\b/i.test(title));
+    if (orders.length !== 1) return unknown;
+    const { title, text, url, published } = orders[0];
     const posted = published && parseLocalDateTime(published, ZONE);
     if (!posted || posted > now.toISOString()) return unknown;
     const heading = title.replace(/^\*+|\*+$/g, "").trim();
     const lift = /^Mills County has lifted the Open Burning Ban effective (.+?)\.?$/i.exec(text);
     const lifted = lift && parseUsDate(lift[1]);
-    if (heading === "Burn Ban Lifted" && lifted && lifted <= localClock(new Date(posted), ZONE).date) {
-      return { ...noOrder(`The active county alert reports a countywide lift. ${localRules}`), officialUrl: url, sourceUpdated: posted };
+    if (heading === "Burn Ban Lifted" && notices.length === 1 && lifted && lifted <= localClock(new Date(posted), ZONE).date) {
+      return { ...noOrder(), officialUrl: url, sourceUpdated: posted };
     }
     const issue = /^(?:An )?open burning ban is in effect for all of Mills County effective (.+?)\.?$/i.exec(text);
     const at = issue && parseLocalDateTime(issue[1], ZONE);

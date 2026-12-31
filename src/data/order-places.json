@@ -44,6 +44,7 @@
   "ca-placer-city-open-burning": {"Cities of Roseville, Rocklin and Lincoln":["0662938","0662364","0641474"]},
   "ca-san-bernardino-fire-divisions": {"County Fire Division 1: All unincorporated West Valley areas, including the Cities of Fontana and Upland.":["0624680","0681344"],"County Fire Division 2: All unincorporated East Valley areas, including the Cities of San Bernardino and Grand Terrace.":["0665000","0630658"],"County Fire Division 4: All unincorporated South Desert and River Areas, including the Town of Yucca Valley, the City of 29 Palms, and the City of Needles, except for Morongo Valley.":["0687056","0680994","0650734"],"County Fire Division 5: All unincorporated North Desert Areas, including the City of Hesperia and City of Adelanto, except for Yermo, Daggett, and Newberry Springs.":["0633434","0600296"],"County Fire Division 3: All Mountain Areas, except for within Running Springs Fire District, and the Big Bear Fire Authority boundaries.":[]},
   "ca-san-diego-city-recreational-fires": {"City of San Diego, recreational outdoor fires":{"places":["0666000"],"limited":true}},
+  "ca-tehama-burn-day": {"Red Bluff city limits":{"places":["0659892"],"limited":true}},
   "co-alamosa-city": {"City of Alamosa":["0801090"]},
   "co-douglas-fire": {"Douglas County Sheriff orders for unincorporated Douglas County, Larkspur and Castle Pines":["0843550","0812387"]},
   "co-durango-open-fire": {"City of Durango":["0822035"]},

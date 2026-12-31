@@ -785,15 +785,20 @@ const iaCountyFixtures = [
   ...iaCountyBulletins.map(({ source, parse }) => {
     const county = source.id.replace(/^ia-|-ema$/g, "");
     const body = utf8(`ia/fixtures/${county}-2026-11-24.html`);
-    return { source, parse: () => parse(body, iaCountyCaptured) };
+    return { source, at: iaCountyCaptured, parse: () => parse(body, iaCountyCaptured) };
   }),
   ...iaLocalCalendars.map(({ id, kind, source, parse }) => {
     if (kind === "pdf-etag") {
       const head: ResponseInit = JSON.parse(utf8(`ia/fixtures/rule-${id}-2026-11-24.json`));
-      return { source, parse: () => parse(new Response(null, head), iaCountyCaptured) };
+      return { source, at: iaCountyCaptured, parse: () => parse(new Response(null, head), iaCountyCaptured) };
+    }
+    if (id === "area-air-code") {
+      const body = raw("ia/fixtures/rule-area-air-code-2026-12-28.pdf");
+      const at = new Date("2026-12-29T00:27:00Z");
+      return { source, at, parse: () => parse(new Response(body), at) };
     }
     const body = raw(`ia/fixtures/rule-${id}-2026-11-24.${kind}`);
-    return { source, parse: () => parse(new Response(body), iaCountyCaptured) };
+    return { source, at: iaCountyCaptured, parse: () => parse(new Response(body), iaCountyCaptured) };
   }),
 ];
 const moCaptured = new Date("2026-11-24T12:15:56Z");
@@ -1093,8 +1098,8 @@ recordedInputs.push(
   { source: ncForestOrders, rows: [], checked: ncNow.toISOString() },
   { source: ncPermits, rows: await parseNcPermitFixture(), checked: ncNow.toISOString() },
   { source: ncAirHours, rows: await parseNcAirFixture(), checked: ncNow.toISOString() },
-  ...await Promise.all(iaCountyFixtures.map(async ({ source, parse }) => ({
-    source, rows: await parse(), checked: iaCountyCaptured.toISOString(),
+  ...await Promise.all(iaCountyFixtures.map(async ({ source, at, parse }) => ({
+    source, rows: await parse(), checked: at.toISOString(),
   }))),
   { source: moShowMeFireBans, rows: parseMoBansFixture(), checked: moCaptured.toISOString() },
   { source: moYardWaste, rows: await parseMoSipFixture(), checked: moCaptured.toISOString() },

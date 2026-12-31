@@ -123,6 +123,20 @@ test("each standing rule is recurring and produces only a scoped restriction", a
   await expect(parse(new Response(harrison.replace("1687328", "1687329")), captured)).rejects.toThrow("identity");
 });
 
+test("a failed Baxter recheck withdraws the flag from the note too", async () => {
+  const rows = await parseBaxterStatus(baxter, captured);
+  const first = { source: arBaxterStatus, rows, checked: captured.toISOString() };
+  const { snapshot } = mergeSources(null, [first], captured);
+  expect(statusFor(snapshot, "05005", +captured).status).toBe("none");
+  const later = new Date(+captured + 900_000);
+  const failed = { ...first, checked: later.toISOString(), lastGood: first.checked,
+    failedSince: later.toISOString(), error: "unreadable" };
+  const result = statusFor(mergeSources(snapshot, [failed], later).snapshot, "05005", +later);
+  expect(result.status).toBe("unknown");
+  expect(result.note ?? "").not.toMatch(/ban is off/i);
+  expect(statusFor(snapshot, "05005", +captured + arBaxterStatus.staleMs).status).toBe("unknown");
+});
+
 test("the Baxter flag distinguishes no county order from an unincorporated-area ban", async () => {
   await expect(parseBaxterStatus(baxter.replace("Is Off", "Is On"), captured)).resolves.toMatchObject([
     { status: "ban", scope: "part", scopeNote: "Unincorporated Baxter County" },

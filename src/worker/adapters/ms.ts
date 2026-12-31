@@ -70,6 +70,8 @@ export function parse(data: unknown, checked: string, expectedIds: ReadonlySet<n
   }
   if (seenIds.size !== expectedIds.size) throw new Error("MS: incomplete burn ban table");
 
+  const now = Date.parse(checked);
+  let lastActiveEnd = 0;
   const rows = countiesInState("MS").map((county) => {
     const ban = bans.get(county.fips);
     const none = { county, status: "none" as const, label: "No county burn ban listed" };
@@ -79,7 +81,10 @@ export function parse(data: unknown, checked: string, expectedIds: ReadonlySet<n
     const expires = rawEnd && (!since || rawEnd >= since) ? rawEnd : null;
     const validFrom = since ? localDayWindow(since, US_ZONES.Central).validFrom : undefined;
     const validUntil = expires ? localDayWindow(expires, US_ZONES.Central).validUntil : undefined;
-    if (since && validUntil && Date.parse(validUntil) <= Date.parse(checked)) return none;
+    if (since && validUntil && Date.parse(validUntil) <= now) return none;
+    if (validFrom && validUntil && Date.parse(validFrom) <= now) {
+      lastActiveEnd = Math.max(lastActiveEnd, Date.parse(validUntil));
+    }
     const exemptions = ban.exemptions.trim();
     const note = [
       since ? "" : `The commission's start date “${ban.issued}” could not be verified.`,
@@ -94,7 +99,14 @@ export function parse(data: unknown, checked: string, expectedIds: ReadonlySet<n
       since, expires, validFrom, validUntil, note,
     };
   });
-  return toStatuses(meta, rows, checked, true);
+  // A populated table can outlive every dated order. Neither an expired list
+  // nor an unreadable end date can establish a negative for another county.
+  const negativeUntil = lastActiveEnd ? new Date(lastActiveEnd).toISOString() : undefined;
+  return toStatuses(meta, rows.map(row => {
+    if (row.status !== "none") return row;
+    return negativeUntil ? { ...row, validUntil: negativeUntil }
+      : { county: row.county, status: "unknown", label: "County burn ban status unconfirmed" };
+  }), checked, true);
 }
 
 const PERMIT_LAYER = "https://services5.arcgis.com/hE6urTTXj32LRUqx/arcgis/rest/services/MFC_Burn_Permits_County_Boundaries/FeatureServer/0";

@@ -22,7 +22,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "09a1e8377f291c41d5bbbc56f369824f90671e5063543d495f0a483bc8ed1d6b" },
     scopeNote: "City of Nowthen",
     label: "Nowthen open-burning hours and permit limits",
-    note: "Nowthen limits covered open burning to 6 p.m.–8 a.m. and prohibits it in winds above 10 mph. Larger piles require a permit unless the site's snow cover qualifies for the local exception. The city has separate size limits and rules for running fires.",
+    note: "Nowthen limits covered fires to 6 p.m.–8 a.m., with no fires in winds over 10 mph. Piles over 3 by 3 feet need a permit unless at least 3 inches of snow cover the ground. Permits last 3 days. Burn one pile at a time. For a pile at the 15-by-15-foot maximum, confirm eligibility with the city first. Running fires need both DNR and local fire department approval. Check bans even with snow cover.",
   },
   {
     id: "beltrami-bemidji", areas: ["Beltrami"], scope: "part", stack: "Catalis GovOffice / PDF",
@@ -32,7 +32,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "b932cdd2c76b7ce4e3646899c8d6d360ccb4784ea2b1d5f8eadb8dfe660ea71a" },
     scopeNote: "City of Bemidji",
     label: "Debris-burning prohibition and recreational fire limits",
-    note: "Bemidji Fire prohibits open burning for debris disposal, including brush and leaves. Qualifying recreational fires are allowed in residential areas under size, fuel, weather and clearance limits.",
+    note: "Bemidji prohibits debris disposal fires. No recreational fires on windy days, when smoke may bother neighbors or on commercial, industrial or active construction sites. In residential areas use natural firewood shorter than 2 feet. Limit fires to 36 inches across and under 24 inches high. Keep 25 feet from structures and combustibles, or 10 feet for manufactured freestanding pits. An adult must stay until the fire is out.",
   },
   {
     id: "big-stone-ortonville", areas: ["Big Stone"], scope: "part", stack: "WordPress / ordinance PDF",
@@ -42,7 +42,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a8229213967b604c6ccb7a7ca6eeb6eca92fcc07b43bc0816453fc3f6ea7d081" },
     scopeNote: "City of Ortonville",
     label: "City permit required for covered open burning",
-    note: "Ortonville Code sections 94.62 through 94.69 require a permit for covered open burns and limit the purposes for which permits may be issued. Qualifying recreational fires have separate rules.",
+    note: "Do not burn leaves or grass clippings. Other covered open burns need a permit, issued only for listed purposes. Before starting, confirm there is no burn ban or air quality alert. Stay until the fire is out. The recreational exception requires a compliant site no more than 3 feet across, at least 25 feet from structures. Limit the fire to 3 feet high, use dry clean wood and have an adult attend. Only one recreational fire per property at a time.",
   },
   {
     id: "blue-earth", areas: ["Blue Earth"], scope: "part", stack: "CivicPlus / HTML",
@@ -61,16 +61,17 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "8144752aeb531883ec4e5075a7e1c53f2ef4a5b04a4d1a110a1187e353bab778" },
     scopeNote: "Covered open burning in Brown County",
     label: "Daily dispatch notice required for open burning",
-    note: "The county ordinance requires notifying law enforcement dispatch before covered open fires each day, including days when the fire carries over. The general permit covers qualifying wood and vegetation. Recreational fires have separate rules, and cities may impose stricter limits.",
+    note: "Notify law enforcement dispatch before each day of covered burning, including carryovers. Brown County’s general permit covers only qualifying wood and vegetation. Within 50 feet of another person’s residence, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. No flameless smoldering. Check separate city and recreational rules.",
   },
   {
     id: "carver-chaska", areas: ["Carver"], scope: "part", stack: "CivicPlus / HTML",
     sourceName: "Chaska Fire Department",
     sourceUrl: "https://www.chaskamn.gov/478/Recreational-Fires",
-    review: { kind: "html", digest: "bf6352661df42424e43cb619111e0e14a16cea08655dffa3eeffaae93d1ea71a", selector: "#divEditor1a504619-d7fa-4276-b4ed-7c84a08423d9 .fr-view" },
+    review: { kind: "html", selector: "#page", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "6ce9ac544ae4b892e3fe83dd7213fe02b6e0c9444675bd3c932b73ec9f1b8fb1" },
     scopeNote: "City of Chaska and Chaska Township",
     label: "Chaska prohibits covered open burning",
-    note: "Chaska Fire prohibits covered open burning in the city and township. Qualifying recreational fires have separate conditions and are allowed in both jurisdictions.",
+    note: "Chaska and Chaska Township prohibit open burning. No recreational fires in high winds or during DNR, state or city bans. Use only clean, dry wood in a noncombustible ring at least 25 feet from combustible structures and materials. Limit fires to 3 feet across and 3 feet high. Someone age 17 or older must stay until the fire is out.",
   },
   {
     id: "clay-moorhead", areas: ["Clay"], scope: "part", stack: "Umbraco / HTML",
@@ -79,16 +80,17 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "0268d4ac578485f2f1e9d9f2c4e1425ab7d93dfde38211eb3574ffcee734e5e7", selector: ".accordion .repeatable-content > .text", startsWith: "Outdoor burning of natural vegetation is permitted" },
     scopeNote: "City of Moorhead",
     label: "Open-burning permit and location limits",
-    note: "The city limits permitted natural-vegetation burns to qualifying river lots and the Oakport subdivision. Dried-leaf permits are limited to Oakport from September 15 through December 1. The city can suspend burning for hazards or air pollution.",
+    note: "Moorhead limits natural vegetation permits to qualifying river lots and the Oakport subdivision. Permits last at most two months. Dried leaves are limited to Oakport, September 15 through December 1, and prohibited during declared air pollution alerts, warnings or emergencies. The fire department can revoke a permit for hazards or nuisance.",
   },
   {
     id: "cottonwood-windom", areas: ["Cottonwood"], scope: "part", stack: "Revize / HTML",
     sourceName: "Windom Fire and Rescue",
     sourceUrl: "https://www.windommn.gov/government/departments/fire_rescue/notification_of_open_burning.php",
-    review: { kind: "html", digest: "1254747dc124508fa5d02888464637b12568aaa4d780bf9701e90a9bbef5675b", selector: ".rz-rte-element", startsWith: "Please review the City Ordinance" },
+    review: { kind: "html", selector: "#post", spaceBlocks: true, skipScripts: true, links: true,
+      digest: "0667ad31e0f23229819145c2a239791383a05ac3d6c2034c66d60cd847bd8dcb" },
     scopeNote: "City of Windom",
     label: "Notify the city and obtain fire chief approval for open burning",
-    note: "Windom requires its notice form and fire chief signature before covered open burning. Ordinance 140 limits permitted burning and materials.",
+    note: "Windom requires a completed notice and the fire chief’s signature before open burning. Call police on the burn day. No burning in streets, during a burn ban or during an air pollution alert, warning or emergency declared by the Pollution Control Agency. Attend continuously and check Ordinance 140 for permitted materials.",
   },
   {
     id: "crow-wing-baxter", areas: ["Crow Wing"], scope: "part", stack: "CivicPlus / HTML",
@@ -97,7 +99,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "7df5c77371c871fc72211dfc6200239d8c2b5460b69e326664285f1be92c16fd", selector: "#div317fe33e-4fd1-4a92-be10-a2fc00196d46" },
     scopeNote: "City of Baxter",
     label: "Baxter open-burning permit required",
-    note: "Brainerd Fire says Baxter residents must get a permit for covered open burning. Qualifying small recreational campfires are exempt.",
+    note: "Baxter residents need an open burning permit. The recreational campfire exception is for cooking, warming or ceremonies, at most 3 feet across and 3 feet high. Clear combustibles for 5 feet around the base.",
   },
   {
     id: "dakota-burnsville", areas: ["Dakota"], scope: "part", stack: "CivicPlus / HTML",
@@ -106,7 +108,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "6d891bc6047916784d642b578ce7af1a8fea18939008e6438cb26204e57173c3", selector: "#divEditor32ae723f-d9d3-45b8-864b-5e88aba67d37 .fr-view" },
     scopeNote: "City of Burnsville",
     label: "Prescribed and open-burn projects require a city permit",
-    note: "Contractors need a permit before each prescribed or open-burn project. Only experienced contractors may conduct covered burns. Notify the fire department and county dispatch before each burn day. Permit conditions include a wind limit and DNR restrictions.",
+    note: "Only contractors experienced in wildland or prairie restoration may conduct these burns. Get a city permit before each project. Notify Burnsville Fire and Dakota Communications Center before starting each day. No burning in winds over 20 mph. Keep the fire at least 50 feet from structures. A DNR permit burn ban requires an approved DNR variance and a copy for the city.",
   },
   {
     id: "faribault", areas: ["Faribault"], scope: "county", stack: "CivicPlus / HTML",
@@ -125,7 +127,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5612a9798f50af872b0a96af3e802c73fd2f324d1e2134c88a5270707eeb17d6" },
     scopeNote: "City of Rushford Village",
     label: "Permit required for covered open burning",
-    note: "The city's outdoor burning ordinance requires a permit for covered burns. It limits materials and sites, and exempts qualifying contained recreational campfires.",
+    note: "Rushford Village requires a Fire Warden permit and 150 feet from the nearest building for covered vegetation burning. Contained recreational campfires have exceptions to the permit and distance rules. Check for bans first. Someone 18 or older must stay until the fire is out and cold. Burn barrels are prohibited.",
   },
   {
     id: "goodhue-red-wing", areas: ["Goodhue"], scope: "part", stack: "CivicPlus / HTML",
@@ -152,7 +154,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "133866da6deb0319c802a113ed139282bd831c92ca42c48592287691b83e9f31", selector: "#node-2355 [property=\"content:encoded\"]" },
     scopeNote: "City of Grand Rapids",
     label: "Leaf burning prohibited and brush burns require a permit",
-    note: "Grand Rapids prohibits dried-leaf burning. Contact the fire department for permits to burn covered brush or trees. Qualifying small, contained campfires are exempt.",
+    note: "Grand Rapids prohibits burning leaves. Contact the fire department for permits to burn piled trees or brush. Campfires are permit-exempt only if contained and at most 3 feet across. Constant attendance and full extinguishment before leaving are required.",
   },
   {
     id: "jackson", areas: ["Jackson"], scope: "county", stack: "Catalis GovOffice / HTML",
@@ -170,7 +172,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "79c6ee5f4d367aa6de63b3233335753471460a31d38d40e3696fd98ce419b170" },
     scopeNote: "City of Mora",
     label: "Leaf burning limited to October 17–November 7 by permit",
-    note: "Mora allows leaf burning by permit from October 17 through November 7 when conditions permit. Setbacks, attendance and fire suppression requirements apply.",
+    note: "Mora limits leaf burning to October 17 through November 7 with a city permit. No fires during a burning ban or air pollution alert. Stay at least 50 feet from structures and off streets, alleys, sidewalks, curbs and gutters. Attend constantly with a way to put the fire out. The application prohibits other outdoor burning.",
   },
   {
     id: "koochiching-international-falls", areas: ["Koochiching"], scope: "part", stack: "WordPress / PDF",
@@ -188,7 +190,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "58f211b61170b7bcc8e7d28409487b30a4b5af92972f909f6caf820383dde7df", selector: "article.summaryDisplay .jodit-content", startsWith: "City of New Prague Ordinance" },
     scopeNote: "City of New Prague within the county",
     label: "New Prague prohibits covered open burning",
-    note: "City Ordinance 92.60 prohibits covered open burning. The city allows qualifying contained recreational fires on private property with clearance and adult attendance.",
+    note: "New Prague Ordinance 92.60 prohibits open burning. The private-property recreational exception covers cooking, warming or ceremonies. Limit fires to 3 feet across inside a noncombustible border, at least 25 feet from any structure. An adult must tend the fire at all times.",
   },
   {
     id: "leech-lake", areas: ["Beltrami", "Cass", "Hubbard", "Itasca"], scope: "part", stack: "Tribal ordinance PDF",
@@ -198,7 +200,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "ffc605d63900821bbe3ae553d60fca0ef03d9acac6f6cdebb220d2cfa0aa8f2f" },
     scopeNote: "Burns under Leech Lake Reservation jurisdiction within the county",
     label: "Leech Lake open-burning permit and hours",
-    note: "The Band's ordinance requires a permit for covered fires and generally limits open burning to 6 p.m.–8 a.m. unless the permit specifies otherwise. Warming, cooking and ceremonial fires have exceptions. Consult the Division of Resource Management for the applicable permit issuer.",
+    note: "Leech Lake requires a permit for covered burns, normally 6 p.m.–8 a.m. unless the permit specifies otherwise. No burning in winds over 10 mph or when sparks or embers could spread beyond the burn plan. Only ceremonial fires with all reasonable precautions have a wind exception. Check with the Division of Resource Management for current restrictions, permit issuers and conditions for warming, cooking and ceremonial fires.",
   },
   {
     id: "lyon-minneota", areas: ["Lyon"], scope: "part", stack: "Municipal code PDF",
@@ -216,7 +218,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "11937f2341aa7122946a487d1bebdd17e96ae79b9153f98d18c70acaa3265494", selector: "#post > div", startsWith: "NOTE:" },
     scopeNote: "Covered open burning in McLeod County",
     label: "Daily dispatch notice required for open burning",
-    note: "Call the Sheriff's Office each day before covered open burning and notify it when the fire is completely out. Qualifying recreational fires are exempt from the call. Ask dispatch about temporary restrictions.",
+    note: "In McLeod County, call the Sheriff’s Office before each day’s open burn and again when it’s completely out. Recreational fires are exempt from the call. Check restrictions with the Sheriff’s Office. No burning during county restrictions. Within 50 feet of another person’s home, get the occupant’s verbal or written permission. Watch the fire continuously.",
   },
   {
     id: "mille-lacs-milaca", areas: ["Mille Lacs"], scope: "part", stack: "Municipal Impact / ordinance PDF",
@@ -226,7 +228,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a372a7ff244544a30889c5120a69061f4c40fe3196c578d5fc8edb24d00b2bb9" },
     scopeNote: "City of Milaca",
     label: "Milaca limits open burning to listed exceptions",
-    note: "Milaca Code Chapter 93 limits open burning within the defined boundaries to listed exceptions. Covered fires outside those boundaries require a permit. Check the chapter's boundary definition and recreational fire rules.",
+    note: "Check Milaca’s burn boundary map first. Inside the boundary, listed recreational, ceremonial, cooking and social fires require a fire pit, ring or other designated enclosure and an attendant 18 or older. Use only wood, coal or charcoal. Limit fires to 2 feet across and 2 feet high, at least 10 feet from structures, trees, shrubs and other combustibles and 20 feet from property lines. Covered open burns outside the boundary require a permit.",
   },
   {
     id: "morrison-little-falls", areas: ["Morrison"], scope: "part", stack: "CivicPlus / HTML",
@@ -235,7 +237,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "697d90fca07ffcaa0c557caf09a76babf1dd3c84b8a2fcd2f6a615daae523c6f", selector: "#divEditor3a39622f-565e-4e8e-94c7-45cf32277983 .fr-view" },
     scopeNote: "City of Little Falls",
     label: "Debris burning prohibited and recreational fires limited",
-    note: "Little Falls prohibits open burning of brush, leaves, yard waste and other debris. Qualifying recreational fires use short lengths of clean, dry natural firewood. The city sets ring, setback, wind and site conditions.",
+    note: "Little Falls prohibits burning brush, leaves, yard waste and other debris. No recreational fires on windy days or at commercial or industrial sites with construction activity. Use only clean, dry natural firewood shorter than 2 feet in a ring or pit no more than 3 feet across, at least 25 feet from structures and combustibles. An adult must supervise until out. Keep extinguishing equipment handy.",
   },
   {
     id: "mower", areas: ["Mower"], scope: "part", stack: "CivicPlus / HTML",
@@ -281,7 +283,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "e4c61654e367951b932d1ac4245ab42c7bc973fc3ebe52bf4aea414b589593aa" },
     scopeNote: "City of Thief River Falls",
     label: "Leaf burning limited to October 1–November 15",
-    note: "Within the city, covered leaf burning is limited to October 1 through November 15, 8 a.m.–8 p.m. Air pollution alerts or temporary city restrictions can stop burning during that window.",
+    note: "Thief River Falls normally limits leaf burning to October 1–November 15. No starts before 8 a.m. Fires must be fully out by 8 p.m. Keep at least 5 feet from property lines and attend until out. Private citizens cannot burn leaves on public property or riverbanks. Air pollution alerts and city closures can stop burning. Confirm any City Council extension before relying on it.",
   },
   {
     id: "pipestone-city", areas: ["Pipestone"], scope: "part", stack: "Revize / ordinance PDF",
@@ -300,7 +302,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "c5f15101462be954e6d43e92fb5d7c37e6d1b9aafebdd78d47ab79d8d540a56a" },
     scopeNote: "Covered open burning in Pope County",
     label: "Pope County open-burning hours and notice",
-    note: "Under Ordinance 2013-02, covered burning under the general permit starts after 5 p.m. and must be out by 8 a.m. unless the designated official approves otherwise. Call law enforcement dispatch each burn day. Qualifying recreational fires have separate conditions.",
+    note: "Under Pope County’s general permit, start after 5 p.m. unless the designated fire official approves an earlier start in advance. Put the fire out by 8 a.m. the next day. Notify law enforcement dispatch before starting and each day the fire carries over. Within 50 feet of another person’s residence, get the occupant’s written permission. Winds must blow away from neighboring occupied buildings, public roads, airports and landing strips. Check separate recreational and city rules.",
   },
   {
     id: "ramsey-gem-lake", areas: ["Ramsey"], scope: "part", stack: "WordPress / ordinance PDF",
@@ -309,7 +311,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "525fb17498b5c91863e1d5c56889d22726ae8ec13ed9539773226927c8ae45eb" },
     scopeNote: "City of Gem Lake",
     label: "White Bear Lake Fire Department permit required",
-    note: "Gem Lake Ordinance 77 requires a White Bear Lake Fire Department permit for covered open fires. It exempts supervised recreational or cooking fires in approved rings, pits or grills and prohibits burning yard waste.",
+    note: "No yard waste burning. For covered open burns, get a permit, notify White Bear Lake Fire and Ramsey County dispatch, stay at least 50 feet from structures and burn only below 10 mph. Only qualifying adult-supervised recreational and cooking fires in approved containers outside bans are permit-exempt. No recreational fires during a ban or on days with winds over 10 mph. Light only from 10 a.m. to 11 p.m. Keep pits at least 25 feet from structures and combustibles and 15 feet from property lines.",
   },
   {
     id: "red-lake", areas: ["Red Lake"], scope: "part", stack: "Revize / ordinance PDF",
@@ -319,16 +321,16 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "For covered general-permit burning outside city limits, notify the sheriff and burn only from 3 p.m. to 7 a.m. The county sets material and setback limits and limits wind speeds to 10 mph or less. Temporary restrictions can add limits.",
+    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",
     sourceName: "City of Redwood Falls",
     sourceUrl: "https://ci.redwood-falls.mn.us/environment/burning-in-the-city-limits/",
-    review: { kind: "html", digest: "e01096c74f5b6f3196e817f92408f64f6fc794c1b8318cb56f9032af635ad5ee", selector: ".fl-node-611414616bb65 .fl-rich-text" },
+    review: { kind: "html", digest: "1c5428262bae532f7386b941b3fd3c69560f8e0c62676e575684c4e192eedd14", selector: ".fl-node-6114147928944", spaceBlocks: true, skipScripts: true, links: true },
     scopeNote: "City of Redwood Falls",
     label: "Redwood Falls open-burning limits",
-    note: "The city generally limits burning to qualifying recreational fires in approved noncombustible burners. Refer to the city for separate permits and exceptions.",
+    note: "The city limits burning to recreational fires in approved noncombustible burners at least 25 feet from any combustible structure. No garbage. An adult must be present throughout, with a garden hose or fire extinguisher nearby. Stop immediately if directed by the Fire Chief. Check with the city about separate permits.",
   },
   {
     id: "renville", areas: ["Renville"], scope: "county", stack: "WordPress / ordinance PDF",
@@ -338,7 +340,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "27f275292af332d5fd83ceb88f07ca547a474d7dc53bbe47fd24f420464d38fb" },
     scopeNote: "Covered open burning in Renville County",
     label: "Daily dispatch notice required for open burning",
-    note: "The county general permit requires notifying law enforcement dispatch before covered open burning each day, including days when the fire carries over. Qualifying recreational fires have separate rules, and cities may further restrict burning.",
+    note: "No open or recreational fires during a complete county burning ban or MPCA air quality alert. For general-permit wood and vegetation fires, notify law enforcement dispatch before burning each day, including carryovers. Within 50 feet of another home, get the occupant’s written permission. Winds must blow away from neighboring occupied buildings, public roads, airports and landing strips. Keep recreational fires at least 25 feet from structures and combustible material. Cities may impose stricter rules.",
   },
   {
     id: "rice-northfield", areas: ["Rice"], scope: "part", stack: "Duda / HTML",
@@ -386,7 +388,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "795d0e140a5a3b263f6c00a75402d2e9fc6cdb8429ecd6fa38827d5b688f9b1c" },
     scopeNote: "City of Long Prairie",
     label: "City permit required for covered vegetation burning",
-    note: "Long Prairie Code sections 11.600–11.602 require a written city permit for covered vegetation burning. The code lists separate conditions for contained warming or cooking fires and certain other activities.",
+    note: "For eligible vegetation, carry a written city permit and follow its times and conditions. Stay with the fire and extinguish it completely before leaving. If you neither own nor legally control the land, first obtain written permission from the owner, lessee or their agent. Separate rules apply to contained cooking or warming fires.",
   },
   {
     id: "wadena-city", areas: ["Wadena", "Otter Tail"], scope: "part", stack: "Apptegy / PDF",
@@ -414,7 +416,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "6120dfa2e716aa5af2c941f76f768212c995a6be254ed2a1b0d15ac3574a3609", selector: ".sectionIntro .summary" },
     scopeNote: "Stillwater Township",
     label: "Township burn permit and hours for large vegetation piles",
-    note: "Stillwater Township requires a permit for vegetation piles larger than 3 feet on each side. Covered burns are limited to 6 p.m.–8 a.m. unless the township's snow cover exception to the hours applies. A permit is still required for covered piles.",
+    note: "A DNR permit is required for vegetation piles larger than 3 × 3 × 3 feet. Request it at least 48 hours ahead. Burn on at most 3 days in its 7-day window. Summer hours are 6 p.m.–8 a.m. Winter burning at any hour requires at least 3 inches of snow on the ground and a permit.",
   },
   {
     id: "watonwan-st-james", areas: ["Watonwan"], scope: "part", stack: "CivicPlus / HTML",
@@ -433,7 +435,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5e217f4d31f99cbcda335edbb435af1cf542bb8bdefff34c4ff0872f4dd5763b" },
     scopeNote: "Burns covered by the White Earth Conservation Code within the reservation",
     label: "White Earth burn permit and advance notice",
-    note: "The White Earth Conservation Code requires permits for covered open burns and advance notice to local and White Earth natural resources authorities. The code provides snow-cover and recreational fire exceptions. Check with White Earth Natural Resources about jurisdiction and current conditions.",
+    note: "Check jurisdiction and orders with White Earth Natural Resources. For covered burns get written permission, burn only 6 p.m. to 8 a.m., keep the permit with you and stay until the fire is out. Give local authorities and White Earth Natural Resources the time and place in advance. No permitted burning during declared air pollution alerts, warnings, emergencies or significant harm episodes. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied structure. Notify any airport or landing strip within 500 feet before burning. Check snow, campfire and ceremonial exceptions separately.",
   },
   {
     id: "wilkin", areas: ["Wilkin"], scope: "county", stack: "Catalis GovOffice / HTML",

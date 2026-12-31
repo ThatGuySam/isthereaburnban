@@ -51,11 +51,11 @@ export function parseGwinnett(parts: HtmlParts, now: Date): CountyStatus[] {
   const restricted = /^NO/i.test(decision[1]);
   return [{
     ...base,
-    status: restricted ? "ban" : "unknown",
+    status: restricted ? "ban" : "unknown", ...(!restricted && { openToday: true as const }),
     label: restricted ? "Gwinnett Fire Marshal no-burn day" : "Gwinnett Fire Marshal burn day",
     note: restricted
       ? "The Fire Marshal posted a no-burn day for the fire district. Check the county page and your local fire authority for the rules at your address."
-      : "The Fire Marshal listed a burn day for the fire district. Yard debris burning is prohibited on Sundays and at night. State rules, medical burn zones and city ordinances may also apply.",
+      : "Check the Fire Marshal’s current decision. Yard debris burning is prohibited on Sundays and at night. State rules, medical burn zones and city ordinances may also apply.",
   }];
 }
 

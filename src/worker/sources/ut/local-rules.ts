@@ -21,7 +21,7 @@ const RULES: readonly LocalRule[] = [
     officialUrl: "https://www.boxeldercountyut.gov/218/Fire",
     scopeNote: "Open burning in unincorporated Box Elder County",
     label: "Open-burning permit required",
-    note: "Box Elder County Ordinance 385 requires a county permit for covered burning. It lists exceptions including attended recreational campfires and cooking devices. The fire marshal posts residential permit windows separately.",
+    note: "Box Elder County Ordinance 385 requires a permit for covered burning. It lists residential cleanup windows of March 30–May 30 and September 15–October 30. Verify dates and clearing index with the Fire Marshal. Normal permit limits require starting within 8 a.m.–6 p.m. and being out an hour before sunset. No permitted burning Sundays or Monday–Saturday of county fair week. Check separate orchard permits and attended campfire and cooking exceptions. Stay on site throughout.",
     review: { kind: "pdf", digest: "f435a95aeb823a25ecc6ea3db8bbe3b210d052e3acb858c5a06dc61b447db5a2" },
   },
   {
@@ -95,7 +95,7 @@ const RULES: readonly LocalRule[] = [
     stack: "WordPress / fire department guidance", url: "https://fire.slc.gov/recreational-fires/",
     scopeNote: "Open burning within Salt Lake City limits",
     label: "Open burning prohibited",
-    note: "Salt Lake City Fire prohibits open burning as defined by the city. Recreational fires and cooking devices have separate rules and can be limited by daily air-quality restrictions.",
+    note: "Salt Lake City prohibits open burning as defined by the city. Recreational fires require extinguishing equipment, a fuel area no more than 3 feet across and 2 feet high, and more than 25 feet from structures and combustibles. Keep portable outdoor fireplaces more than 15 feet away and follow the manufacturer’s instructions. Check separate cooking rules and daily air-quality limits.",
     review: { kind: "html", selector: "article p", startsWith: "1. OPEN BURNING.", digest: "2102f541acb87a35540270284799a444b36653f8bc474433f152fd3ced452e70" },
   },
   {
@@ -114,7 +114,7 @@ const RULES: readonly LocalRule[] = [
     stack: "Streamline / permit guidance", url: "https://www.ntfdutah.gov/residential-open-burn-season-permits",
     scopeNote: "Outdoor fires in Stansbury Park",
     label: "Outdoor fires limited to small cooking and recreational fires",
-    note: "North Tooele Fire District says Stansbury Park allows small cooking or recreational fires in a fire pit or fireplace. Yard debris, grass and land-clearing burns are prohibited.",
+    note: "In Stansbury Park, North Tooele Fire District limits small cooking or recreational fires to an in-ground fire pit or an above-ground fireplace. Do not burn yard debris, grass, weeds, leaves or land-clearing material.",
     review: { kind: "html", selector: "main#page-content p", startsWith: "Stansbury Park only allows", digest: "e4024a1588a8cdd9e2ba2c2ddc44c43ea412c99593dfec470bfd97bc1b3e0d07" },
   },
   {
@@ -131,7 +131,7 @@ const RULES: readonly LocalRule[] = [
     url: "https://waynecountyutah.gov/pages/emergency-services",
     scopeNote: "Residential vegetation burning authorized by the Wayne County Fire District",
     label: "Residential burn permit season closed",
-    note: "Wayne County lists residential burn permit windows of March 1 through May 30 and September 15 through November 15. Agricultural burning can occur outside those windows when it meets the county's conditions.",
+    note: "Wayne County may issue residential burn permits March 1–May 30 and September 15–November 15 only when conditions are favorable. Agricultural burning outside those windows requires a proper clearing index, precautions to prevent escape and advance notice to Public Safety Dispatch.",
     seasons: [["05-31", "09-14"], ["11-16", "02-29"]],
     review: { kind: "html-heading", selector: "article", heading: "Special Service District #3 Fire District", digest: "27ed1814c43683fbbfa496d9d3e26c348e64ba73b1ffe222ed852bb002574726" },
   },

@@ -24,6 +24,22 @@ test("DEQ's winter program requires approval in every county it covers, as an ai
   }
 });
 
+test("winter weekend requests close before 3 p.m. Friday through the last Sunday of February", async () => {
+  for (const date of ["2027-01-01", "2027-02-01", "2027-02-28"]) {
+    const rows = await parse(page, date + "T20:00:00Z");
+    expect(rows).toHaveLength(52);
+    for (const row of rows) {
+      expect(row.status).toBe("restricted");
+      expect(row.note).toContain("on Friday before 3 p.m.");
+      expect(row.note).toContain("by 4 p.m. the day before");
+    }
+  }
+  expect(await parse(page, "2027-03-01T07:00:00Z")).toEqual([]);
+  const changed = page.replaceAll("prior to 3 p.m", "prior to noon");
+  expect(changed).not.toBe(page);
+  await expect(parse(changed, "2027-01-01T20:00:00Z")).rejects.toThrow(/rule changed/);
+});
+
 test("outside December 1 through February 28 DEQ's winter rule reports nothing", async () => {
   expect(await parse(page, "2027-03-02T12:00:00Z")).toEqual([]);
   expect(await parse(page, "2026-11-20T12:00:00Z")).toEqual([]);

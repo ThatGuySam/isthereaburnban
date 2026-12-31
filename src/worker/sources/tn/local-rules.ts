@@ -22,7 +22,7 @@ const rules: readonly LocalRule[] = [
     officialUrl: "https://www.nashville.gov/departments/health/environmental-health/air-pollution-control/pollution-downloads",
     review: { kind: "pdf", digest: "17996a4a9cfcfc1ed7616792f954e3d748eddbaf3370e9997a62f487acb2c936" },
     label: "Open burning limited by Metro air rules", scopeNote: "Davidson County under Metro air-pollution rules",
-    note: "Metro Regulation No. 1 prohibits open burning except for listed activities. Residential leaves and small limbs may be burned only where the Director determines collection is unavailable. Recreational fires have separate rules, and approved land-clearing burns require permits.",
+    note: "Metro Regulation 1 prohibits open burning except for listed uses. The residential exception covers leaves and limbs under 3 inches only where the Director finds collection unavailable. No commercially cut trees or limbs. Land-clearing burns need a permit, approved equipment and designated times. Recreational fires have separate limits.",
   },
   {
     id: "knox", fips: ["47093"], scope: "county", stack: "County PHP HTML",
@@ -58,7 +58,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor2184108d-a3e7-4ab6-9c05-2f479bcc4355 .fr-view",
       digest: "f0eb0fe2ab5ef044e87fdabf04f026b1c2d02010b9ff1130efc370919ebd7380" },
     label: "Same-day open or barrel burn permit required", scopeNote: "Areas served by Madison County Fire Department outside Jackson",
-    note: "The department issues permits by phone on the day of the burn when conditions allow. Finish covered burns before dark unless the chief authorizes an exception.",
+    note: "Madison County Fire Department issues permits by phone for one day when conditions allow. Keep at least 75 feet from structures or woodland. Stay until the fire is out and have a way to extinguish it. Finish covered burns before dark unless the chief authorizes an exception. Check small campfire rules separately.",
   },
   {
     id: "rutherford", fips: ["47149"], stack: "GovOffice",
@@ -196,7 +196,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor584c6596-db8d-4a9e-99ef-0026f406a7a5 .fr-view",
       digest: "108b6d00437d82ab983052a136a15825c46a19a0e82e19c3210aecc2df8c1a66" },
     label: "Yard burning limited and larger piles require a permit", scopeNote: "City of Clarksville",
-    note: "Clarksville limits which materials can be burned and requires permits for piles over five feet across. Call the city on the planned burn day to confirm current conditions.",
+    note: "Call Clarksville for the day’s decision. For leaves, start after 7 a.m. and finish before local sunset. Burn one leaf pile at a time, under 5 feet across. Stay at least 25 feet from structures and property lines. No burning in winds over 15 mph March 15–October 14 or over 10 mph October 15–March 14. Larger piles over 5 feet require a permit. Follow the smaller limit for leaves.",
   },
   {
     id: "alcoa", fips: ["47009"], stack: "CivicPlus",
@@ -277,7 +277,7 @@ const rules: readonly LocalRule[] = [
     officialUrl: "https://lewisburgtn.gov/permits/",
     review: { kind: "pdf", digest: "4e782181af0bd8c4def137f90329986b193f8c3bcf9be2c71ce14bc1524bcc15" },
     label: "Controlled burn permit required", scopeNote: "City of Lewisburg",
-    note: "The city requires a controlled-burn permit and a same-day call before covered burning. Permitted hours are 8 a.m. to 5 p.m. on weekdays, excluding holidays. Separate exceptions apply.",
+    note: "Lewisburg requires a controlled-burn permit, normally for one day, and a call to the fire department before lighting each day. Burn only natural vegetation grown on site, 8 a.m. to 5 p.m. weekdays excluding holidays. No burning when NOAA reports winds over 10 mph. Limit piles to 12 by 12 feet and stay more than 50 feet from structures and lot lines. Check separate exceptions.",
   },
   {
     id: "milan", fips: ["47053"], stack: "Wix",
@@ -286,7 +286,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#comp-mls5zbch",
       digest: "9b68119aa335c1ef150c2b012a92273875bfbf9b5c8e0f15b4de71e88e4d516b" },
     label: "City open-burning permit required", scopeNote: "City of Milan",
-    note: "Milan requires a permit for covered burns. Apply no more than 24 hours ahead. Permitted burning normally runs from 8 a.m. to 3:30 p.m., with separate exceptions.",
+    note: "Milan requires covered burn permits no more than 24 hours ahead. Normal hours are 8 a.m. to 3:30 p.m. Smoke must clear by 4:30 p.m. Stay at least 50 feet from structures and 100 feet from wooded land. No burning leaves or grass. Bonfires need written fire chief approval and at least three days’ notice.",
   },
   {
     id: "white-house", fips: ["47147", "47165"], stack: "CivicPlus",

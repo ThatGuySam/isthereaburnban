@@ -27,4 +27,5 @@ Bergen's PDF has 53 scanned pages. The reviewed sections cover cooking on PDF pa
 | `somerset-bernards-burning.html` | https://ecode360.com/36762225 |
 | `sussex-sparta-burning.html` | https://ecode360.com/35835846 |
 | `union-county-parks.headers.json` | https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf |
+| `union-county-parks.pdf` (December 13, 2026, `f3c2656`) | [Union County Code § 115-7, pp. 227–228](https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227) · The December 29 archive check covered A–E. The parser checks the entire PDF. |
 | `warren-liberty-burning.html` | https://ecode360.com/14154687 |

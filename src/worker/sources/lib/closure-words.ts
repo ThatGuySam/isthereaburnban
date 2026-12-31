@@ -1,0 +1,2 @@
+/** Words that take back an opening. A reader that finds one beside "allowed" must not publish the opening. */
+export const CLOSURE_WORDS = /\b(?:suspen\w*|prohibit\w*|bans?|banned|clos(?:ed?|es|ing|ures?)|cancel\w*|revo[ck]\w*|rescind\w*|halted|on hold|unlawful|(?:not|never|\w+n['’]t) (?:\w+ ){0,2}(?:allowed|permitted|authorized|issued)|(?:do not|may not|don['’]t) burn(?! if it is unsafe)|no[ -](?:\w+[ -]){0,3}(?:burn\w*|fires?|permits?))\b/i;

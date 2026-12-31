@@ -406,6 +406,13 @@ export const SOURCES: readonly Source[] = [
   dcOpenBurning,
   dcRockCreekFireRules,
   {
+    id: "nv-white-pine-burning-permits", state: "NV", scope: "part", stack: "CivicPlus DocumentCenter / proposed ordinance PDF",
+    mode: "manual", cadence: null, sourceName: "White Pine County Fire Protection District",
+    sourceUrl: "https://www.whitepinecounty.net/DocumentCenter/View/8503/1c1",
+    officialUrl: "https://www.whitepinecounty.net/DocumentCenter/View/8503/1c1",
+    error: "The unsigned proposal for Ordinance 531 gives conflicting season dates. Confirm the adopted rules and current restrictions with the fire district before burning.",
+  },
+  {
     id: "dc-emergency-orders", state: "DC", scope: "state", stack: "AlertDC / RSS",
     mode: "manual", cadence: null, sourceName: "DC Homeland Security and Emergency Management Agency",
     sourceUrl: "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDCList/rss",

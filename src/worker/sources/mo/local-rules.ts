@@ -20,7 +20,7 @@ const rules: readonly LocalRule[] = [
       digest: "1466f811233a3eb058d1431d7bf88d1d1d3402929cb1bbe182640476291764d9" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Rock Port",
-    note: "Leaves and yard waste may be burned where they originated, from 15 minutes after dawn to 15 minutes before sunset. The code lists separate exceptions and approvals for other open burns.",
+    note: "Rock Port limits leaf and yard waste fires to the property of origin, off public rights-of-way, from 15 minutes after dawn to 15 minutes before sunset. Stay at least 50 feet from structures. Stay until the fire is out with a connected hose or other extinguishing equipment ready. Check for weather bans and separate approvals for other burns.",
   },
   {
     id: "carrollton", fips: ["29033"], stack: "eCode360",
@@ -30,7 +30,7 @@ const rules: readonly LocalRule[] = [
       digest: "ddb2f621511b8f7f886c03f124f55f62dff08fa1f3881358b134e88732eec5d7" },
     label: "Yard-waste burning requires notice or a permit",
     scopeNote: "Town of Carrollton",
-    note: "Notify the Fire Department before burning on-site yard waste during hours and dates authorized by the Fire Chief. Off-site yard waste and covered commercial land-clearing burns require approval.",
+    note: "Limit yard-waste fires to daylight through dusk. Landowners must give the Fire Department the time and location before burning on-site yard waste during dates and hours authorized by the Fire Chief. Off-site yard waste requires a written permit from the Chief or designee. Use only a little paper to light yard fires. Keep them at least 25 feet from premises, at most 5 × 5 × 5 feet, with a 55-gallon limit for upright metal containers. An adult must attend with extinguishing equipment until out. Commercial land clearing needs Missouri DNR and town permits.",
   },
   {
     id: "lockwood", fips: ["29057"], stack: "eCode360",
@@ -40,7 +40,7 @@ const rules: readonly LocalRule[] = [
       digest: "56dde55377945eea8ada3c339807c8f044438abbd5d7bb4c8e5319b648d35a4b" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Lockwood",
-    note: "Burn only leaves and brush from vegetation grown on the property between sunrise and sunset, and avoid windy or extremely dry conditions. The city prohibits burn barrels.",
+    note: "Lockwood limits residential yard waste burning to leaves and brush grown on the property, from sunrise to sunset. Do not burn in windy or extremely dry conditions. Paper, garbage, tires, other waste and burn barrels are prohibited.",
   },
   {
     id: "maysville", fips: ["29063"], stack: "eCode360",
@@ -70,7 +70,7 @@ const rules: readonly LocalRule[] = [
       digest: "36597f909e0e0c618ec0474896b64fc6176ef7ae0c3b030959533c8d9009bab1" },
     label: "Yard and garden waste burn permit required",
     scopeNote: "City of Lexington",
-    note: "Residents need a Fire Department permit for covered yard and garden waste fires and must extinguish controlled burns by 6 p.m. Permitted campfires and bonfires have separate terms.",
+    note: "Lexington residents need a fire department permit for covered yard and garden waste. Keep flames at most 5 feet high, have a hose and rake and put the fire out by 6 p.m. Campfires or bonfires after 6 p.m. need a site inspection before the permit is issued. Check for a drought ban.",
   },
   {
     id: "aurora", fips: ["29109"], stack: "eCode360",
@@ -80,7 +80,7 @@ const rules: readonly LocalRule[] = [
       digest: "c190b83a6b200ab40d83d5a598c475c83ee7c7aa409869e9878ae7de26458b7a" },
     label: "Open burning limited to specified activities",
     scopeNote: "City of Aurora",
-    note: "Open burning is limited to activities the city code authorizes. Burn eligible yard waste only where it was generated and observe the city's clearance requirements.",
+    note: "Only code-authorized fires qualify. Burn eligible yard waste only where generated, sunrise to sunset. Keep fires at least 25 feet from any premises. Yard fires are limited to 5 × 5 × 5 feet. If contained, burn only what fits in an upright metal container of at most 55 gallons. Use only a little paper to ignite them. An adult must attend until out with a connected hose or other extinguishing equipment. Commercial land clearing requires Missouri DNR and city permits.",
   },
   {
     id: "canton", fips: ["29111"], stack: "eCode360",
@@ -88,9 +88,9 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://ecode360.com/27580851",
     review: { kind: "html", selector: "[id=\"27580821_content\"]",
       digest: "b716418d7c30576e4d21c672f22987bc1ca205a98570c73112c23454d144f804" },
-    label: "Covered open burns require local approval",
+    label: "Trade-waste fires require city, fire district and state approval",
     scopeNote: "City of Canton",
-    note: "Trade-waste burning may be approved only where it is the sole feasible disposal method and is in the public interest. Apply to the city and obtain the Fire Chief's approval. The code lists separate exceptions.",
+    note: "Trade-waste burning requires proof it is the only feasible disposal method and in the public interest. Obtain R-V Fire Protection District Chief approval and provide the Mayor or City Clerk with permission from the Missouri Air Conservation Commission’s Executive Secretary before the city issues a permit. Separate exceptions apply.",
   },
   {
     id: "troy", fips: ["29113"], stack: "eCode360",
@@ -150,7 +150,7 @@ const rules: readonly LocalRule[] = [
       digest: "3f442410bc1e2333ef998341507ba6a8a117ef14adade7a9ca92b3f5154de5ee" },
     label: "Leaf-burning permit required",
     scopeNote: "Platte City",
-    note: "Get the appropriate agency's permit before burning leaves or other covered rubbish. The code separately exempts qualifying recreational fire pits and prohibits burning garbage.",
+    note: "Get a burn permit from the agency with jurisdiction before burning leaves or other covered rubbish. The recreational fire pit exception specifies 25 feet from combustible structures and covers untreated wood, tree branches and logs. No garbage burning.",
   },
   {
     id: "poplar-bluff", fips: ["29023"], stack: "eCode360",
@@ -170,7 +170,7 @@ const rules: readonly LocalRule[] = [
       digest: "2cb2611a832b284576113218a601a31cefd07ff2a56edd6d297edcd3a14dff5a" },
     label: "Yard-waste burn permit required",
     scopeNote: "City of Rogersville",
-    note: "Get a City Clerk permit for burning leaves, brush or broken tree limbs. The city issues permits for eligible material generated on-site when weather permits. Recreational fires have separate terms.",
+    note: "Get a City Clerk permit for your own on-site leaves, brush and broken tree limbs. The permit requires fire control authority permission and favorable weather. Supervise the fire throughout. Scrap building material requires a separate Missouri DNR permit filed with the Clerk before burning. Recreational fires have separate terms.",
   },
   {
     id: "scott-city", fips: ["29031", "29201"], stack: "eCode360",
@@ -190,7 +190,7 @@ const rules: readonly LocalRule[] = [
       digest: "6c9cfe064e102d348a1315336eab93c4e080facdedf134d96f3db5c8d616f068" },
     label: "Vegetative-waste burn permit required",
     scopeNote: "City of Raymore",
-    note: "Get a South Metropolitan Fire Protection District permit before burning vegetative waste or untreated wood. The city limits these burns to daylight hours and sets clearance and supervision requirements.",
+    note: "Get a South Metropolitan Fire Protection District permit before burning. Only vegetative waste and untreated wood qualify. Burn only sunrise to sunset with constant supervision. Stay at least 200 yards from the nearest structure you do not own unless using an air-incinerator with owner or occupant waivers and district approval.",
   },
   {
     id: "columbia", fips: ["29019"], stack: "WordPress / Elementor",
@@ -230,7 +230,7 @@ const rules: readonly LocalRule[] = [
       digest: "2bbddcf7fb21144c31da2b7eb61bb10aa0385ca52f149c175bef62d0c958a5bd" },
     label: "Open-burning authorization and material limits",
     scopeNote: "Ozark Fire Protection District",
-    note: "The district limits open burning to authorized activities and materials. The district may require a permit or advance authorization for listed burns. Fremont Hills has a separate open-burning prohibition.",
+    note: "Only authorized burns and materials qualify. Check district permit or advance approval requirements. No open burning in Fremont Hills. No household refuse fires in Ozark. For any approved burn, the hours are 6 a.m.–4 p.m. unless the Fire Code Official approves other hours. No burning during red flag warnings, drought alerts or burn bans, with unsafe winds, when smoke cannot rise or when smoke affects road visibility. An adult must attend with suppression equipment until fully out.",
   },
   {
     id: "joplin", fips: ["29097", "29145"], stack: "Drupal",
@@ -240,7 +240,7 @@ const rules: readonly LocalRule[] = [
       digest: "66ab2b8dca5fa76c6c99d811d0306e6267d04f5eff100b5d12be48814d6314b4" },
     label: "Residential vegetative-debris burn permit required",
     scopeNote: "City of Joplin",
-    note: "The city requires a permit to burn residential vegetative material. Call the Fire Department each day to confirm burning is allowed. Qualifying cooking fires have separate requirements.",
+    note: "Joplin requires a three-day permit for residential vegetation. Call the Fire Department each day for clearance. Stop by sunset. Keep piles under 3 feet across, at most 2 feet high and at least 50 feet from structures. An adult must stay with a hose or extinguisher. Permit-exempt cooking equipment must be approved and at least 15 feet from structures.",
   },
   {
     id: "st-joseph", fips: ["29021"], stack: "CivicPlus / FAQ",
@@ -250,7 +250,7 @@ const rules: readonly LocalRule[] = [
       digest: "1a6a12e450763d24f478ca0adf03acb0076d51f3e3743a0e2b3bf66fbd5d4178" },
     label: "Yard-waste burning limited to April and November",
     scopeNote: "City of St. Joseph",
-    note: "The city limits covered residential yard-waste burning to April and November between 8 a.m. and 6 p.m. It requires an approved container and on-site dry material, subject to weather and safety rules.",
+    note: "Residential lots only, April and November, 8 a.m.–6 p.m. Fully extinguish by 6 p.m. Use one upright cylindrical metal container per residence, at most 55 gallons and at least 15 feet from buildings. Burn only dry yard waste grown on site. No trash, paper, lumber or building debris. A person able to control the fire must monitor it on site with firefighting materials available. Check weather restrictions before burning.",
   },
   {
     id: "lebanon", fips: ["29105"], stack: "CivicPlus",
@@ -290,7 +290,7 @@ const rules: readonly LocalRule[] = [
       digest: "f3aa825776a23bc210e336c1391323deeeca33ab5ded3601c28f503d858e3a10" },
     label: "Yard-waste and recreational burn permits",
     scopeNote: "Sunrise Beach Fire Protection District",
-    note: "The district requires a free permit for covered open burning, including yard waste and recreational bonfires. Permit issuance depends on local weather conditions.",
+    note: "Get a free district permit for covered burns. No permits above 10 mph wind, below 30% humidity or when weather or call volume suspends issuance. Extinguish yard-waste utility burns by dark. Recreational bonfires need a permit, even after sundown. Open burning is limited to yard waste or untreated wood and lumber. Never leave it unattended. The district advises at least 25 feet from structures and a 4 × 4 foot maximum.",
   },
   {
     id: "battlefield", fips: ["29077"], stack: "WordPress / Elementor",
@@ -300,7 +300,7 @@ const rules: readonly LocalRule[] = [
       digest: "7cd5dc6fa8b2d0e9bd0462a1a9e7f13b04b2f9895cb202a29651263f5bd7ea41" },
     label: "Vegetative-debris burning limits",
     scopeNote: "Battlefield Fire Protection District",
-    note: "District guidance for covered open burns requires daily notice, a minimum distance from neighboring occupied buildings and burning only from 6 a.m. until 4 p.m.",
+    note: "Outside Battlefield city limits, the district cites a 200-yard minimum from all neighboring occupied structures. Check separate city rules inside the city. Notify the local fire department each burn day. No burning before 6 a.m. Fires must be completely out by 4 p.m. The district does not issue open burning permits.",
   },
   {
     id: "independence", fips: ["29095"], stack: "Drupal",
@@ -310,7 +310,7 @@ const rules: readonly LocalRule[] = [
       digest: "cd58ddae32794e998d0b9696d8f021c77b9e953ca1e1f811f3155bdf6bbf1654" },
     label: "Yard-waste burning prohibited",
     scopeNote: "City of Independence",
-    note: "The city prohibits burning yard waste, household waste and specified other materials. Some outdoor cooking, recreational and ceremonial fires are allowed under separate conditions.",
+    note: "Independence prohibits burning household waste, vegetation, yard waste, petroleum products and construction or demolition materials. Qualifying commercially manufactured residential outdoor fireplaces or firepits are permit-exempt. Homemade residential recreational fires need a permit and inspection. Ceremonial open fires and ceremonial cooking pits need a permit.",
   },
   {
     id: "cape-girardeau", fips: ["29031", "29201"], stack: "WordPress / Elementor",
@@ -320,7 +320,7 @@ const rules: readonly LocalRule[] = [
       digest: "cf353cd104c57f08e063ea384d00afefa54ab9595443f778a0b92c25f1afa299" },
     label: "Leaf-burning hours and open-burning permits",
     scopeNote: "City of Cape Girardeau",
-    note: "The city limits leaf and yard-waste fires to 9 a.m. through 5 p.m. unless the Fire Chief authorizes other hours. Certain brush piles and land-clearing burns need permits. Check the city's daily decision before burning.",
+    note: "Check the city’s daily decision. No open burning on no-burn days except cooking fires and fires specifically permitted by the Fire Chief or designee. Leaf and yard-waste hours are 9 a.m.–5 p.m. unless they authorize other hours. Outside land clearing, brush piles over 5 × 5 × 5 feet need a city permit and cannot exceed 10 × 10 × 5 feet. Land clearing needs a Missouri DNR permit before city approval. Keep it on site. City permits are valid only for the day specified.",
   },
   {
     id: "tipton", fips: ["29135"], stack: "eCode360",
@@ -330,7 +330,7 @@ const rules: readonly LocalRule[] = [
       digest: "ce82a5fb4addc202c4414383843119b7a7f72831d449809b0cb4bcb3663b2823" },
     label: "Open-burning limits and ceremonial-fire permits",
     scopeNote: "City of Tipton",
-    note: "The ordinance limits open burning to specified activities. On-site leaves and yard waste may be burned during daylight hours. Larger ceremonial fires require a Fire Chief permit.",
+    note: "Tipton limits on-site leaf and yard waste fires to daylight. Keep open fires at least 25 feet from property lines, streets, buildings and structures. Larger ceremonial fires need a permit signed by the fire chief. Put any fire out if a neighbor, police or fire department officer asks.",
   },
   {
     id: "warrensburg", fips: ["29101"], stack: "CivicPlus",
@@ -360,7 +360,7 @@ const rules: readonly LocalRule[] = [
       digest: "39ec60b1425f857587aa601fb8a46afc90711053b868a88a93a45ce2a331b94b" },
     label: "Open-burning hours and bonfire attendance",
     scopeNote: "City of Stockton",
-    note: "The city limits covered burning to 6 a.m. through 9 p.m. and requires adult supervision for bonfires. The Fire Chief may prohibit hazardous burning or impose safeguards.",
+    note: "Stockton limits covered burning to 6 a.m.–9 p.m. A bonfire must be monitored by at least one adult over 18. The Fire Chief can prohibit hazardous burning or require specific safeguards.",
   },
   {
     id: "gallatin", fips: ["29061"], stack: "eCode360",
@@ -370,7 +370,7 @@ const rules: readonly LocalRule[] = [
       digest: "02c3440a8ed7ca4e5be322c7af46622db34825d34234018377d00ea565a48817" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Gallatin",
-    note: "The city limits open burning to eligible residential yard waste and other activities the code allows. Covered fires must start before 8 p.m. and be out by 10 p.m.",
+    note: "Gallatin limits covered yard waste fires to residential property, never a street right-of-way or ditch. Start no earlier than 8 a.m. and before 8 p.m. Add no fuel after 8 p.m. By 10 p.m. the fire must be out with no visible smoke. Stay at least 20 feet from buildings, structures and property lines. Supervise with firefighting supplies and check for local bans.",
   },
   {
     id: "hermann", fips: ["29073"], stack: "eCode360",
@@ -410,7 +410,7 @@ const rules: readonly LocalRule[] = [
       digest: "3bf6f6dfc406bd0ae593ca98e0405c08b3417c77cc6e2069790721b1a41ec91e" },
     label: "Seasonal residential yard-waste burning limits",
     scopeNote: "City of Fredericktown",
-    note: "The city generally limits residential leaf and yard-waste fires to 10 a.m. through 6 p.m. from March 1 through April 30 and October 15 through December 15. The Fire Chief may authorize exceptions.",
+    note: "Residential leaf and yard-waste fires are generally limited to 10 a.m.–6 p.m., March 1–April 30 and October 15–December 15, unless otherwise authorized by the Fire Chief or designee. Yard waste includes tree limbs only up to 1 inch in diameter. Trees and stumps cannot be burned without the Chief’s safeguards. No fires on paved public streets or sidewalks. Commercial lots require a Missouri DNR permit.",
   },
   {
     id: "palmyra", fips: ["29127"], stack: "eCode360",
@@ -420,7 +420,7 @@ const rules: readonly LocalRule[] = [
       digest: "c4bddeb37d463b7e60d6bc821ca4f9595e8fff1e7e46a1f2fdaf025793e908cf" },
     label: "Yard-waste and solid-waste burning limits",
     scopeNote: "City of Palmyra",
-    note: "The city restricts burning solid waste. Where the code permits covered leaves or wood to be burned, it requires attendance and limits burning to 8 a.m. through 5 p.m. Check the excluded city blocks and state material rules.",
+    note: "The city restricts solid-waste burning. The exception for leaves and wood products does not apply in blocks 13, 20, 28, 29, 36, 37, 43 or 67. Where it applies, burn only between 8 a.m. and 5 p.m. with constant attendance. Check state material rules.",
   },
   {
     id: "sikeston", fips: ["29143", "29201"], stack: "eCode360",
@@ -440,7 +440,7 @@ const rules: readonly LocalRule[] = [
       digest: "f95b982add235f2cd0de2f27645545a1214fbe4bb0c2258e4f9d306fadc6b854" },
     label: "Yard-waste and commercial burning limits",
     scopeNote: "City of Bolivar",
-    note: "The city limits eligible yard-waste fires to daylight hours unless the Fire Department authorizes otherwise. Covered commercial open burning requires a city permit and is limited to eligible untreated wood.",
+    note: "Check city no-burn days. No open burning then without specific Fire Chief or designee permission. Criteria include sustained winds or frequent gusts over 10 mph. Unless authorized otherwise, burn eligible yard waste only sunrise to sunset, up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires need a written permit. Never burn under utility cables. Keep a rake and hose nearby where city or well water is available. An adult must attend until out. Covered business waste needs a city permit and only untreated wood is considered.",
   },
   {
     id: "new-london", fips: ["29173"], stack: "eCode360",
@@ -450,7 +450,7 @@ const rules: readonly LocalRule[] = [
       digest: "a66e145db940941b79f5a4bc7025686c5057f9fa25f344faaaef2f077de12c41" },
     label: "Seasonal landscape-waste burning limits",
     scopeNote: "City of New London",
-    note: "The city's landscape-waste section limits covered burns to material generated on-site from September 1 through May 31, between 6 a.m. and 6 p.m. The city has separate provisions for small branches and leaves.",
+    note: "New London limits covered landscape waste burns to the property of origin, September 1–May 31. Start no earlier than 6 a.m. and put the fire completely out by 6 p.m. Stay at least 15 feet from buildings, fences and other structures. Limit fires to 24 feet across and 6 feet high. A competent person age 16 or older must attend throughout with extinguishing equipment or water. Check weather restrictions and separate provisions for leaves or small branches.",
   },
   {
     id: "bloomfield", fips: ["29207"], stack: "eCode360",
@@ -460,7 +460,7 @@ const rules: readonly LocalRule[] = [
       digest: "5444637c76e9a8a41a2e00be3b5fc7ee49ccd9e7b6da1961fb134fb130ad6520" },
     label: "Residential yard-waste burning limits",
     scopeNote: "City of Bloomfield",
-    note: "The city allows covered residential leaves and brush only from the property, requires 20 feet of clearance and bars burning in city streets. Cooking and qualifying recreational fires are treated separately.",
+    note: "Bloomfield limits residential yard waste fires to leaves and brush grown on site. Stay at least 20 feet from buildings, structures and property lines, never in a city street. A capable adult must monitor on site with firefighting supplies. Check for a temporary mayoral ban. Cooking and recreational fires have separate rules.",
   },
   {
     id: "milan", fips: ["29211"], stack: "eCode360",
@@ -480,7 +480,7 @@ const rules: readonly LocalRule[] = [
       digest: "0b9e1e273a740850b337859923e76b48a930d036edcd6f447698473b6c36e281" },
     label: "Bonfire permits and yard-waste burning limits",
     scopeNote: "City of Warrenton",
-    note: "Get a Fire Department permit for bonfires. The code limits yard-waste burning to daylight hours and prohibits burning it on public rights-of-way.",
+    note: "Get a Fire Department permit for bonfires. Yard waste excludes stumps, roots and shrubs with intact root balls. No yard-waste burning before sunrise, after sunset or on streets, alleys, easements or other public rights-of-way. No offensive, hazardous or objectionable open burning due to smoke, weather or local conditions. The Police Chief or designee may order immediate extinguishment.",
   },
   {
     id: "savannah", fips: ["29003"], stack: "eCode360",
@@ -500,7 +500,7 @@ const rules: readonly LocalRule[] = [
       digest: "1f1aef0fd78a206272dd5a703860f52c9833ab63725bcd99baf65c1202862560" },
     label: "Seasonal yard-waste burning limits",
     scopeNote: "City of Kennett",
-    note: "The city requires Fire Department permission outside October through December for covered on-site yard-waste burning. Weather limits apply year-round, and fires must be out by sundown.",
+    note: "For yard waste generated on site, get Fire Department permission before burning outside October–December. Year-round, no burning at night, in extremely dry conditions or when wind exceeds 7 mph. Extinguish completely by sundown. Someone over 18 must be present. Check for temporary bans first.",
   },
   {
     id: "mound-city", fips: ["29087"], stack: "eCode360",
@@ -529,7 +529,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "3c7bac5c051e057cb6b0dedf1c68121b8f4a1112c97fd4c63c3ed81562e7d2f7" },
     label: "Open burning requires Fire Department permission",
     scopeNote: "City of Nevada",
-    note: "Call the Nevada Fire Department before covered open burning. The city designates spring and fall yard-waste burn periods and may issue specific permits by phone, depending on conditions.",
+    note: "Call the Nevada Fire Department for permission and get approval before any open fire. Check designated spring and fall yard-waste dates or specific permits. Burn only from 7 a.m. to midnight, with wind at most 15 mph and away from nearby homes. Keep fires in a cleared area at least 25 feet from structures and no larger than 6 × 6 × 4 feet. Attend until fully out with a connected hose or extinguisher. Neighboring property owner complaints revoke permission.",
   },
   {
     id: "marshfield", fips: ["29225"], stack: "eCode360",

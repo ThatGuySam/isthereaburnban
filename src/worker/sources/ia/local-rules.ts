@@ -15,7 +15,7 @@ type Rule = LocalCalendarRule & {
 };
 
 const AIR_CODE = "https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf";
-const CITY_EXEMPTIONS = `${AIR_CODE}#page=20`;
+const CITY_EXEMPTIONS = `${AIR_CODE}#page=18`;
 
 const rules: readonly Rule[] = [
   {
@@ -36,7 +36,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://clintoncounty-ia.gov/board_of_supervisors/county_ordinances/",
     scopeNote: "Unincorporated areas and cities without their own open-burning ordinance",
     label: "Advance notice required for covered open burning",
-    note: "Chapter 5-11 requires calling Clinton County Communications before covered landscape, field, ditch and similar burns. Public-property burns need authorization and local fire departments can restrict hazardous burns.",
+    note: "Before covered landscape, field, ditch or similar burns, call Clinton County Communications with the responsible person’s name and phone, exact location, date and time. Public property requires separate prior authorization. An adult must attend until out unless the fire department approves another arrangement. Local departments can prohibit hazardous or nuisance fires.",
     review: { kind: "pdf",
       digest: "f61181915093af488b5cf3cc57b2ac4ee095eec4daf74705b65d332a47a04593" },
   },
@@ -202,10 +202,10 @@ const rules: readonly Rule[] = [
     officialUrl: CITY_EXEMPTIONS,
     scopeNote: "Local areas named in Iowa Administrative Code 567—23.2(3)",
     label: "Local open-burning exemptions limited",
-    note: "Iowa Administrative Code 567—23.2 limits which materials can be burned in this area. Read the cited provision for the boundary, affected materials and variance requirements.",
+    note: "Iowa 567—23.2(3) withholds the exemptions for trees and tree trimmings, landscape waste, residential waste, agricultural structures and demolished buildings in the 11 cities on page 18. The Mason City PM₁₀ Group II area on page 19 loses the exemption for off-site trees and trimmings. Check the boundary, local rules and variance requirements.",
     review: { kind: "pdf", digest: "4a87ce84296393119cfb5863a403c5040d0491490d39155a7dedcdb2c47f623e" },
     countyLinks: {
-      "19033": { scopeNote: "Mason City PM₁₀ Group II area, for off-site trees and tree trimmings", officialUrl: `${AIR_CODE}#page=20` },
+      "19033": { scopeNote: "Mason City PM₁₀ Group II area, for off-site trees and tree trimmings", officialUrl: `${AIR_CODE}#page=19` },
       "19049": { scopeNote: "Clive, Urbandale and West Des Moines city limits", officialUrl: CITY_EXEMPTIONS },
       "19113": { scopeNote: "Cedar Rapids, Hiawatha and Marion city limits", officialUrl: CITY_EXEMPTIONS },
       "19121": { scopeNote: "West Des Moines city limits", officialUrl: CITY_EXEMPTIONS },
@@ -261,7 +261,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://marshalltown-ia.gov/m/faq",
     scopeNote: "City of Marshalltown",
     label: "Yard waste burning limited to designated dates and hours",
-    note: "Marshalltown allows covered yard-waste burns April through June and October through November, 10 a.m. to 7 p.m. The city prohibits burning on holidays, during extended dry periods and when wind exceeds 15 mph. Commercial burns require a permit.",
+    note: "Marshalltown limits yard waste fires to single-family backyards April–June and October–November, 10 a.m. to 7 p.m. Have the owner’s permission and supervise constantly with fire control ready. Stay at least 50 feet from structures, or 15 feet with an enclosed container covered to stop embers. No holidays, extended dry spells or winds over 15 mph. Businesses need a permit.",
     review: { kind: "html", selector: "#question-159-answer .accordion-text", startsWith: "Open Burning Requirements:",
       digest: "b1572afc84ade6bd95e40d588d549a694026939e3e4c9ad4ea436af68ac3a9cf" },
   },

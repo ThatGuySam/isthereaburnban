@@ -1,3 +1,4 @@
+import { CLOSURE_WORDS } from "../lib/closure-words";
 import { z } from "zod";
 import type { CountyStatus } from "../../../shared/types";
 import { syncfusionGridRows } from "../lib/aspnet";
@@ -105,7 +106,8 @@ export async function parseLrapaOutdoor(html: string, now: Date): Promise<County
   const first = rows[0];
   const stamp = reportStamp(first.BackyardBurnAdvisoryBlockDatetimeStart, now, localDayWindow(day, PACIFIC));
   const seen = new Set<string>();
-  return rows.map((row) => {
+  let problem: string | undefined;
+  const reports = rows.flatMap((row): CountyStatus[] => {
     const area = outdoorAreas.get(row.AdvisoryAreaCd);
     const level = row.BackyardBurnAdvisoryLevelCd;
     if (!area || seen.has(row.AdvisoryAreaCd) || area[0] !== row.AdvisoryAreaNm ||
@@ -118,20 +120,28 @@ export async function parseLrapaOutdoor(html: string, now: Date): Promise<County
     const prohibited = level === "Prohibited";
     const start = row.BackyardBurnAdvisoryTimeStart;
     const stop = row.BackyardBurnAdvisoryTimeStop;
-    if (prohibited ? row.BYBAdvisoryDisplay !== "Prohibited" :
-      !row.BYBAdvisoryDisplay.startsWith("Allowed ") || !start || !stop || start >= stop) {
-      throw new Error("LRAPA: conflicting yard-debris decision or hours");
+    const message = htmlText(row.BackyardBurnAdvisoryMessage ?? "").replace(/\.$/, "");
+    const conflict = "LRAPA: conflicting yard-debris decision or hours";
+    if (prohibited && row.BYBAdvisoryDisplay !== "Prohibited") throw new Error(conflict);
+    if (!prohibited && (!start || !stop || start >= stop || row.BYBAdvisoryDisplay !== `Allowed ${burnHour(start)} - ${burnHour(stop)}` ||
+      // The agency rewords this safety note, and the page shows it. A closure word contradicts the hours.
+      CLOSURE_WORDS.test(message) || /\b(?:only|unless|except)\b/i.test(message))) {
+      problem = conflict;
+      return [];
     }
     const label = prohibited ? "Yard debris burning prohibited" :
       `Yard debris burning limited to ${burnHour(start)}–${burnHour(stop)} Pacific`;
-    const message = htmlText(row.BackyardBurnAdvisoryMessage ?? "").replace(/\.$/, "");
-    return {
+    return [{
       fips: "41039", county: "Lane County", state: outdoor.state, sourceId: outdoor.id, scope: outdoor.scope,
-      status: prohibited ? "ban" : "restricted", scopeNote: `${area[1]}, residential woody yard debris`, label,
+      status: prohibited ? "ban" : "restricted", ...(!prohibited && { openToday: true as const }),
+      scopeNote: `${area[1]}, residential woody yard debris`, label,
       note: `LRAPA's ${day} decision applies to residential woody yard debris. ${message ? `${message}. ` : ""}Check the local fire district for permits and other restrictions.`,
       since: day, expires: day, ...stamp, sourceName: outdoor.sourceName, sourceUrl: outdoor.sourceUrl, officialUrl: outdoor.officialUrl,
-    };
+    }];
   });
+  // Keep other areas' closures when one opening can't be read.
+  if (problem && !reports.some(({ status }) => status === "ban")) throw new Error(problem);
+  return reports;
 }
 
 export async function parseLrapaHeating(html: string, now: Date): Promise<CountyStatus[]> {

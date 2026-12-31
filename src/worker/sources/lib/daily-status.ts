@@ -10,6 +10,8 @@ export type DailyDecision = {
   officialUrl?: string;
 } & (
   | { status: "allowed" | "pending" }
+  /** An opening that failed its checks. Closures on the same page still publish; alone, it fails the reading. */
+  | { status: "unreadable"; reason: string }
   /** `openToday` marks a limit that says burning is allowed today, so a failed later check withdraws it. */
   | { status: "ban" | "restricted"; label: string; note: string; openToday?: true }
 );
@@ -30,6 +32,7 @@ export function dailyStatusRows(
   const seen = new Set<string>();
   const rows: CountyStatus[] = [];
   let fresh = false;
+  let unreadable: string | undefined;
   for (const decision of decisions) {
     const { date, county: name, scopeNote } = decision;
     const county = countyByName(publisher.state, name);
@@ -41,6 +44,7 @@ export function dailyStatusRows(
     seen.add(key);
     if (date !== today && date !== tomorrow) continue;
     fresh = true;
+    if (decision.status === "unreadable") unreadable ??= decision.reason;
     if (!("label" in decision)) continue;
     let window = windows.get(date);
     if (!window) {
@@ -56,5 +60,6 @@ export function dailyStatusRows(
     });
   }
   if (!fresh) throw new Error(`${publisher.id}: no current dated decisions`);
+  if (unreadable && !rows.some(({ status }) => status === "ban")) throw new Error(unreadable);
   return rows;
 }

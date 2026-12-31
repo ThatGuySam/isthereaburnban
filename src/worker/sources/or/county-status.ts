@@ -85,7 +85,7 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const days = (inclusiveRange ? tomorrow <= last : dates.includes(tomorrow)) ? [today, tomorrow] : [today];
   return dailyStatusRows(umatilla, zone, days.map((date): DailyDecision => ({
     date, county: "Umatilla", scopeNote: "Open burning under Umatilla County's burn permit program",
-    status: ban ? "ban" : "restricted",
+    status: ban ? "ban" : "restricted", ...(!ban && { openToday: true as const }),
     label: ban ? "Umatilla County no-burn day" : "Umatilla County open burning requires a permit",
     note: "The county posts the decision for burning covered by its permit program. Check the county burn line at 541-278-6397 and any city, fire district, tribal or forestry rules for your address.",
   })), now).map((row) => ({ ...row, sourceUpdated, validFrom: row.validFrom! > sourceUpdated ? row.validFrom : sourceUpdated }));
@@ -113,18 +113,18 @@ export async function parseCrookBurnDay(input: string | Response, now: Date) {
   }
   return dailyStatusRows(crook, zone, [{
     county: "Crook", date, scopeNote: "Outdoor burning in the Crook County Fire & Rescue service area",
-    status: choice[1], label: choice[2],
+    status: choice[1], label: choice[2], ...(choice[1] === "restricted" && { openToday: true as const }),
     note: "Crook County Fire & Rescue's daily determination covers debris piles and burn barrels in its service area. Check the burn line at 541-447-2876 for updates and permit requirements.",
   }], now);
 }
 
 export function parseUnionSmokeLine(csv: string, now: Date) {
   // The public history is newest first. Today's decision, if issued, is its first row.
-  const [header, record] = parseCsv(csv.split(/\r?\n/, 2).join("\n"));
+  const [header, record, previous] = parseCsv(csv.split(/\r?\n/, 3).join("\n"));
   if (header?.join(",") !== "Date_Time,Error_Level,Morning_Burn,Afternoon_Burn,UC_Ban,Decision Data" || record?.length !== 6) {
     throw new Error("Union: unrecognized smoke-line history");
   }
-  const [stamp, error, morning, afternoon, closure] = record;
+  const [stamp, error, morning, afternoon, closure, detail] = record;
   const clock = /^([a-z]{3} [a-z]{3}\s+\d{1,2}) (\d{2}:\d{2}:\d{2}) (AM|PM) (PST|PDT) (\d{4})$/i.exec(stamp);
   const date = clock && parseWeekdayDate(`${clock[1]}, ${clock[5]}`);
   const sourceUpdated = clock && date && parseLocalDateTime(`${date} ${clock[2]} ${clock[3]}`, zone);
@@ -133,8 +133,16 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
     throw new Error("Union: no current smoke-line decision");
   }
   const decision = morning + afternoon;
-  if (error !== "0" || !/^[01]{2}$/.test(decision) || !/^[01]$/.test(closure) || (closure === "1" && decision !== "00")) {
+  const reading = /^BurnMrn=([01]) BurnAft=([01]) \| AvgSpdMrn=\d+ MxHtMrn=\d+ AvgSpdAft=\d+ MixHtAft=\d+ \| AQI=\d+$/.exec(detail);
+  if (error !== "0" || ![morning, afternoon, closure].every((value) => /^[01]$/.test(value)) ||
+      (decision !== "00" && (closure === "1" || reading?.[1] !== morning || reading[2] !== afternoon))) {
     throw new Error("Union: unrecognized or errored smoke-line decision");
+  }
+  // The adjacent entry must be from an earlier day, not a competing update.
+  if (previous && decision !== "00") {
+    const stamp = /^([a-z]{3} [a-z]{3}\s+\d{1,2}) .+ (\d{4})$/i.exec(previous[0]);
+    const priorDay = stamp && parseWeekdayDate(`${stamp[1]}, ${stamp[2]}`);
+    if (!priorDay || priorDay >= date) throw new Error("Union: conflicting smoke-line dates");
   }
   const morningOnly = decision === "10";
   const afternoonOnly = decision === "01";
@@ -144,7 +152,7 @@ export function parseUnionSmokeLine(csv: string, now: Date) {
     : "Union County requires a same-day open-burning permit";
   return dailyStatusRows(union, zone, [{
     county: "Union", date, scopeNote: "Open burning outside incorporated city limits under Union County Ordinance 2024-02",
-    status: decision === "00" ? "ban" : "restricted", label,
+    status: decision === "00" ? "ban" : "restricted", label, ...(decision !== "00" && { openToday: true as const }),
     note: "The county Smoke Line governs covered open burning outside city limits. Where burning is authorized, follow Ordinance 2024-02 and check the day’s conditions at 541-963-4040. Separate rules apply to exempt uses.",
   }], now).map((row) => ({ ...row, sourceUpdated, validFrom: sourceUpdated }));
 }
