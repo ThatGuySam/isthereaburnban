@@ -184,13 +184,23 @@ The source stays registered, so everything after the request works as before. A 
 
 List a host only after it has refused every check for at least three days, the same 72 hours the schedule uses before it slows a blocked source to daily. No source on that host may be succeeding. An outage or error page stays off the list, so `www.srca.nm.gov` is still checked. To resume checks, delete the line. Do that when the publisher says how it wants to be read or lets us in.
 
+On December 31, 2026 we looked for another official source for each blocked or watched one. What we found, so nobody repeats the search:
+
+- **In use.** Davenport reads its code on eCode360. Midland County, MI has a verified copy of the state rule. Gunnison County, CO reads the county emergency office's own site.
+- **Code hosts that also refuse us.** `library.municode.com` and `codelibrary.amlegal.com` answer 403. That rules out the city codes for Chesapeake, Waynesboro, Hampton, Douglas GA, Jesup, Miami-Dade, Saginaw, Salt Lake City and Coralville.
+- **Valdez, AK.** The code is on [eCode360](https://ecode360.com/VA4680) and adopts the International Fire Code. Its Title 8 and 9 section lists show no rule to notify the fire department before each burn.
+- **Haines, AK.** The [state page](https://dnr.alaska.gov/burn/fireareas/haines) covers state permits from April 1 to August 31, not the borough's annual permit.
+- **Forest Service.** The orders we looked for are only on `www.fs.usda.gov`. Idaho's stage map covers the Nez Perce-Clearwater area but not the forest's own closure orders. Nevada's interagency map has no Spring Mountains row.
+- **Fabius and Park Townships, MI.** [Park Township's page](https://park-township.org/2018/08/burn-permit/) dates from 2018 and covers only that township.
+- **Nothing found.** Routt County CO, Sibley County MN, Fayette UT and Ely NV.
+
 The daily digest and dashboard show these sources once, under "Blocked, not being checked", with the backup's expiry. Review reminders are still sent. The Tiki repair job doesn't try to repair them and lists them as `blocked, not retried`. A changed rule on another route is still reported as a live failure.
 
 ### Reviewed backups: expiry caps and reminders
 
 A reviewed backup lets a source keep publishing its standing rule while the publisher is unreachable. It rests on a dated human review (`reviewedAt`), and it stops covering the rule at a cap set in `src/shared/evidence.ts` (`reviewExpiry`):
 
-- **180 days** when an independent copy is verified live against its digest on that poll (for example the Cornell LII copy for Bernalillo, the NMED PDF, Racine's fire FAQ, James City's code, Roanoke's PDF).
+- **180 days** when an independent copy is verified live against its digest on that poll (for example the Cornell LII copy for Bernalillo, the NMED PDF, the Michigan rule for Midland County, Racine's fire FAQ, James City's code, Roanoke's PDF).
 - **90 days** when the rule is served from the pinned review alone, with no live-verified copy (for example Miami-Dade, Haines, Hampton, Waynesboro, Fayette, the two Forest Service orders in New Hampshire and Nevada, and the statute adapters when their alternate copy is also down). Nothing confirms the rule between reviews, so the shorter cap applies.
 
 `statutoryFailover` records the cap its serving path earned in `fallback.reviewBy`. After that instant the fallback stops serving and the source fails normally.

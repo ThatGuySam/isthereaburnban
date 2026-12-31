@@ -17,7 +17,7 @@ type Publisher = Pick<ActiveSource, "id" | "sourceName" | "officialUrl" | "stack
   scopeNote?: string;
 };
 
-function localFirePublisher(publisher: Publisher, options: Pick<ActiveSource, "cadence" | "staleMs">) {
+function localFirePublisher(publisher: Publisher, options: Pick<ActiveSource, "cadence" | "staleMs" | "pollGroup">) {
   const county = countyByName("CO", publisher.county);
   if (!county) throw new Error(`Unknown Colorado county: ${publisher.county}`);
   const { fips, name } = county;
@@ -46,7 +46,7 @@ function localFirePublisher(publisher: Publisher, options: Pick<ActiveSource, "c
 }
 
 type Decision = "clear" | "stage1" | "stage2" | "stage3";
-type Page = Publisher & Parameters<typeof matchHtmlStatus<Decision>>[1] & { datedToday?: true };
+type Page = Publisher & Parameters<typeof matchHtmlStatus<Decision>>[1] & { datedToday?: true; pollGroup?: string };
 const weekdayDate = "(?:[A-Za-z]+, )?[A-Za-z]+ [0-9]{1,2}, [0-9]{4}";
 
 const pages: readonly Page[] = [
@@ -82,13 +82,26 @@ const pages: readonly Page[] = [
     ],
   },
   {
-    id: "co-gunnison-current", county: "Gunnison", stack: "CivicPlus / HTML", sourceName: "Gunnison County Emergency Management",
+    id: "co-gunnison-current", county: "Gunnison", pollGroup: "co-gunnison", stack: "CivicPlus / HTML", sourceName: "Gunnison County Emergency Management",
     officialUrl: "https://gunnisoncounty.org/1121/16892/Current-Fire-Restrictions",
     section: "#divEditorbdcece41-83eb-4628-9c29-a328e847eaed .fr-view", blocks: "h2, p:first-of-type",
     choices: [
       ["clear", /^Fire Restriction Information\nNo Fire Restrictions are in effect for Gunnison County\.$/im],
       ["stage1", /^Fire Restriction Information\nStage (?:I|1) Fire Restrictions are in effect for (?:unincorporated )?Gunnison County\.$/im],
       ["stage2", /^Fire Restriction Information\nStage (?:II|2) Fire Restrictions are in effect for (?:unincorporated )?Gunnison County\.$/im],
+    ],
+  },
+  {
+    // The county's emergency office runs its own site, apart from gunnisoncounty.org above, which refuses us.
+    // Its status line only ever adds a stage: "not currently under" publishes nothing.
+    // One queue message checks both, so the new source doesn't use up the daily queue allowance.
+    id: "co-gunnison-emergency-status", county: "Gunnison", pollGroup: "co-gunnison", stack: "WordPress / Beaver Builder HTML", sourceName: "Gunnison County Emergency Management",
+    officialUrl: "https://emergency.gunnisoncounty.org/firerestrictions/",
+    section: ".fl-node-ao1l20xdk3s5 .pp-sub-heading", blocks: ".pp-sub-heading > p:first-child",
+    choices: [
+      ["clear", new RegExp(`^Gunnison County is not currently under (?:any )?Fire Restrictions(?: as of (?:12:01 a\\.m\\. )?(?<since>${weekdayDate}))?\\.$`, "i")],
+      ["stage1", new RegExp(`^Gunnison County is currently (?:in|under) Stage (?:I|1) Fire Restrictions(?: as of (?:12:01 a\\.m\\. )?(?<since>${weekdayDate}))?\\.$`, "i")],
+      ["stage2", new RegExp(`^Gunnison County is currently (?:in|under) Stage (?:II|2) Fire Restrictions(?: as of (?:12:01 a\\.m\\. )?(?<since>${weekdayDate}))?\\.$`, "i")],
     ],
   },
   {
@@ -276,7 +289,7 @@ const pages: readonly Page[] = [
 
 function htmlFireStatus(page: Page) {
   const { metadata, row } = localFirePublisher(page, {
-    cadence: { kind: "daily", zone: ZONE, hours: [0, 8, 16] }, staleMs: 24 * HOUR,
+    cadence: { kind: "daily", zone: ZONE, hours: [0, 8, 16] }, staleMs: 24 * HOUR, pollGroup: page.pollGroup,
   });
   async function parse(input: Response | string, now: Date) {
     const { status, match } = await matchHtmlStatus(input, page);
@@ -306,7 +319,7 @@ function htmlFireStatus(page: Page) {
     ...metadata,
     async fetch({ now }) {
       const reply = await fetchSource(metadata.sourceUrl, {
-        attempts: 1, maxBytes: 600_000, maxResponseAgeMs: 12 * HOUR,
+        attempts: 1, maxBytes: 1_200_000, maxResponseAgeMs: 12 * HOUR,
         headers: { accept: "text/html", "cache-control": "no-cache" },
       });
       if (reply.notModified) throw new Error(`Unexpected 304 from ${metadata.id}`);

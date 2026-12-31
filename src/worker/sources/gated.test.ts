@@ -96,3 +96,18 @@ test("Virginia code and city guidance copies serve while CivicPlus is challenged
   globalThis.fetch = serve(s => s.replace("Bonfires&mdash;$25.00", "Bonfires&mdash;$40.00"));
   await expect(poll("va-james-city-local-rule")).rejects.toThrow("section 9-3 changed");
 });
+
+test("Michigan's state rule backs Midland County's page and revokes the backup when it changes", async () => {
+  const rule = readFileSync(new URL("./mi/fixtures/local/mi-r-336-part-3-2026-12-31.pdf", import.meta.url));
+  const serve = body => async url => String(url).includes("lara.state.mi.us") ? new Response(body) : challenge();
+  globalThis.fetch = serve(rule);
+  const result = await poll("mi-midland-debris-burning");
+  expect(result.routes).toEqual([{ id: "publisher", status: "unavailable" }, { id: "mi-r-336-1310", status: "reviewed" }]);
+  expect(result.rows).toEqual([expect.objectContaining({ fips: "26111", status: "restricted", label: "Yard-debris burning prohibited" })]);
+  expect(result.rows[0].note).toContain("trees, logs, brush and stumps");
+  expect(result.rows[0].note).toContain("last read November 26, 2026");
+  globalThis.fetch = serve(Buffer.concat([rule, Buffer.from("\n")]));
+  await expect(poll("mi-midland-debris-burning")).rejects.toThrow("Part 3 air rules changed");
+  globalThis.fetch = async () => challenge();
+  expect((await poll("mi-midland-debris-burning")).routes.at(-1)).toEqual({ id: "reviewed-local-rule", status: "reviewed" });
+});

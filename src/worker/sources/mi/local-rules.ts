@@ -1,6 +1,7 @@
 import { countyByName } from "../../counties";
 import { US_ZONES } from "../lib/dates";
 import { reviewedLocalCalendar, type LocalCalendarEvidence, type LocalCalendarRule } from "../lib/local-calendar";
+import { monitorPdf } from "../lib/pdf";
 
 type MichiganLocalRule = LocalCalendarRule & {
   id: string;
@@ -12,7 +13,11 @@ type MichiganLocalRule = LocalCalendarRule & {
   review: LocalCalendarEvidence;
   zone?: string;
   additionalRules?: readonly LocalCalendarRule[];
+  secondary?: Parameters<typeof reviewedLocalCalendar>[0]["secondary"];
 };
+
+// Michigan's administrative code: Part 3 air rules, including open burning (R 336.1310).
+const stateAirRules = "https://ars.apps.lara.state.mi.us/AdminCode/DownloadAdminCodeFile?FileName=R%20336.1301%20to%20R%20336.1374.pdf";
 
 const dewittCampfires = "Cooking and campfires require adult supervision and clean firewood. Limit them to 4 feet across and 3 feet high. Check the 25-foot siting rule. No fires in winds over 10 mph or from midnight to 6 a.m.";
 
@@ -353,6 +358,17 @@ const rules: readonly MichiganLocalRule[] = [
     note: "Midland County’s yard-debris burning guidance identifies Sanford and the area within 1,400 feet of the City of Midland as no-burning areas. Obtain applicable permits elsewhere and check municipal rules.",
     review: { kind: "html", selector: "#com_development",
       digest: "e7cbcca6d05d46dff8347e028d64d9cd9815f55bb4a599e713973eac93f2f3a4" },
+    secondary: {
+      id: "mi-r-336-1310", identity: stateAirRules,
+      label: "Yard-debris burning prohibited",
+      note: "Michigan rule R 336.1310 bars burning trees, logs, brush and stumps within 1,400 feet of a city or village limit. Midland County’s own page, last read November 26, 2026, says no burning is allowed in Sanford or within 1,400 feet of the City of Midland, including leaves and yard waste. Obtain applicable permits elsewhere and check municipal rules.",
+      changedMessage: "Michigan Part 3 air rules changed",
+      async verify(signal) {
+        const copy = await monitorPdf(stateAirRules, undefined, signal);
+        if (copy.notModified) return "unverified";
+        return copy.document.sha256 === "c3750a2201c4fee9d3f422e39be152d167ac3c4c58dd43f707ae41017fe51021" ? "match" : "differs";
+      },
+    },
   },
   {
     id: "frenchtown-outdoor-burning", counties: ["Monroe"], scopeNote: "Frenchtown Charter Township",
@@ -525,7 +541,7 @@ const rules: readonly MichiganLocalRule[] = [
 ];
 
 export const miLocalRules = rules.map(({
-  id, counties, stack, sourceName, sourceUrl, officialUrl, review, additionalRules, zone = US_ZONES.Eastern, ...rule
+  id, counties, stack, sourceName, sourceUrl, officialUrl, review, additionalRules, secondary, zone = US_ZONES.Eastern, ...rule
 }, index) => {
   const areas = counties.map((name) => {
     const match = countyByName("MI", name);
@@ -537,6 +553,7 @@ export const miLocalRules = rules.map(({
     counties: areas,
     rule, additionalRules,
     review,
+    secondary,
     zone,
     hour: 5 + index % 14,
   });

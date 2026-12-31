@@ -13,11 +13,12 @@ beforeAll(() => { restoreBlocks = liftBlocks(); });
 afterAll(() => restoreBlocks());
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-// After the newest capture (Altoona, December 30).
-const now = new Date("2026-12-30T21:00:00Z");
+// After the newest capture (Davenport, December 31).
+const now = new Date("2026-12-31T18:00:00Z");
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {
   "wi-racine-city-burning-rule": "racine-fire-faq",
+  "mi-midland-debris-burning": "mi-r-336-1310",
   "va-james-city-local-rule": "jcc-code-9-3",
   "va-roanoke-city-local-rule": "roanoke-parks-burning-guide",
 };
