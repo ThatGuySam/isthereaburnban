@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { SOURCES } from "../src/worker/sources/registry";
 import type { ActiveSource } from "../src/worker/sources/types";
 import { RuleChangedError } from "../src/worker/sources/statutory-fallback";
-import { fetchSource, HttpError } from "../src/worker/sources/lib/http";
+import { fetchSource, HttpError, isSourceUnavailable } from "../src/worker/sources/lib/http";
 
 /**
  * Rechecks the dated local reviews against their official documents and renews exact matches.
@@ -62,7 +62,9 @@ export async function recheck(source: Pick<ActiveSource, "fetch" | "sourceUrl" |
     if (!source.review?.pinned.includes(": pdf SHA-256") || page(source.officialUrl) === page(source.sourceUrl)) return { outcome: "match", checkedAt };
   } catch (error) {
     const detail = message(error);
-    const changed = error instanceof RuleChangedError || error instanceof HttpError && (error.status === 404 || error.status === 410);
+    // A connection that drops partway through a document is reported as a changed rule, with the real error as its cause.
+    const dropped = error instanceof Error && isSourceUnavailable(error.cause);
+    const changed = error instanceof RuleChangedError && !dropped || error instanceof HttpError && (error.status === 404 || error.status === 410);
     return { outcome: changed ? "changed" : "unread", checkedAt, detail };
   }
   try {
@@ -70,7 +72,7 @@ export async function recheck(source: Pick<ActiveSource, "fetch" | "sourceUrl" |
     if (reply.notModified) throw new Error("Unexpected 304");
     const { response } = reply;
     if (await linksDocument(response, response.url || source.officialUrl, source.sourceUrl)) return { outcome: "match", checkedAt };
-    return { outcome: "unlinked", checkedAt, detail: `The PDF is unchanged, but ${page(source.officialUrl)} no longer links to it` };
+    return { outcome: "unlinked", checkedAt, detail: `The PDF is unchanged, but ${page(source.officialUrl)} does not link to it` };
   } catch (error) {
     return { outcome: "unread", checkedAt, detail: `Official page: ${message(error)}` };
   }

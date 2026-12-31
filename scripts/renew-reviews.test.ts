@@ -19,6 +19,10 @@ test("only a live document that still matches counts as a match", async () => {
     // The dated backup serves this rule while the site refuses us. That is no recheck.
     reply("Forbidden", 403);
     expect(await recheck(source, now)).toMatchObject({ outcome: "unread", detail: expect.stringContaining("403") });
+    fetch.mockImplementation(async () => new Response(new ReadableStream({
+      pull: (controller) => controller.error(Object.assign(new Error("The socket connection was closed"), { code: "ECONNRESET" })),
+    })));
+    expect((await recheck(source, now)).outcome).toBe("unread");
     reply("<h1>Unrelated page</h1>");
     expect((await recheck(source, now)).outcome).toBe("changed");
     reply("gone", 404);
