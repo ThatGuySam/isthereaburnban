@@ -121,7 +121,7 @@ function renderOpsEmail(site: string, notice: Notice): EmailMessage {
         paragraphs: [digest.dropped.join(", ")] }] : []),
       ...(digest?.reviews ? [{ heading: `Review reminders: ${digest.reviews.count} reviewed backup${digest.reviews.count === 1 ? "" : "s"} due (next ${digest.reviews.next})`,
         paragraphs: [...digest.reviews.packets, ...(digest.reviews.idle ? [digest.reviews.idle] : []),
-          "Renewal stays manual. Re-read each official page before moving its reviewedAt."] }] : []),
+          "scripts/renew-reviews.ts renews local rules whose official document still matches. Re-read the official page before renewing any other."] }] : []),
       { paragraphs: ["Open your private dashboard bookmark and check the Source pipeline section."],
         link: { label: "View public coverage data", url: new URL(notice.url, site).href } },
     ], "This address is configured to receive operational alerts.");

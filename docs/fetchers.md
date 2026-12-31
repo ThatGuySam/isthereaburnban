@@ -192,7 +192,14 @@ Every review is inventoried in `src/worker/sources/review-inventory.ts`. Each so
 - **Daily digest.** A failing or backup-served source gets a full review packet: source ID, due date and cap, current primary error, what the review pinned, official URLs, and links to the review record and fixture. Reviews whose primaries are healthy collapse into one line (up to 15 IDs). The push summary gives the count and the next due date. The repeat hash includes each source's crossed threshold (and whether it is at risk), so a new threshold is sent once and an unchanged one is not resent.
 - **Dashboard.** The **Reviewed backups** table lists the whole inventory by due date, with the packet in each row.
 
-Renewal is human. Re-read the official pages, confirm the rule still stands, then move `reviewedAt` (for local calendars, in `lib/local-reviews.json`, re-pinning the digest and fingerprint if anything changed). Nothing advances `reviewedAt` automatically.
+Local calendars whose official document hasn't changed are renewed with a script (Sam's decision, December 31, 2026):
+
+```sh
+bun scripts/renew-reviews.ts check results.json   # read every publisher, save the outcomes
+bun scripts/renew-reviews.ts apply results.json   # move reviewedAt for exact matches only
+```
+
+A match means the run read the publisher's own document and it reproduced the reviewed digest. It proves the document is the same one we reviewed. It is no new reading of our summary. A changed, missing or unreadable document keeps its old date, and a person decides: re-read the official pages, confirm the rule still stands, then move `reviewedAt` in `lib/local-reviews.json`, re-pinning the digest and fingerprint if anything changed. Reviews stored outside that file are always renewed by a person. The commit still needs an independent review before release. Nothing in the Worker advances `reviewedAt`.
 
 ### California verification
 

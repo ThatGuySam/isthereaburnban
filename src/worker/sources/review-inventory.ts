@@ -6,8 +6,9 @@ import { isActive, type ReviewDeclaration, type Source } from "./types";
 /**
  * Inventory of every dated human review behind a reviewed fallback, with reminders before it
  * expires. A review lets a source keep publishing its standing rule while the publisher is
- * unreachable, and silently stops covering it 180 days after `reviewedAt`. Renewal is always a
- * human decision: nothing here advances `reviewedAt`.
+ * unreachable, and silently stops covering it 180 days after `reviewedAt`. Nothing here advances
+ * `reviewedAt`: `scripts/renew-reviews.ts` renews local rules whose official document still matches
+ * exactly, and a person decides the rest.
  */
 
 const DAY_MS = 86_400_000;
@@ -139,7 +140,7 @@ export function reviewPacket(entry: ReviewEntry): string {
     `Pinned on ${day(review.reviewedAt)}: ${review.pinned}`,
     `Official: ${review.urls.join(" · ")}`,
     `Review record: ${record}${review.fixture ? ` · Fixture: ${REPO}${review.fixture}` : ""}`,
-    `Renew by hand: re-read the official pages, confirm the rule still stands, then move reviewedAt${
+    `${review.file === "lib/local-reviews.json" ? "If the document still matches, scripts/renew-reviews.ts renews it. Otherwise renew" : "Renew"} by hand: re-read the official pages, confirm the rule still stands, then move reviewedAt${
       review.file === "lib/local-reviews.json" ? " (and the fingerprint if the rule or scope changed)" : ""}. Nothing renews automatically.`,
   ].join("\n");
 }
