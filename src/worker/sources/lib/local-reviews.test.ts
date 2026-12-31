@@ -1,10 +1,16 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { SOURCES } from "../registry";
 import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
+import { liftBlocks } from "./lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
 // After the newest capture (Altoona, December 30).

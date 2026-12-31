@@ -4,6 +4,8 @@ import { US_ZONES } from "../lib/dates";
 import { sha256 } from "../lib/hash";
 import { reviewedHtmlDigest } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { reviewedLocalCalendar } from "../lib/local-calendar";
+import reviews from "../lib/local-reviews.json";
 import { manualPdf } from "../lib/pdf";
 import type { ActiveSource } from "../types";
 import { hinesvilleResidentialRuleDigest } from "./hinesville";
@@ -259,6 +261,12 @@ function metadata(key: LocalRule) {
   };
 }
 
+const ruleCounties = (site: RuleSite) => site.counties.map((name) => {
+  const county = countyByName("GA", name);
+  if (!county) throw new Error(`Missing Georgia county: ${name}`);
+  return county;
+});
+
 export async function parseGaLocalRule(input: Response, now: Date, key: LocalRule) {
   const site: RuleSite = GA_LOCAL_RULES[key];
   let digest: string;
@@ -270,11 +278,7 @@ export async function parseGaLocalRule(input: Response, now: Date, key: LocalRul
   }
   if (digest !== site.digest) throw new Error(`${site.sourceName}: reviewed burn rules changed`);
   const meta = metadata(key);
-  const counties = site.counties.map((name) => {
-    const county = countyByName(meta.state, name);
-    if (!county) throw new Error(`Missing Georgia county: ${name}`);
-    return county;
-  });
+  const counties = ruleCounties(site);
   return calendarStatusRows({
     state: meta.state, zone: ZONE, status: "restricted", scope: site.scope, scopeNote: site.scopeNote,
     officialUrl: meta.officialUrl, label: site.label, note: site.note, seasons: site.seasons,
@@ -284,9 +288,17 @@ export async function parseGaLocalRule(input: Response, now: Date, key: LocalRul
 export const gaLocalRuleSources = gaLocalRuleKeys.map((key, index): ActiveSource => {
   const site: RuleSite = GA_LOCAL_RULES[key];
   const meta = metadata(key);
+  const hour = index % 8;
+  // A pinned review adds a dated backup. Rules without one fail until the publisher answers again.
+  if (meta.id in reviews && site.kind === "pdf" && site.scope === "part") {
+    const { label, note, scope, scopeNote, seasons } = site;
+    return reviewedLocalCalendar({
+      publisher: { ...meta, scope }, counties: ruleCounties(site), rule: { label, note, scopeNote, seasons }, review: { kind: "pdf", digest: site.digest }, zone: ZONE, hour,
+    }).source;
+  }
   return {
     ...meta, mode: "positive-only", coverage: "restrictions", recurring: true,
-    cadence: { kind: "daily", zone: ZONE, hours: [index % 8] },
+    cadence: { kind: "daily", zone: ZONE, hours: [hour] },
     async fetch({ now }) {
       const reply = await fetchSource(meta.sourceUrl, {
         headers: { accept: site.kind === "pdf" ? "application/pdf" : "text/html" },

@@ -119,6 +119,8 @@ function renderOpsEmail(site: string, notice: Notice): EmailMessage {
         paragraphs: digest.onBackup }] : []),
       ...(digest?.dropped?.length ? [{ heading: `Dropped from public reporting: ${digest.dropped.length}`,
         paragraphs: [digest.dropped.join(", ")] }] : []),
+      ...(digest?.blocked?.length ? [{ heading: `Blocked, not being checked: ${digest.blocked.length}`,
+        paragraphs: digest.blocked }] : []),
       ...(digest?.reviews ? [{ heading: `Review reminders: ${digest.reviews.count} reviewed backup${digest.reviews.count === 1 ? "" : "s"} due (next ${digest.reviews.next})`,
         paragraphs: [...digest.reviews.packets, ...(digest.reviews.idle ? [digest.reviews.idle] : []),
           "Renewal stays manual. Re-read each official page before moving its reviewedAt."] }] : []),

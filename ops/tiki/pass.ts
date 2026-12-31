@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { SourceHealth } from "../../src/shared/types";
+import { isHeld } from "../../src/worker/sources/lib/blocked-hosts.ts";
 import type { Cadence } from "../../src/worker/sources/types";
 import { repeatPatternLines } from "./patterns";
 
@@ -130,6 +131,9 @@ function failureOf(source: CoverageSource): Failure {
   return source.failure ?? classifyFailure(source.error ?? "", source.sourceUrl);
 }
 
+/** Its publisher is on the blocked list, so no check or repair is tried until the line is removed. */
+const held = (source: CoverageSource) => !source.ok && isHeld(source.sourceUrl, failureOf(source));
+
 export function fingerprint(failure: Failure, error: string): string {
   const normalized = error.toLowerCase().replace(/(https?:\/\/[^\s?#]+)\?[^\s]*/g, "$1")
     .replace(/\d+/g, "#");
@@ -211,6 +215,8 @@ function reconcile(source: CoverageSource, old: Handoff | undefined, now: number
     if (old && !terminal(old.status)) close(old, source.mode === "manual" ? "manual" : "recovered", now);
     return old;
   }
+  // An open handoff waits unchanged, so it can resume or recover once the host is off the list.
+  if (held(source)) return old;
   const { cadence, error } = source;
   if (!cadence || !error) return old;
   const failure = failureOf(source);
@@ -327,6 +333,10 @@ function digestLines(handoffs: Handoff[], sources: CoverageSource[], now: number
     }
   }
   for (const source of sources) {
+    if (held(source)) {
+      lines.push(`${source.id}: blocked, not retried`);
+      continue;
+    }
     if (source.ok || source.mode !== "positive-only" || now - time(source.failedSince) <= 7 * DAY ||
         (failureOf(source) !== "stale-report" && handoffs.some(({ sourceId, status }) => sourceId === source.id && !terminal(status)))) continue;
     lines.push(`${source.id}: failed (${failureOf(source)}, ${Math.floor((now - time(source.failedSince)) / DAY)}d)`);
@@ -440,7 +450,7 @@ export async function runPass(options: PassOptions, effects: PassEffects, starte
   }
   const workBlocked = () => effects.workBlocked?.() === true;
   const candidates = workBlocked() ? [] : [...handoffs.values()].filter((entry) => entry.status === "open" &&
-    selected.some(({ id, ok, mode }) => id === entry.sourceId && !ok && mode !== "manual") &&
+    selected.some((source) => source.id === entry.sourceId && !source.ok && source.mode !== "manual" && !held(source)) &&
     time(entry.nextAttemptAt) <= started);
   candidates.sort((left, right) =>
     Number(right.mode === "full") - Number(left.mode === "full") ||

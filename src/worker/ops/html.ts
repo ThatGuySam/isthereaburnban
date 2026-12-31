@@ -88,6 +88,14 @@ export function dashboardHtml(nonce: string): string {
     <tbody id="source-health"></tbody>
   </table>
   </div>
+  <h3 id="blocked-heading">Blocked, not being checked</h3>
+  <p>These publishers refuse our checks, so we stopped asking. Remove a host from <code>lib/blocked-hosts.ts</code> to check it again.</p>
+  <div class="scroll" role="region" aria-labelledby="blocked-heading" tabindex="0">
+  <table>
+    <thead><tr><th>Source</th><th>Blocked since</th><th>Last success</th><th>Backup expires</th><th>Public reporting</th><th>What we know</th></tr></thead>
+    <tbody id="source-blocked"></tbody>
+  </table>
+  </div>
   <h3 id="reviews-heading">Reviewed backups</h3>
   <p id="review-summary">Loading…</p>
   <div class="scroll" role="region" aria-labelledby="reviews-heading" tabindex="0">

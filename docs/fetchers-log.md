@@ -2383,3 +2383,13 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Page checks put back.** Blacksburg, Wintergreen, Miner County and Salt Lake City use main's narrower page check again. The wider ones failed on the live page, or couldn't be tried there (Salt Lake City).
 - **Notes.** 19 notes were corrected against the saved pages. McCone County's instruction E is garbled by a missing font. Undoing the shift gives "No burning will be allowed on Red Flag days".
 - **Known gap.** Eugene and Florence always prohibit yard-debris burning, so an unreadable opening elsewhere in Lane County is withheld without failing the source.
+
+## 2026-12-31 Sites that refuse us are no longer checked
+
+- **The rule.** Sam approved it on December 31. When a site blocks our checks, use another official source if there is one. Otherwise stop asking, keep the last dated review until it expires, then say "Unsure". The sources stay on the list in case the publisher tells us how it wants to be read. [How it works](fetchers.md#sites-that-refuse-us) · [The hosts](../src/worker/sources/lib/blocked-hosts.ts)
+- **27 hosts, 35 sources.** Each host was refusing every source we have there on December 31. The New Mexico code site also answers 403, but with a server error page, so it is still checked.
+- **New Hampshire Town Hall Road (`nh-usfs-town-hall-road`).** It now has a dated backup from the complete order captured November 24. It ends February 22.
+- **Nevada Spring Mountains (`nv-usfs-spring-mountains`).** It now has a dated backup from the order table captured November 24 and the signed-order notes in the [Nevada fixture README](../src/worker/sources/nv/fixtures/README.md). Neither quotes the order's exceptions, so the backup sends readers to the order for them. It ends February 22.
+- **Jesup (`ga-jesup-local-rule`).** The city's complete five-page ordinance was captured November 24 and still matches the reviewed digest, so it now has a dated backup until February 22.
+- **Douglas (`ga-douglas-city-local-rule`).** No backup. The November 24 capture is a two-sentence permit FAQ. It doesn't hold the exceptions our note describes.
+- **Connecticut (`ct-deep-fire-danger`).** The second request with different headers is gone. DEEP's email list still works as the other official route.

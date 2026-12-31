@@ -1,10 +1,16 @@
 // @ts-nocheck -- bun test types are not installed.
-import { afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { SOURCES } from "./registry";
 import { blockedReason } from "./lib/http";
 import sections from "./nm/fixtures/bernalillo-sections-2026-12-13.json";
 import { RuleChangedError } from "./statutory-fallback";
+import { liftBlocks } from "./lib/lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });

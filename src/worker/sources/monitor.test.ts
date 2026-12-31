@@ -192,6 +192,47 @@ test("a blocked primary served by a reviewed backup gets its own digest line, an
   expect(digest).toEqual({ count: 2, sources: [expect.stringMatching(/^pinned \(/), "plain (parse) — drops in 5d"] });
 });
 
+test("sources on the blocked list are listed once, with the backup's expiry, and an unchanged list is not resent", async () => {
+  const box = sandbox();
+  box.env.OPS_ALERT_EMAIL = "ops@example.test";
+  const sourceUrl = "https://www.fs.usda.gov/r05/example/alerts";
+  const refused = async () => { throw new BlockedError(sourceUrl, 403, "check not made. This site has refused our checks since 2026-12-22"); };
+  const reviewedAt = new Date(at(-80 * 24)).toISOString();
+  const backed = source("backed", ({ now, monitorRoutes }) => statutoryFailover({
+    now, monitorRoutes, reviewedAt, primary: { id: "live", fetch: refused, parse: () => [] },
+    tertiary: { id: "saved", identity: "saved" }, reviewedRows: () => [row("restricted", now.toISOString())],
+  }), { mode: "positive-only", recurring: true, sourceUrl, review: { reviewedAt, pinned: "rule", urls: [sourceUrl], file: "x.ts" } });
+  const bare = source("bare", refused, { mode: "positive-only", sourceUrl });
+  const changed = source("changed", async () => { throw new RuleChangedError("rule changed"); }, { mode: "positive-only", sourceUrl });
+  const sources = [backed, bare, changed];
+  for (const src of sources) await poll(box, src, at(-9 * 24));
+  await poll(box, backed, at(-1));
+  await check(box, sources, 0);
+  const day = (hour) => new Date(at(hour)).toISOString().slice(0, 10);
+  const first = notices(box)[0].pipeline.digest;
+  expect(first).toMatchObject({ count: 1, sources: ["changed (rule-changed) — drops in 5d"],
+    blocked: [`backed: reviewed backup until ${day(10 * 24)}`, `bare: no backup, leaves the site ${day(5 * 24)}`] });
+  expect(first.onBackup).toBeUndefined();
+  expect(first.dropped).toBeUndefined();
+  // The review reminder is still sent.
+  expect(first.reviews).toMatchObject({ count: 1, next: day(10 * 24) });
+  const status = await pipelineStatus(box.env, sources, at(0));
+  expect(status.sources.map(({ held }) => held)).toEqual([
+    { since: "2026-12-22", note: expect.any(String), backupUntil: new Date(at(10 * 24)).toISOString() },
+    { since: "2026-12-22", note: expect.any(String), backupUntil: null }, undefined]);
+
+  await poll(box, backed, at(23));
+  await poll(box, bare, at(23));
+  await check(box, sources, 24);
+  expect(notices(box).filter(({ pipeline }) => pipeline.digest)).toHaveLength(1);
+  // Leaving the site and an expired backup are changes, so each is sent.
+  await check(box, sources, 6 * 24);
+  expect(notices(box).at(-1).pipeline.digest.blocked[1]).toBe("bare: no backup, not shown publicly");
+  await poll(box, backed, at(10 * 24 + 1));
+  await check(box, sources, 11 * 24);
+  expect(notices(box).at(-1).pipeline.digest.blocked[0]).toBe("backed: no backup, not shown publicly");
+});
+
 test("the digest counts down to the public cutoff, collapses dropped sources and restores them on success", async () => {
   const box = sandbox();
   box.env.OPS_ALERT_EMAIL = "ops@example.test";

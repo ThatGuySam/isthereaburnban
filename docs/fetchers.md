@@ -176,12 +176,22 @@ A dropped source's reports, "last known" status, dates and links leave county pa
 
 The daily digest shows each failing non-full source with its countdown (for example `ak-haines-fire-service-permit (blocked) — drops in 3d`). Sources already past the cutoff, full feeds included, collapse into one "Dropped from public reporting" list. The repeat check hashes the IDs, failure classes and dropped list, not the countdown, so an unchanged list is not sent again each day. The dashboard's **Public reporting** column shows `Drops in Nd` or `Dropped` for each failing source.
 
+### Sites that refuse us
+
+When a publisher's site blocks our checks, we stop asking. `src/worker/sources/lib/blocked-hosts.ts` lists each exact host, the date the block began and what we know about how the site might like to be reached. `fetchSource` refuses a listed host before any request and records a normal `blocked` failure that says the check was not made. Never get around a block with other headers, another network, a mirror hostname or a cached copy.
+
+The source stays registered, so everything after the request works as before. A verified copy on another official host is still read. A dated review serves until it expires, and then the answer is "Unsure". If another official source states the same rule, use that. Without a new source or review, a source that has no backup leaves public reporting 14 days after its last good check.
+
+List a host only when it refuses us and no source on that host is succeeding. An outage or error page stays off the list, so `www.srca.nm.gov` is still checked. To resume checks, delete the line. Do that when the publisher says how it wants to be read or lets us in.
+
+The daily digest and dashboard show these sources once, under "Blocked, not being checked", with the backup's expiry. Review reminders are still sent. The Tiki repair job doesn't try to repair them and lists them as `blocked, not retried`. A changed rule on another route is still reported as a live failure.
+
 ### Reviewed backups: expiry caps and reminders
 
 A reviewed backup lets a source keep publishing its standing rule while the publisher is unreachable. It rests on a dated human review (`reviewedAt`), and it stops covering the rule at a cap set in `src/shared/evidence.ts` (`reviewExpiry`):
 
 - **180 days** when an independent copy is verified live against its digest on that poll (for example the Cornell LII copy for Bernalillo, the NMED PDF, Racine's fire FAQ, James City's code, Roanoke's PDF).
-- **90 days** when the rule is served from the pinned review alone, with no live-verified copy (for example Miami-Dade, Haines, Hampton, Waynesboro, Fayette, and the statute adapters when their alternate copy is also down). Nothing confirms the rule between reviews, so the shorter cap applies.
+- **90 days** when the rule is served from the pinned review alone, with no live-verified copy (for example Miami-Dade, Haines, Hampton, Waynesboro, Fayette, the two Forest Service orders in New Hampshire and Nevada, and the statute adapters when their alternate copy is also down). Nothing confirms the rule between reviews, so the shorter cap applies.
 
 `statutoryFailover` records the cap its serving path earned in `fallback.reviewBy`. After that instant the fallback stops serving and the source fails normally.
 

@@ -121,6 +121,7 @@
   "ct-ridgefield-open-burning": ["2026-11-26T00:00:00.000Z", "cf0743c45b46e7af6777134c8d0422e8b1501220c1b6ff0f488eb42bc5a76dba", "ct/fixtures/ridgefield-open-burning-2026-11-26.html"],
   "ct-trumbull-open-burning": ["2026-11-26T00:00:00.000Z", "c2f301962d70c89f81c085054d1b407a657102ca2753475dd9133de18d1c60ed", "ct/fixtures/trumbull-open-burning-2026-11-26.html"],
   "ct-winchester-brush-certificates": ["2026-11-26T00:00:00.000Z", "818900328bdab9e878aadc35673be526f582ce860fd9cdc5fdd2b0c55cb0484b", "ct/fixtures/winchester-brush-certificates-2026-11-26.html"],
+  "ga-jesup-local-rule": ["2026-11-24T00:00:00.000Z", "8f005b9b2dec1eca10d834ceaf9986d5bfff8f4bf453fc9d49814a81eb8a59f7", "ga/fixtures/rule-jesup-2026-11-24.pdf"],
   "ia-rule-air-permits": ["2026-11-24T00:00:00.000Z", "449ddad3335165971ffb2679b3894ee6d77dbfa87f48d09827bf90259670d043", "ia/fixtures/rule-air-permits-2026-11-24.html"],
   "ia-rule-ames": ["2026-11-24T00:00:00.000Z", "1ee69345eb193ae0b27853e19d972db50d23c3a1949ad1f686d9be9ff9732b9e", "ia/fixtures/rule-ames-2026-11-24.pdf"],
   "ia-rule-butler": ["2026-11-24T00:00:00.000Z", "cb8ad495d381ca9017762cccbeb36f99a2527fd3dac5b911573b193ad4b526b9", "ia/fixtures/rule-butler-2026-11-24.pdf"],

@@ -1,8 +1,10 @@
+import { reviewExpiry } from "../../../shared/evidence";
 import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, localClock, parseEndDate, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
-import type { ActiveSource } from "../types";
+import { RuleChangedError, statutoryFailover } from "../statutory-fallback";
+import type { ActiveSource, ReviewDeclaration } from "../types";
 
 const FOREST = "https://www.fs.usda.gov/r04/humboldt-toiyabe";
 const META = {
@@ -43,26 +45,58 @@ export function parseSpringMountainsOrder(parts: HtmlParts, now: Date): CountySt
   const validUntil = atLocalTime(freshnessEnd < EXPIRES ? freshnessEnd : EXPIRES, 0, ZONE);
   if (!validUntil) throw new Error("Humboldt-Toiyabe: invalid end of order validity");
 
+  return orderRows(now, validUntil,
+    "The Forest Service limits campfires within the areas mapped in Order 04-17-24-01. Check the order and map for exceptions, including approved fire pits or grills at developed recreation sites and gas stoves.");
+}
+
+function orderRows(now: Date, validUntil: string, note: string): CountyStatus[] {
   return [{
     fips: "32003", county: "Clark County", state: META.state, sourceId: META.id,
     status: "restricted", scope: META.scope,
     scopeNote: "Mapped National Forest lands near homes in the Spring Mountains National Recreation Area",
     label: "Spring Mountains campfire restriction",
-    note: "The Forest Service limits campfires within the areas mapped in Order 04-17-24-01. Check the order and map for exceptions, including approved fire pits or grills at developed recreation sites and gas stoves.",
-    since: SINCE, expires: EXPIRES, sourceUpdated: null, checked: now.toISOString(), validUntil,
+    note, since: SINCE, expires: EXPIRES, sourceUpdated: null, checked: now.toISOString(), validUntil,
     sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
   }];
 }
 
+// The order table captured November 24 and our notes from the signed order in nv/fixtures/README.md. Neither
+// quotes the order's exceptions, so the backup points to the order instead of naming them.
+const REVIEW: ReviewDeclaration = {
+  reviewedAt: "2026-11-24T00:00:00.000Z",
+  pinned: `Order ${ORDER} in the forest's current order table: Spring Mountains NRA: Year-Round, effective January 8, 2024, until rescinded. The signed order ends September 30, 2027`,
+  urls: [META.sourceUrl, META.officialUrl, "https://www.fs.usda.gov/media/115923", "https://www.fs.usda.gov/media/115807"],
+  file: "nv/usfs.ts", fixture: "nv/fixtures/usfs-current-fire-restrictions-2026-11-24.html",
+};
+
 export const nvUsfsSpringMountains: ActiveSource = {
-  ...META, coverage: "restrictions", mode: "positive-only",
+  ...META, coverage: "restrictions", mode: "positive-only", recurring: true, review: REVIEW,
   cadence: { kind: "daily", zone: ZONE, hours: [2] },
   staleMs: 30 * 60 * 60 * 1_000,
-  async fetch({ now }) {
-    const reply = await fetchSource(META.sourceUrl, {
-      headers: { accept: "text/html" }, maxBytes: 400_000,
+  async fetch({ now, monitorRoutes }) {
+    return statutoryFailover({
+      now, monitorRoutes, reviewedAt: REVIEW.reviewedAt,
+      primary: {
+        id: "humboldt-toiyabe-orders",
+        async fetch() {
+          const reply = await fetchSource(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 400_000 });
+          if (reply.notModified) throw new Error("Unexpected Humboldt-Toiyabe order table 304");
+          return extractHtml(reply.response, { links: true });
+        },
+        parse(parts) {
+          const rows = parseSpringMountainsOrder(parts, now);
+          // Once the forest stops listing the order, the saved review must not bring it back.
+          if (!rows.length) throw new RuleChangedError("Humboldt-Toiyabe: Spring Mountains order is no longer listed");
+          return rows;
+        },
+      },
+      tertiary: { id: "reviewed-order", identity: META.officialUrl },
+      reviewedRows() {
+        const orderEnd = atLocalTime(EXPIRES, 0, ZONE);
+        if (!orderEnd) throw new Error("Humboldt-Toiyabe: invalid end of order validity");
+        return orderRows(now, [orderEnd, reviewExpiry(REVIEW.reviewedAt, false)].sort()[0],
+          `The Forest Service limits campfires within the areas mapped in Order ${ORDER}. Check the order and map for its exceptions.`);
+      },
     });
-    if (reply.notModified) throw new Error("Unexpected Humboldt-Toiyabe order table 304");
-    return { rows: parseSpringMountainsOrder(await extractHtml(reply.response, { links: true }), now) };
   },
 };
