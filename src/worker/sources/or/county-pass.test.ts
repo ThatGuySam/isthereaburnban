@@ -381,3 +381,23 @@ test("Multnomah accepts one inline decision and rejects conflicting or expired n
   await expect(parseMultnomahWoodSmoke(html.replace("No Restrictions", "No Restrictions / Red Day"), day)).rejects.toThrow();
   await expect(parseMultnomahWoodSmoke(html, new Date("2026-12-12T20:00Z"))).rejects.toThrow("expired");
 });
+
+test("Umatilla accepts a closure for today without an update line, never an open day", async () => {
+  const html = fixture("umatilla-2026-12-31.html");
+  const at = new Date("2026-12-31T16:15:00Z");
+  expect(await parseUmatillaBurnDay(html, at)).toMatchObject([{ status: "ban", label: "Umatilla County no-burn day", sourceUpdated: null,
+    expires: "2026-12-31", validFrom: "2026-12-31T08:00:00.000Z", validUntil: "2027-01-01T08:00:00.000Z" }]);
+  for (const [from, to] of [
+    ["NOT a Burn Day", "a Burn Day"],
+    ["Thursday 12/31/2026", "12/31/2026"],
+    ["Thursday 12/31/2026", "Friday 12/31/2026"],
+    ["Thursday 12/31/2026", "Friday 1/1/2027"],
+    ["Thursday 12/31/2026", "Thursday 12/31/2026 & Friday 1/1/2027"],
+    ["BURN LINE: ", "Changed at noon. BURN LINE: "],
+  ]) {
+    const changed = html.replace(from, to);
+    expect(changed).not.toBe(html);
+    await expect(parseUmatillaBurnDay(changed, at), to).rejects.toThrow("Umatilla");
+  }
+  await expect(parseUmatillaBurnDay(html, new Date("2027-01-01T08:00:00Z"))).rejects.toThrow("stale");
+});
