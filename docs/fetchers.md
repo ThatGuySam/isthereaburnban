@@ -182,7 +182,7 @@ When a publisher's site blocks our checks, we stop asking. `src/worker/sources/l
 
 The source stays registered, so everything after the request works as before. A verified copy on another official host is still read. A dated review serves until it expires, and then the answer is "Unsure". If another official source states the same rule, use that. Without a new source or review, a source that has no backup leaves public reporting 14 days after its last good check.
 
-List a host only when it refuses us and no source on that host is succeeding. An outage or error page stays off the list, so `www.srca.nm.gov` is still checked. To resume checks, delete the line. Do that when the publisher says how it wants to be read or lets us in.
+List a host only after it has refused every check for at least three days, the same 72 hours the schedule uses before it slows a blocked source to daily. No source on that host may be succeeding. An outage or error page stays off the list, so `www.srca.nm.gov` is still checked. To resume checks, delete the line. Do that when the publisher says how it wants to be read or lets us in.
 
 The daily digest and dashboard show these sources once, under "Blocked, not being checked", with the backup's expiry. Review reminders are still sent. The Tiki repair job doesn't try to repair them and lists them as `blocked, not retried`. A changed rule on another route is still reported as a live failure.
 

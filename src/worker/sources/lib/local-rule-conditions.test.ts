@@ -1,9 +1,14 @@
 // @ts-nocheck -- Bun supplies the test module at runtime.
-import { expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { SOURCES } from "../registry";
+import { liftBlocks } from "./lift-blocks";
 import reviews from "./local-reviews.json";
+
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.

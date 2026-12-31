@@ -48,7 +48,7 @@ test("every listed host belongs to a registered source, and deleting its line re
 test("no source on the list reaches its site, and each serves a restriction or fails as blocked", async () => {
   network.mockImplementation(async () => new Response("Forbidden", { status: 403 }));
   const listed = SOURCES.filter(({ mode, sourceUrl }) => mode !== "manual" && blockedHost(sourceUrl));
-  expect(listed).toHaveLength(35);
+  expect(listed).toHaveLength(30);
   for (const source of listed) {
     const result = await source.fetch({ now }).catch((reason) => reason);
     if (result instanceof Error) expect(classifyFailure(result, source), source.id).toBe("blocked");

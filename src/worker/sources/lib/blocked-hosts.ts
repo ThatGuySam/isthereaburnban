@@ -3,6 +3,9 @@
  * no retry, no other route into the same site. The sources stay registered. They read a verified copy
  * on another official host, or serve a dated review until it expires, then fail and read "Unsure".
  *
+ * List a host only after it has refused every check for at least 72 hours, the same wait the schedule
+ * uses before it slows a blocked source to daily. A block lasting a day or two may lift by itself.
+ *
  * Deleting a line resumes checks. Do that when the publisher tells us how it wants to be read, or lets
  * us in. An outage does not belong here: www.srca.nm.gov also answers 403, but with a server error page,
  * so it is still checked.
@@ -22,8 +25,6 @@ export const BLOCKED_HOSTS: Record<string, BlockedHost> = {
   "www.fs.usda.gov": { since: "2026-12-22", note: "Azure refuses every request, robots.txt included, from any network we tried. Covers all our Forest Service sources." },
 
   // A browser check, also from another network.
-  "www.iowadnr.gov": { since: "2026-12-31", note: "Cloudflare browser check from any network we tried." },
-  "www.davenportiowa.com": { since: "2026-12-30", note: "Cloudflare browser check from any network we tried. robots.txt allows search use." },
   "www.miamidade.gov": { since: "2026-11-26", note: "Cloudflare browser check from any network we tried." },
   "midlandcountymi.gov": { since: "2026-12-16", note: "Cloudflare browser check from any network we tried." },
   "fire.slc.gov": { since: "2026-12-15", note: "Cloudflare browser check from any network we tried. robots.txt allows search use." },
@@ -45,13 +46,10 @@ export const BLOCKED_HOSTS: Record<string, BlockedHost> = {
   "co.routt.co.us": CIVICPLUS,
   "www.co.routt.co.us": CIVICPLUS,
   "www.valdezak.gov": CIVICPLUS,
-  "www.whitepinecounty.net": CIVICPLUS,
   "www.cityofchesapeake.net": CIVICPLUS,
 
   // Refuses our Worker's network, but answered one plain request from another on December 31.
   "fayetteutah.gov": { since: "2026-11-26", note: "Browser check for our Worker's network only. robots.txt asks for a 5-second crawl delay." },
-  "www.cityofelynv.gov": { since: "2026-12-30", note: "Refuses our Worker's network only." },
-  "fabiustownship.org": { since: "2026-12-30", note: "Refuses our Worker's network only." },
   "www.depdata.ct.gov": { since: "2026-11-24", note: "The gateway sends our Worker's network a Page Not Found page. DEEP's email list is the other official route." },
 };
 
