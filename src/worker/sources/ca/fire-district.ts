@@ -1,5 +1,6 @@
 import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
+import { CLOSURE_WORDS } from "../lib/closure-words";
 import { requirePublishedOrderLink } from "../lib/county-bulletin";
 import { US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml } from "../lib/html";
@@ -33,11 +34,10 @@ export async function parseSanBernardinoFire(input: Response, now: Date): Promis
     // The live page puts its breadcrumb between the heading and the notice.
     const section = blockAfterHeading(blocks, "Open Burning Status", { requireUnique: true });
     const at = section.findIndex(({ text }) => text === proclamation);
-    const [policy, firstDivision] = section.slice(at + 1);
-    const closure = /\b(?:suspend\w*|prohibit\w*|ban|closed|no burning)\b/i;
-    if (at < 0 || section.slice(0, at).some(({ text }) => closure.test(text)) || !policy?.text.startsWith(permitRequirement + " Please use our online burn permit to obtain a permit.") ||
-        closure.test(policy.text) ||
-        !firstDivision || divisions[0][0] !== `Division 1: ${firstDivision.text}`) {
+    // Red Flag and reporting paragraphs can sit between the permit policy and the table.
+    const table = section.findIndex(({ text }) => divisions[0][0] === `Division 1: ${text}`);
+    const policy = section[at + 1];
+    if (at < 0 || table < at + 2 || section.slice(0, table).some(({ text }) => CLOSURE_WORDS.test(text)) || !policy?.text.startsWith(permitRequirement + " Please use our online burn permit to obtain a permit.")) {
       throw new Error("San Bernardino Fire: changed burn proclamation or permit policy");
     }
   } catch (error) { problem = error; }

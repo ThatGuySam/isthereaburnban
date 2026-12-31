@@ -1,3 +1,4 @@
+import { CLOSURE_WORDS } from "../lib/closure-words";
 import type { DailyDecision } from "../lib/daily-status";
 import { parseLocalDateTime, parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
 import { blockAfterHeading, cleanText, extractHtml, htmlStatusBlocks, statusTableRows, type Table } from "../lib/html";
@@ -260,7 +261,6 @@ const buttePage = "https://www.bcaqmd.org/open-burning";
 // The district rewords these notes often, and the page shows them in full. Reject only words that take the opening back.
 const butteResidential = /^Permissive burn day where burning is allowed\..*\bBurn hours are (?:0?[1-9]|1[0-2]):[0-5]\d\s*AM\s*(?:-|–|to)\s*1 (?:hour|hr) before sunset\b/i;
 const butteAgricultural = /^Agricultural burn day with valid district permit\b/i;
-const butteClosure = /\b(?:suspend\w*|prohibit\w*|banned|bans?|closed|cancel\w*|not allowed|no burn\w*)\b/i;
 
 export const butteBurnDay = californiaDailySource({
   publisher: {
@@ -271,7 +271,7 @@ export const butteBurnDay = californiaDailySource({
   async read(input) {
     const { blocks, tables } = await extractHtml(input);
     const notices = blockAfterHeading(blocks, "Burn Day Status:", { requireUnique: true });
-    const conflicts = notices.filter(({ text }) => /burn ban|burning (?:is )?(?:suspended|prohibited)/i.test(text) &&
+    const conflicts = notices.filter(({ text }) => CLOSURE_WORDS.test(text) &&
       !/^PLEASE NOTE: \*+The CAL FIRE Burn Ban for backyard, residential burning was lifted on Sunday, November 1st \(link here\)\*+$/i.test(text));
     const { rows } = oneTable(tables, ({ heading, rows }) => heading === "Burn Day Status:" && rows.length > 0, "Butte");
     if (rows.length !== 3 && rows.length !== 6) throw new Error("Butte: incomplete decision table");
@@ -290,9 +290,9 @@ export const butteBurnDay = californiaDailySource({
         if (/^No forecast\b/i.test(decision)) decisions.push(pending(base));
         else if (/^(?:Residential |Agricultural )?No[- ]Burn Day\b/i.test(decision)) {
           decisions.push(noBurn(base, `${activity} no-burn day`, decision));
-        } else if (activity === "Residential Burning" && !conflicts.length && butteResidential.test(decision) && !butteClosure.test(decision)) {
+        } else if (activity === "Residential Burning" && !conflicts.length && butteResidential.test(decision) && !CLOSURE_WORDS.test(decision)) {
           decisions.push(openWithLimits(base, "Residential burning limited to approved hours", decision));
-        } else if (activity === "Agricultural Burning" && butteAgricultural.test(decision) && !butteClosure.test(decision) &&
+        } else if (activity === "Agricultural Burning" && butteAgricultural.test(decision) && !CLOSURE_WORDS.test(decision) &&
             conflicts.every(({ text }) => /burn ban for backyard, residential burning/i.test(text))) {
           decisions.push(openWithLimits(base, "Agricultural burning requires a district permit", decision));
         } else decisions.push(unreadable(base, "Butte: unrecognized daily decision"));

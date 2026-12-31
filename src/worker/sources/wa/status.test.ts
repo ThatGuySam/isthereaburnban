@@ -129,6 +129,9 @@ test("King requires one decision and the restriction warning before reporting a 
     king.replace("Some restrictions still apply", "Stage 2 Fire Safety Burn Ban"),
     king.replace("Some restrictions still apply", ""),
     king + "<p>No outdoor fires until further notice.</p>",
+    king + "<p>Open burning is suspended.</p>",
+    king + "<p>Burning is not permitted.</p>",
+    king + "<p>All outdoor fires are closed.</p>",
   ]) await expect(parseKing(changed)).rejects.toThrow("unrecognized");
   expect((await parseKing())[0].note).toContain("Standing outdoor burning rules still apply");
   // The live page lists related documents below the status.

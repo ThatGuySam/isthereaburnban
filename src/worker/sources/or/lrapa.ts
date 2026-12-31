@@ -1,3 +1,4 @@
+import { CLOSURE_WORDS } from "../lib/closure-words";
 import { z } from "zod";
 import type { CountyStatus } from "../../../shared/types";
 import { syncfusionGridRows } from "../lib/aspnet";
@@ -124,7 +125,7 @@ export async function parseLrapaOutdoor(html: string, now: Date): Promise<County
     if (prohibited && row.BYBAdvisoryDisplay !== "Prohibited") throw new Error(conflict);
     if (!prohibited && (!start || !stop || start >= stop || row.BYBAdvisoryDisplay !== `Allowed ${burnHour(start)} - ${burnHour(stop)}` ||
       // The agency rewords this safety note, and the page shows it. A closure word contradicts the hours.
-      /\b(?:clos\w*|prohibit\w*|bans?|banned|suspend\w*|cancel\w*|not allowed|no burn\w*|only|unless|except)\b/i.test(message))) {
+      CLOSURE_WORDS.test(message) || /\b(?:only|unless|except)\b/i.test(message))) {
       problem = conflict;
       return [];
     }

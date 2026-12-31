@@ -172,6 +172,8 @@ test("Butte never publishes a permissive day over a suspension or under the wron
     butte.raw.replace("additional requirements.", "additional requirements. Burning suspended for wind."),
     butte.raw.replace("Permissive burn day where burning is allowed.", "Agricultural Burn Day with valid District permit."),
     butte.raw.replace("8:45 AM", "8:99 AM"),
+    ...["Burn suspension in effect.", "Burning is not permitted today.", "Do not burn today."].map(text =>
+      butte.raw.replace("Permissive burn day where burning is allowed.", "Permissive burn day where burning is allowed. " + text)),
   ]) {
     expect(changed).not.toBe(butte.raw);
     await expect(butte.parse(now, changed)).rejects.toThrow("Butte");
@@ -381,6 +383,11 @@ test("San Bernardino County Fire's explicit status table preserves its division 
   await expect(countyFire.parse(now, countyFire.raw.replace("You MUST obtain", "You can obtain"))).rejects.toThrow("missing permit policy");
 });
 
+const closures = [
+  "IMPORTANT NOTICE: Suspension of Open Burning (Jan 2, 2027)", "Burning is not permitted until further notice", "Open burning is banned",
+  "All burn permits are revoked", "No outdoor burning today", "Do not burn today", "Closure in effect",
+];
+
 test("San Bernardino withholds openings after a changed proclamation or permit warning", async () => {
   const notice = "IMPORTANT NOTICE: Burn Proclamation (Nov 2, 2026)";
   const change = (from, to) => countyFire.raw.replace(from, to);
@@ -392,8 +399,15 @@ test("San Bernardino withholds openings after a changed proclamation or permit w
     change("Please use our", "All permits are suspended. Please use our"),
     change("<table ", "<p>No burning in Division 1.</p><table "),
   ]) await expect(countyFire.parse(now, changed)).rejects.toThrow();
-  const breadcrumb = change('<p class="wp-block-paragraph"><a', '<p>Home ></p><p class="wp-block-paragraph"><a');
-  expect(await countyFire.parse(now, breadcrumb)).toHaveLength(5);
+  // The live page's breadcrumb and two paragraphs above the table, December 31.
+  const live = change('<p class="wp-block-paragraph"><a', '<p>Home ></p><p class="wp-block-paragraph"><a')
+    .replace("<table ", `<p>NOTE: ALL open fires (except for fires fueled solely by natural gas or propane) must be extinguished during Red Flag or Fire Weather Watch Conditions, when local winds exceed 10 miles per hour, or when directed by Fire District personnel.</p>
+      <p>Please note that you are required to report your intent to burn online by scanning or clicking the QR code below and following the instruction on the survey.</p><table `);
+  expect(await countyFire.parse(now, live)).toHaveLength(5);
+  for (const closure of closures) {
+    await expect(countyFire.parse(now, live.replace("Home >", closure))).rejects.toThrow("proclamation");
+    await expect(countyFire.parse(now, live.replace("<p>Please note that", `<p>${closure}</p><p>Please note that`))).rejects.toThrow("proclamation");
+  }
   const partly = change(notice, "IMPORTANT NOTICE: Burn Proclamation (Dec 30, 2026)").replace("Burning Allowed", "Burning Suspended");
   expect((await countyFire.parse(now, partly)).map(({ status }) => status)).toEqual(["ban"]);
   const closed = change(notice, "IMPORTANT NOTICE: Open Burning Suspended").replaceAll("Burning Allowed", "Burning Suspended");
