@@ -1,6 +1,6 @@
 import {
   butteBurnDay, colusaBurnDay, elDoradoBurnDay, featherRiverBurnDay, imperialBurnDay,
-  tehamaBurnDay, venturaAgriculturalBurn, yoloSolanoBurnDay,
+  tehamaBurnDay, venturaAgriculturalBurn, yoloSolanoBurnDay, yoloSolanoTentativeDay,
 } from "./district-html";
 import { mendocinoDaily, sacramentoWoodSmoke, valleyAirBurnDeclarations } from "./district-json";
 import { placerBurnMap, southCoastWoodSmoke } from "./district-maps";
@@ -24,5 +24,6 @@ export const caCountySources = [
   valleyAirBurnDeclarations,
   venturaAgriculturalBurn.source,
   yoloSolanoBurnDay.source,
+  yoloSolanoTentativeDay.source,
   ...caLocalBurningRules.map(({ source }) => source),
 ];

@@ -1,6 +1,6 @@
 import { CLOSURE_WORDS } from "../lib/closure-words";
 import type { DailyDecision } from "../lib/daily-status";
-import { parseLocalDateTime, parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
+import { localClock, parseLocalDateTime, parseUsDate, parseWeekdayDate, shiftDay } from "../lib/dates";
 import { blockAfterHeading, cleanText, extractHtml, htmlStatusBlocks, statusTableRows, type Table } from "../lib/html";
 import { californiaDailySource, PACIFIC } from "./daily";
 
@@ -52,25 +52,35 @@ export const elDoradoBurnDay = californiaDailySource({
 });
 
 const yoloPage = "https://www.ysaqmd.org/";
-const yoloCounties = ["Yolo", "Solano"];
+const yoloAreas = [
+  { county: "Yolo", scopeNote: "Open burning covered by the Yolo-Solano air district in Yolo County" },
+  { county: "Solano", scopeNote: "Open burning in the northeastern Solano County portion of the Yolo-Solano air district" },
+] as const;
+
+/** The homepage widget: one confirmed decision, then the next day's outlook, which the district marks tentative. */
+async function yoloWidget(input: Response) {
+  const blocks = await htmlStatusBlocks(input, ".burn_widget", "h5, .dropdown-item, p");
+  const [currentDate, current, marker, nextDate, outlook] = blocks;
+  if (blocks.length !== 5 || marker !== "Tentative Burn Day Status") throw new Error("Yolo-Solano: changed burn widget");
+  const date = parseUsDate(currentDate);
+  const next = date && shiftDay(date, 1);
+  if (!date || !next || parseUsDate(nextDate) !== next) throw new Error("Yolo-Solano: invalid burn widget dates");
+  return { date, current, next, outlook };
+}
+
+const yoloShared = {
+  counties: yoloAreas.map(({ county }) => county), hours: [0, 9, 12, 16, 19], pollGroup: "ca-yolo-solano",
+} as const;
+const yoloPublisher = {
+  stack: "WordPress / HTML widget", sourceName: "Yolo-Solano Air Quality Management District", sourceUrl: yoloPage, officialUrl: yoloPage,
+};
 
 export const yoloSolanoBurnDay = californiaDailySource({
-  publisher: {
-    id: "ca-yolo-solano-burn-day", stack: "WordPress / HTML widget",
-    sourceName: "Yolo-Solano Air Quality Management District", sourceUrl: yoloPage, officialUrl: yoloPage,
-  },
-  counties: yoloCounties, hours: [0, 9, 12, 16, 19],
+  ...yoloShared, publisher: { ...yoloPublisher, id: "ca-yolo-solano-burn-day" },
   async read(input) {
-    const blocks = await htmlStatusBlocks(input, ".burn_widget", "h5, .dropdown-item, p");
-    const [currentDate, current, marker, nextDate] = blocks;
-    if (blocks.length !== 5 || marker !== "Tentative Burn Day Status") throw new Error("Yolo-Solano: changed burn widget");
-    const date = parseUsDate(currentDate);
-    if (!date || parseUsDate(nextDate) !== shiftDay(date, 1)) throw new Error("Yolo-Solano: invalid burn widget dates");
-    // The publisher marks the next-day outlook tentative.
-    return yoloCounties.map((county) => {
-      const scopeNote = county === "Yolo" ? "Open burning covered by the Yolo-Solano air district in Yolo County"
-        : "Open burning in the northeastern Solano County portion of the Yolo-Solano air district";
-      const base = { date, county, scopeNote };
+    const { date, current } = await yoloWidget(input);
+    return yoloAreas.map((area) => {
+      const base = { date, ...area };
       if (current === "BURN DAY") return allowed(base);
       if (current === "PENDING") return pending(base);
       if (current === "NO BURN DAY") return noBurn(base, "Air district no-burn day", "The district lists a no-burn day for regulated open burning. Check the district's boundaries and conditions for your activity.");
@@ -79,6 +89,25 @@ export const yoloSolanoBurnDay = californiaDailySource({
       };
       throw new Error("Yolo-Solano: unrecognized burn decision");
     });
+  },
+});
+
+/**
+ * Until the district confirms today's decision, its widget may still carry yesterday's outlook for today.
+ * A tentative no-burn day shows as an unconfirmed limit. Any other outlook, and any outlook for tomorrow, is ignored.
+ * It is a separate `recurring` source, so it never sends an alert and never touches the confirmed decision's alerts.
+ */
+export const yoloSolanoTentativeDay = californiaDailySource({
+  ...yoloShared, recurring: true, publisher: { ...yoloPublisher, id: "ca-yolo-solano-tentative-day" },
+  async read(input, now) {
+    const { date, next, outlook } = await yoloWidget(input);
+    const unconfirmed = next === localClock(now, PACIFIC).date && outlook === "NO BURN DAY";
+    return yoloAreas.flatMap((area): DailyDecision[] => [
+      pending({ date, ...area }),
+      unconfirmed ? { date: next, ...area, status: "restricted", label: "Tentative no-burn day",
+        note: "The district listed today as a tentative no-burn day and hasn't confirmed it. Check the district's page for the final decision before burning." }
+        : pending({ date: next, ...area }),
+    ]);
   },
 });
 

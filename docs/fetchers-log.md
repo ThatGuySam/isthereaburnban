@@ -2415,3 +2415,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Tehama (`ca-tehama-burn-day`).** The December 31 notice says "Today is a Permissive Residential burn day in Tehama County", without the usual sentence banning residential burning in Red Bluff. It also drops one "from" in the agricultural hours. The reader rejected both. It now accepts this exact wording with the notice's own date and complete hours.
 - **Red Bluff.** The notice doesn't say the city's ban was lifted. The hours are published only for the county outside Red Bluff, and the city gets no residential reading that day.
 - **Overnight.** The district posts at about 8:30 a.m. Until then the page has no decision for the day, so the midnight check fails and the answer is Unsure.
+
+## 2026-12-31 Yolo-Solano: show a tentative no-burn day
+
+- **What happened.** At 9:24 a.m. on December 31 the district's widget still led with December 30. It listed December 31 as a tentative "NO BURN DAY". The reader ignored tentative days, so both counties read Unsure.
+- **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
+- **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.

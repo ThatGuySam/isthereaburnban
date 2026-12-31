@@ -263,6 +263,11 @@ describe("rules that cover a group of places", () => {
     expect([got.word, got.sentence]).toEqual(["Limited", "Air district no-burn day (Open burning covered by the Yolo-Solano air district in Yolo County)"]);
   });
 
+  test("a tentative no-burn day covers Davis and says it is tentative", async () => {
+    const got = await askOne("Davis", "CA", "ca-yolo-solano-tentative-day", "Open burning covered by the Yolo-Solano air district in Yolo County", "Tentative no-burn day");
+    expect([got.word, got.sentence]).toEqual(["Limited", "Tentative no-burn day (Open burning covered by the Yolo-Solano air district in Yolo County)"]);
+  });
+
   test("a stricter rule that covers Fontana leads its milder city rule, and both show", async () => {
     const fire = report("ca-san-bernardino-fire-divisions", "County Fire Division 1: All unincorporated West Valley areas, including the Cities of Fontana and Upland.", "Permit required for open burning");
     const got = await ask("Fontana", "CA", [row("06071", [fire, rule444])]);

@@ -24,7 +24,7 @@ export function californiaFootprint(counties: readonly string[]) {
 type DailyPublisher = Pick<ActiveSource, "id" | "sourceName" | "sourceUrl" | "officialUrl" | "stack">;
 
 export function californiaDailySource({
-  publisher, counties, hours, read, http, inSeason,
+  publisher, counties, hours, read, http, inSeason, pollGroup, recurring,
 }: {
   publisher: DailyPublisher;
   counties: readonly string[];
@@ -32,7 +32,7 @@ export function californiaDailySource({
   read: (input: Response, now: Date) => Promise<DailyDecision[]>;
   http?: { accept: string; maxBytes?: number };
   inSeason?: (now: Date) => boolean;
-}) {
+} & Pick<ActiveSource, "pollGroup" | "recurring">) {
   const meta = { ...publisher, state: "CA", scope: "part" } as const;
   async function parse(input: Response, now: Date) {
     return dailyStatusRows(meta, PACIFIC, await read(input, now), now);
@@ -41,7 +41,7 @@ export function californiaDailySource({
     ...meta, coverage: "restrictions", mode: "positive-only",
     reportingFips: californiaFootprint(counties),
     cadence: { kind: "daily", zone: PACIFIC, hours },
-    staleMs: 30 * 60 * 60 * 1000,
+    staleMs: 30 * 60 * 60 * 1000, pollGroup, recurring,
     async fetch({ now }) {
       if (inSeason && !inSeason(now)) return { rows: [] };
       const reply = await fetchSource(meta.sourceUrl, {
