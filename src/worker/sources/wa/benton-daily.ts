@@ -16,7 +16,8 @@ if (!county) throw new Error("Missing Benton County");
 
 export async function parseBentonDaily(input: Response, now: Date) {
   const [heading, ...bulletin] = await htmlStatusBlocks(input, "#post-485",
-    ".wp-block-rhzm-aqi-burn-date h2, .wp-block-rhzm-aqi-burn-status h3, .wp-block-rhzm-aqi-burn-status p",
+    // A burn day lists its rules, inside the same wrapper as the paragraphs.
+    ".wp-block-rhzm-aqi-burn-date h2, .wp-block-rhzm-aqi-burn-status h3, .wp-block-rhzm-aqi-burn-status p, .wp-block-rhzm-aqi-burn-status li",
     { allowParagraphWrapper: true });
   const day = heading && parseUsDate(heading);
   if (!day || day !== localClock(now, ZONE).date) throw new Error("Benton Clean Air: stale or missing burn decision date");

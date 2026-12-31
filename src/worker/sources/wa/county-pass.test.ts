@@ -211,3 +211,16 @@ test("Benton preserves separate decisions inside an edition with nested paragrap
   await expect(read(html.replace("<p><p>", "<p>other text<p>"))).rejects.toThrow("Nested status");
   await expect(read(html.replace("<p><p>", "<p><p>Unfortunately, a burn decision has not yet been made for 12/13/2026.</p><p>"))).rejects.toThrow("conflicting pending");
 });
+
+test("Benton reads a burn day that lists its rules and still catches a closure beside it", async () => {
+  const html = await Bun.file(new URL("county-status/benton-2026-12-31.html", root)).text();
+  const read = (page, at = "2026-12-31T17:10Z") => parseBentonDaily(new Response(page), new Date(at));
+  // Neither burn day is a restriction, so today adds no report.
+  expect(await read(html)).toEqual([]);
+  await expect(read(html, "2027-01-01T08:00Z")).rejects.toThrow("stale");
+  const closed = html.replace('data="1">Burn Day', 'data="">No Burn Day');
+  expect(closed).not.toBe(html);
+  expect((await read(closed)).map(({ label }) => label)).toEqual(["Residential no-burn day"]);
+  await expect(read(html.replace("<ul>", "Except today.<ul>"))).rejects.toThrow("Nested status");
+  await expect(read(html.replace("<li>Only dry", "<li>Residential: No Burn Day</li><li>Only dry"))).rejects.toThrow("unknown residential");
+});
