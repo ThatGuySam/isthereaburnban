@@ -1,0 +1,3870 @@
+{
+ "ca-modoc-open-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "fingerprint": "89200fe46e21916c42c089457411848e4499184bea2ed532146e66e7816e6644"
+ },
+ "mi-pictured-rocks-campfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "fingerprint": "4a3e7c73c5ab278698f7c211ef8d691502e27b18945fabbd8bf27559017a004f"
+ },
+ "mi-huron-manistee-campfires": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "detail": "https://www.fs.usda.gov/r09/huron-manistee/alerts/occupancy-and-use-restrictions -> blocked (HTTP 403): Forbidden",
+  "fingerprint": "db7e1ae39784b8c54710141c00a7a2b327604a55c5f8d845b9a0ce9b336ce25f"
+ },
+ "mi-monroe-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.588Z",
+  "fingerprint": "498ea923d657bb684387aeb7748c8fa23c71015dda6dcc9f3612b1ceee37a851"
+ },
+ "ca-monterey-bay-backyard-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "fingerprint": "10c22c3b6f1f7bbaa870031740222abb0e9964849e0e18d31ea695e1b39df388"
+ },
+ "ca-northern-sierra-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "fingerprint": "f8dd7f66ed046da4d741559961f1e972900699b467eb49f435583c4a03a5c890"
+ },
+ "tn-rocky-top-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "fingerprint": "4e03f82b5bfc9af1b6d57c98407ad55fedff04fea66ea658e0675630c67eea38"
+ },
+ "mi-leland-open-burning": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:12:35.590Z",
+  "detail": "The PDF is unchanged, but https://lelandfiredept.org/open-burning/ no longer links to it",
+  "fingerprint": "bebe96e7b8861f7e128567bb68b9920819f9676141847a9661c87b1f573537df"
+ },
+ "ca-amador-open-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:37.731Z",
+  "fingerprint": "222a0b59e30cee7e76db96bda6b2931ffdfb04e299febe0c15c1eb742717a37b"
+ },
+ "mi-sleeping-bear-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:37.731Z",
+  "fingerprint": "4c3cbaf179be8f3d7a9b808500a209bb501235c3c90c348d718a8bb5a59df0d0"
+ },
+ "mi-big-island-lake-campfires": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:12:37.805Z",
+  "detail": "https://www.fs.usda.gov/r09/hiawatha/alerts/occupancy-and-use-big-island-lake-wilderness -> blocked (HTTP 403): Forbidden",
+  "fingerprint": "aa6cc9c2d6a7c40eaaad094d9f49d9432c389a42ad18cb90132ecbaf9c85190a"
+ },
+ "mi-oakland-township-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:37.874Z",
+  "fingerprint": "b13e8f82fbad69846fe24df6e355a7fcc873fe06ca0988c053b4c55b4a721b8f"
+ },
+ "ca-northern-sierra-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:38.208Z",
+  "fingerprint": "89658bf0d86370fdbc0f093518764d9a23c0b1086b5cd6ac51906b3e5fb1fefb"
+ },
+ "ca-monterey-bay-backyard-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:38.203Z",
+  "fingerprint": "704cd117209a2d4fe81a0da3a7672eb1c39bb60e6e4d15cd2c2c89589dd14fba"
+ },
+ "tn-baxter-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:38.411Z",
+  "fingerprint": "2a9fe46102dc12a9b537ed9b884912b47b3ead4d9c277d390ad8cc73bdcf2d88"
+ },
+ "mn-pipestone-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:38.496Z",
+  "fingerprint": "0d1e90758b0ebd37d23c8ce44bf44625a880fe2a3e008506902de1b38b9d11d8"
+ },
+ "ca-glenn-agricultural-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:39.766Z",
+  "fingerprint": "cdfb9633acb0021a0e6d4e82a7772bf55d6663f0811983820de2f5afabf75ebe"
+ },
+ "mi-isle-royale-fire-rings": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:39.783Z",
+  "fingerprint": "64b84e4b25357f6509795f80dae7e78382ae34cb10b6eb70fd09b764576c160c"
+ },
+ "mi-evart-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:39.913Z",
+  "fingerprint": "bec188a48f06b5fccd9f3485b0a041766815ecc25ed1a13c9fe1601121246e74"
+ },
+ "mi-shelby-village-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:40.045Z",
+  "fingerprint": "273a5305bc72ee7ecfed5c89c28ca13aa64d7a30f0ca754183f81cf59fb53805"
+ },
+ "tn-baneberry-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:40.496Z",
+  "fingerprint": "8df5b3cd24fc4e8f831391a61d6a45004a71e77ba777dd36c6480ffd1d313ae2"
+ },
+ "wa-whitman-pullman-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:40.620Z",
+  "fingerprint": "9561d249d7c6c5bad777c14d8d3d50b357025bd3982e7d8ad17dafc9f53484ad"
+ },
+ "wi-black-river-falls-burn-permission": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:40.429Z",
+  "fingerprint": "d49ae24dab528feab971e091584daf8908afdabc75efa8488885695d2d49662e"
+ },
+ "wa-chelan-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:40.435Z",
+  "fingerprint": "3ecc5ca6adb82dfa7e5a4503faca78abf13e0f4d543360e022ad0d2a659791da"
+ },
+ "co-mesa-verde-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:41.810Z",
+  "fingerprint": "89e2dd3dbd775d6a5a38f2d54c4a5e9447e9cdf712d82bc30a5ad204bb6e75ec"
+ },
+ "wa-cowlitz-outdoor-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:41.798Z",
+  "fingerprint": "cd07c4196bfdebe8c7a704598643aec80e361b14de9538f60066cc211bbab89b"
+ },
+ "co-ouray-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:42.071Z",
+  "fingerprint": "d1827d4d3a4fa9473504a937e57ade48e89b7f90da527bf599849535d1d86164"
+ },
+ "mi-denton-open-ground-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:42.210Z",
+  "fingerprint": "57d9bc1696faf89dc60b4449e1db7015bfea2ba35d517d5d13f5a5df1ed3b345"
+ },
+ "tn-tiptonville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:42.578Z",
+  "fingerprint": "2838381f11bc95b3d967bf509e7aa3486c99ce4daffec68ce076e028e99deac5"
+ },
+ "id-wendell-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:42.928Z",
+  "fingerprint": "9c72388ef2ce381fdbd51f236bc8cee4e9961c29bb149c36d3159e5ef12eaaa2"
+ },
+ "wa-chelan-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:43.159Z",
+  "fingerprint": "ed135eeec29b16a812e12d088fddeb58f36d6da8d72025eb489b72313c75b851"
+ },
+ "wa-columbia-garfield-urban": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:42.767Z",
+  "fingerprint": "8f05987a4836745a1300ff5ad27b606a6dfdcef567542174523dfc8c4b8f680e"
+ },
+ "mt-rule-glacier-park-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:43.836Z",
+  "fingerprint": "e3a67c85f4ea1d460690e54448003b9f211d717c74d2b441a738b69cb36186fb"
+ },
+ "wa-southwest-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:44.114Z",
+  "fingerprint": "571c67b4120c41da6991cf6578875e6a70a8525afe60d7683180c7cfaf7c7496"
+ },
+ "mi-coldwater-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:44.353Z",
+  "fingerprint": "62921b886451eb9dee8d9f2bc750504adb9487d6265f0b2ada18f2550e3577c8"
+ },
+ "wa-grant-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:44.161Z",
+  "fingerprint": "ee57de0db7e1792698438142cebeeba23a19777e80707784d6acb9279d7e7bbe"
+ },
+ "wa-grays-harbor-yard-waste-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:44.843Z",
+  "fingerprint": "5364f43f067eadb42ffd800ac65320e3f8535e125faee164b09440c166850583"
+ },
+ "pa-meadville-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:45.277Z",
+  "fingerprint": "02f575035c1e0991c867023c18f2ec5ede698f12e205b5504378720e83bd6e01"
+ },
+ "wa-ferry-pend-oreille-stevens-urban": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:45.379Z",
+  "fingerprint": "e6b03b09638ac7b46238574e8c1e1afcfa158ed45a4387cc0cdb79a4496030b5"
+ },
+ "mt-rule-fallon-baker": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:45.886Z",
+  "fingerprint": "bdbf456eceb0382370f9ae116474c080acfc9a7ff6612016c1c97c7fbf23115b"
+ },
+ "mi-cassopolis-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:46.554Z",
+  "fingerprint": "d9be359c14239d0ed143499e38352eade8a4e51f0f1ee7584bdc938399daa291"
+ },
+ "wa-grant-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:46.701Z",
+  "fingerprint": "14a0203780ce71a199e267ac44d6f6b99f5c52ae3d7b6f753f7e84755b6f15b0"
+ },
+ "mt-rule-flathead-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:46.151Z",
+  "fingerprint": "b64165b56da6c6f2270ed47d74c508233c29f03902ca9c690bc51f1db323ada2"
+ },
+ "wa-olympic-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:47.344Z",
+  "fingerprint": "744e1001551c44715ab29c69b3d6c85fdf72383185eaf87141d94b3d16a59181"
+ },
+ "nv-elko-district-burning-permits": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:12:47.519Z",
+  "detail": "The PDF is unchanged, but https://www.elkocountynv.gov/your_services_2/forms_center.php no longer links to it",
+  "fingerprint": "a88d5db615314067ef9bb109978637b0b2009b0081026c8d144a8d5dd0d9bd57"
+ },
+ "va-hanover-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:47.771Z",
+  "fingerprint": "cc084bd7fd2c8f0cf3fda6efe7c67037f809457a565c6587fb55e2fd2215356d"
+ },
+ "mi-ithaca-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:48.700Z",
+  "fingerprint": "c62af00838c5b9f089e32f631f4f6e8b496c5581d9a8d84de42ba895d1b6e2a4"
+ },
+ "mt-rule-fallon-plevna": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:48.594Z",
+  "fingerprint": "d68ef679ecf1e5b1d28919ba169ce90efe8622d956afcf7144291e3998e213d1"
+ },
+ "ia-rule-butler": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:48.754Z",
+  "fingerprint": "cb8ad495d381ca9017762cccbeb36f99a2527fd3dac5b911573b193ad4b526b9"
+ },
+ "va-hanover-fall-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:50.275Z",
+  "fingerprint": "228815d745479709e2c952a1d55c9df05500e3fc40bf21e6ae1cddf7517328ec"
+ },
+ "mt-rule-flathead-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:49.439Z",
+  "fingerprint": "5cbff6e450951cd2a7cf3d1cdc51f3dbd94cca0f0f33877cd8a777ebf1061d7e"
+ },
+ "ia-rule-decatur": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:12:50.094Z",
+  "detail": "The PDF is unchanged, but https://decaturcountyia.municipalone.com/56272/Ordinances no longer links to it",
+  "fingerprint": "440880a3ee5e7dff791e295ba5a7b8e5324d9c851986552d06e00a6182bf2739"
+ },
+ "ia-rule-clinton": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:49.481Z",
+  "fingerprint": "a0d2b2d59c87ca87144a9a6e9fb13d6e48ad516a4142cbda6c73e1a6674f88a2"
+ },
+ "mi-kalamazoo-leaf-brush": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:51.031Z",
+  "fingerprint": "95d3807950cf66384aa205ac2016eee52265ceedc14d2265a74bc7578a259910"
+ },
+ "ak-juneau-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:45.365Z",
+  "fingerprint": "da224063ad89df828f3cb9e5074963216405996a35ec91c5156ca38252a7852f"
+ },
+ "ia-rule-dubuque": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:51.244Z",
+  "fingerprint": "70a8fdd7e74b6001a1e9363ebc58f7e399fca02fdb210c58347a237bf55a4f3d"
+ },
+ "ia-rule-franklin": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:51.500Z",
+  "fingerprint": "2d8e75db8a423d87d1fc285af8582ba3825b47daf7936e58344b0c869a9c03e0"
+ },
+ "ia-rule-hancock": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:52.312Z",
+  "fingerprint": "63eeef4506da4695c5f04e4c00057f02c7208a14e639ff60b5d921e444d5a2b7"
+ },
+ "mi-newberry-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:53.223Z",
+  "fingerprint": "8255baa4c1c806c31060ab04052b36a515e5f2f7c44f1fc957c38225799c0145"
+ },
+ "ak-juneau-residential-winter": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:53.307Z",
+  "fingerprint": "4451f112462eaf1bb974b43296be94f966292f4a33dcb867a291eb7a415cdf5a"
+ },
+ "ia-rule-jefferson": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:53.163Z",
+  "fingerprint": "926a0d206da67273b5b09801465e212ccef513e3deefca00cc4d9c4fc58defc6"
+ },
+ "ia-rule-jackson": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:52.443Z",
+  "fingerprint": "bc381e2d6464aa76e803ca3879ee68ce1b8134db117edaea596c38e4236a9c62"
+ },
+ "ia-rule-jasper": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:12:52.667Z",
+  "detail": "The PDF is unchanged, but https://www.jasperema-hls.org/page/controlled_burn/ no longer links to it",
+  "fingerprint": "ed21358e11e247e6e575a12e3fa1b48670ffd95ed5c44a37a6a6e4c91dfc027a"
+ },
+ "ia-rule-mills": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:53.925Z",
+  "fingerprint": "33a9ff8ff458fd313888a7f9e09f7711cf9d50e906d1c7b1f86592b816b3d2a2"
+ },
+ "ia-rule-poweshiek": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:54.206Z",
+  "fingerprint": "e796b980cebac4058a5dad8ade20331d494a079478986e92f13112b3a220df7d"
+ },
+ "ia-rule-air-permits": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:12:55.400Z",
+  "detail": "https://www.iowadnr.gov/environmental-protection/air-quality/open-burning -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "449ddad3335165971ffb2679b3894ee6d77dbfa87f48d09827bf90259670d043"
+ },
+ "nj-atlantic-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:55.363Z",
+  "fingerprint": "6691d678dacd9457c8f4bd5f24b6140342559ba032e189791b7e7f5f53843bd1"
+ },
+ "ia-rule-winnebago": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:54.957Z",
+  "fingerprint": "09923369458d7d5176f8e6bb3767bc3c65a88df0afec6d3af2d5b93e1fcc1161"
+ },
+ "ia-rule-coralville": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:55.732Z",
+  "fingerprint": "3c9ed68c64db88f2abf1ec03d0785d14975ed5cb00fcd9389925a9c4f0383ee4"
+ },
+ "ia-rule-davenport": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:12:56.130Z",
+  "detail": "https://www.davenportiowa.com/government/departments/fire/fire_services -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "de69e14265c9a41e3250318268ebe874376ddd1ec77e271500a95b3516b9aa4c"
+ },
+ "ia-rule-ames": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:55.577Z",
+  "fingerprint": "1ee69345eb193ae0b27853e19d972db50d23c3a1949ad1f686d9be9ff9732b9e"
+ },
+ "ia-rule-marshalltown": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:56.860Z",
+  "fingerprint": "36e6fddf48bfc16ce9d95ff33bc3438cc3e8311a4ae2cf23db080e114cee6c16"
+ },
+ "ia-rule-indianola": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:56.824Z",
+  "fingerprint": "22ec08728120858239d7c1b732c066ba2ba77cc6eb3e7154fbacb82cf6ebcc43"
+ },
+ "nj-camden-pennsauken-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:57.550Z",
+  "fingerprint": "fddde6b0cadb31c750633d13cdd882eccb1598bc546903f21d650330bf43f854"
+ },
+ "ia-rule-muscatine": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:57.522Z",
+  "fingerprint": "4e33f4866aa15407def5dd413f95fb983a7e2ccf71d6a95992b7c1870001ec08"
+ },
+ "ia-rule-sioux-city": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:57.849Z",
+  "fingerprint": "9208a195f0843b4a2ab919655c888a1aabc981c8d0f9b3de8eba4502d0488c9b"
+ },
+ "ia-rule-waukee": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:58.195Z",
+  "fingerprint": "55d5d8617926a1c1aaab2805d70ec9fb7ec9a63729e28beddc2e155d3efd1624"
+ },
+ "ca-bay-area-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:58.250Z",
+  "fingerprint": "3c155b0d7bc0c2e12f40ae0b9f79ab8d93f3b190e5349493cce59eaf906fd669"
+ },
+ "ca-great-basin-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:59.192Z",
+  "fingerprint": "1f94804ec4e27ad0f7d7c366cd0706a24c108659494926fa4cde469e588edaf1"
+ },
+ "ca-south-coast-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:58.542Z",
+  "fingerprint": "de3265093fe89bfa9fc87fd183fc9c98bffa6b4abacbafaae6de162fc796f43b"
+ },
+ "ca-north-coast-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:59.160Z",
+  "fingerprint": "4b8f2bae33e7b306d03ea0332e2a9faa582d28d9c2ab6cdaaa8869233826b021"
+ },
+ "nj-cumberland-bridgeton-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:12:59.742Z",
+  "fingerprint": "4140b6e01b2652ba9bfc03c138cebdc28406b3972b6bf6fa3b411ccc1de44f94"
+ },
+ "ca-shasta-vegetation-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:00.500Z",
+  "fingerprint": "5f2ce87ef1b63440f3a92e1fd168c652e46e4e5e9eeb2820ea88c9e9d396f8bc"
+ },
+ "ca-el-dorado-pile-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:00.568Z",
+  "fingerprint": "8b9f448461bd4856b580afb9e4c760f67bb83ea8617af4aa0f1586d45bb24455"
+ },
+ "ca-lake-south-district-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:00.706Z",
+  "fingerprint": "ea0c2522543edc9379afe95da16dfc1827e8c6a00e01390fc6852acd19cf36ba"
+ },
+ "ca-santa-barbara-pile-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:01.627Z",
+  "fingerprint": "cabed6a44f486e951abac38cfc3c50478efb28d110d1a88aa908cc378ba5ba06"
+ },
+ "ca-san-luis-obispo-backyard-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:01.585Z",
+  "fingerprint": "7a03f31822a6a23ef931271b8320196b7da9ce20d7cc5cd857c50e2624ab6976"
+ },
+ "nj-essex-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:01.930Z",
+  "fingerprint": "3549c368a13044a0b7865af7d851b4c33d52ef87eabda5968f9a87e181ce95d5"
+ },
+ "ca-calaveras-open-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:01.727Z",
+  "fingerprint": "e13e49c7174d74a0bc4f384568d9058727d057ab8402b3b4606029ddf2c1a9e0"
+ },
+ "ca-tuolumne-covered-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:02.841Z",
+  "fingerprint": "64e45ad08e6bcdd0dd1c8b599ee67349581543b073d56dc753a75430b8dc2d78"
+ },
+ "ca-san-diego-city-recreational-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:03.266Z",
+  "fingerprint": "ccdfbb8a4ba02fbd21afc844f6e6cfbe2719f5c3deae9138b059f23ab30381f0"
+ },
+ "ca-lassen-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:03.257Z",
+  "fingerprint": "812ec180b8c7e11aef5295cc73c3803d09b4e98d0075d9dcbee0cc52aa654b3f"
+ },
+ "nj-hudson-union-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:04.144Z",
+  "fingerprint": "8b6d390bbafecd34611fb45def2dd390f9df0b3947e3cafbd6a8b763f33a51ee"
+ },
+ "ca-mariposa-hazard-reduction-permits": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:03.257Z",
+  "detail": "The PDF is unchanged, but https://www.mariposacounty.gov/2584/Air-Pollution-Burn-Permits no longer links to it",
+  "fingerprint": "613e7eaf71d9ce03540fac99e6423e1187d558d4b9820145e5776d914ba6181f"
+ },
+ "ca-placer-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:03.919Z",
+  "fingerprint": "62ea7c7a1436b65ecaba7eac6a4b4434cffd8c4eea2f5da0082c3a3288aefe70"
+ },
+ "mi-saugatuck-district-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:03.969Z",
+  "fingerprint": "4e33d02a4fd86c24b565603e7b010c255fb80491d44add42bcf5058e4bf1284d"
+ },
+ "mi-elk-rapids-village-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:04.688Z",
+  "fingerprint": "99e66d6f14ad446d5cfca0d5b751ec88079e0dbfe51d50754278539b5e1839dd"
+ },
+ "mi-benton-harbor-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:05.370Z",
+  "fingerprint": "2a352c4c8675480d0c0a4768ebdeadb08eeb65d3beddc717012166ad9f7419ea"
+ },
+ "mi-orangeville-debris-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:05.307Z",
+  "fingerprint": "b046c3c3b326dadc6c11c0ee0addb5d8fa20dc962b3d2344a618d077180db951"
+ },
+ "mi-galien-township-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:05.862Z",
+  "fingerprint": "88637d083d4c566141727be8159221811e82e6b267b69a88d8e44c9ec05d768a"
+ },
+ "nj-mercer-hopewell-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:06.310Z",
+  "fingerprint": "742ed03727d6d0875d6f3fe883ada80bf6e872675e238a8fa453bd6cc2196c3d"
+ },
+ "mi-marshall-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:06.353Z",
+  "fingerprint": "e4710ba6c71c6d8c88bd8ed61c990d3bbee034d32db6d25d7ac92452f39c4786"
+ },
+ "mi-east-lansing-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:06.586Z",
+  "fingerprint": "e7106efe11e5bea10c3c60b599d6c1b9f640e324a15b72a6befa9424e5bc20a9"
+ },
+ "mi-cheboygan-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:06.517Z",
+  "fingerprint": "8ab066ad9d0486898b3c49cacf9bbe737713b3d9103b079e923f691e4d338dc4"
+ },
+ "mi-looking-glass-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:06.907Z",
+  "fingerprint": "39565bc4a68c62918ab19309a8b5061e37fa7565b39f057b102a9845ea3336bc"
+ },
+ "mi-benton-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:07.510Z",
+  "fingerprint": "3cd2b200a21758793e473a93dcb56f67ee5874d666bd6c5dd4ca477334f1ae00"
+ },
+ "mi-flushing-township-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:07.782Z",
+  "fingerprint": "11de2c4a35700f332c7c7529292906e59007b09dc6d1f414613398fdaac90c85"
+ },
+ "nj-middlesex-woodbridge-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:08.480Z",
+  "fingerprint": "51179ac748be7772cc1ec51594b5081125099a24feafffc3a12c42a681cedc9b"
+ },
+ "mi-gladwin-city-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:08.322Z",
+  "fingerprint": "07fbaff8aa1ecf510154ca50bb16212a141834107e9861f8669ca23b436846cf"
+ },
+ "mi-alma-brush-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:08.605Z",
+  "fingerprint": "29027a068629a97e360b00956e6501615fcd503c12d286a3c6e483400841082a"
+ },
+ "mi-chassell-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:08.880Z",
+  "fingerprint": "37c2b9a908b94b62413070b12737b3db1ad80907bc13298ea49922681c6b5744"
+ },
+ "mi-hillsdale-city-campfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:08.818Z",
+  "fingerprint": "9580b6c65883f158dbc4417b0795ca0e3a01a9728341290f330194f19c6173fc"
+ },
+ "mi-belding-bonfire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:09.296Z",
+  "fingerprint": "543c8222589313da55e2f33a2da04578a751d7b048ea2bbedbe7dc80348cd89e"
+ },
+ "mi-portage-recreational-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:10.260Z",
+  "fingerprint": "26d53083a694cdc7d44ac26887ab1fd31c76a883a33a46e87c375db26344e3d1"
+ },
+ "mi-lapeer-city-fire-code": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:10.286Z",
+  "fingerprint": "f40ee9f6fbb639ce04430eac37c8e39d2443d1bde1dfe1e151319bdb207cf3e1"
+ },
+ "nj-ocean-stafford-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:10.670Z",
+  "fingerprint": "9cd735d182245a1ab19dd8cb16978a851017da0e1680a9de2ed9843b5b37e5dd"
+ },
+ "mi-chesterfield-debris-seasons": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:11.041Z",
+  "fingerprint": "f439bdc1166746cdf5029445fb355496c977721bb2b37379864cfcb493d68fe1"
+ },
+ "mi-warren-burning-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:11.104Z",
+  "fingerprint": "618bae2af525dcd38e1a3ace28128a779938955647eb0ee67d84f69410944101"
+ },
+ "mi-hartland-deerfield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:11.005Z",
+  "fingerprint": "c3e13119e6f20af994560374bd9f318771f6eab0b0148ebd2d8d4d82965707d1"
+ },
+ "mi-midland-city-fire-rules": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:11.633Z",
+  "fingerprint": "008b08356f9fcf627ad3341782bc5f6adec385cff113fcecb9a6f9c9c1437792"
+ },
+ "mi-ishpeming-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:11.114Z",
+  "fingerprint": "bddc954d0ec7a12e8e4a895e7aeb70209ed10779af3614ae89868d7eb5db7558"
+ },
+ "mi-saginaw-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:12.669Z",
+  "fingerprint": "8c3e849d8b35efe9f27cad07e6c762b13792c6ae0e3df76a41e2141f57f1bdf2"
+ },
+ "nj-passaic-west-milford-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:12.857Z",
+  "fingerprint": "b72f730579d6bff3a31450542884b8ce1fae0026b4ec5802876be47c98c70dcf"
+ },
+ "mi-georgetown-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:12.660Z",
+  "fingerprint": "7fafe0852848b293bc097922eda8d66e2b0f4eafd79b09dd60201e0ab4ad8a90"
+ },
+ "mi-marine-city-area-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:13.317Z",
+  "fingerprint": "f298b6ceca0094ee28dc87fc42b5c33b6b982435d62d147599292195d31b2de7"
+ },
+ "mi-lawton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:13.915Z",
+  "fingerprint": "820c9cff0172d7333c79fd681db946d6594f3bbdeb0b936e91ca8223abc2c343"
+ },
+ "mi-mayville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:13.810Z",
+  "fingerprint": "d17675169fda4008c27bb7f9135deca87717f86ca5408d848ca6c0ebd256a56c"
+ },
+ "mi-ypsilanti-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:14.755Z",
+  "fingerprint": "932021de51a8bbef23a63f298cd8c458e7d183f1b8231d242d0fb55b537b3212"
+ },
+ "nj-salem-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:15.040Z",
+  "fingerprint": "1aa22fc70b39ad537a05895bff761ff19500367aa815720c6e2fab4176348e9e"
+ },
+ "mi-livonia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:15.016Z",
+  "fingerprint": "3f03ea599205c59c06685b21575f498ab73b49bd2261fda5cd7f0777f021602a"
+ },
+ "mi-munising-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:15.085Z",
+  "fingerprint": "90c3af2bd40bddf7885210c4186dad39912b7e4e736c4ab20558f89a1a4aa8bc"
+ },
+ "mi-south-haven-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:15.524Z",
+  "fingerprint": "81bcaea312f23f867ea2b55ab3da31d0204bf5e8a91dc4656d0954e7d5fce5c3"
+ },
+ "mi-baraga-burn-barrels": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:16.221Z",
+  "fingerprint": "4ddbe6cc8b62de5daf5fea66f7a66846e7c22aed5503192cb43f3ef622c34dcb"
+ },
+ "mi-irving-daily-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:16.420Z",
+  "fingerprint": "39ccbf1ef3557823c1b6d0fa86c324d3d60b262347e283eb07f90d1ce09d2e4d"
+ },
+ "mi-monitor-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:17.076Z",
+  "fingerprint": "3f62d3e7e9e170d960c4754ac1a15ca8d97aac253c2ede09d887d5db97571166"
+ },
+ "nj-somerset-bernards-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:17.209Z",
+  "fingerprint": "94feaa38eadb602f29489ee296e86a919356aa3ad0d147266033193043056e31"
+ },
+ "mi-benzonia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:17.363Z",
+  "fingerprint": "1953e56642dc63407cd928e651c12ee79d3e69f3f59224416148b2301ec3afda"
+ },
+ "mi-st-joseph-charter-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:17.832Z",
+  "fingerprint": "f5eb3e2186a8e5d62e062eddf60b419f0061d63918cf7829e3d5c32cf3357468"
+ },
+ "mi-battle-creek-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:18.132Z",
+  "fingerprint": "85a9821c8d73bc0a2bcefb629cd38d8ce99b1f70d2d1898a5b8f9d02fe02f02a"
+ },
+ "mi-dewitt-summer-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:18.393Z",
+  "fingerprint": "8690134e56eea8bf0ee7d546f71819e8e6e29e9afb906fb45e44c00c53ebeb11"
+ },
+ "mi-st-johns-debris-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:18.791Z",
+  "fingerprint": "902da9aa98ac555cb4efe17471ca2b4dee87141aa8e79e68e129d07a62118bb9"
+ },
+ "nj-sussex-sparta-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:19.379Z",
+  "fingerprint": "a6477e769430834eb8aeb25b1ab165b855b1564458cc0195a4965c3274f8248a"
+ },
+ "mi-iron-mountain-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:19.328Z",
+  "fingerprint": "da74c90dcbaedaf57cc4b5b37d8e5eac04035db39e0ce4bc3da77ebfe8899061"
+ },
+ "mi-eaton-rapids-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:19.638Z",
+  "fingerprint": "d3a73b4e71118faddeafc0bfe660cad028dfd7f7c434d1227a6c32a3a1319d1c"
+ },
+ "mi-constantine-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:13.759Z",
+  "fingerprint": "54e192af6cb111530ec6a0c4329cf7da4672a85191989177ec62a436f63bc6ce"
+ },
+ "mi-bear-creek-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:20.138Z",
+  "fingerprint": "a1c3c362fcd671bfb0c4051c91a6ca49dd9dbd2bddf1b175c001e31934cce545"
+ },
+ "mi-genesee-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:20.505Z",
+  "fingerprint": "40981642a62fe1f53342b22c65111cabd871896f24dc0e16399b6b5a12f07341"
+ },
+ "mi-watersmeet-outdoor-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:20.657Z",
+  "fingerprint": "0d3a682c5484dc8b0ea41246d6d84f18b10f4ca5c898a811a47efff2ad5cbc41"
+ },
+ "nj-warren-liberty-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:21.592Z",
+  "fingerprint": "5f763bbc061888adba6707713692b3e37b439cbafcadea500e8f68e80d9438a6"
+ },
+ "mi-sherman-huron-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:21.733Z",
+  "fingerprint": "067d3432aee3531505284bf46ea44c0a9c9a928cdc3f1e93d8e25c6962dea825"
+ },
+ "mi-garfield-open-burning": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:21.133Z",
+  "detail": "The PDF is unchanged, but https://gtmetrofire.org/obtain-a-burn-permit/ no longer links to it",
+  "fingerprint": "acbf087b287b455fd6fd95b26c3d16d01ea13113d7699374ae29fd7c6222048f"
+ },
+ "mi-ingham-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:21.747Z",
+  "fingerprint": "94d68d1913398c6fddf68e9b1f7ac7c98b14871dc9d3120cab864c8b413e8bb9"
+ },
+ "mi-crystal-falls-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:22.425Z",
+  "fingerprint": "60e373cee6e7e9eacc793d1a8f70799d248488ec2c6b52556637e85d27ee60b7"
+ },
+ "mi-ionia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:22.160Z",
+  "fingerprint": "d36363c0d3a06107c685523543702073a96a80facafcfdbd570eea9df99bcd81"
+ },
+ "mi-mt-pleasant-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:22.795Z",
+  "fingerprint": "0874648496f972a489c30a9908d49846e1d703df3f673a19389b2a05c0907dcb"
+ },
+ "mi-spring-arbor-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:23.075Z",
+  "fingerprint": "240f5c30a141a3c1bd356b057198f2529540de607c0123d4d5609b20019be4f8"
+ },
+ "nj-hudson-west-new-york-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:23.733Z",
+  "fingerprint": "7ce93989fe4ccc2184a6b5245141d259cf18cf512a1c6c55c8b471cfca760635"
+ },
+ "mi-adrian-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:24.017Z",
+  "fingerprint": "33ee7e14091a570fc19dc8b9fdb427151919aadac40ae21925ddac616af1d7af"
+ },
+ "mi-grand-rapids-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:23.976Z",
+  "fingerprint": "99f1b658f5496dc6f87b1c23ad2a845eb305a4ab00959f711cfde3f388937027"
+ },
+ "mi-lapeer-township-controlled-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:23.983Z",
+  "fingerprint": "077d08aa8a1dd06b4b5e2d382ae57f406763e1d0ae183b8d4038b6a6f2fbdb4c"
+ },
+ "mi-clark-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:24.643Z",
+  "fingerprint": "3bc8b3e5261efbf4e9152224c98527ee730875e1c71a0262f09f7d5b5154aca7"
+ },
+ "mi-macomb-open-burning": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:24.951Z",
+  "detail": "The PDF is unchanged, but https://www.macomb-mi.gov/196/Burn-Permits no longer links to it",
+  "fingerprint": "cab2b962e07731cea6456e542b187eb89c78f6c9a6e62fa1db574ecc1f038800"
+ },
+ "mi-manistee-debris-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:25.496Z",
+  "fingerprint": "384c0b548a89d0453a55424b70a815bf2f843b0c66d01702ba60d1345d2e26e0"
+ },
+ "wi-bayfield-city-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:25.941Z",
+  "fingerprint": "0f4d4137413b4c71bb032ecf7a04b8f65e6640b61233b73c8f321954200e20a7"
+ },
+ "mi-midland-debris-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:13:26.357Z",
+  "detail": "https://midlandcountymi.gov/index.php?section=wildfire -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "b1ce2aef8ec32136747c410075a22fdc96fdd8884708eda385ba54768dab666b"
+ },
+ "mi-big-rapids-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:26.277Z",
+  "fingerprint": "2fa480cddcad405d3a15b5bbc145f5543b8e77f852273c65be81799ab9c177fd"
+ },
+ "mi-brighton-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:24.512Z",
+  "fingerprint": "7f6d04d48be349339f9e8fb7f8514a2ee87a8f9a02a6277654dfa17fe324798f"
+ },
+ "mi-eureka-open-burning": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:27.064Z",
+  "detail": "The PDF is unchanged, but https://eurekatownshipmi.gov/zoning-code-enforcement/ no longer links to it",
+  "fingerprint": "cd50094e282f031a346658587e4dfe78f99f9c00f8397dea4e7ac9cc6010afe7"
+ },
+ "mi-norton-shores-backyard-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:27.496Z",
+  "fingerprint": "61cce5dea064054cd039d2be40ee20c5a020c2f9b4d28009bcab72356fedfe48"
+ },
+ "mi-newaygo-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:27.822Z",
+  "fingerprint": "0edbc14778fc1187393a55b7fbc8ee74edea1ea15264c3450570b35932f46add"
+ },
+ "mi-frenchtown-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:26.379Z",
+  "fingerprint": "3fc9168a00b9c16d1dab35a5b56139ebca3b2228cc3c006a5a54ed31b6764771"
+ },
+ "wi-grantsburg-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:28.104Z",
+  "fingerprint": "081fd1f50de6afb3feeb42e58512b35b7b744680790c99c6f5bc20c84aa30657"
+ },
+ "mi-waterford-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:28.494Z",
+  "fingerprint": "3ec9f892253b837c154a0191169801a06dc9d807644ac66893890f83b0990fab"
+ },
+ "mi-gaylord-open-burning": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T16:13:28.658Z",
+  "detail": "https://cityofgaylord.com/wp-content/uploads/2021/03/35-500-Outdoor-and-Open-Wood-Burning-Ordinance.pdf -> HTTP 404",
+  "fingerprint": "3d8f587e13569ef01a72f28f54551fd7e9c9dee3ac6e08b81434afd83cfcf78e"
+ },
+ "mi-grand-haven-township-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:28.990Z",
+  "fingerprint": "bb47c60c231dea75430edb64ee7c2f962f3008b0dac26947ad2addfe9382bb6d"
+ },
+ "mi-thomas-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:29.410Z",
+  "fingerprint": "f9601d435a0d9d5486caf86e6185059401ee932399b4d7beb8ea2b267bd62e62"
+ },
+ "mi-speaker-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:30.027Z",
+  "fingerprint": "991ba8fb84aef0b3b3a5080c57f7a8a965240580dbd239a5f913074e41a8024c"
+ },
+ "wi-colby-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:30.272Z",
+  "fingerprint": "4c63c5c4c91ddad8fd6201c26ae3b0ec5a8199988a9ca133a718f7c00d57f101"
+ },
+ "mi-port-huron-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:30.199Z",
+  "fingerprint": "87fad5999a5448d1ba466e6114e99b5889a4f8031b91fe580e2bac04055bf1fe"
+ },
+ "mi-covert-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:31.436Z",
+  "fingerprint": "9e2b5f8df05726a19a30931a994f553ab714c1a975fa02f9d4d97ad29a1fbc7b"
+ },
+ "mi-vassar-daily-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:30.947Z",
+  "fingerprint": "d1e50c55b98224982ce3f2e4c54f4bb1779f39e6cc8a8dfabf5f8d4ee6c8789b"
+ },
+ "mi-fabius-park-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:30.793Z",
+  "fingerprint": "6ada7ea4e74e32e8be76f0d8b5e1a3e768a3de65502a15033d181c624bd23198"
+ },
+ "mi-wayne-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:32.228Z",
+  "fingerprint": "03701d9e9df7f055250345e955140ddddc12f0108b80834d07baabb4dcc8576c"
+ },
+ "wi-superior-village-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:32.439Z",
+  "fingerprint": "4a99ab178c483f34ace6308c0a84af2882a6900382a0012535ff20dee539c17d"
+ },
+ "mi-ann-arbor-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:32.213Z",
+  "fingerprint": "6112b61fab49d700309f32dfc77757f931a0e3e298b977a5b2188911002dc753"
+ },
+ "nj-burlington-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:32.890Z",
+  "fingerprint": "5c3bfe8a38a9ac4cb37af79cc37a1ac89489823127b09e2c4b28bdf26c3bbb12"
+ },
+ "nj-cape-may-ocean-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:33.682Z",
+  "fingerprint": "a4a6739b500797b2c7e7ef9dfec000b0433aec6b2a55ecdf7da25622b4171872"
+ },
+ "nj-gloucester-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:34.033Z",
+  "fingerprint": "8c164f2367fda20886fe21c101d37c5cc53cc77b935ff2aa7f8a66424b7cb7aa"
+ },
+ "mi-owosso-open-fires": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T16:13:30.121Z",
+  "detail": "ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+  "fingerprint": "34f19f8debdb8ef48e66688dbe5f14e0453eeab48817434f379657e9947c5e8a"
+ },
+ "nj-hunterdon-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:34.292Z",
+  "fingerprint": "6911554d7b2f5f2a27d5bf83f4e5e1fdc16cee09131a555b176070644b7f4c8b"
+ },
+ "wi-fond-du-lac-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:34.589Z",
+  "fingerprint": "c6d2ad347e312e0e80af6093396e4b3a6ca4cd96a998825c572be348b1894b9e"
+ },
+ "nj-morris-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:34.721Z",
+  "fingerprint": "5f8d967dfc186af72b71eb8b673174728b8467156c8da6dc568459089f9b0bfc"
+ },
+ "wi-fountain-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:35.283Z",
+  "fingerprint": "79cc6a4286f6d4d6ee73e83bcbb4879a7ece3006552e80d63b23c28adf0c878f"
+ },
+ "nj-monmouth-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:34.469Z",
+  "fingerprint": "0a947b60d7cc33092378c92fdfa306cb05ebf9cf476e2623c7778d63f5eacc35"
+ },
+ "wi-chippewa-fire-district-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:36.482Z",
+  "fingerprint": "2364f92dbb985caf3638fe5c3ba03ae450267b23e3e6d67754b8763106c42cfe"
+ },
+ "wi-madison-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:36.602Z",
+  "fingerprint": "a19953b8385f53d7096177051b5734318881b4512494506d8de3a32735a70921"
+ },
+ "wi-pacific-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:36.582Z",
+  "fingerprint": "e5972ffb5ab42d6a7478f12be263f2b1d278135e3833c3b53539266f60dfd3e3"
+ },
+ "wi-monroe-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:36.771Z",
+  "fingerprint": "7c6b90578dc08a3d2d95a47091b4e21e14142317458585e05b01217ce0fd6975"
+ },
+ "wi-dodgeville-town-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:37.322Z",
+  "fingerprint": "4dab1a9fb5767ab547cf984d12502b791b5c4a911e78146ea28f24196b6caa0b"
+ },
+ "wi-fort-atkinson-burning-review": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:37.527Z",
+  "fingerprint": "47e58648438fe1c5f6405e3282f8846e4f7dab75a4b92125ebca7352c23306a0"
+ },
+ "wi-germantown-burn-barrel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:37.602Z",
+  "fingerprint": "476c5ebb109cf62ba12ef99bd4940a1e83b03788cef5488262345be12318b538"
+ },
+ "wi-township-fire-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:36.624Z",
+  "fingerprint": "7e1575e64376e0113d8960d4cc525b816c3aa49ef442f01599ed633b0ab80d39"
+ },
+ "wi-tomah-town-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:38.903Z",
+  "fingerprint": "de6f4cc2aa23ba24eb5b80d849757a4fd633c6cfe242d3bc9627791ccbc63d7e"
+ },
+ "wi-princeton-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:39.023Z",
+  "fingerprint": "ba58cb58ee83d7c72bc82407ecfb0daab3d643f21c48c391081e96b448808ff9"
+ },
+ "wi-west-allis-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:38.902Z",
+  "fingerprint": "666ca47fb53edca1b77c55ca93fabbc7d6a3e026a1680f1795b7d44e1ba0e412"
+ },
+ "wi-pine-lake-yard-debris-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:39.002Z",
+  "fingerprint": "386de40eb1fb159c59c29716cfb325213a6f307c49005272f6be82679540a701"
+ },
+ "wi-ozaukee-central-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:39.887Z",
+  "fingerprint": "3c29135da642b043208becac0aa242e155171674a6500bbcd238412755029ff7"
+ },
+ "wi-park-ridge-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:40.802Z",
+  "fingerprint": "86b99bbb3d3a8a790e34d0c61f40f151c518b40056964e16c8c97a7561228be9"
+ },
+ "wi-burlington-town-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:40.953Z",
+  "fingerprint": "12defc8486074a66fa9d9537c625c57d8a0ded90554025fcd1f71331dae69de6"
+ },
+ "wi-somers-village-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:41.199Z",
+  "fingerprint": "d1008d0daca35316233cb8638da700ddc03bd45efcd33a65672145643199e4b5"
+ },
+ "wi-janesville-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:41.155Z",
+  "fingerprint": "5457aeb53df041e20ac37e02521c130bd063c4081ed3064004e549b313a3ff8b"
+ },
+ "wi-baraboo-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:41.297Z",
+  "fingerprint": "a48087453c93482771dfb15d44574e9dc84bbfbf7f232f706c9ed8656e428ad3"
+ },
+ "wi-ladysmith-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:41.286Z",
+  "fingerprint": "cfa54e3d77e9be9c6fd1e4620158b8fda5d30c73c7707b917d21ef77c4eb0e98"
+ },
+ "wi-trempealeau-caledonia-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:42.139Z",
+  "fingerprint": "ab5f5e99759351144bb0cb20a490c93d427c1146240a243ae675719a5d5893da"
+ },
+ "wi-vilas-lincoln-commercial-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.020Z",
+  "fingerprint": "f168039e702408c26413da7ed7028029060835a21c5c6aa8faf390162a423551"
+ },
+ "wi-lake-geneva-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.201Z",
+  "fingerprint": "1c1ef5d72987c36e1b074bc4980c344587fd5a86ed38e91ea2dc35c4c6580db3"
+ },
+ "wi-onalaska-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.392Z",
+  "fingerprint": "ed6bc770223680e24985cfa7cbf18d3c83741c28f7b1a717c6d32cb3d81694f4"
+ },
+ "wi-oshkosh-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.746Z",
+  "fingerprint": "668c44938debc2f7652d2b0fa6ce8e6de8772eaf116820d635bd059f03fe85fb"
+ },
+ "wi-marshfield-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.751Z",
+  "fingerprint": "3a95b59effa74ccf44a36b28021c55574a758f9a1be1a4d4fd9d01cced951b1f"
+ },
+ "wi-menomonee-falls-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:43.445Z",
+  "fingerprint": "4a8a6d1950f0fda4ca347a5cf40f421fed21e9785467f1d817b7db7c18e10112"
+ },
+ "wi-ashland-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:44.388Z",
+  "fingerprint": "b697203496aa2d1887111285c80e0ee58011d736598b2ab46ede3e247769bbdf"
+ },
+ "wi-chetek-yard-waste-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:45.312Z",
+  "fingerprint": "9ce7c0fe1027a1f05d01b8b5871cbfb33a8c50bb05b0b73ed22ff86a279156da"
+ },
+ "wi-darlington-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:45.562Z",
+  "fingerprint": "40eb3717692b88d9e75c0f33c26509f88be6c64b1f98b607f68b449dabc79516"
+ },
+ "wi-green-bay-open-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:45.559Z",
+  "fingerprint": "f03bd486c9e9183f7720eafc34efdf53ea91e4e89673f78c95251cd0a01e9628"
+ },
+ "wi-beaver-dam-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:46.106Z",
+  "fingerprint": "e3dcfa2bf9e9edaa448f04f8f70a225880c302bda24d24c86c1dd2d54f8459e6"
+ },
+ "wi-prairie-du-chien-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:46.067Z",
+  "fingerprint": "44963c22ce8dda29548ec6f4ab1b8aed30aa477def884efa8f795a7f17f90848"
+ },
+ "wi-brillion-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:45.967Z",
+  "fingerprint": "4b065d61860acc40b2b5923d295de8d499fd81877a53742178fd75edb2c4395f"
+ },
+ "wi-door-county-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:46.657Z",
+  "fingerprint": "e3f0166350cd9f9005aa3b29b716da0e6c3c34bedd3cde174500aa1d6ac2dc96"
+ },
+ "wi-spring-brook-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:47.529Z",
+  "fingerprint": "7ef7f58f0ac076a1588ef52140c5fcfe195392a6b2120e8f707ff1b8bd3e2d6c"
+ },
+ "wi-manitowoc-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:47.727Z",
+  "fingerprint": "eb394a276783adb3f790c595fe125c35243c7a6d2ad6a7bdd00cbfbadb65af01"
+ },
+ "wi-platteville-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:48.399Z",
+  "fingerprint": "bec06f51d5e1cf8fb7957a6f33e5c842f496595cd8ed7318da16f18d4b0ff576"
+ },
+ "wi-kewaunee-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:48.534Z",
+  "fingerprint": "7d26a748656389cd82beb67866a605ab9efae4947bc0cbdac23424afa77d8d85"
+ },
+ "wi-oconto-recycling-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:49.013Z",
+  "fingerprint": "e3b9323fd939d5dc40919827d357d1bef337efbc8158edc4d1a61943ef2dd777"
+ },
+ "wi-tomahawk-open-burning-approval": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:48.927Z",
+  "fingerprint": "5823cb394f502407aa8698ace3e3fd57afc1ad271a81d596252ad7fdeaacd8b1"
+ },
+ "wi-marinette-recreational-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:50.043Z",
+  "fingerprint": "9487a8946e7a3f005a5ebae398fe0cd1acccafdc7625b75752ca5ceb8638ebb0"
+ },
+ "wi-potawatomi-camping-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:48.023Z",
+  "fingerprint": "2ac90774059021311b342f79193125f564e0e8632cea240207c93cf1d71a363a"
+ },
+ "wi-richland-center-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:50.832Z",
+  "fingerprint": "88dea12cf453cf8eaa55c22071cffb690c01aafe98fde6dec66faef8e7def6f7"
+ },
+ "wi-medford-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:51.248Z",
+  "fingerprint": "d4a9df846e650a46327e4f291b2966c278fe8cf86a906cf886af33b43dbf517a"
+ },
+ "wi-vernon-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:51.380Z",
+  "fingerprint": "d6656ecf37020cafc80f3df2f964eddfe804b6e7c1b072a6987ce3db1b489d2a"
+ },
+ "wi-montello-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:52.224Z",
+  "fingerprint": "dc9ad980ad0b14b7ab3715d30194279497a08a19594239b1d8b943adafa7de9d"
+ },
+ "wi-waushara-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:52.428Z",
+  "fingerprint": "b29bfc0919104e8f2ebcb676f33dd5f2e9437712848ce39474ba06b334251168"
+ },
+ "mn-anoka-nowthen-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:53.059Z",
+  "fingerprint": "2323f62230a177cbfff94aae875556077655835a6dc3a68295efbb100659c8f7"
+ },
+ "mn-beltrami-bemidji-local-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:53.602Z",
+  "detail": "The PDF is unchanged, but https://www.ci.bemidji.mn.us/index.asp?SEC=078D7C7A-18CC-4F24-A10D-BB5D554F6411 no longer links to it",
+  "fingerprint": "f94b77c119825ac16d2969504731fea775d72ef44d8123caca93fad44286a0a9"
+ },
+ "wi-menominee-nation-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:54.380Z",
+  "fingerprint": "fa8fac2d663a5f2d3aff67010676205ce5b27a891e1a109c9534da019bebdbbc"
+ },
+ "wi-hayward-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:51.205Z",
+  "fingerprint": "5b63a98d66dc35f3fca2f24d58cb105584cd52fbebf7292daa7326751e6a8eef"
+ },
+ "mn-big-stone-ortonville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:53.780Z",
+  "fingerprint": "f6f530ddd08cd9861cce9a49fd12fe18d9c24ad23c2dea40c7bc733b35a0a4eb"
+ },
+ "mn-blue-earth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:55.234Z",
+  "fingerprint": "da3759f5afe2e215d9bc3ac625c8448929a9404a85902236c801f0df5259e8dd"
+ },
+ "mn-brown-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:55.717Z",
+  "fingerprint": "52f101dd2127481be7dbf553751b5493061759b61be86af2e17c39156729356f"
+ },
+ "wi-racine-city-burning-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:13:49.869Z",
+  "detail": "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F -> blocked (HTTP 403): Forbidden",
+  "fingerprint": "77b3449039335e0dea0c8cf4e9c4200cd13f2a34da9da2450e93b390d384018a"
+ },
+ "wi-pierce-yard-waste-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:56.564Z",
+  "fingerprint": "4f15d1db383f192cb1812ec3075dcb8255e0e62061083499db4c7143172a9fd1"
+ },
+ "mn-carver-chaska-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:56.150Z",
+  "fingerprint": "e3c17df36ce6c12caf31efb7ace2c02821568320c0a33cc57b255ce74f77d17e"
+ },
+ "mn-cottonwood-windom-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:56.740Z",
+  "fingerprint": "4143b841efdbb270c1dd5953762347e5b27877690bbfb7092a1206fed7ca0e71"
+ },
+ "mn-clay-moorhead-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:56.661Z",
+  "fingerprint": "034cdb2f824420a92a1e1ed0deda0c9fd06118f061e6123f7e6c3da69de5ee4a"
+ },
+ "mn-crow-wing-baxter-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:57.915Z",
+  "fingerprint": "707dff58c3722b475602c4adc319341127328e30bf4c41e5dd92418829e27a61"
+ },
+ "mn-dakota-burnsville-local-rule": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T16:13:58.091Z",
+  "detail": "Expected one reviewed HTML rule region",
+  "fingerprint": "5af9a723c91c76137b7105dc07356fc2bd5ae214fa0be2bebce404ab8980e378"
+ },
+ "mn-faribault-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:58.536Z",
+  "fingerprint": "5ee63eabc1803fd2918eab1399c406692aa0f29736ba501f76ed69e7d608341e"
+ },
+ "wi-centuria-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:58.786Z",
+  "fingerprint": "cc2a68d7c8e14eca804cb40b350cc11649df0f12efa70f9f6b5fb498ef79da8a"
+ },
+ "mn-fillmore-rushford-village-local-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:13:58.822Z",
+  "detail": "The PDF is unchanged, but https://www.rushfordvillagemn.gov/city-services/ no longer links to it",
+  "fingerprint": "7dd20811e5a2ae12ffa2682f4a7bc7db2786ff31718c509e1525be178edbe97f"
+ },
+ "mn-hennepin-minneapolis-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:59.169Z",
+  "fingerprint": "bf261f953a265ef72cfc735795351ea17b73423ba554204f1f84d4d9dd7a2d04"
+ },
+ "mn-goodhue-red-wing-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:13:59.118Z",
+  "fingerprint": "10d6fe60dc65ee1b82399c66b0a523d43f3a5322cd36331243bebdde4058534e"
+ },
+ "mn-jackson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:00.372Z",
+  "fingerprint": "c3c01e3db5f4b3713b7b0483ee914483fc86acf2da585c68abdb78363c2e9a9e"
+ },
+ "mn-itasca-grand-rapids-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:00.221Z",
+  "fingerprint": "ad562981a81a13a851cdba65bc556b0aec8479676402e924346d2c8d12c87f8e"
+ },
+ "wi-park-falls-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:00.948Z",
+  "fingerprint": "c309c9b3e3e140f88df867ed5e2e99c586385c738b97c95a4d2ad4b14ad9f7cf"
+ },
+ "mn-kanabec-mora-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:00.864Z",
+  "fingerprint": "6ba7220b1af0d732e8b145c0a8fd2ead4818d7c00b65ed5453208fe41bf50b78"
+ },
+ "mn-le-sueur-new-prague-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:01.295Z",
+  "fingerprint": "f7a3a24e831a955bfda37c6be0fdd674c374e13ea0b42b36f12a9e72333595e0"
+ },
+ "mn-leech-lake-local-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:01.321Z",
+  "detail": "The PDF is unchanged, but https://www.llojibwe.org/drm/license/burningpermits.html no longer links to it",
+  "fingerprint": "3da030253e84e3d02b923e6b549d02b6877a2f2cf6981ac79ccb4a797e6ffacc"
+ },
+ "mn-lyon-minneota-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:01.495Z",
+  "fingerprint": "3962f7fe94af8373e5f6af379c5573bbf74d2af7fe3ce727df23ba78f7923a74"
+ },
+ "mn-mcleod-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:02.844Z",
+  "fingerprint": "35da6156a608fbd2b76a0f42839c28854838befa35ce7819376c639bccc37d60"
+ },
+ "wi-shawano-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:03.102Z",
+  "fingerprint": "489eef46c48293ee177c0d020dd86582fabb38c4086deb0f006ab4449017617b"
+ },
+ "mn-mille-lacs-milaca-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:02.914Z",
+  "fingerprint": "6f25985024ee1fcc1db3f70a65f86f943a81436772090ba4f0b8d86a5a28cdd6"
+ },
+ "mn-morrison-little-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:03.310Z",
+  "fingerprint": "6044daad8c34b4676152294ab33d173962961f2cd27714069dd7bc24e85ec5c1"
+ },
+ "mn-nicollet-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:03.831Z",
+  "fingerprint": "4761f72c6427c4ec4c4dc8063c35041a570b20106038ab0274a2cae6f2071f43"
+ },
+ "mn-mower-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:03.645Z",
+  "fingerprint": "f70ea9eb8c4bff39e3efae3ccb7e91e1d00ec3c297385bcf82df23489f432384"
+ },
+ "mn-olmsted-rochester-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:04.804Z",
+  "fingerprint": "4f1e3c28ee9667fcfbc804efb374bb3cfd273815a6c9444dbac5082b92b95917"
+ },
+ "wi-sheboygan-town-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:05.330Z",
+  "fingerprint": "cb0dbdb62de42d1e642b7881cae5f41c15d66afba0f31f16d95b2b5084df4ad9"
+ },
+ "mn-otter-tail-fergus-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:05.206Z",
+  "fingerprint": "c13d9849d9d03075f9bab5d5f479a9e7bf5a18003e6cc319960a878e28f70722"
+ },
+ "mn-pennington-thief-river-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:05.509Z",
+  "fingerprint": "19a6de4bda3f904e5d65a989b6be33a0f359906f42a53a1655f776170acd7595"
+ },
+ "mn-ramsey-gem-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:06.107Z",
+  "fingerprint": "1de62d45bb62c202fe7c7122996528e555f797aff47fee252e797ab0597722f3"
+ },
+ "mn-pope-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:05.806Z",
+  "fingerprint": "23fac882a6a1fd77853cc9a7461bc31584eeef91033697b47ef8e3b678f03d3e"
+ },
+ "mn-red-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:06.138Z",
+  "fingerprint": "8a54fc6b5a734ce2cdeac52afca8d9c78abc45d5470d1a6e76854c9ba8e16872"
+ },
+ "mn-redwood-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:07.017Z",
+  "fingerprint": "ecdb1713497647176d113f03daaa39d600ad32ccbba98c250583c839a4e3feb9"
+ },
+ "wi-somerset-village-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:07.493Z",
+  "fingerprint": "e32671f069d3ce01555dd4a9c3425b80159c6e873a6d002176ddebe59ab1bead"
+ },
+ "mn-rice-northfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:08.042Z",
+  "fingerprint": "51b33a992d5df66d4dd4afe6a3cd66d3e9d579e33f5c87ac9799a713ab74e850"
+ },
+ "mn-renville-local-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:07.676Z",
+  "detail": "The PDF is unchanged, but https://www.renvillecountymn.gov/sheriff/how-do-i/get/ no longer links to it",
+  "fingerprint": "34cc9c3325980577988aa0fdf180d75859b4238a5ea978364d7c4132ed2144f1"
+ },
+ "mn-sibley-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:08.454Z",
+  "fingerprint": "d84cd009c582668f75033f29e02860fc55d2939a6a7426773aa4548aaa994b7a"
+ },
+ "mn-st-cloud-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:08.675Z",
+  "fingerprint": "f2f5db28e620b2ddcf65f106a196d337a0c51d13fcb4af5c04d02c19d05549c9"
+ },
+ "mn-todd-long-prairie-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:09.188Z",
+  "fingerprint": "6494816f82dd2dafac156ad5195f94aa95e1c07b29a3fc187157b4b54bfe47d5"
+ },
+ "wi-west-bend-town-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:09.655Z",
+  "fingerprint": "40a02338d613e9c3263535847e55cedf23e0faa47af1e2c4956c1065663ac904"
+ },
+ "mn-scott-spring-lake-local-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:08.395Z",
+  "detail": "The PDF is unchanged, but https://springlaketownship.com/residents/ no longer links to it",
+  "fingerprint": "5e74fd2b76ba55bb1abf82e86f49a8df15349a8ad96e41eaace2db5e937e1dbe"
+ },
+ "mn-waseca-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:10.379Z",
+  "fingerprint": "6e7ac76997b45b6b20bf5c92dd14fe5ef7a18f18592798dcc71ae25668e88ad0"
+ },
+ "mn-washington-stillwater-township-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:10.490Z",
+  "fingerprint": "05a4d5a2f0c020aa2049801cc772f3bbf39841bf7e8cf97def00ba134937fda2"
+ },
+ "mn-watonwan-st-james-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:10.777Z",
+  "fingerprint": "855ba729b719ef3c914fe0430ef3cd456e4a553585af55d17c2be4fb13707bf6"
+ },
+ "wi-weyauwega-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:11.806Z",
+  "fingerprint": "dd74d756d852e2ec8ba44319a97e95bad97c21922b768a7543895a0996e6dcef"
+ },
+ "mn-wilkin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:11.671Z",
+  "fingerprint": "fe80ff6f1ef402084dd3130ab5a72bf5007c52a666a815d2387fe65f6e06c44c"
+ },
+ "mn-white-earth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:11.317Z",
+  "fingerprint": "67e352209db4ed0a2dbef35abf4ab1da2291326aeb9ff5ecb02b18ea2301ce08"
+ },
+ "mn-winona-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:11.940Z",
+  "fingerprint": "ade3b1a44e1da0af08c07dfef9fcf8489dfab372aff2c762b21a8f1b092c79a9"
+ },
+ "mn-yellow-medicine-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:12.649Z",
+  "fingerprint": "18b92284a2e756230dccb3053ea2326f44420b40e2df3cebe9d2a4c1ec4bbad3"
+ },
+ "az-maricopa-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:12.846Z",
+  "fingerprint": "1da8a4456fc0ab1a178b6073c5f6f81571a4a61b7b75b7d7b45fd7c8c5cf7791"
+ },
+ "az-maricopa-regional-parks-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:12.992Z",
+  "fingerprint": "ff8a70a10282be8a6836fd0f752aa9bd1c4835cd3f8a0aef033a46168c9dd5d7"
+ },
+ "wa-adams-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:13.977Z",
+  "fingerprint": "a3491aebca018e546b09fac0104971266d31750397abe0de85df94e697c39705"
+ },
+ "az-superstition-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:14.032Z",
+  "fingerprint": "10b94cb8e8dcc85b63e83d6ba57bf4041f74b7edefbb25fea242e9933034afa2"
+ },
+ "az-pima-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:13.096Z",
+  "fingerprint": "3d7385a473a3ef4e54708a793232b5270e5931ae0739a56c953b6fae8f87eb55"
+ },
+ "az-douglas-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:14.075Z",
+  "fingerprint": "eea36681cb20658c5c7c3273e1e717af619f6f5c5b1fb8566dce47e991f1fbca"
+ },
+ "az-flagstaff-outdoor-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:14.368Z",
+  "fingerprint": "8684d2b83f64cb20d37470ee15d894816d6dba93365d97579a565cdde7397257"
+ },
+ "az-eagar-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:15.473Z",
+  "fingerprint": "4f65f675ce6dcaa9886a31f36b3f53e8d71f6d8ec2ebb490821850f6a0a94f29"
+ },
+ "az-central-arizona-pile-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:15.266Z",
+  "fingerprint": "cf074e2d139188c01e38d1d7671829a994377bcac184b18a64262ef1cd26fbb9"
+ },
+ "wa-asotin-controlled-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:16.132Z",
+  "fingerprint": "1dcd34bf4218bc54528e7c0fe8e466933e8344204c05de4f253beb3d4c33cf61"
+ },
+ "az-pine-strawberry-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:16.136Z",
+  "fingerprint": "020954d26250ef60b8765ca0f3e613e74683a5749990ef6891321d1e682c522e"
+ },
+ "az-duncan-valley-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:16.398Z",
+  "fingerprint": "a3c67a32711bf0175f6b290aa250041221622e4f8dffa9b58f92e1e9a976bed1"
+ },
+ "az-pima-rural-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:16.545Z",
+  "fingerprint": "46bb0aa40fe4fa28a9c95da4e95ff316db7016937e41fe39b84997112882febe"
+ },
+ "az-rio-rico-burn-approval": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:16.723Z",
+  "fingerprint": "5b893524e8d97f90de67cb060583bc0c00fba65490ff597361254468815e8a0b"
+ },
+ "az-yuma-rural-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:17.674Z",
+  "fingerprint": "1618c8ad7420d7d7ebb0a7847e7e38853e2eba54edcade50534f2904361e7896"
+ },
+ "wa-okanogan-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:18.297Z",
+  "fingerprint": "cb4950a27b9360b62a3dc8adf8970e2e8281fc13dee2417d1006302346517f08"
+ },
+ "az-la-paz-unified-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:17.868Z",
+  "fingerprint": "92323d23df0bbcede38eafa05b2bda1084be64558dfc5d64899ffe00d00a0ea1"
+ },
+ "az-desert-hills-burn-validation": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:18.418Z",
+  "fingerprint": "8fa0666c80f779026a853cea210570acd1245a31404ab0560b44de969f8d118d"
+ },
+ "wa-benton-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:18.876Z",
+  "fingerprint": "eef09fd8bdc3fbb46655b885d249284167574b45cbda065c481d77ebc0037916"
+ },
+ "wa-clallam-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:19.387Z",
+  "fingerprint": "6a9ed9a2e5f1534a8fb6c994b72ada3c8dc932b8559747a8dd7c66f06074f88b"
+ },
+ "wa-adams-district-5-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:18.668Z",
+  "fingerprint": "47e1a647439851488065ed41fb6fc7f8c677258f44cc8c30bc5db4128c7e089e"
+ },
+ "or-crook-county-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:20.478Z",
+  "fingerprint": "14473782f8e4f7a29efa77efee08ef9d61f54d54ad51db737dd3c7ec89bda367"
+ },
+ "wa-northwest-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:21.575Z",
+  "fingerprint": "9801e8cdeb865aba9f1b31bd4d688f9eafed27bda00d5f3a98864f5258082675"
+ },
+ "wa-franklin-ag-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:21.566Z",
+  "fingerprint": "38505cb82d4569d1856c57507a188dcc32b16dd16b99b53b695fbbcff60ef7f5"
+ },
+ "wa-puget-urban-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:21.927Z",
+  "fingerprint": "1f3dce0d2be7dca4951bd640369d46cd87089fa15d8329369173753059a8c9f3"
+ },
+ "wa-douglas-mansfield-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:21.528Z",
+  "fingerprint": "ffd24e08a7b9bf2b8399703a245b995d132d32337e2b8711498d655a69c2a856"
+ },
+ "or-roseburg-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:22.735Z",
+  "fingerprint": "cd7c2564d14ef08451e85318b3d8a622a5a257ad0bf492d5f4b1b9857dcb71cc"
+ },
+ "wa-kittitas-valley-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:22.158Z",
+  "fingerprint": "0fd116d45b64b3cde00c5a397491f88ff3ec4da13ab25f6395366cc246da22ea"
+ },
+ "wa-clark-outdoor-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:20.305Z",
+  "fingerprint": "49e5719dc4a9a09468dff2f4cfc46813bf19bd6c48a50c0ba99b4ba3d6f70984"
+ },
+ "wa-klickitat-white-salmon-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:23.989Z",
+  "fingerprint": "4c13143d649c08ca3853d01873a22e54fb6e8d751af658c2ef04fc677411bc8b"
+ },
+ "wa-okanogan-county-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:24.792Z",
+  "fingerprint": "a9b31e0a5d1bc9714a2ee5bc724a0a131ded483d6f41a6ab1ec0f8f2cdda665f"
+ },
+ "wa-lewis-open-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:24.584Z",
+  "fingerprint": "d8e67ff3f02d37b19ad6b706935bae73b8486d11d09b069b73d753cac3a58d20"
+ },
+ "or-yachats-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:24.999Z",
+  "fingerprint": "2b32ab30be785998e7c135650dadd0b457e257f8057fcdc58fb3241f070c0d22"
+ },
+ "wa-lincoln-residential-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:24.628Z",
+  "fingerprint": "886e7184d80d7cf56d3de8e68d23459e65bba8954bd25ecf5b51170531d256f5"
+ },
+ "wa-snohomish-residential-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:25.212Z",
+  "fingerprint": "22d896df2e8e7ead87e11e669821365f99fa2a60a66276126a2c66eba1e212aa"
+ },
+ "wa-skamania-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:25.211Z",
+  "fingerprint": "43da0bc01cdbf80d547bf268a8a08fd47b8689fab0f2c34a51fb3ed4136df30b"
+ },
+ "wa-spokane-land-clearing": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:26.516Z",
+  "fingerprint": "32cf058b6f559d8afce7d641462f0b493ddbf179f038ace903baccf246814277"
+ },
+ "wa-walla-walla-residential-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:26.957Z",
+  "fingerprint": "dc1b4a6bbf86fadc3d5706565ccab24fda2dd5550df838c19ea7a33559acc3da"
+ },
+ "wa-yakima-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:27.244Z",
+  "fingerprint": "ecbefefb7a2e5df68343a564061ef3c52a850995c492bae69c6f6be0de63e9d7"
+ },
+ "pa-honesdale-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:27.156Z",
+  "fingerprint": "0df902f2277c383b411619bd1fb533eff15d65e5c2cd407d6ac113c14dec3aee"
+ },
+ "wa-wahkiakum-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:26.933Z",
+  "fingerprint": "0adf54d814738fc4d947968d0720fc0c3434811adb2e78e04135faef4679f962"
+ },
+ "wa-yakima-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:27.814Z",
+  "fingerprint": "3f59dba69b26d829f07d3b70f3f4eb64a9e0f6b63149951044eae1c65bff8f55"
+ },
+ "co-archuleta-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:27.839Z",
+  "fingerprint": "5fc0bb69aae21139f78e9aa81b8d8383ab694f71f746c2d56b82ea8091ad91ff"
+ },
+ "co-chaffee-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:28.849Z",
+  "fingerprint": "9a29b62551aac54a4d6f83e3f57f32b45f0b557b434ba3009982c95d49cbe846"
+ },
+ "co-custer-open-fire": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:29.499Z",
+  "detail": "The PDF is unchanged, but https://custercounty-co.gov/departments/emergency-management/fire-information/ no longer links to it",
+  "fingerprint": "adeed38f583aa2e464d93fdc82c7204ff29f5570dd38275aee0920aa60e7c75e"
+ },
+ "pa-towanda-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:29.621Z",
+  "fingerprint": "da34fdefef993885892420d7909527aca1ea4223ad35dee859d083eb31e5ffb1"
+ },
+ "co-clear-creek-slash": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:29.483Z",
+  "fingerprint": "134a21445c0ee1c30e691e4459f3869c010ea51a6eb7a33063cfe67ba6ab3bd0"
+ },
+ "co-delta-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:29.750Z",
+  "fingerprint": "18e275b7deca438260b193d6d03f44219a41a9543f1cfb5a21ac9e91f3f260e5"
+ },
+ "co-el-paso-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:30.097Z",
+  "fingerprint": "2ec2263d1e7bb09e38c86fe7a5441c2ec48796692eff66e684f7b99c89744c27"
+ },
+ "co-gilpin-slash": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:30.753Z",
+  "detail": "The PDF is unchanged, but https://www.timberlinefire.com/gilpin-county no longer links to it",
+  "fingerprint": "39246b0db1720540aa047dce9c5a8fa982e172215850994f91dd6d3a481d4242"
+ },
+ "pa-clarion-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:31.778Z",
+  "fingerprint": "d6aecb915ba23db881bb8889b094bd8611e18abe2423477761b5621556313ad1"
+ },
+ "co-durango-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:31.440Z",
+  "fingerprint": "a022aa936bc943e0d61c8e92868eedac2e095b94ba736d89bc1fd47bd418be25"
+ },
+ "co-lake-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:31.746Z",
+  "fingerprint": "75154d04b49665e4ea4cf5387de3ac4aeb7d8b640d8bdf7262aac9fbc05a9c1b"
+ },
+ "co-limon-controlled-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:31.847Z",
+  "fingerprint": "969c721f55d20dd7285cd79982688fe274905a0ae208f88e5ed28ce461b349e6"
+ },
+ "co-mesa-residential-season": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:32.205Z",
+  "detail": "The PDF is unchanged, but https://apps.mesacounty.us/BurnPermits/ no longer links to it",
+  "fingerprint": "be0303b9c7b6c707743150a08972f4e5663b96f3d574044c48a00bd870c3c2e1"
+ },
+ "co-montrose-city-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:32.819Z",
+  "fingerprint": "9de6543ef33f06014ec9820d10b961c74cae332ac6751f9183dd7f4de8e93ec8"
+ },
+ "co-pitkin-aspen-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:33.416Z",
+  "fingerprint": "54b563ea76accc065fc33c4a7cb6b3d26bf01a6cdcadc62ad43392718f2c0bb0"
+ },
+ "pa-dubois-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:33.937Z",
+  "fingerprint": "b2529f88c49249064fb4e3dff994915417f75a2783381bc814a451187604d745"
+ },
+ "co-saguache-town-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:34.078Z",
+  "fingerprint": "e97710dd5b7ed74c69195b972e57dd832e3333c9ef48c3401ecd0fb3a176103d"
+ },
+ "co-rio-grande-south-fork": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:34.037Z",
+  "fingerprint": "9341682a9e276d348bbe24b5b40f0eb83fd7935e580f8af20c2153abeadd3e57"
+ },
+ "co-san-miguel-air-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:34.423Z",
+  "fingerprint": "6c4d5d8eb9f1483f6372419ec64a0001ba88e10698350277d448de95ccaae82b"
+ },
+ "co-weld-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:34.983Z",
+  "fingerprint": "4275ad4d3e7db5ffebecfb60f8ab4f8eb53c17de667c6b8ce86fd27470345df7"
+ },
+ "pa-bloomsburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:36.119Z",
+  "fingerprint": "0c9d549baa03ccf8e6a316b4c92b9184ed3b725fbb4bfdc063b073b77a47da06"
+ },
+ "co-alamosa-city": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:35.389Z",
+  "detail": "The PDF is unchanged, but https://www.alamosa.gov/3-11-26-spring-fire-safety-guidelines-responsible-burning-practices no longer links to it",
+  "fingerprint": "97b69c47d117ad5e4f8a1e192d58f0cca4433aee9d2966e78959b7365f7be660"
+ },
+ "co-huerfano-open-fire": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:35.958Z",
+  "detail": "The PDF is unchanged, but https://huerfano.us/burn-permits/ no longer links to it",
+  "fingerprint": "37e7a4038e0443cb6fb8bf6f2f7705d7190f24dcb548b99e8b146be8661557ee"
+ },
+ "co-kiowa-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:36.721Z",
+  "fingerprint": "b4a3be311a50c6351bd839e6e66bb5e82d8e09aca11c3a51ca9d6deb660421f9"
+ },
+ "co-kit-carson-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:37.252Z",
+  "fingerprint": "4d94747abaecd1378f8265bf5de33651a9823a90b9edfd027bc354e8143c4070"
+ },
+ "co-morgan-wiggins-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:37.385Z",
+  "fingerprint": "6c21c8c6e10ab859f0fceaa8f058cd7d85948312aa7f5bb1d5e06717e12d0d2f"
+ },
+ "co-park-hartsel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:37.542Z",
+  "fingerprint": "fb4dda14ab8e9e68b84909f92a72580c60ba53603bf01d07c3a8819dac014c5e"
+ },
+ "pa-huntingdon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:38.293Z",
+  "fingerprint": "42d3592eabb69a24a9b374dec2a7ff8e4b973671a1034575bd9dd7f001ce2754"
+ },
+ "co-pueblo-rural-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:38.659Z",
+  "fingerprint": "a8df6775023ab983dd2220f8bf89c044dd1aebc80858960a80cc18ce2d62f7d5"
+ },
+ "co-teller-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:38.856Z",
+  "fingerprint": "833862399f5c59db76b058f0455d02cded184b13619a7d4366eacd1a9feb3195"
+ },
+ "co-summit-backyard-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:38.803Z",
+  "fingerprint": "301c9232a38416acd8e96d0d32591955a5fc12c5ed6ea05ebe37161c539def64"
+ },
+ "co-yuma-washington-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:39.507Z",
+  "fingerprint": "e20e3df9c277d2ced063d484e7ac658ca85c741f6f371c3fff554a88c8cabdf0"
+ },
+ "co-gunnison-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:40.027Z",
+  "fingerprint": "f1b31dc6b65ae888a5414b2288187e642a8af33022dfe72883a7f5a1c3780f9b"
+ },
+ "pa-indiana-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:40.449Z",
+  "fingerprint": "a835283f9de98fa8c1a867101685667f27a326c76c103188feb359daf42af4f2"
+ },
+ "co-garfield-river-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:39.908Z",
+  "fingerprint": "fa2f3b4ac7849773a4653db9e0422f2cac4d69d8d66ebda26a93ff0408b1accf"
+ },
+ "co-routt-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:40.872Z",
+  "fingerprint": "c06d9edff2e717af530aea0b447fdea5f795a8d5782d6dec638ba9c1aae348a2"
+ },
+ "co-las-animas-open-fire": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:41.362Z",
+  "detail": "The PDF is unchanged, but https://www.fisherspeakfire.com/ no longer links to it",
+  "fingerprint": "fe4e9609f0fce9572dc2b8934bcca23066a4c4ed96e594567f2cffbd70a5b164"
+ },
+ "or-astoria-piles": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:42.201Z",
+  "fingerprint": "1b8c8dcbef7fb9bada02065bd5c3abc6ba584f363d6367395ba9d50058090225"
+ },
+ "pa-punxsutawney-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:42.751Z",
+  "fingerprint": "7a961a8297d560be6d0ead578b65de5a267535a2de40874791ce3e164c0a9dec"
+ },
+ "or-baker-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:42.487Z",
+  "fingerprint": "43bcdbe7a614f9feb10d350ce4c56f59876af27233e02b7b11dc584b75dd8a46"
+ },
+ "or-bend-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:43.261Z",
+  "fingerprint": "d493d897236a8b26e2b85a707d7ab18a6870de673f2511886b76427d03d010da"
+ },
+ "or-boardman-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:43.678Z",
+  "fingerprint": "d1d095cb418dc9104d62f53df4c7584668ee39166369c7557b69aef4a02c9d1e"
+ },
+ "or-columbia-river-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:44.361Z",
+  "fingerprint": "e7eb98835a19eda1a17f02e80e72bf37dbfefaa6a8131b8702d4b166dbe4b1cb"
+ },
+ "co-eagle-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:41.412Z",
+  "fingerprint": "6f1958e42e7b504c604370cad43223e1e7f3a4860c6af09883b07d812386d943"
+ },
+ "or-corvallis-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:44.668Z",
+  "fingerprint": "317c94f84b66fb8d54e6bcc5271fb3ae08f6a670ac597a158ccefd4c703fbfd6"
+ },
+ "pa-loyalsock-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:44.913Z",
+  "fingerprint": "ffab2e7b321a8a9fd572a10626e60cca82f61d0cfb93aa38e15414a346e3c239"
+ },
+ "or-grants-pass-burn-windows": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:45.199Z",
+  "fingerprint": "48684dd72ad1cfa0a240364202e75718b759061e2faa9246913c3b16b76fbfbf"
+ },
+ "or-harbor-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:45.804Z",
+  "fingerprint": "8160b59ece94e3ca5d8d7b8d447e3ab8a26b2950fe7ce20227c203779ae3865f"
+ },
+ "or-hines-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:46.155Z",
+  "fingerprint": "e817743ea5ff1a1c8481bd70ae7819c045e611c004fdb6b63c077c19339b6379"
+ },
+ "or-mid-columbia-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:46.750Z",
+  "fingerprint": "e5d0621517e835227748b0c6c0bfffd4b51b8b67ed4fed6ef9149b879ef4e8a2"
+ },
+ "or-north-bend-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:46.872Z",
+  "fingerprint": "438a126a3f04d872f33e45ba8ba70039ebec27bf4fad1d39e1601fd04bf52eb9"
+ },
+ "pa-lewistown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:47.060Z",
+  "fingerprint": "31bce813d24733682ac37ad1a9a523d6b5286c5e88d23992cf9cfd0243071a86"
+ },
+ "or-klamath-aqz-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:46.592Z",
+  "fingerprint": "0cd88e209e3d25aca027276c8eede5307b2b24952573aab0b9dbf07b56dabf48"
+ },
+ "or-parkdale-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:47.903Z",
+  "fingerprint": "ae061376e9909fc3cac5f90eaa471fceb6a3b55de4fb9199d6434f7057a8ee6f"
+ },
+ "or-ontario-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:47.860Z",
+  "fingerprint": "ff8c8527c86c14c9a4261eb931d8a76f9ca0b25977c80ac3b0a231257a3135a1"
+ },
+ "or-union-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:48.001Z",
+  "fingerprint": "fb079a0208ab61ef3af7e40b1a7db34176638f63007f21dfba52d4f95ec4524a"
+ },
+ "pa-allegheny-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:48.615Z",
+  "fingerprint": "d5104c75d6b0085a3191cd7e4ce8159c1f6df1f20d9703661b6ce44ad5180a54"
+ },
+ "pa-east-stroudsburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:49.313Z",
+  "fingerprint": "b2212a259fc65d6e635a02c1f2cbf625d4d55b7afc511941998f3070a2435f5a"
+ },
+ "pa-bedford-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:49.271Z",
+  "fingerprint": "bcae7e4f3eece4ab7c7d7bb5082a5183b425b814e75c780cf55b901559d63e4a"
+ },
+ "pa-butler-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:49.355Z",
+  "fingerprint": "969bb0a8f6dda471dc895963450f9037b2965a201cc3f483351a2b02e4bcb578"
+ },
+ "pa-lock-haven-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:50.210Z",
+  "fingerprint": "3a3d8b6734b43134dd1368cc9ec76f30542caf6103636e96b66bada4fadb57d7"
+ },
+ "pa-harris-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:50.196Z",
+  "fingerprint": "d8d9153b3e572d688e6ea5c70376efaa6a3daff7a234134c1bfe6db05586d5b3"
+ },
+ "pa-hermitage-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:51.358Z",
+  "fingerprint": "8f06c8e9051edb8721a7b23b7d84ec96b1956a773d0d5dc36cfea4ede9811866"
+ },
+ "pa-oil-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:51.545Z",
+  "fingerprint": "bdd71470afdf4916a2e6c6ff627804725103ac0b0413ed46653154cc04ae7b1d"
+ },
+ "pa-mahoning-montour-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:51.475Z",
+  "fingerprint": "d5b305a571df7539a0175de9acadd7cd9c9b5967e9f9f008805b573e0027c8db"
+ },
+ "pa-somerset-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:51.626Z",
+  "fingerprint": "8fe7d166b8fad352b6beef1a5c715cf004c47bacfb3d90f12d2e70136b447e52"
+ },
+ "pa-west-kittanning-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:50.410Z",
+  "fingerprint": "4b45ce51f6a53df97eccd4ffe643f3cf88abad075363d74bbd222ae923330c23"
+ },
+ "pa-altoona-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:49.285Z",
+  "fingerprint": "852b22be79ab2aace133454c0da550f68e32c916931264eb8599d20c531bd1c9"
+ },
+ "pa-philadelphia-open-fires": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:52.871Z",
+  "detail": "The PDF is unchanged, but https://www.phila.gov/documents/air-management-guidelines-and-regulations/ no longer links to it",
+  "fingerprint": "ab2c4f18463ad15fa066d65f71bdf3862caba3cd0053df214978342a802da235"
+ },
+ "pa-north-lebanon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:52.700Z",
+  "fingerprint": "7a0576e3dabb3a8d4047b9357d3c5fbf9e91ce569a9eec668fbf9fd8480ac9b0"
+ },
+ "pa-tunkhannock-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:53.801Z",
+  "fingerprint": "c6460b74f52efb10da6e9883b71ef03b1ae5c09553123c8fb0661cfa8f0fd66a"
+ },
+ "pa-sunbury-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:53.968Z",
+  "fingerprint": "82c35786efb2405602962514a2d4f50f6d6cb8efdbdeb3d1012b8a4427e4f822"
+ },
+ "id-fort-hall-fire-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:54.193Z",
+  "fingerprint": "d0e1c72046154bb49c6e438f9e2b9d65067b725397ca3cfee3dfba31e5bc33e5"
+ },
+ "id-boise-city": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:54.039Z",
+  "fingerprint": "2f62f28d90544095e3e95bde9684fca0b1ef2e2d1cc4938b29473f6f4b8c5007"
+ },
+ "id-pocatello-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:54.935Z",
+  "fingerprint": "750e91588367a403066e024552fd4c2857cf7b08a4482a77bd080229c0a2e793"
+ },
+ "id-st-maries-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:55.289Z",
+  "fingerprint": "7d151a2fc6d79661a4ce0b00adb2d73715ef27ed82d7071d14fc88e61090f6c0"
+ },
+ "id-blackfoot-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:55.587Z",
+  "fingerprint": "7583672a5f37a9e57652a90f6c11bf2d5762f990934e9641763bb53165a37ab5"
+ },
+ "id-north-blaine-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:56.074Z",
+  "fingerprint": "e8b48baa95ed266fddef5cd3b5fcd34469089257b9e2fc30603da207d358c142"
+ },
+ "pa-tamaqua-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:56.141Z",
+  "fingerprint": "0e0a3861c135e8778a8570fc2ec738fc9254b8006bb2ffc2b5fd1711479d3c0e"
+ },
+ "id-sandpoint-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:56.745Z",
+  "fingerprint": "bdd8a211fae93afa0899e354f6806c5f3e2a0a2d2630c2655f3e3ea7a3ec6168"
+ },
+ "id-idaho-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:56.679Z",
+  "fingerprint": "46d15d584a54390d28fde6e6ba224239ce53ef70aa22d6bb6c033999b38b82a7"
+ },
+ "pa-port-royal-burning": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:14:53.907Z",
+  "detail": "The PDF is unchanged, but https://portroyalborough.org/ordinances/ no longer links to it",
+  "fingerprint": "373d1cf0f1664352781c513bf4e2c3ba4a4867d85191ea995cf0f69aa46bb83e"
+ },
+ "id-arco-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:57.509Z",
+  "fingerprint": "b5f7da1b851d4e7ee5bed945775a56433da8c23585966d2f41e98b9f92fb27b9"
+ },
+ "id-ammon-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:57.323Z",
+  "fingerprint": "d772e034848e1173c566e24d6c514c27d30f9501049e286feae32b4c4ec54189"
+ },
+ "id-nampa-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:58.152Z",
+  "fingerprint": "4937332d93ed879d7667a28be01209a051307999acf872754f9cbafe30af6ff1"
+ },
+ "pa-selinsgrove-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:58.308Z",
+  "fingerprint": "213756cec6127aedc93a771822b89c124c5ba22b1cd03bdf032081e50f2783b6"
+ },
+ "id-nez-perce-reservation-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:58.272Z",
+  "fingerprint": "c94f75ac850ed826ea19404735c72ccc4aec49bbaa4e01ab1bc5e408a164e602"
+ },
+ "id-mountain-home-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:58.986Z",
+  "fingerprint": "21922eac071d4ea7e8c9c5f86c364f396fc1e8e165468f662bd42976bf93ae1b"
+ },
+ "id-franklin-permit-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:59.182Z",
+  "fingerprint": "72139ba21e8f00abac4068eee0e1d6749ac819da0ce63bdf472506ecb9768e02"
+ },
+ "id-moscow-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:59.678Z",
+  "fingerprint": "bc9e01e3ed6d7b3697a5fe371f04b48e4a177c9119b7fea57a9c6cffb965ffbd"
+ },
+ "id-jerome-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:59.657Z",
+  "fingerprint": "b4b4b1761ac081c3e533ed7abfa60f81e734f03f1c5619b2308c44867bb76684"
+ },
+ "id-central-fire-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:14:59.397Z",
+  "fingerprint": "23fb01ef0e45e31cbe889b2d467bc008e1b62803924e22c73327c7c4990c5d86"
+ },
+ "pa-wellsboro-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:00.462Z",
+  "fingerprint": "c1ef915bbf2e6a8b7cbfc9319692737236ce7cc32837a878fc76d3935dec6b6a"
+ },
+ "id-rupert-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:00.859Z",
+  "fingerprint": "a24c1afc2b014c9d59254ef82dfe14874514ff3cdc316969ff8a299eaec50b2e"
+ },
+ "id-lewiston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:01.320Z",
+  "fingerprint": "5739c8c9d8e9d9dd40554cabee68db706f55270ca97c62b6036d997c48d09687"
+ },
+ "id-payette-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:01.431Z",
+  "fingerprint": "fe5c4b213de756fada82ed41f36d032d61970d1b5e7a3672b47836ef9ce64e52"
+ },
+ "id-madison-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:00.448Z",
+  "fingerprint": "e95e8d1a814f61fbcd18df09125d252d37e150d8ce733eaecf8b37cfc304ccab"
+ },
+ "id-teton-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:01.871Z",
+  "fingerprint": "726e1a95bd2a14d178457ce03522513763c0060637ea0d93876854b350c746ae"
+ },
+ "id-twin-falls-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:02.108Z",
+  "fingerprint": "c4e652e0103e63b44142e2106273739f4627c6e9de449edd4aa53571553c401d"
+ },
+ "pa-warren-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:02.639Z",
+  "fingerprint": "8ba7d4ff6f16865888db7e271745c9b9acd4da1bcb188e2bd3c3f8be295d8866"
+ },
+ "id-cascade-winter-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:02.248Z",
+  "fingerprint": "97c9af32a7b80f7070d7f1b1c223e498694a2340e8536474a23f576bdcb9243b"
+ },
+ "id-washington-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:02.982Z",
+  "fingerprint": "ed385df179a46d05a8adc57acb63cce129f2329d3ca65e08d6ed2da3a91e51a9"
+ },
+ "id-weiser-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:03.567Z",
+  "fingerprint": "6bff9d5a8c90bbc52655638a7160d0b14c63ab607e28cb267c8b407430806c86"
+ },
+ "ak-unalaska-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:03.609Z",
+  "fingerprint": "b550d1d4749d1783466e885fd9e7cfc78684044e31bcbb03e9b9dbdc81e2e666"
+ },
+ "ak-valdez-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:03.985Z",
+  "fingerprint": "011aa107f8893ce6e320f082bce9fe1251467c68528bb28f5f7dae3e027a8c8d"
+ },
+ "pa-chambersburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:04.810Z",
+  "fingerprint": "aea9d4953db22b7a2309049166b7afe6bee52dab741d913b7c403ddba986dd44"
+ },
+ "ak-whittier-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:04.494Z",
+  "fingerprint": "eaa3873b740a246b8dac4b63a59c7f903b4ac053ef7fe387ad51689685101c22"
+ },
+ "ak-anderson-brush-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:05.066Z",
+  "fingerprint": "e744cdfbdd69a734ff685c8caf3fbd1e6afb278ee3fe2ea423094a853ce834b9"
+ },
+ "ak-denali-park-winter-fires": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T16:15:05.262Z",
+  "detail": "https://home.nps.gov/locations/alaska/upload/Denali-Superintendents-Compendium.pdf -> HTTP 404",
+  "fingerprint": "c269eaa0dfb93b304880f3b577592b64eddab46ec29bf2952f5d26f49c6fd7c2"
+ },
+ "ak-haines-fire-service-permit": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:15:05.785Z",
+  "detail": "https://hainesborough.borough.codes/HBC/15.08.080 -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "792ee9378f9604f4e0a3d9b8b951bfc81799f06e7ef8d744840c09d2e35068f3"
+ },
+ "ak-homer-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:06.317Z",
+  "fingerprint": "270a4384704c4cea48f28469ae9936d705125902464ccb18dd7f00f1850361c5"
+ },
+ "pa-duncannon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:06.981Z",
+  "fingerprint": "8bfdaf586f38da5e6623e0474a737381e9d920d28b055809d78c10e08e74e0cf"
+ },
+ "ak-chitina-campfire-rings": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:04.528Z",
+  "fingerprint": "513fdf2f8672fa24fdb2a7a65bbd58853a0073a363874ae975aaf4b77647a358"
+ },
+ "ak-kenai-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:07.123Z",
+  "fingerprint": "9278656742230018d8ffe87a060ba653c4c8bd820550c43c520abdb1b9080fc6"
+ },
+ "ak-kodiak-road-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:07.529Z",
+  "fingerprint": "7aae435311aebb9ae23de12f058b16f83753f49a67ebca9a5a289a380b60a7fb"
+ },
+ "ak-petersburg-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:07.960Z",
+  "fingerprint": "bfd5b0367d41d6b38cb0505070f62c5bbf7837cc808d448f45a316b62615e230"
+ },
+ "pa-kelly-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:09.153Z",
+  "fingerprint": "7518e161afd327a2e1ccc77c887eba649cd95bcc748d5b200f86dea0b7e3ab9c"
+ },
+ "ak-sitka-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:08.699Z",
+  "fingerprint": "70168a2fa99997f7133e5ece389ca007210deb3124b7052516745dffe133a036"
+ },
+ "ak-skagway-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:09.372Z",
+  "fingerprint": "76359fbe4336780ac69159e5c2270b7973b65852bef73e0b6185c66574f32dbf"
+ },
+ "ar-harrison-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:09.621Z",
+  "fingerprint": "58cce0a6769fdd96dc00a596f5004d8cd7fc25eeabc7daf84340ea4a9d177498"
+ },
+ "ar-van-buren-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:10.226Z",
+  "fingerprint": "0a22fcd42b337a546778ad9b2eb065cd516e5ee3a3a42fe9ad81658e0e7ee3c1"
+ },
+ "ak-ketchikan-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:07.443Z",
+  "fingerprint": "a700023c067c3d6aea62d330070fc40c00ee68be77bfdb3cdd9cfe07f1fcaf78"
+ },
+ "ar-paragould-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:10.902Z",
+  "fingerprint": "b4b6aadff3496ad8a3efb3250313152ae248307dc3c51075bc68ec45cc1d947f"
+ },
+ "pa-milford-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:11.337Z",
+  "fingerprint": "e9c8a69c5708841942154daef2f36c742c5a1a7ea5321ae6a0f50f7fe3681910"
+ },
+ "ar-pine-bluff-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:11.484Z",
+  "fingerprint": "d2a698641767b1a9246936e82524a16c9ddef718b1d7c8d6ac8426aef73c9c09"
+ },
+ "ar-beebe-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:12.498Z",
+  "fingerprint": "2e636ecf30ba23ac428eb88922e66fa35f5a45e43602cb4096a72768647a7faf"
+ },
+ "ar-russellville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:11.663Z",
+  "fingerprint": "ccc5a48bc58ac9b935babe12e091ee6b93133d8e4e269f59cdbc933628a805b7"
+ },
+ "ar-fayetteville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:12.227Z",
+  "fingerprint": "933dedf419fb915d42f5d0757163d0f250bb1260e81896e14c741a807c5e882d"
+ },
+ "ar-bryant-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:13.328Z",
+  "fingerprint": "bc27b49378e0de98e5ea2c70164000dbfa0de438c6f1cf3d6784d72b0802659e"
+ },
+ "ar-bella-vista-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:13.256Z",
+  "fingerprint": "de6a353d015e0c8474ecf2967552cf5d2d5c3489ea9bdb3f23b98a4e24101df3"
+ },
+ "pa-bradford-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:13.485Z",
+  "fingerprint": "4ca6fa6411efbeafa46f1a64262b2e45ade21239612e3d497520c439dcc1c762"
+ },
+ "ar-jacksonville-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:13.976Z",
+  "fingerprint": "5f005d3b591f8a854858e656c21a6222edaf83396463022aa6a4b72e63b782af"
+ },
+ "ar-little-rock-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:14.677Z",
+  "fingerprint": "ac353564e17053ff52a89a403bd70dc46fbc6910eaac3eb6356e09d52cc0ebc7"
+ },
+ "ar-searcy-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:15.240Z",
+  "fingerprint": "1b814e43d616c956831774f43f2dff5aef4c7451743353795300641be491d160"
+ },
+ "ar-ward-permission": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:15.558Z",
+  "fingerprint": "68b2ed0a54733ff4bbc055bdb9603a91a5803fb39583b792ac95300adf12ac01"
+ },
+ "ar-texarkana-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:15.512Z",
+  "fingerprint": "7335a1acbc479cbbfbc09e8f1e060128cddd7b0a028509091f4bf73296244c88"
+ },
+ "ak-anchorage-clean-air": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:15.647Z",
+  "fingerprint": "3e64e68320e9e49900639d109f08d1c520109e05c960377bdb92edc35e9914ae"
+ },
+ "ar-monticello-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:15.105Z",
+  "fingerprint": "ed6c4650e9c3a959ffefb3e899af60df04b435c2506a0b82868f644a52c99424"
+ },
+ "ok-idabel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:16.312Z",
+  "fingerprint": "1122857edf59113015c93139e53a86f292de943228c7a14ff14f9d54853f98b5"
+ },
+ "ok-norman-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:17.057Z",
+  "fingerprint": "545eb912d535b2b141a1e060871e7d67bf7d19017c6b3396d7d682476cbd6d3e"
+ },
+ "ok-tahlequah-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:17.612Z",
+  "fingerprint": "7e3c55f1cb802a402d841a099278549d4be52b82c5c69941ee5c431114d9b2bf"
+ },
+ "ak-dillingham-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:18.000Z",
+  "fingerprint": "f26ce24ffa4bd24a05212ad1a372e8168e75dcb9d5c2770f0f972832c341ae66"
+ },
+ "tx-copperas-cove-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:17.946Z",
+  "fingerprint": "205051f22f2e0ff47a3f6f724e398ec9bbd466720a560140d0b6355b85509e1e"
+ },
+ "tx-santa-fe-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:17.957Z",
+  "fingerprint": "919be8ea47bf53aff719a71bc1e92c708234c8ffb0bc69eafb80e5230eca85df"
+ },
+ "ms-madison-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:18.217Z",
+  "fingerprint": "13fab4c7e1a147c0fb190caadbdf16d656083b46426f19d9c732f13d922c079a"
+ },
+ "ut-box-elder-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:18.800Z",
+  "fingerprint": "74cbbc926fb08beb56c2b9a9973cd589b1cc7ab90578e7d7d740a740a1f20916"
+ },
+ "ut-cache-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:19.225Z",
+  "fingerprint": "d078ea9c86baa57e0b846233d9857f41ae006d1d4a64124b1544cecc54d8c947"
+ },
+ "ak-pelican-outdoor-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:20.162Z",
+  "fingerprint": "fdff993dc5160b991c5df069af78b7875e61bdfd324d1c06c83ba9dbab3983d7"
+ },
+ "ut-layton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:20.157Z",
+  "fingerprint": "ace183d65f8e41e99c6ce356f1b394276fc738dc90f041167bde667a7138ab51"
+ },
+ "ut-grand-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:20.258Z",
+  "fingerprint": "4156de994e313e2d09ba24ed676efe75caef72b1f29096e6a622c53dc9450c4a"
+ },
+ "ut-iron-open-season-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:20.612Z",
+  "fingerprint": "bf889984751d7ba95027e55656379810b7d633f89562527415d2fb0ce18461ac"
+ },
+ "ut-juab-district-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:20.705Z",
+  "fingerprint": "5732542f08db766749a190eaf8bc6e27844d1f67fbba7c0b6307f45dc580e981"
+ },
+ "ut-kanab-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:21.238Z",
+  "fingerprint": "f65f0f1f10ec7e2bd92d7e00b2ec35c2133d2a4235fea2149029171c51e2648a"
+ },
+ "ut-morgan-highlands-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:21.662Z",
+  "fingerprint": "34bb6e39bf3a530952325fbc1b1c5f0d1caec9e97f15faca21f7f3d8df445f39"
+ },
+ "ak-houston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:22.333Z",
+  "fingerprint": "3ec10d05a43e247e319efbe9f66f545eee4c84d4c880b586e0e82e6f3b30767f"
+ },
+ "ut-salt-lake-city-open-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:15:22.731Z",
+  "detail": "https://fire.slc.gov/recreational-fires/ -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "434d3024dae30d32fb4880997f5ddcf6ae20dc6060dbb23692621bb80e7f0259"
+ },
+ "ut-fayette-residential-burning-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:22.918Z",
+  "fingerprint": "8a33d8093f437ece73571b6fc7e59467be5938857661b71eac70eed418fc0532"
+ },
+ "ut-stansbury-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:23.012Z",
+  "fingerprint": "b033ce17bafd0067af39de557f8dad9da42265aa9933371e0012832be924bced"
+ },
+ "ut-utah-county-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:23.588Z",
+  "fingerprint": "cb9ea2f96a6a761c0f47314e15a8be18e301eda3f5de9f90ae22d85c9ca6e45a"
+ },
+ "ut-unified-residential-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:22.595Z",
+  "fingerprint": "7466a7c937041406533dfc444afe4463b6f257b5ed8513fa13d4bf2de6af0dde"
+ },
+ "ut-wayne-burn-permit-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:23.871Z",
+  "fingerprint": "130e9b82c5a28bbb2ffee818ab2898f4eb9d3a27b0098cd555d33c7307f637a0"
+ },
+ "ak-utqiagvik-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:24.502Z",
+  "fingerprint": "cc34d9d73d08f3b7216ef1e616e6236693a29b9e98319f1c62168b7e3125c5c5"
+ },
+ "mt-rule-blaine-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:25.502Z",
+  "fingerprint": "5d31c8115e5161f5c02616fb29f1406284e5ad17b8e2d75e0c8123a99f05f248"
+ },
+ "mt-rule-bighorn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:25.363Z",
+  "fingerprint": "92f24ee62fa738340c29c046e22010e2d5638bb7ff110e28de75d1766a3c975d"
+ },
+ "mt-rule-cascade-great-falls": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:25.862Z",
+  "fingerprint": "13d3057881bb1cbc0f2e928a8ceb37171a98ecb9bf4b1703f9175973a188d5ad"
+ },
+ "mt-rule-custer-activation": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:26.083Z",
+  "fingerprint": "c6d706b92a055297d1b51273c7db98214ed9f5b37fef07322c9905b6d48ca616"
+ },
+ "ak-craig-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:26.706Z",
+  "fingerprint": "9b0e7c617d902ec149551ad2fdbbaf7a91ca5b301f47e8ade21b8efd70a20304"
+ },
+ "mt-rule-flathead-reservation-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:27.628Z",
+  "fingerprint": "08fa66c71ba693d8d22024ac7677604548ef320b7e15768d823caaaa543b3a49"
+ },
+ "mt-rule-fergus-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:26.282Z",
+  "fingerprint": "d7b5645163c487ea61ed877e7f7d7dab4d3f18ae2f799f03ba5f90cb06d3c864"
+ },
+ "mt-rule-golden-valley-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:27.892Z",
+  "fingerprint": "012ed4ec46084bd17db19d7939cc23e00224abf111bcb1feb3cceb03ae3e75a1"
+ },
+ "mt-rule-northern-cheyenne-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:28.207Z",
+  "fingerprint": "e6b24b59dce6332b27f95f59baaa574b431fbb2e39156f9baad3ce016b90d3ff"
+ },
+ "mt-rule-phillips-dispatch": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:28.346Z",
+  "fingerprint": "29503baa3dfb05e0f6a0313f9004632daa7bd7abedbbe48d8426d2c4009b5afe"
+ },
+ "ak-wrangell-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:28.859Z",
+  "fingerprint": "8e5495cc5b0e8dbe9da66a4d11a0ce89173b6de0e62c302958692ce0bab7cbf5"
+ },
+ "mt-rule-mccone-dispatch": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:27.968Z",
+  "fingerprint": "f05c6b2ad3161924925d1c0477efb177421c7f1474c8bf0cb4274efbfe9089db"
+ },
+ "mt-rule-pondera-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:29.899Z",
+  "fingerprint": "315519634de566d3c55889c5b5c6ab451d805b9b37aefa3d45d4d857fc42744c"
+ },
+ "mt-rule-teton-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:30.041Z",
+  "fingerprint": "8e26a771a0981b0057c28c69d768d49c06f3701ecafcc27eaa3bb0996549b5a8"
+ },
+ "mt-rule-stillwater-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:30.002Z",
+  "fingerprint": "62965bf3e254c90b046550bbb51ed8c5853c2fa6ea4099a9cca23986152dd75f"
+ },
+ "mt-rule-valley-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:30.368Z",
+  "fingerprint": "aea06ae752152114be1555fa27439101f0c5880fe49cea181cdf2f4bbc6c35b9"
+ },
+ "mt-rule-yellowstone-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:30.780Z",
+  "fingerprint": "e37d196a807da8e61c26626f17c3a81f193bccb7fde2616d9f0882e57f92fa22"
+ },
+ "nd-williston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:31.056Z",
+  "fingerprint": "e006c0029d965be3ffeaaed5adcc5390ce8ad2ee0f64aa6cae596cbaa6966c5e"
+ },
+ "nd-fargo-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:31.457Z",
+  "fingerprint": "8f2559b3303ba3cfe1c8a0ed91d03e6ee7a0452f50554c5834c553ea9270fb4b"
+ },
+ "nd-mandan-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:32.283Z",
+  "fingerprint": "67bb23ed914f85ec9240a49cf6576484a1ee974fde447552a996c5ac798a1cad"
+ },
+ "nd-bismarck-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:32.136Z",
+  "fingerprint": "567c5658df28ad39edc9a6ae4accdf3ee925b1c7399a9c34c07c74a46eb51b24"
+ },
+ "nd-jamestown-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:32.816Z",
+  "fingerprint": "7134e91b303dfe0184911f8fa957e5eb6dd55923346936f8e7dce9e06a3aeab1"
+ },
+ "mo-rock-port-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:33.228Z",
+  "fingerprint": "557d9fb4e987a99242dde43cd23427fcd5c0d9a48d380977e5f87e9012dfd4a8"
+ },
+ "nd-mayville-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:33.134Z",
+  "fingerprint": "1f33e59a25821b095cb43469bea5bcd9282f57458db08731e009bd6432d72f86"
+ },
+ "nd-edgeley-refuse": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:33.866Z",
+  "fingerprint": "adecd3185461d303c9add5da0886c92ed4482e8011b8fa3d54cd20a1dc83282b"
+ },
+ "nd-turtle-mountain-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:34.687Z",
+  "fingerprint": "5f3e44c1c5ae1f947499ab78f44c7270cfab8fa0f43d5fa08134a89d5e38d625"
+ },
+ "nd-und-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:34.677Z",
+  "fingerprint": "24ab7a00f27e4d606e424c6783644ea72407575d06bc551f4a1602f210876c6c"
+ },
+ "mo-carrollton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:35.418Z",
+  "fingerprint": "545a3d4d146f72387d8c11056a24502f5935ee08275ecbca244aeb1e4843132e"
+ },
+ "nd-cavalier-controlled-burns": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:35.396Z",
+  "fingerprint": "a8ab1b0258dd20a1b5e9ca27ced7a207df1a9f37e8b9b401a3116197291a4e17"
+ },
+ "nd-devils-lake-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:35.724Z",
+  "fingerprint": "a48d1707e81728f7ea9fbcfafd5228a35213bb6369858cd7a5dd80c4350952f0"
+ },
+ "nd-lisbon-fire-warden": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:35.480Z",
+  "fingerprint": "3ebf55bdbf12bb4cb99aa18c11e485352b3b94efb7a26de1a75f88597623dec1"
+ },
+ "nv-clark-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:36.938Z",
+  "fingerprint": "9320fb0a36b2e58bc0845551936db24e574ad69b2f362bde428bcf3a92191270"
+ },
+ "nd-forman-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:36.437Z",
+  "fingerprint": "bf48c7001628f9e4bcc98a61a32362d5dfbd25b9a28b6dab119b144005869acf"
+ },
+ "nd-cando-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:36.828Z",
+  "fingerprint": "85b25e094c0fa4e671a219c9b1ce995ebfd363399a14b9f1b063ed5b36903898"
+ },
+ "mo-lockwood-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:37.589Z",
+  "fingerprint": "4961ce9bcad7825013bfc2be63db76dbb970a1786e5161f536379f8d2261d6ed"
+ },
+ "nv-east-fork-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:37.601Z",
+  "fingerprint": "615a29f4786a516ac42f775bcbf3442a5536bcdf2f5e174119ad4cef58c5fdaf"
+ },
+ "nv-tahoe-douglas-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:37.975Z",
+  "fingerprint": "bdd58da529cdb07135a1d83d475f9e6e29fdf5e981dc5317634a5caa28eb70b3"
+ },
+ "nv-lincoln-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:38.225Z",
+  "fingerprint": "8bd49a7a323af1ded1ecfcf87d05f823d1ecca164d1e12f6c5581fa072d0ffe2"
+ },
+ "nv-mineral-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:38.559Z",
+  "fingerprint": "ff4fa7b65037447a554b46e33cdfb539c289fbc52d8dafe9c6fcfbfa7d0f0ffc"
+ },
+ "nv-storey-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:39.256Z",
+  "fingerprint": "b6027795a1b7bfcb5b235a346d284a8f405810f399d927a430396f58ac4cb333"
+ },
+ "nv-pahrump-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:39.202Z",
+  "fingerprint": "1be4f2489d06a99c2ba37b31f020477e58e3db6784ce45d28e68a23d47c26408"
+ },
+ "mo-maysville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:39.736Z",
+  "fingerprint": "2515b464e6d852f2ecd6133ca8a5fdc316a26c951f33dd21ca12b77ea49d3c4b"
+ },
+ "nv-north-lake-tahoe-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:39.847Z",
+  "fingerprint": "a32a36797233e5cbdd4437dadecd08241a13adc0aaa633367733a49bc9d75d64"
+ },
+ "nv-named-residential-burning-areas": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:40.355Z",
+  "fingerprint": "f1886acac10ae845bef2c48d4222cff007976a8c40c0a42c79c04ff79ad2e67c"
+ },
+ "sc-beaufort-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:40.606Z",
+  "fingerprint": "dcfb16a83b9bb8c1014f0dbdc241510648cf6e777b044000c7f76f77d36ff7f3"
+ },
+ "nv-ely-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:39.365Z",
+  "fingerprint": "cf1959ddfec2fb9c449882d703f0d2e260018f8d51b2a167cbbd6a3de54e9455"
+ },
+ "mo-leeton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:41.984Z",
+  "fingerprint": "c6398234ed3d706f10d38551f07d8e536118c046189df64b0a41e5c063021b13"
+ },
+ "mo-kearney-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:41.652Z",
+  "fingerprint": "6ce1a718bc1317f7c5b9bb65688f159848ee0af422f3c02c44755d69aa92ff96"
+ },
+ "mo-ozark-district-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:42.230Z",
+  "fingerprint": "2f74ebb99123b215f38db4aa1fac20ed4f9e1087160cf20386cd060234c39e4b"
+ },
+ "mo-central-jackson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:41.588Z",
+  "fingerprint": "3c13ec4c3bde932440644dbc9f5b4668901f11c74a6f61aafa780b67b1ee13a8"
+ },
+ "mo-joplin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:42.732Z",
+  "fingerprint": "feea798d3b09a7990964cba25c5103a03cf115d474c24a8f91bb8363d1e32769"
+ },
+ "mo-st-joseph-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:43.094Z",
+  "fingerprint": "02792a19a10141b8610e1a1a3d61fac17eb39884a5bd7519b2e73321f6e4d438"
+ },
+ "mo-lebanon-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:43.142Z",
+  "fingerprint": "16f4b052d46ffe14c8f7bb58264460480d8992dcd7f344d8696c9945c172b5dd"
+ },
+ "mo-columbia-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:40.864Z",
+  "fingerprint": "7562813bcb76aadb7b982d20ac2d8b21a78feef879b6ae72a5cc0d447a8a11c3"
+ },
+ "mo-forsyth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:44.581Z",
+  "fingerprint": "64027715cbc41302f0d67d440eb21a33aaddb4b145375b23749fba26edcc2a81"
+ },
+ "mo-richmond-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:44.472Z",
+  "fingerprint": "f875523749a3990d9bad308a525ded23b4edf089cd9b09542acccacfe5738d34"
+ },
+ "mo-lexington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:44.359Z",
+  "fingerprint": "6d788ef1e37d216c8e3b9637b4c7b0ddf8fa7e53bdec5220f2979e7868687dcc"
+ },
+ "mo-battlefield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:45.035Z",
+  "fingerprint": "571e887cbbf0caf5279b8d523a445970e7e126f6ff2666e34987d36d33661eb0"
+ },
+ "mo-independence-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:45.443Z",
+  "fingerprint": "0185892296c7f398c6f724c1c6e245785032a07d8137ba935c6b827792bf1ae5"
+ },
+ "mo-sunrise-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:44.903Z",
+  "fingerprint": "18246952fde9b5c4eaba20423a8533361ec83a7590df5ab5e0c69f63c1ca2741"
+ },
+ "mo-cape-girardeau-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:45.729Z",
+  "fingerprint": "7a43ad19f770b90f7eb77664287ba710b7f7a963541efb5f822e8275339f4d0a"
+ },
+ "mo-warrensburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:46.600Z",
+  "fingerprint": "e3f3a932774a5da815adef9844c30d565f03a6b86e2652e58f38dc61b8b3ae93"
+ },
+ "mo-lake-ozark-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:46.896Z",
+  "fingerprint": "3d7c2a3b6eeb29a47b60af5f3b47d4873750d3ec075da4ff01f4dc3eb51c54bb"
+ },
+ "mo-nevada-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:46.946Z",
+  "fingerprint": "1775be7fd1d3492652bbf8fd666444c7d9d5a7505fddd18595043a32b02dd6c6"
+ },
+ "mo-aurora-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:47.111Z",
+  "fingerprint": "3b866509dda8672ee9f7335eef8c29a2fed9c5f2c3ce5c22e9e3038df7211e76"
+ },
+ "tn-davidson-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:15:47.348Z",
+  "detail": "The PDF is unchanged, but https://www.nashville.gov/departments/health/environmental-health/air-pollution-control/pollution-downloads no longer links to it",
+  "fingerprint": "53ef4222871588dff5790eb4aa411e6eec532bde0cfc04b148485c31846eb240"
+ },
+ "tn-knox-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:47.565Z",
+  "fingerprint": "04ce5315a6e431cb88bb2d9c5291975ed23c233762beed35319d25e6b3245c10"
+ },
+ "tn-shelby-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:48.032Z",
+  "fingerprint": "cdd2ad1ed04bd26a475095af8d069a1df1dbc6e82fbbd0040bb47c946524e3c1"
+ },
+ "tn-fayette-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:47.849Z",
+  "fingerprint": "c6998105861c9f4f161470cff8c499b16e2fe5efba617d53d571a304fa3be295"
+ },
+ "tn-hamilton-season-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:49.259Z",
+  "fingerprint": "9325958844e2d0af634c66a714661de66933cbdd648d09e6f36d9586f5c3f326"
+ },
+ "mo-canton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:49.292Z",
+  "fingerprint": "e077233e97d082a17db0929f65b8f31d929b8b3099b41b65d7b35cd417641834"
+ },
+ "tn-rutherford-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:49.139Z",
+  "fingerprint": "711200fec844e58df19e9c186845c06e98ad3cc963ac0ceb3d8ccf373896537d"
+ },
+ "tn-madison-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:48.932Z",
+  "fingerprint": "35597e16826b299203b5705b82675efc12d8591fa4067bbd66f36c519c43d0ed"
+ },
+ "tn-dickson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:49.823Z",
+  "fingerprint": "a71ff02c4073730c971ba6987338e002f0d0b7b11573bdaff4b413c4a1583d44"
+ },
+ "tn-columbia-rule": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T16:15:50.439Z",
+  "detail": "Expected one reviewed HTML rule region",
+  "fingerprint": "93f3386e8731b8072c8529f5108a6fa9a3dc2c71c08cbf33c2941b391f17c8f0"
+ },
+ "mo-troy-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:51.456Z",
+  "fingerprint": "ca2dc4525119032020d1261ef0532340867354c64d08de781c57e24806faa16b"
+ },
+ "tn-lebanon-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:50.916Z",
+  "fingerprint": "06549c04e3c45002aa3735f5fb3588f1d4f095ff1c9f2dd77cc7ee2572bc842e"
+ },
+ "tn-covington-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:51.346Z",
+  "fingerprint": "414532ab8c289b6b31310fa4b2d3beb1cc242a8bcf3d7a27141e5568625762e7"
+ },
+ "tn-ashland-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:49.756Z",
+  "fingerprint": "3a1297e58ae8be9e825a770d24a8f250d803407aee6fd2d22cf36ceaa3946b72"
+ },
+ "tn-springfield-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:51.622Z",
+  "fingerprint": "2744ab985978737e7e095a41e7058b2631d736b0e55f7a5b47a188794784b1e3"
+ },
+ "tn-sevierville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:51.719Z",
+  "fingerprint": "bc4fa153822ef5bffdf16ea45717c3bf3f61b5f3344e294ecabc4a16d54de264"
+ },
+ "tn-kingsport-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.078Z",
+  "fingerprint": "e562644c23ad154f1d8eb083269f53fc2c667b63e1f217d1f2883398bfe84912"
+ },
+ "mo-farmington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.632Z",
+  "fingerprint": "d0a5ef7583698bed2585ba6a2537a57d649f44e36360e6d983459864ec722d08"
+ },
+ "tn-cleveland-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.864Z",
+  "fingerprint": "6fe83edda45f30e3ece6a6b9c8a11309fa43276c981490d41d9d271029ada3c9"
+ },
+ "tn-alcoa-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.825Z",
+  "fingerprint": "e4a4d2d77cf2553cac007ec682dfa0c6e30474c5bfb9926f2bbcdecdd6cdd4e5"
+ },
+ "tn-lenoir-city-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.966Z",
+  "fingerprint": "afdd943545936a4de4d924b14d1ab0c6521433f56f4deb2b100a1af0c9038eb9"
+ },
+ "tn-jonesborough-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:52.127Z",
+  "fingerprint": "ddbb85de29b1324c74fe5f24e2229e82a7104fbe4e3b181d6ee3e68d64502fe6"
+ },
+ "tn-athens-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:54.165Z",
+  "fingerprint": "bb847c8f6c1a1ee08254be90af310ba653317dafbf64462dcae6044803416cd4"
+ },
+ "tn-clarksville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:53.748Z",
+  "fingerprint": "9dfb9f53375d5e8f55b44d4f1d93eca36472f81f0e3b965fbc71b666e5ebfc47"
+ },
+ "tn-williamson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:55.259Z",
+  "fingerprint": "3411b39d522fecfc99c760a35b16ad118e6433f865fb7fb3878dea7754de750d"
+ },
+ "mo-green-ridge-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:55.796Z",
+  "fingerprint": "adeef52a7271c12715af89f474470c83330929154eea448f23468448470fecba"
+ },
+ "tn-henderson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:56.150Z",
+  "fingerprint": "da2c6d639a1b54b41e27015d84afc3c60e1085abe0f4c6b5996f0d5910f03253"
+ },
+ "tn-hendersonville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:56.112Z",
+  "fingerprint": "44714046e60851ccfbb792f38a59e77979345648ac772b2300cc75a987db0b69"
+ },
+ "tn-milan-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:56.456Z",
+  "fingerprint": "d3cf82fe31915b90d282ce346e8b799fc989877f7a11b5d1df81731bfef3b320"
+ },
+ "tn-manchester-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:56.282Z",
+  "fingerprint": "78a6602829efefdfda57ec5437c73b9f8a65b1a42571c210bb99230aed3e1fb0"
+ },
+ "tn-lewisburg-rule": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:15:56.376Z",
+  "detail": "The PDF is unchanged, but https://lewisburgtn.gov/permits/ no longer links to it",
+  "fingerprint": "a36e4743003e9a36d42028611e7cc66371ef5a25e6535e30a26657afaa574285"
+ },
+ "tn-white-house-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:56.461Z",
+  "fingerprint": "c138301af40c758a8fc861fd0bc95fdc4ed65cf308e0c3f743fb2264a93af897"
+ },
+ "tn-gallatin-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:57.476Z",
+  "fingerprint": "4d50ee81681b3b4b04d62ea75398aa3128093a05b67e52701489155d2da9fb87"
+ },
+ "mo-rolla-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.050Z",
+  "fingerprint": "7e4a8bb9baca993030623fa63b71faf9abdec96cddc4cfecd62f7eba89b86c60"
+ },
+ "ny-albany-recreational": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.497Z",
+  "fingerprint": "068b73c5df208981c367a475764707c92c59f06a96f426376fae4d7c8f376c0f"
+ },
+ "ny-horseheads-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.592Z",
+  "fingerprint": "1126f1f60209a22c7fa63d108a7694a1a4044e73b83cae7e0563eae202054dd3"
+ },
+ "ny-chenango-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.602Z",
+  "fingerprint": "eb2586cc428ff7f46a35d37f2249bff798cb0b7070d707e51c81c50042227609"
+ },
+ "ny-cortland-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.648Z",
+  "fingerprint": "74fa2276fdeb63beb3769fbdc81e4543a148b3ba040c0770433d3849281757dd"
+ },
+ "ny-monroe-sanitary-code": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.859Z",
+  "fingerprint": "b4b1e0e892d3077c643e8175cea7830a3984d8aeeba201f54d0f3226ce47a779"
+ },
+ "ny-syracuse-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:58.861Z",
+  "fingerprint": "da451222f6b01b5cc04f9bc702676ed9336b30437a1e013ae9e4635b14c95385"
+ },
+ "ny-kent-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:15:59.769Z",
+  "fingerprint": "83bce104f2892421de3b14a367301d6041a51b169ccc004c59cc11d95bb62525"
+ },
+ "mo-louisiana-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:00.234Z",
+  "fingerprint": "abf786012a48a0e8518a68b5b4eaf8b6c3e77d396c6186f0d432d723b23bd4f1"
+ },
+ "ny-attica-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:00.810Z",
+  "fingerprint": "e0ba00569d2b88455dbb821689cc24c300019ceb099bf54a6c0c3c256148eb14"
+ },
+ "ny-watkins-glen-fire-pits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:00.749Z",
+  "fingerprint": "466cf966152b6e01458b6eccc449d88c2f50e685f461cc7eb39dbe7a0f2dfb14"
+ },
+ "va-campbell-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:00.898Z",
+  "fingerprint": "5bce4b87a6662693d90250b562538541b62c17e64ddb3337e2206a4e2bd9817a"
+ },
+ "va-franklin-county-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:01.003Z",
+  "fingerprint": "3e16faf22d87d46608158e4f3837e197b08a5e072ca0e37698c4c5d5644f1151"
+ },
+ "va-chesterfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:00.953Z",
+  "fingerprint": "91b0caf721d7ed570c1a83e1a46448dc7efff592dd14ef68dcc3bc4750d25535"
+ },
+ "va-james-city-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:16:01.346Z",
+  "detail": "https://www.jccalert.org/2710/Permits -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "51f8e8ab4a3379f2e7679ed30fa1783a38e16924dd71087d255e425a817780bd"
+ },
+ "mo-platte-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:02.441Z",
+  "fingerprint": "2fcf7cf17793a46399bdfd45027c70566f915f7edeaab22d75982bc56f174bb4"
+ },
+ "va-king-george-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:02.174Z",
+  "fingerprint": "d3b5e53ffc493dd980839c9196980750b869d6e89560d6a513265a0abb4b1a4b"
+ },
+ "va-rockingham-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.365Z",
+  "fingerprint": "20c52d871e63b1be75e6ca3df8439c7aef2a52a13a3f736fd7efc9f5254c25d7"
+ },
+ "va-loudoun-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.221Z",
+  "fingerprint": "626b07da58ded60cbc0f5f51cf8b24847e9eecb3f40d48470d2f5c51035c5e9a"
+ },
+ "va-roanoke-county-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.252Z",
+  "fingerprint": "4c44f7a86261ee4215201af23b3d52b74c6ae73c160d3ae8dc90c9f54a2f4ba3"
+ },
+ "va-new-kent-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.252Z",
+  "fingerprint": "f7ca38db24d71d96a2969f9315ac64c7bc364dc5cda3d83242d37bc92691be53"
+ },
+ "va-shenandoah-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.561Z",
+  "fingerprint": "040587e14d92b8904cbc1772a24894e8a80459795119ae6005fcb23f6a379b25"
+ },
+ "va-york-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:03.932Z",
+  "fingerprint": "40547de239589a7ab51c41d2cc8c7b9a6414d9bb33e1b4f7b34c089acbba1546"
+ },
+ "mo-poplar-bluff-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:04.628Z",
+  "fingerprint": "27323706c6fd0a137f298ee6af8780ab108e40dcc9d7caf6e11072f0e6398595"
+ },
+ "va-charlottesville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:04.923Z",
+  "fingerprint": "b58f05d1fbbf57cf518312a448e8c640a17e3a0d48ae482040690d75826c53aa"
+ },
+ "va-lynchburg-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:16:05.824Z",
+  "detail": "https://www.lynchburgva.gov/344/Burning-Leaves -> blocked (HTTP 200): Anubis browser check",
+  "fingerprint": "f9fd55102123f761320dcc6ec27c4fd151ef17bde2423feb9744c215a90537ad"
+ },
+ "va-danville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:05.770Z",
+  "fingerprint": "5790c4048c52e8a2714e965bd8f6d2b8dc007d9a8f5fd56fe9ccbbb79aa44f3a"
+ },
+ "va-chesapeake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:05.726Z",
+  "fingerprint": "137fcd059f8723928af78efd57915f57ffe16e685bbec263f537b3791d7f4e94"
+ },
+ "va-emporia-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:05.784Z",
+  "fingerprint": "43db6f170142a1102817c8a566d2488d559d2a9934a6b969938c071669d56e28"
+ },
+ "va-martinsville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:06.061Z",
+  "fingerprint": "2be337bd163d55790336e24b0ea4a6fa4d2991248308c101f56a7005d4a61dda"
+ },
+ "mo-rogersville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:06.810Z",
+  "fingerprint": "fac295e447671686bd2fb5249a553752855bda57c54c438274dce5d15a62f20a"
+ },
+ "va-newport-news-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:06.508Z",
+  "fingerprint": "c0b5c32fe363420ccfdb093708b1588486083a05b6a0fec20a60c5e62f9422c1"
+ },
+ "va-salem-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:07.321Z",
+  "fingerprint": "b241a1293c49c804d792dae3285d92a7a2e29d3f80f52ae46ba89b89bd3b2560"
+ },
+ "va-colonial-heights-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:08.108Z",
+  "fingerprint": "545e612d162584bbc0eea7a1abb68d1986422999b6d48498660288b9146ae09f"
+ },
+ "va-fairfax-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:08.208Z",
+  "fingerprint": "9494a15235f8c24997f8d566a8e0064c66cb874a31b9db4e6a4894c7d52d1ffc"
+ },
+ "va-suffolk-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:07.965Z",
+  "fingerprint": "4d979da4ef05abd336164e7ca9622ec0ae0dc92b1b612ff3bcd7b8bddea59b86"
+ },
+ "va-prince-william-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:08.126Z",
+  "fingerprint": "3a3611521bb5745b720b69c3c8df03b7145a69a198824a92d413456943ea6117"
+ },
+ "va-harrisonburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:08.470Z",
+  "fingerprint": "2de79fbfe9483858b8b1866bd46ef1696b051ca211acc09c4116221f6f6c1075"
+ },
+ "mo-scott-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:09.036Z",
+  "fingerprint": "4e1d6234d90a0b1df5b97749936c70db6152838d056b132a1d1e91dea22c5c01"
+ },
+ "va-richmond-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:09.539Z",
+  "fingerprint": "c219270da54c71d0816b01bec0ef51261ebf6ef50e66304879f05a9d80f338f8"
+ },
+ "va-arlington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:09.594Z",
+  "fingerprint": "950b323df9982c0a4cfa3f3a0fb1f7c56ba4088669cf027227a8024ea58bfe1d"
+ },
+ "va-isle-of-wight-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:10.295Z",
+  "fingerprint": "67a179f64920c8016d692b4bfd1e6109743226ecfe62fe49e9de23ab6b89788d"
+ },
+ "va-william-and-mary-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:10.515Z",
+  "fingerprint": "d048f4b0c47c960581a94f32f1adee392a29a27ceda8324448f904dbf6758674"
+ },
+ "va-wintergreen-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:10.511Z",
+  "fingerprint": "e4f17d16066c97ff76fab382cbbc4b7c031c2f2e73dd826aedb1eb6d53c703ba"
+ },
+ "va-blacksburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:10.507Z",
+  "fingerprint": "9abe43c0e8aa23561d5c57591e3a996962c1abae384dd1470dcf133448791c20"
+ },
+ "mo-raymore-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:11.209Z",
+  "fingerprint": "5e95fd2b2beca3d2467215738974e324519203dbc8866e985f4e0962865ec9a7"
+ },
+ "va-henrico-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:10.827Z",
+  "fingerprint": "fe3e1d800770c0d8b3d9450f0640c8805067a2fe36acb1f684f19dc619da64b4"
+ },
+ "va-buenavista-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:11.864Z",
+  "fingerprint": "20abbeb55d936f597f05a7c5a15c7a65738629fd7d7c80de7d317c0de3b1a1ba"
+ },
+ "va-goochland-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:12.624Z",
+  "fingerprint": "fd71e3caa3261341a79cfdb39ece70cdb85a5bde336cc996dcbeb2eabb20ab7e"
+ },
+ "va-powhatan-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:12.709Z",
+  "fingerprint": "e1922e6d8c498dfb3a174d54ada248a1271c83da89bcfae99c3e5fb27f09feb4"
+ },
+ "va-fredericksburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:12.807Z",
+  "fingerprint": "3e4be5e64410770a0a98858f762809b27bcf91db79c9228b4f04a37ab5b2413a"
+ },
+ "va-falls-church-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:12.757Z",
+  "fingerprint": "1df3865cb2a9a7935dca6dcd5ad49cdecc5f32d457c4cef5f88d31eb8eba22c1"
+ },
+ "va-virginia-beach-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:12.242Z",
+  "fingerprint": "ab3956168928a8042e303bab2a57a7c3309c76a8e54a5ca1dff2d7102dfa02fa"
+ },
+ "mo-tipton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:13.412Z",
+  "fingerprint": "03acf293428e4e976fddf3c6e0bc47b1bd04aa292801ca4a3f40ea7e73e06cc9"
+ },
+ "va-poquoson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:13.820Z",
+  "fingerprint": "5c32b0a887a3dc7298212d2fed4e8799dcb95ad32df795d2ee821a119351be53"
+ },
+ "va-waynesboro-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:16:15.211Z",
+  "detail": "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId= -> blocked (HTTP 403): Cloudflare challenge",
+  "fingerprint": "ee5c9da409c9d843eda16a3585bb42c1b2813965c64e85e47da9dba6aa112af6"
+ },
+ "va-hampton-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:16:15.409Z",
+  "detail": "https://hampton.legistar.com/View.ashx?GUID=CB8B5BBA-EFCA-43BC-96FA-C4399FCC3740&ID=13223138&M=F -> blocked (HTTP 403): Forbidden",
+  "fingerprint": "88525e2f80ae0f70e165941679ec98be7c6095c212ecad806789a5c6ae41b09e"
+ },
+ "mo-stockton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:15.687Z",
+  "fingerprint": "e22e8086e69e5d01251cf0f58a9ff0ea04182fdd7ca63e92c4be08960e09697d"
+ },
+ "va-roanoke-city-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:16:14.513Z",
+  "detail": "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire -> blocked (HTTP 403): Forbidden",
+  "fingerprint": "7a2976a1cfbe5d2a7bc29bae24efdedbe717ab6e3e25a7a5f0bac8c5d11d01c7"
+ },
+ "va-winchester-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:15.311Z",
+  "fingerprint": "fa2edafa8382f48cb153e12d5bde6742906123035c08e23a6130c2073e1b31ce"
+ },
+ "va-stafford-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:15.309Z",
+  "fingerprint": "7e010ce4d04a12705e51eb16a37c7104061ba0a0408a89b65db8586d42df2778"
+ },
+ "va-caroline-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:15.334Z",
+  "fingerprint": "eaae4c98c4cae630ff57bf799a3b2d51e9b8a9e616c38a4d2ed19b1a6e699630"
+ },
+ "mo-gallatin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:17.947Z",
+  "fingerprint": "7542c76c4a30620077cae273cee14c02abdc28ee516314875384ed664e25344b"
+ },
+ "ct-trumbull-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:17.735Z",
+  "fingerprint": "c2f301962d70c89f81c085054d1b407a657102ca2753475dd9133de18d1c60ed"
+ },
+ "va-culpeper-town-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:17.328Z",
+  "fingerprint": "555133deb1dca4963555ce56d7ed9f9b2a32b948c42bc6de96940ac3ffef8829"
+ },
+ "ct-north-stonington-brush-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:18.150Z",
+  "fingerprint": "375b88f9db065cf823937763c31a9a5b7c4d518a886bfe664592865c09c79f07"
+ },
+ "nh-laconia-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:18.154Z",
+  "fingerprint": "6a8aaf71b9d0c675299c9a049a51e3ac767a27f2eee51c7bbb164a6222157b0e"
+ },
+ "va-appomattox-town-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:17.484Z",
+  "fingerprint": "519c940c025a1c3814894f16dbc1b610236a96bdc73eb0f66be7a65a794bdf51"
+ },
+ "nh-sullivan-warden-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:19.587Z",
+  "fingerprint": "709321cd447bed4a014df6f0ddaf1cd5709ebaba3d6affc69f3d0c1f2e0fedf4"
+ },
+ "nh-madison-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:18.559Z",
+  "fingerprint": "41be736230b6ab93e7af74126c46cd78468323eba421797c572f3565531a895c"
+ },
+ "mo-hermann-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:20.412Z",
+  "fingerprint": "dc6411738d91a12b8b90ba754809ad32c06951ae6a18d1f3dcf8cd0d3b23ee8c"
+ },
+ "nh-gorham-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:20.436Z",
+  "fingerprint": "d0d09a6c94f2c90a7067db10eb64b756051c9589ccdfffccc8928abe4da127bf"
+ },
+ "nh-nashua-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:20.821Z",
+  "fingerprint": "c5f703b6e95b55d3207195d62f8099862c4ba8feaae7befe7ea2cb3c0b9a0c18"
+ },
+ "nh-hanover-snow-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:20.616Z",
+  "fingerprint": "191f42949e5c57528160aa6c2159fbd2b4eae92a40914214aef95a2da71b85f4"
+ },
+ "nh-manchester-recreational-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:21.058Z",
+  "fingerprint": "6185d37d3afa738ec5d1874325e769eedca51eee423dbeaf687e3fb71e7b4d35"
+ },
+ "nh-concord-setback-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:21.375Z",
+  "fingerprint": "6d0476fab9d62935c2f864ed02c48fb8c36d2e5ef353cb78c3976ad2a67c079b"
+ },
+ "nh-portsmouth-streets-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:21.975Z",
+  "fingerprint": "846fe6e04ded083ad270aad3973a68c1fdfffba4e927bf0b7cbe7660f263ea50"
+ },
+ "nh-somersworth-burn-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:22.079Z",
+  "fingerprint": "60c6d9bdcb0a753657fc07a1e9aaca872dacabb1c6d5fa7ed037fd314d4dfba3"
+ },
+ "mo-albany-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:22.604Z",
+  "fingerprint": "8c867cca9755adda153dc957868202ae4c65fd7332a9496d4043d2e2f4b2feb6"
+ },
+ "sd-beadle-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:23.204Z",
+  "fingerprint": "b35843355c272b59163ff4d2a865a69fdccfd9fabb2ef21ccdcde9ffe1da25e3"
+ },
+ "nh-claremont-burn-zone-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:22.775Z",
+  "fingerprint": "2520b838dcd9f04fcdd5e93fa2f7fbe90d20bb13125566a86a65312930998a45"
+ },
+ "sd-brule-burn-plan": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:23.822Z",
+  "fingerprint": "91915f37d6f22f8ec5f1f6a5d9045cf1f7de063c7b0517cba7e769e664ef9fff"
+ },
+ "sd-brookings-city-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:23.460Z",
+  "fingerprint": "ecab0e1f149e33d2cba9c9c9ac63bd8bac5fd62182557129ee95287e85c279d7"
+ },
+ "sd-brown-controlled-burn": {
+  "outcome": "unlinked",
+  "checkedAt": "2026-12-31T16:16:23.623Z",
+  "detail": "The PDF is unchanged, but https://brown.sd.us/ordinances no longer links to it",
+  "fingerprint": "81e590f4324d676133b51ee2b16e9faa8c1003d223d6ec849e4b38fe2b631c5a"
+ },
+ "sd-day-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:24.479Z",
+  "fingerprint": "952852485528f16151fef1df41a4c0a45d705d1a74e88bea5d25d42f66370329"
+ },
+ "mo-trenton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:24.845Z",
+  "fingerprint": "08da5f923f4dfde483eb2404bdf91c609e5eb1358b93a6acf5f3c0c77a857bbb"
+ },
+ "sd-hayti-fire-pits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:25.750Z",
+  "fingerprint": "f9b3e7058b346cfe9e556cc901bc4a7cdcb98ea7573ef2fb6e103f00b25dc02a"
+ },
+ "sd-hutchinson-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:25.996Z",
+  "fingerprint": "8c9568662948c329a0f89ca8cd23e76f853f33f3c03fa1ea82dbaddd7a1e4610"
+ },
+ "sd-madison-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:26.354Z",
+  "fingerprint": "dc594c7773a4bb7aeb8e257a194249f7097a965242e3c9ec369c4c65e95497b0"
+ },
+ "sd-hughes-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:25.980Z",
+  "fingerprint": "4867ff9768e78d45f0af4ca50499164c1a0ac7b932081734c27a11a76516dee0"
+ },
+ "sd-mccook-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:26.752Z",
+  "fingerprint": "57c7319b62209a41427de1741490ee42a5a10da8bb416824b15d4379ee81c9e5"
+ },
+ "sd-butte-open-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:24.408Z",
+  "fingerprint": "5bb1d7b6efae4b61f47577f9de21c8d535ac1713e94cfaca4e8488aef8f2aaff"
+ },
+ "mo-fredericktown-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:27.052Z",
+  "fingerprint": "d00bb617c9b5e821e0c4e59e990b3bad04ed0810a0d4117fd78e50f527e3a59a"
+ },
+ "sd-mobridge-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:28.077Z",
+  "fingerprint": "e17565ddd36179abdf88e20e020208895065fb335cc6fa374ad74dec66a21397"
+ },
+ "sd-miner-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:26.954Z",
+  "fingerprint": "311230665750e715a6671d3dadce9f8d9acddd408f03d477253fb69e9725df23"
+ },
+ "sd-sioux-falls-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:28.643Z",
+  "fingerprint": "adebcf0ed8acc641abe5e390963f13fd74cd9568edf0076d3676e5572f6297b7"
+ },
+ "sd-watertown-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:28.742Z",
+  "fingerprint": "1bfdf3bb1ea4a2afb54a5c96dc5493bcd0ec90a068e3904a51f3f30154ea922a"
+ },
+ "mo-palmyra-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:29.240Z",
+  "fingerprint": "8ea952342b67e11d12360391361164c17e74aa65c1ff554df41cbbb1751c362c"
+ },
+ "sd-sturgis-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:28.723Z",
+  "fingerprint": "536579fe33f23847c745eed9c9b42667b5d1ef6587e0d1bdb89c4f7b2ed61b32"
+ },
+ "mo-sikeston-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:31.463Z",
+  "fingerprint": "b2b3fe1360ba8f6afc10815793f9a17649a10cddceefdcfb4396d4f5a9c86fb0"
+ },
+ "mo-bolivar-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:33.691Z",
+  "fingerprint": "59b00ad60a5cce9c1dc3003f8b602820aa402a8bc0d40ea98bff9408f20555da"
+ },
+ "mo-new-london-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:36.105Z",
+  "fingerprint": "c9a97a0b6e67c4c7fe8db4b860e69bbe06ea61ff58ab4ae41fa2dd234b00122b"
+ },
+ "mo-bloomfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:38.298Z",
+  "fingerprint": "60f3aa076eb8b38dad432abb6895b8cb30b2ebb6215d3f80cb53a82d2a69c273"
+ },
+ "mo-milan-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:40.581Z",
+  "fingerprint": "9fff2e62dec606b05742455475dbbac120befbb4fc16daa9bcb3e3f622aeb021"
+ },
+ "mo-warrenton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:42.774Z",
+  "fingerprint": "b099da0065a1ad079d3c051fc9232cbcf805ca2157ce211f66040df1589182c6"
+ },
+ "mo-savannah-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:45.041Z",
+  "fingerprint": "178460262768d69eafdc727d1286e74a56d9261a289bb52402e973ec02213554"
+ },
+ "mo-kennett-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:47.315Z",
+  "fingerprint": "c994146330582d30af772c89718b270ae160e2e88d83036875933da9df727a43"
+ },
+ "mo-mound-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:49.591Z",
+  "fingerprint": "2df6bd72cfb71934a2a0a9f1ba604f10e6d96ef4427d4998ecebb89f6eb0a9c6"
+ },
+ "mo-maryville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:51.858Z",
+  "fingerprint": "38d6ca694bb422ab719142c16cede9d238c4eed260e974bdd5a2c840420f8bda"
+ },
+ "mo-marshfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:54.075Z",
+  "fingerprint": "027674c0cdbf3d6c94673be423a04ce92c1de241874389ee34e822115a5aeddf"
+ },
+ "mo-marceline-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:56.375Z",
+  "fingerprint": "5daf48a1a273313ef542b9e113839afd818717a78a23d1adc503b8f1e1110337"
+ },
+ "mo-cuba-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:16:58.660Z",
+  "fingerprint": "2d0940697242beb80d16fbb6f4e6d7122852a12074f556c1705b1614cfff7e8e"
+ },
+ "ny-cuba-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:00.841Z",
+  "fingerprint": "df74da964fb15980531fbdd0c2ce90c081f24431b385566a61216dd4741cce46"
+ },
+ "ny-binghamton-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:03.030Z",
+  "fingerprint": "abba000b5d9c22dad6b779f6daf4b529482ef18fb576e9ff5656d2452b16d9c2"
+ },
+ "ny-olean-recreational": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:05.284Z",
+  "fingerprint": "62c0dc11e2da5ad6f3e1aa9d7cb38698286538133bc5c2e3912d7df34e595af8"
+ },
+ "ny-owasco-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:07.498Z",
+  "fingerprint": "d184b48af702eb50920b45b63b9b471f203dbf9d0d031b9221dbde95d71f1383"
+ },
+ "ny-jamestown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:09.653Z",
+  "fingerprint": "018879fbc7f8b167ca49a5d9ba1c86c4894b30ed9b348634f6046980521277e3"
+ },
+ "ny-hudson-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:11.822Z",
+  "fingerprint": "5b26ccb5b3c665882fbaf02004bd31a265acabb9190e1be593eb57d4c4968ec4"
+ },
+ "ny-poughkeepsie-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:14.003Z",
+  "fingerprint": "90cac2d7104a56ac418c1f7220b906a8fec590de34d5f32d5392e47cb2546d53"
+ },
+ "ny-cheektowaga-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:16.188Z",
+  "fingerprint": "4cc9a1312fc6d2996acefdcc6a2030b27d21204989895f828bb9acd396e5573b"
+ },
+ "ny-batavia-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:18.341Z",
+  "fingerprint": "18ed9e3380c0928e4c1bcced90dedade52dbfb9782cf265f45076303034cac4e"
+ },
+ "ny-brownville-fire-setbacks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:20.499Z",
+  "fingerprint": "0f60764cdaa2f966312c499292bf04d8396763cd7d54fbcbf1f22ab0fdf1dc81"
+ },
+ "ny-geneseo-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:22.696Z",
+  "fingerprint": "87074eb29d452e97c0280a48af6dfce797afac319678dfb2f2b9adfbb49f76f2"
+ },
+ "ny-canastota-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:24.867Z",
+  "fingerprint": "65dab6eebee7d7695f53d5da9c0b33ce3e35e464541cda6444c3aaa904d1738e"
+ },
+ "ny-canajoharie-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:27.025Z",
+  "fingerprint": "1ae8d7c5f6525b1eeb1960b5d7c181abbab5e8941863c5cdcf35a117c08c8265"
+ },
+ "ny-north-hempstead-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:29.185Z",
+  "fingerprint": "d7bb081caf9dac88d8ccc7979e519417cc371153f4acc87cbfe9271ab2ada41c"
+ },
+ "ny-lockport-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:31.388Z",
+  "fingerprint": "e1ad7ad84c26d7b738108cf5e8204fec8fe6e54632151352021b68d6e5267909"
+ },
+ "ny-canandaigua-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:33.568Z",
+  "fingerprint": "7e494eccd79d720d7800f975e53e01a101b71129e11bd215a0b86239eee3c117"
+ },
+ "ny-monroe-village-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:35.757Z",
+  "fingerprint": "2b4e5d3e803fd4f7441ce2ab73b4d99069b276f225004669865ee5efb083b10c"
+ },
+ "ny-warwick-controlled-burns": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:37.959Z",
+  "fingerprint": "f163c3377f87babf37bfc91ff1eaa27e7e08a97cbfd1563973576db494f28522"
+ },
+ "ny-medina-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:40.172Z",
+  "fingerprint": "bb112658c0c3565f540e53eefa298b9450187c1e3a379fc7d0fbdb11f1e23fd2"
+ },
+ "ny-fulton-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:42.331Z",
+  "fingerprint": "20741d7f037197298e704e6086a75d6954df16b61f600de73ae6a6fdbbd405ab"
+ },
+ "ny-oneonta-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:44.513Z",
+  "fingerprint": "c845f603ab9d9e7eb75f79a038e84ad2aae088638c80a935805ae8b984e06ff8"
+ },
+ "ny-rensselaer-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:46.707Z",
+  "fingerprint": "a779baef60e0a5b966b63f835fa7e71396ad4bf5fdd06344240066f11bf70e08"
+ },
+ "ny-orangetown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:48.876Z",
+  "fingerprint": "720c1c074718701aa09dafbfdc554434fbb162808f10250c92c878a8e7c541a8"
+ },
+ "ny-niskayuna-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:51.069Z",
+  "fingerprint": "e088ad30777167027bad0ca421f6255e4e582977d09e2970ce575e9a544eab19"
+ },
+ "ny-cobleskill-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:53.240Z",
+  "fingerprint": "ab2c4fbda8d9c5b044ea0a88ce051a1a5704a5a249c6fb71c6914c0b38ecbe8d"
+ },
+ "ny-seneca-falls-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:55.478Z",
+  "fingerprint": "912228595dccd6bceaa2779e80e1e32b65fe3f0ed74c2bd897e9d15378774868"
+ },
+ "ny-corning-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:57.642Z",
+  "fingerprint": "7aa05befe0ec469d8a3c69e89b31e8fade257c946d0c50689c2ee6b7247ee275"
+ },
+ "ny-huntington-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:17:59.818Z",
+  "fingerprint": "21479a36ac827fc1949250a9dd92ab16411e462eb8fc6309a21b03d83b478222"
+ },
+ "ny-islip-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:02.076Z",
+  "fingerprint": "9c26baccc56e7b5d5859d8f40a90a7839afdfc5ef39f71a29e337427ff984a56"
+ },
+ "ny-owego-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:04.380Z",
+  "fingerprint": "a809b533d3c75b43ebf242dd2a39785b76bfedc5b46ebddd95105ac56393efe3"
+ },
+ "ny-ithaca-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:06.572Z",
+  "fingerprint": "6f50fe6128818eb855f332b4853b781e0f4c48a80766853e1821ceaa3048e47e"
+ },
+ "ny-newark-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:08.887Z",
+  "fingerprint": "1704cd4316f178cb19126f3baa027a0b67904237ff41fcb80b9b55f62e17c1a7"
+ },
+ "ny-mamaroneck-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:11.037Z",
+  "fingerprint": "e6ca68b2d8a723677c25396104cd554b712b4053e02faae916cb208d56bc9da2"
+ },
+ "ny-penn-yan-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:13.286Z",
+  "fingerprint": "a4fa4ecf1cf0477d03005c2ecfeb58fe0c9b3fe4a47adeed458746057a9d4445"
+ },
+ "va-frederick-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:15.455Z",
+  "fingerprint": "e2800cd3b16d89f7d75f90b3bd7761f1bce825ec0c7e3923ea3148921d44e831"
+ },
+ "va-franklin-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:17.609Z",
+  "fingerprint": "74d95fbf107dea795fc3a10a9bbc336c691e25aa3cab08ecae470ecdf7541f68"
+ },
+ "va-galax-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:19.763Z",
+  "fingerprint": "bcf358e1543eed3b7da1154003a32c4590369a22642e8f7a34ad042063df649f"
+ },
+ "va-lexington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:21.927Z",
+  "fingerprint": "917fee9e2a697b64f2011733f3763eb7c3ae6d2356227767887d8453e84ab999"
+ },
+ "va-staunton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:24.085Z",
+  "fingerprint": "d1a2f5e5c1ed1cf59134a5a021fd9e110f2761b6b8d9630a61173aa9dc3afdf8"
+ },
+ "ct-ridgefield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:26.260Z",
+  "fingerprint": "cf0743c45b46e7af6777134c8d0422e8b1501220c1b6ff0f488eb42bc5a76dba"
+ },
+ "ct-newington-residential-brush": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:28.423Z",
+  "fingerprint": "e7bcf1a7ccc11f484d9b1cd010a0c6db1cc7156fa5ad3cb4e7b26dab3f3519e7"
+ },
+ "ct-milford-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:30.591Z",
+  "fingerprint": "a88e7db9ba67ef0b6a19020effedb0eb486d353d93fd84fa2061ad366138cb35"
+ },
+ "ct-harwinton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:32.752Z",
+  "fingerprint": "9d00a34b1a8fbbb3b165505d307b1d30a7625d4630c135a4b6e986cc66ee6344"
+ },
+ "ct-winchester-brush-certificates": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:34.908Z",
+  "fingerprint": "818900328bdab9e878aadc35673be526f582ce860fd9cdc5fdd2b0c55cb0484b"
+ },
+ "ct-old-saybrook-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:37.076Z",
+  "fingerprint": "287703b6493d21da9282ec712763d2ce587f57cc3fafdb8c686756e88527af4c"
+ },
+ "ct-mansfield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:39.225Z",
+  "fingerprint": "26e4b9bd36c8a9f68a2f358cf326aabd717a15e16e4aa3f4d8d106265860123b"
+ },
+ "ct-putnam-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T16:18:41.407Z",
+  "fingerprint": "766b48c77062f9d697530d7ebc7ed552f97d29434ca8dba0bfea4daf1f85b6a2"
+ },
+ "nd-valley-city-open-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.453Z",
+  "detail": "certificate has expired",
+  "fingerprint": "465ba71fd99a7047005c68df2de9d2a9a16d9efc6a950c22d447aa5c2d35c3ca"
+ },
+ "mt-deq-winter-open-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.453Z",
+  "detail": "unable to verify the first certificate",
+  "fingerprint": "0617582e693081ab49fc3bd8638a01e481b4977958b72dde0e3a6e372a3b3803"
+ },
+ "ca-sacramento-rural-yard-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.451Z",
+  "detail": "ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+  "fingerprint": "dcbde9ecb51e5c2b7bca6e4bc277dce6af9438ccb206f971d97ac638dd7e1d79"
+ },
+ "wi-appleton-fireplace-permit": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.453Z",
+  "detail": "The operation timed out.",
+  "fingerprint": "d0fad75a3d8b9822fa6e2dc4b38fda078b6a642aae650f3d254d643f1a122d38"
+ },
+ "az-navajo-dispatch-notification": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.453Z",
+  "detail": "The operation timed out.",
+  "fingerprint": "43995090b31e02f045635db62134d84a514f198d9675be843ec9627dab3f1f41"
+ },
+ "ak-hoonah-outdoor-waste": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T16:18:48.453Z",
+  "detail": "The operation timed out.",
+  "fingerprint": "34ccfc4dd6a3ee85ed7530ef3f092ac43b2719136fe472e5ba3c5d0942b5c551"
+ }
+}
