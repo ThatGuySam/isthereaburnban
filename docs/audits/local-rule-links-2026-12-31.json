@@ -1,0 +1,567 @@
+{
+ "ia-rule-butler": {
+  "id": "ia-rule-butler",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-clinton": {
+  "id": "ia-rule-clinton",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-decatur": {
+  "id": "ia-rule-decatur",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ia-rule-dubuque": {
+  "id": "ia-rule-dubuque",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-franklin": {
+  "id": "ia-rule-franklin",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-jackson": {
+  "id": "ia-rule-jackson",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-jasper": {
+  "id": "ia-rule-jasper",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ia-rule-jefferson": {
+  "id": "ia-rule-jefferson",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-mills": {
+  "id": "ia-rule-mills",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-winnebago": {
+  "id": "ia-rule-winnebago",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-ames": {
+  "id": "ia-rule-ames",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ia-rule-sioux-city": {
+  "id": "ia-rule-sioux-city",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ca-south-coast-open-burning": {
+  "id": "ca-south-coast-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ca-mariposa-hazard-reduction-permits": {
+  "id": "ca-mariposa-hazard-reduction-permits",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ca-lassen-residential-burning": {
+  "id": "ca-lassen-residential-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-saugatuck-district-open-burning": {
+  "id": "mi-saugatuck-district-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-alma-brush-burn-permit": {
+  "id": "mi-alma-brush-burn-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-chassell-outdoor-burning": {
+  "id": "mi-chassell-outdoor-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-hartland-deerfield-open-burning": {
+  "id": "mi-hartland-deerfield-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-warren-burning-ordinance": {
+  "id": "mi-warren-burning-ordinance",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-ishpeming-open-burning": {
+  "id": "mi-ishpeming-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-denton-open-ground-burning": {
+  "id": "mi-denton-open-ground-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-munising-open-burning": {
+  "id": "mi-munising-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-baraga-burn-barrels": {
+  "id": "mi-baraga-burn-barrels",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-watersmeet-outdoor-fires": {
+  "id": "mi-watersmeet-outdoor-fires",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-garfield-open-burning": {
+  "id": "mi-garfield-open-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mi-ingham-open-burning": {
+  "id": "mi-ingham-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-spring-arbor-open-burning": {
+  "id": "mi-spring-arbor-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-leland-open-burning": {
+  "id": "mi-leland-open-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mi-brighton-township-burning": {
+  "id": "mi-brighton-township-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-clark-open-burning": {
+  "id": "mi-clark-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-macomb-open-burning": {
+  "id": "mi-macomb-open-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mi-frenchtown-outdoor-burning": {
+  "id": "mi-frenchtown-outdoor-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-eureka-open-burning": {
+  "id": "mi-eureka-open-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mi-owosso-open-fires": {
+  "id": "mi-owosso-open-fires",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mi-port-huron-township-burning": {
+  "id": "mi-port-huron-township-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nj-gloucester-county-parks": {
+  "id": "nj-gloucester-county-parks",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nj-monmouth-county-parks": {
+  "id": "nj-monmouth-county-parks",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-green-bay-open-fire-rule": {
+  "id": "wi-green-bay-open-fire-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-brillion-open-burning-permit": {
+  "id": "wi-brillion-open-burning-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-potawatomi-camping-fire-rule": {
+  "id": "wi-potawatomi-camping-fire-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-black-river-falls-burn-permission": {
+  "id": "wi-black-river-falls-burn-permission",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-hayward-outdoor-burning-rule": {
+  "id": "wi-hayward-outdoor-burning-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "wi-medford-burn-permit": {
+  "id": "wi-medford-burn-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-anoka-nowthen-local-rule": {
+  "id": "mn-anoka-nowthen-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-beltrami-bemidji-local-rule": {
+  "id": "mn-beltrami-bemidji-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-big-stone-ortonville-local-rule": {
+  "id": "mn-big-stone-ortonville-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-brown-local-rule": {
+  "id": "mn-brown-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-fillmore-rushford-village-local-rule": {
+  "id": "mn-fillmore-rushford-village-local-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mn-leech-lake-local-rule": {
+  "id": "mn-leech-lake-local-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mn-mille-lacs-milaca-local-rule": {
+  "id": "mn-mille-lacs-milaca-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-pennington-thief-river-falls-local-rule": {
+  "id": "mn-pennington-thief-river-falls-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-pope-local-rule": {
+  "id": "mn-pope-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-red-lake-local-rule": {
+  "id": "mn-red-lake-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-renville-local-rule": {
+  "id": "mn-renville-local-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mn-scott-spring-lake-local-rule": {
+  "id": "mn-scott-spring-lake-local-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mn-st-cloud-local-rule": {
+  "id": "mn-st-cloud-local-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mn-todd-long-prairie-local-rule": {
+  "id": "mn-todd-long-prairie-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mn-waseca-local-rule": {
+  "id": "mn-waseca-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "az-maricopa-open-burn-permits": {
+  "id": "az-maricopa-open-burn-permits",
+  "status": 200,
+  "linksDocument": false
+ },
+ "az-maricopa-regional-parks-season": {
+  "id": "az-maricopa-regional-parks-season",
+  "status": 200,
+  "linksDocument": true
+ },
+ "az-eagar-open-burn-permits": {
+  "id": "az-eagar-open-burn-permits",
+  "status": 200,
+  "linksDocument": true
+ },
+ "az-la-paz-unified-permits": {
+  "id": "az-la-paz-unified-permits",
+  "status": 200,
+  "linksDocument": true
+ },
+ "co-archuleta-open-fire": {
+  "id": "co-archuleta-open-fire",
+  "status": 200,
+  "linksDocument": true
+ },
+ "co-custer-open-fire": {
+  "id": "co-custer-open-fire",
+  "status": 200,
+  "linksDocument": false
+ },
+ "co-gilpin-slash": {
+  "id": "co-gilpin-slash",
+  "status": 200,
+  "linksDocument": false
+ },
+ "co-mesa-residential-season": {
+  "id": "co-mesa-residential-season",
+  "status": 200,
+  "linksDocument": false
+ },
+ "co-saguache-town-fire": {
+  "id": "co-saguache-town-fire",
+  "status": 200,
+  "linksDocument": true
+ },
+ "co-alamosa-city": {
+  "id": "co-alamosa-city",
+  "status": 200,
+  "linksDocument": true
+ },
+ "co-huerfano-open-fire": {
+  "id": "co-huerfano-open-fire",
+  "status": 200,
+  "linksDocument": false
+ },
+ "co-las-animas-open-fire": {
+  "id": "co-las-animas-open-fire",
+  "status": 200,
+  "linksDocument": true
+ },
+ "or-klamath-aqz-ordinance": {
+  "id": "or-klamath-aqz-ordinance",
+  "status": 200,
+  "linksDocument": true
+ },
+ "pa-north-lebanon-burning": {
+  "id": "pa-north-lebanon-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "pa-philadelphia-open-fires": {
+  "id": "pa-philadelphia-open-fires",
+  "status": 200,
+  "linksDocument": false
+ },
+ "pa-port-royal-burning": {
+  "id": "pa-port-royal-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "id-fort-hall-fire-notice": {
+  "id": "id-fort-hall-fire-notice",
+  "status": 200,
+  "linksDocument": true
+ },
+ "id-idaho-city-open-burning": {
+  "id": "id-idaho-city-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "id-wendell-open-burning": {
+  "id": "id-wendell-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ak-kenai-burn-permit": {
+  "id": "ak-kenai-burn-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ar-bryant-yard-waste": {
+  "id": "ar-bryant-yard-waste",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ar-monticello-permit": {
+  "id": "ar-monticello-permit",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ar-searcy-open-burning": {
+  "id": "ar-searcy-open-burning",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ar-ward-permission": {
+  "id": "ar-ward-permission",
+  "status": 200,
+  "linksDocument": false
+ },
+ "ut-box-elder-burning-permit": {
+  "id": "ut-box-elder-burning-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ut-fayette-residential-burning-season": {
+  "id": "ut-fayette-residential-burning-season",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mt-rule-bighorn-permit": {
+  "id": "mt-rule-bighorn-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mt-rule-fergus-permit": {
+  "id": "mt-rule-fergus-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mt-rule-flathead-permit": {
+  "id": "mt-rule-flathead-permit",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mt-rule-glacier-park-fires": {
+  "id": "mt-rule-glacier-park-fires",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mt-rule-golden-valley-permit": {
+  "id": "mt-rule-golden-valley-permit",
+  "status": 200,
+  "linksDocument": false
+ },
+ "mt-rule-mccone-dispatch": {
+  "id": "mt-rule-mccone-dispatch",
+  "status": 200,
+  "linksDocument": true
+ },
+ "mt-rule-pondera-permit": {
+  "id": "mt-rule-pondera-permit",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nd-valley-city-open-burning": {
+  "id": "nd-valley-city-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nd-jamestown-open-burning": {
+  "id": "nd-jamestown-open-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nd-turtle-mountain-permits": {
+  "id": "nd-turtle-mountain-permits",
+  "status": 200,
+  "linksDocument": false
+ },
+ "nd-forman-fire-permits": {
+  "id": "nd-forman-fire-permits",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nd-cando-fire-permits": {
+  "id": "nd-cando-fire-permits",
+  "status": 200,
+  "linksDocument": true
+ },
+ "nv-elko-district-burning-permits": {
+  "id": "nv-elko-district-burning-permits",
+  "status": 200,
+  "linksDocument": false
+ },
+ "tn-davidson-rule": {
+  "id": "tn-davidson-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "tn-lewisburg-rule": {
+  "id": "tn-lewisburg-rule",
+  "status": 200,
+  "linksDocument": false
+ },
+ "tn-tiptonville-rule": {
+  "id": "tn-tiptonville-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "ny-attica-burning": {
+  "id": "ny-attica-burning",
+  "status": 200,
+  "linksDocument": true
+ },
+ "va-colonial-heights-local-rule": {
+  "id": "va-colonial-heights-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "va-virginia-beach-local-rule": {
+  "id": "va-virginia-beach-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "va-poquoson-local-rule": {
+  "id": "va-poquoson-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "va-caroline-local-rule": {
+  "id": "va-caroline-local-rule",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-brown-controlled-burn": {
+  "id": "sd-brown-controlled-burn",
+  "status": 200,
+  "linksDocument": false
+ },
+ "sd-day-controlled-burn": {
+  "id": "sd-day-controlled-burn",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-hayti-fire-pits": {
+  "id": "sd-hayti-fire-pits",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-hutchinson-notification": {
+  "id": "sd-hutchinson-notification",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-mccook-controlled-burn": {
+  "id": "sd-mccook-controlled-burn",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-mobridge-controlled-burn": {
+  "id": "sd-mobridge-controlled-burn",
+  "status": 200,
+  "linksDocument": true
+ },
+ "sd-watertown-permit": {
+  "id": "sd-watertown-permit",
+  "status": 200,
+  "linksDocument": true
+ }
+}
