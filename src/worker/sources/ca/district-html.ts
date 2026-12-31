@@ -70,6 +70,7 @@ async function yoloWidget(input: Response) {
 
 const yoloShared = {
   counties: yoloAreas.map(({ county }) => county), hours: [0, 9, 12, 16, 19], pollGroup: "ca-yolo-solano",
+  crawlDelayMs: 10_000, // The district's robots.txt, read December 31, 2026.
 } as const;
 const yoloPublisher = {
   stack: "WordPress / HTML widget", sourceName: "Yolo-Solano Air Quality Management District", sourceUrl: yoloPage, officialUrl: yoloPage,

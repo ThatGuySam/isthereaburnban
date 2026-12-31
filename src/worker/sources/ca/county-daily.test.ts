@@ -138,6 +138,26 @@ test("Yolo-Solano shows only a tentative no-burn day for today, marked as unconf
   await expect(parse(new Response(yoloPage("December 29, 2026", "NO BURN DAY", "December 31, 2026", "NO BURN DAY")), today)).rejects.toThrow("invalid burn widget dates");
 });
 
+test("the two Yolo-Solano readers never ask the site twice within its 10-second crawl delay", async () => {
+  const real = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+  const pages = [yoloSolanoBurnDay.source, yoloSolanoTentativeDay.source];
+  const raw = read("yolo", "html", "2026-12-31");
+  let clock = 0, status = 200;
+  const asked = [];
+  globalThis.setTimeout = (done, ms = 0) => { clock += ms; queueMicrotask(done); return 0; };
+  globalThis.fetch = async (url) => { asked.push([String(url), clock]); return new Response(raw, { status }); };
+  try {
+    // Either order, and a failing page: one request each, with no quick retry.
+    for (status of [200, 503]) for (const order of [pages, pages.toReversed()]) {
+      for (const source of order) await source.fetch({ now: new Date("2026-12-31T17:24:00Z") }).catch(() => undefined);
+    }
+  } finally {
+    Object.assign(globalThis, real);
+  }
+  expect(asked.map(([url]) => url)).toEqual(Array(8).fill("https://www.ysaqmd.org/"));
+  for (let i = 1; i < asked.length; i++) expect(asked[i][1] - asked[i - 1][1]).toBeGreaterThanOrEqual(10_000);
+});
+
 test("a tentative no-burn day never alerts, whatever the final decision, and leaves confirmed alerts as they were", async () => {
   const evening = "2026-12-31T03:07:00Z", midnight = "2026-12-31T08:07:00Z", noon = "2026-12-31T20:07:00Z";
   const days = ["December 30, 2026", "December 31, 2026", "January 1, 2027"];

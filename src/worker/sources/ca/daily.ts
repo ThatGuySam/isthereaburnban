@@ -24,7 +24,7 @@ export function californiaFootprint(counties: readonly string[]) {
 type DailyPublisher = Pick<ActiveSource, "id" | "sourceName" | "sourceUrl" | "officialUrl" | "stack">;
 
 export function californiaDailySource({
-  publisher, counties, hours, read, http, inSeason, pollGroup, recurring,
+  publisher, counties, hours, read, http, inSeason, crawlDelayMs, pollGroup, recurring,
 }: {
   publisher: DailyPublisher;
   counties: readonly string[];
@@ -32,6 +32,8 @@ export function californiaDailySource({
   read: (input: Response, now: Date) => Promise<DailyDecision[]>;
   http?: { accept: string; maxBytes?: number };
   inSeason?: (now: Date) => boolean;
+  /** Wait this long before the one request, for a site whose robots.txt asks for a delay and whose page two sources read. */
+  crawlDelayMs?: number;
 } & Pick<ActiveSource, "pollGroup" | "recurring">) {
   const meta = { ...publisher, state: "CA", scope: "part" } as const;
   async function parse(input: Response, now: Date) {
@@ -44,9 +46,11 @@ export function californiaDailySource({
     staleMs: 30 * 60 * 60 * 1000, pollGroup, recurring,
     async fetch({ now }) {
       if (inSeason && !inSeason(now)) return { rows: [] };
+      if (crawlDelayMs) await new Promise((resolve) => setTimeout(resolve, crawlDelayMs));
       const reply = await fetchSource(meta.sourceUrl, {
         headers: { accept: http?.accept ?? "text/html" },
         maxBytes: http?.maxBytes,
+        attempts: crawlDelayMs ? 1 : undefined,
       });
       if (reply.notModified) throw new Error(`Unexpected ${meta.id} HTTP 304`);
       return { rows: await parse(reply.response, now) };
