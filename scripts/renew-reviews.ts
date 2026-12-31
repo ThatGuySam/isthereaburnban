@@ -32,20 +32,25 @@ const HOST_PAUSE_MS = 2_000;
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 const page = (url: string) => url.replace(/#.*$/, "");
 
-/** Whether a page links to the document, by its address, its file name or its CivicPlus document number. */
+/**
+ * Whether a page links to the document, on any host, by its path or its CivicPlus document number.
+ * A query counts too, unless the path already names a PDF. The same file name in another folder is
+ * no match, because that is how a replacement is often posted.
+ */
 export async function linksDocument(response: Response, pageUrl: string, documentUrl: string): Promise<boolean> {
-  const keys = (url: string) => {
-    let path = new URL(url, pageUrl).pathname;
+  const key = (url: string) => {
+    const { pathname, search } = new URL(url.replaceAll("&amp;", "&"), pageUrl);
+    let path = pathname;
     try { path = decodeURIComponent(path); } catch { /* A stray percent sign: compare the path as written. */ }
     path = path.toLowerCase().replace(/\/$/, "");
-    return [path.match(/\/documentcenter\/view\/\d+/)?.[0] ?? path, ...path.match(/[^/]+\.pdf$/) ?? []];
+    return path.match(/\/documentcenter\/view\/\d+/)?.[0] ?? (path.endsWith(".pdf") ? path : path + search);
   };
-  const wanted = keys(documentUrl);
+  const wanted = key(documentUrl);
   let found = false;
   await new HTMLRewriter().on("a[href], iframe[src], embed[src], object[data]", {
     element(link) {
       const url = link.getAttribute("href") ?? link.getAttribute("src") ?? link.getAttribute("data") ?? "";
-      if (URL.canParse(url, pageUrl) && keys(url).some((key) => wanted.includes(key))) found = true;
+      if (URL.canParse(url, pageUrl) && key(url) === wanted) found = true;
     },
   }).transform(response).text();
   return found;
@@ -98,7 +103,7 @@ async function check(path: string, ids: string[]) {
   const wanted = new Set(ids.length ? ids : Object.keys(reviews));
   const hosts = new Map<string, ActiveSource[]>();
   for (const source of SOURCES as ActiveSource[]) {
-    if (!wanted.has(source.id) || !reviews[source.id] || results[source.id]) continue;
+    if (!wanted.has(source.id) || !reviews[source.id] || results[source.id]?.fingerprint === reviews[source.id][1]) continue;
     const { host } = new URL(source.sourceUrl);
     hosts.set(host, [...hosts.get(host) ?? [], source]);
   }

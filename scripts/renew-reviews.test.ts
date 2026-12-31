@@ -47,6 +47,12 @@ test("an unchanged PDF counts only while its official page still links to it", a
   const city = "https://example.gov/DocumentCenter/View/8069/Burn-Permit?bidId=";
   expect(await linksDocument(page("/DocumentCenter/View/8069"), "https://example.gov/permits", city)).toBe(true);
   expect(await linksDocument(page("/DocumentCenter/View/80"), "https://example.gov/permits", city)).toBe(false);
+  // A document named only by its query, and the same file name posted in a newer folder.
+  const query = "https://example.gov/?dl=419";
+  expect(await linksDocument(page("/?dl=419"), "https://example.gov/permits", query)).toBe(true);
+  for (const href of ["/", "/?dl=900", "/permits"]) expect(await linksDocument(page(href), "https://example.gov/permits", query)).toBe(false);
+  const upload = "https://example.gov/uploads/2025/04/Burn-Permit.pdf";
+  expect(await linksDocument(page("/uploads/2027/01/Burn-Permit.pdf"), "https://example.gov/permits", upload)).toBe(false);
 });
 
 test("a source that never read its publisher is unread", async () => {
