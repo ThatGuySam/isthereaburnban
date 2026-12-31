@@ -1,0 +1,3087 @@
+{
+ "ca-modoc-open-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "mi-pictured-rocks-campfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "mi-huron-manistee-campfires": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:43:44.140Z",
+  "detail": "https://www.fs.usda.gov/r09/huron-manistee/alerts/occupancy-and-use-restrictions -> blocked (HTTP 403): Forbidden"
+ },
+ "mi-leland-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "mi-monroe-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.064Z"
+ },
+ "ca-northern-sierra-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "tn-rocky-top-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "ca-monterey-bay-backyard-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:44.140Z"
+ },
+ "ca-amador-open-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.330Z"
+ },
+ "mi-big-island-lake-campfires": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:43:46.360Z",
+  "detail": "https://www.fs.usda.gov/r09/hiawatha/alerts/occupancy-and-use-big-island-lake-wilderness -> blocked (HTTP 403): Forbidden"
+ },
+ "mn-pipestone-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.393Z"
+ },
+ "mi-oakland-township-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.494Z"
+ },
+ "ca-northern-sierra-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.685Z"
+ },
+ "tn-baxter-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.826Z"
+ },
+ "ca-monterey-bay-backyard-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.833Z"
+ },
+ "mi-sleeping-bear-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:46.330Z"
+ },
+ "ca-glenn-agricultural-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.364Z"
+ },
+ "mi-evart-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.469Z"
+ },
+ "wa-whitman-pullman-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.509Z"
+ },
+ "mi-shelby-village-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.658Z"
+ },
+ "tn-baneberry-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.912Z"
+ },
+ "wi-black-river-falls-burn-permission": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:48.901Z"
+ },
+ "wa-chelan-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:49.076Z"
+ },
+ "mi-isle-royale-fire-rings": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.280Z"
+ },
+ "co-ouray-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.637Z"
+ },
+ "wa-cowlitz-outdoor-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.412Z"
+ },
+ "mi-denton-open-ground-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.826Z"
+ },
+ "tn-tiptonville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.999Z"
+ },
+ "id-wendell-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:51.190Z"
+ },
+ "wa-columbia-garfield-urban": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:50.674Z"
+ },
+ "wa-chelan-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:51.846Z"
+ },
+ "co-mesa-verde-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:52.340Z"
+ },
+ "wa-southwest-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:52.733Z"
+ },
+ "wa-grant-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:52.719Z"
+ },
+ "mi-coldwater-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:52.985Z"
+ },
+ "pa-meadville-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:53.320Z"
+ },
+ "wa-ferry-pend-oreille-stevens-urban": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:53.323Z"
+ },
+ "wa-grays-harbor-yard-waste-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:53.230Z"
+ },
+ "mt-rule-glacier-park-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:54.411Z"
+ },
+ "wa-grant-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:55.342Z"
+ },
+ "mt-rule-fallon-baker": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:54.762Z"
+ },
+ "mi-cassopolis-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:55.505Z"
+ },
+ "nv-elko-district-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:55.581Z"
+ },
+ "wa-olympic-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:55.719Z"
+ },
+ "mt-rule-flathead-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:55.715Z"
+ },
+ "va-hanover-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:56.469Z"
+ },
+ "mi-ithaca-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:57.657Z"
+ },
+ "ia-rule-butler": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:57.393Z"
+ },
+ "mt-rule-fallon-plevna": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:57.497Z"
+ },
+ "ak-juneau-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:54.065Z"
+ },
+ "ia-rule-decatur": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:57.866Z"
+ },
+ "ia-rule-clinton": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:57.719Z"
+ },
+ "va-hanover-fall-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:59.240Z"
+ },
+ "mt-rule-flathead-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:58.637Z"
+ },
+ "mi-kalamazoo-leaf-brush": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:59.794Z"
+ },
+ "ia-rule-dubuque": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:43:59.824Z"
+ },
+ "ia-rule-franklin": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:00.172Z"
+ },
+ "ak-juneau-residential-winter": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:00.489Z"
+ },
+ "ia-rule-hancock": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:00.515Z"
+ },
+ "ia-rule-jackson": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:00.542Z"
+ },
+ "ia-rule-jefferson": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:01.526Z"
+ },
+ "mi-newberry-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:02.032Z"
+ },
+ "ia-rule-jasper": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:01.282Z"
+ },
+ "ia-rule-mills": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:02.189Z"
+ },
+ "ia-rule-poweshiek": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:02.521Z"
+ },
+ "ia-rule-air-permits": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:03.155Z",
+  "detail": "https://www.iowadnr.gov/environmental-protection/air-quality/open-burning -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "ia-rule-winnebago": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:02.776Z"
+ },
+ "ia-rule-ames": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:03.192Z"
+ },
+ "ia-rule-coralville": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:03.869Z"
+ },
+ "nj-atlantic-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:04.188Z"
+ },
+ "ia-rule-davenport": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:04.439Z",
+  "detail": "https://www.davenportiowa.com/government/departments/fire/fire_services -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "ia-rule-indianola": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:04.583Z"
+ },
+ "ia-rule-marshalltown": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:05.262Z"
+ },
+ "ia-rule-muscatine": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:05.270Z"
+ },
+ "ia-rule-sioux-city": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:05.274Z"
+ },
+ "ia-rule-waukee": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:05.714Z"
+ },
+ "nj-camden-pennsauken-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:06.398Z",
+  "detail": "https://ecode360.com/30413628 -> blocked (HTTP 429): Cloudflare challenge"
+ },
+ "ca-bay-area-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:05.995Z"
+ },
+ "ca-south-coast-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:06.577Z"
+ },
+ "ca-north-coast-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:07.027Z"
+ },
+ "ca-great-basin-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:07.461Z"
+ },
+ "nj-cumberland-bridgeton-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:08.424Z",
+  "detail": "https://ecode360.com/6903694 -> blocked (HTTP 429): Cloudflare challenge"
+ },
+ "ca-el-dorado-pile-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:08.218Z"
+ },
+ "ca-lake-south-district-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:08.533Z"
+ },
+ "ca-san-luis-obispo-backyard-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:09.216Z"
+ },
+ "ca-santa-barbara-pile-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:09.636Z"
+ },
+ "nj-essex-county-parks": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:10.507Z",
+  "detail": "https://ecode360.com/36412926 -> blocked (HTTP 429): Cloudflare challenge"
+ },
+ "ca-shasta-vegetation-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:07.976Z"
+ },
+ "ca-calaveras-open-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:09.869Z"
+ },
+ "ca-tuolumne-covered-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:10.910Z"
+ },
+ "ca-lassen-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:11.129Z"
+ },
+ "ca-mariposa-hazard-reduction-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:11.092Z"
+ },
+ "ca-san-diego-city-recreational-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:11.650Z"
+ },
+ "nj-hudson-union-city-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:12.589Z",
+  "detail": "https://ecode360.com/45712863 -> blocked (HTTP 429): Cloudflare challenge"
+ },
+ "ca-placer-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:12.244Z"
+ },
+ "mi-elk-rapids-village-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:12.939Z"
+ },
+ "mi-saugatuck-district-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:12.786Z"
+ },
+ "mi-benton-harbor-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:13.530Z"
+ },
+ "mi-orangeville-debris-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:13.390Z"
+ },
+ "mi-galien-township-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:13.647Z"
+ },
+ "mi-marshall-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:14.188Z"
+ },
+ "nj-mercer-hopewell-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:14.647Z"
+ },
+ "mi-east-lansing-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:15.187Z"
+ },
+ "mi-cheboygan-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:15.000Z"
+ },
+ "mi-looking-glass-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:15.310Z"
+ },
+ "mi-flushing-township-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:15.929Z"
+ },
+ "mi-gladwin-city-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:16.151Z"
+ },
+ "mi-alma-brush-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:16.661Z"
+ },
+ "nj-middlesex-woodbridge-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:17.064Z"
+ },
+ "mi-chassell-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:17.863Z"
+ },
+ "mi-belding-bonfire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:17.874Z"
+ },
+ "mi-hillsdale-city-campfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:17.652Z"
+ },
+ "mi-portage-recreational-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:18.484Z"
+ },
+ "mi-lapeer-city-fire-code": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:18.949Z"
+ },
+ "nj-ocean-stafford-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:19.265Z"
+ },
+ "mi-benton-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:15.847Z"
+ },
+ "mi-hartland-deerfield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:19.057Z"
+ },
+ "mi-chesterfield-debris-seasons": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:20.092Z"
+ },
+ "mi-warren-burning-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:20.362Z"
+ },
+ "mi-midland-city-fire-rules": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:21.043Z"
+ },
+ "mi-georgetown-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:21.243Z"
+ },
+ "nj-passaic-west-milford-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:21.490Z"
+ },
+ "mi-ishpeming-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:20.936Z"
+ },
+ "mi-saginaw-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:21.508Z"
+ },
+ "mi-marine-city-area-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:21.778Z"
+ },
+ "mi-constantine-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:22.380Z"
+ },
+ "mi-lawton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.377Z"
+ },
+ "mi-mayville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.033Z"
+ },
+ "mi-ypsilanti-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.471Z"
+ },
+ "nj-salem-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.701Z"
+ },
+ "mi-livonia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.783Z"
+ },
+ "mi-munising-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:23.840Z"
+ },
+ "mi-south-haven-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:24.125Z"
+ },
+ "mi-baraga-burn-barrels": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:25.342Z"
+ },
+ "mi-monitor-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:25.724Z"
+ },
+ "nj-somerset-bernards-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:25.884Z"
+ },
+ "mi-benzonia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:25.843Z"
+ },
+ "mi-irving-daily-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:25.710Z"
+ },
+ "mi-st-joseph-charter-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:26.159Z"
+ },
+ "mi-dewitt-summer-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:26.762Z"
+ },
+ "mi-battle-creek-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:26.569Z"
+ },
+ "mi-st-johns-debris-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:27.546Z"
+ },
+ "nj-sussex-sparta-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.058Z"
+ },
+ "mi-eaton-rapids-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.132Z"
+ },
+ "mi-bear-creek-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.165Z"
+ },
+ "mi-iron-mountain-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.034Z"
+ },
+ "mi-genesee-township-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.501Z"
+ },
+ "mi-watersmeet-outdoor-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:28.988Z"
+ },
+ "mi-garfield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:29.002Z"
+ },
+ "nj-warren-liberty-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:30.267Z"
+ },
+ "mi-sherman-huron-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:29.897Z"
+ },
+ "mi-crystal-falls-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:30.495Z"
+ },
+ "mi-ingham-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:30.343Z"
+ },
+ "mi-ionia-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:30.409Z"
+ },
+ "mi-mt-pleasant-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:31.677Z"
+ },
+ "mi-spring-arbor-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:31.765Z"
+ },
+ "nj-hudson-west-new-york-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:32.446Z"
+ },
+ "mi-grand-rapids-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:31.816Z"
+ },
+ "mi-lapeer-township-controlled-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:32.487Z"
+ },
+ "mi-adrian-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:33.065Z"
+ },
+ "mi-brighton-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:33.095Z"
+ },
+ "mi-macomb-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:34.118Z"
+ },
+ "wi-bayfield-city-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:34.711Z"
+ },
+ "mi-clark-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:33.926Z"
+ },
+ "mi-manistee-debris-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:34.497Z"
+ },
+ "mi-big-rapids-leaf-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:34.735Z"
+ },
+ "mi-midland-debris-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:44:35.532Z",
+  "detail": "https://midlandcountymi.gov/index.php?section=wildfire -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "mi-eureka-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:35.945Z"
+ },
+ "mi-frenchtown-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:35.761Z"
+ },
+ "wi-grantsburg-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:36.971Z"
+ },
+ "mi-newaygo-recreational-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:36.971Z"
+ },
+ "mi-norton-shores-backyard-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:36.780Z"
+ },
+ "mi-waterford-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:37.173Z"
+ },
+ "mi-gaylord-open-burning": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T15:44:37.306Z",
+  "detail": "https://cityofgaylord.com/wp-content/uploads/2021/03/35-500-Outdoor-and-Open-Wood-Burning-Ordinance.pdf -> HTTP 404"
+ },
+ "mi-grand-haven-township-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:37.677Z"
+ },
+ "mi-thomas-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:38.117Z"
+ },
+ "mi-speaker-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:38.201Z"
+ },
+ "wi-colby-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:39.149Z"
+ },
+ "mi-port-huron-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:39.268Z"
+ },
+ "mi-covert-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:40.160Z"
+ },
+ "mi-wayne-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:40.461Z"
+ },
+ "mi-owosso-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:39.161Z"
+ },
+ "mi-ann-arbor-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:40.377Z"
+ },
+ "wi-superior-village-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:41.340Z"
+ },
+ "mi-vassar-daily-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:39.612Z"
+ },
+ "nj-burlington-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:41.775Z"
+ },
+ "nj-cape-may-ocean-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:42.475Z"
+ },
+ "nj-gloucester-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:42.749Z"
+ },
+ "wi-fond-du-lac-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:43.543Z"
+ },
+ "nj-hunterdon-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:42.759Z"
+ },
+ "nj-monmouth-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:43.128Z"
+ },
+ "wi-fountain-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:44.873Z"
+ },
+ "mi-fabius-park-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:39.476Z"
+ },
+ "nj-morris-county-parks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:44.415Z"
+ },
+ "wi-monroe-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:45.882Z"
+ },
+ "wi-chippewa-fire-district-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:45.734Z"
+ },
+ "wi-pacific-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:45.794Z"
+ },
+ "wi-madison-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:46.095Z"
+ },
+ "wi-dodgeville-town-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:47.507Z"
+ },
+ "wi-fort-atkinson-burning-review": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:47.507Z"
+ },
+ "wi-princeton-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:48.330Z"
+ },
+ "wi-germantown-burn-barrel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:47.535Z"
+ },
+ "wi-tomah-town-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:48.945Z"
+ },
+ "wi-west-allis-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:48.945Z"
+ },
+ "wi-pine-lake-yard-debris-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:49.357Z"
+ },
+ "wi-township-fire-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:47.306Z"
+ },
+ "wi-ozaukee-central-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:49.900Z"
+ },
+ "wi-somers-village-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:50.523Z"
+ },
+ "wi-park-ridge-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:50.713Z"
+ },
+ "wi-burlington-town-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:51.231Z"
+ },
+ "wi-janesville-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:51.324Z"
+ },
+ "wi-baraboo-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:51.695Z"
+ },
+ "wi-onalaska-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:52.745Z"
+ },
+ "wi-trempealeau-caledonia-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:52.281Z"
+ },
+ "wi-vilas-lincoln-commercial-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:52.925Z"
+ },
+ "wi-lake-geneva-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:53.570Z"
+ },
+ "wi-menomonee-falls-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:53.669Z"
+ },
+ "wi-oshkosh-outdoor-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:54.154Z"
+ },
+ "wi-darlington-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:54.951Z"
+ },
+ "wi-marshfield-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:55.011Z"
+ },
+ "wi-ashland-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:55.187Z"
+ },
+ "wi-chetek-yard-waste-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:55.731Z"
+ },
+ "wi-green-bay-open-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:56.403Z"
+ },
+ "wi-brillion-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:56.426Z"
+ },
+ "wi-manitowoc-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:57.111Z"
+ },
+ "wi-ladysmith-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:51.655Z"
+ },
+ "wi-prairie-du-chien-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:57.341Z"
+ },
+ "wi-beaver-dam-town-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:57.451Z"
+ },
+ "wi-door-county-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:57.946Z"
+ },
+ "wi-spring-brook-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:58.679Z"
+ },
+ "wi-marinette-recreational-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:59.412Z"
+ },
+ "wi-potawatomi-camping-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:59.401Z"
+ },
+ "wi-platteville-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:59.798Z"
+ },
+ "wi-oconto-recycling-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:00.490Z"
+ },
+ "wi-kewaunee-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:44:59.966Z"
+ },
+ "wi-tomahawk-open-burning-approval": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:00.030Z"
+ },
+ "wi-montello-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:01.590Z"
+ },
+ "wi-richland-center-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:02.189Z"
+ },
+ "wi-hayward-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:02.299Z"
+ },
+ "wi-medford-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:02.836Z"
+ },
+ "wi-vernon-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:02.956Z"
+ },
+ "wi-menominee-nation-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:03.752Z"
+ },
+ "mn-anoka-nowthen-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:04.611Z"
+ },
+ "wi-waushara-outdoor-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:03.185Z"
+ },
+ "mn-big-stone-ortonville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:05.159Z"
+ },
+ "mn-beltrami-bemidji-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:04.639Z"
+ },
+ "mn-blue-earth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:05.569Z"
+ },
+ "wi-pierce-yard-waste-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:05.981Z"
+ },
+ "mn-brown-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:07.177Z"
+ },
+ "mn-carver-chaska-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:07.294Z"
+ },
+ "mn-clay-moorhead-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:07.513Z"
+ },
+ "mn-crow-wing-baxter-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:07.964Z"
+ },
+ "wi-centuria-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:08.215Z"
+ },
+ "mn-cottonwood-windom-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:07.795Z"
+ },
+ "wi-racine-city-burning-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:45:01.220Z",
+  "detail": "https://cityofracine.legistar.com/View.ashx?GUID=12B3AB1C-73B5-414C-B3DD-36ED14A4F921&ID=14961848&M=F -> blocked (HTTP 403): Forbidden"
+ },
+ "mn-dakota-burnsville-local-rule": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T15:45:09.488Z",
+  "detail": "Expected one reviewed HTML rule region"
+ },
+ "mn-fillmore-rushford-village-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.182Z"
+ },
+ "wi-park-falls-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.402Z"
+ },
+ "mn-faribault-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.063Z"
+ },
+ "mn-hennepin-minneapolis-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.454Z"
+ },
+ "mn-goodhue-red-wing-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.335Z"
+ },
+ "mn-itasca-grand-rapids-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:10.820Z"
+ },
+ "mn-jackson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:11.624Z"
+ },
+ "wi-shawano-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:12.573Z"
+ },
+ "mn-leech-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:12.733Z"
+ },
+ "mn-le-sueur-new-prague-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:12.658Z"
+ },
+ "mn-kanabec-mora-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:12.526Z"
+ },
+ "mn-mcleod-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:13.191Z"
+ },
+ "mn-lyon-minneota-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:13.123Z"
+ },
+ "mn-mille-lacs-milaca-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:14.351Z"
+ },
+ "wi-sheboygan-town-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:14.842Z"
+ },
+ "mn-nicollet-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:15.344Z"
+ },
+ "mn-morrison-little-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:15.092Z"
+ },
+ "mn-mower-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:15.143Z"
+ },
+ "mn-pennington-thief-river-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:16.736Z"
+ },
+ "wi-somerset-village-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:17.013Z"
+ },
+ "mn-otter-tail-fergus-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:16.433Z"
+ },
+ "mn-ramsey-gem-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:17.866Z"
+ },
+ "mn-red-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:18.320Z"
+ },
+ "wi-west-bend-town-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:19.182Z"
+ },
+ "mn-pope-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:17.767Z"
+ },
+ "mn-redwood-falls-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:18.950Z"
+ },
+ "mn-renville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:19.371Z"
+ },
+ "mn-rice-northfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:20.154Z"
+ },
+ "mn-scott-spring-lake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:20.854Z"
+ },
+ "mn-olmsted-rochester-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:15.761Z"
+ },
+ "wi-weyauwega-burning-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:21.360Z"
+ },
+ "mn-sibley-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:21.418Z"
+ },
+ "mn-st-cloud-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:21.683Z"
+ },
+ "mn-todd-long-prairie-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:21.700Z"
+ },
+ "mn-waseca-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:22.117Z"
+ },
+ "mn-washington-stillwater-township-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:22.521Z"
+ },
+ "wa-adams-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:23.556Z"
+ },
+ "mn-watonwan-st-james-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:23.315Z"
+ },
+ "mn-wilkin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:23.584Z"
+ },
+ "mn-white-earth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:23.409Z"
+ },
+ "mn-winona-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:23.962Z"
+ },
+ "mn-yellow-medicine-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:24.069Z"
+ },
+ "az-maricopa-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:24.437Z"
+ },
+ "az-maricopa-regional-parks-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:24.915Z"
+ },
+ "wa-asotin-controlled-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:25.721Z"
+ },
+ "az-superstition-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:26.024Z"
+ },
+ "az-douglas-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:26.118Z"
+ },
+ "az-flagstaff-outdoor-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:26.477Z"
+ },
+ "az-pima-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:25.999Z"
+ },
+ "az-central-arizona-pile-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:26.701Z"
+ },
+ "az-eagar-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:27.352Z"
+ },
+ "wa-okanogan-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:27.894Z"
+ },
+ "az-pine-strawberry-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:28.156Z"
+ },
+ "az-pima-rural-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:28.968Z"
+ },
+ "az-duncan-valley-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:28.694Z"
+ },
+ "az-rio-rico-burn-approval": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:29.087Z"
+ },
+ "az-yuma-rural-open-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:29.302Z"
+ },
+ "az-la-paz-unified-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:29.536Z"
+ },
+ "or-crook-county-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:30.078Z"
+ },
+ "az-desert-hills-burn-validation": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:30.429Z"
+ },
+ "wa-benton-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:31.666Z"
+ },
+ "wa-clallam-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:31.769Z"
+ },
+ "or-roseburg-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:32.242Z"
+ },
+ "wa-clark-outdoor-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:31.871Z"
+ },
+ "wa-douglas-mansfield-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:32.003Z"
+ },
+ "wa-adams-district-5-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:31.400Z"
+ },
+ "wa-franklin-ag-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:33.480Z"
+ },
+ "or-yachats-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:34.505Z"
+ },
+ "wa-puget-urban-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:34.318Z"
+ },
+ "wa-northwest-urban-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:34.299Z"
+ },
+ "wa-kittitas-valley-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:34.917Z"
+ },
+ "wa-klickitat-white-salmon-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:35.119Z"
+ },
+ "wa-lewis-open-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:35.532Z"
+ },
+ "pa-honesdale-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:36.768Z"
+ },
+ "wa-okanogan-county-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:36.996Z"
+ },
+ "wa-lincoln-residential-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:36.561Z"
+ },
+ "wa-skamania-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:37.406Z"
+ },
+ "wa-snohomish-residential-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:37.831Z"
+ },
+ "wa-spokane-land-clearing": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:37.919Z"
+ },
+ "wa-wahkiakum-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:37.959Z"
+ },
+ "pa-towanda-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:38.976Z"
+ },
+ "wa-walla-walla-residential-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:39.169Z"
+ },
+ "wa-yakima-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:39.668Z"
+ },
+ "wa-yakima-summer": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:39.987Z"
+ },
+ "co-archuleta-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:40.202Z"
+ },
+ "co-clear-creek-slash": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:40.397Z"
+ },
+ "co-chaffee-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:40.286Z"
+ },
+ "pa-clarion-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:41.151Z"
+ },
+ "co-custer-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:41.695Z"
+ },
+ "co-delta-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:41.855Z"
+ },
+ "co-el-paso-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:42.249Z"
+ },
+ "co-gilpin-slash": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:42.542Z"
+ },
+ "co-durango-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:42.771Z"
+ },
+ "pa-dubois-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:43.332Z"
+ },
+ "co-lake-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:42.810Z"
+ },
+ "co-limon-controlled-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:43.886Z"
+ },
+ "co-mesa-residential-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:44.360Z"
+ },
+ "co-montrose-city-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:44.980Z"
+ },
+ "co-pitkin-aspen-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:45.026Z"
+ },
+ "pa-bloomsburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:45.524Z"
+ },
+ "co-saguache-town-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:45.640Z"
+ },
+ "co-rio-grande-south-fork": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:45.301Z"
+ },
+ "co-san-miguel-air-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:46.469Z"
+ },
+ "co-weld-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:46.618Z"
+ },
+ "co-huerfano-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:47.562Z"
+ },
+ "pa-huntingdon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:47.709Z"
+ },
+ "co-kiowa-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:47.802Z"
+ },
+ "co-alamosa-city": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:47.489Z"
+ },
+ "co-kit-carson-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:48.393Z"
+ },
+ "co-morgan-wiggins-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:49.273Z"
+ },
+ "pa-indiana-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:49.876Z"
+ },
+ "co-park-hartsel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:49.764Z"
+ },
+ "co-pueblo-rural-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:49.814Z"
+ },
+ "co-summit-backyard-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:49.965Z"
+ },
+ "co-teller-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:50.129Z"
+ },
+ "co-yuma-washington-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:50.587Z"
+ },
+ "co-garfield-river-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:51.812Z"
+ },
+ "pa-punxsutawney-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:52.164Z"
+ },
+ "co-routt-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:52.239Z"
+ },
+ "co-gunnison-dispatch-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:52.184Z"
+ },
+ "co-las-animas-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:52.412Z"
+ },
+ "co-eagle-open-fire": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:52.732Z"
+ },
+ "or-astoria-piles": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:53.262Z"
+ },
+ "pa-loyalsock-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:54.351Z"
+ },
+ "or-bend-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:54.463Z"
+ },
+ "or-boardman-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:54.642Z"
+ },
+ "or-baker-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:54.255Z"
+ },
+ "or-columbia-river-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:55.097Z"
+ },
+ "or-corvallis-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:55.676Z"
+ },
+ "or-grants-pass-burn-windows": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:55.724Z"
+ },
+ "pa-lewistown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:56.521Z"
+ },
+ "or-harbor-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:56.913Z"
+ },
+ "or-hines-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:57.079Z"
+ },
+ "or-klamath-aqz-ordinance": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:57.218Z"
+ },
+ "or-mid-columbia-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:57.310Z"
+ },
+ "or-north-bend-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:57.927Z"
+ },
+ "or-ontario-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:58.167Z"
+ },
+ "pa-east-stroudsburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:58.799Z"
+ },
+ "or-parkdale-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:59.167Z"
+ },
+ "or-union-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:59.408Z"
+ },
+ "pa-bedford-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:59.586Z"
+ },
+ "pa-allegheny-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:59.575Z"
+ },
+ "pa-butler-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:00.443Z"
+ },
+ "pa-mahoning-montour-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:00.966Z"
+ },
+ "pa-harris-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:00.493Z"
+ },
+ "pa-lock-haven-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:01.462Z"
+ },
+ "pa-hermitage-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:01.877Z"
+ },
+ "pa-oil-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:02.350Z"
+ },
+ "pa-west-kittanning-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:01.815Z"
+ },
+ "pa-somerset-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:02.721Z"
+ },
+ "pa-sunbury-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:03.141Z"
+ },
+ "pa-north-lebanon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:03.149Z"
+ },
+ "pa-altoona-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:45:59.828Z"
+ },
+ "pa-philadelphia-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:03.877Z"
+ },
+ "pa-tunkhannock-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:04.367Z"
+ },
+ "id-boise-city": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:04.808Z"
+ },
+ "pa-tamaqua-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:05.327Z"
+ },
+ "id-fort-hall-fire-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:05.165Z"
+ },
+ "id-pocatello-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:05.455Z"
+ },
+ "id-st-maries-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:05.999Z"
+ },
+ "id-north-blaine-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:06.651Z"
+ },
+ "id-blackfoot-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:06.325Z"
+ },
+ "id-idaho-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:07.391Z"
+ },
+ "pa-selinsgrove-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:07.513Z"
+ },
+ "id-sandpoint-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:07.614Z"
+ },
+ "id-ammon-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:07.804Z"
+ },
+ "id-arco-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:08.245Z"
+ },
+ "id-nampa-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:08.845Z"
+ },
+ "id-nez-perce-reservation-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:08.924Z"
+ },
+ "id-mountain-home-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:09.556Z"
+ },
+ "pa-wellsboro-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:09.908Z"
+ },
+ "id-franklin-permit-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:10.014Z"
+ },
+ "id-central-fire-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:10.112Z"
+ },
+ "id-moscow-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:11.136Z"
+ },
+ "id-jerome-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:10.501Z"
+ },
+ "id-rupert-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:11.886Z"
+ },
+ "pa-warren-city-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:12.099Z"
+ },
+ "id-lewiston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:12.288Z"
+ },
+ "id-madison-registration": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:11.436Z"
+ },
+ "id-payette-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:12.962Z"
+ },
+ "id-teton-burn-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:13.424Z"
+ },
+ "id-twin-falls-city-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:13.854Z"
+ },
+ "pa-chambersburg-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:14.272Z"
+ },
+ "id-cascade-winter-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:14.019Z"
+ },
+ "id-weiser-burn-notice": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:14.909Z"
+ },
+ "ak-unalaska-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:15.273Z"
+ },
+ "ak-valdez-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:15.981Z"
+ },
+ "pa-duncannon-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:16.490Z"
+ },
+ "ak-whittier-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:16.323Z"
+ },
+ "ak-denali-park-winter-fires": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T15:46:17.571Z",
+  "detail": "https://home.nps.gov/locations/alaska/upload/Denali-Superintendents-Compendium.pdf -> HTTP 404"
+ },
+ "ak-anderson-brush-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:17.382Z"
+ },
+ "ak-haines-fire-service-permit": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:46:18.163Z",
+  "detail": "https://hainesborough.borough.codes/HBC/15.08.080 -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "pa-kelly-township-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:18.670Z"
+ },
+ "id-washington-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:14.555Z"
+ },
+ "ak-chitina-campfire-rings": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:16.518Z"
+ },
+ "ak-kenai-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:20.145Z"
+ },
+ "pa-milford-borough-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:20.839Z"
+ },
+ "ak-homer-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:19.855Z"
+ },
+ "ak-kodiak-road-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:21.088Z"
+ },
+ "ak-ketchikan-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:20.320Z"
+ },
+ "ak-petersburg-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:21.650Z"
+ },
+ "ak-sitka-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:22.349Z"
+ },
+ "pa-bradford-city-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:23.008Z"
+ },
+ "ak-skagway-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:23.545Z"
+ },
+ "ar-van-buren-city-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:23.995Z"
+ },
+ "ar-harrison-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:23.752Z"
+ },
+ "ar-paragould-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:24.293Z"
+ },
+ "ar-pine-bluff-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:25.091Z"
+ },
+ "ak-anchorage-clean-air": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:25.194Z"
+ },
+ "ar-beebe-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:26.379Z"
+ },
+ "ar-bella-vista-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:26.665Z"
+ },
+ "ar-fayetteville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:26.309Z"
+ },
+ "ar-russellville-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:25.837Z"
+ },
+ "ar-bryant-yard-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:27.527Z"
+ },
+ "ak-dillingham-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:27.617Z"
+ },
+ "ar-jacksonville-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:28.663Z"
+ },
+ "ar-searcy-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:29.358Z"
+ },
+ "ar-monticello-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:29.097Z"
+ },
+ "ak-pelican-outdoor-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:29.800Z"
+ },
+ "ar-texarkana-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:29.728Z"
+ },
+ "ar-little-rock-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:28.944Z"
+ },
+ "ar-ward-permission": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:31.037Z"
+ },
+ "ok-idabel-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:31.138Z"
+ },
+ "ok-norman-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:31.718Z"
+ },
+ "ak-houston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:31.986Z"
+ },
+ "tx-copperas-cove-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:32.171Z"
+ },
+ "ok-tahlequah-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:31.981Z"
+ },
+ "tx-santa-fe-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:32.646Z"
+ },
+ "ut-box-elder-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:33.479Z"
+ },
+ "ms-madison-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:33.445Z"
+ },
+ "ut-cache-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:33.878Z"
+ },
+ "ak-utqiagvik-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:34.188Z"
+ },
+ "ut-layton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:34.482Z"
+ },
+ "ut-grand-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:34.532Z"
+ },
+ "ut-iron-open-season-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:35.340Z"
+ },
+ "ut-juab-district-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:35.631Z"
+ },
+ "ut-kanab-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:35.852Z"
+ },
+ "ut-morgan-highlands-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:36.345Z"
+ },
+ "ak-craig-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:36.397Z"
+ },
+ "ut-salt-lake-city-open-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:46:37.008Z",
+  "detail": "https://fire.slc.gov/recreational-fires/ -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "ut-fayette-residential-burning-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:37.623Z"
+ },
+ "ut-unified-residential-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:36.939Z"
+ },
+ "ut-stansbury-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:37.952Z"
+ },
+ "ut-utah-county-open-burning-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:38.220Z"
+ },
+ "ak-wrangell-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:38.569Z"
+ },
+ "ut-wayne-burn-permit-season": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:38.563Z"
+ },
+ "mt-rule-bighorn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:39.949Z"
+ },
+ "mt-rule-blaine-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:40.183Z"
+ },
+ "mt-rule-custer-activation": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:40.511Z"
+ },
+ "mt-rule-cascade-great-falls": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:40.422Z"
+ },
+ "nd-williston-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:40.749Z"
+ },
+ "mt-rule-fergus-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:40.969Z"
+ },
+ "mt-rule-golden-valley-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.370Z"
+ },
+ "mt-rule-mccone-dispatch": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.663Z"
+ },
+ "mt-rule-northern-cheyenne-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.801Z"
+ },
+ "mo-rock-port-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.940Z"
+ },
+ "mt-rule-flathead-reservation-debris": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.369Z"
+ },
+ "mt-rule-phillips-dispatch": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:42.814Z"
+ },
+ "mt-rule-pondera-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:43.225Z"
+ },
+ "mt-rule-teton-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:44.949Z"
+ },
+ "mo-carrollton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:45.127Z"
+ },
+ "mt-rule-stillwater-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:44.534Z"
+ },
+ "mt-rule-valley-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:44.969Z"
+ },
+ "nd-fargo-bonfires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:45.284Z"
+ },
+ "mt-rule-yellowstone-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:45.178Z"
+ },
+ "nd-bismarck-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:45.463Z"
+ },
+ "mo-lockwood-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.317Z"
+ },
+ "nd-mandan-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.185Z"
+ },
+ "nd-jamestown-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.415Z"
+ },
+ "nd-valley-city-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.317Z"
+ },
+ "nd-edgeley-refuse": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.500Z"
+ },
+ "nd-und-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.953Z"
+ },
+ "nd-mayville-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:47.492Z"
+ },
+ "nd-turtle-mountain-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:49.598Z"
+ },
+ "mo-maysville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:49.497Z"
+ },
+ "nd-cavalier-controlled-burns": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:49.721Z"
+ },
+ "nd-devils-lake-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:50.012Z"
+ },
+ "nd-lisbon-fire-warden": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:49.732Z"
+ },
+ "nd-forman-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:50.227Z"
+ },
+ "nv-clark-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:51.250Z"
+ },
+ "nd-cando-fire-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:51.165Z"
+ },
+ "mo-leeton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:51.783Z"
+ },
+ "nv-east-fork-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:51.693Z"
+ },
+ "nv-tahoe-douglas-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:51.969Z"
+ },
+ "nv-mineral-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:52.360Z"
+ },
+ "nv-lincoln-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:52.316Z"
+ },
+ "nv-pahrump-residential-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:52.714Z"
+ },
+ "nv-storey-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:53.551Z"
+ },
+ "nv-white-pine-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:53.841Z"
+ },
+ "nv-north-lake-tahoe-burning-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:54.287Z"
+ },
+ "mo-lexington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:53.965Z"
+ },
+ "nv-named-residential-burning-areas": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:54.691Z"
+ },
+ "sc-beaufort-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:54.706Z"
+ },
+ "nv-ely-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:53.973Z"
+ },
+ "mo-kearney-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:56.042Z"
+ },
+ "mo-aurora-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:56.787Z"
+ },
+ "mo-ozark-district-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:56.723Z"
+ },
+ "mo-central-jackson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:55.854Z"
+ },
+ "mo-st-joseph-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:57.185Z"
+ },
+ "mo-joplin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:57.122Z"
+ },
+ "mo-lebanon-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:57.785Z"
+ },
+ "mo-columbia-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:55.170Z"
+ },
+ "mo-canton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:58.978Z"
+ },
+ "mo-richmond-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:58.646Z"
+ },
+ "mo-forsyth-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:59.047Z"
+ },
+ "mo-independence-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:59.483Z"
+ },
+ "mo-battlefield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:59.432Z"
+ },
+ "mo-sunrise-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:46:59.236Z"
+ },
+ "mo-cape-girardeau-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:00.363Z"
+ },
+ "mo-warrensburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:00.646Z"
+ },
+ "mo-troy-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:01.173Z"
+ },
+ "mo-lake-ozark-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:01.187Z"
+ },
+ "mo-nevada-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:01.339Z"
+ },
+ "tn-davidson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:01.604Z"
+ },
+ "tn-knox-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:01.794Z"
+ },
+ "tn-fayette-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:02.066Z"
+ },
+ "tn-shelby-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:02.785Z"
+ },
+ "mo-farmington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:03.393Z"
+ },
+ "tn-madison-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:02.980Z"
+ },
+ "tn-hamilton-season-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:03.632Z"
+ },
+ "tn-rutherford-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:03.427Z"
+ },
+ "tn-dickson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:04.140Z"
+ },
+ "tn-ashland-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:03.946Z"
+ },
+ "tn-columbia-rule": {
+  "outcome": "changed",
+  "checkedAt": "2026-12-31T15:47:04.967Z",
+  "detail": "Expected one reviewed HTML rule region"
+ },
+ "tn-lebanon-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:05.109Z"
+ },
+ "mo-green-ridge-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:05.583Z"
+ },
+ "tn-covington-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:05.708Z"
+ },
+ "tn-springfield-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:05.856Z"
+ },
+ "tn-sevierville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:05.875Z"
+ },
+ "mo-rolla-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:07.870Z"
+ },
+ "tn-clarksville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:07.541Z"
+ },
+ "tn-alcoa-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:07.860Z"
+ },
+ "tn-cleveland-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:08.138Z"
+ },
+ "tn-kingsport-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:06.522Z"
+ },
+ "tn-lenoir-city-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:08.254Z"
+ },
+ "tn-athens-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:08.284Z"
+ },
+ "mo-louisiana-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.066Z"
+ },
+ "tn-williamson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.082Z"
+ },
+ "tn-jonesborough-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:06.337Z"
+ },
+ "tn-henderson-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.405Z"
+ },
+ "tn-manchester-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.417Z"
+ },
+ "tn-milan-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.635Z"
+ },
+ "tn-lewisburg-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.534Z"
+ },
+ "tn-hendersonville-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:10.209Z"
+ },
+ "mo-platte-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.298Z"
+ },
+ "tn-white-house-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.308Z"
+ },
+ "tn-gallatin-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.315Z"
+ },
+ "ny-albany-recreational": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.695Z"
+ },
+ "ny-horseheads-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.793Z"
+ },
+ "ny-chenango-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:12.807Z"
+ },
+ "ny-cortland-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:13.001Z"
+ },
+ "ny-monroe-sanitary-code": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:14.343Z"
+ },
+ "mo-poplar-bluff-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:14.493Z"
+ },
+ "ny-syracuse-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:14.495Z"
+ },
+ "ny-kent-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:14.711Z"
+ },
+ "ny-attica-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:15.178Z"
+ },
+ "va-campbell-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:15.286Z"
+ },
+ "ny-watkins-glen-fire-pits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:14.949Z"
+ },
+ "va-chesterfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:15.318Z"
+ },
+ "va-franklin-county-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:16.451Z"
+ },
+ "mo-rogersville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:16.687Z"
+ },
+ "va-king-george-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:17.147Z"
+ },
+ "va-james-city-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:47:17.138Z",
+  "detail": "https://www.jccalert.org/2710/Permits -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "va-loudoun-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:17.314Z"
+ },
+ "va-roanoke-county-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:17.690Z"
+ },
+ "va-new-kent-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:17.626Z"
+ },
+ "va-rockingham-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:18.766Z"
+ },
+ "mo-scott-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:18.915Z"
+ },
+ "va-york-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:19.569Z"
+ },
+ "va-shenandoah-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:18.777Z"
+ },
+ "va-charlottesville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:19.762Z"
+ },
+ "va-chesapeake-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:19.920Z"
+ },
+ "va-danville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:20.031Z"
+ },
+ "va-emporia-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:20.306Z"
+ },
+ "va-lynchburg-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:47:21.018Z",
+  "detail": "https://www.lynchburgva.gov/344/Burning-Leaves -> blocked (HTTP 200): Anubis browser check"
+ },
+ "mo-raymore-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:21.104Z"
+ },
+ "va-salem-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:22.061Z"
+ },
+ "va-newport-news-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:21.991Z"
+ },
+ "va-martinsville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:21.914Z"
+ },
+ "va-colonial-heights-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:22.388Z"
+ },
+ "va-suffolk-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:22.235Z"
+ },
+ "va-prince-william-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:22.791Z"
+ },
+ "va-fairfax-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:23.174Z"
+ },
+ "mo-tipton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:23.309Z"
+ },
+ "va-harrisonburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:24.336Z"
+ },
+ "va-richmond-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:24.513Z"
+ },
+ "va-blacksburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:24.738Z"
+ },
+ "va-isle-of-wight-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:24.681Z"
+ },
+ "va-wintergreen-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:25.188Z"
+ },
+ "va-arlington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:24.589Z"
+ },
+ "va-william-and-mary-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:25.508Z"
+ },
+ "mo-stockton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:25.608Z"
+ },
+ "va-goochland-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:27.001Z"
+ },
+ "va-virginia-beach-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:26.987Z"
+ },
+ "va-buenavista-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:26.825Z"
+ },
+ "va-falls-church-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:27.519Z"
+ },
+ "va-powhatan-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:27.519Z"
+ },
+ "mo-gallatin-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:27.777Z"
+ },
+ "va-fredericksburg-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:27.740Z"
+ },
+ "va-waynesboro-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:47:29.475Z",
+  "detail": "https://www.waynesboro.va.us/DocumentCenter/View/6766/Burn-Policy?bidId= -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "va-poquoson-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:29.385Z"
+ },
+ "va-henrico-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:26.703Z"
+ },
+ "va-roanoke-city-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:47:29.450Z",
+  "detail": "https://www.roanokeva.gov/DocumentCenter/View/17223/FOBB---Open-Burning-and-Bonfire -> blocked (HTTP 403): Cloudflare challenge"
+ },
+ "mo-hermann-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:30.059Z"
+ },
+ "va-winchester-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:29.894Z"
+ },
+ "va-stafford-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:29.884Z"
+ },
+ "va-caroline-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:30.194Z"
+ },
+ "va-hampton-local-rule": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:47:31.589Z",
+  "detail": "https://hampton.legistar.com/View.ashx?GUID=CB8B5BBA-EFCA-43BC-96FA-C4399FCC3740&ID=13223138&M=F -> blocked (HTTP 403): Forbidden"
+ },
+ "va-culpeper-town-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:31.719Z"
+ },
+ "va-appomattox-town-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:31.993Z"
+ },
+ "ct-north-stonington-brush-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:32.349Z"
+ },
+ "ct-trumbull-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:32.244Z"
+ },
+ "nh-laconia-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:32.362Z"
+ },
+ "mo-albany-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:32.301Z"
+ },
+ "nh-sullivan-warden-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:33.713Z"
+ },
+ "nh-madison-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:32.765Z"
+ },
+ "nh-gorham-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.109Z"
+ },
+ "mo-trenton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.814Z"
+ },
+ "nh-nashua-permit-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.682Z"
+ },
+ "nh-hanover-snow-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.443Z"
+ },
+ "nh-concord-setback-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.782Z"
+ },
+ "nh-manchester-recreational-fire-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:34.733Z"
+ },
+ "nh-portsmouth-streets-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:36.091Z"
+ },
+ "nh-somersworth-burn-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:36.125Z"
+ },
+ "mo-fredericktown-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:37.012Z"
+ },
+ "sd-beadle-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:37.036Z"
+ },
+ "sd-brule-burn-plan": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:37.312Z"
+ },
+ "sd-brookings-city-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:37.264Z"
+ },
+ "sd-brown-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:37.292Z"
+ },
+ "nh-claremont-burn-zone-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:36.505Z"
+ },
+ "sd-day-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:38.537Z"
+ },
+ "mo-palmyra-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.217Z"
+ },
+ "sd-hayti-fire-pits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.534Z"
+ },
+ "sd-mccook-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.685Z"
+ },
+ "sd-madison-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.685Z"
+ },
+ "sd-hutchinson-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.625Z"
+ },
+ "sd-hughes-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:39.564Z"
+ },
+ "sd-butte-open-burn-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:38.458Z"
+ },
+ "mo-sikeston-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.421Z"
+ },
+ "sd-mobridge-controlled-burn": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.823Z"
+ },
+ "sd-watertown-permit": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.990Z"
+ },
+ "sd-sioux-falls-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.893Z"
+ },
+ "sd-sturgis-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.956Z"
+ },
+ "sd-miner-notification": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:41.064Z"
+ },
+ "mo-bolivar-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:43.664Z"
+ },
+ "mo-new-london-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:46.069Z"
+ },
+ "mo-bloomfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:48.232Z"
+ },
+ "mo-milan-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:50.490Z"
+ },
+ "mo-warrenton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:52.688Z"
+ },
+ "mo-savannah-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:54.945Z"
+ },
+ "mo-kennett-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:57.213Z"
+ },
+ "mo-mound-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:47:59.480Z"
+ },
+ "mo-maryville-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:01.744Z"
+ },
+ "mo-marshfield-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:03.971Z"
+ },
+ "mo-marceline-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:06.239Z"
+ },
+ "mo-cuba-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:08.423Z"
+ },
+ "ny-cuba-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:10.607Z"
+ },
+ "ny-binghamton-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:12.789Z"
+ },
+ "ny-olean-recreational": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:15.054Z"
+ },
+ "ny-owasco-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:17.264Z"
+ },
+ "ny-jamestown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:19.415Z"
+ },
+ "ny-hudson-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:21.598Z"
+ },
+ "ny-poughkeepsie-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:23.799Z"
+ },
+ "ny-cheektowaga-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:25.987Z"
+ },
+ "ny-batavia-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:28.149Z"
+ },
+ "ny-brownville-fire-setbacks": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:30.314Z"
+ },
+ "ny-geneseo-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:32.511Z"
+ },
+ "ny-canastota-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:34.687Z"
+ },
+ "ny-canajoharie-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:36.849Z"
+ },
+ "ny-north-hempstead-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:39.015Z"
+ },
+ "ny-lockport-open-fires": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:41.210Z"
+ },
+ "ny-canandaigua-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:43.410Z"
+ },
+ "ny-monroe-village-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:45.628Z"
+ },
+ "ny-warwick-controlled-burns": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:47.816Z"
+ },
+ "ny-medina-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:50.029Z"
+ },
+ "ny-fulton-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:52.196Z"
+ },
+ "ny-oneonta-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:54.387Z"
+ },
+ "ny-rensselaer-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:56.581Z"
+ },
+ "ny-orangetown-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:48:58.749Z"
+ },
+ "ny-niskayuna-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:00.962Z"
+ },
+ "ny-cobleskill-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:03.142Z"
+ },
+ "ny-seneca-falls-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:05.364Z"
+ },
+ "ny-corning-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:07.521Z"
+ },
+ "ny-huntington-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:09.737Z"
+ },
+ "ny-islip-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:11.994Z"
+ },
+ "ny-owego-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:14.265Z"
+ },
+ "ny-ithaca-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:16.467Z"
+ },
+ "ny-newark-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:18.789Z"
+ },
+ "ny-mamaroneck-permits": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:20.949Z"
+ },
+ "ny-penn-yan-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:23.180Z"
+ },
+ "va-frederick-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:25.363Z"
+ },
+ "va-franklin-city-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:27.537Z"
+ },
+ "va-galax-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:29.700Z"
+ },
+ "va-lexington-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:31.876Z"
+ },
+ "va-staunton-local-rule": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:34.040Z"
+ },
+ "ct-ridgefield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:36.199Z"
+ },
+ "ct-newington-residential-brush": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:38.362Z"
+ },
+ "ct-milford-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:40.529Z"
+ },
+ "ct-harwinton-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:42.694Z"
+ },
+ "ct-winchester-brush-certificates": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:44.845Z"
+ },
+ "ct-old-saybrook-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:47.020Z"
+ },
+ "ct-mansfield-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:49.186Z"
+ },
+ "ct-putnam-open-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:49:51.353Z"
+ },
+ "mt-deq-winter-open-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:50:03.283Z",
+  "detail": "unable to verify the first certificate"
+ },
+ "ca-sacramento-rural-yard-burning": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:50:03.281Z",
+  "detail": "ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()"
+ },
+ "ak-hoonah-outdoor-waste": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:50:03.283Z"
+ },
+ "pa-port-royal-burning": {
+  "outcome": "match",
+  "checkedAt": "2026-12-31T15:50:03.283Z"
+ },
+ "wi-appleton-fireplace-permit": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:50:03.283Z",
+  "detail": "The operation timed out."
+ },
+ "az-navajo-dispatch-notification": {
+  "outcome": "unread",
+  "checkedAt": "2026-12-31T15:50:03.283Z",
+  "detail": "The operation timed out."
+ }
+}
