@@ -145,9 +145,10 @@ describe.each(cities.map((c) => [c.id, c]))("%s", (id, { city, source }) => {
 
   test("a blocked publisher serves the dated review until it expires", async () => {
     const blocked = () => new Response("Forbidden", { status: 403 });
-    const held = await poll(source, now, blocked);
+    const at = new Date(Math.max(+now, Date.parse(source.review.reviewedAt) + HOUR));
+    const held = await poll(source, at, blocked);
     expect(held.ruleReview.reviewedAt).toBe(source.review.reviewedAt);
-    expect(answer(city, merged([held, county(city, "none", now)], now), now).sentence).toBe(EXPECTED[id]);
+    expect(answer(city, merged([held, county(city, "none", at)], at), at).sentence).toBe(EXPECTED[id]);
     const reviewBy = Date.parse(held.ruleReview.reviewBy);
     expect((reviewBy - Date.parse(source.review.reviewedAt)) / (24 * HOUR)).toBe(90);
     await expect(poll(source, new Date(reviewBy), blocked)).rejects.toThrow("outside its review window");

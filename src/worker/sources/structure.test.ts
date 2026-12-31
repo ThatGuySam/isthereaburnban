@@ -113,7 +113,7 @@ test("a removed local ordinance revokes a held rule until the publisher matches 
   let status = 403;
   const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(status === 200 ? html : "", { status }));
   const poll = async n => {
-    const at = Date.parse("2026-12-13T12:00Z") + n * 3600000;
+    const at = Date.parse(reviews[src.id][0]) + (12 + n) * 3600000;
     await pollSource(box.env, src, at, new Date(at));
     return (await readHeads(box.env.DB)).get(src.id);
   };
@@ -140,7 +140,7 @@ test("a browser check page serves a reviewed backup and leaves a source without 
   const reviews = (await import("./lib/local-reviews.json")).default;
   const box = sandbox();
   const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(checkPage));
-  const now = new Date("2026-12-28T12:00Z");
+  const now = new Date(Date.parse(reviews["co-routt-open-fire"][0]) + 12 * 3600000);
   const poll = async id => {
     const src = SOURCES.find(s => s.id === id);
     await pollSource(box.env, src, now.getTime(), now);

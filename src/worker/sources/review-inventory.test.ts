@@ -17,8 +17,10 @@ test("reminders cross at 60, 30, 14 and 7 days and turn overdue at the due date"
 });
 
 test("a season that starts before expiry moves the due date to its start", () => {
-  const fayette = SOURCES.find(({ id }) => id === "ut-fayette-residential-burning-season");
-  expect(fayette.review).toMatchObject({ reviewedAt: "2026-12-14T00:00:00.000Z", file: "lib/local-reviews.json",
+  const live = SOURCES.find(({ id }) => id === "ut-fayette-residential-burning-season");
+  // A fixed date keeps the arithmetic below the same after each renewal.
+  const fayette = { ...live, review: { ...live.review, reviewedAt: "2026-12-14T00:00:00.000Z" } };
+  expect(fayette.review).toMatchObject({ file: "lib/local-reviews.json",
     fixture: "ut/fixtures/county/fayette.pdf", seasons: [["06-01", "10-31"]] });
   // Fayette serves from its pinned review alone, so the 90-day cap ends before its June 1 season.
   const [pinned] = reviewInventory([fayette], new Map(), Date.parse("2026-12-15T00:00Z"));

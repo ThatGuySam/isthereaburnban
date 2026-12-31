@@ -34,10 +34,11 @@ for (const { id, kind, source, parse } of tnLocalCalendars) {
 
 test("reviewed rules keep a stale-verification note during outages and reject changed publications", async () => {
   const { source } = tnLocalCalendars.find(({ id }) => id === "madison");
+  const now = new Date(Date.parse(source.review.reviewedAt) + 86_400_000);
   const fetch = spyOn(globalThis, "fetch");
   try {
     fetch.mockImplementation(async () => { throw Object.assign(new Error("Connection reset"), { code: "ECONNRESET" }); });
-    const { rows } = await source.fetch({ now: captured });
+    const { rows } = await source.fetch({ now });
     expect(rows[0]).toMatchObject({ fips: "47113", scope: "part", status: "restricted" });
     expect(rows[0].note).toContain("Current guidance could not be verified");
 

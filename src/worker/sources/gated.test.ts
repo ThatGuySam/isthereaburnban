@@ -9,7 +9,11 @@ import { RuleChangedError } from "./statutory-fallback";
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
 const now = new Date("2026-12-14T17:00:00Z");
-const poll = (id, time = now) => SOURCES.find(s => s.id === id).fetch({ now: time });
+/** Defaults to `now`, or an hour after the source's review once that is renewed past it. */
+const poll = (id, time) => {
+  const source = SOURCES.find(s => s.id === id);
+  return source.fetch({ now: time ?? new Date(Math.max(+now, Date.parse(source.review?.reviewedAt ?? 0) + 3_600_000)) });
+};
 const widget = '<div class="cf-turnstile"></div>';
 const challenge = () => new Response("<title>Verify you are human</title>" + widget,
   { headers: { date: new Date().toUTCString() } });

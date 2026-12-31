@@ -93,13 +93,14 @@ test("seasonal local clauses use Alaska dates and reject a changed publisher rul
 test("Haines falls back to the dated ordinance during an access block and stops at review expiry", async () => {
   const haines = akLocalRules.find(({ source }) => source.id === "ak-haines-fire-service-permit");
   const online = await countyFixture(haines.fixture).text();
-  const now = new Date("2026-11-26T11:00:00Z");
+  const { reviewedAt } = haines.source.review;
+  const now = new Date(Date.parse(reviewedAt) + 3_600_000);
   const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response("Forbidden", {
     status: 403, headers: { "cf-mitigated": "challenge" },
   }));
   try {
     const result = await haines.source.fetch({ now });
-    expect(result.fallback).toMatchObject({ reviewedAt: "2026-11-26T10:44:32.000Z", reason: expect.stringContaining("403") });
+    expect(result.fallback).toMatchObject({ reviewedAt, reason: expect.stringContaining("403") });
     expect(result.rows).toEqual([expect.objectContaining({ fips: "02100", standing: true,
       note: expect.stringContaining("statutory rule was last reviewed"), status: "restricted" })]);
     await expect(haines.source.fetch({ now: new Date(result.fallback.reviewBy) })).rejects.toThrow("outside its review window");
