@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { statusFor } from "../../lookup";
@@ -132,6 +132,55 @@ test("Estes keeps an active stage beside a second district line and rejects a li
   expect(parseEstesFire(await extractHtml(changed), now)[0].status).toBe("restricted");
   const lifted = await extractHtml(changed.replace(/Stage 1\s+Restrictions/, "No Restrictions"));
   expect(() => parseEstesFire(lifted, now)).toThrow("unrecognized");
+});
+
+test("Estes reads the stage from its reviewed December 30 order and rejects any other order or page edition", async () => {
+  const page = readFileSync(new URL("./fixtures/estes-status-2026-12-31.html", import.meta.url), "utf8");
+  const pdf = readFileSync(new URL("./fixtures/estes-order-2026-12-30.pdf", import.meta.url));
+  const starts = "2027-01-01T15:00:00.000Z";
+  const parse = async (html, at) => parseEstesFire(await extractHtml(html, { links: true }), new Date(at));
+
+  // The September order bars pile burning until the new one starts.
+  const [september, january, ...extra] = await parse(page, "2026-12-31T18:30:00Z");
+  expect(extra).toEqual([]);
+  expect(september).toMatchObject({ status: "restricted", validFrom: "2026-09-04T14:00:00.000Z", validUntil: starts,
+    label: "Stage 1 outdoor fire restrictions" });
+  expect(september.note).toContain("bars unenclosed wood fires, pile burning");
+  expect(january).toMatchObject({ status: "restricted", validFrom: starts, since: "2027-01-01", sourceUpdated: "2026-12-30" });
+  for (const phrase of ["permanent enclosure", "approved Larimer County burn permit", "3 inches of snow", "under 10 mph", "Short-term rentals can't"]) {
+    expect(january.note).toContain(phrase);
+  }
+  expect(await parse(page, starts)).toEqual([{ ...january, checked: starts }]);
+
+  // One answer shows at a time, and it never lapses at the change.
+  const rows = [september, january];
+  for (const [at, note] of [["2026-12-31T18:30:00Z", september.note], ["2027-01-01T14:59:59Z", september.note], [starts, january.note]]) {
+    const { snapshot } = mergeSources(null, [{ source: coEstesFire, rows, checked: "2026-12-31T18:30:00.000Z", staleMs: coEstesFire.staleMs }], new Date(at));
+    const view = statusFor(snapshot, "08069", Date.parse(at));
+    expect(view, at).toMatchObject({ status: "restricted", note });
+  }
+
+  for (const [from, to] of [
+    ["last updated December 30, 2026", "last updated December 31, 2026"],
+    ["/files/8b929c406/2026.12.30+EVFPD+Burn+Restrictions+-+Signed.pdf", "/files/0c0c0c0c0/2026.12.30+EVFPD+Burn+Restrictions+-+Signed.pdf"],
+    ["<p class=\"wysiwym-callout", "<p>Restrictions lifted.</p><p class=\"wysiwym-callout"],
+    ["</main>", '<a href="https://www.estesvalleyfire.org/files/1a1a1a1a1/New+Order.pdf">New order</a></main>'],
+    [/<a class="traction-file" href="\/files\/8b929c406.*?<\/a>/, ""],
+  ]) {
+    const changed = page.replace(from, to);
+    expect(changed).not.toBe(page);
+    await expect(parse(changed, "2026-12-31T18:30:00Z"), String(from)).rejects.toThrow("needs review");
+  }
+
+  let order = pdf;
+  const network = spyOn(globalThis, "fetch").mockImplementation(async (url) => String(url).endsWith(".pdf")
+    ? new Response(order, { headers: { "content-type": "application/pdf" } }) : new Response(page));
+  try {
+    const context = { now: new Date("2026-12-31T18:30:00Z") };
+    expect((await coEstesFire.fetch(context)).rows).toHaveLength(2);
+    order = Buffer.concat([pdf, Buffer.from("\n")]);
+    await expect(coEstesFire.fetch(context)).rejects.toThrow("signed order file changed");
+  } finally { network.mockRestore(); }
 });
 
 test("Larimer rejects a new prohibition below the old county overview", () => {

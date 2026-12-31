@@ -2394,3 +2394,7 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Jesup (`ga-jesup-local-rule`).** The city's complete five-page ordinance was captured November 24 and still matches the reviewed digest, so it now has a dated backup until February 22.
 - **Douglas (`ga-douglas-city-local-rule`).** No backup. The November 24 capture is a two-sentence permit FAQ. It doesn't hold the exceptions our note describes.
 - **Connecticut (`ct-deep-fire-danger`).** The second request with different headers is gone. DEEP's email list still works as the other official route.
+
+## 2026-12-31 Publisher pages that changed
+
+- **Estes Valley (`co-estes-valley-fire`).** The page no longer states the stage in text. It links a signed Stage 1 order that starts January 1, 2027 at 8 a.m. Mountain time. The reader pins that link and file, shows the September order until then, and fails for review on any other order, file or page edition. The new order allows pile burning with a county permit, which the September order barred. [Fixture notes](../src/worker/sources/co/fixtures/README.md)

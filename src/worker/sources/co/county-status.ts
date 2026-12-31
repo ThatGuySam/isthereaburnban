@@ -5,6 +5,7 @@ import { msToIso } from "../lib/arcgis";
 import { atLocalTime, localClock, parseUsDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml, htmlText, parseHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { monitorPdf } from "../lib/pdf";
 import { parseWpPageBlocks, wpRestUrl } from "../lib/wordpress";
 import type { ActiveSource } from "../types";
 
@@ -25,6 +26,11 @@ const ARAPAHOE = { id: "co-arapahoe-fire", sourceName: "Arapahoe County Sheriff"
 const ESTES_URL = "https://www.estesvalleyfire.org/fire-restrictions-bans";
 const ESTES = { id: "co-estes-valley-fire", sourceName: "Estes Valley Fire Protection District", officialUrl: ESTES_URL,
   sourceUrl: ESTES_URL, stack: "Streamline / HTML" };
+// The December 30 page gives the stage only in this signed order, so its link and file are both pinned.
+const ESTES_ORDER = { updated: "2026-12-30", href: "/files/8b929c406/2026.12.30+EVFPD+Burn+Restrictions+-+Signed.pdf",
+  sha256: "35d097dbc948eec4ee12e710e008789393e5e0abeb7336b1b22c982f5284c4f3" };
+const ESTES_FILES = [ESTES_ORDER.href, "/files/b8ac03a60/Fire+Restrictions+%26+Bans+Info+Sheets+Updated+9.4.24.pdf",
+  "/files/6b060a86c/2023-10+Resolution+to+Adopt+2021+IFC.pdf"].map((href) => new URL(href, ESTES_URL).href);
 const LARIMER = { id: "co-larimer-aegis", sourceName: "Larimer County Emergency Management",
   officialUrl: "https://aegis.larimer.gov/pages/fire-danger", stack: "ArcGIS Experience / JSON",
   sourceUrl: "https://www.arcgis.com/sharing/rest/content/items/4cdd565d89044505b9e41042222e4e7c/data?f=pjson" };
@@ -36,7 +42,7 @@ const SCHEDULE = {
 const NO_CACHE = { "cache-control": "no-cache" };
 
 type Publisher = Pick<ActiveSource, "id" | "sourceName" | "sourceUrl" | "officialUrl" | "stack">;
-type Decision = Pick<CountyStatus, "scopeNote" | "status" | "label" | "note" | "sourceUpdated" | "since" | "validFrom">;
+type Decision = Pick<CountyStatus, "scopeNote" | "status" | "label" | "note" | "sourceUpdated" | "since" | "validFrom" | "validUntil">;
 
 function countyReport(publisher: Publisher, name: string, now: Date, decision: Decision): CountyStatus[] {
   const county = countyByName("CO", name);
@@ -174,6 +180,14 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
   });
 }
 
+const estesStage1 = (now: Date, order: Pick<Decision, "note" | "sourceUpdated" | "since" | "validFrom" | "validUntil">) =>
+  countyReport(ESTES, "Larimer", now, {
+    scopeNote: "Estes Valley Fire Protection District", status: "restricted", label: "Stage 1 outdoor fire restrictions", ...order,
+  });
+const ESTES_SEPTEMBER = { sourceUpdated: "2026-09-04", since: "2026-09-04",
+  validFrom: atLocalTime("2026-09-04", 8 * 60, US_ZONES.Mountain)!,
+  note: "The district order bars unenclosed wood fires, pile burning and other prescribed fire. Check the order for exceptions and short-term rental rules." };
+
 export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyStatus[] {
   const heading = /^Current Fire Restrictions$/i;
   if (blocks.filter(({ tag, text }) => tag === "h3" && heading.test(text)).length !== 1) {
@@ -183,6 +197,22 @@ export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyS
   const date = stamp?.tag === "h3" && /^\(last updated (.+)\)$/i.exec(stamp.text);
   const updated = date && parseUsDate(date[1]);
   if (!updated || updated > localClock(now, US_ZONES.Mountain).date) throw new Error("Estes Valley: invalid update date");
+  if (current?.tag === "p" && /^Estes Valley Fire Protection District$/i.test(current.text)) {
+    // No stage in the text. Only the reviewed order can answer, and it must be the only one linked.
+    const files = links.map(({ href }) => new URL(href, ESTES_URL).href).filter((href) => href.startsWith(new URL("/files/", ESTES_URL).href));
+    const guide = blocks[blocks.indexOf(current) + 1];
+    if (updated !== ESTES_ORDER.updated || files.join() !== ESTES_FILES.join() ||
+        guide?.text !== "Restrictions & Bans Information Guides") {
+      throw new Error("Estes Valley: a new order or page edition needs review");
+    }
+    const starts = atLocalTime("2027-01-01", 8 * 60, US_ZONES.Mountain)!;
+    return [
+      // The September order stays in effect until changed, which happens when this one starts.
+      ...(now.toISOString() < starts ? estesStage1(now, { ...ESTES_SEPTEMBER, validUntil: starts }) : []),
+      ...estesStage1(now, { sourceUpdated: updated, since: "2027-01-01", validFrom: starts,
+        note: "The district order bars wood recreational fires outside a permanent enclosure or a portable device made to contain fire. Pile burning needs an approved Larimer County burn permit, at least 3 inches of snow around the piles and winds under 10 mph. Follow the permit's other conditions. Short-term rentals can't have wood fires or charcoal or pellet grills." }),
+    ];
+  }
   const status = current?.tag === "p" && /^Estes Valley Fire Protection District: (Stage ([12]) Restrictions|No (?:Current )?Restrictions)$/i.exec(current.text);
   if (!status || (!status[2] && blocks.filter(({ text }) => /^Estes Valley Fire Protection District:/i.test(text)).length !== 1)) {
     throw new Error("Estes Valley: unrecognized current district restrictions");
@@ -191,14 +221,13 @@ export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyS
   // Use the effective hour only for the signed order linked from this edition.
   const signed = stage === "1" && updated === "2026-09-04" &&
     links.some(({ href }) => href === "/files/fb3961042/2026.09.03+EVFPD+Burn+Restriction.pdf");
-  const validFrom = signed ? atLocalTime(updated, 8 * 60, US_ZONES.Mountain) ?? undefined : undefined;
+  if (signed) return estesStage1(now, ESTES_SEPTEMBER);
   return countyReport(ESTES, "Larimer", now, {
     scopeNote: "Estes Valley Fire Protection District",
     status: stage === "2" ? "ban" : stage === "1" ? "restricted" : "unknown",
     label: stage ? `Stage ${stage} outdoor fire restrictions` : "No current Estes Valley district restrictions",
-    note: signed ? "The district order bars unenclosed wood fires, pile burning and other prescribed fire. Check the order for exceptions and short-term rental rules."
-      : "Check the district’s current restrictions and permit rules at your address.",
-    sourceUpdated: updated, since: signed ? updated : null, validFrom,
+    note: "Check the district’s current restrictions and permit rules at your address.",
+    sourceUpdated: updated, since: null,
   });
 }
 
@@ -256,5 +285,15 @@ export const coDouglasFire = jsonSource(DOUGLAS, parseDouglasFire);
 export const coElPasoFire = jsonSource(EL_PASO, parseElPasoFire);
 export const coBoulderFire = htmlSource(BOULDER, parseBoulderFire);
 export const coArapahoeFire = htmlSource(ARAPAHOE, parseArapahoeFire);
-export const coEstesFire = htmlSource(ESTES, parseEstesFire, true);
+const estesPage = htmlSource(ESTES, parseEstesFire, true);
+export const coEstesFire: ActiveSource = {
+  ...estesPage,
+  async fetch(context) {
+    const result = await estesPage.fetch(context);
+    if (!("rows" in result) || !result.rows.some(({ sourceUpdated }) => sourceUpdated === ESTES_ORDER.updated)) return result;
+    const order = await monitorPdf(new URL(ESTES_ORDER.href, ESTES_URL).href);
+    if (order.notModified || order.document.sha256 !== ESTES_ORDER.sha256) throw new Error("Estes Valley: the signed order file changed");
+    return result;
+  },
+};
 export const coLarimerFire = jsonSource(LARIMER, parseLarimerFire);
