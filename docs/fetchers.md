@@ -199,7 +199,7 @@ bun scripts/renew-reviews.ts check results.json   # read every publisher, save t
 bun scripts/renew-reviews.ts apply results.json   # move reviewedAt for exact matches only
 ```
 
-A match means the run read the publisher's own document and it reproduced the reviewed digest. It proves the document is the same one we reviewed. It is no new reading of our summary. A changed, missing or unreadable document keeps its old date, and a person decides: re-read the official pages, confirm the rule still stands, then move `reviewedAt` in `lib/local-reviews.json`, re-pinning the digest and fingerprint if anything changed. Reviews stored outside that file are always renewed by a person. The commit still needs an independent review before release. Nothing in the Worker advances `reviewedAt`.
+A match means the run read the publisher's own document and it reproduced the reviewed digest. A PDF with a separate official page must also still be linked there, because an old PDF can stay online after its replacement. A match proves the document is the same one we reviewed. It is no new reading of our summary, and a PDF without a separate official page could still have been replaced elsewhere. A changed, missing, unlinked or unreadable document keeps its old date, and so does a rule edited since the check. A person decides those: re-read the official pages, confirm the rule still stands, then move `reviewedAt` in `lib/local-reviews.json`, re-pinning the digest and fingerprint if anything changed. Reviews stored outside that file are always renewed by a person. The commit still needs an independent review before release. Nothing in the Worker advances `reviewedAt`.
 
 ### California verification
 

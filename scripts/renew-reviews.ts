@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { SOURCES } from "../src/worker/sources/registry";
 import type { ActiveSource } from "../src/worker/sources/types";
 import { RuleChangedError } from "../src/worker/sources/statutory-fallback";
-import { HttpError } from "../src/worker/sources/lib/http";
+import { fetchSource, HttpError } from "../src/worker/sources/lib/http";
 
 /**
  * Rechecks the dated local reviews against their official documents and renews exact matches.
@@ -11,12 +11,16 @@ import { HttpError } from "../src/worker/sources/lib/http";
  *   bun scripts/renew-reviews.ts apply <results.json>            move `reviewedAt` for the matches only
  *
  * A match means this run read the publisher's own document and it reproduced the reviewed digest.
- * A changed, missing or unreadable document keeps its old date and is left for a person.
+ * An old PDF can stay online after its replacement, so a PDF with a separate official page must also
+ * still be linked there. A changed, missing, unlinked or unreadable document keeps its old date and
+ * is left for a person. So does a rule edited since it was checked.
  * An interrupted check resumes from its results file.
  */
 
-export type Outcome = "match" | "changed" | "unread";
-export type Recheck = { outcome: Outcome; checkedAt: string; detail?: string };
+const OUTCOMES = ["match", "changed", "unlinked", "unread"] as const;
+export type Recheck = { outcome: (typeof OUTCOMES)[number]; checkedAt: string; detail?: string };
+/** The fingerprint ties a result to the rule, scope and evidence it was checked against. */
+type Results = Record<string, Recheck & { fingerprint: string }>;
 type Reviews = Record<string, [reviewedAt: string, fingerprint: string, fixture: string]>;
 
 const REVIEWS = new URL("../src/worker/sources/lib/local-reviews.json", import.meta.url);
@@ -25,25 +29,58 @@ const readJson = <T>(path: string | URL): T => JSON.parse(readFileSync(path, "ut
 const HOSTS_AT_ONCE = 8;
 const HOST_PAUSE_MS = 2_000;
 
-export async function recheck(source: Pick<ActiveSource, "fetch">, now = new Date()): Promise<Recheck> {
+const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const page = (url: string) => url.replace(/#.*$/, "");
+
+/** Whether a page links to the document, by its address, its file name or its CivicPlus document number. */
+export async function linksDocument(response: Response, pageUrl: string, documentUrl: string): Promise<boolean> {
+  const keys = (url: string) => {
+    let path = new URL(url, pageUrl).pathname;
+    try { path = decodeURIComponent(path); } catch { /* A stray percent sign: compare the path as written. */ }
+    path = path.toLowerCase().replace(/\/$/, "");
+    return [path.match(/\/documentcenter\/view\/\d+/)?.[0] ?? path, ...path.match(/[^/]+\.pdf$/) ?? []];
+  };
+  const wanted = keys(documentUrl);
+  let found = false;
+  await new HTMLRewriter().on("a[href], iframe[src], embed[src], object[data]", {
+    element(link) {
+      const url = link.getAttribute("href") ?? link.getAttribute("src") ?? link.getAttribute("data") ?? "";
+      if (URL.canParse(url, pageUrl) && keys(url).some((key) => wanted.includes(key))) found = true;
+    },
+  }).transform(response).text();
+  return found;
+}
+
+export async function recheck(source: Pick<ActiveSource, "fetch" | "sourceUrl" | "officialUrl" | "review">, now = new Date()): Promise<Recheck> {
   const checkedAt = now.toISOString();
   try {
     const result = await source.fetch({ now });
     const { routes, fallback } = "rows" in result ? result : {};
-    if (!fallback && routes?.some(({ id, status }) => id === "publisher" && status === "ok")) return { outcome: "match", checkedAt };
-    return { outcome: "unread", checkedAt, detail: fallback?.reason ?? "The publisher's document was not read" };
+    if (fallback || !routes?.some(({ id, status }) => id === "publisher" && status === "ok")) {
+      return { outcome: "unread", checkedAt, detail: fallback?.reason ?? "The publisher's document was not read" };
+    }
+    if (!source.review?.pinned.includes(": pdf SHA-256") || page(source.officialUrl) === page(source.sourceUrl)) return { outcome: "match", checkedAt };
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
+    const detail = message(error);
     const changed = error instanceof RuleChangedError || error instanceof HttpError && (error.status === 404 || error.status === 410);
     return { outcome: changed ? "changed" : "unread", checkedAt, detail };
+  }
+  try {
+    const reply = await fetchSource(page(source.officialUrl), { headers: { accept: "text/html" } });
+    if (reply.notModified) throw new Error("Unexpected 304");
+    const { response } = reply;
+    if (await linksDocument(response, response.url || source.officialUrl, source.sourceUrl)) return { outcome: "match", checkedAt };
+    return { outcome: "unlinked", checkedAt, detail: `The PDF is unchanged, but ${page(source.officialUrl)} no longer links to it` };
+  } catch (error) {
+    return { outcome: "unread", checkedAt, detail: `Official page: ${message(error)}` };
   }
 }
 
 /** Moves the date of each match to the day it was read. Everything else keeps its review as it was. */
-export function renew(reviews: Reviews, results: Record<string, Recheck>): Reviews {
+export function renew(reviews: Reviews, results: Results): Reviews {
   return Object.fromEntries(Object.entries(reviews).map(([id, review]) => {
     const result = results[id];
-    if (result?.outcome !== "match") return [id, review];
+    if (result?.outcome !== "match" || result.fingerprint !== review[1]) return [id, review];
     const day = `${result.checkedAt.slice(0, 10)}T00:00:00.000Z`;
     return [id, day > review[0] ? [day, review[1], review[2]] : review];
   }));
@@ -55,7 +92,7 @@ export const formatReviews = (reviews: Reviews) =>
 
 async function check(path: string, ids: string[]) {
   const reviews: Reviews = readJson(REVIEWS);
-  const results: Record<string, Recheck> = existsSync(path) ? readJson(path) : {};
+  const results: Results = existsSync(path) ? readJson(path) : {};
   const wanted = new Set(ids.length ? ids : Object.keys(reviews));
   const hosts = new Map<string, ActiveSource[]>();
   for (const source of SOURCES as ActiveSource[]) {
@@ -68,14 +105,13 @@ async function check(path: string, ids: string[]) {
   await Promise.all(Array.from({ length: HOSTS_AT_ONCE }, async () => {
     for (let group = queue.shift(); group; group = queue.shift()) {
       for (const source of group) {
-        results[source.id] = await recheck(source);
+        results[source.id] = { ...await recheck(source), fingerprint: reviews[source.id][1] };
         writeFileSync(path, JSON.stringify(results, null, 1) + "\n");
         await new Promise((resolve) => setTimeout(resolve, HOST_PAUSE_MS));
       }
     }
   }));
-  const count = (outcome: Outcome) => Object.values(results).filter((result) => result.outcome === outcome).length;
-  console.log(`match ${count("match")} · changed ${count("changed")} · unread ${count("unread")}`);
+  console.log(OUTCOMES.map((outcome) => `${outcome} ${Object.values(results).filter((result) => result.outcome === outcome).length}`).join(" · "));
 }
 
 if (process.argv[1]?.endsWith("renew-reviews.ts")) {

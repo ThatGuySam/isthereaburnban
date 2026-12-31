@@ -3,7 +3,7 @@ import { expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { SOURCES } from "../src/worker/sources/registry";
 import reviews from "../src/worker/sources/lib/local-reviews.json";
-import { formatReviews, recheck, renew } from "./renew-reviews";
+import { formatReviews, linksDocument, recheck, renew } from "./renew-reviews";
 
 const id = "tn-madison-rule";
 const source = SOURCES.find((entry) => entry.id === id);
@@ -26,6 +26,25 @@ test("only a live document that still matches counts as a match", async () => {
   } finally { fetch.mockRestore(); }
 });
 
+test("an unchanged PDF counts only while its official page still links to it", async () => {
+  const pdf = { sourceUrl: "https://files.example.gov/media/2019/Air%20Rules_2019.pdf", officialUrl: "https://example.gov/rules#air",
+    review: { pinned: "Air rules: pdf SHA-256 0123" }, fetch: async () => ({ rows: [], routes: [{ id: "publisher", status: "ok" }] }) };
+  const fetch = spyOn(globalThis, "fetch");
+  const outcome = async (body, status = 200) => {
+    fetch.mockImplementation(async () => new Response(body, { status }));
+    return (await recheck(pdf)).outcome;
+  };
+  try {
+    expect(await outcome('<a href="//files.example.gov/media/2019/Air Rules_2019.pdf?v=2">Rules</a>')).toBe("match");
+    expect(await outcome('<a href="/media/2022/Air-Rules_2022.pdf">Rules</a> Air Rules_2019.pdf was replaced')).toBe("unlinked");
+    expect(await outcome("Forbidden", 403)).toBe("unread");
+  } finally { fetch.mockRestore(); }
+  const page = (href) => new Response(`<a href="${href}">Form</a>`);
+  const city = "https://example.gov/DocumentCenter/View/8069/Burn-Permit?bidId=";
+  expect(await linksDocument(page("/DocumentCenter/View/8069"), "https://example.gov/permits", city)).toBe(true);
+  expect(await linksDocument(page("/DocumentCenter/View/80"), "https://example.gov/permits", city)).toBe(false);
+});
+
 test("a source that never read its publisher is unread", async () => {
   expect((await recheck({ fetch: async () => ({ rows: [] }) })).outcome).toBe("unread");
 });
@@ -33,8 +52,9 @@ test("a source that never read its publisher is unread", async () => {
 test("renewal moves the date of matches only and never backwards", () => {
   const before = { a: ["2026-11-24T00:00:00.000Z", "f1", "a.html"], b: ["2026-11-24T00:00:00.000Z", "f2", "b.html"],
     c: ["2026-11-24T00:00:00.000Z", "f3", "c.html"], d: ["2027-01-02T00:00:00.000Z", "f4", "d.html"], e: ["2026-11-24T00:00:00.000Z", "f5", "e.html"] };
-  const at = (outcome) => ({ outcome, checkedAt: "2026-12-31T17:20:00.000Z" });
-  expect(renew(before, { a: at("match"), b: at("changed"), c: at("unread"), d: at("match") })).toEqual({
+  const at = (outcome, fingerprint) => ({ outcome, fingerprint, checkedAt: "2026-12-31T17:20:00.000Z" });
+  expect(renew(before, { a: at("match", "f1"), b: at("unlinked", "f2"), c: at("unread", "f3"), d: at("match", "f4"),
+    e: at("match", "edited since") })).toEqual({
     ...before, a: ["2026-12-31T00:00:00.000Z", "f1", "a.html"],
   });
 });
