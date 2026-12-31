@@ -35,6 +35,9 @@ const COUNTIES: Record<string, string[]> = {
   "San Francisco Coastal below 2000 feet": ["San Mateo", "San Francisco", "Marin", "Sonoma"],
 };
 
+// CARB rewords the qualifiers ("ft", "and"). A closure still counts under the basin's plain name.
+const BASIN_NAMES = Object.keys(COUNTIES).map((basin) => [basin.replace(/ (?:\(|above |below ).*$/, ""), basin]);
+
 export function parsePfirs(parts: HtmlParts, now: Date): CountyStatus[] {
   const { date: today } = localClock(now, US_ZONES.Pacific);
   const tomorrow = shiftDay(today, 1);
@@ -60,7 +63,9 @@ export function parsePfirs(parts: HtmlParts, now: Date): CountyStatus[] {
     const { day: decisionDay, from: validFrom, until: validUntil } = window;
     freshTables++;
     for (const [basin, ...cells] of decisions) {
-      if (!Object.hasOwn(COUNTIES, basin)) continue;
+      const exact = Object.hasOwn(COUNTIES, basin);
+      const known = exact ? basin : BASIN_NAMES.find(([name]) => basin === name || basin.startsWith(name + " "))?.[1];
+      if (!known) continue;
       const key = decisionDay + ":" + basin;
       if (seen.has(key)) throw new Error("CARB PFIRS: duplicate basin decision for " + key);
       seen.add(key);
@@ -69,10 +74,10 @@ export function parsePfirs(parts: HtmlParts, now: Date): CountyStatus[] {
       // Keep annotated closures. Only the captured ratings can accompany an opening.
       const decision = /^(no[- ]burn|marginal(?: burn)?)(?:\s*\(|$)/i.exec(value)?.[1].toLowerCase()
         ?? (/^Burn(?:\s*\((?:Good|Fair)\))?$/i.test(value) ? "burn" : null);
-      if (!decision) continue;
+      if (!decision || (decision === "burn" && !exact)) continue;
       const status = decision === "burn" ? "none" : decision.startsWith("marginal") ? "restricted" : "ban";
       const label = decision === "burn" ? "CARB burn day" : status === "ban" ? "CARB no-burn day" : "CARB marginal burn day";
-      for (const name of COUNTIES[basin]) {
+      for (const name of COUNTIES[known]) {
         const county = countyByName("CA", name);
         if (!county) throw new Error(`Unknown California county in mapped CARB basin: ${name}`);
         rows.push({

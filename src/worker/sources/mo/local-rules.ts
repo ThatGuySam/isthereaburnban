@@ -290,7 +290,7 @@ const rules: readonly LocalRule[] = [
       digest: "f3aa825776a23bc210e336c1391323deeeca33ab5ded3601c28f503d858e3a10" },
     label: "Yard-waste and recreational burn permits",
     scopeNote: "Sunrise Beach Fire Protection District",
-    note: "Get a free district permit for covered burns. No permits above 10 mph wind, below 30% humidity or when weather or call volume suspends issuance. Extinguish yard-waste utility burns by dark. Recreational bonfires after sundown require a permit. Open burning is limited to yard waste or untreated wood and lumber. Never leave it unattended. The district advises at least 25 feet from structures and a 4 × 4 foot maximum.",
+    note: "Get a free district permit for covered burns. No permits above 10 mph wind, below 30% humidity or when weather or call volume suspends issuance. Extinguish yard-waste utility burns by dark. Recreational bonfires need a permit, even after sundown. Open burning is limited to yard waste or untreated wood and lumber. Never leave it unattended. The district advises at least 25 feet from structures and a 4 × 4 foot maximum.",
   },
   {
     id: "battlefield", fips: ["29077"], stack: "WordPress / Elementor",

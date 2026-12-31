@@ -26,7 +26,7 @@ export const mendocinoDaily = californiaDailySource({
   async read(input) {
     const { data, html } = mendocinoData.parse(await input.json());
     const allowed = data.type === "Permissive";
-    if (allowed !== (data.BurnStatus === "Permissive Burn")) throw new Error("Mendocino: contradictory burn status");
+    if (allowed && data.BurnStatus !== "Permissive Burn") throw new Error("Mendocino: contradictory burn status");
     const note = data.BurnMsg.replace(/\s+/g, " ");
     if (allowed) {
       // The response also carries the dated widget the public sees. Do not
@@ -47,7 +47,8 @@ export const mendocinoDaily = californiaDailySource({
       date: data.effective_date, county: "Mendocino", scopeNote: "Open burning covered by the Mendocino air district",
       status: allowed ? "restricted" : "ban", ...(allowed && { openToday: true as const }),
       label: allowed ? "Open burning allowed with permits and limits" : "Mendocino air district no-burn day",
-      note,
+      note: allowed || data.BurnStatus !== "Permissive Burn" ? note
+        : "The district lists a no-burn day, but its status text conflicts. Do not burn before checking with the district.",
     }];
   },
 });

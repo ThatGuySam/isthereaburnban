@@ -42,7 +42,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a8229213967b604c6ccb7a7ca6eeb6eca92fcc07b43bc0816453fc3f6ea7d081" },
     scopeNote: "City of Ortonville",
     label: "City permit required for covered open burning",
-    note: "Ortonville requires permits for covered open burns and issues them only for listed purposes. Before starting, confirm there is no burn ban or air quality alert. Stay until the fire is out. The recreational exception requires a compliant site no more than 3 feet across, at least 25 feet from structures. Limit the fire to 3 feet high, use dry clean wood and have an adult attend. Only one recreational fire per property at a time.",
+    note: "Do not burn leaves or grass clippings. Other covered open burns need a permit, issued only for listed purposes. Before starting, confirm there is no burn ban or air quality alert. Stay until the fire is out. The recreational exception requires a compliant site no more than 3 feet across, at least 25 feet from structures. Limit the fire to 3 feet high, use dry clean wood and have an adult attend. Only one recreational fire per property at a time.",
   },
   {
     id: "blue-earth", areas: ["Blue Earth"], scope: "part", stack: "CivicPlus / HTML",
@@ -321,7 +321,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "Outside cities, no open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
+    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",
@@ -435,7 +435,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5e217f4d31f99cbcda335edbb435af1cf542bb8bdefff34c4ff0872f4dd5763b" },
     scopeNote: "Burns covered by the White Earth Conservation Code within the reservation",
     label: "White Earth burn permit and advance notice",
-    note: "Check jurisdiction and orders with White Earth Natural Resources. For covered burns get written permission, keep the permit with you and stay until the fire is out. Give local authorities and White Earth Natural Resources the time and place in advance. No permitted burning during declared air pollution alerts, warnings, emergencies or significant harm episodes. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied structure. Notify any airport or landing strip within 500 feet before burning. Check snow, campfire and ceremonial exceptions separately.",
+    note: "Check jurisdiction and orders with White Earth Natural Resources. For covered burns get written permission, burn only 6 p.m. to 8 a.m., keep the permit with you and stay until the fire is out. Give local authorities and White Earth Natural Resources the time and place in advance. No permitted burning during declared air pollution alerts, warnings, emergencies or significant harm episodes. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied structure. Notify any airport or landing strip within 500 feet before burning. Check snow, campfire and ceremonial exceptions separately.",
   },
   {
     id: "wilkin", areas: ["Wilkin"], scope: "county", stack: "Catalis GovOffice / HTML",

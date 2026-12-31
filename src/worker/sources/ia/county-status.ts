@@ -120,7 +120,7 @@ export const decatur = countyBulletin({
     if (requested && lifted && requested < lifted && lifted <= now.toISOString()) {
       return noOrder();
     }
-    const issue = /^CLICK HERE\s*to view proclamation\s+(?:EFFECTIVE|IN EFFECT):\s*(.+?)\s+(?:FOR )?ALL OF DECATUR COUNTY\.?$/i.exec(text);
+    const issue = /^CLICK HERE\s*to view proclamation\s+(?:EFFECTIVE|IN EFFECT):\s*(.+?)\s+(?:FOR )?ALL OF DECATUR COUNTY\.?$/i.exec(section[0].text);
     const at = issue && parseLocalDateTime(issue[1], ZONE);
     if (at && at <= now.toISOString()) return {
       status: "ban", label: "Countywide burn ban in effect", since: localClock(new Date(at), ZONE).date,
@@ -140,14 +140,16 @@ export const mills = countyBulletin({
     const alerts = await civicPlusActiveAlerts(input, millsAlertCenter);
     const notices = alerts.filter(({ title, text }) => /\b(?:burn(?:ing|s)?|fire (?:ban|restrictions?)|open fires?)\b/i.test(title + " " + text));
     const unknown = unconfirmed("Check the Mills County Alert Center for the county's latest order or lift.");
-    if (notices.length !== 1) return unknown;
-    const { title, text, url, published } = notices[0];
+    // Any other fire notice blocks a lift. None of them can hide a ban.
+    const orders = notices.filter(({ title }) => /\bburn(?:ing)?\s+ban\b/i.test(title));
+    if (orders.length !== 1) return unknown;
+    const { title, text, url, published } = orders[0];
     const posted = published && parseLocalDateTime(published, ZONE);
     if (!posted || posted > now.toISOString()) return unknown;
     const heading = title.replace(/^\*+|\*+$/g, "").trim();
     const lift = /^Mills County has lifted the Open Burning Ban effective (.+?)\.?$/i.exec(text);
     const lifted = lift && parseUsDate(lift[1]);
-    if (heading === "Burn Ban Lifted" && lifted && lifted <= localClock(new Date(posted), ZONE).date) {
+    if (heading === "Burn Ban Lifted" && notices.length === 1 && lifted && lifted <= localClock(new Date(posted), ZONE).date) {
       return { ...noOrder(), officialUrl: url, sourceUpdated: posted };
     }
     const issue = /^(?:An )?open burning ban is in effect for all of Mills County effective (.+?)\.?$/i.exec(text);

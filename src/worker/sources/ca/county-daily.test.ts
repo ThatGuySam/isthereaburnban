@@ -64,11 +64,20 @@ test("Placer checks zone boundaries and both dates before publishing hours", asy
     Object.assign(data.features[0].attributes, values);
     return JSON.stringify(data);
   };
-  await expect(placer.parse(now, change({ areaDescription: "North Shore except for a closed district" }))).rejects.toThrow();
+  // The changed zone loses its opening. Every closure on the map stays.
+  const north = "North Shore of Lake Tahoe in Placer County";
+  const closures = (await placer.parse()).filter(row => row.status === "ban");
   const earlier = Date.parse("2026-11-24T08:00:00Z");
-  await expect(placer.parse(now, change({ statusDateTomorrow: earlier }))).rejects.toThrow();
-  await expect(placer.parse(now, change({ statusDateToday: earlier }))).rejects.toThrow();
-  await expect(placer.parse(now, change({ statusDateToday: earlier, statusDateTomorrow: null, burnStatusTomorrow: "" }))).rejects.toThrow();
+  for (const values of [
+    { areaDescription: "North Shore except for a closed district" },
+    { statusDateTomorrow: earlier },
+    { statusDateToday: earlier },
+    { statusDateToday: earlier, statusDateTomorrow: null, burnStatusTomorrow: "" },
+  ]) {
+    const rows = await placer.parse(now, change(values));
+    expect(rows.some(row => row.scopeNote.startsWith(north) && row.status !== "ban")).toBe(false);
+    for (const row of closures.filter(row => !row.scopeNote.startsWith(north))) expect(rows).toContainEqual(row);
+  }
   expect(new URL(placer.source.sourceUrl).searchParams.get("outFields").split(",")).toContain("areaDescription");
   const next = await placer.parse(new Date("2026-11-26T12:00Z"));
   expect(next.map(({ status }) => status)).toEqual(Array(6).fill("ban"));
@@ -138,7 +147,6 @@ test("Mendocino never publishes an opening against the dated public display or a
       doc.data.BurnMsg = doc.data.BurnMsg.replace("3 p.m.", "7 a.m.");
       doc.html = doc.html.replace("3 p.m.", "7 a.m.");
     },
-    doc => { doc.data.type = "NoBurn"; },
   ]) await expect(parse(change)).rejects.toThrow();
   await expect(mendo.parse(new Date("2026-11-26T08:00Z"))).rejects.toThrow("no current dated");
   const shorter = await parse(doc => {
@@ -152,6 +160,8 @@ test("Mendocino never publishes an opening against the dated public display or a
   });
   expect(closed[0].status).toBe("ban");
   expect(closed[0].openToday).toBeUndefined();
+  const conflict = await parse(doc => { doc.data.type = "NoBurn"; });
+  expect(conflict).toMatchObject([{ status: "ban", note: expect.stringContaining("Do not burn") }]);
 });
 
 test("Butte never publishes a permissive day over a suspension or under the wrong activity", async () => {
@@ -166,6 +176,12 @@ test("Butte never publishes a permissive day over a suspension or under the wron
     expect(changed).not.toBe(butte.raw);
     await expect(butte.parse(now, changed)).rejects.toThrow("Butte");
   }
+  // December 30 wording from the live page.
+  const reworded = butte.raw.replace(/Permissive burn day[^<]+/, "Permissive burn day where burning is allowed. Don't burn if it is unsafe. Note: burn permits are required in Paradise, Oroville, Biggs and Gridley. Burn hours are 8:45am - 1 hr before sunset.")
+    .replace(/Agricultural burn day with[^<]+/i, "Agricultural burn day with valid District permit and CAL FIRE permit (if required by fire dept). Refer to the permit for addt'l requirements. Call 530-332-9406 to report or to request authorization.");
+  expect((await butte.parse(now, reworded)).slice(0, 2)).toMatchObject([{ openToday: true }, { openToday: true }]);
+  const agClosed = butte.raw.replace(/Permissive burn day[^<]+/, "See the new notice.").replace(/Agricultural burn day with[^<]+/i, "Agricultural No-Burn Day");
+  expect((await butte.parse(now, agClosed)).some(row => row.status === "ban")).toBe(true);
   const alternate = await butte.parse(now, butte.raw.replace("8:45 AM", "9:30 AM"));
   expect(alternate[0].note).toContain("9:30 AM");
   const noBurn = butte.raw.replaceAll(/Permissive burn day[^<]+/g, "Residential No-Burn Day").replace("lifted on Sunday", "reinstated on Sunday");
@@ -372,9 +388,14 @@ test("San Bernardino withholds openings after a changed proclamation or permit w
     change(notice, "IMPORTANT NOTICE: Open Burning Suspended"),
     change("Revocation-of-the-Suspension", "New-Suspension"),
     change("</a></p>", "</a></p><p>Open burning suspended in all divisions.</p>"),
+    change('<p class="wp-block-paragraph"><a', '<p>All open burning is suspended.</p><p class="wp-block-paragraph"><a'),
     change("Please use our", "All permits are suspended. Please use our"),
     change("<table ", "<p>No burning in Division 1.</p><table "),
   ]) await expect(countyFire.parse(now, changed)).rejects.toThrow();
+  const breadcrumb = change('<p class="wp-block-paragraph"><a', '<p>Home ></p><p class="wp-block-paragraph"><a');
+  expect(await countyFire.parse(now, breadcrumb)).toHaveLength(5);
+  const partly = change(notice, "IMPORTANT NOTICE: Burn Proclamation (Dec 30, 2026)").replace("Burning Allowed", "Burning Suspended");
+  expect((await countyFire.parse(now, partly)).map(({ status }) => status)).toEqual(["ban"]);
   const closed = change(notice, "IMPORTANT NOTICE: Open Burning Suspended").replaceAll("Burning Allowed", "Burning Suspended");
   expect((await countyFire.parse(now, closed)).map(({ status }) => status)).toEqual(Array(5).fill("ban"));
   await expect(countyFire.parse(now, "<h1>Open Burning Status</h1>")).rejects.toThrow();

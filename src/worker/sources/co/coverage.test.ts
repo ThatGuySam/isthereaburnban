@@ -125,11 +125,13 @@ test("Arapahoe rejects a competing burn status table", async () => {
   expect(() => parseArapahoeFire(parts, now)).toThrow();
 });
 
-test("Estes rejects a second district decision even if the first matches the signed edition", async () => {
+test("Estes keeps an active stage beside a second district line and rejects a lift beside one", async () => {
   const changed = estes.replace("Restrictions</strong></p>",
     "Restrictions</strong></p><p>ESTES VALLEY FIRE PROTECTION DISTRICT: Stage 2 Restrictions</p>");
-  const parts = await extractHtml(changed);
-  expect(() => parseEstesFire(parts, now)).toThrow();
+  expect(changed).not.toBe(estes);
+  expect(parseEstesFire(await extractHtml(changed), now)[0].status).toBe("restricted");
+  const lifted = await extractHtml(changed.replace(/Stage 1\s+Restrictions/, "No Restrictions"));
+  expect(() => parseEstesFire(lifted, now)).toThrow("unrecognized");
 });
 
 test("Larimer rejects a new prohibition below the old county overview", () => {
@@ -147,10 +149,16 @@ test("Douglas and El Paso require the current county block and reject misleading
     .rejects.toThrow("scope");
   const stage = JSON.parse(douglas.replace("STAGE 1 FIRE RESTRICTIONS HAVE BEEN LIFTED", "STAGE 2 FIRE RESTRICTIONS ARE IN EFFECT"));
   expect((await parseDouglasFire(stage, now))[0]).toMatchObject({ status: "ban", scope: "part" });
+  const note = html => html.replace("These are the two stages", "Read the full order. These are the two stages");
+  expect((await parseDouglasFire(JSON.parse(note(JSON.stringify(stage))), now))[0].status).toBe("ban");
+  await expect(parseDouglasFire(JSON.parse(note(douglas)), now)).rejects.toThrow("unrecognized restriction");
   await expect(parseElPasoFire(JSON.parse(elPaso.replace("Current Fire Restrictions", "Fire Restrictions Guide")), now))
     .rejects.toThrow("status heading");
   const active = JSON.parse(elPaso.replace("<p>There are no fire restrictions at this time.​</p>", "<p>Stage I Fire Restrictions are in effect.</p>"));
   expect((await parseElPasoFire(active, now))[0]).toMatchObject({ status: "restricted", scope: "part" });
+  // An added line cannot cancel an active stage.
+  const added = JSON.parse(elPaso.replace("<p>There are no fire restrictions at this time.​</p>", "<p>Stage II Fire Restrictions in effect.</p><p>Effective at noon.</p>"));
+  expect((await parseElPasoFire(added, now))[0].status).toBe("ban");
 });
 
 test("Boulder distinguishes a seasonal lift from four whole-day weather prohibitions", async () => {

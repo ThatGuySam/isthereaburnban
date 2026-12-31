@@ -103,3 +103,14 @@ test("PFIRS rejects dates outside its publication window and challenge-shaped HT
   expect(() => parsePfirs(parts, new Date("2026-11-26T10:00Z"))).toThrow("no current 24-hour decision tables");
   expect(() => parsePfirs(parseHtml("<h1>Access Denied</h1>"), at)).toThrow("no current 24-hour decision tables");
 });
+
+test("PFIRS keeps a closure when CARB rewords a basin and withholds an opening there", () => {
+  const parse = (html) => parsePfirs(parseHtml(html), at);
+  const reworded = fixture.replaceAll("Mountain Counties South<br />(Amador, Calaveras, Tuolumne, Mariposa)", "Mountain Counties South");
+  expect(reworded === fixture).toBe(false);
+  const amador = (rows) => rows.filter((row) => row.fips === "06005");
+  expect(amador(parse(reworded))).toEqual([]);
+  const closed = reworded.replace(/(<td>Mountain Counties South<\/td>\s*<td class=")[a-z]+(">)(?:(?!<\/td>).)+/s, "$1noburn$2No Burn");
+  expect(closed === reworded).toBe(false);
+  expect(amador(parse(closed))).toMatchObject([{ status: "ban" }]);
+});

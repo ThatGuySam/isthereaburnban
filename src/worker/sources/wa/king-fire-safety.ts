@@ -22,11 +22,11 @@ export function parseKingFireSafety({ blocks }: HtmlParts, now: Date): CountySta
   }
   const [first, warning, ...rest] = blockAfterHeading(blocks, heading);
   const clear = first?.tag === "p" && first.text === "No Fire Safety Burn Ban" &&
-    warning?.tag === "p" && warning.text === "Some restrictions still apply" && !rest.length;
+    warning?.tag === "p" && warning.text === "Some restrictions still apply" &&
+    // Links to related documents follow. A new order would name a ban, a stage or a prohibition.
+    !rest.some(({ text }) => /\b(?:bans?|banned|stage|prohibit\w*|not allowed|no (?:outdoor|open|recreational)|no (?:burn\w*|fires?))\b/i.test(text));
   const stage = first?.tag === "p" && /^Stage (1|2) Fire Safety Burn Ban$/i.exec(first.text)?.[1];
-  if ((!clear && !stage) || [warning, ...rest].some(block => /^(?:No|Stage \d+) Fire Safety Burn Ban/i.test(block?.text ?? ""))) {
-    throw new Error("King County: unrecognized or conflicting fire safety status");
-  }
+  if (!clear && !stage) throw new Error("King County: unrecognized fire safety status");
 
   const county = countyByName("WA", "King");
   if (!county) throw new Error("King County is missing from the county list");

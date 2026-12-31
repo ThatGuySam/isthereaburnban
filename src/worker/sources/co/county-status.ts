@@ -63,7 +63,8 @@ export async function parseDouglasFire(data: unknown, now: Date): Promise<County
     throw new Error("Douglas County: missing or future status date");
   }
   const decision = status?.tag === "h2" && /^Stage ([12]) Fire Restrictions (Have Been Lifted|Are in Effect) for Unincorporated Douglas County, Colorado\.? (This includes Larkspur and Castle Pines\.)$/i.exec(status.text);
-  if (!decision || guide?.tag !== "h2" || !/^These are the two stages of fire restrictions\s*:$/i.test(guide.text)) {
+  // An added sentence can qualify a lift. It cannot cancel an active stage.
+  if (!decision || (/lifted/i.test(decision[2]) && (guide?.tag !== "h2" || !/^These are the two stages of fire restrictions\s*:$/i.test(guide.text)))) {
     throw new Error("Douglas County: unrecognized restriction status or scope");
   }
   const [, stage, change] = decision;
@@ -92,8 +93,8 @@ export async function parseElPasoFire(data: unknown, now: Date): Promise<CountyS
     ? /^Stage (I{1,2}|[12]) Fire Restrictions(?: (?:are )?in effect)?\.?$/i.exec(current.text)?.[1]
     : undefined;
   // The page repeats its negative in a banner above the current decision.
-  if ((!clear && !stage) || (clear && !blocks.some(({ tag, text }) => tag === "h3" && text === current.text)) ||
-      guides.some(({ tag, text }) => tag !== "li" || !/^(?:Full Text of Ordinance #22-001|Stage II? (?:Infographic|Text Version))$/.test(text))) {
+  if ((!clear && !stage) || (clear && (!blocks.some(({ tag, text }) => tag === "h3" && text === current.text) ||
+      guides.some(({ tag, text }) => tag !== "li" || !/^(?:Full Text of Ordinance #22-001|Stage II? (?:Infographic|Text Version))$/.test(text))))) {
     throw new Error("El Paso County: unrecognized current fire restrictions");
   }
   const stageTwo = stage === "2" || stage?.toUpperCase() === "II";
@@ -114,15 +115,18 @@ export function parseBoulderFire({ blocks }: HtmlParts, now: Date): CountyStatus
   }
   const section = blockAfterHeading(blocks, heading);
   const [current] = section;
-  if (!section[1]?.text.startsWith("Seasonal Fire Restrictions are put in place when ") ||
-      !section[2]?.text.startsWith("When a fire ban is active, ") ||
-      section[3]?.tag !== "h2" || !/^Fire Restrictions in Boulder County$/i.test(section[3].text)) {
+  const areas = section.findIndex(({ tag, text }) => tag === "h2" && /^Fire Restrictions in Boulder County$/i.test(text));
+  if (areas < 0) {
     throw new Error("Boulder County: missing county restrictions section");
   }
   const clear = current?.tag === "p" && /^There are currently no fire restrictions in place in unincorporated Boulder County\.$/i.test(current.text);
   const stage = current?.tag === "p" && /^Stage ([12]) fire restrictions are (?:currently )?in (?:effect|place) (?:throughout|in all of) unincorporated Boulder County\.$/i.exec(current.text)?.[1];
   if (!clear && !stage) throw new Error("Boulder County: unrecognized status or geographic split");
   if (clear) {
+    if (areas !== 3 || !section[1].text.startsWith("Seasonal Fire Restrictions are put in place when ") ||
+        !section[2].text.startsWith("When a fire ban is active, ")) {
+      throw new Error("Boulder County: missing county restrictions section");
+    }
     const weather = blockAfterHeading(section, "When is Open Burning Not Allowed?", { requireUnique: true });
     const alerts = ["Red Flag Warning", "High Wind Warning", "High Wind Watch", "Fire Weather Watch"];
     if (weather.length !== 6 ||
@@ -152,11 +156,11 @@ export function parseArapahoeFire({ blocks, tables }: HtmlParts, now: Date): Cou
   // adjoining table inherits that decision as its heading.
   const statusTables = tables.filter(({ heading }) => heading === title ||
     /^(?:No Burn Ban|Stage \d+ (?:Burn Ban|Fire Restrictions)) Effective /i.test(heading));
-  const statusRows = statusTables.length === 1 && statusTables[0].heading === title ? statusTables[0].rows : undefined;
+  const statusRows = statusTables[0]?.heading === title ? statusTables[0].rows : undefined;
   const status = statusRows?.length === 1 && statusRows[0].length === 1 &&
     /^(No Burn Ban|Stage ([12]) (?:Burn Ban|Fire Restrictions)) Effective (.+)$/i.exec(statusRows[0][0]);
   const effective = status && parseUsDate(status[3]);
-  if (!status || !effective || effective > localClock(now, US_ZONES.Mountain).date) {
+  if (!status || (!status[2] && statusTables.length !== 1) || !effective || effective > localClock(now, US_ZONES.Mountain).date) {
     throw new Error("Arapahoe County: unrecognized burn status or effective date");
   }
   const stage = status[2];
@@ -180,7 +184,7 @@ export function parseEstesFire({ blocks, links }: HtmlParts, now: Date): CountyS
   const updated = date && parseUsDate(date[1]);
   if (!updated || updated > localClock(now, US_ZONES.Mountain).date) throw new Error("Estes Valley: invalid update date");
   const status = current?.tag === "p" && /^Estes Valley Fire Protection District: (Stage ([12]) Restrictions|No (?:Current )?Restrictions)$/i.exec(current.text);
-  if (!status || blocks.filter(({ text }) => /^Estes Valley Fire Protection District:/i.test(text)).length !== 1) {
+  if (!status || (!status[2] && blocks.filter(({ text }) => /^Estes Valley Fire Protection District:/i.test(text)).length !== 1)) {
     throw new Error("Estes Valley: unrecognized current district restrictions");
   }
   const stage = status[2];

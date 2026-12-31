@@ -60,6 +60,9 @@ test("Decatur requires a countywide issuance or an explicit lift with valid chro
   const issued = html.replace(/REQUESTED:.*?LIFTED: 3\/3\/2026(?:&nbsp;|\s)*2PM/s,
     "EFFECTIVE: 3/3/2026 2PM FOR ALL OF DECATUR COUNTY");
   expect((await decatur.parse(issued, now))[0]).toMatchObject({ status: "ban", since: "2026-03-03" });
+  const added = issued.replace("DECATUR COUNTY</p>", "DECATUR COUNTY</p><p>Contact your local fire chief.</p>");
+  expect(added).not.toBe(issued);
+  expect((await decatur.parse(added, now))[0].status).toBe("ban");
 });
 
 test("CivicEngage reads the displayed posting time and archives leave Mills unconfirmed", async () => {
@@ -102,6 +105,14 @@ for (const [bulletin, changed] of competing) {
     expect(statusFor(snapshot, rows[0].fips, +now).status).toBe("unknown");
   });
 }
+
+test("a second fire alert cannot hide an active Mills County ban", async () => {
+  const active = evidence.get(mills).replace("***Burn Ban Lifted***", "Burn Ban")
+    .replace(/Mills County has lifted the Open Burning Ban effective [^<]+/, "Open burning ban is in effect for all of Mills County effective April 2, 2026 3 PM.")
+    .replace("</ol>", `<li><div class="alert on"><span class="date">April 3, 2026 3:37 PM</span>
+      <h3><a href="/AlertCenter.aspx?AID=Red-Flag-50">Red Flag Warning</a></h3><p>Do not burn.</p></div></li></ol>`);
+  expect((await mills.parse(active, now))[0].status).toBe("ban");
+});
 
 test("missing or stale Iowa bulletins cannot supply countywide all-clears", async () => {
   for (const [bulletin, html] of evidence) {

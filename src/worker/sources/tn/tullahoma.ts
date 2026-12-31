@@ -59,8 +59,8 @@ export async function parseTullahomaPermitPage(input: Response | string): Promis
   await response.body?.pipeTo(new WritableStream({ write() {} }));
   const overview = cleanText(decodeEntities(text));
   if (panels !== 1 || completePanels !== 1 || !overview.includes(PAGE_RULE) ||
-      !PERMIT_CONDITIONS.every((phrase) => overview.includes(phrase)) ||
-      frames.length > 1 || (frames.length && frames[0] !== FORM)) {
+      frames.length > 1 || (frames.length &&
+        (frames[0] !== FORM || !PERMIT_CONDITIONS.every((phrase) => overview.includes(phrase))))) {
     throw new Error("Tullahoma: unrecognized permit page or embedded form");
   }
   return frames.length ? "embed" : "closed";

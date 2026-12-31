@@ -27,16 +27,21 @@ export async function parseSanBernardinoFire(input: Response, now: Date): Promis
   }
   // A new suspension can appear above an unchanged table. The saved page
   // identifies the proclamation by both its text and its attachment.
-  if (divisions.some(([, code]) => code === "Burning Allowed")) {
+  let problem: unknown;
+  if (divisions.some(([, code]) => code === "Burning Allowed")) try {
     requirePublishedOrderLink(links, sanBernardinoPage, proclamation, proclamationUrl);
-    const [notice, policy, firstDivision] = blockAfterHeading(blocks, "Open Burning Status", { requireUnique: true });
-    if (notice?.text !== proclamation || !policy?.text.startsWith(permitRequirement + " Please use our online burn permit to obtain a permit.") ||
-        /\b(?:suspend\w*|prohibit\w*|ban|closed|no burning)\b/i.test(policy.text) ||
+    // The live page puts its breadcrumb between the heading and the notice.
+    const section = blockAfterHeading(blocks, "Open Burning Status", { requireUnique: true });
+    const at = section.findIndex(({ text }) => text === proclamation);
+    const [policy, firstDivision] = section.slice(at + 1);
+    const closure = /\b(?:suspend\w*|prohibit\w*|ban|closed|no burning)\b/i;
+    if (at < 0 || section.slice(0, at).some(({ text }) => closure.test(text)) || !policy?.text.startsWith(permitRequirement + " Please use our online burn permit to obtain a permit.") ||
+        closure.test(policy.text) ||
         !firstDivision || divisions[0][0] !== `Division 1: ${firstDivision.text}`) {
       throw new Error("San Bernardino Fire: changed burn proclamation or permit policy");
     }
-  }
-  return divisions.map(([place, code, ...rest], index) => {
+  } catch (error) { problem = error; }
+  const rows = divisions.map(([place, code, ...rest], index) => {
     if (!place.startsWith(`Division ${index + 1}: `) || rest.length || place.length > 350) {
       throw new Error("San Bernardino Fire: unexpected division");
     }
@@ -51,8 +56,12 @@ export async function parseSanBernardinoFire(input: Response, now: Date): Promis
         : "The district lists burning as allowed with an open fire permit for residential or agricultural vegetation. Confirm the air district decision and report your intent to burn to County Fire.",
       sourceId: meta.id, sourceName: meta.sourceName, sourceUrl: meta.sourceUrl, officialUrl: meta.officialUrl,
       checked: now.toISOString(), sourceUpdated: null, since: null, expires: null,
-    };
+    } satisfies CountyStatus;
   });
+  // A changed notice withholds the openings and keeps any suspended division.
+  const closures = rows.filter(({ status }) => status === "ban");
+  if (problem && !closures.length) throw problem;
+  return problem ? closures : rows;
 }
 
 export const sanBernardinoFire: ActiveSource = {

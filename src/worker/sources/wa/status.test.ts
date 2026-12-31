@@ -129,9 +129,12 @@ test("King requires one decision and the restriction warning before reporting a 
     king.replace("Some restrictions still apply", "Stage 2 Fire Safety Burn Ban"),
     king.replace("Some restrictions still apply", ""),
     king + "<p>No outdoor fires until further notice.</p>",
-    king.replace("No Fire Safety", "Stage 1 Fire Safety") + "<p>Stage 2 Fire Safety Burn Ban</p>",
   ]) await expect(parseKing(changed)).rejects.toThrow("unrecognized");
   expect((await parseKing())[0].note).toContain("Standing outdoor burning rules still apply");
+  // The live page lists related documents below the status.
+  const links = "<p>Related documents:</p><p>Fire hazards – vegetation or exterior property areas</p>";
+  expect((await parseKing(king + links))[0].status).toBe("unknown");
+  expect((await parseKing(king.replace("No Fire Safety", "Stage 2 Fire Safety") + links))[0].status).toBe("ban");
 });
 
 test("King only reads the current fire-safety block and distinguishes the two stages", async () => {

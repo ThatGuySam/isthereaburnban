@@ -130,8 +130,8 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://miner.sdcounty.gov/firedanger/",
     label: "Notify dispatch before covered open burning",
     note: "Notify Miner County Dispatch before any covered burn and supervise it continuously. Outside municipalities, no open fires or burn barrels during a National Weather Service Red Flag Warning for Miner County or a Very High or Extreme grassland fire danger rating. The open-fire exception for designated areas in permitted campgrounds can be suspended. Check county resolutions and today’s rating.",
-    review: { kind: "html", selector: ".homeContent", spaceBlocks: true, skipScripts: true, links: true,
-      digest: "5f1dde6dbfca3f3d6cc876ce4176d9c553e9b8dc724aebe2098abc783b5bd45d" },
+    review: { kind: "html", selector: ".homeContent > p", startsWith: "C. During a time when open burn is permitted",
+      digest: "bc7d664ae4abf9088d2fc53c72f7710f1da16ead8d8adacfdcd3216d81b207d4" },
   },
   {
     id: "mobridge-controlled-burn", counties: ["Walworth"], scopeNote: "City of Mobridge in Walworth County",

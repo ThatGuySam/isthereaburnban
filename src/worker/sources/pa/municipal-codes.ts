@@ -99,7 +99,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "30183329", sections: ["30183292", "30183302", "30183327"],
     digest: "2ea383666f846c0dafc5442d88e87e8029d44f854519fdd56831968e0a4890ca",
     label: "Burn permit required for covered vegetation and outdoor fireplaces",
-    note: "Tamaqua requires a one-time permit for covered vegetation burning. Burn vegetation only from dawn to dusk, at least 50 feet from buildings on other properties. An adult must stay until the fire is cold. Outdoor fireplaces need permits. Qualifying contained campfires are permit-exempt and have separate rules. A moratorium can suspend issued permits.",
+    note: "Tamaqua requires a one-time permit for covered vegetation burning. Burn vegetation only from dawn to dusk, at least 50 feet from neighbors’ buildings and any combustibles. An adult must stay until the fire is cold. Outdoor fireplaces need permits. Qualifying contained campfires are permit-exempt and have separate rules. A moratorium can suspend issued permits.",
   },
   {
     id: "selinsgrove-burning", county: "Snyder", publisher: "Selinsgrove Borough",

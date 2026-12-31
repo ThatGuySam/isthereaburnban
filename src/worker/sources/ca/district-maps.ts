@@ -62,17 +62,21 @@ export const placerBurnMap = californiaDailySource({
       if (placerCities.has(name)) return [];
       const area = placerAreas.get(name);
       if (!area) throw new Error(`Placer: unknown burn area ${name}`);
-      if (record.areaDescription !== area.description) throw new Error(`Placer: changed burn area description for ${name}`);
+      let problem = record.areaDescription === area.description ? undefined : `Placer: changed burn area description for ${name}`;
       const today = placerDecision(record.statusDateToday, record.burnStatusToday, area.scope);
       const days = [today];
       // A saved forecast can become today's decision before the layer rolls over.
       if (record.statusDateTomorrow !== null || record.burnStatusTomorrow) {
         const tomorrow = placerDecision(record.statusDateTomorrow, record.burnStatusTomorrow, area.scope);
-        if (tomorrow.date !== shiftDay(today.date, 1)) throw new Error("Placer: nonconsecutive burn dates");
+        if (tomorrow.date !== shiftDay(today.date, 1)) problem ??= "Placer: nonconsecutive burn dates";
         days.push(tomorrow);
       }
-      if (!days.some(({ date }) => date === current)) throw new Error(`Placer: no current dated decisions for ${name}`);
-      return days;
+      const base = { county: "Placer", scopeNote: today.scopeNote };
+      if (!days.some(({ date }) => date === current)) {
+        days.push({ ...base, date: current, status: "unreadable", reason: `Placer: no current dated decisions for ${name}` });
+      }
+      // Closures stay. A mismatch withholds only this area's openings.
+      return problem ? days.map((day): DailyDecision => day.status === "ban" ? day : { ...base, date: day.date, status: "unreadable", reason: problem }) : days;
     });
   },
 });

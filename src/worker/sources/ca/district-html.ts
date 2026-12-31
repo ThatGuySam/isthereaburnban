@@ -7,6 +7,7 @@ type DailyBase = Pick<DailyDecision, "date" | "county" | "scopeNote">;
 
 const allowed = (base: DailyBase): DailyDecision => ({ ...base, status: "allowed" });
 const pending = (base: DailyBase): DailyDecision => ({ ...base, status: "pending" });
+const unreadable = (base: DailyBase, reason: string): DailyDecision => ({ ...base, status: "unreadable", reason });
 const noBurn = (base: DailyBase, label: string, note: string): DailyDecision => ({ ...base, status: "ban", label, note });
 const openWithLimits = (base: DailyBase, label: string, note: string): DailyDecision => ({ ...base, status: "restricted", openToday: true, label, note });
 
@@ -256,8 +257,10 @@ export const featherRiverBurnDay = californiaDailySource({
 });
 
 const buttePage = "https://www.bcaqmd.org/open-burning";
-const butteResidential = /^Permissive burn day where burning is allowed\. Note the burn permits are required in Paradise, Oroville, Biggs and Gridley\. Burn hours are (?:0?[1-9]|1[0-2]):[0-5]\d\s*AM - 1 hour before sunset unless otherwise stated in the fire agency burn permit\.$/i;
-const butteAgricultural = /^Agricultural burn day with valid district permit and CAL Fire burn permit \(if required\)\. Refer to your burn permit for additional requirements\.(?: Call \(\d{3}\) \d{3}-\d{4} for recorded information about burn status\.)?$/i;
+// The district rewords these notes often, and the page shows them in full. Reject only words that take the opening back.
+const butteResidential = /^Permissive burn day where burning is allowed\..*\bBurn hours are (?:0?[1-9]|1[0-2]):[0-5]\d\s*AM\s*(?:-|–|to)\s*1 (?:hour|hr) before sunset\b/i;
+const butteAgricultural = /^Agricultural burn day with valid district permit\b/i;
+const butteClosure = /\b(?:suspend\w*|prohibit\w*|banned|bans?|closed|cancel\w*|not allowed|no burn\w*)\b/i;
 
 export const butteBurnDay = californiaDailySource({
   publisher: {
@@ -287,12 +290,12 @@ export const butteBurnDay = californiaDailySource({
         if (/^No forecast\b/i.test(decision)) decisions.push(pending(base));
         else if (/^(?:Residential |Agricultural )?No[- ]Burn Day\b/i.test(decision)) {
           decisions.push(noBurn(base, `${activity} no-burn day`, decision));
-        } else if (activity === "Residential Burning" && !conflicts.length && butteResidential.test(decision)) {
+        } else if (activity === "Residential Burning" && !conflicts.length && butteResidential.test(decision) && !butteClosure.test(decision)) {
           decisions.push(openWithLimits(base, "Residential burning limited to approved hours", decision));
-        } else if (activity === "Agricultural Burning" && butteAgricultural.test(decision) &&
+        } else if (activity === "Agricultural Burning" && butteAgricultural.test(decision) && !butteClosure.test(decision) &&
             conflicts.every(({ text }) => /burn ban for backyard, residential burning/i.test(text))) {
           decisions.push(openWithLimits(base, "Agricultural burning requires a district permit", decision));
-        } else throw new Error("Butte: unrecognized daily decision");
+        } else decisions.push(unreadable(base, "Butte: unrecognized daily decision"));
       }
     }
     return decisions;
@@ -357,8 +360,10 @@ export const tehamaBurnDay = californiaDailySource({
       ? noBurn(homes, "Residential no-burn day", homesText)
       : redBluff && /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i.test(homesText) && homesHours
         ? openWithLimits(homes, "Residential burning limited to approved hours", homesHours) : undefined;
-    if (!farmDecision || !homesDecision) throw new Error("Tehama: unrecognized daily decision");
-    const decisions = [farmDecision, homesDecision];
+    // The standing Red Bluff ban below must not hide a reading that needs repair.
+    const problem = "Tehama: unrecognized daily decision";
+    if ((!farmDecision && homesDecision?.status !== "ban") || (!homesDecision && farmDecision?.status !== "ban")) throw new Error(problem);
+    const decisions = [farmDecision ?? unreadable(farm, problem), homesDecision ?? unreadable(homes, problem)];
     if (redBluff) {
       decisions.push(noBurn({ date, county: "Tehama", scopeNote: "Red Bluff city limits" },
         "Residential burning is banned in Red Bluff", cityBan));

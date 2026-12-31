@@ -307,7 +307,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "eCode360 / HTML", sourceName: "Village of Newberry",
     sourceUrl: "https://ecode360.com/40698414",
     label: "Yard-waste and refuse burning prohibited",
-    note: "Newberry prohibits open burning of yard waste and refuse. For campfires, use only natural wood or charcoal in a commercially designed outdoor fireplace with a fully enclosing screen. Stay at least 15 feet from your structures, 25 feet from neighbors’ structures and 50 feet from woods. Attend constantly and check fire danger restrictions.",
+    note: "Newberry generally prohibits open burning, including yard waste and refuse. For campfires, use only natural wood or charcoal in a commercially designed outdoor fireplace with a fully enclosing screen. Stay at least 15 feet from your structures, 25 feet from neighbors’ structures and 50 feet from woods. Attend constantly and check fire danger restrictions.",
     review: { kind: "html", selector: "#page-content",
       digest: "e04f2134e2782d28a1e3802e87d930cc7d33638d92a37af581791ae9d5fcecda" },
   },
@@ -404,7 +404,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "Revize / city code PDF", sourceName: "City of Evart",
     sourceUrl: "https://cms5.revize.com/revize/evartminew/general_offenses/Chapter-692-BURNING.pdf",
     label: "Outdoor burning restricted",
-    note: "Evart prohibits open and outdoor burning unless the ordinance permits it. For qualifying campfires the code recommends mineral soil or a fire ring, at least 30 feet from structures and 10 feet from logs, stumps, trees or forest debris that could catch fire. Choose a spot free of overhanging branches and keep equipment handy to control the fire.",
+    note: "Evart prohibits open and outdoor burning unless the ordinance permits it. Campfires are allowed only under the code’s provisions. Use mineral soil or a fire ring, at least 30 feet from structures and 10 feet from logs, stumps, trees or forest debris that could catch fire. Choose a spot free of overhanging branches and keep equipment handy to control the fire.",
     review: { kind: "pdf", digest: "d1501912cb8d54b93b9a5f9062c95c34dd23f15574257f11d62cb0e0ad01032f" },
   },
   {
@@ -466,7 +466,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://ci.owosso.mi.us/Portals/0/Files/Documents/OpenBurningRegulations.pdf",
     officialUrl: "https://ci.owosso.mi.us/Departments-Services/Fire-EMS",
     label: "Open fires limited under city code",
-    note: "Owosso generally prohibits open fires. At one- and two-family homes, eligible waste burns are limited to Tuesdays and Thursdays, 7 a.m. to 7 p.m. Recreational fires must wait until noon and end by 10 p.m. Sunday–Thursday or midnight Friday–Saturday. Check state fuel limits, supervision and setbacks. Bonfires require a permit.",
+    note: "Owosso generally prohibits open fires. At one- and two-family homes, eligible waste burns are limited to Tuesdays and Thursdays, 7 a.m. to 7 p.m. Recreational fires must wait until noon and end by 10 p.m. Sunday–Thursday or midnight Friday–Saturday. Check city fuel limits, supervision and setbacks. Bonfires require a permit.",
     review: { kind: "pdf", digest: "33230d812bed14165602aa2dc8d6180e80ca375ca8e6e88f5abf48cdc695fd78" },
   },
   {

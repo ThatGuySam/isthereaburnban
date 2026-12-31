@@ -96,8 +96,7 @@ const RULES: readonly LocalRule[] = [
     scopeNote: "Open burning within Salt Lake City limits",
     label: "Open burning prohibited",
     note: "Salt Lake City prohibits open burning as defined by the city. Recreational fires require extinguishing equipment, a fuel area no more than 3 feet across and 2 feet high, and more than 25 feet from structures and combustibles. Keep portable outdoor fireplaces more than 15 feet away and follow the manufacturer’s instructions. Check separate cooking rules and daily air-quality limits.",
-    review: { kind: "html", selector: "article", spaceBlocks: true, skipScripts: true, links: true,
-      digest: "1c5ed87f8cb0bdcb8237dcb22fe15a5e0eab648cbe40496fd5034e266c677294" },
+    review: { kind: "html", selector: "article p", startsWith: "1. OPEN BURNING.", digest: "2102f541acb87a35540270284799a444b36653f8bc474433f152fd3ced452e70" },
   },
   {
     id: "ut-fayette-residential-burning-season", county: "Sanpete", publisher: "Town of Fayette",
