@@ -32,6 +32,7 @@ These responses were captured on November 24, 2026 Central time. The timestamps 
 | `rule-cottonwood-windom-2026-11-24.html.gz` | [Published source](https://www.windommn.gov/government/departments/fire_rescue/notification_of_open_burning.php) | 2026-11-25T04:49:48.956Z |
 | `rule-crow-wing-baxter-2026-11-24.html.gz` | [Published source](https://www.brainerdmn.gov/498/Recreational-Fires) | 2026-11-25T04:48:42.992Z |
 | `rule-dakota-burnsville-2026-11-24.html.gz` | [Published source](https://www.burnsvillemn.gov/2110/PrescribedOpen-Burn-Permit) | 2026-11-25T04:37:49.315Z |
+| `rule-dakota-burnsville-2026-12-31.html` | The same page, reduced to its rule section after the section ID changed. The wording is identical. | 2026-12-31T16:15:42Z |
 | `rule-faribault-2026-11-24.html.gz` | [Published source](https://www.faribaultcountymn.gov/1315/Permits) | 2026-11-25T04:38:26.285Z |
 | `rule-fillmore-rushford-village-2026-11-24.pdf` | [Published source](https://www.rushfordvillagemn.gov/wp-content/uploads/Ord_16_Outdoor_Burning.pdf) | 2026-11-25T04:47:04.139Z |
 | `rule-goodhue-red-wing-2026-11-24.html.gz` | [Published source](https://www.redwingmn.gov/197/Open-Burning) | 2026-11-25T04:48:43.096Z |
