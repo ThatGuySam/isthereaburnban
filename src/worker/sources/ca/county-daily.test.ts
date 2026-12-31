@@ -206,6 +206,35 @@ test("Tehama requires complete local hours and does not ignore a changed agricul
   ]) await expect(tehama.parse(now, page)).rejects.toThrow();
 });
 
+test("Tehama's countywide wording opens only outside Red Bluff and only on its own date", async () => {
+  const today = new Date("2026-12-31T17:21:00Z");
+  const raw = read("tehama-now", "html", "2026-12-31");
+  const rows = await tehama.parse(today, raw);
+  expect(rows).toMatchObject([
+    { label: "Agricultural burning limited to prunings", status: "restricted", openToday: true, expires: "2026-12-31" },
+    { label: "Residential burning limited to approved hours", scopeNote: "Residential open burning in Tehama County outside Red Bluff",
+      status: "restricted", openToday: true, expires: "2026-12-31" },
+  ]);
+  expect(rows).toHaveLength(2);
+  const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: today.toISOString(), rows }], today);
+  const bluff = JSON.stringify(cityAnswer({ id: "0659892", name: "Red Bluff", counties: ["06103"] }, () => snapshot, +today));
+  expect(bluff).not.toContain("Residential burning limited to approved hours");
+  await expect(tehama.parse(new Date("2027-01-01T17:21:00Z"), raw)).rejects.toThrow("no current dated decisions");
+  for (const changed of [
+    raw.replace("(12/31/2026)", ""),
+    raw.replace("Permissive Residential", "Residential"),
+    raw.replace("burn day in Tehama County. </p>\n\n<p><strong>Residential", "burn day in Tehama County. Burning ends at noon. </p>\n\n<p><strong>Residential"),
+    raw.replace("Residential burn day in Tehama County.", "Residential burn day in some of Tehama County."),
+    raw.replace("10:00AM to 5:00PM", "10:00AM to"),
+    raw.replace("District are 8:30AM to 3:00PM", "District are not 8:30AM to 3:00PM"),
+  ]) {
+    expect(changed).not.toBe(raw);
+    await expect(tehama.parse(today, changed)).rejects.toThrow("Tehama:");
+  }
+  const closed = await tehama.parse(today, raw.replace("Today is a Permissive Residential burn day", "Today is a No Residential burn day"));
+  expect(closed[1]).toMatchObject({ label: "Residential no-burn day", status: "ban" });
+});
+
 test("Tehama's residential exception is a dated prohibition in Red Bluff alone", async () => {
   const rows = await tehama.parse();
   const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: now.toISOString(), rows }], now);

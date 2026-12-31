@@ -346,19 +346,25 @@ export const tehamaBurnDay = californiaDailySource({
       if (ranges && ranges.slice(1).every((range) => validBurnHours(date, range))) return hours.text;
     };
     const farmHours = hoursFor(agricultural, "Agricultural Burn Hours:",
-      /^Burn hours for orchard waste are from (.+?)\. Burn hours for the Capay Fire District are from (.+?)\.$/i);
+      /^Burn hours for orchard waste are from (.+?)\. Burn hours for the Capay Fire District are (?:from )?(.+?)\.$/i);
     const homesHours = hoursFor(residential, "Residential Burn Hours:",
       /^Burn hours are (.+?) in the Capay Fire District\. Burn hours are (.+?) in all other state and local response areas of Tehama County\. All fires must be completely out by the end of burn time for your area\.$/i);
-    const farmStatus = farmText.replace(/^Please check with your local fire department regarding their permit requirements\. /, "");
+    const permitAdvice = /^Please check with your local fire department regarding their permit requirements\. /;
+    const farmStatus = farmText.replace(permitAdvice, "");
+    const homesStatus = homesText.replace(permitAdvice, "");
     const farmDecision = /\b(?:no[- ]burn day for agricultural burning|no (?:agricultural burning|agricultural burn day))\b/i.test(farmText)
       ? noBurn(farm, "Agricultural no-burn day", farmText)
       : /^Today is a prunings?['’]?(?:s)? only agricultural burn day in Tehama County\.$/i.test(farmStatus) && farmHours
         ? openWithLimits(farm, "Agricultural burning limited to prunings", `${farmText} ${farmHours}`)
         : /^Today is a permissive agricultural burn day in Tehama County\.$/i.test(farmStatus)
           ? allowed(farm) : undefined;
+    // Some days the notice names the whole county and leaves out the Red Bluff ban. Its hours still apply
+    // only outside the city: nothing says the ban was lifted, so Red Bluff gets no residential reading.
+    const homesOpen = redBluff ? /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i
+      : /^Today is a permissive residential burn day in Tehama County\.$/i;
     const homesDecision = /\b(?:no[- ]burn day for residential burning|no residential burn(?:ing| day))\b/i.test(homesText)
       ? noBurn(homes, "Residential no-burn day", homesText)
-      : redBluff && /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i.test(homesText) && homesHours
+      : homesOpen.test(homesStatus) && homesHours
         ? openWithLimits(homes, "Residential burning limited to approved hours", homesHours) : undefined;
     // The standing Red Bluff ban below must not hide a reading that needs repair.
     const problem = "Tehama: unrecognized daily decision";

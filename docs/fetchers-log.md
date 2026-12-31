@@ -2409,3 +2409,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Gunnison County, CO (`co-gunnison-emergency-status`).** New source: the [status line](https://emergency.gunnisoncounty.org/firerestrictions/) on the county emergency office's own site. It adds a stage and never an all-clear. Any other wording fails for review. `co-gunnison-current` stays registered.
 - **Iowa air rules.** ARC 0814D takes effect January 13, 2027. Its changes to 567—23.2 cover building-fire notices, asbestos and cross-references. The city list and the exemptions we describe are unchanged, and the edition we pin already includes it.
 - **The rest.** [What we looked for and didn't find](fetchers.md#sites-that-refuse-us).
+
+## 2026-12-31 Tehama County: a third way to say today's decision
+
+- **Tehama (`ca-tehama-burn-day`).** The December 31 notice says "Today is a Permissive Residential burn day in Tehama County", without the usual sentence banning residential burning in Red Bluff. It also drops one "from" in the agricultural hours. The reader rejected both. It now accepts this exact wording with the notice's own date and complete hours.
+- **Red Bluff.** The notice doesn't say the city's ban was lifted. The hours are published only for the county outside Red Bluff, and the city gets no residential reading that day.
+- **Overnight.** The district posts at about 8:30 a.m. Until then the page has no decision for the day, so the midnight check fails and the answer is Unsure.
