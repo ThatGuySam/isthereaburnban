@@ -207,6 +207,16 @@ const featherZones = [
 ];
 const featherHeader = ["County", "Zone", "District Permits", "Permit Hours*", "", "Residential", "Residential Hours"];
 
+function featherHours(date: string, text: string) {
+  const range = /^(\d{1,2}(?::\d{2})?\s*[AP]M)\s*(?:to|[-–])\s*(\d{1,2}(?::\d{2})?\s*[AP]M)( Midnight)?$/i.exec(text);
+  if (!range) return false;
+  const midnight = /^12(?::00)?\s*AM$/i.test(range[2]);
+  if (Boolean(range[3]) !== midnight) return false;
+  const start = parseLocalDateTime(date + " " + range[1], PACIFIC);
+  const end = parseLocalDateTime((midnight ? shiftDay(date, 1) : date) + " " + range[2], PACIFIC);
+  return start && end && start < end;
+}
+
 export const featherRiverBurnDay = californiaDailySource({
   publisher: {
     id: "ca-feather-river-burn-day", stack: "Streamline / HTML table",
@@ -232,8 +242,11 @@ export const featherRiverBurnDay = californiaDailySource({
         { type: "residential open burning", code: residential, hours: residentialHours },
       ].map(({ type, code, hours }) => {
         const base = { date, county, scopeNote: `Feather River air district zone ${zone} in ${county} County, ${type}` };
-        if (code === "NO") return noBurn(base, "Air district no-burn day", "The district lists no burning for this zone and activity.");
-        if (code !== "YES" || !hours || !/\d+(?::\d{2})?\s*[AP]M\s*(?:to|[-–])\s*/i.test(hours)) {
+        // The HTML reader decodes entities once. Only the observed wrapped closure is a decision.
+        if (code === "NO" || code === "<p>NO</p>") {
+          return noBurn(base, "Air district no-burn day", "The district lists no burning for this zone and activity.");
+        }
+        if (code !== "YES" || !hours || !featherHours(date, hours)) {
           throw new Error("Feather River: unrecognized decision or burn hours");
         }
         return openWithLimits(base, "Open burning limited to approved hours", `The district lists ${cleanText(hours)} for this activity. Confirm any fire agency permit and notification requirements.`);

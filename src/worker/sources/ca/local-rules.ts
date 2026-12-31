@@ -112,10 +112,10 @@ const rules: readonly LocalRule[] = [
     id: "siskiyou-local-permits", counties: ["Siskiyou"],
     sourceName: "Siskiyou County Air Pollution Control District", stack: "CivicPlus / Drupal HTML",
     url: "https://www.siskiyoucounty.gov/914/Burn-Day-Information", fixture: "siskiyou-now-rule.html",
-    review: { kind: "html", selector: "p", startsWith: "Before you burn check with your local Fire Official or City Hall", digest: "764dcdc1c5517793ee0387abbc87d11e261dab692ede6c318e5783b4d8b94d9c" },
+    review: { kind: "html-heading", selector: "div.fr-view", heading: "City Residential Burning Information", digest: "4679e3cb47108d83b7fa42835861db11350e740caf82a7efc18f056c8f107888" },
     label: "Local restrictions on residential open burning",
     scopeNote: "Siskiyou County communities listed on the air district's burn information page",
-    note: "The county lists restrictions including year-round permits in Dorris, Etna, Fort Jones, McCloud, Montague, Mount Shasta, Weed and Yreka and prohibition in Lake Shastina and Tulelake. Call the county burn line for its daily decision.",
+    note: "Residential burning requires year-round permits in Dorris, Etna, Fort Jones, McCloud, Montague, Mount Shasta, Weed and Yreka. It is prohibited in Lake Shastina and Tulelake. Check with local fire officials or City Hall and confirm the county’s daily burn decision.",
   },
   {
     id: "modoc-open-burning-rule", counties: ["Modoc"],

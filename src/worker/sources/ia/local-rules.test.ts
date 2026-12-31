@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { ia, parse as parseState } from "../../adapters/ia";
+import { cityAnswer } from "../../city-answer";
 import { countyDecision } from "../../county-decision";
 import { countiesInState } from "../../counties";
 import { mergeSources } from "../merge";
@@ -87,7 +88,7 @@ test("the Iowa map retains four countywide answers alongside narrower rules", as
   expect(snapshot.counties["19031"]).toMatchObject({ status: "none", sourceId: "ia-cedar-ema" });
   expect(countyDecision(snapshot.counties["19033"], now.getTime())).toMatchObject({
     status: "restricted", scope: "part", scopeNote: expect.stringContaining("off-site trees"),
-    officialUrl: "https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf#page=20",
+    officialUrl: "https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf#page=19",
   });
 });
 
@@ -107,14 +108,34 @@ test("reviewed Iowa rule fixtures fit the source CPU budget", async () => {
   }
 });
 
-test("Iowa's December edition keeps seven scoped links on page 20 and rejects the older PDFs", async () => {
+test("Iowa's seven links lead to the city exemptions on p.18 or the Mason City tree boundary on p.19", async () => {
   const area = ruleEvidence.find(({ id }) => id === "area-air-code");
   const date = new Date("2026-12-29T00:27Z");
   const rows = await area.parse(area.load(), date);
   expect(rows).toHaveLength(7);
-  for (const row of rows) expect(row.officialUrl).toEndWith("#page=20");
+  const pdf = "https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf";
+  expect(rows.map(({ fips, officialUrl }) => [fips, officialUrl])).toEqual([
+    ["19033", pdf + "#page=19"], ["19049", pdf + "#page=18"], ["19113", pdf + "#page=18"],
+    ["19121", pdf + "#page=18"], ["19153", pdf + "#page=18"], ["19155", pdf + "#page=18"],
+    ["19181", pdf + "#page=18"],
+  ]);
+  const { snapshot } = mergeSources(null, [{ source: area.source, rows, checked: date.toISOString() }], date);
+  const city = { id: "1916860", name: "Council Bluffs", counties: ["19155"] };
+  const answer = cityAnswer(city, () => snapshot, +date);
+  expect(answer.status).toBe("restricted");
+  expect(answer.reports[0].officialUrl).toBe(pdf + "#page=18");
+  expect(answer.reports[0].note).toContain("landscape waste");
+  expect(answer.reports[0].note).toContain("off-site trees");
+});
+
+test("Iowa rejects the older editions and unreadable responses", async () => {
+  const area = ruleEvidence.find(({ id }) => id === "area-air-code");
+  const date = new Date("2026-12-29T00:27Z");
   const previous = readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-13.pdf", import.meta.url));
   for (const old of [read("rule-area-air-code", "pdf"), previous]) {
     await expect(area.parse(new Response(old), date)).rejects.toThrow("rule changed");
+  }
+  for (const invalid of ["", "<p>Checking your browser</p>"]) {
+    await expect(area.parse(new Response(invalid), date)).rejects.toThrow("Expected a PDF document");
   }
 });

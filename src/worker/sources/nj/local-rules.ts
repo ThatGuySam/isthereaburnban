@@ -197,7 +197,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf",
     officialUrl: "https://ucnj.org/commissioners/wp-content/uploads/sites/29/2026/04/Laws-of-Union-County-2026.pdf#page=227",
     label: "Open fires limited to designated fireplaces in county parks",
-    note: "Union County Code § 115-7 limits open fires on county park and recreation property to designated fireplaces and regulates grills, setbacks and supervision.",
+    note: "Union County Code § 115-7 limits open fires in county parks and recreation facilities to designated fireplaces. It limits approved charcoal grills and barbecues to designated cooking areas. No fire, grill or barbecue may be within 10 feet of trees or buildings, under branches or in underbrush. Each requires continuous supervision by a competent person and must be fully extinguished before leaving. Follow any county police order to put it out immediately.",
     review: { kind: "pdf", digest: "222b6e12256b20b35f8c1b6c19deadff6f10f6f377eba2e8d0e7d8dc9c922963" },
   },
   {

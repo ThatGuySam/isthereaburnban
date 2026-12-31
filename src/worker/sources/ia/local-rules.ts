@@ -15,7 +15,7 @@ type Rule = LocalCalendarRule & {
 };
 
 const AIR_CODE = "https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf";
-const CITY_EXEMPTIONS = `${AIR_CODE}#page=20`;
+const CITY_EXEMPTIONS = `${AIR_CODE}#page=18`;
 
 const rules: readonly Rule[] = [
   {
@@ -202,10 +202,10 @@ const rules: readonly Rule[] = [
     officialUrl: CITY_EXEMPTIONS,
     scopeNote: "Local areas named in Iowa Administrative Code 567—23.2(3)",
     label: "Local open-burning exemptions limited",
-    note: "Iowa Administrative Code 567—23.2 limits which materials can be burned in this area. Read the cited provision for the boundary, affected materials and variance requirements.",
+    note: "Iowa 567—23.2(3) withholds the exemptions for trees and tree trimmings, landscape waste, residential waste, agricultural structures and demolished buildings in the 11 cities on page 18. The Mason City PM₁₀ Group II area on page 19 loses the exemption for off-site trees and trimmings. Check the boundary, local rules and variance requirements.",
     review: { kind: "pdf", digest: "4a87ce84296393119cfb5863a403c5040d0491490d39155a7dedcdb2c47f623e" },
     countyLinks: {
-      "19033": { scopeNote: "Mason City PM₁₀ Group II area, for off-site trees and tree trimmings", officialUrl: `${AIR_CODE}#page=20` },
+      "19033": { scopeNote: "Mason City PM₁₀ Group II area, for off-site trees and tree trimmings", officialUrl: `${AIR_CODE}#page=19` },
       "19049": { scopeNote: "Clive, Urbandale and West Des Moines city limits", officialUrl: CITY_EXEMPTIONS },
       "19113": { scopeNote: "Cedar Rapids, Hiawatha and Marion city limits", officialUrl: CITY_EXEMPTIONS },
       "19121": { scopeNote: "West Des Moines city limits", officialUrl: CITY_EXEMPTIONS },
