@@ -31,7 +31,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "NPS CommonSpot / HTML", sourceName: "National Park Service",
     sourceUrl: "https://www.nps.gov/piro/planyourvisit/firewood.htm",
     label: "Campfires limited to provided fire rings",
-    note: "The National Park Service restricts campfires to provided fire rings at Pictured Rocks. Check park guidance for campsite exceptions and restrictions on cooking devices.",
+    note: "Pictured Rocks allows fires only in the fire ring provided. If there is no fire ring, fires are prohibited. Check park guidance for restrictions on cooking devices.",
     review: { kind: "html", selector: "li", startsWith: "Keep your fire in the fire ring provided",
       digest: "3167fb853b3ab5a04bb3949b3e27c09024c7a7d87b7162ca21fa05dfa53811cb" },
   },
@@ -177,7 +177,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://mail.myalma.org/documents/BurnPermit_1__GOBqs_qa5w8.pdf",
     officialUrl: "https://mail.myalma.org/forms-and-publications.php",
     label: "Covered brush burning requires signed permit",
-    note: "Alma issues brush-burning permits through its Department of Public Safety for daylight hours. The permit limits covered burns to four consecutive days and excludes high-wind conditions.",
+    note: "Alma requires a Department of Public Safety permit to burn brush, and it is not valid until signed. It covers brush only, for up to four days in a row. Burn in daylight only and never in high wind. Clear a fire line and keep enough people there to control the fire.",
     review: { kind: "pdf", digest: "f0179c660bc0c5a1050ce2db9e9e6087fdccd15c339e726a392e5e99792b1ad1" },
   },
   {
@@ -268,7 +268,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://www.cityofwarren.org/wp-content/uploads/2025/04/ordinance-80-788-open-burning.pdf",
     officialUrl: "https://www.cityofwarren.org/departments/fire-department/",
     label: "Open burning limited to approved activities",
-    note: "Warren permits only listed burning activities. Outdoor fireplaces may burn only dry, seasoned firewood and must be out from 1 a.m. to 11 a.m. Follow the manufacturer’s instructions and spark arrestor rules. Someone over 18 must watch the fire. Do not burn leaves, grass, trash or construction waste. Bonfires require a permit.",
+    note: "Warren permits only listed burning activities. Outdoor fireplaces may burn only dry, seasoned firewood and must be out from 1 a.m. to 11 a.m. Keep fires 50 feet from structures, or 15 feet in an approved container. Follow the manufacturer’s instructions and spark arrestor rules. Someone over 18 must watch the fire. Do not burn leaves, grass, trash or construction waste. Bonfires require a permit.",
     review: { kind: "pdf", digest: "0ebcb406254bbd05e088ba7d7a65fbf550f0c8d7c8c540bdc595fb0d9afe9689" },
   },
   {
@@ -278,7 +278,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://ishpemingcity.org/?wpfb_dl=419",
     officialUrl: "https://ishpemingcity.org/departments/fire-department/open-burning-ordinance/",
     label: "Open burning generally requires a permit",
-    note: "Ishpeming generally requires a fire chief permit for open burning and prohibits burning refuse or using burn barrels. Exceptions cover campfires in designated campground receptacles, small enclosed fire pits or fireplaces, and barbecues solely for food preparation. The chief may order even these fires out for safety or during local or state bans.",
+    note: "Ishpeming requires a fire chief permit for open burning, requested 7 business days ahead, and prohibits burning refuse or using burn barrels. Attend permitted fires until cold. Exceptions cover campfires in designated campground receptacles, small enclosed fire pits or fireplaces, and barbecues solely for food preparation. The chief may order even these fires out for safety or during local or state bans.",
     review: { kind: "pdf", digest: "f821c52be60b1ae5c742d32cfe713f980ca64df7a4fc0cc877f24bf99e1966f0" },
   },
   {

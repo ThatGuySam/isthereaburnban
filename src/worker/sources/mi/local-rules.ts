@@ -19,7 +19,7 @@ type MichiganLocalRule = LocalCalendarRule & {
 // Michigan's administrative code: Part 3 air rules, including open burning (R 336.1310).
 const stateAirRules = "https://ars.apps.lara.state.mi.us/AdminCode/DownloadAdminCodeFile?FileName=R%20336.1301%20to%20R%20336.1374.pdf";
 
-const dewittCampfires = "Cooking and campfires require adult supervision and clean firewood. Limit them to 4 feet across and 3 feet high. Check the 25-foot siting rule. No fires in winds over 10 mph or from midnight to 6 a.m.";
+const dewittCampfires = "Cooking and campfires need adult supervision and clean firewood, up to 4 feet across and 3 feet high. Keep them 25 feet from structures and property lines unless in a manufactured receptacle or masonry fireplace. No fires in winds over 10 mph or from midnight to 6 a.m.";
 
 const rules: readonly MichiganLocalRule[] = [
   {
@@ -28,7 +28,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://cityofmunising.org/wp-content/uploads/2026/07/ORDINANCE-2018.6-Open-Burning-Paper-Copy-1.pdf",
     officialUrl: "https://cityofmunising.org/administrative-police-ordinances/",
     label: "Refuse and vegetation burning restricted",
-    note: "Munising Ordinance 2018-7 generally prohibits open burning of refuse and vegetation. Check the ordinance for its exceptions and requirements for qualifying fires.",
+    note: "Munising prohibits open burning unless its ordinance specifically permits it. No burning leaves, brush, logs or refuse, and no burn barrels. Ask the city before any campfire, because the ordinance does not list campfires as permitted. Portable patio wood-burning units may burn only clean wood, 25 feet from structures on other properties and 15 feet from combustibles, walls, windows and doors. Grills and cooking appliances are exempt.",
     review: { kind: "pdf", digest: "572e7d8a547b8f9f9c6e3f28fc0ef610e37e65971d168058ad023db3d99d2505" },
   },
   {
@@ -98,7 +98,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / HTML", sourceName: "Battle Creek Fire Department",
     sourceUrl: "https://www.battlecreekmi.gov/485/BurningBonfire-Permits",
     label: "Open debris burning prohibited",
-    note: "Battle Creek prohibits open debris burning in city limits. Qualifying recreational fires and permitted bonfires have separate city requirements.",
+    note: "Battle Creek prohibits burning leaves, grass clippings and other debris. Recreational fires need no permit but may be no more than 3 feet across and 2 feet high, 15 feet from buildings and anything that could catch fire. Do not burn paper, household waste or construction materials. Bonfires need a city permit for the specific day, 269-966-3311, and 50 feet of clearance. Stay with any fire and keep an extinguisher or water nearby.",
     review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
       spaceBlocks: true, startsWith: "Neighbors who live inside Battle Creek city limits",
       digest: "e76c25755a906b7c046cc467e0da2b33c9e51a890e7fc6015fcc18ee0f068127" },
@@ -122,7 +122,7 @@ const rules: readonly MichiganLocalRule[] = [
     additionalRules: [{
       scopeNote: "City of DeWitt",
       label: "DeWitt open-burning permit and campfire limits",
-      note: "DeWitt’s open-burning rule covers parcels with a home and at least two acres. Get a city permit, valid for 14 days. Burn only material from that property. Keep water ready and piles no more than 5 feet high and 10 feet wide. " + dewittCampfires,
+      note: "DeWitt’s open-burning rule covers parcels with a home and at least two acres. Get a city permit, valid for 14 days. Burn only material from that property, in piles up to 5 feet high and 10 feet wide, with water ready. " + dewittCampfires,
       seasons: [["09-01", "05-31"]],
     }],
     review: { kind: "html", selector: ".elementor-element-b45d3f4 .elementor-widget-container",
@@ -196,7 +196,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "eCode360 / enacted ordinance PDF", sourceName: "City of Ithaca",
     sourceUrl: "https://ecode360.com/IT4006/laws/LF2000937.pdf",
     label: "Open burning subject to material restrictions",
-    note: "Ithaca Ordinance 2023-02 limits the materials that may be burned, prohibiting leaves and grass clippings. The city sets separate conditions for qualifying recreational fires.",
+    note: "Ithaca prohibits burning leaves, grass clippings, hedges, weeds and similar material. Trash may not be burned outdoors. Recreational fires must be confined to a fire pit, ring or other wood-burning device.",
     review: { kind: "pdf", digest: "1bc2786e06cf2761ee8eeba391aae659aff49b034f4d790011aee87a2f6081a3" },
   },
   {
@@ -286,7 +286,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://cms3.revize.com/revize/leelanaucounty/Documents/Townships/Leland/Services/Ordinances%20Plans%20And%20Policies/201001_open_burning_ordinance.pdf",
     officialUrl: "https://lelandfiredept.org/open-burning/",
     label: "Permit required for covered vegetation burning",
-    note: "Leland Township generally requires a permit to burn vegetation. Confirm any exception for campfires or when the ground is snow covered. The governor’s applicable burn bans still stop vegetation fires. Keep more than 25 feet from combustibles, window openings and exits unless the fire chief authorizes otherwise. Someone 18 or older must supervise until cold. Check township and DNR rules.",
+    note: "Leland Township requires a fire chief permit to burn brush, leaves, logs or other vegetation. Ask whether you need one when the ground is snow covered. Campfires need no permit but must follow the other rules. The governor’s burn bans stop all open burning, campfires included. Keep fires more than 25 feet from combustibles, window openings and exits unless the chief authorizes otherwise. Someone 18 or older must supervise until cold.",
     review: { kind: "pdf", digest: "0daf99647b332b7fc4a2f6e5bf8b09888293222709424ac27700856a65cc0435" },
   },
   {
@@ -322,7 +322,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://clarktwpmi.gov/wp-content/uploads/2024/04/Burn-Ordinance_Nov15_2023.pdf",
     officialUrl: "https://clarktwpmi.gov/forms-ordinances/",
     label: "Permit and hours for nonrecreational burning",
-    note: "Clark Township nonrecreational permits are valid only in the calendar year issued. Reissue is required on or after May 1. Check Michigan DNR burn status and confirm a valid permit with the township. Start no earlier than 8 a.m. and be completely out by 8 p.m. Limit piles to 4 by 4 feet and stay at least 30 feet from public streets, highways, structures and property lines. An adult must supervise with a shovel and water ready.",
+    note: "Clark Township requires a township permit to burn yard debris. It is valid only in the calendar year issued and must be reissued on or after May 1. Check Michigan DNR burn status first, even for a permit-free campfire. Start no earlier than 8 a.m. and be completely out by 8 p.m. Limit piles to 4 by 4 feet, clear 10 feet around them and stay 30 feet from public streets, structures and property lines. An adult must supervise with a shovel and water ready. No trash or paper.",
     review: { kind: "pdf", digest: "70b7a8d2434e4caf1a46e39f9cc2071616669657723b7b7686f80a2b102815d3" },
   },
   {
@@ -331,7 +331,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://www.macomb-mi.gov/DocumentCenter/View/493/Outside-Burning-Ordinance-Chapter-6-Article-1-ADA-UPDATED?bidId=",
     officialUrl: "https://www.macomb-mi.gov/196/Burn-Permits",
     label: "Open-burning permits and material limits",
-    note: "Macomb Township generally prohibits open burning in platted subdivisions, site and attached condos, apartments and mobile home parks. For covered burns, get a permit and verify call instructions. Burn only logs, brush, stumps or branches in daylight, at least 100 feet from structures. No leaves or grass. Limit the burn area to 5 by 5 feet unless the permit says otherwise. Qualifying enclosed devices have separate rules, including at least 15 feet from structures.",
+    note: "Macomb Township prohibits open burning in platted subdivisions, condos, apartments and mobile home parks. Elsewhere, get a fire department permit and burn only logs, brush, stumps or branches, in daylight, 100 feet from structures and within 5 by 5 feet unless the permit says otherwise. No leaves or grass. Dug-out fire pits are prohibited. Enclosed metal or ceramic devices are allowed townshipwide without a permit, burning only charcoal or seasoned dry wood, 15 feet from structures, on a nonflammable base and attended by an adult.",
     review: { kind: "pdf", digest: "edb2fcd250d419e2ebf43e10cf489dc0b697e4a2d5986817a3d214362d8a5089" },
   },
   {
@@ -355,7 +355,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "County website / HTML", sourceName: "Midland County Emergency Management",
     sourceUrl: "https://midlandcountymi.gov/index.php?section=wildfire",
     label: "Yard-debris burning prohibited",
-    note: "Midland County’s yard-debris burning guidance identifies Sanford and the area within 1,400 feet of the City of Midland as no-burning areas. Obtain applicable permits elsewhere and check municipal rules.",
+    note: "Midland County says no burning is allowed in the Village of Sanford or within 1,400 feet of the City of Midland. Elsewhere in the county, burning leaves, brush or yard waste needs a Michigan DNR permit, and none are issued when fire danger is high. Check municipal rules too.",
     review: { kind: "html", selector: "#com_development",
       digest: "e7cbcca6d05d46dff8347e028d64d9cd9815f55bb4a599e713973eac93f2f3a4" },
     secondary: {
@@ -376,7 +376,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://frenchtownmi.gov/DocumentCenter/View/272/Outdoor-Burning-Regulation-Ordinance-Ord-No-175-PDF",
     officialUrl: "https://frenchtownmi.gov/175/Fire",
     label: "Seasonal yard-debris burning and permit limits",
-    note: "Frenchtown requires a permit for covered yard debris burning April 15–30 and October 20–November 30. Apply at least two business days ahead. Confirm any extension with the fire chief. Never burn wet leaves or trash. Stay more than 30 feet from structures and have an adult supervise until the fire is completely out.",
+    note: "Frenchtown requires a fire chief permit for yard debris fires and for campfires, which may be up to 3 feet across and 3 feet high. Apply at least two business days ahead. Yard debris may burn only April 15–30 and October 20–November 30 unless the fire chief extends the dates. Stay more than 30 feet from structures and have an adult supervise until the fire is completely out. No fires during a complete burning ban. No burn barrels, trash or wet leaves.",
     review: { kind: "pdf", digest: "f4d7d72946caa85eb1f63078122d7ee237953d578bacfac52c3293ff3b510c17" },
   },
   {
@@ -385,7 +385,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://eurekatownshipmi.gov/wp-content/uploads/2024/10/APPLICATION-FOR-BURNING-PERMIT-11-29-23.pdf",
     officialUrl: "https://eurekatownshipmi.gov/zoning-code-enforcement/",
     label: "Open-burning permit and dispatch notice",
-    note: "In Eureka Township, call Montcalm County dispatch before a permitted debris burn. Call the township for an updated permit number each four-day period. Burn 8 a.m. to 8 p.m., at least 100 feet from buildings on other properties. Keep trees, logs, brush and stumps at least 1,400 feet from city or village limits. No debris burning during applicable bans or air quality action days. Campfires have separate rules.",
+    note: "Eureka Township requires a permit to burn trees, logs, brush, leaves or grass clippings, with an updated permit number from the township each four-day period. Call Montcalm County dispatch before lighting: 989-831-5253. Burn 8 a.m. to 8 p.m., with an adult attending, 100 feet from buildings on other properties and 25 feet from combustibles. Keep trees, logs, brush and stumps 1,400 feet from city or village limits. No open burning, campfires included, during burning bans or on air quality action days.",
     review: { kind: "pdf", digest: "824cc40133a66841431aa808772e95137c310ef76ef52a8de1f34e831542902e" },
   },
   {
@@ -482,7 +482,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://ci.owosso.mi.us/Portals/0/Files/Documents/OpenBurningRegulations.pdf",
     officialUrl: "https://ci.owosso.mi.us/Departments-Services/Fire-EMS",
     label: "Open fires limited under city code",
-    note: "Owosso generally prohibits open fires. At one- and two-family homes, eligible waste burns are limited to Tuesdays and Thursdays, 7 a.m. to 7 p.m. Recreational fires must wait until noon and end by 10 p.m. Sunday–Thursday or midnight Friday–Saturday. Check city fuel limits, supervision and setbacks. Bonfires require a permit.",
+    note: "Owosso prohibits open fires except as city code allows. At one- and two-family homes, paper, untreated wood and yard waste may burn only Tuesdays and Thursdays, 7 a.m. to 7 p.m. All but yard waste needs an approved covered container. Recreational fires may burn from noon to 10 p.m. Sunday–Thursday or midnight Friday–Saturday, up to 3 feet across and 2 feet high, with a hose or extinguisher ready. Supervise both and keep them 25 feet from structures and property lines where the lot allows. Bonfires require a permit.",
     review: { kind: "pdf", digest: "33230d812bed14165602aa2dc8d6180e80ca375ca8e6e88f5abf48cdc695fd78" },
   },
   {
@@ -491,7 +491,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://porthurontownship.org/reference-desk/forms-documents/fire-ordinance-6-11-14.aspx",
     officialUrl: "https://porthurontownship.org/departments/fire-department",
     label: "Outdoor and open burning restricted",
-    note: "Port Huron Township prohibits open burning unless the ordinance allows it. Yard waste burns require annual permits that expire March 1. Burn yard waste only on the property of origin in daylight and put the fire out before sunset. Stay at least 1,400 feet from incorporated city or village limits. No open burning within 1,000 feet of a school in session. Check the township burn map, current bans and separate campfire rules.",
+    note: "Port Huron Township requires a permit for yard waste burns and for campfires outside licensed campgrounds. Yearly permits expire March 1. No open burning during burning bans, on air quality action days or within 1,000 feet of a school in session. Burn yard waste only on the property of origin, in daylight, out before sunset and 1,400 feet from city or village limits. Keep every open fire 25 feet from combustibles, with someone 18 or older attending until cold. No refuse.",
     review: { kind: "pdf", digest: "45d9140d973d993399dcd1ae98d86e8494e4b5f7c0bc3d98b689b43828ed49a8" },
   },
   {
