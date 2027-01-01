@@ -163,7 +163,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "1ac05d748ee6c24b4808cdfd47d8d84076ef9e65e5cf0d30af8e59372a3936d0", selector: ".sectionIntro .summary" },
     scopeNote: "Covered permit burns in Jackson County",
     label: "Burn permit and dispatch notice required",
-    note: "Get a county permit and call the Sheriff’s Office at 507-847-4420 before burning. No burning during an air quality alert. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, do not let it smolder without flame, and keep the permit at the site. Do not burn treated lumber, plastics, tires, shingles or other prohibited materials. Paper and cardboard are also barred except where state law allows. Do not burn if you can chip or compost instead.",
+    note: "Get a county permit and call the Sheriff’s Office at 507-847-4420 before burning. No burning during an air quality alert. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, do not let it smolder without flame, and keep the permit at the site. No treated lumber, plastics, tires, shingles or other prohibited materials, and no paper or cardboard except where state law allows. Do not burn if you can chip or compost instead.",
   },
   {
     id: "kanabec-mora", areas: ["Kanabec"], scope: "part", stack: "CivicLive / PDF",
@@ -274,7 +274,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html-blocks", section: ".mwjsTenantBody", blocks: "#si_2, #si_3, #si_4", digest: "44053e398260c3aca6b21ddd3435f208892a6a29c5562eae2b10e00c2e7427a4" },
     scopeNote: "City of Fergus Falls",
     label: "Recreational fires require a city permit",
-    note: "Recreational fires inside Fergus Falls need a city permit, approved before any burning. Tenants need the land owner’s permission first. Only firewood may be burned in the city. Keep fires no larger than 3 feet around with flames no higher than 3 feet, and tend them until completely out. The city does not issue permits for brush, grass or leaf burning inside city limits without special permission from the Fire Chief. Check the Minnesota DNR fire danger rating before lighting any fire.",
+    note: "Recreational fires in Fergus Falls need a city permit, approved before any burning. Only firewood may be burned. No brush, grass or leaf burning inside the city without special permission from the Fire Chief. Tenants need the land owner’s permission first. Keep fires no larger than 3 feet around with flames no higher than 3 feet, and tend them until completely out. Check the Minnesota DNR fire danger rating before lighting any fire.",
   },
   {
     id: "pennington-thief-river-falls", areas: ["Pennington"], scope: "part", stack: "CivicPlus / PDF",
@@ -361,7 +361,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5d75d915d44dd4dbb8ccc88af74ade3c07e8acc3d10948cdff47365cc96a5624" },
     scopeNote: "Spring Lake Township sites served by Prior Lake Fire",
     label: "Open-burning permit and dispatch activation",
-    note: "Get a permit, with the landowner’s permission if the land is not yours. Call Scott County Dispatch at 952-445-1412 before you burn to activate it. No burning during an air quality alert. Burn only on the dates and hours on the permit, with wind blowing away from nearby occupied buildings. Stay with the fire until it is completely out and do not let it smolder without flame. No grass clippings, leaves, hay, straw, treated lumber, furniture, construction material, plastics, tires or other prohibited materials. Paper and cardboard are also barred except where state law allows. Do not burn if you can chip or compost instead. Grassland running fires need DNR variance approval before you apply.",
+    note: "Get a permit, and call Scott County Dispatch at 952-445-1412 before you burn to activate it. No burning during an air quality alert. Burn only on the permit’s dates and hours, with wind blowing away from nearby occupied buildings. Stay until the fire is completely out, and never let it smolder without flame. No grass clippings, leaves, hay, straw, treated lumber, furniture, construction material, plastics or tires, and no paper or cardboard except where state law allows. Do not burn if you can chip or compost. You need the landowner’s permission. Grassland running fires need a DNR variance first.",
   },
   {
     id: "sibley", areas: ["Sibley"], scope: "county", stack: "CivicPlus / HTML",
@@ -409,7 +409,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "9aef60ef51eb5ea89d92187dbbf7344f9f0b4b56906f9d5457ac0ef5b56f1b3a" },
     scopeNote: "Rural Waseca County",
     label: "Call dispatch before burning under the county general permit",
-    note: "Rural residents need no written permit but must call law enforcement at 507-835-0500 before lighting a fire and follow county Ordinance 140 and state law. No burning during an air quality alert or burning restrictions. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out and do not let it smolder without flame. No treated, painted or glued wood, plastic, tires or other prohibited materials. Cities may restrict burning further.",
+    note: "Rural residents need no written permit but must call law enforcement at 507-835-0500 before lighting a fire and follow county Ordinance 140 and state law. No burning during an air quality alert or burning restrictions. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, and never let it smolder without flame. No treated, painted or glued wood, plastic, tires or other prohibited materials. Cities may restrict burning further.",
   },
   {
     id: "washington-stillwater-township", areas: ["Washington"], scope: "part", stack: "Catalis GovOffice / HTML",
@@ -455,7 +455,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "e408837cde426c5fb148117e93fbac0165318cb54d524954e9042f4faef1db37", selector: "#divEditorfc9f2042-3ea6-469f-87e7-580607061916 .fr-view" },
     scopeNote: "City of Winona",
     label: "Winona open-burning and fire-pit limits",
-    note: "Check the Minnesota DNR for burning restrictions first. Apply for a city permit to burn tree trimmings, storm debris or a cleared lot. Keep recreational fires in an outdoor fireplace, barbecue or noncombustible fire ring. Open fire pits may be at most 3 feet across and 2 feet high, at least 100 feet from all structures and no more than 150 feet from a street or alley at least 20 feet wide. Manufactured fireplaces and rings must have a spark screen in place and be at least 20 feet from an occupied structure and 10 feet from an unoccupied one. Burn only clean, dry, untreated lumber and trees. No leaves, paper, trash, or painted or varnished wood.",
+    note: "Check the Minnesota DNR for burning restrictions first. Get a city permit to burn tree trimmings, storm debris or a cleared lot. Recreational fires must be in an outdoor fireplace, barbecue or noncombustible fire ring. Open pits: at most 3 feet across and 2 feet high, at least 100 feet from all structures and no more than 150 feet from a street or alley at least 20 feet wide. Manufactured fireplaces and rings: spark screen in place, at least 20 feet from an occupied structure and 10 feet from an unoccupied one. Burn only clean, dry lumber and trees. No leaves, paper, trash, or painted, varnished or treated wood.",
   },
   {
     id: "wright-buffalo", areas: ["Wright"], scope: "part", stack: "CivicPlus / HTML",
