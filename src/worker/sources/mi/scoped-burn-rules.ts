@@ -42,7 +42,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://www.saugatuckfire.org/uploads/6/0/2/9/60295155/open_burning_rules.pdf",
     officialUrl: "https://www.saugatuckfire.org/ordinances.html",
     label: "District rules restrict open debris burning",
-    note: "The fire district prohibits covered open burning in Saugatuck and Douglas city limits and requires a same-day permit in Saugatuck Township. The district lists separate rules for qualifying recreational fires.",
+    note: "No open burning is allowed in the cities of Saugatuck and Douglas. Saugatuck Township requires a fire district permit for each burn day. Burn in daylight only, at least 50 feet from structures and 1,400 feet from the Saugatuck or Douglas boundary, never under power lines, and out at sunset. No leaves, grass clippings or construction waste. Any fire, including recreational fires and portable fireplaces, needs constant attendance by someone 18 or older with extinguishing equipment ready.",
     review: { kind: "pdf", digest: "a8287603e46f52215587d08fde93bfcfe4671b75272c80550b275a9183e713fe" },
   },
   {
@@ -110,7 +110,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / enacted ordinance PDF", sourceName: "City of Marshall",
     sourceUrl: "https://cityofmarshall.com/DocumentCenter/View/1084/Ordinance-2024-01-Fire-Code-Update",
     label: "Open burning limited by permits, materials and weather",
-    note: "Marshall Ordinance 2024-01 requires a permit for covered open burning and prohibits burning grass clippings, leaves and construction materials. See the ordinance for the rules for cooking and recreational fires.",
+    note: "Marshall requires a fire department permit before any fire except cooking. Open burning is barred in winds over 10 mph and on lots under 1 acre. Keep it 50 feet from structures and property lines, 1,400 feet from the city boundary and within 10 by 10 by 10 feet. No grass clippings, leaves or construction materials. Brush, trees, stumps, paper and trash are also barred unless the code specifically allows them. Recreational fires: single-family homes only, seasoned firewood or charcoal, up to 4 feet across and 4 hours, 25 feet from structures, 15 feet from property lines, wind 15 mph or less, with an adult supervising and water ready.",
     review: { kind: "pdf", digest: "34736b5fde87bfefe8e73ca7971510f2079038c502eb64d673bdd0ce7f5ff4c8" },
   },
   {

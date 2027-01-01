@@ -258,7 +258,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "eCode360 / HTML", sourceName: "City of Kalamazoo",
     sourceUrl: "https://ecode360.com/42139087",
     label: "Leaf and brush burning prohibited",
-    note: "Kalamazoo prohibits burning leaves or brush under its city fire code. Qualifying recreational fires follow separate rules.",
+    note: "Kalamazoo prohibits bonfires, campfires and burning leaves or brush. Burning trash or using a burn barrel is barred outside an approved incinerator. Other open fires on private property need the Fire Marshal’s permission. A recreational fire needs a permit unless it is in an approved, screened device at a one- or two-family home, no larger than 3 by 3 by 3 feet, 15 feet from structures and combustibles, with a connected garden hose ready and constant attendance. Elsewhere, portable outdoor fireplaces need a permit.",
     review: { kind: "html", selector: "[id=\"42139077_content\"]",
       digest: "0eb2d6c5a965b3dd34c13ccea14f4f7074c35dd0d68139cbc354f30182ad830f" },
   },
@@ -347,7 +347,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "Revize / city code PDF", sourceName: "Big Rapids Department of Public Safety",
     sourceUrl: "https://cms6.revize.com/revize/bigrapidsmi/document_center/Public%20Safety/Public%20Information%20Regarding%20Open%20Burning.pdf",
     label: "Leaf burning prohibited",
-    note: "Big Rapids Code §96.13 prohibits burning leaves. The city publishes separate conditions for other woody debris, bonfires and qualifying recreational fires.",
+    note: "Big Rapids prohibits burning leaves and requires a permit for every fire except cooking fires. Keep fires 25 feet from structures in a secure pit with a screen no coarser than 1/4-inch mesh. Attend constantly with extinguishing equipment ready. Burn only brush and tree wood. Bonfires are limited to ceremonial occasions or recognized community organizations and barred from 11 p.m. to 7 a.m. No burning of any type from half a block west of State Street to half a block east of Warren Avenue, between Linden Street and the river. The city can ban all burning.",
     review: { kind: "pdf", digest: "ac3641a4e804e9d65e671dbfe1ee815aa12885e97a51d963c79d93ac57dd6b53" },
   },
   {
@@ -428,7 +428,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / enacted ordinance PDF", sourceName: "City of Gaylord",
     sourceUrl: "https://cityofgaylord.com/wp-content/uploads/2021/03/35-500-Outdoor-and-Open-Wood-Burning-Ordinance.pdf",
     label: "Outdoor burning restricted",
-    note: "Gaylord Code §§35.505–35.507 prohibits covered open burning of refuse and vegetation and limits other outdoor burning. Qualifying cooking and patio fires have separate requirements.",
+    note: "Gaylord prohibits all open and outdoor burning unless its ordinance specifically permits it. That includes leaves, brush, logs, refuse and burn barrels. Portable patio wood-burning units may burn only clean wood, at least 15 feet from property lines and 25 feet from the nearest structure on another property. Cooking in a grill or cooking appliance is exempt. Ask the city before any campfire, because the ordinance does not list campfires as permitted.",
     review: { kind: "pdf", digest: "d3f726d08f4d64408b26c54ab5ce13b54a41cfdde1307352d7eee62439d9e5cf" },
   },
   {
@@ -535,7 +535,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "CivicPlus / enacted ordinance PDF", sourceName: "City of Wayne",
     sourceUrl: "https://cityofwayne.com/DocumentCenter/View/1378/Fire_Prevention__Open_Burning_FINAL_121625",
     label: "Outdoor burning restricted",
-    note: "City of Wayne Ordinance 2025-02 regulates outdoor burning and limits recreational fire pits to clean wood under specific design, location, and attendance requirements.",
+    note: "Wayne bars open and outdoor burning on state air quality action days. Fire pits and patio units may burn only clean wood, in rear yards. Pits must be 50 feet from structures and lot lines and 25 feet from utility lines, up to 3 feet across and 18 inches deep, and fully enclosed with steel mesh. Patio units need 15 feet or the manufacturer’s distance and may not sit on a wood, composite or plastic deck. A resident over 18 must attend with extinguishing equipment and put the fire out before bed. Any open burning is limited to 11 a.m.–1 a.m.",
     review: { kind: "pdf", digest: "84afcd9f0d7598794ada5237d45a16252a4894e21feec819b86ebe59b44908f5" },
   },
 ];
