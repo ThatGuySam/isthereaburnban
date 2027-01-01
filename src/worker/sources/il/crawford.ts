@@ -25,6 +25,7 @@ const META = {
 } as const;
 
 /** The station has posted "Bun Ban Lifted". A misspelled title that is skipped hides a new ban or leaves an old one standing. */
+const MISSPELLED = /\bb[urn]{2,4} ban\b/i;
 const BAN_TITLE = /\b(?:b[urn]{2,4} ban|fire ban|(?:outdoor|open) burning ban)\b/i;
 const COUNTY = /\bCrawford County\b/i;
 const AUTHORITY = /\bCrawford County Sheriff(?:['’]s (?:Office|Department)|,?\s+(?:Bill|William) Rutan)\b/i;
@@ -63,7 +64,7 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
     }
     // WordPress also serves the attributed post by ID when the installation changes its permalink format.
     const dated = link.pathname.startsWith(`/${localDay.replaceAll("-", "/")}/`) && !link.search && !link.hash;
-    return [{ title, body, date, url: dated ? link.href : `${STATION}/?p=${id}` }];
+    return [{ title: title.replace(MISSPELLED, "Burn Ban"), body, date, url: dated ? link.href : `${STATION}/?p=${id}` }];
   }).sort((a, b) => b.date.localeCompare(a.date));
   const [current, previous] = recent;
   if (!current) return [];

@@ -50,7 +50,10 @@ test("a Grand Ledge notice maps the city in both counties and rejects its archiv
   const late = new Date("2026-12-10T06:00:00Z");
   expect(await grandLedge.parse(xml, late, read)).toMatchObject(["26045", "26037"].map((fips) => ({ fips, status: "unknown", withheld: true })));
   const lifted = "Public Notice: Burn Ban Lifted";
-  expect(await grandLedge.parse(withNotice(grandLedgeFeed, lifted, url), late, async () => article.replace(title, lifted))).toEqual([]);
+  // The title alone is no lift while the text still says that no permits are issued.
+  expect(await grandLedge.parse(withNotice(grandLedgeFeed, lifted, url), late, async () => article.replace(title, lifted))).toMatchObject([{ withheld: true }, { withheld: true }]);
+  expect(await grandLedge.parse(withNotice(grandLedgeFeed, lifted, url), late, async () => article.replace(title, lifted)
+    .replace(/The Grand Ledge Area Fire Dept\. will not issue burn permits[^<]*/i, "The burn ban has been lifted."))).toEqual([]);
 });
 
 test("CivicPlus feed validation rejects wrong channels, incomplete RSS and off-site articles", () => {
