@@ -259,6 +259,10 @@ const conditions = {
   "nd-fargo-bonfires": ["at least 50 feet", "Fire Department permit", "Red Flag Warnings"],
   "nd-mayville-open-burning": ["prohibits open burning within city limits without a permit"],
   "nd-valley-city-open-burning": ["fire ban", "15 feet", "3 feet by 3 feet", "16 inches", "Never burn leaves", "Attend constantly"],
+  "nj-burlington-county-parks": ["No fires are allowed, even there, while fire restrictions are in effect"],
+  "nj-cape-may-ocean-city-burning": ["beaches", "chimeneas", "tiki torches", "sky lanterns", "burning rubbish", "need a permit", "state fire code regulates other open burning", "No burning leaves"],
+  "nj-passaic-west-milford-burning": ["Forest Fire Service permit", "burn ban", "3 feet across and 2 feet high", "10 feet", "screened", "Attend constantly"],
+  "nj-somerset-bernards-burning": ["50 feet", "5 by 5 by 5 feet", "three hours", "25 feet", "seasoned dry firewood"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
