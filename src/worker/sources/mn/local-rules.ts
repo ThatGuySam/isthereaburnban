@@ -265,7 +265,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "dca1d4a06a45248e480c07db6e0c1e877243a8f711786fc46cc04b2f58129d02", selector: ".accordion .repeatable-content > .text", startsWith: "Non-recreational open burning is not allowed in Rochester" },
     scopeNote: "City of Rochester",
     label: "Open-burning permit required",
-    note: "Obtain a permit from Rochester Fire for covered open burning. See the city guidance for exceptions and conditions.",
+    note: "Open burning other than recreational fires is not allowed in Rochester without a permit. Apply to the Rochester Fire Marshal’s Office; for questions call 507-328-2056. See the city guidance for exceptions and conditions.",
   },
   {
     id: "otter-tail-fergus-falls", areas: ["Otter Tail"], scope: "part", stack: "Municipal One / HTML",

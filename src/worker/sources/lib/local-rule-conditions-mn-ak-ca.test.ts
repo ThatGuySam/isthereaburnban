@@ -48,6 +48,10 @@ const conditions = {
   "mn-waseca-local-rule": ["507-835-0500", "air quality alert or burning restrictions", "smolder", "until the fire is completely out", "occupied buildings", "Cities may"],
   "mn-winona-city-local-rule": ["3 feet across", "2 feet high", "noncombustible fire ring", "100 feet from all structures", "150 feet", "at least 20 feet from an occupied", "10 feet from an unoccupied", "leaves"],
   // Found by comparing the December corrections with each whole saved document.
+  "ak-anchorage-clean-air": ["prohibits open burning except", "can suspend or prohibit open burning at any time"],
+  "ak-petersburg-burn-permit": ["any open burning on your property", "907-772-3355"],
+  "ca-san-luis-obispo-backyard-permits": ["All backyard burning needs"],
+  "mn-olmsted-rochester-local-rule": ["not allowed in Rochester without a permit", "507-328-2056"],
   "ak-denali-park-winter-fires": ["only April 15 through September 30", "State and local burn bans also apply", "never garbage or flammable liquids"],
   "ak-dillingham-open-burning": ["before any open outdoor fire", "Never leave it unattended", "30 feet from property lines", "fire chief can stop"],
   "ak-houston-open-burning": ["June 1–July 30", "over 10 mph", "25 feet of a structure or forested land", "one pile at a time", "5 feet", "extinguishing equipment", "Class A permit"],

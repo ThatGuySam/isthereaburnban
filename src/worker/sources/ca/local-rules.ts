@@ -152,7 +152,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".content.with-sidebar li", startsWith: "All Backyard burning requires an APCD Burn Permit.", digest: "53dfe87e58d41cf44258e3267e00596c6f1f8bf5932042cdf433d2a2a31bb629" },
     label: "Backyard vegetation burning requires an air district permit",
     scopeNote: "San Luis Obispo County air district, residential backyard burning",
-    note: "The district only issues backyard permits for eligible residences outside designated urban and village reserve lines. Call the district's burn-day hotline for coastal and inland zone decisions.",
+    note: "All backyard burning needs an air district burn permit. The district only issues them for eligible residences outside designated urban and village reserve lines. Call the district’s burn-day hotline for coastal and inland zone decisions.",
   },
   {
     id: "santa-barbara-pile-burning", counties: ["Santa Barbara"],

@@ -44,7 +44,7 @@ const rules: LocalRule[] = [
     sourceUrl: "https://ecode360.com/49391708", officialUrl: "https://ecode360.com/49391708#49391664",
     scopeNote: "Open burning regulated by Anchorage Municipal Code §15.30.080",
     label: "Anchorage prohibits most open burning of yard and construction debris",
-    note: "The Clean Air Ordinance limits open burning to specified uses. Exceptions include qualifying recreational and cooking fires and specially approved operations. Anchorage Fire publishes separate daily conditions for recreational fires.",
+    note: "Anchorage prohibits open burning except for specified uses. Exceptions include recreational, ceremonial and cooking fires and specially approved operations. The city can suspend or prohibit open burning at any time for air quality or fire safety. Anchorage Fire publishes separate daily conditions for recreational fires, so check them first.",
     review: code(["49391664"], "611a2bcf10db3fd875579cc57a3a7c6ef063124db39104c8c9082ab1b09a9def"),
   },
   {
@@ -176,7 +176,7 @@ const rules: LocalRule[] = [
     id: "petersburg-burn-permit", fips: "02195", stack: "CivicPlus / Drupal 7", sourceName: "Petersburg Fire Department",
     sourceUrl: "https://www.petersburgak.gov/publicsaf/webform/burn-permit-required-open-burning",
     scopeNote: "Petersburg Borough Service Area One", label: "Petersburg Service Area One requires an open-burning permit",
-    note: "The Petersburg Fire Department issues permits for covered burns in Service Area One. Check its exceptions, prohibited districts and current restrictions before burning.",
+    note: "Get a permit from the Petersburg Fire Department before any open burning on your property in Service Area One, and follow its terms. For questions call 907-772-3355, 7 a.m.–5 p.m. Check for exceptions, prohibited districts and current restrictions before burning.",
     review: html('[property="content:encoded"] p', "A permit is required to be issued to any person wishing to engage in open burning on their property within Service Area One", "3af49c01c795bb6105e27ed0f9f3049bae5db08db54fb7d0e9c044b9c9c57ec8"),
   },
   {
