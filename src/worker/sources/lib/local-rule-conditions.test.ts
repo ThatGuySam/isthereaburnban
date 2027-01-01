@@ -93,7 +93,7 @@ const conditions = {
   "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "burn barrels", "campground"],
   "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet"],
   "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold", "barred during fire chief, county or state bans", "Bonfires need Fire Chief approval", "where it was generated"],
-  "pa-port-royal-burning": ["8 a.m. to midnight", "burn bans apply to all fires", "10 feet", "30 days", "Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon", "extinguishing equipment", "must be contained in an appliance", "No burn barrels", "Propane and natural gas appliances are also allowed"],
+  "pa-port-royal-burning": ["8 a.m. to midnight", "burn bans apply to all fires", "10 feet", "30 days", "Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon", "extinguishing equipment", "must be contained in an appliance", "No burn barrels", "The code conflicts on gas recreational fires, so ask the borough first"],
   "pa-loyalsock-burning": ["20 feet", "but not newspaper, cardboard or other recyclables", "weekdays from sunrise to sunset", "in a screened container with an adult attending", "need township and fire company approval", "homes lack public sewer or water", "300 feet from adjoining inhabited structures and 20 feet"],
   "or-roseburg-open-burning": ["at most two weeks", "before dark", "unless the permit expressly allows longer"],
   "ny-north-hempstead-open-fires": ["25 feet", "10 feet", "metal container", "adult"],
