@@ -24,6 +24,16 @@ const conditions = {
   "or-klamath-aqz-ordinance": ["bans open burning except", "no earlier than 8 a.m.", "completely out by 5 p.m.", "equipment to put it out", "only residential yard debris", "fireproof container", "2 feet across and 2 feet high", "Burn barrels are prohibited"],
   "or-mid-columbia-burn-permits": ["to burn anywhere inside its boundaries", "both inside The Dalles and outside the city", "lists no exceptions"],
   "or-ontario-burn-permit": ["open burning or a residential burn barrel", "inspect the site before", "541-881-3216", "seven days", "at least 20 feet", "fences, trees and property lines", "at least 10 feet"],
+  "id-arco-permits": ["before any burning in the city", "signed by the fire chief", "when you light the fire and when it’s out", "after dawn", "before dusk", "15 feet", "10 mph or more", "hard to control", "tires", "Stay with the fire"],
+  "id-blackfoot-registration": ["Register every burn", "closed season", "after dark", "15 mph", "over 18", "if anyone complains"],
+  "id-central-fire-registration": ["Register every burn", "each day you burn", "DEQ", "by sunset", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
+  "id-fort-hall-fire-notice": ["expired December 31, 2026", "208-478-3784", "before 7 a.m.", "before sunset or by 8 p.m., whichever comes first", "50 feet", "windy, extremely dry", "smoke won’t disperse", "grazing land", "written permission", "rubber, plastic, roofing", "wet or tightly packed"],
+  "id-madison-registration": ["each day you burn", "DEQ", "after dark", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
+  "id-mountain-home-permits": ["208-587-2100 before burning yard waste and again", "water source and a shovel", "3 feet across and 2 feet high", "Yard waste in a pit needs a permit", "offensive"],
+  "id-payette-city-permits": ["Every fire", "dawn to dusk", "No open burning during a burn ban", "90°F", "10 mph", "July 1 through October 1", "208-642-6006", "18 or older"],
+  "id-st-maries-permits": ["inside city limits requires a permit", "lists no exceptions"],
+  "id-teton-burn-permits": ["208-776-8200 before and after", "after dawn", "before dusk", "50 feet", "over 10 mph", "calendar year", "3 feet across and 2 feet high", "25 feet", "fire official can prohibit", "bans burning tires"],
+  "id-weiser-burn-notice": ["open burning is not allowed", "no date", "208-414-2121", "June 1 through October 20"],
   "wi-princeton-burning-rule": ["wind under 10 mph", "water available", "4 feet across", "age 16 or older"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
@@ -290,6 +300,13 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "id-blackfoot-registration": ["exceed 15 MPH", "exceed 10 MPH"],
+  "id-central-fire-registration": ["DONE BURNING BY SUNSET", "DONE BURNING BY NOON"],
+  "id-madison-registration": ["No fires are allowed after dark", "No fires are allowed after noon"],
+  "id-mountain-home-permits": ["must call Elmore County Dispatch at 208-587-2100", "must call the fire station"],
+  "id-payette-city-permits": ["the wind tops 10 mph", "the wind tops 5 mph"],
+  "id-teton-burn-permits": ["greater than 10mph", "greater than 5mph"],
+  "id-weiser-burn-notice": ["<strong>Open Burning </strong>is NOT <strong>allowed</strong>", "<strong>Open Burning </strong>is <strong>allowed</strong>"],
   "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
   "id-moscow-yard-waste": ["no burning after dark", "no burning after noon"],
   "id-ammon-permits": ["ten (10) mph", "five (5) mph"],
@@ -357,6 +374,7 @@ for (const [id, phrases] of Object.entries(summerConditions)) {
 // The label leads the answer. It can't suggest a permit or a phone call is enough while burning is barred.
 const closedLabels = {
   "wa-okanogan-city-permit": "Burn permit required, with all outdoor burning banned each summer",
+  "id-weiser-burn-notice": "District site says open burning is not allowed",
 };
 for (const [id, label] of Object.entries(closedLabels)) {
   test(`${id} leads with the closure`, async () => {
