@@ -31,7 +31,9 @@ export async function parseNottowayNews(input: Response | string, now: Date): Pr
   });
   const [latest, ...other] = news.filter(({ title }) => /\bburn ban\b/i.test(title) || soundsLikeBan(title))
     .sort((left, right) => right.day.localeCompare(left.day));
-  if (!latest || LIFT.test(latest.title) || other.some(({ day, title }) => day === latest.day && LIFT.test(title))) return [];
+  // The cards show no time, so a ban and a lift from one day can't be put in order.
+  const conflict = other.some(({ day, title }) => day === latest.day && LIFT.test(title) !== LIFT.test(latest.title));
+  if (!latest || (LIFT.test(latest.title) && !conflict)) return [];
   if (!ISSUE.test(latest.title) || other.some(({ day, title }) => day === latest.day && title !== latest.title)) {
     throw new Error("Nottoway County: unrecognized burn ban headline");
   }

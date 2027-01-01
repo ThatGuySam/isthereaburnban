@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { localClock, localDayWindow, parseUsDate, parseWeekdayDate, reportWindow, shiftDay, US_ZONES } from "../lib/dates";
 import { getText } from "../lib/http";
 import { latestWpNotice, wpRestUrl } from "../lib/wordpress";
-import { soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
+import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 3_600_000;
@@ -33,20 +33,25 @@ const LAKETOWN_BOTH = "Laketown Township and the part of Fillmore Township serve
 const LAKETOWN_LIFT = /^(?:update: )?burn ban (?:lifted|rescinded)[.!]?$/i;
 const LAKETOWN_ISSUE = /^(?:no burn permits until rain arrives|(?:update: )?burn ban (?:continues through weekend|remains in effect, few chances of rain))$/i;
 
+/** The same posts less one whose own dates are over, so an older ban still counts. */
+const without = (data: unknown, id: number) => (data as { id: number }[]).filter((post) => post.id !== id);
+
 export function parseSolonNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
-    site: SOLON_SITE, now, limit: LIMIT, matches: (title) => SOLON_LIFT.test(title) || SOLON_ISSUE.test(title) || BURN_BAN.test(title),
+    site: SOLON_SITE, now, limit: LIMIT, matches: (title) => SOLON_LIFT.test(title) || SOLON_ISSUE.test(title) || BURN_BAN.test(title) || soundsLikeBan(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Solon(?: Township)?")) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS)) return [];
+  const lifts = SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Solon(?: Township)?");
+  if (lifts && !limitsLift(notice.body)) return [];
   const recent = reportWindow(notice.published, now, CONFIRMATION_MS);
   const { body } = notice;
   const prohibitsBurning = /\b(?:no (?:outdoor )?burning (?:is )?allowed\b|burning is not allowed today\b|no outdoor burning[.!]|no outdoor burning during this time\b)/i.test(body);
   const closure = /\b(?:burn ban (?:(?:is )?in effect|will last at least through)|no burn permits are being issued|burn permits (?:are not being issued|have also been turned off))\b/i.test(body);
-  if (recent && !prohibitsBurning && !closure) throw new Error("Solon: unrecognized fire department notice");
+  if (recent && (lifts || (!prohibitsBurning && !closure))) throw new Error("Solon: unrecognized fire department notice");
   const day = localClock(new Date(notice.published), ZONE).date;
   const daily = /\b(?:no (?:outdoor )?burning(?: (?:is )?allowed)?|burning is not allowed) today\b/i.test(body);
   const validUntil = localDayWindow(day, ZONE).validUntil;
-  if (daily && validUntil <= now.toISOString()) return [];
+  if (daily && validUntil <= now.toISOString()) return parseSolonNotices(without(data, notice.id), now);
   const row: CountyStatus = {
     ...SOLON, sourceId: SOLON.id, fips: "26081", county: "Kent County", officialUrl: notice.url,
     status: prohibitsBurning ? "ban" : "restricted",
@@ -61,9 +66,10 @@ export function parseSolonNotices(data: unknown, now: Date): CountyStatus[] {
 
 export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
-    site: LAKETOWN_SITE, now, limit: LIMIT, matches: (title) => LAKETOWN_LIFT.test(title) || LAKETOWN_ISSUE.test(title) || BURN_BAN.test(title),
+    site: LAKETOWN_SITE, now, limit: LIMIT, matches: (title) => LAKETOWN_LIFT.test(title) || LAKETOWN_ISSUE.test(title) || BURN_BAN.test(title) || soundsLikeBan(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Laketown(?: Township)?")) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS)) return [];
+  if ((LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Laketown(?: Township)?")) && !limitsLift(notice.body)) return [];
   const { body, title, published } = notice;
   const day = localClock(new Date(published), ZONE).date;
   // An older title nobody recognizes failed the reading for its first week. From then on the township is unconfirmed.
@@ -98,7 +104,10 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
     }
   }
   const validUntil = lastDay && localDayWindow(lastDay, ZONE).validUntil;
-  if (validUntil && validUntil <= now.toISOString()) return [];
+  // "At least through the weekend" is no end. The township stays unconfirmed for a month unless it posts a lift.
+  const openEnd = validUntil && /\bat least through\b/i.test(body) ? new Date(Date.parse(validUntil) + 30 * DAY_MS).toISOString() : undefined;
+  // A continuation dates the ban it continues. A hold for a day or two says nothing about a ban posted before it.
+  if (validUntil && (openEnd ?? validUntil) <= now.toISOString()) return scopeNote === LAKETOWN_BOTH ? [] : parseLaketownNotices(without(data, notice.id), now);
   const row: CountyStatus = {
     ...LAKETOWN, sourceId: LAKETOWN.id, fips: "26005", county: "Allegan County", officialUrl: notice.url,
     status: "restricted", label: "Local open-burning permits suspended", scopeNote,
@@ -106,7 +115,9 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
     checked: now.toISOString(), since: title === "No burn permits until rain arrives" ? day : null,
     expires: null, sourceUpdated: published,
   };
-  return validUntil ? [{ ...row, validUntil }] : untilDoubtful(row, published, now, CONFIRMATION_MS, DOUBT_MS);
+  if (!validUntil) return untilDoubtful(row, published, now, CONFIRMATION_MS, DOUBT_MS);
+  const open = openEnd ? [{ ...withheld(row, now), validFrom: validUntil, validUntil: openEnd }] : [];
+  return [{ ...row, validUntil }, ...open].filter((part) => part.validUntil > now.toISOString());
 }
 
 export const miLocalNotices: readonly ActiveSource[] = [

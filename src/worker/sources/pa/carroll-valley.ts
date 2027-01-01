@@ -3,7 +3,7 @@ import { countyByName } from "../../counties";
 import { civicPlusNewsFlash } from "../lib/civicplus";
 import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
-import { soundsLikeLift, untilDoubtful } from "../lib/withheld";
+import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -23,7 +23,7 @@ const MAX_NOTICE_DAYS = 14;
 
 export async function parseCarrollValley(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const items = await civicPlusNewsFlash(input, { id: 5, name: "Borough News & Announcement" });
-  const [latest, previous] = items.filter(({ title }) => BURNING_NOTICE.test(title))
+  const [latest, previous] = items.filter(({ title }) => BURNING_NOTICE.test(title) || soundsLikeBan(title))
     .sort((a, b) => b.posted.localeCompare(a.posted));
   if (!latest) return [];
 
@@ -31,7 +31,7 @@ export async function parseCarrollValley(input: Response | string, now: Date): P
   if (latest.updated > today || latest.posted === previous?.posted) {
     throw new Error("Carroll Valley: burn notice publication dates are ambiguous");
   }
-  if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview)) return [];
+  if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview) && !limitsLift(latest.preview)) return [];
   if (soundsLikeLift(latest.title, "Carroll Valley(?: Borough)?") && soundsLikeLift(latest.preview, "Carroll Valley(?: Borough)?")) return [];
   const reviewDay = shiftDay(latest.posted, MAX_NOTICE_DAYS);
   if (today < reviewDay && (!ACTIVE_TITLE.test(latest.title) || !ACTIVE_PREVIEW.test(latest.preview))) {

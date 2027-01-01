@@ -3,7 +3,7 @@ import { COUNTY_BY_FIPS } from "../../counties";
 import { localClock, parseUsDate, US_ZONES } from "../lib/dates";
 import { elementorPageBlocks } from "../lib/elementor";
 import { fetchSource } from "../lib/http";
-import { soundsLikeBan } from "../lib/withheld";
+import { limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -69,7 +69,7 @@ export const miTownshipBulletins = townships.map((bulletin) => {
     if (start < 0 || start !== blocks.lastIndexOf(heading)) throw new Error(`${id}: missing or duplicate permit heading`);
     const notice = readNotice(blocks.slice(start + 1));
     if (notice === undefined && blocks.slice(start + 1).some(soundsLikeBan)) throw new Error(`${id}: unrecognized burn notice`);
-    if (notice === undefined || LIFTED.test(notice)) return [];
+    if (notice === undefined || (LIFTED.test(notice) && !limitsLift(notice))) return [];
     const date = effectiveDate.exec(notice)?.[1];
     const since = date && parseUsDate(date);
     if (!since || since > localClock(now, ZONE).date) throw new Error(`${id}: invalid or future burn notice`);

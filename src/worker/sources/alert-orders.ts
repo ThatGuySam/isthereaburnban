@@ -226,7 +226,14 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
       const keys = listed.get(fips) ?? [];
       const next = orders.map((order) => {
         const read = bySource.get(order.via ?? order.source);
-        if (order.absent || !read || read.error || unread.has(`${read.source.id}|${fips}|${order.scope}`) || unread.has(`${read.source.id}|${fips}|countywide`) || keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
+        if (order.absent || !read || read.error) return order;
+        if (unread.has(`${read.source.id}|${fips}|${order.scope}`) || unread.has(`${read.source.id}|${fips}|countywide`)) {
+          // With no start from the publisher, the end was only our own confirmation window. The notice outlived it, so the order has no end.
+          if (order.start || !order.end || endTime(order.end) > clock) return order;
+          const { end: _passed, ...open } = order;
+          return open;
+        }
+        if (keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
         const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
         return { ...order, absent: withdrawn ? "withdrawn" as const : "missing" as const };
       });

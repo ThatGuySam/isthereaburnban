@@ -3,7 +3,7 @@ import { countyByName } from "../../counties";
 import { localClock, parseIsoTimestamp, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
 import { parseWpItems, wpRestUrl } from "../lib/wordpress";
-import { soundsLikeLift, untilDoubtful } from "../lib/withheld";
+import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const STATION = "https://www.wtyefm.com";
@@ -36,6 +36,9 @@ const CONTINUED_BODY = /\bcounty[- ]?wide burn ban (?:continues|remains) (?:in e
 const COUNTY_CONFIRMATION = /\bCrawford County authorities remind the public that a countywide burn ban continues until further notice\b/i;
 const COOKING_EXCEPTION = /\b(?:ban does not include enclosed fires for (?:the )?cooking such as grills|(?:with the exception of|except) (?:small )?contained fires for cooking purposes)\b/i;
 
+/** The text says this county has a ban, whichever county the title names. */
+const bansInCounty = (body: string) => body.split(/(?<=[.!?])\s+/).some((sentence) => COUNTY.test(sentence) && soundsLikeBan(sentence));
+
 export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStatus[] {
   const items = parseWpItems(input);
   if (items.length >= PER_PAGE || items.some(({ id }) => !Number.isSafeInteger(id) || id <= 0) ||
@@ -43,14 +46,14 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
     throw new Error("WTYE: incomplete or duplicate Crawford County search results");
   }
   const recent = items.flatMap(({ id, title, body, published, url }) => {
-    if (!BAN_TITLE.test(title)) return [];
+    if (!BAN_TITLE.test(title) && !soundsLikeBan(title)) return [];
     if (!body) throw new Error("WTYE: missing burn-ban notice body");
     if (!COUNTY.test(`${title} ${body}`)) return [];
     const date = parseIsoTimestamp(published);
     if (!date || Date.parse(date) > now.getTime()) throw new Error("WTYE: invalid Crawford County publication date");
     if (now.getTime() - Date.parse(date) >= DOUBT_MS) return [];
     // Another county's ban that only mentions Crawford County fails the reading while it is new. After that it says nothing here.
-    if (now.getTime() - Date.parse(date) >= CONFIRMATION_MS && !/\bCrawford\b/i.test(title) &&
+    if (now.getTime() - Date.parse(date) >= CONFIRMATION_MS && !/\bCrawford\b/i.test(title) && !bansInCounty(body) &&
       [...title.matchAll(/\b(\w+) County\b/gi)].some(([, name]) => countyByName("IL", name))) return [];
     const link = new URL(url);
     const localDay = localClock(new Date(date), ZONE).date;
@@ -66,7 +69,8 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
   if (current.date === previous?.date) throw new Error("WTYE: conflicting Crawford County notice timestamps");
   const { title, body, date, url } = current;
   const attributed = AUTHORITY.test(body);
-  const lifted = LIFT_BODY.test(body) || (soundsLikeLift(title.replace(/\bcounty-?wide /i, ""), "Crawford County") && /\bCrawford County\b|\bcounty-?wide\b/i.test(title));
+  // A new ban often recalls the last lift.
+  const lifted = !soundsLikeBan(title) && !limitsLift(title) && !limitsLift(body) && (LIFT_BODY.test(body) || (soundsLikeLift(title.replace(/\bcounty-?wide /i, ""), "Crawford County") && /\bCrawford County\b|\bcounty-?wide\b/i.test(title)));
   const fresh = now.getTime() - Date.parse(date) < CONFIRMATION_MS;
   if (lifted && ((attributed && LIFT_TITLE.test(title)) || !fresh)) return [];
   const issued = attributed && ISSUE_TITLE.test(title) && ISSUE_BODY.test(body);

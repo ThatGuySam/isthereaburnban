@@ -60,7 +60,7 @@ test("Arkansas county decisions retain county and city scope on the map", async 
     "05085": "ban", "05091": "ban", "05119": "restricted", "05125": "restricted", "05139": "ban", "05141": "ban",
   });
   expect(answers["05051"].orders[0]).toMatchObject({ scopeNote: "Unincorporated Garland County", since: "2026-08-14" });
-  expect(answers["05051"].orders[1]).toMatchObject({ scopeNote: "City of Hot Springs", validFrom: "2026-08-04T18:30:00.000Z" });
+  expect(answers["05051"].orders.find(({ sourceId }) => sourceId === arHotSpringsAlerts.id)).toMatchObject({ scopeNote: "City of Hot Springs", validFrom: "2026-08-04T18:30:00.000Z" });
   expect(answers["05061"].orders[0]).toMatchObject({ scopeNote: "City of Nashville", officialUrl: "https://www.nashar.org/live_feeds/13727209" });
   expect(answers["05081"]).toMatchObject({ since: "2026-11-16", officialUrl: "https://lrcounty.org/news/" });
   expect(answers["05085"]).toMatchObject({ since: null, sourceUpdated: "2026-11-24T13:31:00.000Z" });
@@ -154,7 +154,8 @@ test("county notices reject stale timestamps, changed documents and changed scop
   await expect(parseUnionStatus(union, winter)).rejects.toThrow("stale");
   await expect(parseLittleRiverStatus(littleRiver, winter, readLittleRiverOrder)).rejects.toThrow("stale");
   await expect(parseLittleRiverStatus(littleRiver, captured, async () => ({ sha256: "wrong" }))).rejects.toThrow("PDF changed");
-  await expect(parseGarlandAlerts(garland, winter, readGarlandOrder)).rejects.toThrow("stale");
+  // The alert is still posted after 120 days, so the ban is unconfirmed and never just gone.
+  await expect(parseGarlandAlerts(garland, winter, readGarlandOrder)).resolves.toMatchObject([{ status: "unknown", withheld: true, scopeNote: "Unincorporated Garland County" }]);
   await expect(parseGarlandAlerts(garland, captured, async () => garlandOrder.replace("all unincorporated areas", "all areas")))
     .rejects.toThrow("scope");
   await expect(parseGarlandAlerts(garland.replace('class="alert on"', 'class="alert off"'), captured, readGarlandOrder)).resolves.toEqual([]);

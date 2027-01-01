@@ -1,8 +1,8 @@
 import type { CountyStatus } from "../../../shared/types";
 import { apptegyArticle, apptegyNews } from "../lib/apptegy";
-import { localClock, localDayWindow, parseWeekdayDate, US_ZONES } from "../lib/dates";
+import { localClock, localDayWindow, parseWeekdayDate, shiftDay, US_ZONES } from "../lib/dates";
 import { pacedSourceReader } from "../lib/http";
-import { soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
+import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const NEWS = "https://www.gatlinburgtn.gov/news";
@@ -16,8 +16,9 @@ const DAY_MS = 86_400_000;
 /** Other headlines that say the city stopped burning or permits. */
 const OTHER_HOLD = /\bburn(?:ing)? ban\b|\bburn(?:ing)? permits?\b.*\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b|\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b.*\bburn(?:ing)? permits?\b|\bno (?:\w+ )?burn(?:ing)? permits?\b|\bburn(?:ing)? permits? (?:are )?no longer\b|\bno longer (?:issuing|giving)\b.*\bburn(?:ing)? permits?\b/i;
 const SUSPENSION = /^(?:GFD|Gatlinburg Fire Department) (?:suspends burn permits|(?:is )?not issuing burn permits)\b/i;
-const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|resumes issuing burn permits|resumes burn permits)\b/i;
+const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|resumes (?:issuing )?burn permits)(?:,? (?:after|following|due to|thanks to) (?:recent |heavy |overnight |weekend )*rain(?:fall|s)?| today)?[.!]?$/i;
 /** The city's own lift in other words. A state or regional lift doesn't bring the city's permits back. */
+const RESUMES = /\b(?:resum\w+|lifts?|lifted)\b.*\bburn(?:ing)? (?:permits?|bans?)\b/i;
 const lifts = (title: string) => LIFT.test(title) || (/\bGatlinburg\b/i.test(title) && soundsLikeLift(title, "(?:City of )?Gatlinburg"));
 /** Skipped, so the city's own latest notice still decides. */
 const STATE_LIFT = /^(?:State|Tennessee|Sevier County) (?:lifts|ends|rescinds) (?:the )?(?:regional |statewide |state )?burn ban$/i;
@@ -26,7 +27,7 @@ const END_DAY = /\bthrough (?:at least )?((?:Sunday|Monday|Tuesday|Wednesday|Thu
 export async function latestGatlinburgNotice(input: Response | string, now: Date) {
   const today = localClock(now, ZONE).date;
   return (await apptegyNews(input))
-    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title) || (OTHER_HOLD.test(title) && !STATE_LIFT.test(title))))
+    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title) || ((OTHER_HOLD.test(title) || RESUMES.test(title) || soundsLikeBan(title)) && !STATE_LIFT.test(title))))
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
@@ -39,7 +40,7 @@ export async function parseGatlinburgPermitNotice(
   if (article.date !== notice.date || article.title !== notice.title || article.author !== "City of Gatlinburg") {
     throw new Error("Gatlinburg: the article differs from the published notice");
   }
-  if (lifts(article.title)) return [];
+  if (lifts(article.title) && !article.paragraphs.some(limitsLift)) return [];
   const checked = now.toISOString();
   const { validFrom } = localDayWindow(article.date, ZONE);
   if (validFrom > checked) return [];
@@ -76,7 +77,8 @@ export const tnGatlinburgPermitNotices: ActiveSource = {
     const newsroom = await read(NEWS);
     if (newsroom.notModified) throw new Error("Unexpected Gatlinburg news index 304");
     const notice = await latestGatlinburgNotice(newsroom.response, now);
-    if (!notice || lifts(notice.title)) return { rows: [] };
+    // A lift can name what stays closed, so its text is read for as long as a hold would stay in doubt.
+    if (!notice || (lifts(notice.title) && notice.date < shiftDay(localClock(now, ZONE).date, -60))) return { rows: [] };
     const article = await read(new URL(notice.path, NEWS).href);
     if (article.notModified) throw new Error("Unexpected Gatlinburg news article 304");
     return { rows: await parseGatlinburgPermitNotice(article.response, notice, now) };

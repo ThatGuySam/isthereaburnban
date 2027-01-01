@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { civicPlusNewsFlashArticle, latestCivicPlusNewsFlashNotice } from "../lib/civicplus";
 import { localClock, US_ZONES } from "../lib/dates";
 import { pacedTextReader } from "../lib/http";
-import { DOUBT_MS, soundsLikeLift, untilDoubtful } from "../lib/withheld";
+import { DOUBT_MS, limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 3_600_000;
@@ -48,7 +48,7 @@ export const miCivicPlusNotices = cities.map(({ id, site, feedCategory, channelT
   } as const;
   async function parse(xml: string, now: Date, readArticle: (url: string) => Promise<string | Response>): Promise<CountyStatus[]> {
     const notice = latestCivicPlusNewsFlashNotice(xml, {
-      origin: site, channelTitle, now, matches: (title) => /\b(?:burn(?:ing)? ban|no burn permits)\b/i.test(title),
+      origin: site, channelTitle, now, matches: (title) => /\b(?:burn(?:ing)? ban|no burn permits)\b/i.test(title) || soundsLikeBan(title),
     });
     if (!notice || now.getTime() - Date.parse(notice.published) >= DOUBT_MS) return [];
     const article = await civicPlusNewsFlashArticle(await readArticle(notice.url));
@@ -56,9 +56,10 @@ export const miCivicPlusNotices = cities.map(({ id, site, feedCategory, channelT
     if (article.title !== notice.title || article.category !== articleCategory || article.posted !== posted) {
       throw new Error(`${id}: active article does not match the notice feed`);
     }
-    if (LIFT.test(article.title) || soundsLikeLift(article.title, scopeNote)) return [];
+    const lifts = LIFT.test(article.title) || soundsLikeLift(article.title, scopeNote);
+    if (lifts && !limitsLift(article.body)) return [];
     const recent = now.getTime() - Date.parse(notice.published) < CONFIRMATION_MS;
-    if (recent && !issue.test(article.body)) throw new Error(`${id}: unrecognized fire department restriction`);
+    if (recent && (lifts || !issue.test(article.body))) throw new Error(`${id}: unrecognized fire department restriction`);
     return areas.flatMap(({ fips, county }) => untilDoubtful({
       ...publisher, sourceUpdated: notice.published, sourceId: id, fips, county, officialUrl: notice.url,
       status: "restricted", scopeNote, label: "City fire department reports open-burning restrictions",

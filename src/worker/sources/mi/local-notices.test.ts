@@ -41,9 +41,12 @@ test("Laketown uses the scope and dates of the actual permit suspension", () => 
     fips: "26005", status: "restricted", scope: "part",
     scopeNote: "Laketown Township and the part of Fillmore Township served by Graafschap Fire Department",
     validUntil: "2023-06-05T04:00:00.000Z",
-  }]);
+  }, { withheld: true, validFrom: "2023-06-05T04:00:00.000Z" }]);
   const expired = new Date("2023-06-05T04:00:00.000Z");
-  expect(parseLaketownNotices(asOf(laketown, expired), expired)).toEqual([]);
+  // The notice says "at least through the weekend", so the weekend's end is no lift.
+  expect(parseLaketownNotices(asOf(laketown, expired), expired)).toMatchObject([{ status: "unknown", withheld: true, validUntil: "2023-07-05T04:00:00.000Z" }]);
+  const month = new Date("2023-07-05T04:00:00.000Z");
+  expect(parseLaketownNotices(asOf(laketown, month), month)).toEqual([]);
   expect(parseLaketownNotices(JSON.parse(laketown), captured)).toEqual([]);
 });
 

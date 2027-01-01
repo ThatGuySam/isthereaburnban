@@ -32,8 +32,10 @@ test("Brunswick confirms the countywide order with its actual effective time", a
   });
   const noNotice = brunswick.replace(/<h3[^>]*>🔥 COUNTY-WIDE BURN BAN[^<]*<\/h3>/, "");
   await expect(parseBrunswickNotices(noNotice, now)).rejects.toThrow("unrecognized burn ban notice");
-  expect(await parseBrunswickNotices(brunswick +
-    "<h2>Brunswick County Burn Ban Lifted</h2>", now)).toEqual([]);
+  const lift = "<h2>Brunswick County Burn Ban Lifted</h2>";
+  expect(await parseBrunswickNotices("<h2>PUBLIC NOTICES</h2><p>Office hours</p>" + lift, now)).toEqual([]);
+  // The page has no dates, so the lift could be older than the ban it sits beside.
+  await expect(parseBrunswickNotices(brunswick + lift, now)).rejects.toThrow("conflicting");
   await expect(parseBrunswickNotices(brunswick.replace("Thursday, October 29", "Monday, October 29"), now))
     .rejects.toThrow("unrecognized burn ban terms");
   await expect(parseBrunswickNotices(brunswick.replace("will be in effect for Brunswick County.", "will be in effect through October 30."), now))

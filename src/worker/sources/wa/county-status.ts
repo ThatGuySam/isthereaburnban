@@ -2,7 +2,7 @@ import { civicPlusActiveAlerts, latestCivicPlusNewsFlashNotice } from "../lib/ci
 import { countyStatusBulletin, htmlStatusBulletin, namedStatusRows, scopedStatusBulletin } from "../lib/county-bulletin";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
 import { htmlStatusBlocks } from "../lib/html";
-import { soundsLikeBan } from "../lib/withheld";
+import { limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { Cadence } from "../types";
 
 const cadence = { kind: "daily", zone: US_ZONES.Pacific, hours: [0, 8, 16] } satisfies Cadence;
@@ -119,7 +119,8 @@ export const waIslandFire = countyStatusBulletin({
       origin: ISLAND_ORIGIN, channelTitle: "Island County, WA - News Flash - Burn Bans", now,
       matches: (title) => /\bburn ban\b/i.test(title) || soundsLikeBan(title),
     });
-    if (!notice || /^Burn Ban Lift(?:ed)? - .+$/i.test(notice.title)) return;
+    const lifted = parseUsDate(/^Burn Ban Lift(?:ed)? - (.+)$/i.exec(notice?.title ?? "")?.[1] ?? "");
+    if (!notice || (lifted && lifted <= localClock(now, US_ZONES.Pacific).date && !limitsLift(notice.text))) return;
     const stage = /\b(?:Level|Type|Stage) ([12])\b/i.exec(notice.title)?.[1];
     const details = [notice.title, notice.text].join(" ");
     const effective = /\beffective (?:on )?((?:[a-z]+, )?[a-z]+ \d{1,2}, \d{4})(?: at (\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?))?/i.exec(details);

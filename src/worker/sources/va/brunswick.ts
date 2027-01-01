@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
-import { soundsLikeBan } from "../lib/withheld";
+import { limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://www.brunswickco.com/cms/One.aspx?pageId=10858888&portalId=10858880";
@@ -23,11 +23,15 @@ export async function parseBrunswickNotices(input: Response | string, now: Date)
   const { blocks } = await extractHtml(input);
   const notices = blockAfterHeading(blocks, /^PUBLIC NOTICES$/, { requireUnique: true, headingTag: "h2" });
   if (!notices.length) throw new Error("Brunswick County: expected one public notices panel");
-  if (blocks.some(({ text }) => LIFT.test(text))) return [];
-
   const noticesWithTitle = notices.filter(({ tag, text }) => tag === "h3" && text === TITLE);
+  // The page has no dates, so a lift beside a ban could be the older of the two.
+  const lifts = blocks.filter(({ text }) => LIFT.test(text));
+  if (lifts.length) {
+    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text)) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
+    throw new Error("Brunswick County: conflicting or limited burn ban lift");
+  }
   if (!noticesWithTitle.length) {
-    if (notices.some(({ text }) => soundsLikeBan(text))) throw new Error("Brunswick County: unrecognized burn ban notice");
+    if (notices.some(({ text }) => /\bburn ban\b/i.test(text) || soundsLikeBan(text))) throw new Error("Brunswick County: unrecognized burn ban notice");
     return [];
   }
   const notice = notices[notices.indexOf(noticesWithTitle[0]) + 1];

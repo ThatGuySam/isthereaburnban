@@ -1,0 +1,203 @@
+// @ts-nocheck -- bun test types aren't installed.
+// Posts a made-up notice through each real reader, above an older one. A ban nobody fully ended must never read as "nothing posted".
+import { expect, test } from "bun:test";
+import { parseGarlandAlerts, parseHotSpringsAlerts, parseNashvilleAlerts } from "./ar/county-alerts";
+import { parseCrawfordCountyOrders } from "./il/crawford";
+import { extractHtml } from "./lib/html";
+import { limitsLift } from "./lib/withheld";
+import { miCivicPlusNotices } from "./mi/civicplus-notices";
+import { parseEastLansingFireNotices } from "./mi/east-lansing-news";
+import { parseLaketownNotices, parseSolonNotices } from "./mi/local-notices";
+import { miTownshipBulletins } from "./mi/township-bulletins";
+import { parseOlmstedOrders } from "./mn/olmsted";
+import { parseMountainViewAlerts } from "./mo/mountain-view";
+import { parseNmStateParks } from "./nm/state-parks";
+import { parseCarrollValley } from "./pa/carroll-valley";
+import { tnGatlinburgPermitNotices } from "./tn/gatlinburg";
+import { parseBrunswickNotices } from "./va/brunswick";
+import { parseNottowayNews } from "./va/nottoway";
+import { parseFranklinBurning } from "./vt/franklin";
+import { waIslandFire } from "./wa/county-status";
+import { parseMenomoneeNotices, parseVernonNotices } from "./wi/local-notices";
+
+const NOW = new Date("2026-11-20T18:00:00Z");
+type Post = { title: string; body: string; age: number };
+const at = (age: number) => new Date(NOW.getTime() - age * 86400000 - 3600000);
+const iso = (age: number) => at(age).toISOString().slice(0, 19);
+const local = (age: number, tz = "America/New_York") => new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "long", day: "numeric" }).format(at(age));
+const us = (age: number) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric" }).format(at(age));
+const e = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const wp = (site: string, posts: Post[], dated = false) => posts.map((p, i) => ({ id: 900 - i, date_gmt: iso(p.age), modified_gmt: iso(p.age), link: dated ? `${site}${at(p.age).toISOString().slice(0, 10).replaceAll("-", "/")}/p${i}/` : `${site}p${i}/`, title: { rendered: p.title }, content: { rendered: `<p>${e(p.body)}</p>` } }));
+const rss = (title: string, origin: string, posts: Post[]) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title>${posts.map((p, i) => `<item><title>${e(p.title)}</title><link>${origin}/CivicAlerts.aspx?aid=${900 - i}</link><pubDate>${at(p.age).toUTCString()}</pubDate><description>${e(p.body)}</description></item>`).join("")}</channel></rss>`;
+const article = (cat: string, p: Post, tz?: string) => `<html><body><div id="main-wrapper"><div class="article-header-content"><h1 class="article-header-title">${e(p.title)}</h1></div><span id="article-header-tag">${cat}</span><span id="article-header-date">Posted on ${local(p.age, tz)}</span><div class="article-content redesign-text">${e(p.body)}</div></div></body></html>`;
+const byUrl = (posts: Post[], url: string) => posts[900 - Number(/(\d+)$/.exec(url)![1])];
+const alerts = (url: string, posts: Post[]) => `<div id="x_divAlertCenterHeader"><h1>Alert Center</h1></div><div id="y_categoriesUpdatePanel"><ol class="alerts-list">${posts.map((p, i) => `<li><div class="alert on"><span class="date">${local(p.age, "America/Chicago")} 9:00 AM</span><h3><a href="/AlertCenter.aspx?AID=${900 - i}">${e(p.title)}</a></h3><p>${e(p.body)}</p></div></li>`).join("")}</ol></div>`;
+const single = (p: Post) => `<div class="singleAlert"><div class="alert on"><span class="date">${local(p.age, "America/Chicago")} 9:00 AM</span><h3>${e(p.title)}</h3><p>${e(p.body)}</p></div></div>`;
+type Reader = { run(posts: Post[], now?: Date): Promise<any[]>; ban: Omit<Post, "age">; lift: Omit<Post, "age">; body?: boolean };
+const READERS: Record<string, Reader> = {
+  solon: { run: async (p, now = NOW) => parseSolonNotices(wp("https://solonfire.org/", p), now), ban: { title: "Burn Ban in effect", body: "Due to the very dry weather, a burn ban is in effect. NO outdoor burning is allowed." }, lift: { title: "Burn Ban Lifted", body: "The burn ban has been lifted by the Fire Chief." } },
+  laketown: { run: async (p, now = NOW) => parseLaketownNotices(wp("https://laketowntwp.org/", p), now), ban: { title: "Burn ban remains in effect, few chances of rain", body: "A burn ban remains in effect for Laketown Township and the area of Fillmore Township covered by the Graafschap Fire Department." }, lift: { title: "Burn ban lifted", body: "The burn ban has been lifted." } },
+  crawford: { run: async (p, now = NOW) => parseCrawfordCountyOrders(wp("https://www.wtyefm.com/", p.map((x) => ({ ...x, body: `${x.body} Crawford County, Illinois.` })), true), now), ban: { title: "Countywide Burn Ban Now in Effect", body: "Crawford County authorities have issued a countywide burn ban. Crawford County Sheriff Bill Rutan says the ban does not include enclosed fires for cooking such as grills." }, lift: { title: "Countywide Burn Ban Lifted", body: "Crawford County authorities have lifted the recent burn ban. According to Crawford County Sheriff, Bill Rutan, rain fell." } },
+  nashville: { run: async (p, now = NOW) => parseNashvilleAlerts({ live_feeds: p.map((x, i) => ({ id: 900 - i, author_name: "City of Nashville", publishing_at: at(x.age).toISOString(), status: [x.title, x.body].filter(Boolean).join(" ") })), meta: { sections: [{ id: 526976 }] } }, now), ban: { title: "The City of Nashville is under a burn ban.", body: "" }, lift: { title: "The burn ban has been lifted.", body: "" } },
+  gatlinburg: { run: async (p, now = NOW) => {
+      const list = `<div id="news-list">${p.map((x, i) => `<div class="page-container-item"><div class="article-info"><div class="title"><a href="/article/${900 - i}">${e(x.title)}</a></div></div><div class="article-date">${us(x.age)}</div></div>`).join("")}</div>`;
+      const art = (x: Post) => `<div id="news-article"><div class="page-container-item"><div class="article-info"><h2>${e(x.title)}</h2><p>City of Gatlinburg</p><p>${us(x.age)}</p></div><div class="article-content"><p>${e(x.body || "x")}</p></div></div></div>`;
+      const old = globalThis.fetch;
+      globalThis.fetch = (async (u: any) => { const url = String(u.url ?? u); const r = new Response(url.includes("/article/") ? art(byUrl(p, url.replace(/\/$/, ""))) : list, { headers: { "content-type": "text/html", date: now.toUTCString() } }); return r; }) as any;
+      const st = globalThis.setTimeout; (globalThis as any).setTimeout = (f: any, _ms: number, ...a: any[]) => st(f, 0, ...a); try { return (await tnGatlinburgPermitNotices.fetch({ now })).rows; } finally { globalThis.fetch = old; globalThis.setTimeout = st; } },
+    ban: { title: "GFD suspends burn permits", body: "Burn permits will not be issued by the Gatlinburg Fire Department through Sunday, November 29." }, lift: { title: "GFD lifts burn ban", body: "Burn permits are available." } },
+  olmsted: { run: async (p, now = NOW) => {
+      const u = "/government/county-departments/sheriffs-office/sheriffs-office-news";
+      const head = `<div class="page-content"><div class="node-header"><h1 class="title">`;
+      const list = `${head}Sheriff's Office News</h1></div>${p.map((x, i) => `<article class="node--teaser"><a class="redirect" rel="bookmark" href="${u}/n-${900 - i}">${e(x.title)}</a><ul class="node-metadata"><li class="authored-on">${local(x.age, "America/Chicago")}</li></ul></article>`).join("")}</div>`;
+      return parseOlmstedOrders(list, now, async (url: string) => { const x = byUrl(p, url); return `${head}${e(x.title)}</h1></div><div class="node-content"><ul><li class="authored-on">${local(x.age, "America/Chicago")}</li></ul><p>${e(x.body)}</p><ul><li>No open burning.</li><li>No recreational fires.</li></ul></div></div>`; }); },
+    ban: { title: "Burn ban issued for Olmsted County", body: "Olmsted County Sheriff Kevin Torgerson has issued a burn ban for all of Olmsted County. The burn ban takes effect immediately and will remain in effect until further notice." },
+    lift: { title: "Burn ban lifted", body: "Olmsted County Sheriff Kevin Torgerson has lifted the burn ban in Olmsted County at 8:00 a.m. on Thursday, November 19, 2026." } },
+  carroll: { run: async (p, now = NOW) => parseCarrollValley(`<div id="articles-category-5-header"><h2>Borough News &amp; Announcement</h2><span class="category-count">${p.length} news items</span></div><ul id="list-articles-category-5">${p.map((x) => `<li><div class="article-list-header">${e(x.title)}</div><div class="article-preview">${e(x.body || "x")}</div><div class="article-list-footer"><span class="fst-italic">Posted on ${local(x.age)}</span></div></li>`).join("")}</ul>`, now),
+    ban: { title: "Ban on Open Burning now in Effect", body: "An outdoor open burning ban is now in effect due to drought until further notice." }, lift: { title: "Burn Ban Lifted", body: "The burn ban has been lifted." } },
+  battlecreek: { run: async (p, now = NOW) => miCivicPlusNotices[0].parse(rss("Battle Creek, MI - News Flash - Fire Department News", "https://www.battlecreekmi.gov", p), now, async (u: string) => article("Fire Department News", byUrl(p, u))), ban: { title: "Open burn ban in Battle Creek", body: "The City of Battle Creek has entered an open burn ban status." }, lift: { title: "Burn ban lifted", body: "The burn ban has been lifted." } },
+  grandledge: { run: async (p, now = NOW) => miCivicPlusNotices[1].parse(rss("Grand Ledge, MI - News Flash - *Public Notices", "https://www.cityofgrandledge.com", p), now, async (u: string) => article("*Public Notices", byUrl(p, u))), ban: { title: "No burn permits", body: "The Grand Ledge Area Fire Dept. will not issue burn permits to City of Grand Ledge residents." }, lift: { title: "Burn ban lifted", body: "The burn ban has been lifted." } },
+  menomonee: { run: async (p, now = NOW) => parseMenomoneeNotices(rss("Village of Menomonee Falls - News Flash - Safety Strategies", "https://www.menomoneefalls.gov", p), now, async (u: string) => article("Safety Strategies", byUrl(p, u), "America/Chicago")), ban: { title: "Burn Ban in Effect", body: "A burn ban is in place for the Village of Menomonee Falls. The Fire Chief has instituted a burn ban for the Village of Menomonee Falls until further notice." }, lift: { title: "Burn Ban Lifted", body: "The burn ban has been lifted." } },
+  eastlansing: { run: async (p, now = NOW) => parseEastLansingFireNotices(rss("East Lansing, MI - News Flash -  News Releases", "https://www.cityofeastlansing.com", p), now, async (u: string) => article("News Releases", byUrl(p, u))), ban: { title: "ELFD Issues Open Burning Ban", body: "The Fire Department issued a ban on open burning. The ban is in effect until further notice for all property within the City of East Lansing, including recreational fires." }, lift: { title: "ELFD Lifts Burn Ban", body: "The ban was lifted." } },
+  spencer: { run: async (p, now = NOW) => { const m = JSON.stringify; const html = `<div data-elementor-type="wp-page" data-elementor-id="319" class="elementor elementor-319"><h2>BURN PERMITS</h2>${p.map((x) => `<div class="elementor-widget-text-editor"><p>${e([x.title, x.body].filter(Boolean).join(" "))}</p></div>`).join("")}</div>`; return miTownshipBulletins[0].parse(html, now); }, ban: { title: "Burn ban in effect starting November 1, 2026 until further notice. No burn permits will be issued.", body: "" }, lift: { title: "Burn ban lifted.", body: "" } },
+  garland: { run: async (p, now = NOW) => parseGarlandAlerts(alerts("", p), now, async (u: string) => single(byUrl(p, u))), ban: { title: "Garland County Burn Ban in Effect", body: "GARLAND COUNTY EXECUTIVE ORDER CC-26-11 whereas beginning this 1st day of November 2026, and ending upon authorization. A burn ban is hereby issued for all unincorporated areas of Garland County. BE IT SO ORDERED." }, lift: { title: "Garland County Burn Ban Lifted", body: "x" } },
+  hotsprings: { run: async (p, now = NOW) => parseHotSpringsAlerts(alerts("", p), now, async (u: string) => single(byUrl(p, u))), ban: { title: "Burn Ban in Effect for the City of Hot Springs", body: "Beginning Thursday, November 5 at 8:00 a.m., a burn ban is in effect for the City of Hot Springs. The burn ban prohibits all controlled burning within city limits. The burn ban will be in effect as long as these conditions are present." }, lift: { title: "Burn Ban Lifted for the City of Hot Springs", body: "x" } },
+  nmparks: { run: async (p, now = NOW) => parseNmStateParks(`<div id="page-title-container"><div class="PageTitle"><span>State Park Restrictions</span></div></div><div id="mainContentContainer"><main><table><tr><td class="bold"><a href="/SPD/ParksReportingPublicDisplay/WebDisplay/Detail/9">Coyote Creek</a></td></tr>${p.map((x) => `<tr><td style="text-align:left;"><span>${e([x.title, x.body].filter(Boolean).join(" "))}</span><span>Posting Dates: ${us(x.age)} - ongoing</span></td></tr>`).join("")}</table></main></div>`, now), ban: { title: "Stage II Fire Restrictions.", body: "All campfire use is prohibited." }, lift: { title: "Fire restrictions have been lifted.", body: "" } },
+  nottoway: { run: async (p, now = NOW) => parseNottowayNews(`<div id="news-heading"><h2>COUNTY NEWS</h2></div><div id="news-tiny-carousel"><ul>${p.map((x) => `<li><span class="news-date">${us(x.age)}</span><span class="news-text">${e(x.title)}</span></li>`).join("")}</ul></div>`, now), ban: { title: "Burn Ban In Effect Until Further Notice", body: "" }, lift: { title: "Burn Ban Lifted", body: "" } },
+  brunswick: { run: async (p, now = NOW) => parseBrunswickNotices(`<h2>PUBLIC NOTICES</h2>${p.map((x) => x.body ? `<h3>${e(x.title)}</h3><p>${e(x.body)}</p>` : `<p>${e(x.title)}</p>`).join("")}`, now), ban: { title: "🔥 COUNTY-WIDE BURN BAN — BRUNSWICK COUNTY 🔥", body: "Effective Thursday, November 5, 2026, at 12:00 noon, a county-wide burn ban will be in effect for Brunswick County. Dry conditions and wind can cause fires to spread quickly, putting homes, property, and lives at risk. Please do your part to keep our community safe by following the burn ban and helping spread the word. Thank you for helping protect our community and the first responders who serve you!" }, lift: { title: "The burn ban has been lifted.", body: "" } },
+  franklin: { run: async (p, now = NOW) => parseFranklinBurning(await extractHtml(`<h1>Town of Franklin</h1>${p.map((x) => `<p>${e([x.title, x.body].filter(Boolean).join(" "))}</p>`).join("")}`), now), ban: { title: "A burn ban is in effect for the town of Franklin until further notice.", body: "" }, lift: { title: "The burn ban has been lifted.", body: "" } },
+  mountainview: { run: async (p, now = NOW) => parseMountainViewAlerts(alerts("", p), now), ban: { title: "Burn Ban in Effect", body: "As of 11-5-2026 a burn ban is in effect until further notice." }, lift: { title: "Burn Ban Lifted", body: "x" } },
+  island: { run: async (p, now = NOW) => waIslandFire.parse(new Response(rss("Island County, WA - News Flash - Burn Bans", "https://www.islandcountywa.gov", p)), now), ban: { title: "Level 2 Burn Ban", body: "Level 2 burn ban effective November 1, 2026" }, lift: { title: "Burn Ban Lifted - November 19, 2026", body: "" } },
+};
+
+function outcome(rows, now = NOW) {
+  const live = rows.filter((row) => !(row.validFrom && row.validFrom > now.toISOString()) && !(row.validUntil && row.validUntil <= now.toISOString()));
+  if (live.some(({ status }) => status === "ban" || status === "restricted")) return "ban";
+  return live.some(({ withheld }) => withheld) ? "unsure" : "clear";
+}
+/** What the reader says: "ban", "unsure", "clear" (nothing posted), or "fails". */
+async function read(name, posts, now = NOW) {
+  let rows;
+  try { rows = await READERS[name].run(posts, now); } catch { return "fails"; }
+  return outcome(rows, now);
+}
+const NAMES = Object.keys(READERS);
+/** Nottoway shows headlines only, and a reading of Franklin, Spencer, Brunswick or Nashville has no title apart from its text. */
+const WITH_BODY = NAMES.filter((name) => !["nottoway", "franklin", "spencer", "brunswick", "nashville", "nmparks", "mountainview", "island"].includes(name));
+/** New Mexico's parks list stage notices, and their own wording is tested below. */
+const WITH_TITLE = NAMES.filter((name) => name !== "nmparks");
+
+/** An undated page that shows a ban and a lift together can't be put in order. */
+/** Mountain View takes its ban alert down when it ends, so an alert that is still up counts. */
+const ONE_PAGE = { spencer: "fails", brunswick: "fails", franklin: "fails", nmparks: "unsure" };
+
+const NOT_A_LIFT = [
+  "Burn ban lifted for recreational fires only", "Burn ban partially lifted", "Burn Ban Lifted, except for open burning of brush",
+  "Burn ban lifted for campfires. Open burning remains prohibited", "Burn ban lifted in the north district", "State burn ban lifted",
+  "Burn ban lifted in neighboring county", "Statewide burn ban has been lifted; local ban remains in effect", "DNR lifts burn ban",
+  "Burn ban has not been lifted", "Burn ban will not be lifted this week", "Chief declines to lift burn ban", "Burn ban not lifted despite rain",
+  "Officials consider lifting burn ban", "Burn ban may be lifted Friday", "Burn ban to be lifted November 30", "Burn ban will be lifted soon",
+  "When will the burn ban be lifted?", "Burn ban lifted?", "Is the burn ban lifted", "Burn ban temporarily lifted", "Burn ban lifted for the weekend",
+  "Burn ban lifted until Sunday", "Burn ban suspended for Thanksgiving day", "Burn ban reinstated after being lifted", "Burn ban back in effect",
+  "Burn ban lifted in error, still in effect", "Burn ban lift rescinded", "New burn ban replaces one lifted Monday", "Burn ban reduced to Stage 1",
+  "Burn ban was lifted zone 3",
+];
+const NEW_BAN = [
+  "Burn ban until further notice", "No burning until further notice", "Open burning prohibited until further notice", "All outdoor burning is prohibited",
+  "Outdoor burning banned", "Ban on open burning", "Burning ban issued", "Burn permits suspended", "Burning permits are suspended until further notice",
+  "No burn permits will be issued", "No open burning allowed until further notice", "Open burning not allowed", "Campfires and open burning are not permitted",
+  "Fire ban in effect", "Fire restrictions in effect", "Burn ban extended", "Burn ban remains in place until lifted", "Chief bans all outdoor burning",
+  "Emergency order prohibits open burning", "Do not burn: extreme fire danger", "No campfires until further notice",
+];
+const LIMITED_BODY = [
+  "The burn ban has been lifted for recreational fires only. Open burning is still prohibited.",
+  "The burn ban has been lifted for campfires. All other burning remains banned until further notice.",
+  "The statewide burn ban has been lifted. Our local burn ban remains in effect.",
+  "The burn ban will be lifted Monday, November 30, 2026.",
+  "The burn ban has been lifted until Sunday, when it will resume.",
+];
+/** Every place each reader wrongly says nothing is posted. */
+async function wrongClears(names, texts, posts) {
+  const wrong = [];
+  for (const name of names) for (const age of [1, 20, 40]) for (const text of texts) {
+    if (await read(name, posts(READERS[name], text, age)) === "clear") wrong.push(`${name}, ${age} days: ${text}`);
+  }
+  return wrong;
+}
+
+test.each(NAMES)("%s: its own ban shows, and its own plain lift ends it", async (name) => {
+  const { ban, lift } = READERS[name];
+  expect([name, await read(name, [{ ...ban, age: 1 }, { ...lift, age: 4 }])]).toEqual([name, ONE_PAGE[name] ?? "ban"]);
+  expect([name, await read(name, [{ ...lift, age: 1 }, { ...ban, age: 4 }])]).toEqual([name, ONE_PAGE[name] ?? (name === "mountainview" ? "ban" : "clear")]);
+  expect([name, await read(name, [{ ...lift, age: 1 }])]).toEqual([name, "clear"]);
+});
+test("a title that is no full lift never clears an older ban", async () => {
+  expect(await wrongClears(WITH_TITLE, NOT_A_LIFT, ({ ban }, title, age) => [{ title, body: `${title}.`, age }, { ...ban, age: age + 3 }])).toEqual([]);
+});
+test("a ban in any common wording never reads as nothing posted, alone or above an older lift", async () => {
+  expect(await wrongClears(WITH_TITLE, NEW_BAN, ({ lift }, title, age) => [{ title, body: `${title}.`, age }, { ...lift, age: age + 3 }])).toEqual([]);
+  expect(await wrongClears(WITH_TITLE, NEW_BAN, (_, title, age) => [{ title, body: `${title}.`, age }])).toEqual([]);
+});
+test("a plain lift title never clears a ban its own text keeps", async () => {
+  expect(await wrongClears(WITH_BODY, LIMITED_BODY, ({ ban, lift }, body, age) => [{ title: lift.title, body, age }, { ...ban, age: age + 3 }])).toEqual([]);
+});
+
+const LAST_LIFT = READERS.olmsted.lift;
+/** Single notices and sequences that read as "nothing posted" before, each with the answer it should give. */
+test.each([
+  ["nmparks", "unsure", ["Fire restrictions have been lifted for charcoal grills only."]],
+  ["nmparks", "unsure", ["Fire restrictions lifted in the day-use area. Campfires are still prohibited."]],
+  ["nmparks", "unsure", ["Fire restrictions lifted until Memorial Day"]],
+  ["nmparks", "unsure", ["No fire restrictions have been lifted."]],
+  ["nmparks", "clear", ["No fire restrictions are in effect."]],
+  ["gatlinburg", "unsure", ["GFD lifts burn ban for recreational fires only"]],
+  ["gatlinburg", "unsure", ["GFD resumes burn permits Monday"]],
+  ["gatlinburg", "unsure", ["GFD lifts burn ban temporarily"]],
+  ["gatlinburg", "unsure", ["City of Gatlinburg bans outdoor burning"]],
+  ["gatlinburg", "clear", ["GFD lifts burn ban following rainfall"]],
+  ["gatlinburg", "unsure", ["GFD lifts burn ban", "Campfires are allowed. Open burning is still prohibited."]],
+  ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 12/5/2026. *****BURN BAN***** A burn ban has been issued."]],
+  ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. Campfires only, open burning is still prohibited."]],
+  ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. The City of Nashville is under a burn ban."]],
+  ["nashville", "clear", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. *****BURN BAN***** A burn ban has been issued until further notice."]],
+  ["island", "fails", ["Burn Ban Lifted - Level 2 only, Level 1 remains"]],
+  ["island", "fails", ["Burn Ban Lift - December 1, 2026"]],
+  ["crawford", "unsure", ["Countywide Burn Ban Reinstated", "Crawford County Sheriff, Bill Rutan, decided to reinstate a countywide burn ban, days after Crawford County authorities have lifted the recent burn ban."]],
+  ["crawford", "unsure", ["Lawrence County Issues Burn Ban", "Lawrence County has joined in. Crawford County remains under a burn ban."]],
+  ["spencer", "fails", ["Burn ban lifted for recreational fires only."]],
+  ["garland", "unsure", ["Garland County Burn Ban in Effect", READERS.garland.ban.body.replace("November", "July"), 130]],
+])("%s reads %s: %j", async (name, answer, [title, body = "", age = 20]) => {
+  expect(await read(name, [{ title, body, age }])).toBe(answer);
+});
+
+test("a hold for a day or two never hides an older ban that is still open", async () => {
+  expect(await read("solon", [{ title: "Red Flag day", body: "No burning is allowed today.", age: 2 }, { ...READERS.solon.ban, age: 4 }])).toBe("ban");
+  const hold = "No burn permits will be issued today, Monday, Nov. 16, 2026, or Tuesday, Nov. 17, in Laketown Township until the township receives rain.";
+  expect(await read("laketown", [{ title: "No burn permits until rain arrives", body: hold, age: 4 }, { ...READERS.laketown.ban, age: 6 }])).toBe("ban");
+});
+
+test("a ban and a lift from one day are read in order, or not at all", async () => {
+  const lift = { ...LAST_LIFT, age: 1 };
+  expect(await read("olmsted", [{ ...READERS.olmsted.ban, age: 1 }, lift])).toBe("ban");
+  expect(await read("olmsted", [lift, { ...READERS.olmsted.ban, age: 1 }])).toBe("clear");
+  expect(await read("nottoway", [{ ...READERS.nottoway.ban, age: 1 }, { ...READERS.nottoway.lift, age: 1 }])).toBe("fails");
+  expect(await read("nottoway", [{ ...READERS.nottoway.lift, age: 1 }, { ...READERS.nottoway.ban, age: 1 }])).toBe("fails");
+});
+
+test("an old Vernon County notice nobody can read leaves the county unconfirmed", () => {
+  const post = { id: 7, date_gmt: "2026-10-01T12:00:00", link: "https://tn.clinton.wi.gov/p/", title: { rendered: "Burn ban extended" }, content: { rendered: "<p>Vernon County</p>" } };
+  expect(outcome(parseVernonNotices(JSON.stringify([post]), NOW))).toBe("unsure");
+  expect(() => parseVernonNotices(JSON.stringify([{ ...post, date_gmt: "2026-11-18T12:00:00" }]), NOW)).toThrow("unrecognized");
+});
+
+test.each([
+  "The burn ban has been lifted for recreational fires only.", "The burn ban will be lifted on Monday.", "The ban is lifted. Open burning is still prohibited.",
+  "The State has lifted its burn ban.", "Burn ban lifted? Not yet.", "Burn ban lifted until Sunday",
+])("limitsLift doubts: %s", (text) => expect(limitsLift(text)).toBe(true));
+// Recorded wording of real lifts.
+test.each([
+  "So for now the burn ban will be lifted", "Due to the rain on 6/16, the burn ban has been lifted and the burn permit system has been re-enabled.",
+  "Olmsted County Sheriff Kevin Torgerson, in consultation with the Minnesota Department of Natural Resources (DNR) Forestry Division, has removed the burn ban in Olmsted County at 8:00 am on Thursday, September 7, 2023.",
+  "Sheriff Torgerson extends his appreciation for complying with the burn ban and keeping Olmsted County safe.",
+  "The red flag warning has expired and the Fire Chief has lifted the ban.", "The burn ban is no longer in effect.", "The burn ban is not in effect.",
+])("limitsLift accepts: %s", (text) => expect(limitsLift(text)).toBe(false));

@@ -43,11 +43,15 @@ test("an active city issue is scoped to the city within its two counties", async
 test("the latest visible lift clears the city source", async () => {
   const liftedTitle = "ELFD Lifts Burning Ban";
   const lift = listed.replace(issueTitle, liftedTitle);
+  const lifted = article.replace(issueTitle, liftedTitle)
+    .replace(/(class="article-content[^"]*"[^>]*>)[\s\S]*?(<\/div>)/, "$1<p>The Fire Department has lifted the ban on open burning.</p>$2");
   const oldItem = listed.match(/<item>[\s\S]*?<\/item>/)[0]
     .replace("Tue, 24 Nov 2026", "Mon, 23 Nov 2026");
   expect(await parseEastLansingFireNotices(
-    lift.replace("</channel>", oldItem + "</channel>"), now, async () => article.replace(issueTitle, liftedTitle),
+    lift.replace("</channel>", oldItem + "</channel>"), now, async () => lifted,
   )).toEqual([]);
+  // The title alone is no proof while the text below still announces the ban.
+  await expect(parseEastLansingFireNotices(lift, now, async () => article.replace(issueTitle, liftedTitle))).rejects.toThrow("scope or duration");
 });
 
 test("the live CivicPlus feed and active issue replay parse below SPEED_LIMIT_MS p95", async () => {
