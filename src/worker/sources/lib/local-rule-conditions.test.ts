@@ -251,6 +251,14 @@ const conditions = {
   "ia-rule-poweshiek": ["brush piles", "verbal confirmation", "adult must attend", "Red Flag Warnings", "state burn bans", "Local fire departments can prohibit all", "within one hour before", "does not override a state or county ban"],
   "ia-rule-sioux-city": ["24 hours", "712-279-6377", "directly on the ground", "15 mph", "10 feet", "screen"],
   "ia-rule-winnebago": ["other rural ground", "Conservation Reserve Program", "nearest fire chief"],
+  "nd-und-open-burning": ["campfires also need", "case by case", "City Fire Marshal approval"],
+  "nd-bismarck-open-burning": ["high, very high or extreme", "Red Flag Warning", "25 feet", "portable outdoor fireplaces are banned", "confirm the required clearance"],
+  "nd-cando-fire-permits": ["remove or wet down hot ashes", "inspected and approved", "even in a container", "proclamation prohibits it"],
+  "nd-cavalier-controlled-burns": ["256-2555", "very high or extreme", "Red Flag Warning", "fire district chief", "again once the fire is out"],
+  "nd-edgeley-refuse": ["LaMoure County burn bans", "yard clippings and waste wood", "in a container", "streets, sidewalks or alleys"],
+  "nd-fargo-bonfires": ["at least 50 feet", "Fire Department permit", "Red Flag Warnings"],
+  "nd-mayville-open-burning": ["prohibits open burning within city limits without a permit"],
+  "nd-valley-city-open-burning": ["fire ban", "15 feet", "3 feet by 3 feet", "16 inches", "Never burn leaves", "Attend constantly"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
