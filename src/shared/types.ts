@@ -148,6 +148,8 @@ export type VerifiedOrder = {
   terms?: string[];
   /** A good check left it out: while its last window still ran ("withdrawn") or after that window ("missing"). */
   absent?: "withdrawn" | "missing";
+  /** The publisher still has the notice, but nobody can confirm it since its window ran out. */
+  unread?: true;
   status: "ban" | "restricted";
 };
 

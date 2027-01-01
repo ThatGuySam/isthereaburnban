@@ -320,3 +320,14 @@ test("a real limit that turns unreadable and comes back sends no second alert", 
     read: (now) => parseLaketownNotices([second, lift, first].filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
   expect(renewed.events.map((event) => event.hour)).toEqual([1, 217]);
 });
+
+test("a ban posted long after an unconfirmed one is new", async () => {
+  const laketown = miLocalNotices.find(({ id }) => id === "mi-laketown-fire-notices");
+  const scope = "Laketown Township and the area of Fillmore Township covered by the Graafschap Fire Department";
+  const post = (id, date) => ({ id, date_gmt: date, link: `https://laketowntwp.org/${id}/`, title: { rendered: "Burn ban remains in effect, few chances of rain" },
+    content: { rendered: `<p>A burn ban remains in effect for ${scope}.</p>` } });
+  const posts = [post(2, "2026-12-29T15:30:00"), post(1, "2026-11-24T15:30:00")];
+  const { events } = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 36,
+    read: (now) => parseLaketownNotices(posts.filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect(events.map((event) => event.hour)).toEqual([1, 841]);
+});

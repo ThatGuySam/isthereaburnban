@@ -49,7 +49,7 @@ async function noticesIn(input: Response | string, now: Date): Promise<Notice[]>
   return [...notices.values()];
 }
 
-async function readNotice(input: Response | string, notice: Notice): Promise<Event> {
+async function readNotice(input: Response | string, notice: Notice, now: Date): Promise<Event> {
   const body = ".page-content > .node-content";
   const [heading, content, ...extra] = await extractHtmlGrid(input, {
     row: `.page-content > .node-header, ${body}`,
@@ -62,7 +62,7 @@ async function readNotice(input: Response | string, notice: Notice): Promise<Eve
 
   const lead = text[0]?.text ?? "";
   const lift = /\bhas (?:removed|lifted) the burn ban in Olmsted County at (\d{1,2}:\d{2}\s+[ap]\.?m\.?) on ([^.!?]+, \d{4})\./i.exec(lead);
-  const limited = text.some(({ text }) => limitsLift(text));
+  const limited = text.some(({ text }) => limitsLift(text, now));
   if (lift && !limited && /\bOlmsted County Sheriff\b/i.test(lead)) {
     const effective = parseLocalDateTime(`${lift[2]} ${lift[1]}`, ZONE);
     if (effective && localClock(new Date(effective), ZONE).date >= notice.day) return { action: "lift", notice, effective };
@@ -73,7 +73,7 @@ async function readNotice(input: Response | string, notice: Notice): Promise<Eve
       text.some(({ text }) => /^no recreational fires\.?$/i.test(text))) {
     return { action: "issue", notice };
   }
-  throw new Unrecognized(soundsLikeLift(notice.title, "Olmsted County") && !limited);
+  throw new Unrecognized(soundsLikeLift(notice.title, now, "Olmsted County") && !limited);
 }
 
 export async function parseOlmstedOrders(
@@ -85,13 +85,13 @@ export async function parseOlmstedOrders(
   const events: Event[] = [];
   for (const notice of notices.sort((a, b) => b.day.localeCompare(a.day)).slice(0, 6)) {
     if (notice.day >= recent) {
-      events.push(await readNotice(await read(notice.url), notice));
+      events.push(await readNotice(await read(notice.url), notice, now));
       continue;
     }
     // Older notices only matter until the newest word is known: an issued ban, or a lift that has taken effect.
     if (events.some((event) => event.action === "issue" || event.effective <= now.toISOString())) break;
     try {
-      events.push(await readNotice(await read(notice.url), notice));
+      events.push(await readNotice(await read(notice.url), notice, now));
     } catch (error) {
       // It failed the reading for its first 30 days. From then on a plain lift is a lift, and anything else leaves the county unconfirmed.
       if (!(error instanceof Unrecognized)) throw error;

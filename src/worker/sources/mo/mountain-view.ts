@@ -13,7 +13,7 @@ const publisher = {
 
 export async function parseMountainViewAlerts(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const alerts = await civicPlusActiveAlerts(input, alertCenter);
-  const bans = alerts.filter(({ title }) => (/\bburn(?:ing)? ban\b/i.test(title) && !soundsLikeLift(title, "(?:City of )?Mountain View")) || soundsLikeBan(title));
+  const bans = alerts.filter(({ title }) => (/\bburn(?:ing)? ban\b/i.test(title) && !soundsLikeLift(title, now, "(?:City of )?Mountain View|City(?:-?wide)?")) || soundsLikeBan(title));
   if (!bans.length) return [];
   if (bans.length !== 1) throw new Error("Mountain View: ambiguous active burn alerts");
 

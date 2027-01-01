@@ -95,7 +95,7 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
     // Multiple contemporaneous notices can disagree about grills and portable fire pits.
     if (!active.length) continue;
     const [{ body, end, stage }] = active;
-    if (active.length === 1 && !stage && LIFT.test(body) && !limitsLift(body)) continue;
+    if (active.length === 1 && !stage && LIFT.test(body) && !limitsLift(body, now)) continue;
     if (active.length !== 1 || (stage !== "I" && stage !== "II") || !/\bcampfire\b/i.test(body) ||
         !/\b(?:prohibited|may not|except within|no ground or pit fires are allowed)\b/i.test(body)) {
       for (const fips of mapping.slice(1)) rows.push(withheld({

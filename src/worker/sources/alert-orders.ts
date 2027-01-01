@@ -14,6 +14,8 @@ const DAILY_MS = 36 * HOUR;
 const SAME_DAY_MS = 12 * HOUR;
 /** The longest stretch without a good check that can still join two closures. */
 const OUTAGE_MS = 48 * HOUR;
+/** How long a notice nobody could confirm can still be the same order. After that, a ban we can read is news. */
+const UNREAD_MS = 14 * 24 * HOUR;
 const DATE_OR_TIME = new RegExp([
   /\b\d{4}-\d{2}-\d{2}\b/, /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:, \d{4})?\b/, /\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?/,
 ].map(({ source }) => source).join("|"), "gi");
@@ -57,7 +59,7 @@ function continues(prior: VerifiedOrder, key: VerifiedOrder, report: CountyStatu
   if (!prior.absent && key.start && !rolling(prior) && sameOrder(prior, key)) return true;
   if (!prior.end) return true;
   const from = key.start && rolling(key) ? Date.parse(report.validFrom ?? key.start) : report.checked ? Date.parse(report.checked) : now;
-  return from - endTime(prior.end) <= (prior.absent ? SAME_DAY_MS : OUTAGE_MS);
+  return from - endTime(prior.end) <= (prior.absent ? SAME_DAY_MS : prior.unread ? UNREAD_MS : OUTAGE_MS);
 }
 
 function sameSeries(a: VerifiedOrder, b: VerifiedOrder) {
@@ -228,10 +230,8 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
         const read = bySource.get(order.via ?? order.source);
         if (order.absent || !read || read.error) return order;
         if (unread.has(`${read.source.id}|${fips}|${order.scope}`) || unread.has(`${read.source.id}|${fips}|countywide`)) {
-          // With no start from the publisher, the end was only our own confirmation window. The notice outlived it, so the order has no end.
-          if (order.start || !order.end || endTime(order.end) > clock) return order;
-          const { end: _passed, ...open } = order;
-          return open;
+          // With no start from the publisher, the end was only our own confirmation window, and the notice outlived it.
+          return order.start || !order.end || endTime(order.end) > clock ? order : { ...order, unread: true as const };
         }
         if (keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
         const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);

@@ -70,7 +70,7 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
   const { title, body, date, url } = current;
   const attributed = AUTHORITY.test(body);
   // A new ban often recalls the last lift.
-  const lifted = !soundsLikeBan(title) && !limitsLift(title) && !limitsLift(body) && (LIFT_BODY.test(body) || (soundsLikeLift(title.replace(/\bcounty-?wide /i, ""), "Crawford County") && /\bCrawford County\b|\bcounty-?wide\b/i.test(title)));
+  const lifted = !soundsLikeBan(title) && !limitsLift(title, now) && !limitsLift(body, now) && (LIFT_BODY.test(body) || (soundsLikeLift(title.replace(/\bcounty-?wide /i, ""), now, "Crawford County") && /\bCrawford County\b|\bcounty-?wide\b/i.test(title)));
   const fresh = now.getTime() - Date.parse(date) < CONFIRMATION_MS;
   if (lifted && ((attributed && LIFT_TITLE.test(title)) || !fresh)) return [];
   const issued = attributed && ISSUE_TITLE.test(title) && ISSUE_BODY.test(body);

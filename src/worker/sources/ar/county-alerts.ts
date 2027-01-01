@@ -38,7 +38,7 @@ async function currentCivicBan({ meta, issue, lift, input, now, readAlert }: {
   if (!latest) return;
   const { alert, posted } = latest;
   if (older?.posted === posted) throw new Error(`${meta.sourceName}: ambiguous active burn-ban alerts`);
-  if (lift.test(alert.title) && !limitsLift(alert.text)) return;
+  if (lift.test(alert.title) && !limitsLift(alert.text, now)) return;
   if (!issue.test(alert.title)) {
     throw new Error(`${meta.sourceName}: unrecognized active burn-ban alert`);
   }
@@ -127,7 +127,7 @@ function updatedLift(text: string, now: Date) {
   const [update] = text.split(/\*{3,}/);
   const day = /^UPDATE: BURN BAN LIFTED AS OF (\d{1,2}\/\d{1,2}\/\d{4})\./i.exec(update)?.[1];
   const lifted = day && parseUsDate(day);
-  return Boolean(lifted && lifted <= localClock(now, ZONE).date && !limitsLift(update));
+  return Boolean(lifted && lifted <= localClock(now, ZONE).date && !limitsLift(update, now));
 }
 const NASHVILLE_BAN = /^The City of Nashville is (?:still )?under a burn ban[.!]?$/i;
 
@@ -135,7 +135,7 @@ const NASHVILLE_BAN = /^The City of Nashville is (?:still )?under a burn ban[.!]
 export function parseNashvilleAlerts(data: unknown, now: Date): CountyStatus[] {
   const alerts = apptegyLiveFeed(data, SECTION, now);
   const latest = alerts.find(({ text }) => NASHVILLE_NOTICE.test(text) || soundsLikeBan(text));
-  if (!latest || updatedLift(latest.text, now) || soundsLikeLift(latest.text, "(?:City of )?Nashville|City")) return [];
+  if (!latest || updatedLift(latest.text, now) || soundsLikeLift(latest.text, now, "(?:City of )?Nashville|City")) return [];
   const row: CountyStatus = {
     fips: "05061", county: "Howard County", state: NASHVILLE.state, scope: NASHVILLE.scope, sourceId: NASHVILLE.id,
     status: "ban", label: "City burn ban in effect", scopeNote: "City of Nashville",

@@ -17,7 +17,7 @@ const ISSUE = /^Effective (.+), at 12:00 noon, a county-wide burn ban will be in
 const DETAILS = "Dry conditions and wind can cause fires to spread quickly, putting homes, property, and lives at risk. " +
   "Please do your part to keep our community safe by following the burn ban and helping spread the word. " +
   "Thank you for helping protect our community and the first responders who serve you!";
-const LIFT = /\b(?:no (?:county-wide )?burn ban (?:is )?in effect|burn ban (?:has been |is |was )?(?:lifted|rescinded|cancelled|canceled))\b/i;
+const LIFT = /\b(?:no (?:county-wide )?burn ban (?:is )?in effect|burn ban (?:(?:for|in) (?:Brunswick County|the county) )?(?:has been |is |was )?(?:lifted|rescinded|cancelled|canceled))\b/i;
 
 export async function parseBrunswickNotices(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const { blocks } = await extractHtml(input);
@@ -27,7 +27,7 @@ export async function parseBrunswickNotices(input: Response | string, now: Date)
   // The page has no dates, so a lift beside a ban could be the older of the two.
   const lifts = blocks.filter(({ text }) => LIFT.test(text));
   if (lifts.length) {
-    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text)) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
+    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text, now)) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
     throw new Error("Brunswick County: conflicting or limited burn ban lift");
   }
   if (!noticesWithTitle.length) {

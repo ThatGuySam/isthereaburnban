@@ -49,6 +49,7 @@ export function parseVernonNotices(input: string, now: Date): CountyStatus[] {
     // An older title nobody recognizes can't be paired with a cancellation. It failed the reading for its first 30 days.
     const named = VERNON_ISSUE.test(item.title) || VERNON_LIFT.test(item.title);
     if (named || reportWindow(published, now, VERNON_CONFIRMATION)) return [{ ...item, published }];
+    if (soundsLikeLift(item.title, now, "(?:County|State)-?wide|Vernon County")) return [];
     unread.push({ published, url: item.url });
     return [];
   });
@@ -142,8 +143,8 @@ export async function parseMenomoneeNotices(
     throw new Error("Menomonee Falls: article does not match the active RSS item");
   }
   if (/^Burn Ban (?:Lifted|Rescinded)$/i.test(article.title) &&
-      /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body) && !limitsLift(article.body)) return [];
-  if (soundsLikeLift(article.title, "(?:Village of )?Menomonee Falls") && soundsLikeLift(article.body, "(?:Village of )?Menomonee Falls")) return [];
+      /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body) && !limitsLift(article.body, now)) return [];
+  if (soundsLikeLift(article.title, now, "(?:Village of )?Menomonee Falls") && soundsLikeLift(article.body, now, "(?:Village of )?Menomonee Falls")) return [];
   const recent = reportWindow(latest.published, now, FALLS_CONFIRMATION);
   if (recent && (!/^Burn Ban(?: in Effect)?$/i.test(article.title) ||
       !/\bA burn ban is in place for the Village of Menomonee Falls\b/i.test(article.body) ||

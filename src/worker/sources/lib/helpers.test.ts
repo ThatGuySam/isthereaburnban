@@ -819,7 +819,7 @@ test.each([
   "Fires are prohibited at all parks until further notice", "All fires are prohibited at all campsites due to extreme drought.", "Burn ban ordinance enacted effective immediately",
   "Burn ban has not been lifted", "Campfires are prohibited at all times until further notice.", "Burn ban reinstated after being lifted", "New burn ban issued after previous ban lifted", "Burn ban remains in effect, campfires no longer allowed",
 ])("soundsLikeBan hears a ban in: %s", (text) => {
-  expect([soundsLikeBan(text), soundsLikeLift(text, "Nashville")]).toEqual([true, false]);
+  expect([soundsLikeBan(text), soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")]).toEqual([true, false]);
 });
 
 test.each([
@@ -836,7 +836,7 @@ test.each([
   "Burn ban has been lifted", "Burn Ban Lifted in Nashville", "The burn ban is over", "Burn ban lifted", "The burn ban was lifted on November 20", "The burn ban has been rescinded",
   "Burn Ban in Nashville ended at 8 a.m. Thursday, September 7, 2023",
 ])("soundsLikeLift hears a lift in: %s", (text) => {
-  expect([soundsLikeBan(text), soundsLikeLift(text, "Nashville")]).toEqual([false, true]);
+  expect([soundsLikeBan(text), soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")]).toEqual([false, true]);
 });
 
 test.each([
@@ -847,5 +847,5 @@ test.each([
   "Burn ban lifted, then reissued", "Burn ban lifted last month is back in effect", "Burn ban is over 30 days old", "Burn ban in effect now that rain has ended", "Burn ban removed from agenda",
   "Howard County has lifted its burn ban. The City of Nashville's ban is still active.", "The burn ban in Hope has been lifted",
 ])("soundsLikeLift doubts: %s", (text) => {
-  expect(soundsLikeLift(text, "Nashville")).toBe(false);
+  expect(soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")).toBe(false);
 });

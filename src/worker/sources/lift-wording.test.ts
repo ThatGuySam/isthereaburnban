@@ -100,7 +100,7 @@ const NOT_A_LIFT = [
   "When will the burn ban be lifted?", "Burn ban lifted?", "Is the burn ban lifted", "Burn ban temporarily lifted", "Burn ban lifted for the weekend",
   "Burn ban lifted until Sunday", "Burn ban suspended for Thanksgiving day", "Burn ban reinstated after being lifted", "Burn ban back in effect",
   "Burn ban lifted in error, still in effect", "Burn ban lift rescinded", "New burn ban replaces one lifted Monday", "Burn ban reduced to Stage 1",
-  "Burn ban was lifted zone 3",
+  "Burn ban was lifted zone 3", "Burn ban ended December 1, 2026", "Burn ban has been lifted Monday, November 30, 2026",
 ];
 const NEW_BAN = [
   "Burn ban until further notice", "No burning until further notice", "Open burning prohibited until further notice", "All outdoor burning is prohibited",
@@ -108,6 +108,8 @@ const NEW_BAN = [
   "No burn permits will be issued", "No open burning allowed until further notice", "Open burning not allowed", "Campfires and open burning are not permitted",
   "Fire ban in effect", "Fire restrictions in effect", "Burn ban extended", "Burn ban remains in place until lifted", "Chief bans all outdoor burning",
   "Emergency order prohibits open burning", "Do not burn: extreme fire danger", "No campfires until further notice",
+  "Burn-ban in effect", "Burnban in effect", "No recreational fires", "Burn permits on hold", "Burn permits unavailable", "Outdoor burning halted",
+  "Open burning closed", "Burning moratorium in effect", "Moratorium on open burning", "No-burn order issued", "County no longer allows burning",
 ];
 const LIMITED_BODY = [
   "The burn ban has been lifted for recreational fires only. Open burning is still prohibited.",
@@ -115,6 +117,22 @@ const LIMITED_BODY = [
   "The statewide burn ban has been lifted. Our local burn ban remains in effect.",
   "The burn ban will be lifted Monday, November 30, 2026.",
   "The burn ban has been lifted until Sunday, when it will resume.",
+  "The burn ban is lifted as of Monday, November 30, 2026.", "The burn ban will expire at midnight Friday, November 27.",
+  "The burn ban will be lifted 8 a.m. Monday.", "The burn ban will be lifted as of December 1.",
+  "The burn ban has been lifted for backyard fire pits.", "The burn ban has been lifted for residents inside city limits.",
+  "The burn ban has been lifted in Zone 3.", "The burn ban has been lifted with the following restrictions: no brush piles.",
+  "The burn ban has been lifted. Stage 1 fire restrictions now apply.", "The burn ban has been lifted. Permits for brush piles remain suspended.",
+  "The burn ban has been lifted overnight and resumes tomorrow.", "The burn ban has been lifted from 5 p.m. to midnight.",
+  "The county has lifted its burn ban. The city ban continues.", "The State of Michigan has lifted its burn ban.",
+  "The forest service has lifted its burn ban.",
+];
+/** Ordinary sentences that publishers add to a real, full lift. */
+const PLAIN_BODY = [
+  "The burn ban has been lifted, but residents should still use caution.", "The burn ban has been lifted and burn permits may now be obtained at Town Hall.",
+  "The burn ban has been lifted. If you have questions about the burn ban being lifted, call the fire department.",
+  "The burn ban has been lifted. Thank you to everyone who followed it. You should call before you burn.",
+  "The burn ban has been lifted effective November 10, 2026. Normal permit rules remain in effect.",
+  "The burn ban has been lifted with the recent rain, and permits are available through December 31.",
 ];
 /** Every place each reader wrongly says nothing is posted. */
 async function wrongClears(names, texts, posts) {
@@ -142,6 +160,18 @@ test("a plain lift title never clears a ban its own text keeps", async () => {
   expect(await wrongClears(WITH_BODY, LIMITED_BODY, ({ ban, lift }, body, age) => [{ title: lift.title, body, age }, { ...ban, age: age + 3 }])).toEqual([]);
 });
 
+test("a full lift still ends the ban when its text adds ordinary advice", async () => {
+  const kept = [];
+  for (const name of WITH_BODY) for (const text of PLAIN_BODY) {
+    const { ban, lift } = READERS[name];
+    // Crawford, Olmsted and Menomonee must name the place or the official, as their recorded lifts do.
+    const body = ["crawford", "olmsted", "menomonee", "garland", "hotsprings"].includes(name) ? `${lift.body} ${text}` : text;
+    const answer = await read(name, [{ title: lift.title, body, age: 1 }, { ...ban, age: 4 }]);
+    if (answer !== "clear") kept.push(`${name} ${answer}: ${text}`);
+  }
+  expect(kept).toEqual([]);
+});
+
 const LAST_LIFT = READERS.olmsted.lift;
 /** Single notices and sequences that read as "nothing posted" before, each with the answer it should give. */
 test.each([
@@ -165,6 +195,25 @@ test.each([
   ["crawford", "unsure", ["Countywide Burn Ban Reinstated", "Crawford County Sheriff, Bill Rutan, decided to reinstate a countywide burn ban, days after Crawford County authorities have lifted the recent burn ban."]],
   ["crawford", "unsure", ["Lawrence County Issues Burn Ban", "Lawrence County has joined in. Crawford County remains under a burn ban."]],
   ["spencer", "fails", ["Burn ban lifted for recreational fires only."]],
+  ["gatlinburg", "clear", ["GFD resumes issuing burn permits after significant rainfall"]],
+  ["gatlinburg", "clear", ["GFD lifts burn ban effective immediately"]],
+  ["gatlinburg", "clear", ["GFD lifts burn ban; permits available online"]],
+  ["gatlinburg", "clear", ["GFD lifts the burn ban, urges caution"]],
+  ["gatlinburg", "clear", ["Gatlinburg Fire Department resumes issuing burn permits Thursday, November 19"]],
+  ["gatlinburg", "unsure", ["GFD resumes issuing burn permits Monday, November 30"]],
+  ["mountainview", "clear", ["Citywide Burn Ban Lifted", "x"]],
+  ["mountainview", "clear", ["City Burn Ban Lifted", "x"]],
+  ["mountainview", "clear", ["Burn Ban No Longer in Effect", "x"]],
+  ["mountainview", "clear", ["Burn Ban Lifted - Thank You", "x"]],
+  ["mountainview", "clear", ["Burn Ban Lifted as of 11-19-2026", "x"]],
+  ["mountainview", "clear", ["Burn Ban Cancelled 11-19-26", "x"]],
+  ["mountainview", "fails", ["Burn Ban Lifted as of 12-19-2026", "x"]],
+  ["brunswick", "clear", ["The burn ban for Brunswick County has been lifted. The 4 p.m. burning law remains in effect."]],
+  ["brunswick", "clear", ["The burn ban has been lifted, but residents should use caution."]],
+  ["brunswick", "clear", ["The county-wide burn ban has been lifted and permits may be issued again."]],
+  ["island", "clear", ["Burn Ban Lifted - Effective November 19, 2026"]],
+  ["island", "clear", ["Burn Ban Lifted - November 19, 2026 at 8 a.m."]],
+  ["island", "fails", ["Burn Ban Lifted - Effective December 1, 2026"]],
   ["garland", "unsure", ["Garland County Burn Ban in Effect", READERS.garland.ban.body.replace("November", "July"), 130]],
 ])("%s reads %s: %j", async (name, answer, [title, body = "", age = 20]) => {
   expect(await read(name, [{ title, body, age }])).toBe(answer);
@@ -174,6 +223,22 @@ test("a hold for a day or two never hides an older ban that is still open", asyn
   expect(await read("solon", [{ title: "Red Flag day", body: "No burning is allowed today.", age: 2 }, { ...READERS.solon.ban, age: 4 }])).toBe("ban");
   const hold = "No burn permits will be issued today, Monday, Nov. 16, 2026, or Tuesday, Nov. 17, in Laketown Township until the township receives rain.";
   expect(await read("laketown", [{ title: "No burn permits until rain arrives", body: hold, age: 4 }, { ...READERS.laketown.ban, age: 6 }])).toBe("ban");
+});
+
+test("another agency's lift doesn't touch Gatlinburg's own notices", async () => {
+  const { ban, lift } = READERS.gatlinburg;
+  for (const title of ["Tennessee Division of Forestry resumes issuing burn permits", "Sevier County resumes burn permits"]) {
+    expect(await read("gatlinburg", [{ title, body: "x", age: 1 }, { ...ban, age: 4 }])).toBe("ban");
+    expect(await read("gatlinburg", [{ title, body: "x", age: 1 }, { ...lift, age: 4 }])).toBe("clear");
+  }
+});
+
+test("a stage that starts later doesn't hide the stage in effect now", async () => {
+  const next = { title: "Level 2 Burn Ban", body: "Level 2 burn ban effective December 1, 2026", age: 1 };
+  const current = { title: "Level 1 Burn Ban", body: "Level 1 burn ban effective November 1, 2026", age: 10 };
+  expect(await read("island", [next, current])).toBe("ban");
+  expect(await read("island", [next])).toBe("clear");
+  expect(await read("island", [next, { ...READERS.island.lift, age: 2 }, current])).toBe("clear");
 });
 
 test("a ban and a lift from one day are read in order, or not at all", async () => {
@@ -187,17 +252,20 @@ test("a ban and a lift from one day are read in order, or not at all", async () 
 test("an old Vernon County notice nobody can read leaves the county unconfirmed", () => {
   const post = { id: 7, date_gmt: "2026-10-01T12:00:00", link: "https://tn.clinton.wi.gov/p/", title: { rendered: "Burn ban extended" }, content: { rendered: "<p>Vernon County</p>" } };
   expect(outcome(parseVernonNotices(JSON.stringify([post]), NOW))).toBe("unsure");
+  for (const title of ["Burn Ban Lifted", "Statewide burn ban lifted"]) {
+    expect(outcome(parseVernonNotices(JSON.stringify([{ ...post, title: { rendered: title } }]), NOW))).toBe("clear");
+  }
   expect(() => parseVernonNotices(JSON.stringify([{ ...post, date_gmt: "2026-11-18T12:00:00" }]), NOW)).toThrow("unrecognized");
 });
 
 test.each([
   "The burn ban has been lifted for recreational fires only.", "The burn ban will be lifted on Monday.", "The ban is lifted. Open burning is still prohibited.",
   "The State has lifted its burn ban.", "Burn ban lifted? Not yet.", "Burn ban lifted until Sunday",
-])("limitsLift doubts: %s", (text) => expect(limitsLift(text)).toBe(true));
+])("limitsLift doubts: %s", (text) => expect(limitsLift(text, NOW)).toBe(true));
 // Recorded wording of real lifts.
 test.each([
   "So for now the burn ban will be lifted", "Due to the rain on 6/16, the burn ban has been lifted and the burn permit system has been re-enabled.",
   "Olmsted County Sheriff Kevin Torgerson, in consultation with the Minnesota Department of Natural Resources (DNR) Forestry Division, has removed the burn ban in Olmsted County at 8:00 am on Thursday, September 7, 2023.",
   "Sheriff Torgerson extends his appreciation for complying with the burn ban and keeping Olmsted County safe.",
   "The red flag warning has expired and the Fire Chief has lifted the ban.", "The burn ban is no longer in effect.", "The burn ban is not in effect.",
-])("limitsLift accepts: %s", (text) => expect(limitsLift(text)).toBe(false));
+])("limitsLift accepts: %s", (text) => expect(limitsLift(text, NOW)).toBe(false));

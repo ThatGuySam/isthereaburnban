@@ -31,8 +31,8 @@ export async function parseCarrollValley(input: Response | string, now: Date): P
   if (latest.updated > today || latest.posted === previous?.posted) {
     throw new Error("Carroll Valley: burn notice publication dates are ambiguous");
   }
-  if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview) && !limitsLift(latest.preview)) return [];
-  if (soundsLikeLift(latest.title, "Carroll Valley(?: Borough)?") && soundsLikeLift(latest.preview, "Carroll Valley(?: Borough)?")) return [];
+  if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview) && !limitsLift(latest.preview, now)) return [];
+  if (soundsLikeLift(latest.title, now, "Carroll Valley(?: Borough)?") && soundsLikeLift(latest.preview, now, "Carroll Valley(?: Borough)?")) return [];
   const reviewDay = shiftDay(latest.posted, MAX_NOTICE_DAYS);
   if (today < reviewDay && (!ACTIVE_TITLE.test(latest.title) || !ACTIVE_PREVIEW.test(latest.preview))) {
     throw new Error("Carroll Valley: unrecognized burn notice");
