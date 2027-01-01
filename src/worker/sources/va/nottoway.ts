@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { localClock, parseUsDate, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://nottoway.org/";
@@ -28,7 +29,7 @@ export async function parseNottowayNews(input: Response | string, now: Date): Pr
     if (!day || day > today || !headline?.text || extra.length) throw new Error("Nottoway County: malformed news card");
     return { day, title: headline.text };
   });
-  const [latest, ...other] = news.filter(({ title }) => /\bburn ban\b/i.test(title))
+  const [latest, ...other] = news.filter(({ title }) => /\bburn ban\b/i.test(title) || soundsLikeBan(title))
     .sort((left, right) => right.day.localeCompare(left.day));
   if (!latest || LIFT.test(latest.title) || other.some(({ day, title }) => day === latest.day && LIFT.test(title))) return [];
   if (!ISSUE.test(latest.title) || other.some(({ day, title }) => day === latest.day && title !== latest.title)) {

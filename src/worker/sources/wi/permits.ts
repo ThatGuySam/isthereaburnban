@@ -5,6 +5,7 @@ import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { parseDotNetJsonDate, parseJson } from "../lib/feeds";
 import { htmlText } from "../lib/html";
 import { getText } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const OFFICIAL_URL = "https://apps.dnr.wi.gov/forestryapps/burnrestriction";
@@ -32,7 +33,7 @@ const feed = z.array(z.object({
   ADDITIONAL_COMMENTS: z.string().nullish(),
 })).min(1);
 
-function condition(county: string, text: string, day: string): Pick<CountyStatus, "status" | "scopeNote" | "label"> | undefined {
+function condition(county: string, text: string, day: string): Pick<CountyStatus, "status" | "scopeNote" | "label"> | { withheld: string } | undefined {
   if (LOCAL_REFERRAL.test(text)) return;
   const north = county === "Oconto" ? NORTH_OCONTO.exec(text)?.[0] : undefined;
   const snow = county === "Vilas" ? VILAS_SNOW.exec(text)?.[0] : undefined;
@@ -42,9 +43,9 @@ function condition(county: string, text: string, day: string): Pick<CountyStatus
 
   if (SUSPENDED.test(decision)) return { status: "ban", scopeNote, label: "DNR debris burning suspended" };
   if (ANNUAL.test(decision)) return { status: "restricted", scopeNote, label: "DNR debris-burning permit limits" };
-  if (SEASONAL.test(text) && day.slice(5) >= "06-01") {
-    return { status: "unknown", scopeNote, label: "DNR seasonal permit exception" };
-  }
+  // Before June the seasonal notice carries no exception.
+  if (SEASONAL.test(text)) return day.slice(5) >= "06-01" ? { status: "unknown", scopeNote, label: "DNR seasonal permit exception" } : undefined;
+  return { withheld: scopeNote };
 }
 
 export function parseWisconsinPermits(text: string, now: Date): CountyStatus[] {
@@ -76,6 +77,13 @@ export function parseWisconsinPermits(text: string, now: Date): CountyStatus[] {
     const text = htmlText(PERMIT_RESTRICTIONS ?? "");
     const report = condition(name, text, day);
     if (!report) continue;
+    if ("withheld" in report) {
+      rows.push({
+        ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scopeNote: report.withheld }, now),
+        sourceUpdated: stamp.toISOString(), validUntil,
+      });
+      continue;
+    }
     const note = [
       report.status === "unknown"
         ? "The DNR's annual permit is generally unnecessary here from June through December unless emergency restrictions are in effect."

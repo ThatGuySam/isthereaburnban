@@ -165,16 +165,29 @@ test("county notices reject stale timestamps, changed documents and changed scop
 
 test("the Lonoke mirror needs a recent official report and never derives an all-clear", () => {
   expect(parseLonokeStatus({ ...lonoke, status: "none" }, captured)).toEqual([]);
-  expect(parseLonokeStatus({ ...lonoke, unknownSince: lonoke.checked }, captured)).toEqual([]);
+  for (const lost of [{ unknownSince: lonoke.checked }, { status: "unknown" }]) {
+    expect(parseLonokeStatus({ ...lonoke, ...lost }, captured)).toMatchObject([{ fips: "05085", status: "unknown", withheld: true }]);
+  }
   expect(() => parseLonokeStatus({ ...lonoke, county: "Lincoln" }, captured)).toThrow();
   expect(() => parseLonokeStatus(lonoke, new Date("2026-11-26T18:00:00Z"))).toThrow("stale");
 });
 
-test("a newer city lift displaces the Nashville ban and an old reminder expires", () => {
+test("a newer city lift displaces the Nashville ban and an old reminder becomes unconfirmed", () => {
   const lift = { ...nashville.live_feeds[0], status: "The City of Nashville burn ban has been lifted." };
   const updated = { ...nashville, live_feeds: [lift, ...nashville.live_feeds.slice(1)] };
   expect(parseNashvilleAlerts(updated, captured)).toEqual([]);
-  expect(parseNashvilleAlerts(nashville, new Date("2026-12-06T18:00:00Z"))).toEqual([]);
+  for (const status of ["UPDATE: BURN BAN LIFTED AS OF 11/23/2026. *****BURN BAN***** A burn ban has been issued.", "Nashville is no longer under a burn ban."]) {
+    expect(parseNashvilleAlerts({ ...nashville, live_feeds: [{ ...lift, status }, ...nashville.live_feeds.slice(1)] }, captured)).toEqual([]);
+  }
+  // Age is no lift, and neither is wording nobody reviewed. Both leave the city unconfirmed.
+  const month = parseNashvilleAlerts(nashville, new Date("2026-12-06T18:00:00Z"));
+  expect(month).toMatchObject([{ status: "unknown", withheld: true, scopeNote: "City of Nashville" }]);
+  for (const status of ["The burn ban remains in effect.", "Burn ban issued effective today.", "The burn ban has not been lifted.",
+    "A ban on all outdoor burning will remain in effect until further notice.", "The burn ban stays until it is lifted."]) {
+    const rows = parseNashvilleAlerts({ ...nashville, live_feeds: [{ ...lift, status }, ...nashville.live_feeds.slice(1)] }, captured);
+    expect([status, rows.every((row) => row.withheld)]).toEqual([status, true]);
+    expect(rows.length).toBeGreaterThan(0);
+  }
   expect(() => parseNashvilleAlerts({ ...nashville, live_feeds: [...nashville.live_feeds].reverse() }, captured)).toThrow("chronology");
   expect(() => parseNashvilleAlerts({ ...nashville, meta: { sections: [{ id: 42 }] } }, captured)).toThrow("section");
 });

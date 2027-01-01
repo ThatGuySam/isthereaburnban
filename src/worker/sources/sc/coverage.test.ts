@@ -4,6 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { mergeSources } from "../merge";
 import { scAirQuality, parseScAirQuality } from "./air-quality";
 import { scfcDebris, parseScfcDebris } from "./debris";
+import { running } from "../lib/running";
 
 const captured = new Date("2026-11-24T10:50:00Z");
 const debris = await Bun.file(new URL("./fixtures/scfc-debris-2026-11-24.json", import.meta.url)).text();
@@ -67,7 +68,7 @@ test("the reviewed regulation maps scoped hours to all 46 counties and produces 
 });
 
 test("the construction rule uses inclusive ozone dates and Eastern clock changes", async () => {
-  const construction = async (time: string, label: string) => (await regulation(time))
+  const construction = async (time: string, label: string) => running(await regulation(time), time)
     .filter((row) => row.fips === "45051" && row.label === label);
   const season = "Ozone-season construction burning restriction";
   const hours = "Residential construction burn hours";
@@ -77,11 +78,13 @@ test("the construction rule uses inclusive ozone dates and Eastern clock changes
   }]);
   expect(await construction("2026-10-30T17:00:00Z", season)).toHaveLength(1);
   expect(await construction("2026-10-31T17:00:00Z", season)).toEqual([]);
-  expect(await construction("2026-10-31T17:00:00Z", hours)).toMatchObject([{
+  expect(await construction("2026-10-31T19:00:00Z", hours)).toMatchObject([{
     validFrom: "2026-10-31T19:00:00.000Z", validUntil: "2026-11-01T04:00:00.000Z",
   }]);
   expect(await construction("2026-11-01T13:59:59Z", hours)).toMatchObject([
     { validFrom: "2026-11-01T04:00:00.000Z", validUntil: "2026-11-01T14:00:00.000Z" },
+  ]);
+  expect(await construction("2026-11-01T20:00:00Z", hours)).toMatchObject([
     { validFrom: "2026-11-01T20:00:00.000Z", validUntil: "2026-11-02T05:00:00.000Z" },
   ]);
   await expect(parseScAirQuality(new Response("%PDF-changed"), captured)).rejects.toThrow("PDF changed");

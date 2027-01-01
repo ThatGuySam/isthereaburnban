@@ -26,7 +26,10 @@ export const nvCentralLyonBurnStatus = countyStatusBulletin({
   maxBytes: 160_000,
   async read(input, now) {
     const { status, today, season } = await beforeYouBurnArea(input, area);
-    if (status === "Call Local Agency" && /^Call Local Agency(?:\.|$)/.test(today)) return;
+    if (status === "Call Local Agency" && /^Call Local Agency(?:\.|$)/.test(today)) return {
+      ...localDayWindow(localClock(now, zone).date, zone), status: "unknown", label: "Central Lyon asks residents to call before burning",
+      note: "The district has not posted today's decision for its burn zone. Call Central Lyon Fire before burning.",
+    };
 
     const date = localClock(now, zone).date;
     const window = localDayWindow(date, zone);

@@ -6,6 +6,7 @@ import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { ilCrawfordCountyOrders, parseCrawfordCountyOrders } from "./crawford";
 import { illinoisGuidanceSources, parseIllinoisGuidance } from "./guidance";
+import { running } from "../lib/running";
 
 const captured = new Date("2026-11-24T15:37:59Z");
 const fixture = (file) => readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8");
@@ -72,7 +73,7 @@ test("Illinois guidance fails closed when geography, permit conditions or season
 });
 
 test("Crawford reads the sheriff's countywide issue and matches historical lifts in the same feed", () => {
-  const rows = orders();
+  const rows = running(orders(), captured);
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     fips: "17033", county: "Crawford", status: "ban", scope: "county",
@@ -82,10 +83,11 @@ test("Crawford reads the sheriff's countywide issue and matches historical lifts
   });
   expect(rows[0].note).toContain("Enclosed cooking fires");
   const early = JSON.stringify(JSON.parse(archive).filter(({ id }) => id !== 166526));
-  expect(orders(new Date("2025-10-06T18:00:00Z"), early).map(({ status }) => status)).toEqual(["ban"]);
+  expect(running(orders(new Date("2025-10-06T18:00:00Z"), early), new Date("2025-10-06T18:00:00Z")).map(({ status }) => status)).toEqual(["ban"]);
   expect(orders(new Date("2025-10-08T18:00:00Z"), archive)).toEqual([]);
   expect(orders(new Date("2025-09-18T18:00:00Z"), confirmation)[0].sourceUpdated).toBe("2025-09-16T11:49:34.000Z");
-  expect(orders(new Date("2026-11-27T11:36:59Z"))).toEqual([]);
+  // The sheriff posted no lift, so the order is unconfirmed after a week.
+  expect(orders(new Date("2026-11-27T11:36:59Z"))).toMatchObject([{ status: "unknown", withheld: true, scope: "county" }]);
   expect(orders(captured, "[]")).toEqual([]);
 });
 

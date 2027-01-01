@@ -2,12 +2,15 @@ import type { CountyStatus } from "../../../shared/types";
 import { localClock, parseIsoTimestamp, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
 import { parseWpItems, wpRestUrl } from "../lib/wordpress";
+import { untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const STATION = "https://www.wtyefm.com";
 const SHERIFF = "https://crawfordcounty.illinois.gov/department/sheriff/";
 const ZONE = US_ZONES.Central;
 const CONFIRMATION_MS = 7 * 24 * 3_600_000;
+/** The station posts its lifts, so an unlifted ban stays in doubt until a search this long no longer finds it. */
+const DOUBT_MS = 120 * 24 * 3_600_000;
 const PER_PAGE = 100;
 const SEARCH = {
   categories: "25", search: "burn ban", per_page: String(PER_PAGE),
@@ -44,7 +47,7 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
     if (!COUNTY.test(`${title} ${body}`)) return [];
     const date = parseIsoTimestamp(published);
     if (!date || Date.parse(date) > now.getTime()) throw new Error("WTYE: invalid Crawford County publication date");
-    if (now.getTime() - Date.parse(date) >= CONFIRMATION_MS) return [];
+    if (now.getTime() - Date.parse(date) >= DOUBT_MS) return [];
     const link = new URL(url);
     const localDay = localClock(new Date(date), ZONE).date;
     if (link.origin !== STATION || link.username || link.password) {
@@ -60,22 +63,22 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
   const { title, body, date, url } = current;
   const attributed = AUTHORITY.test(body);
   const lifted = LIFT_BODY.test(body);
-  if (attributed && LIFT_TITLE.test(title) && lifted) return [];
+  const fresh = now.getTime() - Date.parse(date) < CONFIRMATION_MS;
+  if (lifted && ((attributed && LIFT_TITLE.test(title)) || !fresh)) return [];
   const issued = attributed && ISSUE_TITLE.test(title) && ISSUE_BODY.test(body);
   const continued = (attributed || COUNTY_CONFIRMATION.test(body)) && CONTINUED_TITLE.test(title) && CONTINUED_BODY.test(body);
-  if ((!issued && !continued) || lifted || !COOKING_EXCEPTION.test(body)) {
+  if (fresh && ((!issued && !continued) || lifted || !COOKING_EXCEPTION.test(body))) {
     throw new Error("WTYE: unrecognized Crawford County burn-ban notice");
   }
 
-  return [{
+  return untilDoubtful({
     fips: "17033", county: "Crawford", state: META.state, sourceId: META.id, status: "ban", scope: META.scope,
     label: "Crawford County burn ban",
     scopeNote: "Outdoor burning covered by the countywide order",
     note: "The sheriff and local fire officials announced a countywide ban. Enclosed cooking fires such as grills are exempt. Check the sheriff's latest update before burning.",
     sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: url,
     checked: now.toISOString(), sourceUpdated: date, since: null, expires: null,
-    validUntil: new Date(Date.parse(date) + CONFIRMATION_MS).toISOString(),
-  }];
+  }, date, now, CONFIRMATION_MS, DOUBT_MS);
 }
 
 export const ilCrawfordCountyOrders: ActiveSource = {
@@ -84,11 +87,11 @@ export const ilCrawfordCountyOrders: ActiveSource = {
   cadence: { kind: "daily", zone: ZONE, hours: [0, 4, 8, 12, 16, 20] },
   staleMs: 6 * 3_600_000,
   async fetch({ now }) {
-    const { date } = localClock(new Date(now.getTime() - CONFIRMATION_MS), ZONE);
+    const { date } = localClock(new Date(now.getTime() - DOUBT_MS), ZONE);
     const after = date + "T00:00:00";
     const url = wpRestUrl(STATION, "posts", { ...SEARCH, after });
     const reply = await fetchSource(url, {
-      headers: { accept: "application/json" }, maxBytes: 200_000, maxResponseAgeMs: 2 * 3_600_000,
+      headers: { accept: "application/json" }, maxBytes: 1_000_000, maxResponseAgeMs: 2 * 3_600_000,
     });
     if (reply.notModified) throw new Error("WTYE: unexpected 304");
     return { rows: parseCrawfordCountyOrders(await reply.response.json<unknown>(), now) };

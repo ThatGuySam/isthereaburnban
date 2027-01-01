@@ -1,4 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
+import { soundsLikeBan } from "./withheld";
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { syncfusionGridRows, webFormsPost } from "./aspnet";
@@ -14,6 +15,7 @@ import { manualPdf } from "./pdf";
 import { parseSharePointItems, parseSharePointPage, sharePointListItems, sharePointListUrl, sharePointRows } from "./sharepoint";
 import { ninjaTablesUrl, parseNinjaRows, parseWpItems, parseWpPage, parseWpPageBlocks, parseWpPagesBlocks, wpRestEndpoint, wpRestUrl } from "./wordpress";
 import { checkLink, htmlLinks } from "../../../../scripts/check-links";
+import { running } from "./running";
 
 const data = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const text = (name) => data(name).toString();
@@ -764,7 +766,11 @@ test("Calendar restrictions respect local windows, covered counties, and narrow 
 
 test("Calendar day windows follow local midnight across DST and split overnight hours", () => {
   const rule = CALENDAR_RULES.NY;
-  expect(calendarDayWindows(rule, date("2026-03-16T03:59Z"))).toEqual([]);
+  expect(calendarDayWindows(rule, date("2026-03-14T03:59Z"))).toEqual([]);
+    // An opening is published two days ahead, longer than a good check counts for.
+    expect(calendarDayWindows(rule, date("2026-03-14T04:00Z"))).toEqual([
+      { validFrom: "2026-03-16T04:00:00.000Z", validUntil: "2026-03-17T04:00:00.000Z" },
+    ]);
   expect(calendarDayWindows(rule, date("2026-03-16T04:00Z"))).toEqual([
     { validFrom: "2026-03-16T04:00:00.000Z", validUntil: "2026-03-17T04:00:00.000Z" },
   ]);
@@ -802,4 +808,13 @@ test("offSeasonSince gives the latest local season start between seasons and nul
   expect(offSeasonSince(AK, new Date("2026-09-01T07:59:59Z"))).toBeNull();
   expect(offSeasonSince(AK_WINTER, new Date("2026-06-01T12:00:00Z"))).toBe("2025-11-01T08:00:00.000Z");
   expect(offSeasonSince({ ...AK, seasons: undefined }, new Date("2026-12-15T05:00:00Z"))).toBeNull();
+});
+
+test("soundsLikeBan reads a ban that runs until it is lifted, and a lift, for what they are", () => {
+  for (const ban of ["Burning is prohibited until the ban is lifted", "Burn ban remains in effect until further notice or until rescinded", "No burning unless cancelled by the chief"]) {
+    expect([ban, soundsLikeBan(ban)]).toEqual([ban, true]);
+  }
+  for (const lift of ["Burn ban lifted", "The burn ban has been rescinded", "No current burn ban", "The county is not under a burn ban"]) {
+    expect([lift, soundsLikeBan(lift)]).toEqual([lift, false]);
+  }
 });

@@ -7,6 +7,7 @@ import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { gaEpdNonSummer, gaEpdSummer, parseEpdSeasonal } from "./epd";
 import { gaGwinnett, parseGwinnett } from "./gwinnett";
+import { running } from "../lib/running";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
 const summer = fixture("epd-summer");
@@ -38,8 +39,8 @@ test("Georgia EPD changes seasons at Eastern midnight and fails on layout, date,
     ["2026-10-01T03:59:59Z", 54, 0], ["2026-10-01T04:00:00Z", 0, 27],
   ]) {
     const at = new Date(time);
-    expect(parseEpdSeasonal(parseHtml(summer), at, "summer")).toHaveLength(summerCount);
-    expect(parseEpdSeasonal(parseHtml(nonSummer), at, "nonSummer")).toHaveLength(otherCount);
+    expect(running(parseEpdSeasonal(parseHtml(summer), at, "summer"), at)).toHaveLength(summerCount);
+    expect(running(parseEpdSeasonal(parseHtml(nonSummer), at, "nonSummer"), at)).toHaveLength(otherCount);
   }
   for (const html of [
     nonSummer.replace("Non-Summer Legal Burn Types", "Other rules"),

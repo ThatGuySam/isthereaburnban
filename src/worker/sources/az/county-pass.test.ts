@@ -175,7 +175,7 @@ test("Navajo Nation's signed Stage 1 applies only to tribal lands and yields to 
     sourceUpdated: "2026-07-24", status: "restricted", scope: "part", scopeNote: expect.stringContaining("Navajo Nation lands"),
     officialUrl: "https://opvp.navajo-nsn.gov/executive-order-no-05-2026/",
   });
-  expect(await read(navajoNation.replace('Jul 14, 2026</span>', 'Aug 14, 2026</span>'))).toEqual([]);
+  expect(await read(navajoNation.replace('Jul 14, 2026</span>', 'Aug 14, 2026</span>'))).toMatchObject(rows.map(({ fips, scopeNote }) => ({ fips, scopeNote, status: "unknown", withheld: true })));
   await expect(read(navajoNation.replace('Jul 14, 2026</span>', 'Jul 24, 2026</span>'))).rejects.toThrow("Ambiguous");
   await expect(read(navajoNation.replaceAll('class="published"', 'class="unrecognized"'))).rejects.toThrow("changed");
 });

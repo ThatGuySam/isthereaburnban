@@ -3,9 +3,9 @@
 import { checkDeadline, DEFAULT_STALE_MS, endedUnread, evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, SourceHealth, StoredCountyStatus } from "../shared/types";
-import { clearsOnlyOutside, coversPlace, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, isReviewed, prohibits, reach, type Reach } from "./city-reach";
+import { clearsOnlyOutside, coveringSources, hasStandingRule, isLimited, isLinkedElsewhere, isReviewed, linkedSources, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
-import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
+import { activeStatus, isScopedBan, noCurrentReport, toCountyReport, withheldNow } from "./county-decision";
 import { statusFor } from "./lookup";
 import { SOURCES } from "./sources/registry";
 
@@ -111,9 +111,14 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     // A city's own rule can be stored in one of its counties. An area rule only matters where its report was.
     return kind === "own" || city.counties.includes(rule.fips) ? [kind] : [];
   });
-  const lost = (source: SourceHealth) => !vouchedFor(source, now) || missingReport(source, city.counties, snapshot, now);
-  const ownLost = hasStandingRule(city.id) || unread.includes("own") ||
-    snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && lost(source));
+  const health = new Map(snapshot.sources.map((source) => [source.id, source]));
+  /** A source the snapshot has never heard from is as lost as one that fails. */
+  const lost = (id: string) => {
+    const source = health.get(id);
+    return !source || !vouchedFor(source, now) || missingReport(source, city.counties, snapshot, now);
+  };
+  const withheld = (report: Report) => withheldNow(report, now);
+  const ownLost = hasStandingRule(city.id) || unread.includes("own") || own.some(withheld) || [...linkedSources(city.id)].some(lost);
   const inEffect = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && evidenceInEffect(report, now);
   /** An active report that nobody has been able to check lately. One that reached its own end date is over, not stale. */
   const stale = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&
@@ -132,10 +137,11 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   /** A rule for an area around the city that nobody can vouch for. Its last report may be gone. */
   const areaLost = unread.some((kind) => kind === "covers" || kind === "unclear") ||
     local.some((report) => activeStatus(report.status) && isReviewed(report.sourceId ?? "", report.scopeNote ?? "") && endedUnread(report, report.checked, now)) ||
-    snapshot.sources.some((source) => coversPlace(source.id, city.id) && lost(source) &&
-      !local.some((report) => report.sourceId === source.id && inEffect(report)));
+    [...groups.covers, ...groups.unclear].some(withheld) ||
+    [...coveringSources(city.id)].some((id) => lost(id) && !local.some((report) => report.sourceId === id && inEffect(report)));
   const ownStaleBan = own.find((report) => (report.status === "ban" || isScopedBan(report)) && stale(report));
-  const decided = decide(scoped, fips, row, groups.covers, now);
+  // A notice nobody could read only adds doubt. The reports that were read still decide.
+  const decided = decide(scoped, fips, row, groups.covers.filter((report) => !report.withheld), now);
   // The county decision settles bans, clear reports and conflicts. Among other rules the strictest one leads.
   const lead = decided.conflict || decided.status === "ban" || !activeStatus(decided.status) ? undefined : covering[0];
   const covers = lead ? { ...decide(scoped, fips, row, [lead], now), sourceOutages: decided.sourceOutages } : decided;

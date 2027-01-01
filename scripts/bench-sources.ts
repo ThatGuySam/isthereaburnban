@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { capturedAt, fixtureText } from "./fixture-clock";
 import { nationalFixture, snapshotBenchmarks, timings } from "./snapshot-benchmark";
 import { SOURCES } from "../src/worker/sources/registry";
 import type { CountyStatus } from "../src/shared/types";
@@ -214,19 +215,19 @@ import { parseRiDemRule, riDemForest, riDemParks } from "../src/worker/sources/r
 import { parseRiTownRule, riTownSources } from "../src/worker/sources/ri/town-rules";
 
 const sourceUrl = new URL("../src/worker/sources/", import.meta.url);
-const from = (path: string) => readFileSync(new URL(path, sourceUrl));
+const from = (path: string) => fixtureText(readFileSync(new URL(path, sourceUrl)), path);
 const utf8 = (path: string) => from(path).toString("utf8");
 const fixture = (name: string) => utf8(`lib/fixtures/${name}`);
 const adapter = (name: string) => utf8(`../adapters/fixtures/${name}.json`);
 const raw = (path: string) => Uint8Array.from(from(path)).buffer;
-const now = new Date("2026-11-24T05:00:52Z");
+const now = capturedAt("2026-11-24T05:00:52Z");
 const checked = now.toISOString();
 const [ok, tx, fl, ind, la, ms, ia] = ["ok", "tx", "fl", "in", "la", "ms", "ia"].map(adapter);
 const txText = raw("../adapters/fixtures/tx.txt");
 const msIds = msEditionIds(utf8("../adapters/fixtures/ms-edition.html"));
 const pfirsHtml = utf8("ca/fixtures/pfirs.html");
 const miMap = utf8("mi/fixtures/permits-2026-11-24.json");
-const miLocalCaptured = new Date("2026-11-25T06:38:00Z");
+const miLocalCaptured = capturedAt("2026-11-25T06:38:00Z");
 const miAtlas = utf8("mi/fixtures/atlas-panel-2026-11-25.html");
 const miStJoseph = utf8("mi/fixtures/st-joseph-live-2026-11-25.json");
 const miGrandTraverse = utf8("mi/fixtures/gt-metro-wp-2026-11-25.json");
@@ -255,7 +256,7 @@ const njCountyFixtures = njLocalBurnRules.map(({ source, parse, fixture }) => {
   return { source, parse: () => parse(new Response(body), now) };
 });
 const wiPermitsJson = utf8("wi/fixtures/permits-2026-11-24.json");
-const wiCountyCaptured = new Date("2026-11-25T06:13:00Z");
+const wiCountyCaptured = capturedAt("2026-11-25T06:13:00Z");
 const wiLocalRuleFixtures = wiLocalRules.map(({ source, parse, fixture }) => {
   const body = raw(`wi/fixtures/local/${fixture}`);
   return { source, parse: () => parse(new Response(body), now) };
@@ -273,8 +274,8 @@ const wiLocalStatusJobs = ["burlington-fire", "somerset-permits"].map((name, ind
 const mnRestrictionsJson = utf8("mn/fixtures/restrictions-2026-11-24.json");
 const nwsLive = utf8("nws/fixtures/active-2026-11-24.json");
 const nwsArchive = utf8("nws/fixtures/archive-2026-11-18-to-19.json");
-const nwsCaptured = new Date("2026-11-24T07:42:59Z");
-const vtCaptured = new Date("2026-11-24T13:40:27Z");
+const nwsCaptured = capturedAt("2026-11-24T07:42:59Z");
+const vtCaptured = capturedAt("2026-11-24T13:40:27Z");
 const vtSituation = utf8("vt/fixtures/fpr-situation-2026-11-24.html");
 const vtFranklin = utf8("vt/fixtures/franklin-home-2026-11-24.html");
 const vtStatute = utf8("vt/fixtures/statute-2645-2026-11-24.html");
@@ -283,7 +284,7 @@ const parseVtFpr = async () => parseFprSituation(await extractHtml(vtSituation, 
 });
 const parseVtFranklin = async () => parseFranklinBurning(await extractHtml(vtFranklin), vtCaptured);
 const parseVtPermits = async () => parseVermontPermits(await extractHtml(vtStatute), vtCaptured);
-const nmCaptured = new Date("2026-11-24T14:00:00Z");
+const nmCaptured = capturedAt("2026-11-24T14:00:00Z");
 const nmParksHtml = utf8("nm/fixtures/state-parks-2026-11-24.html");
 const nmAngelHtml = utf8("nm/fixtures/angel-fire-2026-11-24.html");
 const nmStateCode = raw("nm/fixtures/open-burning-nmac-2026-11-24.html");
@@ -292,32 +293,32 @@ const parseNmParksFixture = () => parseNmStateParks(nmParksHtml, nmCaptured);
 const parseNmAngelFixture = () => parseAngelFirePermits(nmAngelHtml, nmCaptured);
 const parseNmStateCodeFixture = () => parseNmOpenBurning(nmStateCode, "state", nmCaptured);
 const parseNmBernalilloCodeFixture = () => parseNmOpenBurning(nmBernalilloCode, "bernalillo", nmCaptured);
-const deCaptured = new Date("2026-11-24T14:16:32Z");
+const deCaptured = capturedAt("2026-11-24T14:16:32Z");
 const deGuidance = utf8("de/fixtures/dnrec-open-burning-2026-12-29.json");
 const deAirNow = utf8("de/fixtures/airnow-2026-11-24.dat");
 const deActionDay = utf8("de/fixtures/airnow-2026-07-16.dat");
-const deGuidanceDay = new Date("2026-12-29T01:25:19Z");
+const deGuidanceDay = capturedAt("2026-12-29T01:25:19Z");
 const parseDeGuidance = () => parseDeOpenBurning(JSON.parse(deGuidance), deGuidanceDay);
 const parseDeCurrentAir = () => parseDeActionDays(deAirNow, deCaptured);
-const parseDeArchivedAir = () => parseDeActionDays(deActionDay, new Date("2026-07-17T15:00:00Z"));
-const maCaptured = new Date("2026-11-24T14:38:39Z");
+const parseDeArchivedAir = () => parseDeActionDays(deActionDay, capturedAt("2026-07-17T15:00:00Z"));
+const maCaptured = capturedAt("2026-11-24T14:38:39Z");
 const maGuidance = utf8("ma/fixtures/woburn-open-burning-2026-11-24.json");
 const parseMaGuidance = (at = maCaptured) => parseMaOpenBurning(JSON.parse(maGuidance), at);
 const maAdvisories = gunzipSync(from("ma/fixtures/massdep-open-burning-2026-11-24.xml.gz")).toString("utf8");
 const parseMaAdvisories = (at: Date) => parseMassDepAdvisories(maAdvisories, at);
-const meCaptured = new Date("2026-11-24T15:02:56Z");
+const meCaptured = capturedAt("2026-11-24T15:02:56Z");
 const meClasses = utf8("me/fixtures/class-days-2026-11-24.json");
 const meStatute = utf8("me/fixtures/open-burning-2026-11-24.html");
 const parseMeClasses = () => parseMaineTownPermits(meClasses, meCaptured);
 const parseMeStatute = () => parseMaineOpenBurning(meStatute, meCaptured);
-const ctCaptured = new Date("2026-11-24T15:15:32Z");
+const ctCaptured = capturedAt("2026-11-24T15:15:32Z");
 const ctReport = utf8("ct/fixtures/fire-danger-2026-11-24.html");
 const parseCtFireDangerFixture = () => parseCtFireDanger(ctReport, ctCaptured);
 const ctCountyFixtures = ctLocalRules.map(({ source, parse, fixture }) => {
   const body = raw(`ct/fixtures/${fixture}`);
   return { source, parse: () => parse(new Response(body), ctCaptured) };
 });
-const ilCaptured = new Date("2026-11-24T15:37:59Z");
+const ilCaptured = capturedAt("2026-11-24T15:37:59Z");
 const ilCrawford = utf8("il/fixtures/wtye-crawford-2026-11-24.json");
 const parseIlCrawford = (at = ilCaptured) => parseCrawfordCountyOrders(JSON.parse(ilCrawford), at);
 const ilJobs = ([
@@ -330,7 +331,7 @@ const ilJobs = ([
   const html = utf8(`il/fixtures/${file}-2026-11-24.html`);
   return [name, illinoisGuidanceSources[jurisdiction], (at = ilCaptured) => parseIllinoisGuidance(html, jurisdiction, at)] as const;
 });
-const ksCaptured = new Date("2026-11-24T15:52:01Z");
+const ksCaptured = capturedAt("2026-11-24T15:52:01Z");
 const ksDistrictLayer = utf8("ks/fixtures/dickinson-layer-2026-11-24.json");
 const ksDistricts = utf8("ks/fixtures/dickinson-districts-2026-11-24.json");
 const ksStateHtml = utf8("ks/fixtures/joco-regulations-2026-11-24.html");
@@ -340,34 +341,34 @@ const parseKsDistricts = () => parseDickinsonDistricts(JSON.parse(ksDistrictLaye
 const parseKsState = () => parseKansasOpenBurning(ksStateHtml, ksCaptured);
 const parseKsApril = (at = ksCaptured) => parseKansasApril(ksAprilHtml, at);
 const parseKsFranklin = () => parseFranklinPermits(ksFranklinHtml, ksCaptured);
-const alCaptured = new Date("2026-11-24T16:03:46Z");
+const alCaptured = capturedAt("2026-11-24T16:03:46Z");
 const alCahabaHtml = utf8("al/fixtures/cahaba-valley-2026-11-24.html");
 const alJeffersonHtml = utf8("al/fixtures/jefferson-health-2026-11-24.html");
 const parseAlAdem = (at = alCaptured) => parseAdemOpenBurning(alCahabaHtml, at);
 const parseAlJefferson = () => parseJeffersonOpenBurning(alJeffersonHtml, alCaptured);
 const parseAlCahaba = () => parseCahabaBurning(alCahabaHtml, alCaptured, "Tue, 24 Nov 2026 16:03:45 GMT");
 
-const nhCaptured = new Date("2026-11-24T16:20:16Z");
+const nhCaptured = capturedAt("2026-11-24T16:20:16Z");
 const nhStatute = utf8("nh/fixtures/rsa-227-l-17-2026-11-24.html");
 const nhForestAlerts = utf8("nh/fixtures/usfs-alerts-2026-11-24.html");
 const nhRoadOrder = utf8("nh/fixtures/usfs-town-hall-road-2026-11-24.html");
 const parseNhStatuteFixture = () => parseNhOpenBurning(nhStatute, nhCaptured);
 const parseNhForestFixture = () => parseTownHallRoad(nhForestAlerts, async () => nhRoadOrder, nhCaptured);
-const nhCountyCaptured = new Date("2026-11-26T13:20:00Z");
+const nhCountyCaptured = capturedAt("2026-11-26T13:20:00Z");
 const nhCountyFixtures = [...nhLocalRules, ...nhMunicipalStatus].map(({ source, parse, fixture }) => {
   const body = raw(`nh/fixtures/${fixture}`);
   return { source, parse: () => parse(new Response(body), nhCountyCaptured) };
 });
 
-const neStatuteCaptured = new Date("2026-11-24T16:31:48Z");
-const neLincolnCaptured = new Date("2026-11-24T16:32:38Z");
+const neStatuteCaptured = capturedAt("2026-11-24T16:31:48Z");
+const neLincolnCaptured = capturedAt("2026-11-24T16:32:38Z");
 const neStatute = utf8("ne/fixtures/statute-81-520-01-2026-11-24.html");
 const neLincolnAir = utf8("ne/fixtures/lincoln-air-2026-11-24.html");
 const parseNeStatuteFixture = () => parseNeOpenBurning(neStatute, neStatuteCaptured);
 const parseNeLincolnFixture = () => parseNeLincolnAir(neLincolnAir, neLincolnCaptured);
 
-const riCaptured = new Date("2026-11-24T16:46:44Z");
-const riSpring = new Date("2027-04-01T14:00:00Z");
+const riCaptured = capturedAt("2026-11-24T16:46:44Z");
+const riSpring = capturedAt("2027-04-01T14:00:00Z");
 const riFixture = (name: string) => utf8(`ri/fixtures/${name}-2026-11-24.html`);
 const riForest = riFixture("rules-forest");
 const riParks = riFixture("rules-parks");
@@ -382,13 +383,13 @@ const riJobs = [
   ["RI South Kingstown CivicPlus rules", riTownSources.southkingstown, (at: Date) => parseRiTownRule(riSouthKingstown, at, "southkingstown")],
 ] as const;
 
-const sdCaptured = new Date("2026-11-24T17:04:00Z");
+const sdCaptured = capturedAt("2026-11-24T17:04:00Z");
 const sdPermitHtml = utf8("sd/fixtures/pile-burning-2026-11-24.html");
 const sdBlmHtml = utf8("sd/fixtures/blm-current-2026-11-24.html");
 const sdBlmOrder = raw("sd/fixtures/blm-stage1-2026-10-01.pdf");
 const parseSdPermitFixture = async () => parseBlackHillsPileBurning(await extractHtml(sdPermitHtml), sdCaptured);
 const parseSdBlmFixture = () => parseSdBlmRestrictions(sdBlmHtml, sdCaptured, async () => new Response(sdBlmOrder));
-const sdCountyCaptured = new Date("2026-11-26T06:00:00Z");
+const sdCountyCaptured = capturedAt("2026-11-26T06:00:00Z");
 const sdCountyFixtures = [
   { ...davisonBurnStatus, fixture: "davison.json" },
   { ...spinkBurnStatus, fixture: "spink.html" },
@@ -405,13 +406,13 @@ const sdCountyFixtures = [
   return { source, parse: () => parse(new Response(body), sdCountyCaptured) };
 });
 
-const hiCaptured = new Date("2026-11-24T17:14:33Z");
+const hiCaptured = capturedAt("2026-11-24T17:14:33Z");
 const hiCabNotice = utf8("hi/fixtures/cab-no-burn-2026-11-24.html");
 const hiCabRules = utf8("hi/fixtures/cab-open-burning-2026-11-24.html");
 const parseHiNoticeFixture = async () => parseHiNoBurnPeriods(await extractHtml(hiCabNotice), hiCaptured);
 const parseHiRulesFixture = () => parseHiOpenBurning(hiCabRules, hiCaptured);
 
-const dcCaptured = new Date("2026-11-24T17:31:00Z");
+const dcCaptured = capturedAt("2026-11-24T17:31:00Z");
 const dcChapter = utf8("dc/fixtures/dcregs-chapter-6-2026-11-24.html");
 const dcRule = raw("dc/fixtures/dcregs-section-604-2026-11-24.doc");
 const dcPark = utf8("dc/fixtures/rock-creek-compendium-2026-11-24.html");
@@ -419,7 +420,7 @@ const parseDcRuleFixture = () => parseDcOpenBurning(dcChapter, dcCaptured, async
 const parseDcParkFixture = () => parseRockCreekFireRules(dcPark, dcCaptured);
 
 const parseNwsLive = () => parseNwsAlerts(JSON.parse(nwsLive), nwsCaptured);
-const parseNwsArchive = () => parseNwsAlerts(JSON.parse(nwsArchive), new Date("2026-11-18T20:00Z"), { archive: true });
+const parseNwsArchive = () => parseNwsAlerts(JSON.parse(nwsArchive), capturedAt("2026-11-18T20:00Z"), { archive: true });
 const nyDecHtml = utf8("ny/fixtures/dec-open-burning-2026-11-24.html");
 const nyNycHtml = utf8("ny/fixtures/nyc-311-barbecuing-2026-11-24.html");
 const parseNyDecFixture = async () => parseDecBrushBurning(await extractHtml(nyDecHtml), now);
@@ -444,16 +445,16 @@ const vaLocalFixtures = vaLocalCalendars.map(({ id, kind, source, parse }) => {
   const body = raw(`va/fixtures/rule-${id}-2026-11-24.${kind}`);
   return { source, parse: () => parse(new Response(body), now) };
 });
-const vaSpring = new Date("2027-02-15T05:00:00Z");
+const vaSpring = capturedAt("2027-02-15T05:00:00Z");
 const parseVaStatuteFixture = async (at: Date) => parseVirginiaSeasonal(await extractHtml(vaStatute), at);
 const parseVaRapidanFixture = async () => parseRapidanAlerts(await extractHtml(vaRapidanHtml), now);
 const parseVaParkFixture = () => parseShenandoahAlerts(JSON.parse(vaParkJson), now);
 const wvForestryJson = utf8("wv/fixtures/forestry-fire-laws-2026-11-24.json");
-const wvDaytime = new Date("2026-11-24T13:16:05Z");
+const wvDaytime = capturedAt("2026-11-24T13:16:05Z");
 const parseWvForestryFixture = () => parseWestVirginiaSeasonal(JSON.parse(wvForestryJson), wvDaytime);
 const mdWoodlandHtml = utf8("md/fixtures/dnr-woodland-2026-11-24.html");
 const mdComarHtml = utf8("md/fixtures/comar-26.11.07.03-2026-11-24.html");
-const mdSummer = new Date("2027-06-01T04:00:00Z");
+const mdSummer = capturedAt("2027-06-01T04:00:00Z");
 const parseMdWoodlandFixture = async () => parseMdWoodland(await extractHtml(mdWoodlandHtml), now);
 const parseMdSummerFixture = async (at: Date) => parseMdSummerAir(await extractHtml(mdComarHtml), at);
 const ohStatute = utf8("oh/fixtures/section-1503.18-2026-11-24.html");
@@ -463,7 +464,7 @@ const gaNonSummerHtml = utf8("ga/fixtures/epd-non-summer-2026-11-24.html");
 const gaHinesvillePage = utf8("ga/fixtures/hinesville-permit-page-2026-11-24.html");
 const gaHinesvilleForm = utf8("ga/fixtures/hinesville-closed-form-2026-11-24.html");
 const gaPermitCalendar = utf8("ga/fixtures/permit-habersham-closed-2026-11-24.json");
-const gaPermitDay = new Date("2026-11-18T19:00:00Z");
+const gaPermitDay = capturedAt("2026-11-18T19:00:00Z");
 const gaRuleJobs = gaLocalRuleKeys.map((key, index) => {
   const site = GA_LOCAL_RULES[key];
   const name = key === "hinesville" ? "hinesville-permit-page" : `rule-${key}`;
@@ -493,7 +494,7 @@ const json = fixture("wisconsin.json");
 const rss = raw("lib/fixtures/texas-rss.xml");
 const pdf = raw("lib/fixtures/faulkner-rescind.pdf");
 const parseCaFixture = () => parsePfirs(parseHtml(pfirsHtml), now);
-const caCountyCaptured = new Date("2026-11-25T20:30:00Z");
+const caCountyCaptured = capturedAt("2026-11-25T20:30:00Z");
 const caCountyFixture = (name: string) => raw(`ca/fixtures/county/${name}`);
 const caValleyToday = utf8("ca/fixtures/county/valley-2026-11-24.json");
 const caValleyTomorrow = utf8("ca/fixtures/county/valley-2026-11-25.json");
@@ -526,7 +527,7 @@ const caCountyJobs: [string, () => unknown][] = [
   }),
 ];
 const parseMiFixture = () => parseMichiganPermits(JSON.parse(miMap), now);
-const miCountyCaptured = new Date("2026-11-25T18:57:10Z");
+const miCountyCaptured = capturedAt("2026-11-25T18:57:10Z");
 const miChesterfieldStatus = utf8("mi/fixtures/county-pass/chesterfield-status-2026-11-25.json");
 const miEastLansingFeed = utf8("mi/fixtures/county-pass/east-lansing-news-2026-11-25.xml");
 const miTownshipJobs = ["spencer", "vernon-canonical"].map((name, index): [string, () => unknown] => {
@@ -560,19 +561,19 @@ const mnLocalFixtures = mnLocalCalendars.map(({ id, kind, source, parse }) => {
   return { source, parse: () => parse(new Response(body), now) };
 });
 const parseOhFixture = () => parseOhioSeasonal(parseHtml(ohStatute), now);
-const gwinnettDecisionDay = new Date("2026-11-23T16:00:00Z");
-const summerDay = new Date("2026-07-01T14:00:00Z");
+const gwinnettDecisionDay = capturedAt("2026-11-23T16:00:00Z");
+const summerDay = capturedAt("2026-07-01T14:00:00Z");
 const parseGwinnettFixture = async () => parseGwinnett(await extractHtml(gaGwinnettHtml), gwinnettDecisionDay);
 const parseGaSummerFixture = async () => parseEpdSeasonal(await extractHtml(gaSummerHtml), summerDay, "summer");
 const parseGaNonSummerFixture = async () => parseEpdSeasonal(await extractHtml(gaNonSummerHtml), now, "nonSummer");
 const parseAzPimaFixture = async () => parsePimaWildfire(await extractHtml(azPimaHtml), now);
 const parseAzGrandCanyonFixture = async () => parseGrandCanyonFire(await extractHtml(azGrandCanyonHtml), now);
 const parseAzAreaAFixture = async () => parseArizonaAreaA(await extractHtml(azStatute), summerDay);
-const azCountyCaptured = new Date("2026-11-26T12:39:00Z");
+const azCountyCaptured = capturedAt("2026-11-26T12:39:00Z");
 const azCountyBulletins: [typeof azFlagstaffFireStages, string, Date][] = [
   [azFlagstaffFireStages, "flagstaff-outdoor-fire-permits.html", azCountyCaptured],
   [azYavapaiFireZones, "yavapai-fire-zones.html", azCountyCaptured],
-  [azMaricopaAirQuality, "maricopa-air-quality.html", new Date("2026-11-25T18:00:00Z")],
+  [azMaricopaAirQuality, "maricopa-air-quality.html", capturedAt("2026-11-25T18:00:00Z")],
   [azNavajoNationStage, "navajo-nation-orders.html", azCountyCaptured],
   [azSaintDavidPermitStatus, "saint-david-permit-status.json", azCountyCaptured],
 ];
@@ -588,7 +589,7 @@ for (const { source, parse, fixture } of azLocalBurnRules) {
   azCountyParsers.push([source.id, () => parse(new Response(body), azCountyCaptured)]);
 }
 const parseWaEcologyFixture = () => parseEcologyAir(waEcologyHtml, now);
-const waCountyCaptured = new Date("2026-11-26T10:00:00Z");
+const waCountyCaptured = capturedAt("2026-11-26T10:00:00Z");
 const waCountyFixtures = [
   ...[...waRegionalStatus, ...waCountyStatus, { source: waBentonDaily, parse: parseBentonDaily }].map(({ source, parse }) => {
     const ext = source.id === waIslandFire.source.id ? "xml" : "html";
@@ -604,16 +605,16 @@ const parseWaPugetFixture = () => parsePugetSound(waPugetHtml, now);
 const parseWaKingFixture = async () => parseKingFireSafety(await extractHtml(waKingHtml), now);
 const kyList = utf8("ky/fixtures/county-burn-bans-2026-11-24.json");
 const kyStatute = raw("ky/fixtures/krs-149.400-2026-11-24.pdf");
-const kyCaptured = new Date("2026-11-24T07:31:07Z");
+const kyCaptured = capturedAt("2026-11-24T07:31:07Z");
 const parseKyListFixture = () => parseKentuckyCountyBans(JSON.parse(kyList), kyCaptured);
 const parseKyStatuteFixture = () => parseKentuckySeasonal(new Response(kyStatute), kyCaptured);
 const paNews = utf8("pa/fixtures/carroll-valley-news-2026-11-24.html");
 const paStatute = utf8("pa/fixtures/state-forest-fires-2026-11-24.html");
-const paCaptured = new Date("2026-11-24T08:11:00Z");
-const paSpringDay = new Date("2026-05-25T15:00:00Z");
+const paCaptured = capturedAt("2026-11-24T08:11:00Z");
+const paSpringDay = capturedAt("2026-05-25T15:00:00Z");
 const parsePaNewsFixture = () => parseCarrollValley(paNews, paCaptured);
 const parsePaStatuteFixture = (time = paSpringDay) => extractHtml(paStatute).then((parts) => parsePaStateForestSpring(parts, time));
-const paCountyCaptured = new Date("2026-11-25T20:00:00Z");
+const paCountyCaptured = capturedAt("2026-11-25T20:00:00Z");
 const paCarbon = utf8("pa/fixtures/local/carbon-status.json");
 const paAirRule = utf8("pa/fixtures/local/air-basin-rule.html");
 const paAirBoundaries = utf8("pa/fixtures/local/air-basin-definitions.html");
@@ -625,7 +626,7 @@ const paLocalRuleFixtures = paLocalBurningRules.map(({ source, parse, fixture })
   const body = raw(`pa/fixtures/local/${fixture}`);
   return { source, parse: () => parse(new Response(body), paCountyCaptured) };
 });
-const idCaptured = new Date("2026-11-24T08:32:00Z");
+const idCaptured = capturedAt("2026-11-24T08:32:00Z");
 const idLayer = utf8("id/fixtures/idl-layer-2026-11-24.json");
 const idZones = utf8("id/fixtures/idl-zones-2026-11-24.json");
 const idForecast = utf8("id/fixtures/deq-coeur-dalene-2026-11-24.html");
@@ -638,13 +639,13 @@ const idCountyFixtures = [...idCountyBulletins, ...idCountyCalendars].map(({ sou
   const body = fixture.endsWith(".gz") ? new Uint8Array(gunzipSync(from(path))) : raw(path);
   return { source, parse: () => parse(new Response(body), now) };
 });
-const utCaptured = new Date("2026-11-24T09:10:16Z");
+const utCaptured = capturedAt("2026-11-24T09:10:16Z");
 const utLayer = utf8("ut/fixtures/layer-2026-11-24.json");
 const utOrders = utf8("ut/fixtures/orders-2026-11-24.json");
 const utStatute = utf8("ut/fixtures/code-index-2026-11-24.html");
 const parseUtOrders = () => parseUtahOrders(JSON.parse(utLayer), JSON.parse(utOrders), utCaptured);
 const parseUtStatute = (time = summerDay) => parseUtahSeasonal(utStatute, time);
-const utCountyCaptured = new Date("2026-11-26T11:35:00Z");
+const utCountyCaptured = capturedAt("2026-11-26T11:35:00Z");
 const utCountyFixture = (name: string) => `ut/fixtures/county/${name}`;
 const utAirForecast = utf8(utCountyFixture("forecast.html"));
 const utPermitForm = utf8(utCountyFixture("permit-form.html"));
@@ -662,7 +663,7 @@ const utCountyFixtures = [
   const body = raw(utCountyFixture(name));
   return [id, () => entry.parse(new Response(body), utCountyCaptured)];
 });
-const mtCaptured = new Date("2026-11-24T09:25:38Z");
+const mtCaptured = capturedAt("2026-11-24T09:25:38Z");
 const mtDeq = utf8("mt/fixtures/deq-fall-2026-11-24.json");
 const mtDnrcLayer = utf8("mt/fixtures/dnrc-layer-2026-11-24.json");
 const mtDnrcOrders = utf8("mt/fixtures/dnrc-orders-2026-11-24.json");
@@ -670,10 +671,10 @@ const mtGallatin = utf8("mt/fixtures/gallatin-2026-11-24.html");
 const mtMissoula = utf8("mt/fixtures/missoula-2026-12-29.html");
 const parseMtDeq = () => parseDeqFall(JSON.parse(mtDeq), mtCaptured);
 const parseMtDnrc = () => parseDnrcRestrictions(JSON.parse(mtDnrcLayer), JSON.parse(mtDnrcOrders), mtCaptured);
-const parseMtGallatin = () => parseGallatin(mtGallatin, new Date("2026-11-20T19:00:00Z"));
-const mtMissoulaDay = new Date("2026-12-29T01:17:19Z");
+const parseMtGallatin = () => parseGallatin(mtGallatin, capturedAt("2026-11-20T19:00:00Z"));
+const mtMissoulaDay = capturedAt("2026-12-29T01:17:19Z");
 const parseMtMissoula = () => parseMissoulaClosure(mtMissoula, mtMissoulaDay);
-const mtCountyCaptured = new Date("2026-11-26T07:40:00Z");
+const mtCountyCaptured = capturedAt("2026-11-26T07:40:00Z");
 const mtPortalFixtures = ["flathead", "hill", "missoula", "yellowstone", "sanders", "lincoln"].map((county) => {
   const adapter = mtPermitPortals.find(({ source }) => source.id === `mt-permit-${county}`);
   if (!adapter) throw new Error(`Missing Montana permit portal adapter for ${county}`);
@@ -687,13 +688,13 @@ const mtRuleFixtures = mtLocalBurningRules.map(({ source, parse, evidenceKind })
   const headers = extension === "json" ? JSON.parse(utf8(path)) : undefined;
   return { source, parse: () => parse(new Response(body, { headers }), mtCaptured) };
 });
-const wyCaptured = new Date("2026-11-24T09:41:20Z");
+const wyCaptured = capturedAt("2026-11-24T09:41:20Z");
 const wyCountyLayer = utf8("wy/fixtures/county-layer-2026-11-24.json");
 const wyCounties = utf8("wy/fixtures/county-restrictions-2026-11-24.json");
 const wyLands = utf8("wy/fixtures/state-lands-rule-2026-11-24.json");
 const parseWyCountyFixture = () => parseWyomingCountyOrders(JSON.parse(wyCountyLayer), JSON.parse(wyCounties), wyCaptured);
 const parseWyLandFixture = () => parseWyomingStateLands(JSON.parse(wyLands), wyCaptured);
-const ndCaptured = new Date("2026-11-24T10:06:16Z");
+const ndCaptured = capturedAt("2026-11-24T10:06:16Z");
 const ndRestrictions = utf8("nd/fixtures/restrictions-2026-11-24.json");
 const ndFireDanger = utf8("nd/fixtures/fire-danger-2026-11-24.json");
 const parseNdFixture = () => parseNdRestrictions(JSON.parse(ndRestrictions), JSON.parse(ndFireDanger), ndCaptured);
@@ -709,13 +710,13 @@ const ndCountyFixtures = [
   const contentType = name.endsWith(".pdf") ? "application/pdf" : "text/html";
   return { source, parse: () => parse(new Response(body, { headers: { "content-type": contentType } }), ndCaptured) };
 });
-const nvCaptured = new Date("2026-11-24T10:16:08Z");
+const nvCaptured = capturedAt("2026-11-24T10:16:08Z");
 const nvTmfpdHtml = utf8("nv/fixtures/tmfpd-pile-burning-2026-11-24.html");
 const parseNvTmfpdFixture = () => parseTmfpdPileBurning(nvTmfpdHtml, nvCaptured);
-const nvForestCaptured = new Date("2026-11-24T10:21:34Z");
+const nvForestCaptured = capturedAt("2026-11-24T10:21:34Z");
 const nvForestHtml = utf8("nv/fixtures/usfs-current-fire-restrictions-2026-11-24.html");
 const parseNvForestFixture = async () => parseSpringMountainsOrder(await extractHtml(nvForestHtml, { links: true }), nvForestCaptured);
-const nvCountyCaptured = new Date("2026-11-26T12:03:58Z");
+const nvCountyCaptured = capturedAt("2026-11-26T12:03:58Z");
 const nvCountyFixtures = [
   { ...nvCentralLyonBurnStatus, fixture: "central-lyon-zone.html" },
   ...nvLocalBurningRules,
@@ -724,11 +725,11 @@ const nvCountyFixtures = [
   const contentType = fixture.endsWith(".pdf") ? "application/pdf" : "text/html";
   return { source, parse: () => parse(new Response(body, { headers: { "content-type": contentType } }), nvCountyCaptured) };
 });
-const arCaptured = new Date("2026-11-24T10:31:53Z");
+const arCaptured = capturedAt("2026-11-24T10:31:53Z");
 const arBanner = utf8("ar/fixtures/faulkner-banner-2026-11-24.html");
 const arOrder = raw("ar/fixtures/faulkner-order-26-204-2026-11-24.pdf");
 const parseArFaulknerFixture = () => parseFaulknerBan(arBanner, arCaptured, () => manualPdf(new Response(arOrder)));
-const arCountyCaptured = new Date("2026-11-25T05:45:00Z");
+const arCountyCaptured = capturedAt("2026-11-25T05:45:00Z");
 const arCountyHtml = (name: string) => utf8(`ar/fixtures/${name}-2026-11-24.html`);
 const arCountyJson = (name: string): unknown => JSON.parse(utf8(`ar/fixtures/${name}-2026-11-24.json`));
 const arBaxter = arCountyHtml("baxter-status");
@@ -750,7 +751,7 @@ const cityRuleFixtures = [...arLocalRules, ...okLocalRules, ...txLocalRules, msM
   const body = raw(source.review?.fixture ?? `ar/fixtures/${source.id.slice(3)}-2026-11-24.html`);
   return { source, parse: () => parse(new Response(body), arCountyCaptured) };
 });
-const scCaptured = new Date("2026-11-24T10:50:00Z");
+const scCaptured = capturedAt("2026-11-24T10:50:00Z");
 const scDebris = utf8("sc/fixtures/scfc-debris-2026-11-24.json");
 const scRegulation = raw("sc/fixtures/des-61-62-2-2026-11-24.pdf");
 const parseScDebrisFixture = () => {
@@ -760,7 +761,7 @@ const parseScDebrisFixture = () => {
   }));
 };
 const parseScRegulationFixture = () => parseScAirQuality(new Response(scRegulation), scCaptured);
-const ncNow = new Date("2026-11-24T12:00:00Z");
+const ncNow = capturedAt("2026-11-24T12:00:00Z");
 const ncNewsroom = utf8("nc/fixtures/newsroom-2026-11-24.html");
 const ncOlderNews = utf8("nc/fixtures/newsroom-page-2-2026-11-24.html");
 const ncArticles = ["issue-2026-03-28", "partial-lift-2026-05-02", "final-lift-2026-05-07"].map((name) => ({
@@ -776,11 +777,11 @@ const parseNcOrderFixtures = async () => {
     if (!listing) throw new Error(`Missing NC newsroom fixture for ${date}`);
     return parseNcOrder(await extractHtml(html), listing);
   }));
-  return applyNcOrders(orders, new Date("2026-05-03T12:00:00Z"));
+  return applyNcOrders(orders, capturedAt("2026-05-03T12:00:00Z"));
 };
 const parseNcPermitFixture = async () => parseNcPermits(await extractHtml(ncStatute), ncNow);
 const parseNcAirFixture = async () => parseNcAirHours(await extractHtml(ncDeq), ncNow);
-const iaCountyCaptured = new Date("2026-11-24T22:56:00Z");
+const iaCountyCaptured = capturedAt("2026-11-24T22:56:00Z");
 const iaCountyFixtures = [
   ...iaCountyBulletins.map(({ source, parse }) => {
     const county = source.id.replace(/^ia-|-ema$/g, "");
@@ -794,14 +795,18 @@ const iaCountyFixtures = [
     }
     if (id === "area-air-code") {
       const body = raw("ia/fixtures/rule-area-air-code-2026-12-28.pdf");
-      const at = new Date("2026-12-29T00:27:00Z");
+      const at = capturedAt("2026-12-29T00:27:00Z");
       return { source, at, parse: () => parse(new Response(body), at) };
+    }
+    if (id === "davenport") {
+      const body = raw("ia/fixtures/rule-davenport-2026-12-31.html");
+      return { source, at: iaCountyCaptured, parse: () => parse(new Response(body), iaCountyCaptured) };
     }
     const body = raw(`ia/fixtures/rule-${id}-2026-11-24.${kind}`);
     return { source, at: iaCountyCaptured, parse: () => parse(new Response(body), iaCountyCaptured) };
   }),
 ];
-const moCaptured = new Date("2026-11-24T12:15:56Z");
+const moCaptured = capturedAt("2026-11-24T12:15:56Z");
 const moActive = utf8("mo/fixtures/show-me-fire-active-2026-11-24.json");
 const moSip = utf8("mo/fixtures/epa-sip-2026-11-24.html");
 const moRegulation = raw("mo/fixtures/epa-open-burning-2026-11-24.pdf");
@@ -809,7 +814,7 @@ const moDefinitions = raw("mo/fixtures/epa-definitions-2026-11-24.pdf");
 const parseMoBansFixture = () => parseShowMeFireBans(JSON.parse(moActive), moCaptured);
 const parseMoSipFixture = async () => parseMoYardWaste(await extractHtml(moSip, { links: true }), moCaptured,
   async (url) => new Response(url === moYardWaste.officialUrl ? moRegulation : moDefinitions));
-const moCountyCaptured = new Date("2026-11-24T22:25:00Z");
+const moCountyCaptured = capturedAt("2026-11-24T22:25:00Z");
 const moCapeDay = utf8("mo/fixtures/cape-girardeau-day-2026-11-24.html");
 const moLakeDay = utf8("mo/fixtures/lake-ozark-day-2026-11-24.html");
 const moMountainAlerts = utf8("mo/fixtures/mountain-view-alerts-2026-11-24.html");
@@ -820,7 +825,7 @@ const moLocalFixtures = moLocalCalendars.map(({ id, kind, source, parse }) => {
   const body = raw(`mo/fixtures/rule-${id}-${id === "ozark-district" ? "2026-12-11" : "2026-11-24"}.${kind}`);
   return { source, parse: () => parse(new Response(body), moCountyCaptured) };
 });
-const tnCaptured = new Date("2026-11-24T12:31:02Z");
+const tnCaptured = capturedAt("2026-11-24T12:31:02Z");
 const tnRoster = utf8("tn/fixtures/permit-roster-2026-11-24.json");
 const tnPermitDetails = utf8("tn/fixtures/permit-details-2026-11-24.json");
 const tnPermitSeason = utf8("tn/fixtures/permit-season-2026-11-24.html");
@@ -829,13 +834,13 @@ const parseTnSeason = async () => parseTennesseePermitSeason(await extractHtml(t
 const tnHamilton = utf8("tn/fixtures/hamilton-burn-widget-2026-11-24.html");
 const parseTnHamilton = () => parseHamiltonBurnDecision(tnHamilton, tnCaptured);
 const tnAirNow = utf8("tn/fixtures/airnow-2026-09-19.dat");
-const parseTnAirNow = () => parseTennesseeAirQuality(tnAirNow, new Date("2026-09-19T14:00:00Z"));
+const parseTnAirNow = () => parseTennesseeAirQuality(tnAirNow, capturedAt("2026-09-19T14:00:00Z"));
 const tnGatlinburgNews = utf8("tn/fixtures/gatlinburg-news-2026-11-24.html");
 const tnGatlinburgHold = utf8("tn/fixtures/gatlinburg-permit-hold-2026-11-20.html");
-const tnGatlinburgDate = new Date("2026-11-20T21:00:00Z");
+const tnGatlinburgDate = capturedAt("2026-11-20T21:00:00Z");
 const tnTullahomaPage = utf8("tn/fixtures/tullahoma-permit-page-2026-11-24.html");
 const tnTullahomaForm = utf8("tn/fixtures/tullahoma-closed-form-2026-11-24.html");
-const tnTullahomaDate = new Date("2026-11-25T04:16:19Z");
+const tnTullahomaDate = capturedAt("2026-11-25T04:16:19Z");
 const parseTnTullahoma = async () => {
   const display = await parseTullahomaPermitPage(tnTullahomaPage);
   const decision = display === "embed" ? await parseTullahomaForm(tnTullahomaForm) : display;
@@ -857,7 +862,7 @@ const akFirePermitLaw = utf8("ak/fixtures/11-aac-95-412-2026-11-24.html");
 const akWinterLaw = utf8("ak/fixtures/18-aac-50-065-2026-11-24.html");
 const akWinterAreas = utf8("ak/fixtures/18-aac-50-015-through-025-2026-11-24.html");
 const parseAkZones = () => parseAlaskaPermitZones(
-  JSON.parse(akPermitLayer), arcgisRows(JSON.parse(akPermitZones), { requireComplete: true }), new Date("2026-09-16T18:15:15Z"),
+  JSON.parse(akPermitLayer), arcgisRows(JSON.parse(akPermitZones), { requireComplete: true }), capturedAt("2026-09-16T18:15:15Z"),
 );
 const parseAkSummer = () => parseAlaskaFireSeason(akFireSeason, akFirePermitLaw, summerDay);
 const parseAkWinter = () => parseAlaskaWinterBurning(akWinterLaw, akWinterAreas, now);
@@ -872,8 +877,8 @@ const akLocalRuleFixtures = akLocalRules.map(({ source, parse, fixture }) => {
 });
 const akFairbanksRelay = utf8(`${akCountyPath}fairbanks-air-alert.html`);
 const akJuneauStatus = utf8(`${akCountyPath}juneau-woodsmoke-alert.html`);
-const parseAkFairbanksRelay = () => parseFairbanksAirAlert(akFairbanksRelay, new Date("2026-11-24T23:30:00Z"));
-const parseAkJuneauStatus = () => parseJuneauWoodsmoke(akJuneauStatus, new Date("2026-11-26T10:31:00Z"));
+const parseAkFairbanksRelay = () => parseFairbanksAirAlert(akFairbanksRelay, capturedAt("2026-11-24T23:30:00Z"));
+const parseAkJuneauStatus = () => parseJuneauWoodsmoke(akJuneauStatus, capturedAt("2026-11-26T10:31:00Z"));
 const akNixleFixtures = (["haines", "skagway"] satisfies AkNixlePublisher[]).map((name) => {
   const wire = utf8(`${akCountyPath}nixle-${name}-issue-wire.html`);
   const detail = utf8(`${akCountyPath}nixle-${name}-issue-notice.html`);
@@ -896,7 +901,7 @@ const coJobs = [
   ["CO Larimer Aegis Experience", coLarimerFire, () => parseLarimerFire(JSON.parse(coLarimerJson), now)],
   ["CO CDPHE Denver Metro advisory", coDenverAir, async () => parseDenverAir(await extractHtml(coDenverHtml), now)],
 ] as const;
-const coCountyCaptured = new Date("2026-11-25T21:00:00Z");
+const coCountyCaptured = capturedAt("2026-11-25T21:00:00Z");
 const coCountyPath = "co/fixtures/county-pass/";
 const coCountyText = (name: string) => utf8(coCountyPath + name);
 const coCheyennePage = coCountyText("cheyenne-notice.html");
@@ -911,7 +916,8 @@ const coCountyParsers: [string, () => unknown][] = [
   ["CO Huerfano notices", () => parseHuerfanoFire(JSON.parse(coHuerfanoJson), coCountyCaptured)],
   ["CO Jefferson Sheriff API", () => parseJeffersonFire(JSON.parse(coJeffersonJson), coCountyCaptured)],
   ...coHtmlFireStatus.map(({ source, parse }): [string, () => unknown] => {
-    const html = coCountyText(`${source.id.slice(3)}.html`);
+    const html = source.id === "co-gunnison-emergency-status"
+      ? gunzipSync(from(`${coCountyPath}gunnison-emergency.html.gz`)).toString("utf8") : coCountyText(`${source.id.slice(3)}.html`);
     return [source.id, () => parse(html, coCountyCaptured)];
   }),
   ...coLocalBurningRules.map(({ source, parse, fixture }): [string, () => unknown] => {
@@ -933,8 +939,8 @@ const orJobs = [
   ["OR ODF regulated-use ArcGIS view", orOdfPublicUse, () => parseOdfPublicUse(JSON.parse(orOdfLayer), JSON.parse(orOdfAreas), now)],
 ] as const;
 
-const orDailyCheck = new Date("2026-11-25T21:00:00Z");
-const orCountyCheck = new Date("2026-11-26T10:15:00Z");
+const orDailyCheck = capturedAt("2026-11-25T21:00:00Z");
+const orCountyCheck = capturedAt("2026-11-26T10:15:00Z");
 const orCountyFixture = (name: string) => utf8(`or/fixtures/county/${name}`);
 const orCountyJobs: Array<[string, () => unknown]> = [
   ...([
@@ -977,10 +983,10 @@ const adapters: Array<[string, () => CountyStatus[]]> = [
   ["IA ArcGIS", () => parseIa(JSON.parse(ia), checked)],
 ];
 
-const recordedInputs: SourceInput[] = ADAPTERS.map((source, index) => ({
-  source, rows: adapters[index < 2 ? index : index + 1][1](), checked,
-}));
-recordedInputs.push(
+const recordedInputs: SourceInput[] = [];
+/** Parse every capture at its own capture time. */
+export const recordInputs = async () => void recordedInputs.push(
+  ...ADAPTERS.map((source, index) => ({ source, rows: adapters[index < 2 ? index : index + 1][1](), checked })),
   { source: pfirs, rows: parseCaFixture(), checked },
   { source: miPermits, rows: parseMiFixture(), checked },
   { source: njRestrictions, rows: parseNjFixture(), checked },
@@ -1137,7 +1143,7 @@ const fullInputs: SourceInput[] = [...states].map(([state, rows]) => ({
 }));
 const serializedFull = fullInputs.map(({ rows }) => JSON.stringify(rows));
 
-const jobs: Array<[string, () => unknown]> = [
+export const jobs: Array<[string, () => unknown]> = [
   ["HTTP challenge sniff", async () => {
     try { await fetchSource("https://burnpermit.fire.ca.gov/", { fetchImpl: async () => new Response(akamai) }); }
     catch (err) { if (!(err instanceof BlockedError)) throw err; }
@@ -1151,8 +1157,8 @@ const jobs: Array<[string, () => unknown]> = [
   })],
   ["HTML extract", () => blockAfterHeading(parseHtml(pfirsHtml).blocks, /prescribed burn/i)],
   ["WordPress REST and Ninja", () => [parseWpItems(JSON.parse(faulkner)), parseNinjaRows(JSON.parse(ms))]],
-  ["MA residential brush guidance and calendar", () => parseMaGuidance(new Date("2027-04-15T14:00:00Z"))],
-  ["MA MassDEP same-day advisory RSS", () => parseMaAdvisories(new Date("2026-02-18T15:00:00Z"))],
+  ["MA residential brush guidance and calendar", () => parseMaGuidance(capturedAt("2027-04-15T14:00:00Z"))],
+  ["MA MassDEP same-day advisory RSS", () => parseMaAdvisories(capturedAt("2026-02-18T15:00:00Z"))],
   ["ME fire danger and town permit rules", parseMeClasses],
   ["ME open-burning statute and calendar", parseMeStatute],
   ["CT DEEP daily fire danger", parseCtFireDangerFixture],
@@ -1161,9 +1167,9 @@ const jobs: Array<[string, () => unknown]> = [
   ...ilJobs.map(([name, , parse]): [string, () => unknown] => [name, parse]),
   ["KS Dickinson County ArcGIS fire districts", parseKsDistricts],
   ["KS state open-burning rules and calendar", parseKsState],
-  ["KS April open-burning rules and calendar", () => parseKsApril(new Date("2027-04-01T05:00:00Z"))],
+  ["KS April open-burning rules and calendar", () => parseKsApril(capturedAt("2027-04-01T05:00:00Z"))],
   ["KS Franklin County burn permits", parseKsFranklin],
-  ["AL state air rule and summer calendar", () => parseAlAdem(new Date("2027-07-14T16:03:46Z"))],
+  ["AL state air rule and summer calendar", () => parseAlAdem(capturedAt("2027-07-14T16:03:46Z"))],
   ["AL Jefferson County burning calendar", parseAlJefferson],
   ["AL Cahaba Valley district status", parseAlCahaba],
   ["NH open-burning statute and calendar", parseNhStatuteFixture],
@@ -1196,7 +1202,7 @@ const jobs: Array<[string, () => unknown]> = [
   ["MI Port Sanilac FirePermit.Online", () => parsePortSanilacFireStatus(JSON.parse(miPortSanilac), miLocalCaptured)],
   ["MI Solon Township WordPress notices", () => parseSolonNotices(JSON.parse(miSolonNotices), miLocalCaptured)],
   ["MI Laketown Township WordPress notices", () => parseLaketownNotices(JSON.parse(miLaketownNotices), miLocalCaptured)],
-  ["MS Clinton WordPress notices", () => parseClintonNotices(JSON.parse(msClintonPosts), new Date("2026-12-27T09:11:12Z"))],
+  ["MS Clinton WordPress notices", () => parseClintonNotices(JSON.parse(msClintonPosts), capturedAt("2026-12-27T09:11:12Z"))],
   ...miCivicPlusFixtures,
   ...miLocalRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["NJ Forest Fire Service ArcGIS", parseNjFixture],
@@ -1207,7 +1213,7 @@ const jobs: Array<[string, () => unknown]> = [
   ...wiLocalRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["MN DNR restriction feed", parseMnFixture],
   ["MN Olmsted current sheriff archive", () => parseMnOlmsted(now)],
-  ["MN Olmsted order and effective lift", () => parseMnOlmsted(new Date("2023-09-07T12:00:00Z"))],
+  ["MN Olmsted order and effective lift", () => parseMnOlmsted(capturedAt("2023-09-07T12:00:00Z"))],
   ...mnLocalFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["OH statute and calendar", parseOhFixture],
   ["GA Gwinnett daily decision", parseGwinnettFixture],
@@ -1339,49 +1345,52 @@ const jobs: Array<[string, () => unknown]> = [
     fullInputs.map((input, index) => ({ ...input, rows: JSON.parse(serializedFull[index]) })), now).snapshot)],
 ];
 
-console.log("Fixture timings in ms (Bun wall time, no network, 20 warmups and 120 samples per row).");
-for (const [name, run] of jobs) {
-  for (let i = 0; i < 20; i++) await run();
-  const times: number[] = [];
-  for (let i = 0; i < 120; i++) {
-    const start = performance.now();
-    await run();
-    times.push(performance.now() - start);
+if ((import.meta as { main?: boolean }).main) {
+  await recordInputs();
+  console.log("Fixture timings in ms (Bun wall time, no network, 20 warmups and 120 samples per row).");
+  for (const [name, run] of jobs) {
+    for (let i = 0; i < 20; i++) await run();
+    const times: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      const start = performance.now();
+      await run();
+      times.push(performance.now() - start);
+    }
+    times.sort((a, b) => a - b);
+    const percentile = (p: number) => times[Math.ceil(times.length * p) - 1];
+    const p95 = percentile(0.95);
+    console.log(`${name.padEnd(42)} p50 ${percentile(0.5).toFixed(3)}  p95 ${p95.toFixed(3)}${p95 >= 7 ? "  REVIEW CPU BUDGET" : ""}`);
   }
-  times.sort((a, b) => a - b);
-  const percentile = (p: number) => times[Math.ceil(times.length * p) - 1];
-  const p95 = percentile(0.95);
-  console.log(`${name.padEnd(42)} p50 ${percentile(0.5).toFixed(3)}  p95 ${p95.toFixed(3)}${p95 >= 7 ? "  REVIEW CPU BUDGET" : ""}`);
-}
 
-console.log("\nSnapshot timings in ms (Bun thread CPU, no I/O, 20 warmups and 120 samples per row).");
-const recordedById = new Map(recordedInputs.map((input) => [input.source.id, input]));
-const currentInputs: SourceInput[] = SOURCES.map((source) => {
-  const fixture = recordedById.get(source.id);
-  return fixture ? { ...fixture, source, version: "fixture" }
-    : { source, rows: [], checked, error: source.mode === "manual" ? source.error : "No recorded fixture" };
-});
-for (const [label, inputs] of [
-  ["current registry with recorded rows", currentInputs], ["projected", nationalFixture(now)], ["all counties active", nationalFixture(now, true)],
-] as const) {
-  const benchmark = snapshotBenchmarks(inputs, now);
-  console.log(`\n${label}`, benchmark.counts);
-  const measure = (name: string, run: () => unknown) => {
-    const { p50, p95 } = timings(run);
-    console.log(`${name.padEnd(42)} p50 ${p50.toFixed(3)}  p95 ${p95.toFixed(3)}`);
-  };
-  for (const [name, key] of [["State merge, decode and encode", "merge"], ["State read and status lookup", "read"]] as const) {
-    const state = benchmark.stateCases.map((entry) => ({ state: entry.state, ...timings(entry[key]) })).sort((a, b) => b.p95 - a.p95)[0];
-    console.log(`${`${name} (${state.state}, max p95)`.padEnd(55)} p50 ${state.p50.toFixed(3)}  p95 ${state.p95.toFixed(3)}`);
+  console.log("\nSnapshot timings in ms (Bun thread CPU, no I/O, 20 warmups and 120 samples per row).");
+  const recordedById = new Map(recordedInputs.map((input) => [input.source.id, input]));
+  const currentInputs: SourceInput[] = SOURCES.map((source) => {
+    const fixture = recordedById.get(source.id);
+    return fixture ? { ...fixture, source, version: "fixture" }
+      : { source, rows: [], checked, error: source.mode === "manual" ? source.error : "No recorded fixture" };
+  });
+  for (const [label, inputs] of [
+    ["current registry with recorded rows", currentInputs], ["projected", nationalFixture(now)], ["all counties active", nationalFixture(now, true)],
+  ] as const) {
+    const benchmark = snapshotBenchmarks(inputs, now);
+    console.log(`\n${label}`, benchmark.counts);
+    const measure = (name: string, run: () => unknown) => {
+      const { p50, p95 } = timings(run);
+      console.log(`${name.padEnd(42)} p50 ${p50.toFixed(3)}  p95 ${p95.toFixed(3)}`);
+    };
+    for (const [name, key] of [["State merge, decode and encode", "merge"], ["State read and status lookup", "read"]] as const) {
+      const state = benchmark.stateCases.map((entry) => ({ state: entry.state, ...timings(entry[key]) })).sort((a, b) => b.p95 - a.p95)[0];
+      console.log(`${`${name} (${state.state}, max p95)`.padEnd(55)} p50 ${state.p50.toFixed(3)}  p95 ${state.p95.toFixed(3)}`);
+    }
+    measure("Cold rebuild incl. state jobs and catalog", benchmark.coldRebuild);
+    measure("Join the active projection", benchmark.joinActive);
+    measure("Legacy parse, merge and encode", benchmark.wholeMerge);
+    measure("Parse the catalog", benchmark.parseIndex);
+    measure("Parse the largest shard", benchmark.parseLargestState);
+    measure("Parse the legacy aggregate", benchmark.parseWhole);
+    measure("Legacy aggregate read and lookup", benchmark.wholeRead);
+    measure("Cold national bans API read and encode", benchmark.readActive);
+    measure("Cold national bans MCP read and encode", benchmark.readActiveMcp);
+    measure("Cold MCP when scoped orders just expired", benchmark.readActiveExpired);
   }
-  measure("Cold rebuild incl. state jobs and catalog", benchmark.coldRebuild);
-  measure("Join the active projection", benchmark.joinActive);
-  measure("Legacy parse, merge and encode", benchmark.wholeMerge);
-  measure("Parse the catalog", benchmark.parseIndex);
-  measure("Parse the largest shard", benchmark.parseLargestState);
-  measure("Parse the legacy aggregate", benchmark.parseWhole);
-  measure("Legacy aggregate read and lookup", benchmark.wholeRead);
-  measure("Cold national bans API read and encode", benchmark.readActive);
-  measure("Cold national bans MCP read and encode", benchmark.readActiveMcp);
-  measure("Cold MCP when scoped orders just expired", benchmark.readActiveExpired);
 }

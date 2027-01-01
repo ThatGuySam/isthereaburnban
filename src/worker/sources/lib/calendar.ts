@@ -51,9 +51,21 @@ function hoursOn(rule: CalendarRule, date: string) {
   return rule.hoursByDay?.[date.slice(5)] ?? rule.hours;
 }
 
-/** UTC validity windows within the rule's current local date. Geography is applied by the caller. */
+/**
+ * A good check counts for two days, so a season that opens inside them has to be in the rows already. Otherwise a publisher that goes
+ * quiet just before opening day leaves its places with no rule, and a county's "no burn ban" answers for them.
+ */
+const OPENING_DAYS = [1, 2];
+
+/** The days just ahead on which a season opens and runs. Empty while one is running. */
+function openingDays(rule: CalendarRule, date: string) {
+  return inSeason(rule, date) ? [] : OPENING_DAYS.map((days) => shiftDay(date, days)).filter((day) => inSeason(rule, day));
+}
+
+/** UTC validity windows for the rule's current local date, or for an opening in the next two days. Geography is applied by the caller. */
 export function calendarDayWindows(rule: CalendarRule, now: Date) {
-  return windowsOn(rule, localClock(now, rule.zone).date);
+  const { date } = localClock(now, rule.zone);
+  return [date, ...openingDays(rule, date)].flatMap((day) => windowsOn(rule, day));
 }
 
 /**
@@ -89,20 +101,23 @@ function windowsOn(rule: CalendarRule, date: string) {
 type CalendarPublisher = Pick<CountyStatus, "sourceName" | "sourceUrl"> & { id: string };
 export type CalendarCounty = { fips: string; name: string; scopeNote?: string; officialUrl?: string };
 
-/** Emit effective windows for mapped counties, with optional lookahead and published season dates. */
+/**
+ * Emit effective windows for mapped counties, with optional lookahead and published season dates. A season about to open is always included,
+ * except with `opening: false`, for a caller asking which rules should be running now.
+ */
 export function calendarStatusRows(
   rule: CalendarRule,
   counties: readonly CalendarCounty[],
   publisher: CalendarPublisher,
   now: Date,
-  { includeTomorrow = false, includeSeasonDates = false } = {},
+  { includeTomorrow = false, includeSeasonDates = false, opening = true } = {},
 ): CountyStatus[] {
   const checked = now.toISOString();
   const covered = rule.counties ? counties.filter(({ name }) => ruleCoversCounty(rule, name)) : counties;
   const { state, status, label, note, scope, scopeNote, officialUrl } = rule;
   const { id: sourceId, sourceName, sourceUrl } = publisher;
   const { date } = localClock(now, rule.zone);
-  const dates = includeTomorrow ? [date, shiftDay(date, 1)] : [date];
+  const dates = [...new Set([date, ...(includeTomorrow ? [shiftDay(date, 1)] : []), ...(opening ? openingDays(rule, date) : [])])];
   const dailyWindows = dates.flatMap((day) => {
     const bounds = includeSeasonDates ? seasonDates(rule, day) : { since: null, expires: null };
     return windowsOn(rule, day).map((window) => ({ ...window, ...bounds }));

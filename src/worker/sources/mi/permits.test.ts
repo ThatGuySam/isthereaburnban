@@ -60,7 +60,7 @@ test("a new code leaves the county unconfirmed without discarding other county r
   const data = JSON.parse(fixture);
   data.features.find(({ attributes }) => attributes.FIPS2 === "061").attributes.STATUS = 99;
   const { counties } = merge(parseMichiganPermits(data, captured));
-  expect(counties["26061"]).toBeUndefined();
+  expect(counties["26061"]).toMatchObject({ status: "unknown", withheld: true });
   expect(counties["26103"].status).toBe("restricted");
 });
 

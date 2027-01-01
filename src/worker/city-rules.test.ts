@@ -6,12 +6,15 @@ import coverage from "../data/order-coverage.json";
 import links from "../data/order-places.json";
 import { escapeHtml, renderCityHtml } from "../shared/render";
 import { cityAnswer } from "./city-answer";
+import { coveringSources, linkedSources } from "./city-reach";
 import { COUNTY_BY_FIPS } from "./counties";
 import { countyDecision } from "./county-decision";
 import { statusFor } from "./lookup";
 import { projectMapStatus } from "./map-status";
 import { mergeSources } from "./sources/merge";
+import { running } from "./sources/lib/running";
 import { parseClintonNotices } from "./sources/ms/clinton";
+import { orDeqCountyRules, parseDeqCountyRules } from "./sources/or/deq-county-rules";
 import { SOURCES } from "./sources/registry";
 import { txHouseholdTrashRows } from "./sources/tx/outdoor-burning";
 
@@ -69,6 +72,9 @@ const county = (city, status, at, label = { ban: "County burn ban", restricted: 
     since: null, expires: null, sourceUpdated: null, checked: at.toISOString(), sourceName: "County agency",
     sourceUrl: "https://example.gov/", officialUrl: "https://example.gov/" })),
 });
+/** Every other source with a reviewed link to the city, read on time and with nothing to report. */
+const healthyFor = (city, at, except) => [...linkedSources(city.id), ...coveringSources(city.id)].filter((id) => id !== except)
+  .map((id) => ({ source: SOURCES.find((source) => source.id === id), rows: [], checked: at.toISOString(), lastGood: at.toISOString() }));
 const merged = (inputs, at, prev = null) => mergeSources(prev, inputs, at).snapshot;
 const answer = (city, snapshot, at) => cityAnswer(city, () => snapshot, at.getTime());
 
@@ -259,7 +265,7 @@ describe("a lost city rule beside a county report", () => {
     const flagged = new Set(cities.map(({ city }) => city.id));
     for (const p of places.filter((p) => ["AR", "OK"].includes(p.state) && !flagged.has(p.geoid))) {
       const city = cityOf(p.geoid);
-      const got = answer(city, merged([county(city, "restricted", now)], now), now);
+      const got = answer(city, merged([county(city, "restricted", now), ...healthyFor(city, now)], now), now);
       expect([p.name, linesOf(got, city)]).toEqual([p.name, []]);
     }
   });
@@ -511,7 +517,7 @@ describe("an older city rule that ends with nobody reading the publisher again",
       const input = { source: area, rows: rowFor(area, scope, inside, at(-2)), checked: now.toISOString(), lastGood: at(-3).toISOString(),
         failedSince: at(-3).toISOString(), error: "HTTP 503" };
       const clear = county({ ...far, counties: [...new Set([...far.counties, ...inside.counties])] }, "none", now);
-      const shown = answer(far, merged([input, clear], now), now);
+      const shown = answer(far, merged([input, clear, ...healthyFor(far, now, area.id)], now), now);
       expect([area.id, far.name, shown.status, shown.reports[0].others.length]).toEqual([area.id, far.name, "none", 0]);
     }
   });
@@ -547,6 +553,75 @@ describe("an older city rule that ends with nobody reading the publisher again",
       expect(answer(bluffs, snapshot, later).reports[0].statusChangedAt).toBeUndefined();
       expect(transitions).toEqual([]);
       expect(snapshot.changed).toEqual(before.changed);
+    }
+  });
+});
+
+describe("a season that opens after the last good check", () => {
+  const DAY = 24 * HOUR;
+  const at = (hours, from) => new Date(from.getTime() + hours * HOUR);
+  const placesOf = (id) => [...Object.values(links[id] ?? {}).flatMap((link) => Array.isArray(link) ? link : link.places),
+    ...Object.values(coverage[id] ?? {}).flatMap(({ covers = [] }) => covers)];
+  /** Every reviewed rule, a city's own or an area's, that is off one day and on the next, with the first such day after the capture. */
+  const openings = [...new Set([...Object.keys(links), ...Object.keys(coverage)])].flatMap((id) => {
+    const source = SOURCES.find((s) => s.id === id);
+    if (!source?.localRuleFips || !source.review?.fixture) return [];
+    for (let day = 0; day < 365; day++) {
+      const before = new Date(now.getTime() + day * DAY);
+      if (source.localRuleFips(before).length || !source.localRuleFips(new Date(before.getTime() + DAY)).length) continue;
+      const geoid = placesOf(id).find((place) => places.some((p) => p.geoid === place));
+      return geoid ? [{ source, before, city: cityOf(geoid) }] : [];
+    }
+    return [];
+  });
+
+  test("never reads as no ban, hour by hour, whether the checks stop or the page is gone", async () => {
+    let opened = 0;
+    for (const { source, before, city } of openings) {
+      // The last good checks fall in the two days before the opening.
+      for (const early of [0, 20, 40]) {
+        const last = at(-early, before);
+        const input = await poll(source, last).catch(() => null);
+        if (!input) continue;
+        const others = (time) => [county(city, "none", time), ...healthyFor(city, time, source.id)];
+        const first = merged([{ ...input, lastGood: input.checked }, ...others(last)], last);
+        for (let hours = early; hours < early + 96; hours += 3) {
+          const time = at(hours, last);
+          if (!running((await poll(source, time)).rows, time).length) continue;
+          opened++;
+          const failing = { ...input, checked: time.toISOString(), lastGood: input.checked, failedSince: at(1, last).toISOString(), error: "HTTP 503" };
+          for (const snapshot of [merged([{ ...input, lastGood: input.checked }, ...others(time)], time, first), merged([failing, ...others(time)], time, first)]) {
+            const shown = answer(city, snapshot, time);
+            expect([source.id, early, hours, shown.status === "none"]).toEqual([source.id, early, hours, false]);
+          }
+        }
+      }
+    }
+    expect(openings.length).toBeGreaterThan(1);
+    expect(opened).toBeGreaterThan(100);
+  }, 30_000);
+
+  // DEQ's Willamette Valley season opens December 16. A statewide source doesn't say which cities it should be reporting.
+  test("never reads as no ban in an area whose statewide source went quiet just before opening day", () => {
+    const source = orDeqCountyRules;
+    const layer = JSON.parse(readFileSync("src/worker/sources/or/fixtures/county/deq-domestic-2026-11-26.json", "utf8"));
+    const city = cityOf(places.find((p) => p.name === "Corvallis" && p.state === "OR").geoid);
+    const scope = "DEQ-mapped areas with Willamette Valley backyard burning seasons";
+    expect(coverage[source.id][scope].covers).toContain(city.id);
+    const opening = Date.parse("2026-12-16T08:00:00Z");
+    for (const early of [1, 20, 47]) {
+      const last = new Date(opening - early * HOUR);
+      const input = { source, rows: parseDeqCountyRules(layer, last), checked: last.toISOString(), lastGood: last.toISOString() };
+      const others = (time) => [county(city, "none", time), ...healthyFor(city, time, source.id)];
+      const first = merged([input, ...others(last)], last);
+      for (let hours = early; hours < early + 96; hours++) {
+        const time = at(hours, last);
+        const failing = { ...input, checked: time.toISOString(), failedSince: at(1, last).toISOString(), error: "HTTP 503" };
+        for (const next of [input, failing]) {
+          const shown = answer(city, merged([next, ...others(time)], time, first), time);
+          expect([early, hours, shown.status === "none"]).toEqual([early, hours, false]);
+        }
+      }
     }
   });
 });

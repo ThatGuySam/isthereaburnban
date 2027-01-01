@@ -7,6 +7,7 @@ import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { kyForestryCountyBans, parseKentuckyCountyBans } from "./county-bans";
 import { kySeasonal, parseKentuckySeasonal } from "./seasonal";
+import { running } from "../lib/running";
 
 const fromFixture = (file) => readFileSync(new URL(`./fixtures/${file}`, import.meta.url));
 const sharePoint = fromFixture("county-burn-bans-2026-11-24.json").toString();
@@ -88,7 +89,7 @@ test("Kentucky's fire-season law follows both time zones and reports only a part
   expect(spring).toHaveLength(120);
   expect(spring.find(({ fips }) => fips === "21227")?.validFrom).toBe("2026-04-30T11:00:00.000Z");
   for (const day of ["2026-02-14", "2026-05-01", "2026-09-30", "2026-12-16"]) {
-    expect(await parseSeasonal(new Date(`${day}T15:00:00Z`))).toEqual([]);
+    expect(running(await parseSeasonal(new Date(`${day}T15:00:00Z`)), `${day}T15:00:00Z`)).toEqual([]);
   }
   expect(await parseSeasonal(new Date("2026-12-15T15:00:00Z"))).toHaveLength(120);
   await expect(parseKentuckySeasonal(new Response("%PDF-replaced"), captured)).rejects.toThrow("PDF changed");

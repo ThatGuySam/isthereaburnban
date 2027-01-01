@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { localClock, parseLocalDateTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
 import { extractHtml, extractHtmlGrid } from "../lib/html";
 import { pacedTextReader } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const zone = US_ZONES.Arizona;
@@ -11,6 +12,7 @@ const meta = {
   sourceName: "Mohave County Emergency Management", sourceUrl: archive, officialUrl: archive,
 } as const;
 const day = 86_400_000;
+const ALL_ZONES = "All four fire zones in unincorporated Mohave County";
 const lifetime = 120 * day;
 
 function noticeTime(value: string | undefined) {
@@ -65,12 +67,14 @@ export async function parseMohaveOrders(input: Response | string, now: Date, rea
     throw new Error("Mohave County fire order changed or is missing effective terms");
   }
   const nowIso = now.toISOString();
-  if (validFrom > nowIso) return [];
+  // A partial lift announced ahead leaves the countywide order in force until then.
+  if (validFrom > nowIso) return partial ? [{ ...withheld({ ...meta, sourceId: meta.id, fips: "04015", county: "Mohave County",
+    scopeNote: ALL_ZONES, officialUrl: latest.url, sourceUpdated: latest.date }, now), validUntil: validFrom }] : [];
   const window = reportWindow(validFrom, now, lifetime);
   if (!window) throw new Error("Mohave County fire order needs a newer update");
   return [{
     ...meta, fips: "04015", county: "Mohave County", sourceId: meta.id, officialUrl: latest.url, checked: nowIso,
-    scopeNote: partial ? "Unincorporated Hualapai Mountain Range above 4,200 feet" : "All four fire zones in unincorporated Mohave County",
+    scopeNote: partial ? "Unincorporated Hualapai Mountain Range above 4,200 feet" : ALL_ZONES,
     status: "ban", label: "County outdoor fire prohibition",
     note: "Mohave County prohibits covered open fires and campfires in the affected area. The county notice lists exemptions and fireworks rules.",
     validFrom, validUntil: window.validUntil, since: localClock(new Date(validFrom), zone).date,

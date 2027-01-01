@@ -4,6 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { latestWpNotice } from "../lib/wordpress";
 import { parseLaketownNotices, parseSolonNotices } from "./local-notices";
+import { running } from "../lib/running";
 
 const read = (name) => readFileSync(new URL(`./fixtures/${name}-wp-notices-2026-11-25.json`, import.meta.url), "utf8");
 const solon = read("solon");
@@ -15,17 +16,18 @@ test("Solon's restored permits supersede its dated issue and continuation", () =
   const issue = new Date("2026-07-13T20:00:00Z");
   const continuation = new Date("2026-07-18T12:00:00Z");
   const lift = new Date("2026-07-27T14:00:00Z");
-  expect(parseSolonNotices(asOf(solon, issue), issue)).toMatchObject([{
+  expect(running(parseSolonNotices(asOf(solon, issue), issue), issue)).toMatchObject([{
     fips: "26081", status: "restricted", scope: "part", scopeNote: "Solon Township",
     officialUrl: "https://solonfire.org/burn-ban-in-effect-9/",
   }]);
-  expect(parseSolonNotices(asOf(solon, continuation), continuation)).toMatchObject([{
+  expect(running(parseSolonNotices(asOf(solon, continuation), continuation), continuation)).toMatchObject([{
     status: "restricted", officialUrl: "https://solonfire.org/burn-ban-continues/",
   }]);
   expect(parseSolonNotices(asOf(solon, lift), lift)).toEqual([]);
   expect(parseSolonNotices(JSON.parse(solon), captured)).toEqual([]);
   const stale = new Date("2026-07-25T12:00:00Z");
-  expect(parseSolonNotices(asOf(solon, stale), stale)).toEqual([]);
+  // The department lifted this ban two days later, so it was still on.
+  expect(parseSolonNotices(asOf(solon, stale), stale)).toMatchObject([{ status: "unknown", withheld: true, scopeNote: "Solon Township" }]);
 });
 
 test("Laketown uses the scope and dates of the actual permit suspension", () => {

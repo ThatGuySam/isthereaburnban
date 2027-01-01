@@ -1,6 +1,6 @@
 import { discrepancies } from "./discrepancies";
 import type { CityRule, CountyReport, CountyStatus, EndedRule, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth, StoredCountyStatus } from "../../shared/types";
-import { activeStatus, countyDecision, isScopedBan, storeCountyReports, withoutLostRule } from "../county-decision";
+import { activeStatus, countyDecision, inDoubt, isScopedBan, storeCountyReports, withoutLostRule } from "../county-decision";
 import { checkDeadline, endedUnread, evidenceInEffect, reportDropped } from "../../shared/evidence";
 import { isReviewed } from "../city-reach";
 export { STALE_MS } from "../county-decision";
@@ -161,7 +161,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
     const { row, answer }: { row: StoredCountyStatus; answer: CountyStatus } = storeCountyReports(group, clock);
     if (lost.has(fips)) row.localRuleLost = true;
     else delete row.localRuleLost;
-    const decision = withoutLostRule(answer, row.localRuleLost);
+    const decision = withoutLostRule(answer, inDoubt(row, clock));
     const previous = prev?.counties[fips];
     row.firstSeenAt = previous?.firstSeenAt ?? at;
     row.statusChangedAt = previous?.statusChangedAt ?? null;

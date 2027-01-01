@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, localClock, parseLocalDateTime, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { pacedTextReader } from "../lib/http";
+import { untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const META = {
@@ -15,6 +16,7 @@ const ZONE = US_ZONES.Central;
 const FIPS = "27109";
 // The archive is a notice channel. Require recent evidence for an open-ended order.
 const NOTICE_DAYS = 30;
+const DOUBT_DAYS = 365;
 const TITLE = ".page-content > .node-header h1.title";
 type Notice = { title: string; day: string; url: string };
 type Event = { action: "issue"; notice: Notice } | { action: "lift"; notice: Notice; effective: string };
@@ -30,7 +32,7 @@ async function noticesIn(input: Response | string, now: Date): Promise<Notice[]>
   }
   const base = new URL(META.sourceUrl);
   const { date } = localClock(now, ZONE);
-  const firstDay = shiftDay(date, -NOTICE_DAYS + 1);
+  const firstDay = shiftDay(date, -DOUBT_DAYS + 1);
   const notices = new Map<string, Notice>();
   for (const [link, stamp, ...extra] of cards) {
     if (!link || !/\b(?:burn(?:ing)? bans?|open burn(?:ing)? restrictions?)\b/i.test(link.text)) continue;
@@ -75,9 +77,14 @@ export async function parseOlmstedOrders(
   input: Response | string, now: Date, read: (url: string) => Promise<Response | string>,
 ): Promise<CountyStatus[]> {
   const notices = await noticesIn(input, now);
-  if (notices.length > 6) throw new Error("Olmsted: too many recent burning notices to verify");
+  const recent = shiftDay(localClock(now, ZONE).date, -NOTICE_DAYS + 1);
+  if (notices.filter(({ day }) => day >= recent).length > 6) throw new Error("Olmsted: too many recent burning notices to verify");
   const events: Event[] = [];
-  for (const notice of notices) events.push(await readNotice(await read(notice.url), notice));
+  for (const notice of notices.sort((a, b) => b.day.localeCompare(a.day)).slice(0, 6)) {
+    // Older notices only matter while the newest word is still an issued ban.
+    if (notice.day < recent && events.length) break;
+    events.push(await readNotice(await read(notice.url), notice));
+  }
   const issue = events.filter(({ action }) => action === "issue").sort((a, b) => b.notice.day.localeCompare(a.notice.day))[0];
   if (!issue) return [];
 
@@ -85,16 +92,22 @@ export async function parseOlmstedOrders(
     event.action === "lift" && event.notice.day >= issue.notice.day ? [event.effective] : []).sort()[0];
   const checked = now.toISOString();
   if (lift && lift <= checked) return [];
+  const posted = atLocalTime(issue.notice.day, 0, ZONE);
   const reviewEnd = atLocalTime(shiftDay(issue.notice.day, NOTICE_DAYS), 0, ZONE);
-  if (!reviewEnd || reviewEnd <= checked) return [];
-  const validUntil = lift && lift < reviewEnd ? lift : reviewEnd;
-  return [{
+  if (!posted || !reviewEnd) throw new Error("Olmsted: invalid notice date");
+  // The sheriff orders these bans until further notice, so one that is never lifted stays unconfirmed.
+  const rows = untilDoubtful({
     fips: FIPS, county: "Olmsted County", state: META.state, scope: META.scope,
     status: "ban", label: "Olmsted County burn ban",
     note: "The sheriff's order prohibits open burning, including recreational fires and campfires. Consult the sheriff for updates.",
     sourceId: META.id, sourceName: META.sourceName, sourceUrl: META.sourceUrl,
-    officialUrl: issue.notice.url, checked, since: issue.notice.day, expires: null, sourceUpdated: null, validUntil,
-  }];
+    officialUrl: issue.notice.url, checked, since: issue.notice.day, expires: null, sourceUpdated: null,
+  }, posted, now, Date.parse(reviewEnd) - Date.parse(posted), DOUBT_DAYS * 86_400_000);
+  return rows.flatMap((row) => {
+    if (!lift) return [row];
+    if (row.validFrom && row.validFrom >= lift) return [];
+    return [{ ...row, validUntil: row.validUntil && row.validUntil < lift ? row.validUntil : lift }];
+  });
 }
 
 export const mnOlmstedOrders: ActiveSource = {
