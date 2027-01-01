@@ -13,6 +13,11 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-black-river-falls-burn-permission": ["Fire Chief permission", "In city parks", "designated fireplaces or personal grills", "unattended"],
+  "wi-weyauwega-burning-rule": ["burn barrels", "only 5–10 p.m.", "constant adult supervision", "5 p.m.–2 a.m.", "25 feet from structures and lot lines", "prior written approval"],
+  "wi-richland-center-burning-rule": ["prohibits burning leaves, weeds, brush", "36 inches", "15 feet", "4 feet", "connected garden hose", "DNR emergency burning restrictions"],
+  "wi-platteville-burn-permit": ["without a Fire Chief permit", "Burn barrels", "clean wood or charcoal", "3 feet across", "15 feet from structures", "10 feet from lot lines", "age 18 or older", "declared fire emergency"],
+  "wi-ashland-city-burn-permit": ["bans burn barrels", "only for farming in agricultural zones", "snow cover", "3 feet wide", "10 feet from property lines", "25 feet", "age 18 or older", "Burning bans override"],
   "wi-burlington-town-burning-rule": ["prohibits open burning except from noon to 7 p.m.", "at all times", "30 feet from any structure", "current ban panel"],
   "wi-waushara-outdoor-burning-rule": ["January through May", "DNR or fire-warden permit", "must be confined", "bonfires need fire chief approval", "age 18 or older", "air quality watch or advisory days"],
   "wi-vernon-outdoor-burning-rule": ["250 feet from buildings on other properties", "25 feet", "start in daylight", "must also be confined", "age 18 or older", "reported first", "Emergency restrictions"],

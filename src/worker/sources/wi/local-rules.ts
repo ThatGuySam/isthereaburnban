@@ -222,7 +222,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Weyauwega", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/12454940#12454882",
     label: "Outdoor burning restricted",
-    note: "Weyauwega generally prohibits outdoor fires, with exceptions for qualifying cooking fires, controlled yard-debris burning and approved burns. Covered yard-debris fires are limited to 5–10 p.m.",
+    note: "Weyauwega prohibits outdoor fires, burn barrels and outdoor wood furnaces, with listed exceptions. Fires in cooking devices are allowed. Lawn debris may be burned only 5–10 p.m., with constant adult supervision. Recreational pits are limited to 5 p.m.–2 a.m. Both must be at least 25 feet from structures and lot lines and put out with water by the cutoff. Bonfires need the Fire Chief’s prior written approval.",
     review: { kind: "html", selector: "[id=\"12454882_content\"]",
       digest: "30a064907991dd6797cd601cfca3aff49e576b6225bfa0e6a54b3360e3b2ab7c" },
   },
@@ -447,7 +447,7 @@ const rules: readonly Rule[] = [
     sourceName: "Ashland Fire Department", stack: "Weebly / city code PDF",
     sourceUrl: "https://www.ashlandfiredept.com/uploads/5/6/1/8/5618746/chapter-978-ordinance-for-burning-of-grass-leaves-and-garbage-pdf.pdf",
     label: "Covered open burning restricted",
-    note: "Ashland Code ch. 978 limits open burning of leaves, brush, grass and other vegetation and requires a permit for covered burns. Conditions differ by location and activity.",
+    note: "Ashland Code ch. 978 prohibits open burning unless the chapter allows it, and bans burn barrels. Leaves and grass may be burned only for farming in agricultural zones or to clear industrial construction sites, with Fire Chief permission. Brush needs snow cover or the chief’s approval. Backyard fires need a ring or pit no more than 3 feet wide, at least 10 feet from property lines and 25 feet from anything combustible. Someone age 18 or older must stay until the fire is cold. Burning bans override these exceptions.",
     review: { kind: "pdf", digest: "bb219e4e886ce2a2cf5e73869749096d5223c0cedb6a1674a59c3e67008f6541" },
   },
   {
@@ -522,7 +522,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Platteville", stack: "Drupal / city code PDF",
     sourceUrl: "https://www.platteville.org/sites/default/files/fileattachments/municipalcode/10431/chapter_24_-_fire_prevention_protection_11-17-21.pdf",
     label: "Permit required for covered open burning",
-    note: "Platteville Code §24.95 generally requires a permit for open burning. Qualifying cooking and recreational fires follow separate conditions.",
+    note: "Platteville Code §24.95 prohibits outdoor burning without a Fire Chief permit, except qualifying cooking and recreational fires. Burn barrels and fires on streets, alleys or sidewalks are prohibited. Recreational fires may burn only clean wood or charcoal, no more than 3 feet across, 15 feet from structures and anything combustible, and 10 feet from lot lines. Someone age 18 or older must attend with a hose or extinguisher. Open flames are prohibited during a declared fire emergency.",
     review: { kind: "pdf", digest: "be74e99aa220d09a66ca5ea07b968a577fc5c65a1578efeceba2b3109fbdde86" },
   },
   {
@@ -531,7 +531,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://storage.googleapis.com/juniper-media-library/580/2026/04/Chapter-09-ORDERLY-CONDUCT.pdf",
     officialUrl: "https://blackriverfallswi.gov/city-ordinance/",
     label: "Permission required for covered leaf and refuse burning",
-    note: "Black River Falls Code §9.16 requires Fire Chief permission for covered burning of leaves, trash or rubbish. Restrictions from other authorities still apply.",
+    note: "Black River Falls Code §9.16 requires Fire Chief permission to burn leaves, trash or rubbish. In city parks, fires are allowed only in designated fireplaces or personal grills and cannot be left unattended. Restrictions from other authorities still apply.",
     review: { kind: "pdf", digest: "e1cfdb398f76a3132e5659b686d09c47bbc0862e052afc00d2c6ec4b305c0a2a" },
   },
   {
@@ -571,7 +571,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Richland Center", stack: "Municipal One / city code PDF",
     sourceUrl: "https://www.richlandcenterwi.gov/sites/default/files/fileattachments/ordinance/2766/chap-455-fire-prevention-2012.pdf",
     label: "Open burning restricted",
-    note: "Richland Center Code §455.10 generally prohibits open and outdoor burning. Qualifying cooking fires and compliant fire pits are exceptions.",
+    note: "Richland Center Code §455.10 prohibits burning leaves, weeds, brush and other vegetation. Charcoal and gas fires in outdoor cooking appliances are allowed. Other fires must be in a pit or ring surrounded by concrete, rock or steel, no more than 36 inches across and 15 feet from structures and woodpiles, with flames no higher than 4 feet. Burn only dry, unpainted wood or charcoal. An adult must attend with a connected garden hose. DNR emergency burning restrictions for the county override these exceptions.",
     review: { kind: "pdf", digest: "7e9f1c2e0ec50464069632d29883ebf56cc1410ead7cbba1c99e291730429373" },
   },
   {
