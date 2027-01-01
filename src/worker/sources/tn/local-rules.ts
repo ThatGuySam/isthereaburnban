@@ -31,7 +31,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#page_content .entry",
       digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
-    note: "No open burning on air pollution action days or in adverse weather, even with a permit. Never burn leaves, grass clippings, stumps, pallets, construction materials or household garbage. Inside Knoxville, burning any solid waste, including yard waste, is banned. Where brush can be burned, it needs a county permit: only at an established home, farm or church, grown on site, under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with flames out by 4 p.m. Call the number on the permit each day. No burning at construction sites except qualifying warming fires.",
+    note: "No open burning on air pollution action days or in adverse weather, even with a permit. Never burn leaves, grass clippings, stumps, pallets, construction materials or household garbage. Inside Knoxville, burning any solid waste, including yard waste, is banned. Where brush can be burned, it needs a county permit: only at an established home, farm or church, grown on site, under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with flames out by 4 p.m. Call the number on the permit each day. The county also says to stay 50 feet from structures, avoid windy days, keep extinguishing equipment there and never leave a fire. No burning at construction sites except qualifying warming fires.",
   },
   {
     id: "fayette", fips: ["47047"], scope: "county", stack: "WordPress",

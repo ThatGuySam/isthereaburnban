@@ -93,7 +93,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.cazfire.gov/341/Burn-Permits",
     scopeNote: "Central Arizona Fire & Medical Authority districts in Yavapai County",
     label: "Permit required for residential vegetation piles",
-    note: "A CAFMA permit is required to burn piles of vegetation at home. Confirm it is a burn day before registering each burn, and close the burn only when the fire is completely out. Cooking and warming fires, outdoor fireplaces and bonfires need no permit, but fire restrictions can apply. Keep cooking and warming fires (at most 3 feet across and 2 feet high) 25 feet from structures, outdoor fireplaces 15 feet and bonfires 50 feet. Never leave a fire, and keep water and an extinguisher nearby. Commercial burns need a separate permit.",
+    note: "A CAFMA permit is required to burn piles of vegetation at home, valid through the end of the calendar year. Confirm it is a burn day before registering each burn, and close the burn only when the fire is completely out. Cooking and warming fires, outdoor fireplaces and bonfires need no permit, but fire restrictions can apply. Keep cooking and warming fires (at most 3 feet across and 2 feet high) 25 feet from structures, outdoor fireplaces 15 feet and bonfires 50 feet. Never leave a fire, and keep water and an extinguisher nearby. Commercial burns need a separate permit.",
     review: {
       kind: "html", selector: "#divEditorffad33e9-be7b-46b4-b247-c269cf352cf1 .fr-view > p",
       startsWith: "Residential burn permits", digest: "8b13b2f0e71d51e765d6f1e152fcb09e8b30cf07882443bff3f78407ac572980",

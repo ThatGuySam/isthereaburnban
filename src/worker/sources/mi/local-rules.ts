@@ -168,7 +168,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / HTML", sourceName: "Genesee Charter Township",
     sourceUrl: "https://geneseetwpmi.gov/burn-permits/",
     label: "Open-burning permit and material limits",
-    note: "Genesee Township’s annual permit allows one open fire a day. Do not start fires in high wind or dry conditions. No burning yard waste, refuse or pallets, or in streets and ditches. Brush and limbs: sunrise to sunset, up to 6 feet across and high, 50 feet from structures, attended by someone 18 or older. Recreational fires: clean wood only, not before sunrise and out by midnight, in ringed pits at least 18 inches deep, up to 48 inches across and 25 feet from structures, or patio fireplaces 15 feet from structures and property lines.",
+    note: "Genesee Township’s annual permit allows one open fire a day. Do not start fires in high wind or dry conditions, or with gasoline, kerosene or other flammable liquids. No burning yard waste, refuse or pallets, or in streets and ditches. Brush and limbs: sunrise to sunset, up to 6 feet across and high, 50 feet from structures, attended by someone 18 or older. Recreational fires: clean wood only, not before sunrise and out by midnight, in ringed pits at least 18 inches deep, up to 48 inches across and 25 feet from structures, or patio fireplaces 15 feet from structures and property lines.",
     review: { kind: "html", selector: "#post-4381 .entry-content",
       digest: "abc75f084dae609935d8f67821e63ddc95c9d0acd33f6b7ed9c712ad2b573a47" },
   },
@@ -214,7 +214,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://inghamtownship.com/wp-content/uploads/2021/10/Burning-Ordinance.pdf",
     officialUrl: "https://inghamtownship.com/fire-department/",
     label: "Permit required for covered outdoor burning",
-    note: "Ingham Township requires a permit to burn trees, limbs, brush or leaves outside a fireproof container. No burning in winds of 10 mph or more, or when the fire chief finds it too dry. Burn sunrise to sunset, 10 feet from property lines and 25 feet from combustibles, with water and someone 18 or older there. Paper, cardboard and small brush need a fireproof container with a spark arrestor, more than 25 feet from buildings. Recreational fires need a permit and inspection, up to 36 inches across, attended, none from 2 to 7 a.m. Never burn trash, plastics or building materials.",
+    note: "Ingham Township requires a permit to burn trees, limbs, brush or leaves outside a fireproof container. No burning in winds of 10 mph or more, or when the fire chief finds it too dry. Burn sunrise to sunset, 10 feet from property lines and 25 feet from combustibles, with water and someone 18 or older there. Paper, cardboard and small brush need a fireproof container with a spark arrestor, more than 25 feet from buildings and 10 feet from property lines. Recreational fires need a permit and inspection, up to 36 inches across, attended, none from 2 to 7 a.m. Never burn trash, plastics or building materials.",
     review: { kind: "pdf", digest: "f8372983d1f6e57b7c774e778961d52d7939e52613ef410286af6768c710858b" },
   },
   {

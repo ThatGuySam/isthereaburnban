@@ -103,7 +103,7 @@ const sites: readonly Site[] = [
       digest: "66f789e12c49adfdc6bfd8db9be7ab463532fe8b5ab3fb8acc478fca7a5067c5" },
     label: "Land-clearing permit and burn notification required",
     scopeNote: "Covered open burning in King George County",
-    note: "Call Emergency Communications at 540-775-2049 before any open burning. None is allowed during a local or state burn ban. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Keep residential fires at least 50 feet from structures and attend every fire. Don’t burn within 1,000 feet of a school in session without written authorization. Never burn trash or construction waste. Development land clearing needs Fire Prevention approval, and burning a structure or its demolition debris needs a written permit.",
+    note: "Call Emergency Communications at 540-775-2049 before any open burning. None is allowed during a local or state burn ban. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Keep residential fires at least 50 feet from structures and attend every fire with water or an extinguisher ready. Use no flammable liquids. Don’t burn within 1,000 feet of a school in session without written authorization. Never burn trash or construction waste. Development land clearing needs Fire Prevention approval, and burning a structure or its demolition debris needs a written permit.",
   },
   {
     id: "loudoun", fips: "51107", scope: "part", stack: "CivicPlus / recurring rule",
@@ -183,7 +183,7 @@ const sites: readonly Site[] = [
       digest: "d5b7dd5c0060a36ad830cafe3706940d5d4b01ee7c2a862f4129592d79c33589" },
     label: "Permits required for certain open burns",
     scopeNote: "City of Chesapeake",
-    note: "No burning in high wind, low humidity or a Red Flag Warning. All land-clearing and commercial burning needs a Fire Marshal permit, as do agricultural piles over 4 by 4 by 4 feet. Homeowners without one can burn only leaves, grass, straw, vines and growing wood, in a pile up to that size, 50 feet from structures, with water at the site and someone watching within 100 feet. Burn barrels need a covering screen and 15 feet from structures. Never burn on streets, city right-of-way or in roadside ditches. February 15–April 30, burn within 300 feet of woodland or brush only 4 p.m.–midnight. A smoke complaint means out for 24 hours.",
+    note: "No burning in high wind, low humidity or a Red Flag Warning. Without a Fire Marshal permit, homeowners can burn only leaves, grass, straw, vines and growing wood, in a pile up to 4 by 4 by 4 feet, 50 feet from structures, with water at the site and someone watching within 100 feet. February 15–April 30, burn within 300 feet of woodland or brush only 4 p.m.–midnight. Burn barrels need a covering screen and 15 feet from structures. Never burn on streets, city right-of-way or in roadside ditches. A smoke complaint means out for 24 hours. All land-clearing and commercial burning needs a Fire Marshal permit, as do agricultural piles over 4 by 4 by 4 feet.",
   },
   {
     id: "danville", fips: "51590", scope: "part", stack: "CivicPlus / recurring rule",
@@ -445,7 +445,7 @@ const sites: readonly Site[] = [
       digest: "20bf820e68ac83b9c233bf4c196c85dd4ee173a892518bb7da83f1287b632462" },
     label: "Large bonfire and land-clearing permits required",
     scopeNote: "Covered bonfires, land clearing and maintenance in Goochland County",
-    note: "February 15–April 30, burn only 4 p.m.–midnight. Land clearing and maintenance burns need a permit. Only residential piles smaller than 8 by 8 by 8 feet don’t. RPUD and MPUD districts allow only recreational fires and permitted new-construction clearing, 1,000 feet from structures and 100 feet from woods. Call the Sheriff at 804-556-5348 before burning. Elsewhere, stay 50 feet from your home and 300 feet from neighbors’ occupied buildings, or 750 feet for land clearing. Neighbors can agree in writing to less, but never under 50 feet. Don’t burn when wind carries smoke to others’ buildings or roads. Attend the fire until it is out.",
+    note: "RPUD and MPUD districts allow only recreational fires and permitted new-construction clearing, 1,000 feet from structures and 100 feet from woods. February 15–April 30, burn only 4 p.m.–midnight. Call the Sheriff at 804-556-5348 before burning. Land clearing and maintenance burns need a permit. Residential piles smaller than 8 by 8 by 8 feet don’t. In other districts, stay 50 feet from your home and 300 feet from neighbors’ occupied buildings, or 750 feet for land clearing. Neighbors can agree in writing to less, but never under 50 feet. Don’t burn when wind carries smoke to others’ buildings or roads. Attend the fire until it is out.",
   },
   {
     id: "powhatan", fips: "51145", scope: "county", stack: "CivicPlus PDF / recurring rule",
@@ -518,7 +518,7 @@ const sites: readonly Site[] = [
       digest: "39723573c0c1d4e3d3132e0e0cab06e3ab299f01b1b929739544e23bd150483a" },
     label: "Recreational fires generally require a permit",
     scopeNote: "City of Waynesboro",
-    note: "Hazardous conditions or a city burn ban bar open burning even with a permit. Recreational fires, including bonfires, and residential open burning need a permit, requested at least 10 working days ahead. February 15–April 30 and October 15–December 15, no open burning before 4 p.m. within 300 feet of woods, brush or dry fields, except in portable fireplaces and screened devices. Residential burns must be 300 feet from others’ occupied buildings unless the occupants agree, and are barred where trimmings are collected. Bonfires can be up to 5 by 5 by 5 feet for 3 hours, 50 feet from structures unless in an approved fire pit. Portable fireplaces need no permit but must be 15 feet away. Attend every fire.",
+    note: "Hazardous conditions or a city burn ban bar open burning even with a permit. Recreational fires, including bonfires, and residential open burning need a permit, requested at least 10 working days ahead. February 15–April 30 and October 15–December 15, no open burning before 4 p.m. within 300 feet of woods, brush or dry fields, except in portable fireplaces and screened devices. Residential burns must be 300 feet from others’ occupied buildings unless the occupants agree, and are barred where trimmings are collected. Ceremonial bonfires can be up to 5 by 5 by 5 feet for 3 hours, 50 feet from structures unless in an approved fire pit. Portable fireplaces need no permit but must be 15 feet away. Attend every fire.",
   },
   {
     id: "stafford", fips: "51179", scope: "county", stack: "County PDF / recurring rule",

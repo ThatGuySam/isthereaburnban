@@ -539,7 +539,7 @@ const rules: readonly LocalRule[] = [
       digest: "26e50bb8c186a04ab5481f4464c8622cbab2c90081dcc58ab4e547feef099203" },
     label: "Permit required for covered vegetation burning",
     scopeNote: "City of Marshfield",
-    note: "Get a city permit first. None are issued in extreme wind or dry conditions, Red Flag Warnings or citywide burn bans. No burning in wind of 15 mph or more, or when embers could reach structures, combustibles or neighbors or smoke could enter open windows. Burn only in daylight, 25 feet from buildings, 10 feet from combustibles and fuel tanks and 6 feet from property lines. No burning on streets or alleys, except some leaves in ditch lines. An adult must attend with extinguishing equipment until out. Site clearing needs 200 feet from property lines and fire district approval 24 hours ahead.",
+    note: "Get a city permit first. None are issued in extreme wind or dry conditions, Red Flag Warnings or citywide burn bans. No burning in wind of 15 mph or more, or when embers could reach structures, combustibles or neighbors or smoke could enter open windows. Burn only in daylight, 25 feet from buildings, 10 feet from combustibles and fuel tanks and 6 feet from property lines. Burn only small limbs, leaves, grass clippings and garden waste, plus paper and cardboard in an approved container. No burning on streets or alleys, except some leaves in ditch lines. An adult must attend with extinguishing equipment until out. Site clearing needs 200 feet from property lines and fire district approval 24 hours ahead.",
   },
   {
     id: "marceline", fips: ["29041", "29115"], stack: "eCode360",

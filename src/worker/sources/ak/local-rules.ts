@@ -162,7 +162,7 @@ const rules: LocalRule[] = [
     id: "houston-open-burning", fips: "02170", stack: "eCode360", sourceName: "City of Houston",
     sourceUrl: "https://ecode360.com/49190287", scopeNote: "City of Houston, Alaska",
     label: "Houston limits open burn piles and requires a burn-barrel permit",
-    note: "Never burn within 25 feet of a structure or forested land, or in wind or gusts over 10 mph unless state Forestry and Houston Fire approve. Burn one pile at a time, no wider than 5 feet without approval, and stay with it, extinguishing equipment ready. Before burning a pile, ask whether a permit is required, and notify Houston Fire when you start. Residential burning is restricted June 1–July 30 unless the state permits it; the fire chief may change the dates. Home fire pits then need 25 feet of noncombustible space, a charged water line and constant attendance. Burn barrels need a state Class A permit.",
+    note: "Residential burning is restricted June 1–July 30 unless the state permits it; the fire chief may change the dates. Home fire pits then need 25 feet of noncombustible space, a charged water line and constant attendance. Never burn within 25 feet of a structure or forested land. Don’t burn in wind or gusts over 10 mph without state Forestry and Houston Fire approval. Burn one pile at a time, at most 4 feet high and, without approval, 5 feet wide. Stay with it, extinguishing equipment ready. Ask if a pile permit is required, and notify Houston Fire when you start. Burn barrels need a state Class A permit.",
     review: code(["49190302", "49190303", "49190315", "49190332"], "e165e978c08e74093f4af77538b7122038bb020d262a5dddc2e92a2283935bd6"),
   },
   {
