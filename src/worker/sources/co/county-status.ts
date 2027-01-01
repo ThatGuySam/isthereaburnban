@@ -28,7 +28,7 @@ const ESTES = { id: "co-estes-valley-fire", sourceName: "Estes Valley Fire Prote
   sourceUrl: ESTES_URL, stack: "Streamline / HTML" };
 // The December 30 page gives the stage only in this signed order, so its link and file are both pinned.
 const ESTES_ORDER = { updated: "2026-12-30", href: "/files/8b929c406/2026.12.30+EVFPD+Burn+Restrictions+-+Signed.pdf",
-  sha256: "35d097dbc948eec4ee12e710e008789393e5e0abeb7336b1b22c982f5284c4f3" };
+  sha256: "a5ac16910786ae6209c08557a520a96e610c73a84710ca4f5efbd4ba4b7f3429" };
 const ESTES_FILES = [ESTES_ORDER.href, "/files/b8ac03a60/Fire+Restrictions+%26+Bans+Info+Sheets+Updated+9.4.24.pdf",
   "/files/6b060a86c/2023-10+Resolution+to+Adopt+2021+IFC.pdf"].map((href) => new URL(href, ESTES_URL).href);
 const LARIMER = { id: "co-larimer-aegis", sourceName: "Larimer County Emergency Management",
