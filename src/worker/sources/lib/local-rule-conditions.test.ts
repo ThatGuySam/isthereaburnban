@@ -13,6 +13,35 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "va-chesterfield-local-rule": ["at least 50 feet", "300 feet", "500 feet", "8 by 6 by 4 feet", "5 by 5 by 5 feet"],
+  "va-james-city-local-rule": ["prohibits most yard-waste burning", "zoned A-1", "platted subdivisions"],
+  "va-king-george-local-rule": ["540-775-2049", "at least 50 feet", "between 4 p.m. and midnight", "1,000 feet of a school", "burn ban"],
+  "va-new-kent-local-rule": ["between 4 p.m. and midnight", "at least 50 feet", "at least 14 days"],
+  "va-shenandoah-local-rule": ["land-clearing debris also needs a permit", "Red Flag Warning", "before 4 p.m.", "50 feet"],
+  "va-york-local-rule": ["all open burning except leaves", "on their own property"],
+  "va-charlottesville-local-rule": ["at least 15 feet", "at least 10 feet", "chimney or screen"],
+  "va-chesapeake-local-rule": ["at least 50 feet", "within 100 feet", "high wind, low humidity", "4 p.m.–midnight", "24 hours"],
+  "va-danville-local-rule": ["500 feet", "40 by 40 feet", "15 days", "60% or less", "Notify people nearby"],
+  "va-lynchburg-local-rule": ["before burning", "300 feet", "10 feet", "at least 16", "water hose"],
+  "va-martinsville-local-rule": ["at least 50 feet", "at least 300 feet", "Attend the fire", "approval first"],
+  "va-newport-news-local-rule": ["prohibited without a permit", "yard debris", "25 feet", "untreated wood"],
+  "va-colonial-heights-local-rule": ["open burning is not permitted within the city limits", "completely"],
+  "va-harrisonburg-local-rule": ["3 feet across", "2 feet high", "25 feet", "15 feet", "between 4 p.m. and midnight"],
+  "va-richmond-local-rule": ["written permission", "at least 15 feet", "constantly supervised", "Burn barrels"],
+  "va-arlington-local-rule": ["only to the landowner", "bonfires 50 feet", "fires 25 feet", "seasoned dry firewood"],
+  "va-isle-of-wight-local-rule": ["750 feet", "14 days", "May 1 until October 1", "between 4 p.m. and midnight", "bonfires"],
+  "va-buenavista-local-rule": ["Fire Chief and City Manager approve", "12 knots", "no permits during local or regional burn bans"],
+  "va-frederick-local-rule": ["between 4 p.m. and midnight March 1–May 15", "February 15", "500 feet", "Never leave", "emergency"],
+  "va-galax-local-rule": ["Special incineration devices", "constant attendance", "300 feet"],
+  "va-staunton-local-rule": ["1,000 feet", "before 4 p.m.", "February 15–April 30"],
+  "va-virginia-beach-local-rule": ["beach or street", "Burn barrels are prohibited", "25 feet", "15 feet"],
+  "va-powhatan-local-rule": ["10 days", "500 feet", "4 p.m.–midnight", "competent person"],
+  "va-fredericksburg-local-rule": ["Bonfires need a permit", "50 feet", "spark screen", "15 feet"],
+  "va-poquoson-local-rule": ["300 feet", "Attend the fire", "4 p.m.–midnight"],
+  "va-roanoke-city-local-rule": ["only the landowner", "on-site inspection", "50 feet"],
+  "va-winchester-local-rule": ["less than 5 acres", "May through September", "50 feet", "540-662-4131", "yard waste"],
+  "va-caroline-local-rule": ["10 days", "500 feet", "20 by 20 by 6 feet", "4 p.m.–midnight", "air pollution"],
+  "va-culpeper-town-local-rule": ["Town Police", "500 feet", "after midnight", "before 4 p.m."],
   "wi-princeton-burning-rule": ["wind under 10 mph", "water available", "4 feet across", "age 16 or older"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
@@ -336,6 +365,31 @@ for (const [id, phrases] of Object.entries(summerConditions)) {
       for (const text of ["", "<p>New summer restrictions</p>"]) {
         fetch.mockImplementation(async () => new Response(text));
         await expect(source.fetch({ now })).rejects.toThrow();
+      }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// These backups publish their own summary, so the conditions above never reach it.
+const backupConditions = {
+  "va-james-city-local-rule": ["jcc-code-9-3-2026-12-15.html", ["prohibits most yard-waste burning", "zoned A-1", "approved pit", "25 feet", "4 p.m.–midnight"]],
+  "va-roanoke-city-local-rule": ["roanoke-parks-burning-2026-12-15.pdf", ["at least 25 feet", "never household or yard debris", "a screen", "15 feet"]],
+};
+for (const [id, [fixture, phrases]] of Object.entries(backupConditions)) {
+  test(`${id} gives its conditions when the other official copy answers`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const bytes = readFileSync(new URL(`../va/fixtures/${fixture}`, import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+      String(input?.url ?? input).startsWith(source.sourceUrl) ? new Response("Forbidden", { status: 403 }) : new Response(bytes));
+    try {
+      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.status).toBe("restricted");
+        expect(row.sourceUrl).not.toBe(source.sourceUrl);
+        for (const phrase of phrases) expect(row.note).toContain(phrase);
       }
     } finally {
       fetch.mockRestore();
