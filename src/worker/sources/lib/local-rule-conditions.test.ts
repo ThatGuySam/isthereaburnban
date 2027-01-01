@@ -242,6 +242,11 @@ const conditions = {
   "pa-selinsgrove-burning": ["ceramic, brick or steel chiminea", "wood chips or charcoal", "no general recreational exception"],
   "pa-tunkhannock-burning": ["fire safety advisories", "screen or other device", "18 or older", "Extinguish completely by 5 p.m."],
   "pa-wellsboro-burning": ["bonfire permit", "72 hours", "owner or agent", "18 or older", "No accelerants"],
+  "ar-fayetteville-permit": ["must be requested online", "not allowed on City construction projects", "ask the fire department"],
+  "ar-harrison-permit": ["approve all outdoor burning", "dawn to dusk", "no accelerants", "at least 10 feet", "3 feet across and 2 feet high", "even without a county or state ban", "no thicker than 6 inches", "inspected in person and approved first"],
+  "ar-paragould-rule": ["city or county burn ban", "over 13 mph", "7 a.m. to sunset", "50 feet", "25 feet for piles up to 3 feet across and 2 feet high", "from anything that can burn", "Stay until the fire is out"],
+  "ar-pine-bluff-permit": ["inside city limits must have a permit", "wire mesh cover", "only yard waste on the ground", "prohibits burning anything other than yard waste"],
+  "ar-russellville-permit": ["All residents must register", "before burning", "No permit calls are taken on weekends"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -271,6 +276,24 @@ for (const [id, phrases] of Object.entries(conditions)) {
         fetch.mockImplementation(async () => new Response(text));
         await expect(source.fetch({ now })).rejects.toThrow();
       }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// These headlines once named only part of what needs a permit, so other fires looked exempt.
+const headlines = {
+  "ar-pine-bluff-permit": "Pine Bluff requires a permit to burn inside city limits",
+};
+for (const [id, label] of Object.entries(headlines)) {
+  test(`${id} headline covers every fire that needs the permit`, async () => {
+    const body = readFileSync(new URL("../" + reviews[id][2], import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
+    try {
+      const { rows } = await SOURCES.find(source => source.id === id).fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row.label).toBe(label);
     } finally {
       fetch.mockRestore();
     }

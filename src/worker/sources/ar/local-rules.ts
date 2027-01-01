@@ -31,7 +31,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html-apptegy-node", pageId: 1687328, nodeId: "d351b098-4f4e-4721-b706-7c3a3f1efc82",
       digest: "9f8867ddbed94025b5903daff69b67591e65e9d3617700fdadc65a056daf84be" },
     label: "Harrison daily permit required for non-recreational fires",
-    note: "Harrison ordinance 1538 requires a fire department permit for non-recreational fires. A permit covers the issuing day from dawn until dusk and limits fuels to qualifying yard debris.",
+    note: "The fire department must approve all outdoor burning. A permit is valid only on its issue day, dawn to dusk, and only for small limbs, leaves and grass clippings. Stay with every fire, keep something ready to put it out and use no accelerants. Recreational fires need no permit, but keep them in a fire ring or pit, at least 10 feet from structures and at most 3 feet across and 2 feet high, with wood no thicker than 6 inches. Land-clearing piles must be inspected in person and approved first. The fire chief can ban burning even without a county or state ban. Call ahead: 870-741-6384.",
   },
   {
     id: "van-buren-city-permit", area: "Crawford", scopeNote: "City of Van Buren", stack: "CivicPlus / HTML",
@@ -47,15 +47,15 @@ const rules: readonly Rule[] = [
     review: { kind: "html", selector: "#page .pageContent .widget.editor > .fr-view",
       digest: "2c9499a2f17752b232dcf6b1fd8cbf8a8c9832d50364176821b3ec0af12c9072" },
     label: "Paragould requires fire department review for commercial vegetation burning",
-    note: "Contact the Paragould Fire Department before burning natural vegetation for commercial clearing. A fire official inspects the site and gives instructions. Small residential fires follow separate rules.",
+    note: "No burning during a city or county burn ban or in wind over 13 mph. Burn only untreated wood and natural yard debris, from 7 a.m. to sunset. Fires must be out by sunset unless a permit allows more or the fire is in an approved manufactured fire pit. Keep open fires 50 feet from structures, or 25 feet for piles up to 3 feet across and 2 feet high. Keep bonfires 50 feet and recreational fires 25 feet from anything that can burn. Never burn under overhead lines. Stay until the fire is out, with a hose, rake or extinguisher in reach. Before commercial clearing burns, call for an inspection: 870-938-1253.",
   },
   {
     id: "pine-bluff-permit", area: "Jefferson", scopeNote: "City of Pine Bluff", stack: "Streamline / HTML",
     sourceName: "Pine Bluff Fire and Emergency Services", sourceUrl: "https://www.pineblufffire.com/burn-permits",
     review: { kind: "html", selector: "#poc > .body",
       digest: "d87813b6915b0f84bee27b4f42f91a18fa66260a2e626d702c5d2e1367933100" },
-    label: "Pine Bluff permit required for covered yard-waste fires",
-    note: "Pine Bluff requires a burn permit within city limits for covered yard-waste fires. The city has separate conditions for approved containers and controlled ground burns.",
+    label: "Pine Bluff requires a permit to burn inside city limits",
+    note: "Residents inside city limits must have a permit to burn. A container permit lasts one year and requires a closed metal, brick, concrete or rock container with a wire mesh cover of one inch mesh or smaller. A controlled burn permit lasts 60 days and allows only yard waste on the ground. The fire department says Arkansas law prohibits burning anything other than yard waste.",
   },
   {
     id: "russellville-permit", area: "Pope", scopeNote: "City of Russellville", stack: "CivicPlus / Form Center",
@@ -64,7 +64,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", selector: '#formWrap li[data-external-submission-name="e_1"] .tip',
       digest: "665cc3e4f734419406a71003ea0dd276bada672c93a2de55738c2411108bb272" },
     label: "Russellville open-burning registration required",
-    note: "Russellville requires preregistration before covered open burning. The residential permit is valid through the end of its calendar year.",
+    note: "All residents must register with the fire department before burning, online or by phone at 479-968-2332, 8 a.m.–5 p.m. Monday–Friday. No permit calls are taken on weekends. Permits are good from January 1 through December 31 of the current year.",
   },
   {
     id: "fayetteville-permit", area: "Washington", scopeNote: "City of Fayetteville", stack: "CivicPlus / HTML",
@@ -72,7 +72,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", selector: "#divEditor29d3296e-2c35-463d-8762-971d2f1c3a1e .fr-view",
       digest: "8bc54ed72dda110b71ee084cd32e4f9dbb53e15a2d1d6e351be4aab448757ed5" },
     label: "Fayetteville residential open-burning permit required",
-    note: "Apply online for permission to burn covered residential brush or yard debris in Fayetteville. Commercial work and city construction have separate rules.",
+    note: "Residential burn permits must be requested online. The city warns that smoke and smell from burning brush can be a public nuisance. Open burning is not allowed on City construction projects. The permit page doesn't list allowed materials, hours or distances, so ask the fire department before burning.",
   },
   {
     id: "beebe-open-burning", area: "White", scopeNote: "City of Beebe", stack: "Apptegy / city code PDF",
