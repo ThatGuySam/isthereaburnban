@@ -42,7 +42,7 @@ const conditions = {
   "nv-ely-open-burning": ["sunrise to noon", "no visible smoke after 1 p.m.", "above 15 mph are forecast", "25 feet", "one weed pile"],
   "ut-wayne-burn-permit-season": ["only when conditions are favorable", "proper clearing index", "prevent escape", "advance notice to Public Safety Dispatch"],
   "ut-salt-lake-city-open-burning": ["3 feet across and 2 feet high", "25 feet", "portable outdoor fireplaces", "15 feet away"],
-  "ut-box-elder-burning-permit": ["March 30–May 30", "8 a.m.–6 p.m.", "an hour before sunset", "Sundays", "county fair week"],
+  "ut-box-elder-burning-permit": ["only for March 30–May 30", "below 500 unless the Fire Marshal allows it", "8 a.m.–6 p.m.", "an hour before sunset", "Sundays", "county fair week", "Burn barrels are not allowed"],
   "tx-copperas-cove-open-burning": ["No recreational fires", "objectionable or unsafe", "approved, screened containers", "3 feet across and 2 feet high"],
   "nd-lisbon-fire-warden": ["approved screened metal receptacles", "time and weather", "daylight and constant adult attendance"],
   "mo-stockton-local-rule": ["at least one adult over 18", "6 a.m.–9 p.m."],
@@ -271,11 +271,11 @@ const conditions = {
   "nj-cape-may-ocean-city-burning": ["prohibits all open burning on public property", "beaches", "chimeneas", "tiki torches", "sky lanterns", "burning rubbish", "need a permit", "state fire code regulates other open burning", "No burning leaves"],
   "nj-passaic-west-milford-burning": ["only gas or propane fire pits and barbecue grills", "Wood-burning fire pits and outdoor fireplaces also need", "3 feet across and 2 feet high", "10 feet", "screened", "Attend constantly", "No porches"],
   "nj-somerset-bernards-burning": ["need both a State Forest Fire Service permit and a township", "50 feet", "5 by 5 by 5 feet", "three hours", "25 feet", "seasoned dry firewood"],
-  "ut-cache-open-burning-permit": ["each location and event", "March 30–May 31", "September 15–October 31", "above 500", "suspended or revoked", "outside city limits", "only during designated windows"],
-  "ut-grand-open-burning-permit": ["one-day", "435-259-4321", "Moab city limits", "November 1–March 31", "435-220-0179", "lists June 1–October 31 as closed"],
-  "ut-juab-district-burning-permit": ["March 30–May 30", "June 1–October 31", "above 500", "435-623-1349", "50 feet", "standing brush, grass", "only when needed and safe", "put out nuisance fires", "No burning at night or in wind", "never trash, lumber"],
+  "ut-cache-open-burning-permit": ["each location and event", "Burn only during designated windows", "March 30–May 31", "September 15–October 31", "above 500", "suspended or revoked", "outside city limits"],
+  "ut-grand-open-burning-permit": ["one-day", "435-259-4321", "Moab city limits", "November 1–March 31", "435-220-0179", "None are available when the clearing index", "lists June 1–October 31 as closed"],
+  "ut-juab-district-burning-permit": ["March 30–May 30", "June 1–October 31", "above 500", "435-623-1349", "50 feet", "standing brush, grass", "No burning at night, in wind", "confirm fall dates", "never trash, lumber", "An adult must attend"],
   "ut-kanab-burning-permit": ["above 500", "end of May", "October"],
-  "ut-layton-open-burning": ["only for cooking or recreation", "essential to the farm operation", "put out hazardous fires", "yard waste", "3 feet across and 2 feet high", "25 feet", "18 or older", "daylight", "50 feet", "control equipment", "deny all burning"],
+  "ut-layton-open-burning": ["only for cooking or recreation", "25 fruit trees", "put out hazardous fires", "yard waste", "3 feet across and 2 feet high", "25 feet of clearance", "18 or older", "daylight", "50 feet", "fire control equipment", "Notify the fire department first at 336-3940", "deny all burning"],
   "ut-unified-residential-open-burning": ["green burn day", "3 feet across and 2 feet high", "25 feet", "15 feet", "until fully out"],
 };
 
@@ -343,7 +343,7 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
 // These summer rules are inactive during the current review window.
 // A matching response next summer can restrict burning. An expired copy cannot.
 const summerConditions = {
-  "ut-fayette-residential-burning-season": ["open burning from June 1 through September 30", "town permit", "bare soil", "Red Flag Warning days", "9 a.m.–11 p.m.", "15 feet", "emergency closure"],
+  "ut-fayette-residential-burning-season": ["open burning from June 1 through September 30", "on any Red Flag Warning day", "town permit", "bare soil", "9 a.m.–11 p.m.", "15 feet", "emergency closure can stop all fires"],
   "wa-chelan-summer": ["residential recreational campfires", "charcoal briquettes beginning July 1", "approved pit or device"],
   "wa-okanogan-county-season": ["June 15 through October 15", "start earlier or extend later", "recreational fires", "do not establish an exception"],
   "wa-clallam-summer": ["can start early", "recreational cooking fire", "do not confirm an exemption"],
