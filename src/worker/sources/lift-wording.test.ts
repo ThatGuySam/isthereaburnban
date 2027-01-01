@@ -473,3 +473,24 @@ test.each([
   "Sheriff Torgerson extends his appreciation for complying with the burn ban and keeping Olmsted County safe.",
   "The red flag warning has expired and the Fire Chief has lifted the ban.", "The burn ban is no longer in effect.", "The burn ban is not in effect.",
 ])("limitsLift accepts: %s", (text) => expect(limitsLift(text, NOW, "Olmsted County")).toBe(false));
+
+// Recorded from WTYE. The station misspelled "burn" in the title of its lift.
+const wtye = (id: number, date: string, title: string, body: string) => ({
+  id, date_gmt: date, modified_gmt: date, link: `https://www.wtyefm.com/${date.slice(0, 10).replaceAll("-", "/")}/post/`,
+  title: { rendered: title }, content: { rendered: `<p>${body}</p>` },
+});
+const WTYE_BAN = wtye(257114, "2026-11-20T11:36:59", "Countywide Burn Ban Now in Effect", "(Undated) — Crawford County authorities have issued a countywide burn ban. He says the ban does not include enclosed fires for the cooking such as grills. Rutan says they will alert the public, via social media and here are Classic Hits, WTYE when the ban has been lifted.");
+const WTYE_LIFT = "(Undated) — Crawford County authorities have lifted the burn ban. According to Crawford County Sheriff, Bill Rutan, after consulting with fire chiefs in the county, it has been determined that we have received enough rain to lift the fire ban issued last week. He says authorities want to thank everyone for their cooperation. He also reminds the public to keep the open fires manageable and under constant supervision.";
+
+test("Crawford County reads a lift whose title misspells burn ban", () => {
+  const now = new Date("2027-01-01T12:00:00Z");
+  const lift = (body: string) => wtye(258445, "2026-11-27T12:59:31", "Bun Ban Lifted Following Thanksgiving Rain", body);
+  expect(parseCrawfordCountyOrders([lift(WTYE_LIFT), WTYE_BAN], now)).toEqual([]);
+  // The same title over a limited lift keeps the doubt.
+  expect(parseCrawfordCountyOrders([lift(`${WTYE_LIFT} Brush burning is still prohibited.`), WTYE_BAN], now)).toMatchObject([{ withheld: true }]);
+});
+
+test("Crawford County notices a new ban whose title misspells burn ban", () => {
+  const ban = wtye(260001, "2026-12-30T12:00:00", "Countywide Bun Ban Now in Effect", "Crawford County authorities have issued a countywide burn ban.");
+  expect(() => parseCrawfordCountyOrders([ban], new Date("2027-01-01T12:00:00Z"))).toThrow("unrecognized");
+});

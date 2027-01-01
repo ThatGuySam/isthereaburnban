@@ -24,7 +24,8 @@ const META = {
   stack: "WordPress / REST notices", keepRowLinks: true,
 } as const;
 
-const BAN_TITLE = /\b(?:burn ban|fire ban|(?:outdoor|open) burning ban)\b/i;
+/** The station has posted "Bun Ban Lifted". A misspelled title that is skipped hides a new ban or leaves an old one standing. */
+const BAN_TITLE = /\b(?:b[urn]{2,4} ban|fire ban|(?:outdoor|open) burning ban)\b/i;
 const COUNTY = /\bCrawford County\b/i;
 const AUTHORITY = /\bCrawford County Sheriff(?:['’]s (?:Office|Department)|,?\s+(?:Bill|William) Rutan)\b/i;
 const LIFT_TITLE = /^(?:Authorities Lift Countywide Burn Ban|Countywide Burn Ban (?:Has Been )?Lifted)$/i;
