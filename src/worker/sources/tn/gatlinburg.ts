@@ -1,7 +1,8 @@
 import type { CountyStatus } from "../../../shared/types";
 import { apptegyArticle, apptegyNews } from "../lib/apptegy";
-import { localClock, localDayWindow, parseWeekdayDate, US_ZONES } from "../lib/dates";
+import { localClock, localDayWindow, parseWeekdayDate, shiftDay, US_ZONES } from "../lib/dates";
 import { pacedSourceReader } from "../lib/http";
+import { limitsLift, plainLiftEnding, soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const NEWS = "https://www.gatlinburgtn.gov/news";
@@ -11,14 +12,29 @@ const META = {
   sourceName: "Gatlinburg Fire Department", sourceUrl: NEWS, officialUrl: NEWS,
 } as const;
 
+const DAY_MS = 86_400_000;
+/** Other headlines that say the city stopped burning or permits. */
+const OTHER_HOLD = /\bburn(?:ing)? ban\b|\bburn(?:ing)? permits?\b.*\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b|\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b.*\bburn(?:ing)? permits?\b|\bno (?:\w+ )?burn(?:ing)? permits?\b|\bburn(?:ing)? permits? (?:are )?no longer\b|\bno longer (?:issuing|giving)\b.*\bburn(?:ing)? permits?\b/i;
 const SUSPENSION = /^(?:GFD|Gatlinburg Fire Department) (?:suspends burn permits|(?:is )?not issuing burn permits)\b/i;
-const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|resumes issuing burn permits|resumes burn permits)\b/i;
+const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|resumes (?:issuing )?burn permits)\b(.*)$/i;
+/** A lift in other words. */
+const RESUMES = /\b(?:resum\w+|lifts?|lifted)\b.*\bburn(?:ing)? (?:permits?|bans?)\b/i;
+/** Another agency's permits and bans say nothing about the city's. */
+const OTHER_AGENCY = /^(?:State|Tennessee|Sevier County|Governor|Pigeon Forge|Pittman Center)\b/i;
+/** The city's own lift. Only a plain ending may follow it. A state or regional lift doesn't bring the city's permits back. */
+const lifts = (title: string, now: Date, posted: string) => {
+  const rest = LIFT.exec(title)?.[1];
+  if (rest !== undefined) return plainLiftEnding(rest, now, posted);
+  return /\bGatlinburg\b/i.test(title) && soundsLikeLift(title, now, "(?:City of )?Gatlinburg", posted);
+};
+/** Skipped, so the city's own latest notice still decides. */
+const STATE_LIFT = /^(?:State|Tennessee|Sevier County) (?:lifts|ends|rescinds) (?:the )?(?:regional |statewide |state )?burn ban$/i;
 const END_DAY = /\bthrough (?:at least )?((?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),? [A-Za-z]+ \d{1,2})(?:, (\d{4}))?\b/i;
 
 export async function latestGatlinburgNotice(input: Response | string, now: Date) {
   const today = localClock(now, ZONE).date;
   return (await apptegyNews(input))
-    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || LIFT.test(title)))
+    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title, now, date) || ((OTHER_HOLD.test(title) || (RESUMES.test(title) && !OTHER_AGENCY.test(title)) || soundsLikeBan(title)) && !STATE_LIFT.test(title))))
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
@@ -31,26 +47,33 @@ export async function parseGatlinburgPermitNotice(
   if (article.date !== notice.date || article.title !== notice.title || article.author !== "City of Gatlinburg") {
     throw new Error("Gatlinburg: the article differs from the published notice");
   }
-  if (!SUSPENSION.test(article.title)) return [];
+  if (lifts(article.title, now, article.date) && !article.paragraphs.some((text) => limitsLift(text, now, "(?:City of )?Gatlinburg", article.date))) return [];
+  const checked = now.toISOString();
+  const { validFrom } = localDayWindow(article.date, ZONE);
+  if (validFrom > checked) return [];
+  const place = {
+    fips: "47155", county: "Sevier County", state: META.state, scope: META.scope, scopeNote: "City of Gatlinburg burn permit program",
+    sourceId: META.id, sourceName: META.sourceName, sourceUrl: NEWS, officialUrl: new URL(notice.path, NEWS).href, sourceUpdated: article.date,
+  };
   const summary = article.paragraphs[0];
-  if (!/\bburn permits will not be issued by the Gatlinburg Fire Department\b/i.test(summary)) return [];
   const end = END_DAY.exec(summary);
-  if (!end) return [];
+  // A hold in other words, or with no last day, runs until the city says otherwise.
+  if (!SUSPENSION.test(article.title) || !end || !/\bburn permits will not be issued by the Gatlinburg Fire Department\b/i.test(summary)) {
+    return untilDoubtful(withheld(place, now), validFrom, now, DAY_MS, 60 * DAY_MS);
+  }
   // Cross the year boundary only when a January deadline follows December publication.
   const year = Number(notice.date.slice(0, 4)) + Number(notice.date.slice(5, 7) === "12" && /\bJanuary\b/i.test(end[1]));
   const expires = parseWeekdayDate(end[2] ? `${end[1]}, ${end[2]}` : end[1], year);
   if (!expires || expires < notice.date) throw new Error("Gatlinburg: invalid deadline in permit notice");
-  const checked = now.toISOString();
-  const { validFrom } = localDayWindow(article.date, ZONE);
   const { validUntil } = localDayWindow(expires, ZONE);
-  if (validUntil <= checked || validFrom > checked) return [];
+  // "Through at least Sunday" is no end. It stays unconfirmed for a month unless the city lifts it.
+  const open = /\bthrough at least\b/i.test(end[0])
+    ? { ...withheld(place, now), validFrom: validUntil, validUntil: new Date(Date.parse(validUntil) + 30 * DAY_MS).toISOString() } : undefined;
   return [{
-    fips: "47155", county: "Sevier County", state: META.state, status: "restricted", scope: META.scope,
-    label: "Gatlinburg temporarily suspends burn permits", scopeNote: "City of Gatlinburg burn permit program",
+    ...place, status: "restricted" as const, label: "Gatlinburg temporarily suspends burn permits",
     note: "The fire department paused burn permits due to fire danger. The displayed end is the last day explicitly covered by the notice. Check with the fire department for extensions.",
-    checked, sourceUpdated: article.date, since: article.date, expires, validFrom, validUntil,
-    sourceId: META.id, sourceName: META.sourceName, sourceUrl: NEWS, officialUrl: new URL(notice.path, NEWS).href,
-  }];
+    checked, since: article.date, expires, validFrom, validUntil,
+  }, ...(open ? [open] : [])].filter((row) => row.validUntil > checked);
 }
 
 export const tnGatlinburgPermitNotices: ActiveSource = {
@@ -61,7 +84,8 @@ export const tnGatlinburgPermitNotices: ActiveSource = {
     const newsroom = await read(NEWS);
     if (newsroom.notModified) throw new Error("Unexpected Gatlinburg news index 304");
     const notice = await latestGatlinburgNotice(newsroom.response, now);
-    if (!notice || LIFT.test(notice.title)) return { rows: [] };
+    // A lift can name what stays closed, so its text is read for as long as a hold would stay in doubt.
+    if (!notice || (lifts(notice.title, now, notice.date) && notice.date < shiftDay(localClock(now, ZONE).date, -60))) return { rows: [] };
     const article = await read(new URL(notice.path, NEWS).href);
     if (article.notModified) throw new Error("Unexpected Gatlinburg news article 304");
     return { rows: await parseGatlinburgPermitNotice(article.response, notice, now) };

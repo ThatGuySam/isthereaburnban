@@ -2422,3 +2422,21 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
 - **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.
 - **Crawl delay.** The site's robots.txt asks for 10 seconds between requests. Each reader waits 10 seconds before its one request and doesn't retry right away. The queue runs one message at a time, so the two reads can't overlap.
+
+## 2027-01-01 Hawaiʻi: a no-burn notice for all of Maui County
+
+- **What happened (`hi-cab-no-burn-periods`).** On December 31 the Clean Air Branch added "MAUI COUNTY" and "North and South Kohala, North and South Hilo, Hamakua, and Puna Districts" to its no-burn notice. The reader knew neither heading, so it rejected the whole notice. The Hawaiʻi and Maui county pages then showed only the year-round state rule.
+- **Now.** Both headings are read, each with its own end time. Maui County means the whole county, including Molokaʻi and Lānaʻi. Any heading we can't place still fails the whole notice.
+
+## 2027-01-01 New Year changes on four publishers
+
+- **El Dorado County, CA (`ca-el-dorado-burn-day`).** The January 1 table put an emoji after the date, and the reader rejected the date. It now ignores emoji there. Any other extra text still fails.
+- **Hamilton County, TN (`tn-hamilton-apcb-daily`).** One bulletin covered January 1 to 3. The reader now accepts a range of up to five days and reports only the current day. The hours and the permit requirement must still be there.
+- **Montana county permits (`mt-permit-*`).** Deer Lodge, Lincoln, Ravalli and Silver Bow now sell 2027 permits, and the menu keeps activation unavailable until the season begins on March 1, or April 1 in Lincoln. The reader now reports the season as closed until that day. Lincoln's permits cover only the Libby area, so its closure doesn't count for the whole county.
+- **Mower County, MN (`mn-mower-local-rule`).** The county rebuilt the page section and its ID changed. The permit wording is identical, with the same digest. The reader now finds the section by its opening words. The review date is unchanged.
+
+## 2027-01-01 Siskiyou County: a pop-up box broke the narrowed rule check
+
+The December 31 release moved this check from one paragraph to the "City Residential Burning Information" section inside `div.fr-view`. The live page has two: the rule text and an empty CivicPlus pop-up box (`#SplashMessage`). The saved excerpt had only the first, so tests passed and every live read failed. The county kept its last good "restricted" answer.
+
+The selector is now `.widget.editor div.fr-view`. On the page read from Tiki on January 1 it gives the digest already reviewed, so the rule, label, note and digest are unchanged. The saved page now includes the pop-up box. On CivicPlus pages, don't pin a bare `.fr-view`.

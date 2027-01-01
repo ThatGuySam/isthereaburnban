@@ -34,3 +34,9 @@ test("Siskiyou checks both city lists and rejects unreadable or ambiguous rules"
     "<p>Checking your browser</p>", "",
   ]) await expect(parse(new Response(html), now)).rejects.toThrow();
 });
+
+test("Siskiyou reads the rule beside the site's pop-up box", async () => {
+  // The live page has a second .fr-view in its pop-up, which a bare selector also matched.
+  expect(page.match(/class="[^"]*\bfr-view\b/g)).toHaveLength(2);
+  expect(await parse(new Response(page), now)).not.toHaveLength(0);
+});

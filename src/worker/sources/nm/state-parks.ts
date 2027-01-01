@@ -3,6 +3,7 @@ import { COUNTY_BY_FIPS } from "../../counties";
 import { atLocalTime, localClock, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { limitsLift, soundsLikeBan, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const BASE = "https://wwwapps.emnrd.nm.gov/SPD/ParksReportingPublicDisplay";
@@ -40,7 +41,9 @@ const PARK = "#mainContentContainer main td.bold";
 const NOTICE = '#mainContentContainer main td[style="text-align:left;"]';
 const DETAIL = /^\/SPD\/ParksReportingPublicDisplay\/WebDisplay\/Detail\/(\d+)$/;
 const STAGE = /^Stage\s+(\w+)\s+Fire Restrictions?\b/i;
-const LIFT = /^(?:No fire restrictions\b|(?:All )?fire restrictions (?:have been )?(?:lifted|rescinded)\b)/i;
+const LIFT = /^(?:No fire restrictions\b(?! (?:(?:have|has|were|are) )?(?:been )?(?:lifted|rescinded|removed))|(?:All )?fire restrictions (?:have been )?(?:lifted|rescinded)\b)/i;
+/** "No fire restrictions have been lifted" keeps them all. */
+const NOT_LIFTED = /^No fire restrictions (?:(?:have|has|were|are) )?(?:been )?(?:lifted|rescinded|removed)\b/i;
 
 export async function parseNmStateParks(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const [heading, ...entries] = await extractHtmlGrid(input, {
@@ -76,7 +79,7 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
   for (const [id, { name, notices }] of groups) {
     const mapping = PARKS[id];
     if (!mapping || mapping[0] !== name) continue;
-    const active = notices.filter(({ body }) => STAGE.test(body) || LIFT.test(body)).flatMap(({ body, posting }) => {
+    const dated = notices.filter(({ body }) => NOT_LIFTED.test(body) || STAGE.test(body) || LIFT.test(body) || soundsLikeBan(body)).flatMap(({ body, posting }) => {
       const dates = /^Posting Dates: (\d{1,2}\/\d{1,2}\/\d{4}) - (ongoing|\d{1,2}\/\d{1,2}\/\d{4})$/i.exec(posting);
       const start = dates && parseUsDate(dates[1]);
       const end = dates?.[2].toLowerCase() === "ongoing" ? null : parseUsDate(dates?.[2] ?? "");
@@ -86,11 +89,21 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
       if (today < start || (end && today > end)) return [];
       return [{ body, end, stage: STAGE.exec(body)?.[1].toUpperCase() }];
     });
+    // A park's standing rules can sit beside its stage notice. Other ban wording matters only when no notice names a stage.
+    const notice = ({ body, stage }: (typeof dated)[number]) => stage || LIFT.test(body);
+    const active = dated.some(({ stage }) => stage) ? dated.filter(notice) : dated.filter((entry) => notice(entry) || NOT_LIFTED.test(entry.body) || soundsLikeBan(entry.body));
     // Multiple contemporaneous notices can disagree about grills and portable fire pits.
-    if (active.length !== 1) continue;
+    if (!active.length) continue;
     const [{ body, end, stage }] = active;
-    if ((stage !== "I" && stage !== "II") || !/\bcampfire\b/i.test(body) ||
-        !/\b(?:prohibited|may not|except within|no ground or pit fires are allowed)\b/i.test(body)) continue;
+    if (active.length === 1 && !stage && LIFT.test(body) && !limitsLift(body, now)) continue;
+    if (active.length !== 1 || (stage !== "I" && stage !== "II") || !/\bcampfire\b/i.test(body) ||
+        !/\b(?:prohibited|may not|except within|no ground or pit fires are allowed)\b/i.test(body)) {
+      for (const fips of mapping.slice(1)) rows.push(withheld({
+        ...META, fips, county: COUNTY_BY_FIPS.get(fips)!.name, sourceId: META.id, sourceUrl: URL,
+        scopeNote: `${name} State Park, campfires and solid-fuel devices`, officialUrl: `${BASE}/WebDisplay/Detail/${id}`,
+      }, now));
+      continue;
+    }
     for (const fips of mapping.slice(1)) {
       const county = COUNTY_BY_FIPS.get(fips);
       if (!county || county.state !== META.state) throw new Error(`Invalid New Mexico park county: ${fips}`);

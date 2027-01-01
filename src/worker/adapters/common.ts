@@ -80,10 +80,15 @@ export function toStatuses(meta: Meta, rows: Row[], checked: string, full = fals
     const c = r.county;
     if (!c || c.state !== meta.state) {
       if (full) throw new Error(`${meta.state}: unrecognized county in full edition`);
+      // A ban we can't place must not vanish.
+      if (!c && r.status === "ban") throw new Error(`${meta.state}: burn ban for an unrecognized county`);
       continue;
     }
     if (seen.has(c.fips)) {
       if (full) throw new Error(`${meta.state}: duplicate county ${c.name}`);
+      if (r.status === "ban" && out.find(({ fips }) => fips === c.fips)?.status !== "ban") {
+        throw new Error(`${meta.state}: conflicting rows for ${c.name}`);
+      }
       continue;
     }
     seen.add(c.fips);

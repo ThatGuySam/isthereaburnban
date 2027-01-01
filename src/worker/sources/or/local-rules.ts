@@ -54,7 +54,7 @@ const rules: LocalRule[] = [
     review: html("main article#poc .body > div", "ec086bfc9969389c05a0a70b355b5eeb3cf227b589fc0002f20fda6b22bff171", "BURN REGULATIONS"),
     scopeNote: "Boardman Fire Rescue District in Morrow County",
     label: "Open burning requires a Boardman Fire permit",
-    note: "The district requires a burn permit when open burning is allowed and directs permit holders to call Morrow County Dispatch before lighting. The district normally closes burning June 15–October 1.",
+    note: "The district closes burning every year from June 15 through October 1. The rest of the year, get a burn permit from the district, then call Morrow County Dispatch at 541-676-5317 before you light. Check for other closures first.",
   },
   {
     id: "columbia-river-fire-permits", fips: "41009", name: "Columbia River Fire & Rescue", stack: "Wix",
@@ -79,7 +79,7 @@ const rules: LocalRule[] = [
     review: code("49961698", "974d5f84cb4ef35a3d0605fdb67aafa3b63dcfeaa81ecaf818785c37ee441cb8"),
     scopeNote: "Outdoor burns governed by Crook County Code Chapter 8.12",
     label: "Crook County requires the outdoor-burning permit on site",
-    note: "The county defines the permit as a copy of the Crook County Fire & Rescue Outdoor Burning Regulations. Keep it at the burn and check the district’s daily status before lighting.",
+    note: "Before any outdoor burning, get and read the permit. Keep a copy at the burn site or with you until the fire is completely out. Check for current restrictions before lighting.",
   },
   {
     id: "grants-pass-burn-windows", fips: "41033", name: "Grants Pass Fire Rescue", stack: "CivicPlus",
@@ -123,7 +123,7 @@ const rules: LocalRule[] = [
     fixture: "klamath-ordinance-6307.pdf.gz",
     scopeNote: "Klamath Falls-area Air Quality Zone",
     label: "Yard-debris burning limited to county burn windows or an approved variance",
-    note: "Klamath County Ordinance 6307 limits outdoor yard-debris burning in the air quality zone to designated periods or an approved variance. Public Health issues daily decisions during burn windows. Call 541-882-2876.",
+    note: "Inside the Klamath Falls-area Air Quality Zone, open burning is banned except in a declared burn window or with an approved county variance. Windows cover only residential yard debris. Public Health decides each day, so check that day’s notice and local fire department rules before lighting. Light no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. An adult must stay, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires can’t burn waste and need a fireproof container above the ground, at most 2 feet across and 2 feet high. Call 541-882-2876.",
   },
   {
     id: "mid-columbia-burn-permits", fips: "41065", name: "Mid-Columbia Fire & Rescue", stack: "Streamline",
@@ -131,7 +131,7 @@ const rules: LocalRule[] = [
     review: html("main h4", "e5d56addea5456f07c31454c08bd624ecfe3395d4aeb9c7ae755a3faf66fa65e", "A Burn Permit is required to burn anywhere"),
     scopeNote: "Mid-Columbia Fire & Rescue district in Wasco County, including The Dalles",
     label: "Residential burning requires a Mid-Columbia Fire permit",
-    note: "The district requires a permit for covered residential burning. The Dalles has its own spring and fall yard-debris windows. Check the district for current closures.",
+    note: "The district requires a permit to burn anywhere inside its boundaries, both inside The Dalles and outside the city. Ask the district before lighting any fire, including a recreational one, and check for current closures.",
   },
   {
     id: "north-bend-burn-permit", fips: "41011", name: "North Bend Fire & Rescue", stack: "CivicPlus",
@@ -147,7 +147,7 @@ const rules: LocalRule[] = [
     review: html("#wsite-content .paragraph", "bf6db1540eb9f5b88bc7e1b3ccf8bcdf8aa03803ac8c05b0f40c9adee192bf2b", "Residential burn barrels and open burning within City limits"),
     scopeNote: "Ontario city limits",
     label: "Ontario requires residential open-burning and burn-barrel permits",
-    note: "Ontario Fire & Rescue issues permits for residential open burning and burn barrels. The city website lists separate rural and commercial requirements.",
+    note: "Ontario Fire & Rescue must inspect the site before it issues a permit for open burning or a residential burn barrel. Call 541-881-3216 on weekdays during business hours. An open-burn permit lasts seven days. A burn barrel permit lasts a year. Keep fires and barrels at least 20 feet from buildings, fences, trees and property lines. Clear burnable material for at least 10 feet.",
     zone: US_ZONES.Mountain,
   },
   {
@@ -164,7 +164,7 @@ const rules: LocalRule[] = [
     review: code("43087794", "40b6ed80074cf8f8ece3b280bee9db198679ca01287b872a854ab80e6af29aa2"),
     scopeNote: "Roseburg city limits",
     label: "Roseburg restricts outdoor burning year-round",
-    note: "Roseburg requires a permit for residential yard waste fires, normally limited to April 15–May 15 and October 1–31. The fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Check separate cooking and approved appliance exceptions.",
+    note: "No outdoor fire without a permit unless the code exempts it. Burn barrels and burning garbage or household waste are prohibited. Yard waste permits are normally limited to April 15–May 15 and October 1–31, and the fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Cooking fires need no permit at an occupied home with the owner’s permission, the owner or a tenant with a written lease present, an adult attending and a connected hose. Keep them 25 feet from structures and fences, at most 3 feet across and 2 feet high.",
   },
   {
     id: "union-burning-permit", fips: "41061", name: "Union County Smoke Management", stack: "WordPress / Elementor",
@@ -173,7 +173,7 @@ const rules: LocalRule[] = [
     review: html("p", "53af2ef6bdfa951e42dfc9a7f13412143917aab5897882604d1c4ac628eb4eee", "A: Yes, as stated in 2024-02 Union County Burn Ordinance"),
     scopeNote: "Open burning outside incorporated city limits under Union County Ordinance 2024-02",
     label: "Union County requires same-day open-burning permits",
-    note: "Permits and daily conditions apply to covered open burning outside city limits. Visit the county Smoke Line online or call 541-963-4040. Burn barrels and certain recreational fires are exempt from the permit requirement.",
+    note: "A county permit is required for all open burning outside city limits, including piles, fields and ditches. Check daily conditions on the county Smoke Line online or at 541-963-4040. Burn barrels, recreational fires, charcoal barbecues and outdoor fireplaces need no permit, but must still follow the county’s safety restrictions.",
   },
   {
     id: "wallowa-burn-barrels", fips: "41063", name: "City of Wallowa", stack: "Weebly / ordinance PDF",
@@ -192,7 +192,7 @@ const rules: LocalRule[] = [
     review: code("43629294", "d1e15a202b8c8d847fb994d7a2892779901c9e0d78ca4f49a55bcfe550c2a494"),
     scopeNote: "Yachats city limits",
     label: "Yachats prohibits ordinary yard-debris burning",
-    note: "The city code prohibits covered outdoor burning and lists limited exceptions. The rural fire district has different rules outside the city.",
+    note: "The city bans agricultural, commercial, construction, demolition, domestic and industrial outdoor burning. Ceremonial and cooking fires must burn only wood or store-bought fireplace or barbecue fuel, in a fireplace, chiminea or similar device permitted by the rural fire district, never a burn barrel. Barbecue grills are allowed. Most other exceptions need the fire district’s permission. Check with the district about rules outside the city.",
   },
 ];
 

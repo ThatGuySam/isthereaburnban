@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { extractHtml, parseHtml } from "../lib/html";
+import { reach } from "../../city-reach";
 import { mergeSources } from "../merge";
 import { hiCabNoBurnPeriods, parseHiNoBurnPeriods } from "./no-burn-periods";
 import { hiCabOpenBurning, parseHiOpenBurning } from "./open-burning";
@@ -66,6 +67,41 @@ test("Hawaiʻi bulletin keeps each area's own period, with a start time and a gr
   ]) {
     expect(december).toContain(old);
     expect(() => at("2026-12-29T00:27:31Z", december.replace(old, replacement))).toThrow(error);
+  }
+});
+
+test("Hawaiʻi bulletin covers all of Maui County and the grouped Hawaiʻi Island districts, each with its own end", () => {
+  const january = readFileSync(new URL("./fixtures/cab-no-burn-2027-01-01.html", import.meta.url), "utf8");
+  const at = (time, html = january) => parseHiNoBurnPeriods(parseHtml(html), new Date(time));
+  const area = ({ fips, scopeNote, validUntil }) => [fips, scopeNote.split(",")[0], validUntil];
+  const noon = "2027-01-01T22:00:00.000Z";
+  const kona = "2027-01-04T22:00:00.000Z";
+  const later = [["15001", "North Kona District", kona], ["15001", "South Kona District", kona], ["15001", "Kaʻū District", undefined]];
+  const rows = at("2027-01-01T21:59:00Z");
+  expect(rows.map(area)).toEqual([
+    ["15009", "Maui County", noon],
+    ...["North Kohala", "South Kohala", "North Hilo", "South Hilo", "Hāmākua", "Puna"].map((name) => ["15001", `${name} District`, noon]),
+    ...later,
+  ]);
+  expect(rows.every(({ status, scope }) => status === "ban" && scope === "part")).toBe(true);
+  expect(rows[0]).toMatchObject({ county: "Maui County", since: "2026-12-31", validFrom: "2026-12-31T19:00:00.000Z", expires: "2027-01-01" });
+  expect(at(noon).map(area)).toEqual(later);
+  expect(at(kona).map(area)).toEqual(later.slice(2));
+
+  // Molokaʻi and Lānaʻi are in Maui County, so their towns get the notice too. Kalawao is its own county and the notice doesn't name it.
+  for (const name of ["Kaunakakai", "Lanai City", "Kahului"]) expect(reach(rows[0], { id: "", name })).toBe("unclear");
+  expect(rows.some(({ fips }) => fips === "15005")).toBe(false);
+
+  // One heading we can't place still fails the whole notice, so no area is dropped.
+  for (const [old, replacement, error] of [
+    ["MAUI COUNTY", "MAUI ISLAND", "unrecognized notice area"],
+    ["MAUI COUNTY", "MAUI COUNTY, except Molokai", "unrecognized notice area"],
+    ["MAUI COUNTY", "KAUAI COUNTY", "unrecognized notice area"],
+    ["Hamakua, and Puna", "Hamakua, and Waimea", "unmapped district"],
+    ["HAWAII ISLAND &#8211; Kau District", "MAUI COUNTY", "duplicate notice"],
+  ]) {
+    expect(january).toContain(old);
+    expect(() => at("2027-01-01T16:25:00Z", january.replace(old, replacement))).toThrow(error);
   }
 });
 

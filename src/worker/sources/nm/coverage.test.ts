@@ -20,7 +20,10 @@ const parseState = (buffer = stateCode) => parseNmOpenBurning(bytes(buffer), "st
 const parseBernalillo = (buffer = bernalilloCode) => parseNmOpenBurning(bytes(buffer), "bernalillo", captured);
 
 test("the State Parks active listing yields park-only orders across 12 counties", async () => {
-  const rows = await parseNmStateParks(parks, captured);
+  const all = await parseNmStateParks(parks, captured);
+  const rows = all.filter(({ withheld }) => !withheld);
+  // Santa Rosa Lake posts a Stage I and a Stage II notice at the same time.
+  expect(all.filter(({ withheld }) => withheld)).toMatchObject([{ fips: "35019", scopeNote: expect.stringMatching(/^Santa Rosa Lake/) }]);
   expect(rows).toHaveLength(17);
   expect(new Set(rows.map(({ fips }) => fips)).size).toBe(12);
   expect(rows.every(({ scope }) => scope === "part")).toBe(true);
@@ -31,7 +34,7 @@ test("the State Parks active listing yields park-only orders across 12 counties"
     fips: "35013", status: "ban", expires: "2027-01-31", validUntil: "2027-02-01T07:00:00.000Z",
     officialUrl: expect.stringMatching(/\/WebDisplay\/Detail\/38$/),
   }));
-  expect(rows.some(({ scopeNote }) => /Bluewater|Santa Rosa|Rio Grande Nature/.test(scopeNote))).toBe(false);
+  expect(rows.some(({ scopeNote }) => /Bluewater|Rio Grande Nature/.test(scopeNote))).toBe(false);
 });
 
 test("park notices obey local posting dates and withhold a changed stage or geography", async () => {
@@ -39,9 +42,15 @@ test("park notices obey local posting dates and withhold a changed stage or geog
   expect(future.some(({ scopeNote }) => scopeNote.startsWith("Coyote Creek"))).toBe(false);
   const expired = await parseNmStateParks(parks, new Date("2027-02-01T07:00:00Z"));
   expect(expired.some(({ fips }) => fips === "35013")).toBe(false);
+  for (const standing of ["Fires are not permitted outside of designated fire rings.", "Open fires are prohibited when wind exceeds 20 mph."]) {
+    // The park's Stage II notice, with one of its standing rules listed beside it.
+    const ruled = parks.replace(/(Stage II Fire restrictions[\s\S]*?<\/tr>)/i, (row) => row + row.replace(/Stage II Fire restrictions[^<]*/i, standing));
+    expect(ruled).not.toBe(parks);
+    expect((await parseNmStateParks(ruled, captured)).map(({ status }) => status)).toEqual((await parseNmStateParks(parks, captured)).map(({ status }) => status));
+  }
   const newStage = parks.replaceAll("Stage I Fire Restrictions:", "Stage III Fire Restrictions:");
   const changedPark = parks.replace(/>Navajo Lake\s*</, ">A different park<");
-  expect((await parseNmStateParks(newStage, captured)).some(({ scopeNote }) => scopeNote.startsWith("Navajo Lake"))).toBe(false);
+  expect((await parseNmStateParks(newStage, captured)).filter(({ scopeNote }) => scopeNote.startsWith("Navajo Lake")).map(({ withheld }) => withheld)).toEqual([true, true]);
   expect((await parseNmStateParks(changedPark, captured)).some(({ scopeNote }) => scopeNote.startsWith("Navajo Lake"))).toBe(false);
   await expect(parseNmStateParks(parks.replace("State Park Restrictions", "An error occurred"), captured))
     .rejects.toThrow("active park restrictions listing");

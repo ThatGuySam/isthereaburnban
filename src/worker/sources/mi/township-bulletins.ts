@@ -3,6 +3,7 @@ import { COUNTY_BY_FIPS } from "../../counties";
 import { localClock, parseUsDate, US_ZONES } from "../lib/dates";
 import { elementorPageBlocks } from "../lib/elementor";
 import { fetchSource } from "../lib/http";
+import { BURN_NOTICE, liftsInText, limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -10,7 +11,7 @@ const STALE_MS = 4 * 3_600_000;
 const LIFTED = /^(?:(?:the )?(?:open )?burn ban (?:has been )?lifted|no burn ban (?:is )?in effect)[.!]?(?:\s|$)/i;
 
 function spencerNotice(blocks: readonly string[]) {
-  const [notice, ...extra] = blocks.filter((text) => /^(?:(?:the )?(?:open )?burn ban |no burn ban )/i.test(text));
+  const [notice, ...extra] = blocks.filter((text) => BURN_NOTICE.test(text) || /\bno burn permits will be issued\b/i.test(text) || soundsLikeBan(text));
   if (extra.length) throw new Error("Spencer Township: overlapping burn notices");
   return notice;
 }
@@ -67,7 +68,8 @@ export const miTownshipBulletins = townships.map((bulletin) => {
     const start = blocks.indexOf(heading);
     if (start < 0 || start !== blocks.lastIndexOf(heading)) throw new Error(`${id}: missing or duplicate permit heading`);
     const notice = readNotice(blocks.slice(start + 1));
-    if (notice === undefined || LIFTED.test(notice)) return [];
+    if (notice === undefined && blocks.slice(start + 1).some(soundsLikeBan)) throw new Error(`${id}: unrecognized burn notice`);
+    if (notice === undefined || ((LIFTED.test(notice) || liftsInText(notice, now, township)) && !limitsLift(notice, now, "Spencer(?: Township)?"))) return [];
     const date = effectiveDate.exec(notice)?.[1];
     const since = date && parseUsDate(date);
     if (!since || since > localClock(now, ZONE).date) throw new Error(`${id}: invalid or future burn notice`);

@@ -159,8 +159,10 @@ export function latestCivicPlusNewsFlashNotice(xml: string, options: {
   channelTitle: string;
   now: Date;
   matches: (title: string) => boolean;
+  /** Notices already read, by link. */
+  skip?: ReadonlySet<string>;
 }) {
-  const { origin, channelTitle, now, matches } = options;
+  const { origin, channelTitle, now, matches, skip } = options;
   const channel = /<channel>\s*<title>([^<]+)<\/title>/.exec(xml)?.[1];
   if (channel !== channelTitle || !/<\/channel>\s*<\/rss>\s*$/.test(xml)) {
     throw new Error("Missing or changed CivicPlus News Flash feed");
@@ -174,7 +176,7 @@ export function latestCivicPlusNewsFlashNotice(xml: string, options: {
       throw new Error("Invalid CivicPlus News Flash notice date or link");
     }
     return { ...entry, published: entry.published };
-  }).sort((left, right) => right.published.localeCompare(left.published));
+  }).filter(({ url }) => !skip?.has(url)).sort((left, right) => right.published.localeCompare(left.published));
   const [latest, next] = notices;
   if (latest && latest.published === next?.published) throw new Error("Ambiguous latest CivicPlus News Flash notice");
   return latest;

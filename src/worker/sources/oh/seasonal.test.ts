@@ -6,6 +6,7 @@ import { countiesInState } from "../../counties";
 import { parseHtml } from "../lib/html";
 import { mergeSources } from "../merge";
 import { ohSeasonal, parseOhioSeasonal } from "./seasonal";
+import { running } from "../lib/running";
 
 const fixture = readFileSync(new URL("./fixtures/section-1503.18-2026-11-24.html", import.meta.url), "utf8");
 const captured = new Date("2026-11-24T05:45:33Z");
@@ -43,7 +44,7 @@ test("Ohio uses Eastern daylight time when applicable and omits inactive dates a
     expect(row).toMatchObject({ validFrom: "2026-05-31T10:00:00.000Z", validUntil: "2026-05-31T22:00:00.000Z" });
   }
   for (const time of ["2026-06-01T04:00:00Z", "2026-09-30T12:00:00Z", "2026-11-24T23:00:00Z", "2026-12-01T05:00:00Z"]) {
-    expect(await parse(new Date(time))).toEqual([]);
+    expect(running(await parse(new Date(time)), time)).toEqual([]);
   }
 });
 

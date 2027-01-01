@@ -52,8 +52,12 @@ export const azNavajoNationStage = scopedStatusBulletin({
     if (!latest) throw new Error("No Navajo Nation fire order on the current index page");
     if (latest.href !== order || latest.date !== "2026-07-24" ||
       !/Lifting Stage 2 Fire Restrictions$/.test(latest.title) || !/Stage 1 restrictions remain in effect\./.test(latest.summary)) {
-      // A later order may replace the reviewed Stage 1 terms. Withdraw this report until it is reviewed.
-      return [];
+      // A later order may replace the reviewed Stage 1 terms. The restrictions are unconfirmed until it is reviewed.
+      return counties.map((county) => ({
+        county, status: "unknown" as const, label: "Navajo Nation fire restrictions unconfirmed",
+        scopeNote: `Navajo Nation lands in ${county} County`, officialUrl: latest.href, sourceUpdated: latest.date,
+        note: "The Navajo Nation published a newer fire order than the one we reviewed. Read the order or ask Navajo Forestry before burning on Navajo Nation lands.",
+      }));
     }
     return counties.map((county) => ({
       county, status: "restricted" as const, label: "Stage 1 fire restrictions",

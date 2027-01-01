@@ -123,9 +123,33 @@ export function clearsOnlyOutside(report: Pick<CountyStatus, "status" | "scope">
   return state === "MS" && report.status === "none" && report.scope !== "state" && report.scope !== "part";
 }
 
+function sourcesByPlace(entries: [string, string[]][]): ReadonlyMap<string, ReadonlySet<string>> {
+  const sources = new Map<string, Set<string>>();
+  for (const [source, places] of entries) for (const id of places) {
+    const known = sources.get(id);
+    if (known) known.add(source);
+    else sources.set(id, new Set([source]));
+  }
+  return sources;
+}
+const LINKED = sourcesByPlace(Object.entries(ORDER_PLACES).map(([source, scopes]) => [source, Object.values(scopes).flatMap(placesIn)]));
+const COVERING = sourcesByPlace(Object.entries(ORDER_COVERAGE).map(([source, scopes]) =>
+  [source, Object.values(scopes).flatMap(({ covers = [], maybe = [] }) => [...covers, ...maybe])]));
+const NO_SOURCES: ReadonlySet<string> = new Set();
+
+/** Every source with a rule a review linked to the city, whether or not a snapshot has heard from it. */
+export const linkedSources = (id: string) => LINKED.get(id) ?? NO_SOURCES;
+/** Every source with a reviewed area that takes in the city, in full or in part. */
+export const coveringSources = (id: string) => COVERING.get(id) ?? NO_SOURCES;
+
 /** Whether a review linked one of this source's rules to the city. */
 export function isLinkedTo(sourceId: string, id: string): boolean {
-  return Object.values(ORDER_PLACES[sourceId] ?? {}).some((link) => placesIn(link).includes(id));
+  return linkedSources(id).has(sourceId);
+}
+
+/** Whether a review tied this exact rule to any city. */
+export function isReviewed(sourceId: string, scope: string): boolean {
+  return Boolean(ORDER_PLACES[sourceId]?.[scope] ?? ORDER_COVERAGE[sourceId]?.[scope]);
 }
 
 /** True when the source only publishes rules we have linked to other places. */

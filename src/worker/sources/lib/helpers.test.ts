@@ -1,4 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
+import { soundsLikeBan, soundsLikeLift } from "./withheld";
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { syncfusionGridRows, webFormsPost } from "./aspnet";
@@ -14,6 +15,7 @@ import { manualPdf } from "./pdf";
 import { parseSharePointItems, parseSharePointPage, sharePointListItems, sharePointListUrl, sharePointRows } from "./sharepoint";
 import { ninjaTablesUrl, parseNinjaRows, parseWpItems, parseWpPage, parseWpPageBlocks, parseWpPagesBlocks, wpRestEndpoint, wpRestUrl } from "./wordpress";
 import { checkLink, htmlLinks } from "../../../../scripts/check-links";
+import { running } from "./running";
 
 const data = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const text = (name) => data(name).toString();
@@ -764,7 +766,11 @@ test("Calendar restrictions respect local windows, covered counties, and narrow 
 
 test("Calendar day windows follow local midnight across DST and split overnight hours", () => {
   const rule = CALENDAR_RULES.NY;
-  expect(calendarDayWindows(rule, date("2026-03-16T03:59Z"))).toEqual([]);
+  expect(calendarDayWindows(rule, date("2026-03-14T03:59Z"))).toEqual([]);
+    // An opening is published two days ahead, longer than a good check counts for.
+    expect(calendarDayWindows(rule, date("2026-03-14T04:00Z"))).toEqual([
+      { validFrom: "2026-03-16T04:00:00.000Z", validUntil: "2026-03-17T04:00:00.000Z" },
+    ]);
   expect(calendarDayWindows(rule, date("2026-03-16T04:00Z"))).toEqual([
     { validFrom: "2026-03-16T04:00:00.000Z", validUntil: "2026-03-17T04:00:00.000Z" },
   ]);
@@ -802,4 +808,44 @@ test("offSeasonSince gives the latest local season start between seasons and nul
   expect(offSeasonSince(AK, new Date("2026-09-01T07:59:59Z"))).toBeNull();
   expect(offSeasonSince(AK_WINTER, new Date("2026-06-01T12:00:00Z"))).toBe("2025-11-01T08:00:00.000Z");
   expect(offSeasonSince({ ...AK, seasons: undefined }, new Date("2026-12-15T05:00:00Z"))).toBeNull();
+});
+
+test.each([
+  "Burning is prohibited until the ban is lifted", "Burn ban remains in effect until further notice or until rescinded", "No burning unless cancelled by the chief",
+  "Burn ban in effect. All burn permits are revoked.", "A burn ban remains in effect. We will post here when it is lifted.",
+  "Burn ban extended. Last week's order has expired and is replaced.", "Burn ban is now in effect. Not in compliance? Call us.",
+  "Burn permits are revoked and outdoor burning is prohibited", "No burn permits today", "Burn permits will not be issued", "Burn Ban", "Burn ban status: active",
+  "No open burning at any time until further notice", "All burning prohibited within Bowman County effective immediately", "No burning outside until further notice",
+  "Fires are prohibited at all parks until further notice", "All fires are prohibited at all campsites due to extreme drought.", "Burn ban ordinance enacted effective immediately",
+  "Burn ban has not been lifted", "Campfires are prohibited at all times until further notice.", "Burn ban reinstated after being lifted", "New burn ban issued after previous ban lifted", "Burn ban remains in effect, campfires no longer allowed",
+])("soundsLikeBan hears a ban in: %s", (text) => {
+  expect([soundsLikeBan(text), soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")]).toEqual([true, false]);
+});
+
+test.each([
+  "Open burning is prohibited before 4 p.m. from February 15 through April 30", "Burning is not allowed after dark", "Open burning is prohibited within 50 feet of a structure",
+  "Open burning is prohibited without a permit from the Fire Warden.", "Burning is prohibited at the county landfill. Hours 8-4.", "Burn Ban Information",
+  "Burning restrictions and permits", "Burn Ban Status: None", "Burning trash is prohibited", "No current burn ban", "The county is not under a burn ban",
+  "Fires are not permitted outside of designated fire rings.",
+])("soundsLikeBan leaves a standing rule alone: %s", (text) => {
+  expect(soundsLikeBan(text)).toBe(false);
+});
+
+test.each([
+  "The burn ban for Nashville has been lifted.", "The burn ban is no longer in effect.", "There is no burn ban in Nashville at this time.", "Nashville is no longer under the burn ban.",
+  "Burn ban has been lifted", "Burn Ban Lifted in Nashville", "The burn ban is over", "Burn ban lifted", "The burn ban was lifted on November 20", "The burn ban has been rescinded",
+  "Burn Ban in Nashville ended at 8 a.m. Thursday, September 7, 2023",
+])("soundsLikeLift hears a lift in: %s", (text) => {
+  expect([soundsLikeBan(text), soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")]).toEqual([false, true]);
+});
+
+test.each([
+  "Burn ban not lifted", "Burn ban partially lifted", "Burn ban will be lifted Friday", "The burn ban has been lifted in some areas", "Burn ban in effect until lifted",
+  "Burn ban lifted except for recreational fires", "Burn ban lifted effective Monday", "Last week's burn ban was lifted. A new burn ban is in effect.",
+  "Burn ban lifted for recreational fires only", "Burn ban lifted in northern townships", "Burn ban lifted for tonight only", "Burn ban lifted temporarily", "Burn ban lifted? Not yet",
+  "State burn ban lifted", "Kent County burn ban lifted", "Countywide burn ban lifted", "Judge lifts burn ban", "Commissioners refuse to lift burn ban", "Council may lift burn ban",
+  "Burn ban lifted, then reissued", "Burn ban lifted last month is back in effect", "Burn ban is over 30 days old", "Burn ban in effect now that rain has ended", "Burn ban removed from agenda",
+  "Howard County has lifted its burn ban. The City of Nashville's ban is still active.", "The burn ban in Hope has been lifted",
+])("soundsLikeLift doubts: %s", (text) => {
+  expect(soundsLikeLift(text, new Date("2026-12-31T18:00:00Z"), "Nashville")).toBe(false);
 });

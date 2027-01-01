@@ -3,6 +3,7 @@ import { countyByName } from "../../counties";
 import { parseLocalDateTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, blocksBetweenMarkers, extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://health.hawaii.gov/cab/";
@@ -27,6 +28,8 @@ const GROUPS = new Map([
   ["north and south kohala", ["north kohala", "south kohala"]],
   ["north and south hilo, kohala, and hamakua", ["north hilo", "south hilo", "north kohala", "south kohala", "hamakua"]],
   ["hamakua, north and south hilo, and puna", ["hamakua", "north hilo", "south hilo", "puna"]],
+  ["north and south kohala, north and south hilo, hamakua, and puna",
+    ["north kohala", "south kohala", "north hilo", "south hilo", "hamakua", "puna"]],
 ]);
 const AREA = /^HAWAI[ʻ‘’']?I ISLAND [–—-] (.+?) Districts?$/i;
 const CURRENT = /^The [“"]NO BURN[”"] is currently in effect (?:from (.+?),? )?until (.+)\.$/i;
@@ -34,6 +37,12 @@ const INSTANT = /^(12 noon|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?), (.+, \d{4})$/i;
 const TITLE = "NO BURN PERIODS:";
 const INTRO = "The Clean Air Branch is issuing a mandatory No Burn Period for the following areas:";
 const TERMS = "Agricultural and conditionally allowed open burning is prohibited while a No Burn Period is in effect unless a waiver is provided by the Director.";
+
+/** The county and the places within it that one notice heading covers. */
+function noticeAreas(text: string) {
+  if (/^MAUI COUNTY$/i.test(text)) return { countyName: "Maui", places: ["Maui County"] };
+  return { countyName: "Hawaii", places: districtNames(text).map((name) => `${name} District`) };
+}
 
 function districtNames(text: string) {
   const name = AREA.exec(text)?.[1].normalize("NFD").replace(/[\p{M}ʻ‘’']/gu, "").toLowerCase();
@@ -72,7 +81,7 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
     end: ({ tag, text }) => tag === "p" && text === TERMS,
   });
   if (!panel) {
-    if (home.some(({ text }) => text === INTRO || CURRENT.test(text))) {
+    if (home.some(({ text }) => text === INTRO || CURRENT.test(text) || soundsLikeBan(text))) {
       throw new Error("Hawaiʻi Clean Air Branch: incomplete no-burn panel");
     }
     return [];
@@ -83,8 +92,6 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
     throw new Error("Hawaiʻi Clean Air Branch: invalid no-burn panel");
   }
 
-  const county = countyByName(META.state, "Hawaii");
-  if (!county) throw new Error("Missing Hawaiʻi County");
   const checked = now.toISOString();
   const rows: CountyStatus[] = [];
   const seen = new Set<string>();
@@ -92,13 +99,16 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
     const [area, notice] = entries.slice(i, i + 2);
     if (area.tag !== "p" || notice.tag !== "li") throw new Error("Hawaiʻi Clean Air Branch: invalid no-burn entry");
     const window = period(notice.text);
-    for (const district of districtNames(area.text)) {
-      if (seen.has(district)) throw new Error(`Hawaiʻi Clean Air Branch: duplicate notice for ${district}`);
-      seen.add(district);
+    const { countyName, places } = noticeAreas(area.text);
+    const county = countyByName(META.state, countyName);
+    if (!county) throw new Error(`Missing Hawaiʻi county ${countyName}`);
+    for (const place of places) {
+      if (seen.has(place)) throw new Error(`Hawaiʻi Clean Air Branch: duplicate notice for ${place}`);
+      seen.add(place);
       if (window.validUntil && window.validUntil <= checked) continue;
       rows.push({
         ...window, fips: county.fips, county: county.name, state: META.state, sourceId: META.id,
-        scope: META.scope, scopeNote: `${district} District, agricultural and conditionally approved burning`,
+        scope: META.scope, scopeNote: `${place}, agricultural and conditionally approved burning`,
         status: "ban", label: "Clean Air Branch no-burn period",
         note: "The Clean Air Branch prohibits agricultural burning and conditionally allowed burning under HAR § 11-60.1-52(e) during this period unless the director grants a waiver.",
         checked, sourceUpdated: null,

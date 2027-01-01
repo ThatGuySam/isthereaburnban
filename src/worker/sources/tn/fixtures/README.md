@@ -14,6 +14,7 @@ Dates in the filenames refer to the publisher’s Tennessee local date. Capture 
 | Fixture | Captured (UTC) | Request and evidence |
 | --- | --- | --- |
 | `hamilton-burn-widget-2026-11-24.html` | 2026-11-25 03:55:01 | [APCB daily widget](https://apcb.org/). November 24 permitted burning from 9 a.m. to 3:30 p.m. Eastern. |
+| `hamilton-burn-widget-2027-01-01.html` | 2027-01-01 16:23:25 | The same widget. One bulletin covers January 1 to 3: burning from 9 a.m. to 4 p.m. Eastern with a permit. |
 | `airnow-2026-11-24.dat` | 2026-11-25 04:01:55 | [Current AirNow reporting areas](https://files.airnowtech.org/airnow/today/reportingarea.dat). Memphis and Knoxville forecasts show no applicable hold. |
 | `airnow-2026-09-16.dat` | 2026-11-25 04:03:10 | [September 16 AirNow archive](https://files.airnowtech.org/airnow/2026/20260916/reportingarea.dat). The Shelby County Health Department forecast Code Orange for September 17. |
 | `airnow-2026-09-19.dat` | 2026-11-25 04:03:11 | [September 19 AirNow archive](https://files.airnowtech.org/airnow/2026/20260919/reportingarea.dat). The Shelby County Health Department forecast Code Orange for that day. |

@@ -1,11 +1,11 @@
 // The answer for a city. County rows can be headed by any local order in the county, so a city needs its own decision:
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
-import { evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
+import { checkDeadline, DEFAULT_STALE_MS, endedUnread, evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, SourceHealth, StoredCountyStatus } from "../shared/types";
-import { clearsOnlyOutside, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, prohibits, reach, type Reach } from "./city-reach";
+import { clearsOnlyOutside, coveringSources, hasStandingRule, isLimited, isLinkedElsewhere, isReviewed, linkedSources, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
-import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
+import { activeStatus, isScopedBan, noCurrentReport, toCountyReport, withheldNow } from "./county-decision";
 import { statusFor } from "./lookup";
 import { SOURCES } from "./sources/registry";
 
@@ -13,6 +13,9 @@ export type City = { id: string; name: string; counties: string[] };
 type Report = CountyReport | ScopedOrder;
 type Mention = CityReport["others"][number];
 
+/** Sources that can say, from their own calendar, which counties their rule should be running in. */
+const CALENDARS = new Map(SOURCES.flatMap((source) => "localRuleFips" in source && source.localRuleFips ? [[source.id, source.localRuleFips]] : []));
+const DAY_MS = 86_400_000;
 const PART_SOURCES = new Set(SOURCES.filter((source) => source.scope === "part").map((source) => source.id));
 
 function reportsIn(row: StoredCountyStatus): Report[] {
@@ -62,9 +65,19 @@ function mention(kind: Mention["kind"], report: Report | CountyStatus, sentence:
     sourceCheckFailed: report.sourceCheckFailed, sourceFailedSince: report.sourceFailedSince, lastAttemptedAt: report.lastAttemptedAt };
 }
 
-/** Whether a source's last word still holds: its latest check passed, or its dated review covers today and its text hasn't changed. */
-const vouchedFor = ({ ok, ruleReview, ruleChanged }: SourceHealth, now: number) =>
-  ok || Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
+/**
+ * Whether a source's last word still holds: its latest check passed and checks are still running, or its dated review covers today
+ * and its text hasn't changed. Two days at least, so a source read only by day isn't doubted every night.
+ */
+const vouchedFor = ({ ok, checked, lastSuccessfulAt, staleMs = 0, ruleReview, ruleChanged }: SourceHealth, now: number) =>
+  (ok && now < checkDeadline(lastSuccessfulAt ?? checked, Math.max(staleMs, DEFAULT_STALE_MS))) ||
+  Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
+
+/** The source's calendar says its rule is running, but it has left no report in any of these counties and wasn't read in the last day. */
+function missingReport({ id, ok, checked, lastSuccessfulAt }: SourceHealth, counties: string[], snapshot: SnapshotData, now: number): boolean {
+  if ((ok && now < checkDeadline(lastSuccessfulAt ?? checked, DAY_MS)) || !CALENDARS.get(id)?.(new Date(now)).some((fips) => counties.includes(fips))) return false;
+  return !counties.some((fips) => snapshot.counties[fips] && reportsIn(snapshot.counties[fips]).some((report) => report.sourceId === id));
+}
 
 const isBan = (row: CountyStatus) => row.status === "ban" || row.scopedBan === true;
 
@@ -93,7 +106,19 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const sources = snapshot.sources.filter((s) => !isLinkedElsewhere(s.id, city.id) &&
     (!PART_SOURCES.has(s.id) || own.some((report) => report.sourceId === s.id)));
   const scoped = { ...snapshot, sources };
-  const ownLost = hasStandingRule(city.id) || snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && !vouchedFor(source, now));
+  const unread = (snapshot.endedRules ?? []).flatMap((rule) => {
+    const kind = reach({ ...rule, state: row?.state ?? "", scope: "part" }, city);
+    // A city's own rule can be stored in one of its counties. An area rule only matters where its report was.
+    return kind === "own" || city.counties.includes(rule.fips) ? [kind] : [];
+  });
+  const health = new Map(snapshot.sources.map((source) => [source.id, source]));
+  /** A source the snapshot has never heard from is as lost as one that fails. */
+  const lost = (id: string) => {
+    const source = health.get(id);
+    return !source || !vouchedFor(source, now) || missingReport(source, city.counties, snapshot, now);
+  };
+  const withheld = (report: Report) => withheldNow(report, now);
+  const ownLost = hasStandingRule(city.id) || unread.includes("own") || own.some(withheld) || [...linkedSources(city.id)].some(lost);
   const inEffect = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && evidenceInEffect(report, now);
   /** An active report that nobody has been able to check lately. One that reached its own end date is over, not stale. */
   const stale = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&
@@ -108,8 +133,15 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const unclear = byStrictness(groups.unclear.filter(inEffect));
   // Local rules only. A county or state agency that went quiet is the county decision's call.
   const unclearStale = byStrictness([...groups.unclear, ...groups.covers.filter((report) => report.scope === "part")].filter(stale));
+  const local = [...groups.covers, ...groups.unclear].filter((report) => report.scope === "part");
+  /** A rule for an area around the city that nobody can vouch for. Its last report may be gone. */
+  const areaLost = unread.some((kind) => kind === "covers" || kind === "unclear") ||
+    local.some((report) => activeStatus(report.status) && isReviewed(report.sourceId ?? "", report.scopeNote ?? "") && endedUnread(report, report.checked, now)) ||
+    [...groups.covers, ...groups.unclear].some(withheld) ||
+    [...coveringSources(city.id)].some((id) => lost(id) && !local.some((report) => report.sourceId === id && inEffect(report)));
   const ownStaleBan = own.find((report) => (report.status === "ban" || isScopedBan(report)) && stale(report));
-  const decided = decide(scoped, fips, row, groups.covers, now);
+  // A notice nobody could read only adds doubt. The reports that were read still decide.
+  const decided = decide(scoped, fips, row, groups.covers.filter((report) => !report.withheld), now);
   // The county decision settles bans, clear reports and conflicts. Among other rules the strictest one leads.
   const lead = decided.conflict || decided.status === "ban" || !activeStatus(decided.status) ? undefined : covering[0];
   const covers = lead ? { ...decide(scoped, fips, row, [lead], now), sourceOutages: decided.sourceOutages } : decided;
@@ -155,6 +187,11 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
       add({ ...mention("might apply", ownReports[0] ?? noCurrentReport(covers), `We can't confirm ${city.name}'s rule right now`), status: "unknown" });
     }
   };
+  const addAreaUnconfirmed = () => {
+    if (areaLost && !unclearStale.length) {
+      add({ ...mention("might apply", noCurrentReport(covers), `We can't confirm a local rule that may cover ${city.name} right now`), status: "unknown" });
+    }
+  };
   const addOutsideBan = () => {
     if (outside && isBan(outside)) add(mention("outside the city", outside, outsideSentence(outside)));
   };
@@ -179,6 +216,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     addOwnStaleBan();
     addCovering(covering.filter((report) => report !== lead && !(covers.status === "ban" && report.sourceId === covers.sourceId && report.label === covers.label)));
     addMightApply();
+    addAreaUnconfirmed();
     if (covers.status !== "ban") addOutsideBan();
     return answer("county", covers, lead ? coversSentence(lead) : statusSentence(covers));
   }
@@ -193,7 +231,8 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   addMightApply();
   if (covers.status === "none" && !(outside && isBan(outside))) {
     for (const report of unclearStale) unconfirmed(report, `We can't confirm "${report.label}"${report.scopeNote ? ` (${report.scopeNote})` : ""}`);
-    return unclear.length || unclearStale.length ? answer("county", covers, `${statusSentence(covers)}, but a local rule might apply`, "unknown")
+    addAreaUnconfirmed();
+    return unclear.length || unclearStale.length || areaLost ? answer("county", covers, `${statusSentence(covers)}, but a local rule might apply`, "unknown")
       : answer("county", covers, statusSentence(covers));
   }
   if (outside && (outside.conflict || outside.status !== "unknown")) return answer("outside", outside, outsideSentence(outside), "unknown");

@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://www.brunswickco.com/cms/One.aspx?pageId=10858888&portalId=10858880";
@@ -16,16 +17,23 @@ const ISSUE = /^Effective (.+), at 12:00 noon, a county-wide burn ban will be in
 const DETAILS = "Dry conditions and wind can cause fires to spread quickly, putting homes, property, and lives at risk. " +
   "Please do your part to keep our community safe by following the burn ban and helping spread the word. " +
   "Thank you for helping protect our community and the first responders who serve you!";
-const LIFT = /\b(?:no (?:county-wide )?burn ban (?:is )?in effect|burn ban (?:has been |is |was )?(?:lifted|rescinded|cancelled|canceled))\b/i;
+const LIFT = /\b(?:no (?:county-wide )?burn ban (?:is )?in effect|burn ban (?:(?:for|in) (?:Brunswick County|the county) )?(?:has been |is |was )?(?:lifted|rescinded|cancelled|canceled))\b/i;
 
 export async function parseBrunswickNotices(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const { blocks } = await extractHtml(input);
   const notices = blockAfterHeading(blocks, /^PUBLIC NOTICES$/, { requireUnique: true, headingTag: "h2" });
   if (!notices.length) throw new Error("Brunswick County: expected one public notices panel");
-  if (blocks.some(({ text }) => LIFT.test(text))) return [];
-
   const noticesWithTitle = notices.filter(({ tag, text }) => tag === "h3" && text === TITLE);
-  if (!noticesWithTitle.length) return [];
+  // The page has no dates, so a lift beside a ban could be the older of the two.
+  const lifts = blocks.filter(({ text }) => LIFT.test(text));
+  if (lifts.length) {
+    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text, now, "Brunswick County")) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
+    throw new Error("Brunswick County: conflicting or limited burn ban lift");
+  }
+  if (!noticesWithTitle.length) {
+    if (notices.some(({ text }) => /\bburn ban\b/i.test(text) || soundsLikeBan(text))) throw new Error("Brunswick County: unrecognized burn ban notice");
+    return [];
+  }
   const notice = notices[notices.indexOf(noticesWithTitle[0]) + 1];
   const issue = notice?.tag === "p" && ISSUE.exec(notice.text);
   const since = issue && parseWeekdayDate(issue[1]);

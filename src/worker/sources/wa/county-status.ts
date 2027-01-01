@@ -2,6 +2,7 @@ import { civicPlusActiveAlerts, latestCivicPlusNewsFlashNotice } from "../lib/ci
 import { countyStatusBulletin, htmlStatusBulletin, namedStatusRows, scopedStatusBulletin } from "../lib/county-bulletin";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
 import { htmlStatusBlocks } from "../lib/html";
+import { limitsLift, soundsLikeBan } from "../lib/withheld";
 import type { Cadence } from "../types";
 
 const cadence = { kind: "daily", zone: US_ZONES.Pacific, hours: [0, 8, 16] } satisfies Cadence;
@@ -114,20 +115,29 @@ export const waIslandFire = countyStatusBulletin({
   officialUrl: `${ISLAND_ORIGIN}/625/Outdoor-Burning`,
   ...countyPoll, accept: "application/rss+xml, application/xml, text/xml", scopeNote: "Island County Fire Marshal jurisdiction",
   async read(input, now) {
-    const notice = latestCivicPlusNewsFlashNotice(await input.text(), {
-      origin: ISLAND_ORIGIN, channelTitle: "Island County, WA - News Flash - Burn Bans", now,
-      matches: (title) => /\bburn ban\b/i.test(title),
-    });
-    if (!notice || /^Burn Ban Lift(?:ed)? - .+$/i.test(notice.title)) return;
-    const stage = /\b(?:Level|Type|Stage) ([12])\b/i.exec(notice.title)?.[1];
-    const details = [notice.title, notice.text].join(" ");
-    const effective = /\beffective (?:on )?((?:[a-z]+, )?[a-z]+ \d{1,2}, \d{4})(?: at (\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?))?/i.exec(details);
-    const day = effective && parseUsDate(effective[1]);
-    const time = effective?.[2]?.trim();
-    const validFrom = time && parseLocalDateTime(`${day} at ${time}`, US_ZONES.Pacific);
-    if (!stage || !day || (time && !validFrom)) throw new Error("Island County: unrecognized burn ban notice");
-    if (day > localClock(now, US_ZONES.Pacific).date || (validFrom && validFrom > now.toISOString())) return;
-    return { ...(stage === "2" ? stage2 : stage1), since: day, validFrom: validFrom || undefined, sourceUpdated: notice.published };
+    const xml = await input.text();
+    const upcoming = new Set<string>();
+    // A notice that starts later gives way to the one before it, which still holds.
+    for (;;) {
+      const notice = latestCivicPlusNewsFlashNotice(xml, {
+        origin: ISLAND_ORIGIN, channelTitle: "Island County, WA - News Flash - Burn Bans", now, skip: upcoming,
+        matches: (title) => /\bburn ban\b/i.test(title) || soundsLikeBan(title),
+      });
+      const lifted = parseUsDate(/^Burn Ban Lift(?:ed)? - (?:Effective )?(.+?)(?: at \d{1,2}(?::\d{2})? ?[ap]\.?m\.?)?$/i.exec(notice?.title ?? "")?.[1] ?? "");
+      if (!notice || (lifted && lifted <= localClock(now, US_ZONES.Pacific).date && !limitsLift(notice.text, now, "Island County", notice.published))) return;
+      const stage = /\b(?:Level|Type|Stage) ([12])\b/i.exec(notice.title)?.[1];
+      const details = [notice.title, notice.text].join(" ");
+      const effective = /\beffective (?:on )?((?:[a-z]+, )?[a-z]+ \d{1,2}, \d{4})(?: at (\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?))?/i.exec(details);
+      const day = effective && parseUsDate(effective[1]);
+      const time = effective?.[2]?.trim();
+      const validFrom = time && parseLocalDateTime(`${day} at ${time}`, US_ZONES.Pacific);
+      if (!stage || !day || (time && !validFrom)) throw new Error("Island County: unrecognized burn ban notice");
+      if (day > localClock(now, US_ZONES.Pacific).date || (validFrom && validFrom > now.toISOString())) {
+        upcoming.add(notice.url);
+        continue;
+      }
+      return { ...(stage === "2" ? stage2 : stage1), since: day, validFrom: validFrom || undefined, sourceUpdated: notice.published };
+    }
   },
 });
 

@@ -65,7 +65,7 @@ test("Placer checks zone boundaries and both dates before publishing hours", asy
     Object.assign(data.features[0].attributes, values);
     return JSON.stringify(data);
   };
-  // The changed zone loses its opening. Every closure on the map stays.
+  // The changed zone's opening is unconfirmed. Every closure on the map stays.
   const north = "North Shore of Lake Tahoe in Placer County";
   const closures = (await placer.parse()).filter(row => row.status === "ban");
   const earlier = Date.parse("2026-11-24T08:00:00Z");
@@ -76,7 +76,8 @@ test("Placer checks zone boundaries and both dates before publishing hours", asy
     { statusDateToday: earlier, statusDateTomorrow: null, burnStatusTomorrow: "" },
   ]) {
     const rows = await placer.parse(now, change(values));
-    expect(rows.some(row => row.scopeNote.startsWith(north) && row.status !== "ban")).toBe(false);
+    expect(rows.some(row => row.scopeNote.startsWith(north) && row.status !== "ban" && !row.withheld)).toBe(false);
+    expect(rows.some(row => row.scopeNote.startsWith(north) && row.withheld)).toBe(true);
     for (const row of closures.filter(row => !row.scopeNote.startsWith(north))) expect(rows).toContainEqual(row);
   }
   expect(new URL(placer.source.sourceUrl).searchParams.get("outFields").split(",")).toContain("areaDescription");
@@ -206,6 +207,20 @@ test("a tentative no-burn day never alerts, whatever the final decision, and lea
   }
 });
 
+test("El Dorado reads a date with a decoration after it", async () => {
+  const january = new Date("2027-01-01T16:24:00Z");
+  const page = read("eldor", "html", "2027-01-01");
+  // Both tables say burn day, so no restriction is added.
+  expect(await elDorado.parse(january, page)).toEqual([]);
+  const plain = page.replace(" 🎉", "");
+  const closed = (html) => elDorado.parse(january, html.replaceAll("<strong>BURN DAY", "<strong>NO BURN DAY"));
+  expect(await closed(page)).toHaveLength(2);
+  expect(await closed(page)).toEqual(await closed(plain));
+  for (const words of ["Friday, January 1, 2027 (tentative)", "Saturday, January 1, 2027 🎉"]) {
+    await expect(elDorado.parse(january, page.replace("Friday, January 1, 2027 🎉", words))).rejects.toThrow("missing date");
+  }
+});
+
 test("district tables and notices keep activity and zone boundaries", async () => {
   expect(await elDorado.parse()).toEqual([]);
   expect(await elDorado.parse(now, elDorado.raw.replaceAll(">BURN DAY<", ">NO BURN DAY<"))).toMatchObject([
@@ -309,8 +324,9 @@ test("Tehama's countywide wording opens only outside Red Bluff and only on its o
     { label: "Agricultural burning limited to prunings", status: "restricted", openToday: true, expires: "2026-12-31" },
     { label: "Residential burning limited to approved hours", scopeNote: "Residential open burning in Tehama County outside Red Bluff",
       status: "restricted", openToday: true, expires: "2026-12-31" },
+    { scopeNote: "Red Bluff city limits", status: "unknown", withheld: true },
   ]);
-  expect(rows).toHaveLength(2);
+  expect(rows).toHaveLength(3);
   const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: today.toISOString(), rows }], today);
   const bluff = JSON.stringify(cityAnswer({ id: "0659892", name: "Red Bluff", counties: ["06103"] }, () => snapshot, +today));
   expect(bluff).not.toContain("Residential burning limited to approved hours");
@@ -534,7 +550,9 @@ test("San Bernardino withholds openings after a changed proclamation or permit w
     await expect(countyFire.parse(now, live.replace("<p>Please note that", `<p>${closure}</p><p>Please note that`))).rejects.toThrow("proclamation");
   }
   const partly = change(notice, "IMPORTANT NOTICE: Burn Proclamation (Dec 30, 2026)").replace("Burning Allowed", "Burning Suspended");
-  expect((await countyFire.parse(now, partly)).map(({ status }) => status)).toEqual(["ban"]);
+  const held = await countyFire.parse(now, partly);
+  expect(held.map(({ status, withheld }) => [status, withheld])).toEqual([["ban", undefined], ...Array(4).fill(["unknown", true])]);
+  expect(held.map(({ scopeNote }) => scopeNote)).toEqual((await countyFire.parse()).map(({ scopeNote }) => scopeNote));
   const closed = change(notice, "IMPORTANT NOTICE: Open Burning Suspended").replaceAll("Burning Allowed", "Burning Suspended");
   expect((await countyFire.parse(now, closed)).map(({ status }) => status)).toEqual(Array(5).fill("ban"));
   await expect(countyFire.parse(now, "<h1>Open Burning Status</h1>")).rejects.toThrow();

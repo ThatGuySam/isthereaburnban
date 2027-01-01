@@ -3,6 +3,7 @@ import { countiesInState } from "../../counties";
 import { parseLocalDateTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://dwr.virginia.gov/wma/rapidan/";
@@ -35,7 +36,7 @@ export function parseRapidanAlerts({ blocks, tables }: HtmlParts, now: Date): Co
     throw new Error("Virginia DWR: unexpected Rapidan notice table");
   }
 
-  const relevant = notices[0].rows.slice(1).map(([text]) => text.replace(PARK_REFERENCE, "")).filter((text) => FIRE_NOTICE.test(text));
+  const relevant = notices[0].rows.slice(1).map(([text]) => text.replace(PARK_REFERENCE, "")).filter((text) => FIRE_NOTICE.test(text) || soundsLikeBan(text));
   if (!relevant.length || (relevant.length === 1 && LIFT.test(relevant[0]))) return [];
   // The publisher joins the notice title and body in adjacent spans, sometimes without a space.
   const issue = relevant.length === 1 && ISSUE.exec(relevant[0].replace(ISSUE_HEADING, "Rapidan WMA: "));

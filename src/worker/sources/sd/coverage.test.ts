@@ -63,8 +63,9 @@ test("South Dakota permit rows with unknown wording or geography establish no st
   const parse = (html) => parseBlackHillsPileBurning(parseHtml(html), now);
   expect(parse(permit.replace("Custer</font>", "Butte</font>")).map(({ fips }) => fips))
     .toEqual(["46047", "46081", "46093", "46103"]);
-  expect(parse(permit.replace("2 inches of snow required", "Unknown")).map(({ fips }) => fips))
+  expect(parse(permit.replace("2 inches of snow required", "Unknown")).filter(({ withheld }) => !withheld).map(({ fips }) => fips))
     .toEqual(["46047", "46081", "46093", "46103"]);
+  expect(parse(permit.replace("2 inches of snow required", "Unknown")).filter(({ withheld }) => withheld).map(({ fips }) => fips)).toEqual(["46033"]);
   expect(() => parse(permit.replace("Custer</font>", "Lawrence</font>"))).toThrow("duplicate condition");
   expect(() => parse(permit.replace("gvConditions", "gvArchive"))).toThrow("Missing or changed HTML status table");
   expect(() => parse(permit.replaceAll("2 inches", "No snow"))).toThrow("no recognized district");

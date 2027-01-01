@@ -3,6 +3,7 @@ import { countyByName } from "../../counties";
 import { US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://www.franklinvermont.org/home";
@@ -19,7 +20,7 @@ const LIFT = /^The burn ban(?: for the town of Franklin)? (?:(?:has been|is) (?:
 export function parseFranklinBurning(parts: HtmlParts, now: Date): CountyStatus[] {
   const section = blockAfterHeading(parts.blocks, /^Town of Franklin$/, { requireUnique: true });
   if (!section.length || !COUNTY) throw new Error("Franklin: town homepage or county is missing");
-  const notices = section.filter(({ text }) => BAN_MENTION.test(text));
+  const notices = section.filter(({ text }) => BAN_MENTION.test(text) || soundsLikeBan(text));
   if (!notices.length || (notices.length === 1 && LIFT.test(notices[0].text))) return [];
   if (notices.length !== 1 || !ACTIVE.test(notices[0].text)) throw new Error("Franklin: unrecognized or conflicting burn-ban notice");
   const index = section.indexOf(notices[0]);

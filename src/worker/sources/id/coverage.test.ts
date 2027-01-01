@@ -8,6 +8,7 @@ import { mergeSources } from "../merge";
 import { idIdlStages, parseIdlStages } from "./idl-stages";
 import { idKootenaiAir, parseKootenaiAir } from "./kootenai-air";
 import { idSeasonal, parseIdahoSeasonal } from "./seasonal";
+import { running } from "../lib/running";
 
 const read = (file, extension) => readFileSync(new URL(`./fixtures/${file}-2026-11-24.${extension}`, import.meta.url), "utf8");
 const metadata = read("idl-layer", "json");
@@ -88,7 +89,7 @@ test("IDL rejects stale active stages, new codes and changed geography", () => {
 
 test("Idaho's recurring permit season applies on local dates, including both sides of Idaho County", async () => {
   const firstHour = new Date("2026-05-10T06:30:00Z");
-  const mountainOnly = await parseIdahoSeasonal(statute, firstHour);
+  const mountainOnly = running(await parseIdahoSeasonal(statute, firstHour), firstHour);
   expect(mountainOnly.some(({ fips }) => fips === "16055")).toBe(false);
   expect(mountainOnly.filter(({ fips }) => fips === "16049")).toEqual([expect.objectContaining({ validFrom: "2026-05-10T06:00:00.000Z" })]);
   const last = await parseIdahoSeasonal(statute, inSeason);

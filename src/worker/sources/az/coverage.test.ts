@@ -8,6 +8,7 @@ import { mergeSources } from "../merge";
 import { azAreaASummer, parseArizonaAreaA } from "./area-a";
 import { azGrandCanyonFire, expiredGrandCanyonBulletin, parseGrandCanyonFire } from "./grand-canyon";
 import { azPimaWildfire, parsePimaWildfire } from "./pima";
+import { running } from "../lib/running";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
 const pima = fixture("pima-wildfire");
@@ -126,7 +127,7 @@ test("Area A follows Arizona midnight and limits only the three statutory county
     ["2026-10-01T06:59:59Z", 3], ["2026-10-01T07:00:00Z", 0],
     [checked, 0],
   ]) {
-    expect(await parseArizonaAreaA(parts, new Date(time))).toHaveLength(count);
+    expect(running(await parseArizonaAreaA(parts, new Date(time)), time)).toHaveLength(count);
   }
   const rows = await parseArizonaAreaA(parts, summer);
   expect(rows.map(({ fips }) => fips)).toEqual(["04013", "04021", "04025"]);

@@ -22,7 +22,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "09a1e8377f291c41d5bbbc56f369824f90671e5063543d495f0a483bc8ed1d6b" },
     scopeNote: "City of Nowthen",
     label: "Nowthen open-burning hours and permit limits",
-    note: "Nowthen limits covered fires to 6 p.m.–8 a.m., with no fires in winds over 10 mph. Piles over 3 by 3 feet need a permit unless at least 3 inches of snow cover the ground. Permits last 3 days. Burn one pile at a time. For a pile at the 15-by-15-foot maximum, confirm eligibility with the city first. Running fires need both DNR and local fire department approval. Check bans even with snow cover.",
+    note: "Burn only 6 p.m.–8 a.m., never in winds over 10 mph. Recreational fires follow these rules too. Piles over 3 by 3 feet need a permit, active for 3 days, unless at least 3 inches of snow cover the ground. Burn one pile at a time, only clean vegetation or untreated lumber. Ask the city before burning a pile at the 15-by-15-foot maximum. An adult must attend until it is out, with water or an extinguisher ready. Running fires need both DNR and local fire department approval. Check bans even with snow cover.",
   },
   {
     id: "beltrami-bemidji", areas: ["Beltrami"], scope: "part", stack: "Catalis GovOffice / PDF",
@@ -61,7 +61,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "8144752aeb531883ec4e5075a7e1c53f2ef4a5b04a4d1a110a1187e353bab778" },
     scopeNote: "Covered open burning in Brown County",
     label: "Daily dispatch notice required for open burning",
-    note: "Notify law enforcement dispatch before each day of covered burning, including carryovers. Brown County’s general permit covers only qualifying wood and vegetation. Within 50 feet of another person’s residence, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. No flameless smoldering. Check separate city and recreational rules.",
+    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Notify law enforcement dispatch each day before burning, including carryovers. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. Stay until the fire is completely out; never let it smolder. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "carver-chaska", areas: ["Carver"], scope: "part", stack: "CivicPlus / HTML",
@@ -117,7 +117,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "a9e14d1d24a78fb48b6e2278f8244df6f04bd0a29ebe15e43b90318d49b5c1ed", selector: "#tabb8e9b578-6fb9-4086-a949-0d9c23a24086_5 .fr-view" },
     scopeNote: "Covered permit burns in Faribault County",
     label: "Local burn permit and daily dispatch call",
-    note: "Get a permit from the City Hall of the fire district that covers the property and call the Sheriff's Office each day before burning under it.",
+    note: "Get a permit from the City Hall of the fire district you live in. It is valid for 1 year. Call the Sheriff’s Office at 507-526-5148 each day that you burn. Have the permit holder’s name and the township and section ready.",
   },
   {
     id: "fillmore-rushford-village", areas: ["Fillmore"], scope: "part", stack: "WordPress / ordinance PDF",
@@ -136,7 +136,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "d41291d172d08da2fccc90a4599a9a0c0b0bb3d99f3f6fc3922b6d421e5f376f", selector: "#divEditor48e215fd-95b3-44bc-8104-98d9be158181 .fr-view" },
     scopeNote: "City of Red Wing",
     label: "City open-burning permit required",
-    note: "Red Wing requires an operational permit for covered open burning. Apply at least three days in advance and check for permit suspensions and restrictions. The city has separate recreational fire rules.",
+    note: "Red Wing allows open burning by permit only. Apply at least three days before you burn. The permit is valid for six weeks from the application date. Open burning is prohibited when restrictions or bans are in place, even with a permit. The city has separate recreational fire rules.",
   },
   {
     id: "hennepin-minneapolis", areas: ["Hennepin"], scope: "part", stack: "Terminalfour / HTML",
@@ -145,7 +145,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "70463d5a6e387eece8cab4fdabfc389abe5296e4fe76e5ce0fb3734deff8e440", selector: "#columns-208069" },
     scopeNote: "City of Minneapolis",
     label: "Minneapolis recreational fire limits",
-    note: "The city limits recreational fires to 9 a.m.–10 p.m., wind speeds below 10 mph and healthy air quality. There are also limits on fuel, size, clearance and equipment.",
+    note: "Recreational fires are allowed only 9 a.m.–10 p.m., in winds below 10 mph and healthy air quality. No fires during a poor air quality alert. Keep the fire under 3 feet wide and under 2 feet high, at least 25 feet from buildings and flammable material, in an above-ground pit in the designated fire zone with a nonflammable barrier over 6 inches tall. Burn natural cut wood only. Someone 18 or older must supervise.",
   },
   {
     id: "itasca-grand-rapids", areas: ["Itasca"], scope: "part", stack: "Drupal / HTML",
@@ -163,7 +163,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "1ac05d748ee6c24b4808cdfd47d8d84076ef9e65e5cf0d30af8e59372a3936d0", selector: ".sectionIntro .summary" },
     scopeNote: "Covered permit burns in Jackson County",
     label: "Burn permit and dispatch notice required",
-    note: "Call the Sheriff's Office before burning under a county permit. County permit conditions prohibit burning during an air quality alert and require winds away from nearby occupied buildings.",
+    note: "Get a county permit and call the Sheriff’s Office at 507-847-4420 before burning. No burning during an air quality alert. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, do not let it smolder without flame, and keep the permit at the site. No treated lumber, plastics, tires, shingles or other prohibited materials, and no paper or cardboard except where state law allows. Do not burn if you can chip or compost instead.",
   },
   {
     id: "kanabec-mora", areas: ["Kanabec"], scope: "part", stack: "CivicLive / PDF",
@@ -200,7 +200,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "ffc605d63900821bbe3ae553d60fca0ef03d9acac6f6cdebb220d2cfa0aa8f2f" },
     scopeNote: "Burns under Leech Lake Reservation jurisdiction within the county",
     label: "Leech Lake open-burning permit and hours",
-    note: "Leech Lake requires a permit for covered burns, normally 6 p.m.–8 a.m. unless the permit specifies otherwise. No burning in winds over 10 mph or when sparks or embers could spread beyond the burn plan. Only ceremonial fires with all reasonable precautions have a wind exception. Check with the Division of Resource Management for current restrictions, permit issuers and conditions for warming, cooking and ceremonial fires.",
+    note: "Get a burning permit before any fire except a small cooking or warming fire or a ceremonial fire. Burn only 6 p.m.–8 a.m. unless the permit says otherwise. No burning during a fire ban (call 218-335-7400), in winds over 10 mph, or when embers could spread; only ceremonial fires have a wind exception. Keep fires at least 50 feet from property lines, roads and buildings, and piles within 5 feet wide and high. Never burn garbage, cardboard, plastic or treated wood. An adult must stay until the fire is cold. Burn barrels need inspection and their own permit.",
   },
   {
     id: "lyon-minneota", areas: ["Lyon"], scope: "part", stack: "Municipal code PDF",
@@ -209,7 +209,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "34eb7a2809bf8d62a4622617237120f86b034771c071d676c693debddf1a6d89" },
     scopeNote: "City of Minneota",
     label: "Open-burning permit and leaf-burning prohibition",
-    note: "Minneota Code sections 92.61–92.69 require a permit for covered open burning and prohibit burning leaves or grass clippings. Qualifying recreational fires are ordinarily exempt from permits. City or DNR bans and MPCA alerts can suspend burning.",
+    note: "Get a city permit before any open burning; permits are issued only for limited purposes. Never burn leaves, grass clippings or garbage. One adult-tended recreational fire per property needs no permit if it burns clean, dry wood in a noncombustible ring (not a burn barrel), at most 3 feet across and 3 feet high, 25 feet from any structure. No open or recreational fires during a city or DNR burning ban or MPCA air quality alert.",
   },
   {
     id: "mcleod", areas: ["McLeod"], scope: "county", stack: "Revize / HTML",
@@ -228,7 +228,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a372a7ff244544a30889c5120a69061f4c40fe3196c578d5fc8edb24d00b2bb9" },
     scopeNote: "City of Milaca",
     label: "Milaca limits open burning to listed exceptions",
-    note: "Check Milaca’s burn boundary map first. Inside the boundary, listed recreational, ceremonial, cooking and social fires require a fire pit, ring or other designated enclosure and an attendant 18 or older. Use only wood, coal or charcoal. Limit fires to 2 feet across and 2 feet high, at least 10 feet from structures, trees, shrubs and other combustibles and 20 feet from property lines. Covered open burns outside the boundary require a permit.",
+    note: "Check Milaca’s burn boundary map first. Inside it, only recreational, ceremonial, cooking and social fires of wood, coal or charcoal are allowed. Use a fire pit or ring, never a burn barrel, with someone 18 or older attending. Limit fires to 2 feet across and high, 10 feet from structures, trees and combustibles and 20 feet from property lines. Outside it, open burning needs a city permit, issued only for listed purposes: notify the Fire Chief first, burn only with wind blowing away from nearby homes, and never during a DNR or city ban.",
   },
   {
     id: "morrison-little-falls", areas: ["Morrison"], scope: "part", stack: "CivicPlus / HTML",
@@ -243,7 +243,7 @@ const rules: readonly Rule[] = [
     id: "mower", areas: ["Mower"], scope: "part", stack: "CivicPlus / HTML",
     sourceName: "Mower County Environmental Services",
     sourceUrl: "https://www.co.mower.mn.us/202/Environmental-Services",
-    review: { kind: "html", digest: "18217e845613095a14bfb2be10da5eef50925d06590b82a327c3c639725dab50", selector: "#divEditor8676ff1a-fd55-47cc-8735-c367c771d795 .fr-view" },
+    review: { kind: "html", digest: "18217e845613095a14bfb2be10da5eef50925d06590b82a327c3c639725dab50", selector: ".fr-view", startsWith: "Select Permits and Services" },
     scopeNote: "Unincorporated Mower County permit area",
     label: "County open-burning permit required",
     note: "Apply through Mower County Environmental Services for a covered open burn outside incorporated areas. Austin and other municipalities handle permits separately.",
@@ -252,10 +252,11 @@ const rules: readonly Rule[] = [
     id: "nicollet", areas: ["Nicollet"], scope: "part", stack: "CivicPlus / HTML",
     sourceName: "Nicollet County Sheriff's Office",
     sourceUrl: "https://www.nicolletcountymn.gov/295/Burning-Permits",
-    review: { kind: "html-heading", digest: "1e4a36b43b5b3b67688723af4ee6ca85e49ea1775e9402f265bd37908b8a3e46", selector: "#divEditor8cf35a86-130e-4ed3-88c0-8572de43b418 .fr-view", heading: "Notifying the Sheriff's Office" },
+    review: { kind: "html", selector: "#divEditor8cf35a86-130e-4ed3-88c0-8572de43b418 .fr-view", spaceBlocks: true, skipScripts: true,
+      digest: "1cf655c21662f42db0bbf804585fa0d0e63ff3d4d4a457905cc01a75885f77f1" },
     scopeNote: "Rural Nicollet County",
     label: "Daily dispatch notice required for open burning",
-    note: "The county requires rural residents to call the Sheriff's Office each day they conduct covered open burning. Give the address, the fire department and what will burn.",
+    note: "Rural residents must call the Sheriff’s Office at 507-934-7100 each day they burn. Give your name, phone number, the address, the fire department and what will burn. Burning garbage or painted lumber is illegal even with a permit. A structure must be inspected before it is burned, whether standing or torn down. For that inspection, contact the Minnesota DNR at 507-359-6000.",
   },
   {
     id: "olmsted-rochester", areas: ["Olmsted"], scope: "part", stack: "Umbraco / HTML",
@@ -264,16 +265,16 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "dca1d4a06a45248e480c07db6e0c1e877243a8f711786fc46cc04b2f58129d02", selector: ".accordion .repeatable-content > .text", startsWith: "Non-recreational open burning is not allowed in Rochester" },
     scopeNote: "City of Rochester",
     label: "Open-burning permit required",
-    note: "Obtain a permit from Rochester Fire for covered open burning. See the city guidance for exceptions and conditions.",
+    note: "Open burning other than recreational fires is not allowed in Rochester without a permit. Apply to the Rochester Fire Marshal’s Office; for questions call 507-328-2056. See the city guidance for exceptions and conditions.",
   },
   {
     id: "otter-tail-fergus-falls", areas: ["Otter Tail"], scope: "part", stack: "Municipal One / HTML",
     sourceName: "Fergus Falls Fire Department",
     sourceUrl: "https://fergusfallsmn.gov/firepermits",
-    review: { kind: "html", digest: "27a191ea9eabae1b6ca0923a373613806561c8a07dfdd171a872405dbff0179e", selector: "#si_2" },
+    review: { kind: "html-blocks", section: ".mwjsTenantBody", blocks: "#si_2, #si_3, #si_4", digest: "44053e398260c3aca6b21ddd3435f208892a6a29c5562eae2b10e00c2e7427a4" },
     scopeNote: "City of Fergus Falls",
     label: "Recreational fires require a city permit",
-    note: "The city requires a recreational burning permit inside Fergus Falls and lists permit types and fire conditions. Contact Fire for the permit that applies to the address.",
+    note: "Recreational fires in Fergus Falls need a city permit, approved before any burning. Only firewood may be burned. No brush, grass or leaf burning inside the city without special permission from the Fire Chief. Tenants need the land owner’s permission first. Keep fires no larger than 3 feet around with flames no higher than 3 feet, and tend them until completely out. Check the Minnesota DNR fire danger rating before lighting any fire.",
   },
   {
     id: "pennington-thief-river-falls", areas: ["Pennington"], scope: "part", stack: "CivicPlus / PDF",
@@ -283,7 +284,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "e4c61654e367951b932d1ac4245ab42c7bc973fc3ebe52bf4aea414b589593aa" },
     scopeNote: "City of Thief River Falls",
     label: "Leaf burning limited to October 1–November 15",
-    note: "Thief River Falls normally limits leaf burning to October 1–November 15. No starts before 8 a.m. Fires must be fully out by 8 p.m. Keep at least 5 feet from property lines and attend until out. Private citizens cannot burn leaves on public property or riverbanks. Air pollution alerts and city closures can stop burning. Confirm any City Council extension before relying on it.",
+    note: "Burn leaves only October 1–November 15, starting no earlier than 8 a.m. and fully out by 8 p.m., 5 feet from property lines and attended until out. Never on streets, sidewalks, public property or riverbanks. Burning rubbish, trash or other material is prohibited. Call the Fire Department at 218-681-3943 before any fire. Air pollution alerts and city closures stop leaf burning. Confirm any City Council extension. Recreational fires: clean wood only, at most 3 feet across and 2 feet high, 25 feet from structures, decks and fences, with an adult attending until out.",
   },
   {
     id: "pipestone-city", areas: ["Pipestone"], scope: "part", stack: "Revize / ordinance PDF",
@@ -292,7 +293,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5c0ef25c7b084b0d6b7c6d49b4ab35208b76dca6a95ba269df7e9f7684781683" },
     scopeNote: "City of Pipestone",
     label: "Pipestone open-burning prohibition and special permits",
-    note: "City Code section 10.42 prohibits covered open burning and lists exceptions. It requires a special permit and 50-foot clearance for covered recreational fires. Campfires are limited to qualifying pits in designated campgrounds.",
+    note: "Pipestone prohibits burning grass, weeds, leaves, rubbish and other material outdoors, with limited exceptions. Recreational fires need a special permit, 50 feet of clearance from structures and combustible material, and tools or a hose ready; keep them within 3 feet across and 2 feet high. Campfires are allowed only in such pits in designated campgrounds. Special permits are limited to days with winds below 10 mph. Stay until the fire is completely out.",
   },
   {
     id: "pope", areas: ["Pope"], scope: "county", stack: "WordPress / ordinance PDF",
@@ -302,7 +303,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "c5f15101462be954e6d43e92fb5d7c37e6d1b9aafebdd78d47ab79d8d540a56a" },
     scopeNote: "Covered open burning in Pope County",
     label: "Pope County open-burning hours and notice",
-    note: "Under Pope County’s general permit, start after 5 p.m. unless the designated fire official approves an earlier start in advance. Put the fire out by 8 a.m. the next day. Notify law enforcement dispatch before starting and each day the fire carries over. Within 50 feet of another person’s residence, get the occupant’s written permission. Winds must blow away from neighboring occupied buildings, public roads, airports and landing strips. Check separate recreational and city rules.",
+    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Notify law enforcement dispatch each day before burning, including carryovers. Start after 5 p.m. unless the fire official approves an earlier start, and be out by 8 a.m. the next day. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. Stay until the fire is completely out; never let it smolder. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "ramsey-gem-lake", areas: ["Ramsey"], scope: "part", stack: "WordPress / ordinance PDF",
@@ -321,7 +322,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
+    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. Burn only wood and vegetation. Notify the sheriff each day before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission. Stay until the fire is completely out. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",
@@ -346,10 +347,11 @@ const rules: readonly Rule[] = [
     id: "rice-northfield", areas: ["Rice"], scope: "part", stack: "Duda / HTML",
     sourceName: "Northfield Area Fire and Rescue Service",
     sourceUrl: "https://nafrs.org/burn-permit",
-    review: { kind: "html", digest: "dc9543d46e36cc75b112011d414503ecd909088cd644c7c6f9be3c659901e873", selector: "div[id=\"1243667655\"]" },
+    review: { kind: "html", selector: "#dm_content", spaceBlocks: true, skipScripts: true,
+      digest: "e55bd5269a0bdc2d647626cf0d5ced452422f269b8db3689053355fb276bf1ff" },
     scopeNote: "Northfield and Dundas city limits within Rice County",
     label: "Fire chief approval required for covered open burns",
-    note: "For covered open burning in Northfield and Dundas, apply for the city-limits permit and obtain the fire chief's signature. Qualifying small recreational fires have separate rules.",
+    note: "For open burning in Northfield and Dundas, apply for the city-limits permit. It takes effect only once the fire chief signs it. Before burning, check the Minnesota DNR for burning restrictions, then activate the permit online or by calling the number on it. A recreational fire needs no permit only if it is under 3 feet high and under 3 feet across.",
   },
   {
     id: "scott-spring-lake", areas: ["Scott"], scope: "part", stack: "WordPress / permit PDF",
@@ -359,7 +361,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5d75d915d44dd4dbb8ccc88af74ade3c07e8acc3d10948cdff47365cc96a5624" },
     scopeNote: "Spring Lake Township sites served by Prior Lake Fire",
     label: "Open-burning permit and dispatch activation",
-    note: "Apply for a permit before covered open burning under Prior Lake Fire's program. The permit requires calling Scott County Dispatch before starting, and sets conditions on the burn location, materials and times.",
+    note: "Get a permit, and call Scott County Dispatch at 952-445-1412 before you burn to activate it. No burning during an air quality alert. Burn only on the permit’s dates and hours, with wind blowing away from nearby occupied buildings. Stay until the fire is completely out, and never let it smolder without flame. No grass clippings, leaves, hay, straw, treated lumber, furniture, construction material, plastics or tires, and no paper or cardboard except where state law allows. Do not burn if you can chip or compost. You need the landowner’s permission. Grassland running fires need a DNR variance first.",
   },
   {
     id: "sibley", areas: ["Sibley"], scope: "county", stack: "CivicPlus / HTML",
@@ -378,7 +380,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "7281db6fbb390c83771688ece97e53f213d5fd8cc462b33c0dc2538e355226a5" },
     scopeNote: "City of St. Cloud within the county",
     label: "City recreational and agricultural burn permits",
-    note: "St. Cloud issues recreational burn permits for the calendar year and five-day agricultural permits for agriculturally zoned sites. Follow the city's permit terms and check the fire department for suspensions.",
+    note: "St. Cloud issues recreational burn permits valid January 1–December 31 and five-day agricultural permits for sites zoned agricultural. Occupants who do not own the property need the owner’s permission. Follow the city’s burning regulations. The fire department can revoke a permit at any time, effective immediately. Call 320-650-3500 with questions.",
   },
   {
     id: "todd-long-prairie", areas: ["Todd"], scope: "part", stack: "Municipal / ordinance PDF",
@@ -388,7 +390,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "795d0e140a5a3b263f6c00a75402d2e9fc6cdb8429ecd6fa38827d5b688f9b1c" },
     scopeNote: "City of Long Prairie",
     label: "City permit required for covered vegetation burning",
-    note: "For eligible vegetation, carry a written city permit and follow its times and conditions. Stay with the fire and extinguish it completely before leaving. If you neither own nor legally control the land, first obtain written permission from the owner, lessee or their agent. Separate rules apply to contained cooking or warming fires.",
+    note: "Long Prairie prohibits burning garbage, paper, cardboard, yard clippings and other rubbish outdoors. To burn vegetation, first get and carry a written city permit and follow its times and conditions. Stay with the fire and extinguish it completely before leaving. On land you do not own or control, first get written permission from the owner, lessee or their agent. Contained cooking and warming fires need no permit.",
   },
   {
     id: "wadena-city", areas: ["Wadena", "Otter Tail"], scope: "part", stack: "Apptegy / PDF",
@@ -407,7 +409,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "9aef60ef51eb5ea89d92187dbbf7344f9f0b4b56906f9d5457ac0ef5b56f1b3a" },
     scopeNote: "Rural Waseca County",
     label: "Call dispatch before burning under the county general permit",
-    note: "Rural residents burning under Waseca County Ordinance 140 must call dispatch before ignition and follow the county's general-permit conditions. The county prohibits covered burning during an air quality alert or other burning restrictions.",
+    note: "Rural residents need no written permit but must call law enforcement at 507-835-0500 before lighting a fire and follow county Ordinance 140 and state law. No burning during an air quality alert or burning restrictions. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, and never let it smolder without flame. No treated, painted or glued wood, plastic, tires or other prohibited materials. Cities may restrict burning further.",
   },
   {
     id: "washington-stillwater-township", areas: ["Washington"], scope: "part", stack: "Catalis GovOffice / HTML",
@@ -435,7 +437,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5e217f4d31f99cbcda335edbb435af1cf542bb8bdefff34c4ff0872f4dd5763b" },
     scopeNote: "Burns covered by the White Earth Conservation Code within the reservation",
     label: "White Earth burn permit and advance notice",
-    note: "Check jurisdiction and orders with White Earth Natural Resources. For covered burns get written permission, burn only 6 p.m. to 8 a.m., keep the permit with you and stay until the fire is out. Give local authorities and White Earth Natural Resources the time and place in advance. No permitted burning during declared air pollution alerts, warnings, emergencies or significant harm episodes. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied structure. Notify any airport or landing strip within 500 feet before burning. Check snow, campfire and ceremonial exceptions separately.",
+    note: "Most open fires need written permission from White Earth Natural Resources. Burn only 6 p.m.–8 a.m., with wind blowing away from nearby homes, and give local authorities and Natural Resources the time and place in advance. No burning during a Natural Resources ban or declared air pollution alerts. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied one; notify any airport within 500 feet. No garbage, plastic or treated wood. On land you do not control, get the owner’s written permission. Carry the permit and stay until the fire is out. Ask about snow, campfire and ceremonial exceptions.",
   },
   {
     id: "wilkin", areas: ["Wilkin"], scope: "county", stack: "Catalis GovOffice / HTML",
@@ -453,7 +455,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "e408837cde426c5fb148117e93fbac0165318cb54d524954e9042f4faef1db37", selector: "#divEditorfc9f2042-3ea6-469f-87e7-580607061916 .fr-view" },
     scopeNote: "City of Winona",
     label: "Winona open-burning and fire-pit limits",
-    note: "Winona's open-burning permit program and city rules limit eligible fuels and brush or lot-clearing burns. Open fire pits have size, clearance and fire apparatus access requirements. Manufactured fireplaces require spark screens and have separate setbacks.",
+    note: "Check the Minnesota DNR for burning restrictions first. Get a city permit to burn tree trimmings, storm debris or a cleared lot. Recreational fires must be in an outdoor fireplace, barbecue or noncombustible fire ring. Open pits: at most 3 feet across and 2 feet high, at least 100 feet from all structures and no more than 150 feet from a street or alley at least 20 feet wide. Manufactured fireplaces and rings: spark screen in place, at least 20 feet from an occupied structure and 10 feet from an unoccupied one. Burn only clean, dry lumber and trees. No leaves, paper, trash, or painted, varnished or treated wood.",
   },
   {
     id: "wright-buffalo", areas: ["Wright"], scope: "part", stack: "CivicPlus / HTML",

@@ -33,7 +33,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "d3867cc29ba2917aa02be6d0af44211df56da5ae84f40923c367f2ef28251d35" },
     label: "Outdoor residential waste burning prohibited by Rule 444",
     scopeNote: "South Coast AQMD jurisdiction, outdoor residential waste burning",
-    note: "Rule 444(d)(3)(A) bars outdoor burning to dispose of residential waste. The district has separate authorization and eligibility rules for agricultural, tumbleweed, hazard-reduction and other burns.",
+    note: "Do not burn residential waste outdoors (Rule 444). Other eligible burns, such as agricultural, tumbleweed and declared fire-hazard burns, generally need a written permit, a day when the district and the fire agency allow burning, and a Burn Authorization Number for each day, requested by 4 p.m. the day before. Field crops may be lit only 10 a.m.–5 p.m. Most others may not start until an hour after sunrise, with no lighting or added fuel in the last two hours before sunset. Beach fires have separate limits.",
   },
   {
     id: "north-coast-burn-permits", counties: ["Del Norte", "Humboldt", "Trinity"],
@@ -42,7 +42,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#poc .body p", startsWith: "It is mandatory to obtain a valid burn permit", digest: "46a3196f34ffb944940b4783b2030a1f25dd00d05742375dcabc53dee0f94bce" },
     label: "Permit required for open vegetation burning",
     scopeNote: "North Coast Unified air district, open burning of vegetation grown on site",
-    note: "The district requires a valid air quality permit for covered vegetation disposal. Small recreational and ceremonial campfires are exempt from this district permit. Call the district for the current zone decision.",
+    note: "Get a valid district burn permit before any open outdoor burning of dried, natural vegetation grown on site. Small recreational and ceremonial campfires need no district permit. Call the district for the current zone decision.",
   },
   {
     id: "great-basin-burn-permits", counties: ["Alpine", "Inyo", "Mono"],
@@ -51,7 +51,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".mainDiv h5", startsWith: "For residential burning, a burn permit must be obtained", digest: "33e46f62cde3975f13da92fc3f8dd43f8ebc67ccf693862dfdd4e468031034f2" },
     label: "Fire agency permit required for residential open burning",
     scopeNote: "Great Basin Unified air district, residential open vegetation burning",
-    note: "The district requires a local fire agency permit and a permissive air-quality day. Check the fire agency's decision and the district's map of local restrictions.",
+    note: "Get a burn permit from your local fire agency and burn only on California Air Resources Board permissive burn days. A permissive day does not mean the fire agency has found it safe to burn. Check with the agency that issued your permit before you burn.",
   },
   {
     id: "monterey-bay-backyard-season", counties: ["Monterey", "San Benito", "Santa Cruz"],
@@ -78,7 +78,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#WebPartWPQ3 .ms-rtestate-field", startsWith: "Open burning is illegal in most parts of Sacramento County", digest: "72ad5e8d956f608a74e25dc97ce9e59fe47e4f58cf0bdcf443b08ac37ef95237" },
     label: "Yard burning limited to permitted rural areas",
     scopeNote: "Sacramento County, rural yard and open vegetation burning under Rule 407",
-    note: "The district prohibits covered open burning in most areas, including all cities. In the designated rural areas, a local fire department permit and a legal burn day are required. Check the district's zone map.",
+    note: "Open burning is illegal in most of Sacramento County, including all cities. Where it is legal, you need a residential burn permit from your local fire department and a legal burn day; call 279-972-2876 for the day’s status. Burn only dry, natural vegetation from your own residence. Check the district’s burning zone map first.",
   },
   {
     id: "northern-sierra-open-burning", counties: ["Nevada", "Plumas", "Sierra"],
@@ -87,7 +87,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#poc .body li", startsWith: "An Air Pollution Permit is required for any non-residential burn", digest: "f8f34dab973fab901110e9f8a1bd913bc1c6738a355704e166dbe766fd3b353d" },
     label: "Air district permit required for non-residential burning",
     scopeNote: "Northern Sierra air district, non-residential open burning",
-    note: "The district requires a permit for covered non-residential burning, including agricultural, timber harvest and construction-related burns. Residential burning has separate zone decisions.",
+    note: "The district requires an air pollution permit for any non-residential burn, such as a timber harvest, construction project or agricultural operation. Check the separate rules for residential burning.",
   },
   {
     id: "northern-sierra-city-burning", counties: ["Nevada", "Plumas"],
@@ -106,13 +106,13 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "p", startsWith: "Most open burning in Shasta County requires a permit", digest: "b45b16758af9ae814bf4f3c724dba66da1199240eaafdb0f9514496666a3f6cf" },
     label: "County permit required for covered hazard-reduction burns",
     scopeNote: "Shasta County, hazard-reduction burning covered by the county permit",
-    note: "County Fire lists a Shasta County permit for qualifying hazard-reduction burns. Check the air district's daily decision and applicable CAL FIRE permit requirements at the burn site.",
+    note: "Most open burning in Shasta County requires a permit. In a State Responsibility Area (rural, unincorporated land), you need a CAL FIRE burn permit. You may also need a Shasta County Fire Hazard Reduction Burn Permit, depending on the type of burning. Check for burn bans and the daily burn decision before lighting.",
   },
   {
     id: "siskiyou-local-permits", counties: ["Siskiyou"],
     sourceName: "Siskiyou County Air Pollution Control District", stack: "CivicPlus / Drupal HTML",
     url: "https://www.siskiyoucounty.gov/914/Burn-Day-Information", fixture: "siskiyou-now-rule.html",
-    review: { kind: "html-heading", selector: "div.fr-view", heading: "City Residential Burning Information", digest: "4679e3cb47108d83b7fa42835861db11350e740caf82a7efc18f056c8f107888" },
+    review: { kind: "html-heading", selector: ".widget.editor div.fr-view", heading: "City Residential Burning Information", digest: "4679e3cb47108d83b7fa42835861db11350e740caf82a7efc18f056c8f107888" },
     label: "Local restrictions on residential open burning",
     scopeNote: "Siskiyou County communities listed on the air district's burn information page",
     note: "Residential burning requires year-round permits in Dorris, Etna, Fort Jones, McCloud, Montague, Mount Shasta, Weed and Yreka. It is prohibited in Lake Shastina and Tulelake. Check with local fire officials or City Hall and confirm the county’s daily burn decision.",
@@ -134,7 +134,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "p", startsWith: "In El Dorado County, outdoor burning is limited", digest: "25e4d95219aede767c07ad97831214b980508a06d5a979862cfb108b7d58fb7a" },
     label: "Air district permit required for piles over four by four feet",
     scopeNote: "El Dorado County air district, outdoor vegetation pile burning",
-    note: "The district requires an air permit for piles larger than four by four feet. Check for a permissive day and separate fire agency requirements.",
+    note: "Burn only dry vegetation from the same property. It is illegal to burn lumber or garbage. Any pile larger than 4 by 4 feet needs a free air district permit. Every outdoor burn must follow the county’s burn day and no burn day decisions. Check separate fire agency requirements.",
   },
   {
     id: "lake-south-district-permits", counties: ["Lake"],
@@ -143,7 +143,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#poc .body p", startsWith: "Permit allowing Residents of 1.0 acre lot", digest: "0f95cf1c724b893d1be5cb8aab1811c8553bcef36ebccc1ba4fae8729012c51b" },
     label: "Residential hazard-reduction burns limited to qualifying lots",
     scopeNote: "South Lake County Fire Protection District, residential hazardous vegetation",
-    note: "The district describes a residential permit for qualifying lots of at least one acre with a one- or two-family dwelling. A permissive Lake County air district decision is also required.",
+    note: "The district’s residential permit covers hazardous vegetation on lots of at least 1 acre with a one- or two-family dwelling. It is valid only with proof of payment. Burn only on days approved by the Lake County Air Quality Management District.",
   },
   {
     id: "san-luis-obispo-backyard-permits", counties: ["San Luis Obispo"],
@@ -152,7 +152,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".content.with-sidebar li", startsWith: "All Backyard burning requires an APCD Burn Permit.", digest: "53dfe87e58d41cf44258e3267e00596c6f1f8bf5932042cdf433d2a2a31bb629" },
     label: "Backyard vegetation burning requires an air district permit",
     scopeNote: "San Luis Obispo County air district, residential backyard burning",
-    note: "The district only issues backyard permits for eligible residences outside designated urban and village reserve lines. Call the district's burn-day hotline for coastal and inland zone decisions.",
+    note: "All backyard burning needs an air district burn permit. Before lighting, ask the district whether your address is eligible and whether burning is allowed that day.",
   },
   {
     id: "santa-barbara-pile-burning", counties: ["Santa Barbara"],
@@ -161,7 +161,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".et_pb_text_inner p", startsWith: "Permit burning is allowed within State Responsibility Areas", digest: "26e3fe0d5aaedf0b3f40e5bbc0bc140767c4d92c100d60fa42928cb1c4edbe90" },
     label: "County Fire limits permit pile burning by preparedness level",
     scopeNote: "Santa Barbara County Fire Department jurisdiction, permitted pile burning",
-    note: "County Fire generally allows permitted pile burning under low fire preparedness and may authorize agricultural burning under controlled conditions during high fire season. Check its daily map or recorded burn line.",
+    note: "County Fire permits cover burn piles only, not standing vegetation. Permitted burning is allowed when the department is at its Low Fire Season Preparedness Level. Agricultural burning may be allowed under certain controlled conditions during high fire season. Check the county’s daily burn status before lighting.",
   },
   {
     id: "amador-open-burning-rule", counties: ["Amador"],
@@ -198,7 +198,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "29094ab542bad05d83437b582b77554030f0cc9e5bcc3f7479f1cacb497901b4" },
     label: "District permit required for covered hazard-reduction burning",
     scopeNote: "Mariposa County air district, vegetation burning covered by district permit rules",
-    note: "The air district requires permits for residential clearance farther than 100 feet from structures and for specified commercial, development and public-agency burns. Check the telephone burn line and CAL FIRE rules.",
+    note: "Call 209-966-1200 or 888-440-2876 first to verify a permissible burn day. In wildfire season (usually May–October) you need both CAL FIRE and air district permits. Once CAL FIRE declares burning allowed, residential clearance within 100 feet of structures needs no air district permit; burning farther out and commercial, development or public-agency clearing still do. Burn only clean, dry vegetation, never in a burn barrel. An adult must attend with fire tools and 10 feet of bare ground.",
   },
   {
     id: "glenn-agricultural-permits", counties: ["Glenn"],
@@ -208,7 +208,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "body", digest: "81935426a7d09195d6ad83abef3582e1f5d4e1e47bbd9e2e51c91fa4600e253d" },
     label: "Agricultural burning requires a district permit",
     scopeNote: "Glenn County air district, agricultural open burning",
-    note: "Section 10 requires a valid agricultural burn permit and compliance with its conditions. The district publishes daily decisions on its telephone line.",
+    note: "Agricultural burning needs a valid district permit. Do not burn on a no-burn day without a special district permit, or when a fire agency prohibits it. Get district approval first on restricted or quota days. Field crops harvested before September 10 need written district authority to burn October 1–November 15. Report the waste type and amount first. Unless your permit or the Basin Burn Plan sets other hours, ignite tree and vine prunings only 8:30 a.m.–5 p.m. and other farm waste only 10 a.m.–5 p.m. Burn only dry material with no tires, rubbish, tar paper or construction debris.",
   },
   {
     id: "lassen-residential-burning", counties: ["Lassen"],
@@ -218,7 +218,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "356be9e695a34dec8a2f6da8553e6a2a8bd4ea1c63a12d9c44becbe06d76ade9" },
     label: "Residential vegetation burning limited to approved days and material",
     scopeNote: "Lassen County APCD jurisdiction, outdoor residential burning",
-    note: "The district limits residential burning to vegetation grown on the property, requires a district-approved ignition device, and only allows qualified burns on its permissive days. Status is available on the district's telephone line.",
+    note: "Burn only vegetation grown on your own property, and only on a permissive burn day; call the Burn Line at 530-257-2876 first. Never burn household garbage or plastic. Burn barrels and backyard incinerators are not allowed. The district may exempt barrels, paper and cardboard in designated areas, so ask first. Start the fire with an ignition device the district approves.",
   },
   {
     id: "san-diego-city-recreational-fires", counties: ["San Diego"],
@@ -227,7 +227,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "p", startsWith: "A recreational fire of the described size", digest: "37e871a99e5ce48aedd980cb5d06db0bc75bdb43f6f376f8643458911c661e60" },
     label: "City fire code limits recreational fire size and location",
     scopeNote: "City of San Diego, recreational outdoor fires",
-    note: "City Fire-Rescue limits recreational fires to three feet across and two feet high, with clearance requirements that depend on whether the fire is in an approved container. Check city and county rules for other activities.",
+    note: "Keep recreational fires to at most 3 feet across and 2 feet high, at least 25 feet from a structure. A fire in an approved container must be at least 15 feet from a structure. Remove anything that might let the fire spread. Check city and county rules for other activities.",
   },
   {
     id: "placer-city-open-burning", counties: ["Placer"],
@@ -236,7 +236,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "li", startsWith: "Burning is prohibited within the city limits of Roseville", digest: "c451b9bb79da5338f31a682984628efbb921579538362b441bf258954f068479" },
     label: "Residential open burning prohibited in listed cities",
     scopeNote: "Cities of Roseville, Rocklin and Lincoln",
-    note: "The district's residential burn-day page lists a continuing prohibition in these cities. Consult the address map or fire agency for other places and activities.",
+    note: "The district says burning is prohibited within the city limits of Roseville, Rocklin and Lincoln. A burn day elsewhere in the county does not lift that. Ask your fire agency about other places and activities.",
   },
 ];
 
