@@ -247,6 +247,9 @@ const conditions = {
   "ar-paragould-rule": ["city or county burn ban", "over 13 mph", "7 a.m. to sunset", "50 feet", "25 feet for piles up to 3 feet across and 2 feet high", "from anything that can burn", "Stay until the fire is out"],
   "ar-pine-bluff-permit": ["inside city limits must have a permit", "wire mesh cover", "only yard waste on the ground", "prohibits burning anything other than yard waste"],
   "ar-russellville-permit": ["All residents must register", "before burning", "No permit calls are taken on weekends"],
+  "az-central-arizona-pile-permits": ["burn day before registering each burn", "completely out", "fire restrictions can apply", "25 feet", "15 feet", "bonfires 50 feet", "water and an extinguisher nearby"],
+  "az-pima-rural-permits": ["property owners and residents", "follow all ADEQ rules"],
+  "az-eagar-open-burn-permits": ["Everyone needs", "928-537-4365 before starting", "again when it is finished", "between 6 a.m. and 6 p.m."],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

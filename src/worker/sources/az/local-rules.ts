@@ -93,7 +93,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.cazfire.gov/341/Burn-Permits",
     scopeNote: "Central Arizona Fire & Medical Authority districts in Yavapai County",
     label: "Permit required for residential vegetation piles",
-    note: "CAFMA requires a residential permit to burn piles of vegetation in its districts. A separate commercial permit process applies. Check district restrictions and activate a permit before use.",
+    note: "CAFMA requires a residential permit to burn piles of vegetation in its districts. Confirm it is a burn day before registering each burn, and close the burn only when the fire is completely out. Cooking and warming fires, outdoor fireplaces and bonfires need no permit, but fire restrictions can apply. Keep cooking and warming fires 25 feet from structures, at most 3 feet across and 2 feet high. Keep outdoor fireplaces 15 feet away and bonfires 50 feet away. Keep water and an extinguisher nearby, and stay until the fire is fully out. Commercial burns need a separate permit.",
     review: {
       kind: "html", selector: "#divEditorffad33e9-be7b-46b4-b247-c269cf352cf1 .fr-view > p",
       startsWith: "Residential burn permits", digest: "8b13b2f0e71d51e765d6f1e152fcb09e8b30cf07882443bff3f78407ac572980",
@@ -117,7 +117,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.eagaraz.gov/forms/8925/",
     scopeNote: "Town of Eagar",
     label: "Town permit and dispatch notice required for covered burning",
-    note: "Eagar requires an open burn permit and a dispatch call before starting the burn and after it ends. Follow the town's published hours and permit terms.",
+    note: "Everyone needs a town burn permit. Call dispatch at 928-537-4365 before starting the burn and again when it is finished. Burn only between 6 a.m. and 6 p.m. Ask the fire station about permits: 928-551-6200.",
     review: {
       kind: "json-apptegy-form", section: { id: "88900", title: "Burn Permit Rules" },
       digest: "20df0d837cc43dd0d3e1bc957f9ff62b6e232fd89511f1312a296611660a472f",
@@ -158,7 +158,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.pimafire.com/open-burn-permit",
     scopeNote: "Town of Pima and Pima Rural Fire District in Graham County",
     label: "ADEQ permit required for covered open burning",
-    note: "Pima Volunteer Fire directs residents in the town and rural district to obtain state open burn permits and notify Graham County Dispatch before a controlled burn.",
+    note: "Pima Volunteer Fire directs property owners and residents in the town and rural district to obtain state open burn permits, follow all ADEQ rules and notify Graham County Dispatch before a controlled burn.",
     review: {
       kind: "html", selector: "#block-yui_3_17_2_1_1758143830487_4711 p",
       startsWith: "The Pima Volunteer Fire Department currently", digest: "34cb58b2c56044a77d544f9045320a540d1e4ddc467f74f1c4c93f6976f0899c",
