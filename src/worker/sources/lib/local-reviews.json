@@ -287,7 +287,7 @@
   "mn-mcleod-local-rule": ["2026-11-25T00:00:00.000Z", "35da6156a608fbd2b76a0f42839c28854838befa35ce7819376c639bccc37d60", "mn/fixtures/rule-mcleod-2026-11-24.html.gz"],
   "mn-mille-lacs-milaca-local-rule": ["2026-11-25T00:00:00.000Z", "6f25985024ee1fcc1db3f70a65f86f943a81436772090ba4f0b8d86a5a28cdd6", "mn/fixtures/rule-mille-lacs-milaca-2026-11-24.pdf"],
   "mn-morrison-little-falls-local-rule": ["2026-11-25T00:00:00.000Z", "6044daad8c34b4676152294ab33d173962961f2cd27714069dd7bc24e85ec5c1", "mn/fixtures/rule-morrison-little-falls-2026-11-24.html.gz"],
-  "mn-mower-local-rule": ["2026-11-25T00:00:00.000Z", "f70ea9eb8c4bff39e3efae3ccb7e91e1d00ec3c297385bcf82df23489f432384", "mn/fixtures/rule-mower-2026-11-24.html.gz"],
+  "mn-mower-local-rule": ["2026-11-25T00:00:00.000Z", "4a32e36656013d01c7bee97de1bfc3740949e29e76392ba44c37396f22b316eb", "mn/fixtures/rule-mower-2026-11-24.html.gz"],
   "mn-nicollet-local-rule": ["2026-11-25T00:00:00.000Z", "4761f72c6427c4ec4c4dc8063c35041a570b20106038ab0274a2cae6f2071f43", "mn/fixtures/rule-nicollet-2026-11-24.html.gz"],
   "mn-olmsted-rochester-local-rule": ["2026-11-25T00:00:00.000Z", "4f1e3c28ee9667fcfbc804efb374bb3cfd273815a6c9444dbac5082b92b95917", "mn/fixtures/rule-olmsted-rochester-2026-11-24.html.gz"],
   "mn-otter-tail-fergus-falls-local-rule": ["2026-11-25T00:00:00.000Z", "c13d9849d9d03075f9bab5d5f479a9e7bf5a18003e6cc319960a878e28f70722", "mn/fixtures/rule-otter-tail-fergus-falls-2026-11-24.html.gz"],
