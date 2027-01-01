@@ -123,7 +123,7 @@ const rules: LocalRule[] = [
     fixture: "klamath-ordinance-6307.pdf.gz",
     scopeNote: "Klamath Falls-area Air Quality Zone",
     label: "Yard-debris burning limited to county burn windows or an approved variance",
-    note: "Open burning is banned except in a declared burn window or with an approved county variance. Windows cover only residential yard debris, and Public Health decides each day whether burning is allowed. Light no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. An adult must stay until it’s out, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires can’t burn waste and must be in a fireproof container above the ground, at most 2 feet across and 2 feet high. Call 541-882-2876.",
+    note: "Inside the Klamath Falls-area Air Quality Zone, open burning is banned except in a declared burn window or with an approved county variance. Windows cover only residential yard debris. Public Health decides each day, so check that day’s notice and local fire department rules before lighting. Light no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. An adult must stay, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires can’t burn waste and need a fireproof container above the ground, at most 2 feet across and 2 feet high. Call 541-882-2876.",
   },
   {
     id: "mid-columbia-burn-permits", fips: "41065", name: "Mid-Columbia Fire & Rescue", stack: "Streamline",
@@ -164,7 +164,7 @@ const rules: LocalRule[] = [
     review: code("43087794", "40b6ed80074cf8f8ece3b280bee9db198679ca01287b872a854ab80e6af29aa2"),
     scopeNote: "Roseburg city limits",
     label: "Roseburg restricts outdoor burning year-round",
-    note: "Burn barrels and burning garbage or household waste are prohibited. Residential yard waste fires need a permit, normally limited to April 15–May 15 and October 1–31. The fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Open cooking fires need no permit, but an adult must attend with a connected hose. Keep them 25 feet from structures and fences, at most 3 feet across and 2 feet high.",
+    note: "No outdoor fire without a permit unless the code exempts it. Burn barrels and burning garbage or household waste are prohibited. Yard waste permits are normally limited to April 15–May 15 and October 1–31, and the fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Cooking fires need no permit at an occupied home with the owner’s permission, the owner or a tenant with a written lease present, an adult attending and a connected hose. Keep them 25 feet from structures and fences, at most 3 feet across and 2 feet high.",
   },
   {
     id: "union-burning-permit", fips: "41061", name: "Union County Smoke Management", stack: "WordPress / Elementor",
