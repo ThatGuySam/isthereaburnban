@@ -1,11 +1,13 @@
 import type { CountyStatus } from "../../../shared/types";
 import { civicPlusNewsFlashArticle, latestCivicPlusNewsFlashNotice } from "../lib/civicplus";
-import { localClock, reportWindow, US_ZONES } from "../lib/dates";
+import { localClock, US_ZONES } from "../lib/dates";
 import { pacedTextReader } from "../lib/http";
+import { DOUBT_MS, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 3_600_000;
 const ZONE = US_ZONES.Eastern;
+const CONFIRMATION_MS = 14 * 24 * HOUR_MS;
 const LIFT = /^(?:Public Notice: )?(?:Open )?Burn Ban (?:Lifted|Rescinded)[.!]?$/i;
 
 type NoticeCity = {
@@ -48,21 +50,21 @@ export const miCivicPlusNotices = cities.map(({ id, site, feedCategory, channelT
     const notice = latestCivicPlusNewsFlashNotice(xml, {
       origin: site, channelTitle, now, matches: (title) => /\b(?:burn(?:ing)? ban|no burn permits)\b/i.test(title),
     });
-    const window = notice && reportWindow(notice.published, now, 14 * 24 * HOUR_MS);
-    if (!notice || !window) return [];
+    if (!notice || now.getTime() - Date.parse(notice.published) >= DOUBT_MS) return [];
     const article = await civicPlusNewsFlashArticle(await readArticle(notice.url));
     const posted = localClock(new Date(notice.published), ZONE).date;
     if (article.title !== notice.title || article.category !== articleCategory || article.posted !== posted) {
       throw new Error(`${id}: active article does not match the notice feed`);
     }
-    if (LIFT.test(article.title)) return [];
-    if (!issue.test(article.body)) throw new Error(`${id}: unrecognized fire department restriction`);
-    return areas.map(({ fips, county }) => ({
-      ...publisher, ...window, sourceId: id, fips, county, officialUrl: notice.url,
+    if (LIFT.test(article.title) || soundsLikeLift(article.title, scopeNote)) return [];
+    const recent = now.getTime() - Date.parse(notice.published) < CONFIRMATION_MS;
+    if (recent && !issue.test(article.body)) throw new Error(`${id}: unrecognized fire department restriction`);
+    return areas.flatMap(({ fips, county }) => untilDoubtful({
+      ...publisher, sourceUpdated: notice.published, sourceId: id, fips, county, officialUrl: notice.url,
       status: "restricted", scopeNote, label: "City fire department reports open-burning restrictions",
       note: "The city reports a local burning restriction. Read the active city notice for the order’s activities and exceptions.",
       checked: now.toISOString(), since: null, expires: null,
-    }));
+    }, notice.published, now, CONFIRMATION_MS));
   }
   const source: ActiveSource = {
     ...publisher, mode: "positive-only", coverage: "restrictions", reportingFips: areas.map(({ fips }) => fips),

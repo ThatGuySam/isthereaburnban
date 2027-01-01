@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { countyByName } from "../../counties";
 import type { ActiveSource } from "../types";
 import { localClock, localDayWindow, parseUsDate, shiftDay } from "./dates";
+import { withheld } from "./withheld";
 
 export type DailyDecision = {
   date: string;
@@ -9,8 +10,11 @@ export type DailyDecision = {
   scopeNote: string;
   officialUrl?: string;
 } & (
+  /** `pending` is the publisher saying it hasn't decided yet. */
   | { status: "allowed" | "pending" }
-  /** An opening that failed its checks. Closures on the same page still publish; alone, it fails the reading. */
+  /** A page that can be read but leaves out this place's usual limit, so nothing says it was lifted. The place shows Unsure. */
+  | { status: "omitted" }
+  /** An opening that failed its checks. The place shows Unsure beside the closures on the same page; with no closure, it fails the reading. */
   | { status: "unreadable"; reason: string }
   /** `openToday` marks a limit that says burning is allowed today, so a failed later check withdraws it. */
   | { status: "ban" | "restricted"; label: string; note: string; openToday?: true }
@@ -18,7 +22,7 @@ export type DailyDecision = {
 
 type Publisher = Pick<ActiveSource, "id" | "state" | "sourceName" | "sourceUrl" | "officialUrl">;
 
-/** Publish only active limits from today's or tomorrow's explicitly dated local decisions. */
+/** Publish active limits, and the places whose decision can't be read, from today's or tomorrow's explicitly dated local decisions. */
 export function dailyStatusRows(
   publisher: Publisher,
   zone: string,
@@ -45,19 +49,22 @@ export function dailyStatusRows(
     if (date !== today && date !== tomorrow) continue;
     fresh = true;
     if (decision.status === "unreadable") unreadable ??= decision.reason;
-    if (!("label" in decision)) continue;
+    if (decision.status === "allowed" || decision.status === "pending") continue;
     let window = windows.get(date);
     if (!window) {
       window = localDayWindow(date, zone);
       windows.set(date, window);
     }
-    rows.push({
-      ...window, fips: county.fips, county: county.name, state: publisher.state, scope: "part",
-      scopeNote, status: decision.status, label: decision.label, note: decision.note, checked,
+    const place = {
+      fips: county.fips, county: county.name, state: publisher.state, scope: "part" as const, scopeNote,
       sourceId: publisher.id, sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl,
-      officialUrl: decision.officialUrl ?? publisher.officialUrl, sourceUpdated: null, since: null, expires: date,
+      officialUrl: decision.officialUrl ?? publisher.officialUrl,
+    };
+    rows.push("label" in decision ? {
+      ...window, ...place, status: decision.status, label: decision.label, note: decision.note, checked,
+      sourceUpdated: null, since: null, expires: date,
       ...(decision.openToday && { openToday: true as const }),
-    });
+    } : { ...withheld(place, now), ...window });
   }
   if (!fresh) throw new Error(`${publisher.id}: no current dated decisions`);
   if (unreadable && !rows.some(({ status }) => status === "ban")) throw new Error(unreadable);

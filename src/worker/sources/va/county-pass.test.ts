@@ -31,7 +31,7 @@ test("Brunswick confirms the countywide order with its actual effective time", a
     validFrom: "2026-10-29T16:00:00.000Z", officialUrl: vaBrunswickBurnBan.officialUrl,
   });
   const noNotice = brunswick.replace(/<h3[^>]*>🔥 COUNTY-WIDE BURN BAN[^<]*<\/h3>/, "");
-  expect(await parseBrunswickNotices(noNotice, now)).toEqual([]);
+  await expect(parseBrunswickNotices(noNotice, now)).rejects.toThrow("unrecognized burn ban notice");
   expect(await parseBrunswickNotices(brunswick +
     "<h2>Brunswick County Burn Ban Lifted</h2>", now)).toEqual([]);
   await expect(parseBrunswickNotices(brunswick.replace("Thursday, October 29", "Monday, October 29"), now))

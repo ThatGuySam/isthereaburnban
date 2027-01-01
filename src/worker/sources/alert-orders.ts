@@ -211,7 +211,11 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
     const bySource = new Map(reads.map((read) => [read.source.id, read]));
     // Rows count as listed whatever their dates, including tomorrow's decision and an issuer's copy of the order.
     const listed = new Map<string, VerifiedOrder[]>();
+    // A notice the reader could not confirm proves nothing either, so the order it hides is not a new one when it can be read again.
+    // It covers its own area only. Another place in the county can still be lifted. A notice for the whole county covers every area.
+    const unread = new Set<string>();
     for (const { rows, source } of reads) for (const row of rows) {
+      if (row.withheld && !(row.validFrom && Date.parse(row.validFrom) > clock)) unread.add(`${source.id}|${row.fips}|${orderState({ ...row, checked: null }).scope}`);
       if (!ledger[row.fips] || !activeStatus(row.status)) continue;
       const keys = listed.get(row.fips);
       const key = orderState({ ...row, checked: null, sourceId: source.id });
@@ -222,7 +226,7 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
       const keys = listed.get(fips) ?? [];
       const next = orders.map((order) => {
         const read = bySource.get(order.via ?? order.source);
-        if (order.absent || !read || read.error || keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
+        if (order.absent || !read || read.error || unread.has(`${read.source.id}|${fips}|${order.scope}`) || unread.has(`${read.source.id}|${fips}|countywide`) || keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
         const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
         return { ...order, absent: withdrawn ? "withdrawn" as const : "missing" as const };
       });

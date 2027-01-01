@@ -222,6 +222,26 @@ function oldDecision(row: CountyStatus, now: number): CountyStatus {
     sourceUrl: sourceUrl || report.officialUrl, countywide };
 }
 
+/** A notice its reader could not confirm, for as long as it says it holds and its source is still reported. */
+export function withheldNow(report: Report, now: number): boolean {
+  return report.withheld === true && !reportDropped(report, now) && !(report.validFrom && Date.parse(report.validFrom) > now) &&
+    !(report.validUntil && Date.parse(report.validUntil) <= now);
+}
+
+/** A ban or limit that nobody has been able to check lately. One that reached its own end date is over, not stale. */
+function unchecked(report: Report, now: number): boolean {
+  return activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&
+    !(report.validFrom && Date.parse(report.validFrom) > now) && !(report.validUntil && Date.parse(report.validUntil) <= now);
+}
+
+/**
+ * Whether something in the county can't be confirmed: a reviewed local rule nobody can vouch for, a notice that couldn't be read, or a ban or
+ * limit whose source stopped answering.
+ */
+export function inDoubt(row: StoredCountyStatus, now: number): boolean {
+  return Boolean(row.localRuleLost) || [...(row.candidates ?? [row]), ...(row.orders ?? [])].some((report) => withheldNow(report, now) || unchecked(report, now));
+}
+
 /** With a local rule missing, a county's "no burn ban" would hide it. Limits and bans still stand. */
 export function withoutLostRule(decision: CountyStatus, lost: boolean | undefined): CountyStatus {
   if (!lost) return decision;
@@ -232,7 +252,7 @@ export function withoutLostRule(decision: CountyStatus, lost: boolean | undefine
 }
 
 export function countyDecision(row: StoredCountyStatus, now: number): CountyStatus {
-  return withoutLostRule(decideCounty(row, now), row.localRuleLost);
+  return withoutLostRule(decideCounty(row, now), inDoubt(row, now));
 }
 
 function decideCounty(row: StoredCountyStatus, now: number): CountyStatus {

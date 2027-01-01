@@ -7,6 +7,7 @@ import { arcgisRows } from "../lib/arcgis";
 import { mergeSources } from "../merge";
 import { akDnrPermitZones, parseAlaskaPermitZones } from "./permits";
 import { akDecWinterBurning, akDnrFireSeason, parseAlaskaFireSeason, parseAlaskaWinterBurning } from "./seasonal";
+import { running } from "../lib/running";
 
 const read = (name, extension) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.${extension}`, import.meta.url), "utf8");
 const metadata = read("permit-layer", "json");
@@ -93,7 +94,8 @@ test("November 24 publishes scoped winter restrictions in two boroughs and leave
 });
 
 test("the winter rule spans New Year and ends at April 1 Alaska midnight", async () => {
-  expect(await parseWinter(new Date("2026-11-01T07:59:59Z"))).toEqual([]);
+  const eve = new Date("2026-11-01T07:59:59Z");
+    expect(running(await parseWinter(eve), eve)).toEqual([]);
   expect((await parseWinter(new Date("2026-11-01T08:00:00Z")))[0].validFrom).toBe("2026-11-01T08:00:00.000Z");
   expect(await parseWinter(new Date("2027-01-01T13:00Z"))).toHaveLength(2);
   expect((await parseWinter(new Date("2027-04-01T07:59:59Z")))[0].validUntil).toBe("2027-04-01T08:00:00.000Z");
@@ -102,8 +104,10 @@ test("the winter rule spans New Year and ends at April 1 Alaska midnight", async
 });
 
 test("fire-season permits start and end on local dates, including both sides of Aleutians West", async () => {
-  expect(await parseSummer(new Date("2026-04-01T07:59:59Z"))).toEqual([]);
-  const mainland = await parseSummer(new Date("2026-04-01T08:00:00Z"));
+  const eve = new Date("2026-04-01T07:59:59Z");
+    expect(running(await parseSummer(eve), eve)).toEqual([]);
+  const opening = new Date("2026-04-01T08:00:00Z");
+    const mainland = running(await parseSummer(opening), opening);
   expect(mainland).toHaveLength(30);
   expect(mainland.filter(({ fips }) => fips === "02016")).toHaveLength(1);
   const both = await parseSummer(new Date("2026-04-01T09:00:00Z"));

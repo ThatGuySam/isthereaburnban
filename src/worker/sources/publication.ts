@@ -14,7 +14,7 @@ import { importLegacyWeather, materialRevisions, readHeads, readSourceInputs, ty
 import type { Source } from "./types";
 
 // Bump when the same material revisions need a different state projection.
-const MERGE_VERSION = 7;
+const MERGE_VERSION = 8;
 
 type StateJob = { state: string; signature: string; cache: boolean };
 type RunRow = { id: string; slot: number; generated: string; plan: string; cursor: number };

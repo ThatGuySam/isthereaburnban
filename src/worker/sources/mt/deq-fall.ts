@@ -4,6 +4,7 @@ import { countyByName } from "../../counties";
 import { arcgisRows, arcgisUrl, msToIso } from "../lib/arcgis";
 import { localClock, localDayWindow, weekdayOnOrAfter, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const LAYER = "https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Open_Burning_Restrictions/FeatureServer/0";
@@ -63,13 +64,19 @@ export function parseDeqFall(data: unknown, now: Date): CountyStatus[] {
     if (seen.has(decision.objectid)) throw new Error("Montana DEQ: duplicate burn decision");
     seen.add(decision.objectid);
     const label = LIMITS.get(decision.restrictions ?? -1);
-    if (!label && decision.restrictions !== 0) continue;
     const county = countyByName(META.state, decision.area_name === "Lewis & Clark" ? "Lewis and Clark" : decision.area_name);
     const sourceUpdated = msToIso(decision.last_edited_date);
     const weekday = /^(?:On|For) ([a-z]+)\b/i.exec(decision.area_notes?.trim() ?? "")?.[1];
     if (!county || !sourceUpdated || sourceUpdated > checked || !weekday) continue;
     const editedDay = localClock(new Date(sourceUpdated), ZONE).date;
     if (weekdayOnOrAfter(editedDay, weekday, 3) !== today) continue;
+    if (!label && decision.restrictions !== 0) {
+      rows.push({
+        ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scopeNote: scopeNote(county.fips), sourceUpdated }, now),
+        ...window,
+      });
+      continue;
+    }
     currentDecisions++;
     // An explicit DEQ all-clear is limited to air quality. Other authorities
     // can impose restrictions on the same activity in the same area.

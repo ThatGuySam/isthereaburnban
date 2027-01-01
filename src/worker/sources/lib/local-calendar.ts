@@ -89,10 +89,10 @@ export function reviewedLocalCalendar({
 
   const pin = review.kind === "pdf-etag" || rules.some(r => r.effectiveDates) ? undefined : pins[publisher.id];
 
-  function rowsAt(now: Date) {
+  function rowsAt(now: Date, opening = true) {
     const rows = rules.flatMap((entry) => calendarStatusRows({
       ...entry, zone, state: publisher.state, scope: publisher.scope, officialUrl: publisher.officialUrl, status: "restricted",
-    }, counties, publisher, now, { includeTomorrow: true, includeSeasonDates: true }));
+    }, counties, publisher, now, { includeTomorrow: true, includeSeasonDates: true, opening }));
     return standing ? rows.map((row) => ({ ...row, standing })) : rows;
   }
 
@@ -125,7 +125,7 @@ export function reviewedLocalCalendar({
         ...(reviewSeasons(rules) && { seasons: reviewSeasons(rules), zone }),
       },
     }),
-    localRuleFips: (now) => rowsAt(now).map(({ fips }) => fips),
+    localRuleFips: (now) => rowsAt(now, false).map(({ fips }) => fips),
     keepRowLinks: counties.some(({ officialUrl }) => officialUrl !== undefined) || undefined,
     cadence: { kind: "daily", zone, hours: [hour] },
     async fetch({ now, monitorRoutes }) {

@@ -4,6 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { civicPlusNewsFlashArticle, latestCivicPlusNewsFlashNotice } from "../lib/civicplus";
 import { miCivicPlusNotices } from "./civicplus-notices";
+import { running } from "../lib/running";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const battleFeed = fixture("battle-creek-rss-2026-11-25.xml");
@@ -36,17 +37,20 @@ test("a Grand Ledge notice maps the city in both counties and rejects its archiv
     <span id="article-header-date">Posted on November 24, 2026</span>
     <div class="article-content redesign-text">${body}</div>
   </main>`;
-  expect(await grandLedge.parse(xml, captured, async (href) => {
+  const read = async (href) => {
     expect(href).toBe(url);
     return article;
-  })).toMatchObject([
+  };
+  expect(running(await grandLedge.parse(xml, captured, read), captured)).toMatchObject([
     { fips: "26045", scope: "part", scopeNote: "City of Grand Ledge", status: "restricted", officialUrl: url },
     { fips: "26037", scope: "part", scopeNote: "City of Grand Ledge", status: "restricted", officialUrl: url },
   ]);
   await expect(grandLedge.parse(xml, captured, async () =>
     article.replace("will not issue burn permits", "has resumed issuing permits"))).rejects.toThrow("unrecognized");
   const late = new Date("2026-12-10T06:00:00Z");
-  expect(await grandLedge.parse(xml, late, unexpectedArticle)).toEqual([]);
+  expect(await grandLedge.parse(xml, late, read)).toMatchObject(["26045", "26037"].map((fips) => ({ fips, status: "unknown", withheld: true })));
+  const lifted = "Public Notice: Burn Ban Lifted";
+  expect(await grandLedge.parse(withNotice(grandLedgeFeed, lifted, url), late, async () => article.replace(title, lifted))).toEqual([]);
 });
 
 test("CivicPlus feed validation rejects wrong channels, incomplete RSS and off-site articles", () => {

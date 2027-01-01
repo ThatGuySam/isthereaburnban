@@ -3,6 +3,7 @@ import { apptegyLiveFeed } from "../lib/apptegy";
 import { civicPlusActiveAlertBody, civicPlusActiveAlerts, civicPlusUrl } from "../lib/civicplus";
 import { parseLocalDateTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
 import { pacedSourceReader, getText } from "../lib/http";
+import { soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Central;
@@ -26,7 +27,7 @@ async function currentCivicBan({ meta, issue, lift, input, now, readAlert }: {
   meta: CivicPublisher; issue: RegExp; lift: RegExp; input: Response | string; now: Date; readAlert: ReadAlert;
 }) {
   const alerts = await civicPlusActiveAlerts(input, meta.sourceUrl);
-  const candidates = alerts.filter(({ title }) => /\bburn ban\b/i.test(title)).map((alert) => {
+  const candidates = alerts.filter(({ title }) => /\bburn ban\b/i.test(title) || soundsLikeBan(title)).map((alert) => {
     const posted = alert.published && parseLocalDateTime(alert.published, ZONE);
     if (!posted || posted > now.toISOString()) throw new Error(`${meta.sourceName}: future or undated burn-ban alert`);
     return { alert, posted };
@@ -121,21 +122,25 @@ const NASHVILLE = {
   officialUrl: new URL("live-feed", NASHVILLE_SITE).href,
 } as const;
 
+const NASHVILLE_NOTICE = /\bburn(?:ing)? bans?\b|\bban on (?:all )?(?:outdoor |open )*burning\b|\bno (?:outdoor |open )?burning\b/i;
+/** The city edits its own ban post this way, and leaves the old text below. */
+const NASHVILLE_LIFT = /^UPDATE: BURN BAN LIFTED AS OF \d{1,2}\/\d{1,2}\/\d{4}\./i;
+const NASHVILLE_BAN = /^The City of Nashville is (?:still )?under a burn ban[.!]?$/i;
+
+/** The newest post about a ban decides. A post that isn't the reviewed wording, or a ban the city never lifted, leaves the city unconfirmed. */
 export function parseNashvilleAlerts(data: unknown, now: Date): CountyStatus[] {
   const alerts = apptegyLiveFeed(data, SECTION, now);
-  const latest = alerts.find(({ text }) => /\bburn ban\b/i.test(text));
-  if (!latest || latest.author !== NASHVILLE.sourceName ||
-      !/^The City of Nashville is (?:still )?under a burn ban[.!]?$/i.test(latest.text)) return [];
-  const window = reportWindow(latest.published, now, 30 * DAY);
-  if (!window) return [];
-  return [{
-    ...window,
+  const latest = alerts.find(({ text }) => NASHVILLE_NOTICE.test(text));
+  if (!latest || NASHVILLE_LIFT.test(latest.text) || soundsLikeLift(latest.text, "(?:City of )?Nashville|City")) return [];
+  const row: CountyStatus = {
     fips: "05061", county: "Howard County", state: NASHVILLE.state, scope: NASHVILLE.scope, sourceId: NASHVILLE.id,
     status: "ban", label: "City burn ban in effect", scopeNote: "City of Nashville",
     note: "Nashville reports a city burn ban. Check with the city for the order and its exceptions.",
     since: null, expires: null, checked: now.toISOString(), sourceName: NASHVILLE.sourceName, sourceUrl: NASHVILLE.sourceUrl,
-    officialUrl: new URL(`live_feeds/${latest.id}`, NASHVILLE_SITE).href,
-  }];
+    sourceUpdated: latest.published, officialUrl: new URL(`live_feeds/${latest.id}`, NASHVILLE_SITE).href,
+  };
+  const reviewed = latest.author.startsWith(NASHVILLE.sourceName) && NASHVILLE_BAN.test(latest.text);
+  return untilDoubtful(reviewed ? row : withheld(row, now), latest.published, now, 30 * DAY);
 }
 
 export const arNashvilleAlerts: ActiveSource = {

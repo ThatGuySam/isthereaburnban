@@ -9,6 +9,7 @@ import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
 import { paCarrollValley, parseCarrollValley } from "./carroll-valley";
 import { paStateForestSpring, parsePaStateForestSpring } from "./seasonal";
+import { running } from "../lib/running";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
 const news = fixture("carroll-valley-news");
@@ -30,11 +31,11 @@ test("CivicPlus reads the complete active category and validates publication dat
 });
 
 test("Carroll Valley's current notice reports one borough ban and no countywide status", async () => {
-  const rows = await parseCarrollValley(news, captured);
+  const rows = running(await parseCarrollValley(news, captured), captured);
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     fips: "42001", scope: "part", scopeNote: "Carroll Valley Borough, outdoor open burning", status: "ban",
-    since: null, expires: null, sourceUpdated: "2026-11-20", validUntil: "2026-12-04T05:00:00.000Z",
+    since: null, expires: null, sourceUpdated: "2026-11-20T05:00:00.000Z", validUntil: "2026-12-04T05:00:00.000Z",
   });
   const { snapshot } = mergeSources(null, [{ source: paCarrollValley, rows, checked: captured.toISOString() }], captured);
   const statuses = countiesInState("PA").map(({ fips }) => statusFor(snapshot, fips, Date.parse(snapshot.generated)));
@@ -48,7 +49,11 @@ test("A later borough lift clears the report, and unknown, future and stale noti
     .replace("Carroll Valley Borough&apos;s proposed 2027 budget keeps", "The ban has been lifted. The borough keeps")
     .replace("November 11, 2026", "November 24, 2026");
   expect(await parseCarrollValley(lift, captured)).toEqual([]);
-  expect(await parseCarrollValley(news, new Date("2026-12-04T05:00Z"))).toEqual([]);
+  // The borough said "until further notice" and posted no lift.
+  expect(await parseCarrollValley(news, new Date("2026-12-04T05:00Z"))).toMatchObject([
+    { status: "unknown", withheld: true, scopeNote: "Carroll Valley Borough, outdoor open burning" },
+  ]);
+  expect(await parseCarrollValley(lift, new Date("2026-12-20T05:00Z"))).toEqual([]);
   await expect(parseCarrollValley(news, new Date("2026-11-19T20:00Z"))).rejects.toThrow("ambiguous");
   await expect(parseCarrollValley(lift.replace("November 24", "November 20"), captured)).rejects.toThrow("ambiguous");
   await expect(parseCarrollValley(news.replace("until further notice", "when needed"), captured)).rejects.toThrow("unrecognized");
@@ -57,7 +62,8 @@ test("A later borough lift clears the report, and unknown, future and stale noti
 test("The spring state forest restriction follows Eastern dates and applies only in mapped counties", async () => {
   expect(paStateForestSpring.recurring).toBe(true);
   expect(await parseSpring(captured)).toEqual([]);
-  expect(await parseSpring(new Date("2026-03-01T04:59:59Z"))).toEqual([]);
+  const eve = new Date("2026-03-01T04:59:59Z");
+    expect(running(await parseSpring(eve), eve)).toEqual([]);
   const march = await parseSpring(new Date("2026-03-01T05:00:00Z"));
   expect(march).toHaveLength(51);
   expect(march.find(({ fips }) => fips === "42095")).toMatchObject({

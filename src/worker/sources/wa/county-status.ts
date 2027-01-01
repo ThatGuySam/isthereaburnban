@@ -2,6 +2,7 @@ import { civicPlusActiveAlerts, latestCivicPlusNewsFlashNotice } from "../lib/ci
 import { countyStatusBulletin, htmlStatusBulletin, namedStatusRows, scopedStatusBulletin } from "../lib/county-bulletin";
 import { localClock, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
 import { htmlStatusBlocks } from "../lib/html";
+import { soundsLikeBan } from "../lib/withheld";
 import type { Cadence } from "../types";
 
 const cadence = { kind: "daily", zone: US_ZONES.Pacific, hours: [0, 8, 16] } satisfies Cadence;
@@ -116,7 +117,7 @@ export const waIslandFire = countyStatusBulletin({
   async read(input, now) {
     const notice = latestCivicPlusNewsFlashNotice(await input.text(), {
       origin: ISLAND_ORIGIN, channelTitle: "Island County, WA - News Flash - Burn Bans", now,
-      matches: (title) => /\bburn ban\b/i.test(title),
+      matches: (title) => /\bburn ban\b/i.test(title) || soundsLikeBan(title),
     });
     if (!notice || /^Burn Ban Lift(?:ed)? - .+$/i.test(notice.title)) return;
     const stage = /\b(?:Level|Type|Stage) ([12])\b/i.exec(notice.title)?.[1];

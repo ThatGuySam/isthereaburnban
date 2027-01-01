@@ -33,6 +33,18 @@ An empty list or a configured empty-table message cannot establish that a ban en
 
 For [Mississippi](../src/worker/adapters/ms.ts), the primary table and permit layer must agree before treating an empty edition as a complete listing. The [December 13 source map](handoffs/secondary-sources-2026-12-13.md) also shows how to keep Tennessee's statutory fallback distinct from current guidance and how a verified Arkansas rescission retires only the named local order.
 
+### When a page is only partly readable
+
+Never return fewer rows because something couldn't be read. A missing row says the publisher has nothing there, and a county's "no burn ban" then answers for the place. Use [`lib/withheld.ts`](../src/worker/sources/lib/withheld.ts):
+
+- **You know the place, but not what its notice says now.** Publish `withheld(row, now)` with the same `scopeNote` the ban would have, because alerts match on it. The place shows Unsure and the other rows on the page stand. A withheld row never hides a ban or a limit, and it never sends an alert.
+- **A notice has no end date.** Publish `untilDoubtful(row, posted, now, maxAgeMs)`. It counts for `maxAgeMs`, then the place is Unsure until the publisher lifts it, for up to a year. Age is no lift.
+- **The page says something about a ban that the reader doesn't recognize.** Throw when `soundsLikeBan(text)` is true. The source then fails where the repair job can see it.
+- **The page says in other words that a ban is over.** `soundsLikeLift(text)` is true only for a plain, complete lift. A partial, future or conditional lift isn't one.
+- **A season opens soon.** `calendarStatusRows` already lists openings two days ahead. Do the same in a reader with its own dates.
+
+`silent-clear.test.ts` replays every recorded page 3 to 181 days later, and with its ban wording changed. It fails when a ban disappears without a word. Add the reader's job to `scripts/bench-sources.ts` and it is covered.
+
 ### Scope and dates
 
 Give each town, city, fire or air district, tribal authority, or land manager a `scope: "part"` row with a precise `scopeNote`. Multiple part rows can share a county FIPS. The merge preserves those rows in `orders` and references them in `note`. A county or statewide answer supplies the main status. With local evidence alone, a ban or active restriction produces a scoped `restricted` summary. A local permissive day leaves countywide status `unknown`. A statewide or countywide source can also report `restricted` for limits on specific activities.

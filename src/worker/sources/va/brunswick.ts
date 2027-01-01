@@ -2,6 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://www.brunswickco.com/cms/One.aspx?pageId=10858888&portalId=10858880";
@@ -25,7 +26,10 @@ export async function parseBrunswickNotices(input: Response | string, now: Date)
   if (blocks.some(({ text }) => LIFT.test(text))) return [];
 
   const noticesWithTitle = notices.filter(({ tag, text }) => tag === "h3" && text === TITLE);
-  if (!noticesWithTitle.length) return [];
+  if (!noticesWithTitle.length) {
+    if (notices.some(({ text }) => soundsLikeBan(text))) throw new Error("Brunswick County: unrecognized burn ban notice");
+    return [];
+  }
   const notice = notices[notices.indexOf(noticesWithTitle[0]) + 1];
   const issue = notice?.tag === "p" && ISSUE.exec(notice.text);
   const since = issue && parseWeekdayDate(issue[1]);

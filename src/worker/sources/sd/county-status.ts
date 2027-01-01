@@ -87,9 +87,14 @@ export const sullyBurnStatus = countyStatusBulletin({
   sourceName: "Sully County", officialUrl: sullyUrl, sourceUrl: sullyUrl,
   scopeNote: "Sully County outside municipalities and planned unit developments",
   async read(input) {
+    // The county always shows one of two banners. Anything else leaves the ban unconfirmed.
+    const unconfirmed = {
+      status: "unknown", label: "County burn ban banner unconfirmed",
+      note: "Sully County's burn ban banner is missing or has changed. Ask the county before burning.",
+    } as const;
     const blocks = await htmlStatusBlocks(input, ".content > .colRight", ".content > .colRight > p");
     const banners = blocks.filter((text) => /BURN BAN/i.test(text));
-    if (banners.length !== 1) return;
+    if (banners.length !== 1) return unconfirmed;
     if (/^EMERGENCY BURN BAN IN EFFECT[.,]? NO OPEN BURNING ALLOWED\.?$/i.test(banners[0])) {
       return {
         status: "ban", label: "Emergency open-burning ban in effect",
@@ -102,6 +107,7 @@ export const sullyBurnStatus = countyStatusBulletin({
         note: "Sully County reports the regular ordinance is in effect. It requires advance notice and restricts open burning during qualifying National Weather Service fire danger. Check the current index and county guidance.",
       };
     }
+    return unconfirmed;
   },
 });
 

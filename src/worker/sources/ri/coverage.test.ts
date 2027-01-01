@@ -6,6 +6,7 @@ import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { parseRiDemRule, riDemForest, riDemParks } from "./dem-rules";
 import { parseRiTownRule, riTownSources } from "./town-rules";
+import { running } from "../lib/running";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
 const forest = fixture("rules-forest");
@@ -45,7 +46,7 @@ test("Rhode Island publishes five scoped county summaries with municipal rules o
 
 test("Rhode Island spring permit windows follow Eastern dates and hours", async () => {
   for (const [input, regulation, scope] of [[forest, "forest", "state"], [parks, "parks", "part"]]) {
-    const seasonal = async (date) => (await parseRiDemRule(input, new Date(date), regulation))
+    const seasonal = async (date) => running(await parseRiDemRule(input, new Date(date), regulation), date)
       .filter(({ since }) => since !== null);
     expect(await seasonal("2027-03-13T23:00:00Z")).toEqual([]);
     const rows = await seasonal("2027-03-15T14:00:00Z");
@@ -58,7 +59,9 @@ test("Rhode Island spring permit windows follow Eastern dates and hours", async 
   const north = fixture("northkingstown");
   const seasonalNorth = async (date) => (await parseRiTownRule(north, new Date(date), "northkingstown"))
     .filter(({ since }) => since !== null);
-  expect(await seasonalNorth("2027-03-30T16:00:00Z")).toEqual([]);
+  expect(await seasonalNorth("2027-03-29T16:00:00Z")).toEqual([]);
+    // Published two days ahead, so it starts on time if the town's page goes quiet.
+    expect(await seasonalNorth("2027-03-30T16:00:00Z")).toMatchObject([{ validFrom: "2027-04-01T04:00:00.000Z" }]);
   expect(await seasonalNorth("2027-03-31T23:59:59Z")).toMatchObject([{
     fips: "44009", scope: "part", scopeNote: "Town of North Kingstown", status: "restricted",
     since: "2027-04-01", expires: "2027-05-31", validFrom: "2027-04-01T04:00:00.000Z",

@@ -3,6 +3,7 @@ import { countyByName } from "../../counties";
 import { parseLocalDateTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { blockAfterHeading, blocksBetweenMarkers, extractHtml, type HtmlParts } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://health.hawaii.gov/cab/";
@@ -72,7 +73,7 @@ export function parseHiNoBurnPeriods({ blocks }: HtmlParts, now: Date): CountySt
     end: ({ tag, text }) => tag === "p" && text === TERMS,
   });
   if (!panel) {
-    if (home.some(({ text }) => text === INTRO || CURRENT.test(text))) {
+    if (home.some(({ text }) => text === INTRO || CURRENT.test(text) || soundsLikeBan(text))) {
       throw new Error("Hawaiʻi Clean Air Branch: incomplete no-burn panel");
     }
     return [];

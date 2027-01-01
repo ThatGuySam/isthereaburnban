@@ -81,10 +81,11 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
   }
   const ordered = rows.map((row) => {
     const { fips, state, county, label, since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scopeNote, validFrom, validUntil, openToday, standing, scopedBan, countyProhibited, issuerFor, documentId } = row;
+      scopeNote, validFrom, validUntil, openToday, standing, scopedBan, countyProhibited, withheld, issuerFor, documentId } = row;
     const scope = source.scope === "part" ? source.scope : row.scope ?? source.scope;
     if (state !== source.state || COUNTY_BY_FIPS.get(fips)?.state !== source.state || !BY_VALIDITY.has(row.status) ||
       (validFrom && !Number.isFinite(Date.parse(validFrom))) || (validUntil && !Number.isFinite(Date.parse(validUntil))) ||
+      (row.withheld && row.status !== "unknown") ||
       (issuerFor && (issuerFor === source.id || scope !== "county" || !documentId || !validFrom ||
         (row.status !== "ban" && row.status !== "none"))) ||
       (validFrom && validUntil && Date.parse(validUntil) <= Date.parse(validFrom)) || (scope === "part" && (typeof scopeNote !== "string" || !scopeNote.trim()))) {
@@ -93,7 +94,7 @@ function normalize(source: ActiveSource, result: Exclude<SourceResult, { notModi
     const status = row.status === "none" && source.mode === "positive-only" && scope !== "part" && !issuerFor ? "unknown" : row.status;
     return { fips, state, county, status, label: status === row.status ? label : "Countywide status unconfirmed",
       since, expires, sourceUpdated, sourceName, sourceUrl, officialUrl, note,
-      scope, scopeNote, sourceId: source.id, validFrom, validUntil, openToday, standing, scopedBan, countyProhibited, issuerFor, documentId };
+      scope, scopeNote, sourceId: source.id, validFrom, validUntil, openToday, standing, scopedBan, countyProhibited, withheld, issuerFor, documentId };
   });
   const boundaries = [...new Set(ordered.flatMap(({ validFrom, validUntil }) =>
     [validFrom, validUntil].filter((value): value is string => Boolean(value))))].sort();

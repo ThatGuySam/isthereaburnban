@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import worker from "./index";
 import { cityAnswer } from "./city-answer";
-import { reach } from "./city-reach";
+import { coveringSources, linkedSources, reach } from "./city-reach";
 import { COUNTY_BY_FIPS } from "./counties";
 import { SNAPSHOT_KEY } from "./env";
 import { shardKey } from "./places";
@@ -335,8 +335,10 @@ const cityOf = (name, state) => {
   const [, , , counties, , id] = shards.find((r) => r[0] === name && r[1] === state);
   return { id, name, counties };
 };
+/** Every source with a reviewed link to the city, read on time and with nothing to report. */
+const healthyFor = (city) => [...linkedSources(city.id), ...coveringSources(city.id)].map((id) => ({ id, ok: true, checked: iso(0), lastSuccessfulAt: iso(0) }));
 /** Any incorporated place, with or without a page. */
-const answerFor = (city, rows, at = now) => cityAnswer(city, () => ({ version: 1, generated: iso(0), changed: {}, sources: [],
+const answerFor = (city, rows, at = now, sources = healthyFor(city)) => cityAnswer(city, () => ({ version: 1, generated: iso(0), changed: {}, sources,
   counties: Object.fromEntries(rows.map((r) => [r.fips, r])) }), at);
 /** A local ban beside a county all-clear, the case that must never read as "no ban". */
 const besideAllClear = (city, state, local) => answerFor(city, [row(city.counties[0],
@@ -690,5 +692,35 @@ describe("a Texas state rule supports a city's answer and never decides it", () 
       const got = cityAnswer({ id: place.geoid, name: place.name, counties: place.counties }, () => ({ generated: iso(0), changed: {}, sources: [], counties: {}, cityRules }), now);
       expect([place.name, got.status, got.reports.at(-1).others.length]).toEqual([place.name, "unknown", 1]);
     }
+  });
+});
+
+describe("a source the snapshot has never heard from", () => {
+  const without = (city, id) => healthyFor(city).filter((source) => source.id !== id);
+  const allClear = (city) => [row(city.counties[0], [countyReport("test-county", "none", "No county burn ban reported")])];
+
+  test("leaves a linked city Unsure, and a healthy one alone", () => {
+    for (const [name, state, id] of [["Nashville", "AR", "ar-nashville-burn-alerts"], ["Hesperia", "CA", "ca-san-bernardino-county-fire"]]) {
+      const city = cityOf(name, state);
+      const linked = [...linkedSources(city.id)];
+      expect(linked.length).toBeGreaterThan(0);
+      expect([name, answerFor(city, allClear(city)).status]).toEqual([name, "none"]);
+      for (const source of linked) expect([source, answerFor(city, allClear(city), now, without(city, source)).status]).toEqual([source, "unknown"]);
+    }
+  });
+
+  test("leaves a city inside a reviewed area Unsure", () => {
+    const city = cityOf("Medford", "OR");
+    const [area] = coveringSources(city.id);
+    expect(answerFor(city, allClear(city)).status).toBe("none");
+    expect(answerFor(city, allClear(city), now, without(city, area)).status).toBe("unknown");
+  });
+
+  test("a withheld notice for the city, or for an area around it, leaves it Unsure but never hides a ban", () => {
+    const nashville = cityOf("Nashville", "AR");
+    const notice = report("ar-nashville-burn-alerts", "City of Nashville", "Burning notice unconfirmed", { status: "unknown", withheld: true, validFrom: undefined, validUntil: undefined });
+    const beside = (status) => answerFor(nashville, [row(nashville.counties[0], [countyReport("test-county", status, "County report"), notice])]).status;
+    expect(beside("none")).toBe("unknown");
+    expect(beside("ban")).toBe("ban");
   });
 });

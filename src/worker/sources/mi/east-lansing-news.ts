@@ -3,6 +3,7 @@ import { civicPlusNewsFlashArticle } from "../lib/civicplus";
 import { localClock, US_ZONES } from "../lib/dates";
 import { parseFeed } from "../lib/feeds";
 import { pacedSourceReader } from "../lib/http";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ORIGIN = "https://www.cityofeastlansing.com";
@@ -29,7 +30,7 @@ export async function parseEastLansingFireNotices(xml: string, now: Date, readAr
   }
   const items = parseFeed(xml, { includeText: () => false });
   if (items.length !== [...xml.matchAll(/<item\b/g)].length) throw new Error("East Lansing: incomplete News Flash feed");
-  const notices = items.filter(({ title }) => ISSUE.test(title) || LIFT.test(title)).map((item) => {
+  const notices = items.filter(({ title }) => ISSUE.test(title) || LIFT.test(title) || soundsLikeBan(title)).map((item) => {
     const link = new URL(item.url);
     const id = link.searchParams.get("aid");
     if (!item.published || Date.parse(item.published) > +now || link.origin !== ORIGIN ||

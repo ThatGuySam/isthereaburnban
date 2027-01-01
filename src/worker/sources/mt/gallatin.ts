@@ -3,6 +3,7 @@ import { countiesInState } from "../../counties";
 import { localClock, localDayWindow, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const URL = "https://www.readygallatin.com/residents/open-burning/";
@@ -58,19 +59,21 @@ export async function parseGallatin(input: Response | string, now: Date): Promis
     if (!GALLATIN_AREAS.has(name)) continue;
     if (seen.has(name)) throw new Error("Gallatin County: duplicate district status");
     seen.add(name);
-    if (status !== "Open" && status !== "Closed") continue;
-    recognized++;
-    if (status !== "Closed") continue;
+    const known = status === "Open" || status === "Closed";
+    if (known) recognized++;
+    if (status === "Open") continue;
     // Gallatin confirms permit administration on the Madison County side of Big Sky.
     const fips = name === "Big Sky Fire Department" ? [GALLATIN, MADISON] : [GALLATIN];
     for (const county of COUNTIES.filter((county) => fips.includes(county.fips))) {
-      rows.push({
+      const place = {
         fips: county.fips, county: county.name, state: META.state, sourceId: META.id,
         scope: META.scope, scopeNote: `${name} within ${county.name}, county open-burning permits`,
-        status: "restricted", label: "Open burning closed by fire district",
+        sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
+      } as const;
+      rows.push(!known ? { ...withheld({ ...place, sourceUpdated: day }, now), validFrom, validUntil } : {
+        ...place, status: "restricted", label: "Open burning closed by fire district",
         note: `The county's ${day} report lists this district as closed to permitted open burning. Confirm current permit activation and recreational fire rules with the local fire agency.`,
         checked, sourceUpdated: day, since: null, expires: null, validFrom, validUntil,
-        sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,
       });
     }
   }
