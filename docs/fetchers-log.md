@@ -2422,3 +2422,8 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
 - **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.
 - **Crawl delay.** The site's robots.txt asks for 10 seconds between requests. Each reader waits 10 seconds before its one request and doesn't retry right away. The queue runs one message at a time, so the two reads can't overlap.
+
+## 2027-01-01 Hawaiʻi: a no-burn notice for all of Maui County
+
+- **What happened (`hi-cab-no-burn-periods`).** On December 31 the Clean Air Branch added "MAUI COUNTY" and "North and South Kohala, North and South Hilo, Hamakua, and Puna Districts" to its no-burn notice. The reader knew neither heading, so it rejected the whole notice. The Hawaiʻi and Maui county pages then showed only the year-round state rule.
+- **Now.** Both headings are read, each with its own end time. Maui County means the whole county, including Molokaʻi and Lānaʻi. Any heading we can't place still fails the whole notice.
