@@ -46,7 +46,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://custercounty-co.gov/wp-content/uploads/2026/02/Custer-County-Colorado-Open-Burn-Management-Plan-2020.pdf",
     officialUrl: "https://custercounty-co.gov/departments/emergency-management/fire-information/",
     label: "Permit required for covered open burning",
-    note: "No open burns, including agricultural burns, on days with High, Very High or Extreme fire danger or a Red Flag Warning. Complete the Wet Mountain Fire Protection District permit process. Burns covered by the state definition require a separate state permit from CDPHE. Stay more than 50 feet from structures and other combustibles. Contact FRECOM dispatch on burn day before ignition. Monitor the burn continuously and plan to put it out by sunset.",
+    note: "No open burns, including agricultural burns, on days with High, Very High or Extreme fire danger, a Red Flag Warning or a burn ban. Get a Wet Mountain Fire Protection District permit. Burns covered by the state definition also need a separate state permit from CDPHE. Contact FRECOM dispatch on burn day before ignition. Stay more than 50 feet from structures and other combustibles. Burn at most three piles a day, each up to 512 cubic feet (8 × 8 × 8 feet). Attend constantly with extinguishing equipment and have the fire out by sunset.",
     review: { kind: "pdf", digest: "5e28f086caf143ed0118d28ff6c43b3595e80ce71a66d67d1f84d74b34ccebd0" },
   },
   {
@@ -74,7 +74,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.timberlinefire.com/files/d0eeab8e8/OpenBurnRegulations.pdf",
     officialUrl: "https://www.timberlinefire.com/gilpin-county",
     label: "Non-exempt burning requires a permit",
-    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Slash piles require at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Start after sunrise and fully extinguish before sunset. Notify dispatch at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. Holidays and holiday weekends need prior authorization.",
+    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Slash piles need at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Keep piles within 8 feet across and 6 feet high, 50 feet from structures. Start after sunrise and be fully out before sunset. Notify dispatch at 303-582-5511 at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. No burning on holidays or holiday weekends unless authorized. Timberline and Coal Creek Canyon fire districts also require notice.",
     review: { kind: "pdf", digest: "04fb81a58756bf70df55d12dd62158501810ec4264c7810aa8f1621d1d463902" },
   },
   {
@@ -120,7 +120,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://apps.mesacounty.us/BurnPermits/",
     scope: "county",
     label: "Residential open burning requires a seasonal permit",
-    note: "Mesa County requires a residential permit. Seasons run March 1–May 31 and September 1–October 30. On parcels under one acre, only irrigation ditch and lateral maintenance may qualify, with a separate limited permit. Start at least one hour after sunrise and fully extinguish at least one hour before sunset. No stumps, leaf or grass clipping piles, or vegetation over one inch in diameter. Check setbacks and daily limits. Local air pollution emergencies and weather or fire safety alerts invalidate permits while in effect.",
+    note: "Get a residential permit. Seasons run March 1–May 31 and September 1–October 30. Air pollution emergencies and weather or fire safety alerts invalidate permits. Parcels under one acre may burn only to maintain irrigation ditches and laterals, with a separate permit. Start at least one hour after sunrise and be out at least one hour before sunset. Stay 50 feet from structures and gathering places on other people’s property. Burn at most 250 cubic feet of piles a day and attend until out. No stumps, leaf or grass clipping piles, or vegetation over one inch thick.",
     review: { kind: "pdf", digest: "3e12b0c4820284fd646cfcdc9790a70f3fefd74f9aabe010aebf138ea7cef3e5" },
   },
   {
@@ -184,7 +184,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://mcclibraryfunctions-stage.azurewebsites.us/api/ordinanceDownload/11932/1193914/pdf",
     officialUrl: "https://www.alamosa.gov/3-11-26-spring-fire-safety-guidelines-responsible-burning-practices",
     label: "City limits open burning",
-    note: "Alamosa City Code § 7-2 prohibits most open burning. It allows written fire chief authorization and lists exceptions for certain cooking fires and other qualifying fires.",
+    note: "Alamosa prohibits open burning, including leaves, yard waste and trash, without written permission from the fire chief or designee. Exceptions cover cooking, ceremonial or religious fires, and clean, untreated wood in an attended fire pit or fireplace 10 feet from combustibles on a lot with no more than two homes. Excepted fires can be at most 1 foot high and 2 by 8 feet. A fire chief burn ban overrides every exception. No trash in burn barrels or incinerators.",
     review: { kind: "pdf", digest: "239924b9caca7548637d128627407aaac6e740a921f08b7173804c6c10c7768e" },
   },
   {
@@ -328,7 +328,7 @@ const rules: readonly Rule[] = [
     stack: "WordPress / HTML", scopeNote: "Eagle River Fire Protection District in Eagle County",
     sourceUrl: "https://eagleriverfire.org/eagle-valley-wildland/",
     label: "Covered open burning requires a county permit",
-    note: "Apply through Eagle County’s Mitigation and Wildfire Protection office for covered burns. The district lists an exception for recreational fires in enclosed fire pits.",
+    note: "Get a permit online from Eagle County’s Office of Mitigation and Wildfire Protection before burning. A recreational bonfire in an enclosed fire pit does not need one. County fire restrictions can still limit or prohibit burning, so check them first.",
     review: { kind: "html", selector: "p", startsWith: "Eagle County burn permits are only available online",
       digest: "0a6f5326c1aca78bdf796ccd17fde97cd2fce4b42abcad0af3f94bef0f431893" },
   },
