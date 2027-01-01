@@ -40,7 +40,7 @@ const sites: readonly Site[] = [
       digest: "ddd9c40e8580a3f732c145871a2654583d37cdd6c270633873a8d82c6154575d" },
     label: "Certain open burns require a permit",
     scopeNote: "Land clearing, property maintenance and tree or garden trimmings in Chesterfield County",
-    note: "Burning tree and garden trimmings, land-clearing debris or property-maintenance debris needs a county permit. Burn only on the site the debris came from, at least 50 feet from structures and combustible material. Without neighbors’ permission, also keep trimmings 300 feet and land-clearing piles 500 feet from occupied buildings. Trimming piles can be up to 8 by 6 by 4 feet. Bonfires need no permit, but the county asks for an application and allows only clean wood up to 5 by 5 by 5 feet.",
+    note: "Burning tree and garden trimmings, land-clearing debris or property-maintenance debris needs a county permit. Burn only on the site the debris came from, at least 50 feet from structures and combustible material. Without neighbors’ permission, also keep trimmings 300 feet, and land-clearing or property-maintenance piles 500 feet, from occupied buildings. Trimming piles can be up to 8 by 6 by 4 feet. Bonfires need no permit, but the county asks for an application and allows only clean wood up to 5 by 5 by 5 feet.",
   },
   {
     id: "franklin-county", fips: "51067", scope: "part", stack: "CivicPlus / recurring rule",
@@ -103,7 +103,7 @@ const sites: readonly Site[] = [
       digest: "66f789e12c49adfdc6bfd8db9be7ab463532fe8b5ab3fb8acc478fca7a5067c5" },
     label: "Land-clearing permit and burn notification required",
     scopeNote: "Covered open burning in King George County",
-    note: "Call Emergency Communications at 540-775-2049 before any open burning. None is allowed during a local or state burn ban. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Keep residential fires at least 50 feet from structures and attend them. Don’t burn within 1,000 feet of a school in session without written authorization. Never burn trash or construction waste. Development land clearing needs Fire Prevention approval, and burning a structure or its demolition debris needs a written permit.",
+    note: "Call Emergency Communications at 540-775-2049 before any open burning. None is allowed during a local or state burn ban. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Keep residential fires at least 50 feet from structures and attend every fire. Don’t burn within 1,000 feet of a school in session without written authorization. Never burn trash or construction waste. Development land clearing needs Fire Prevention approval, and burning a structure or its demolition debris needs a written permit.",
   },
   {
     id: "loudoun", fips: "51107", scope: "part", stack: "CivicPlus / recurring rule",
@@ -113,7 +113,7 @@ const sites: readonly Site[] = [
       digest: "f396ce6d9f6248c2ef530b60eadd95c846d565e97a42fc8bae2d5068024afd8f" },
     label: "Standing open-burning prohibition",
     scopeNote: "Built-up areas and listed towns in Loudoun County",
-    note: "Loudoun prohibits open burning countywide May 1–September 30, and year-round in subdivisions and built-up areas, including in Leesburg, and in Lovettsville, Middleburg, Purcellville and Round Hill. Cooking campfires are exempt only up to 3 feet across and 2 feet high and at least 50 feet from structures. Fire pits need a wire mesh cover, clean seasoned wood, constant attendance and a way to put the fire out. Keep them to 36 inches or less and 15 feet from structures, which is required near apartments and businesses. A 42-inch pit counts as open burning.",
+    note: "Loudoun prohibits open burning countywide May 1–September 30, and year-round in subdivisions and built-up areas, including in Leesburg, and in Lovettsville, Middleburg, Purcellville and Round Hill. Cooking campfires are exempt only up to 3 feet across and 2 feet high and at least 50 feet from structures. Fire pits need a wire mesh cover, clean seasoned wood, constant attendance and a way to put the fire out. Keep them to 36 inches or less and 15 feet from structures and combustible material, which is required except at single-family homes. A 42-inch pit counts as open burning.",
   },
   {
     id: "new-kent", fips: "51127", scope: "county", stack: "CivicPlus / recurring rule",
@@ -243,7 +243,7 @@ const sites: readonly Site[] = [
       digest: "01341598fb52542dec85a6182382ce1929b6ca03864efbc8df7cc97b715c7316" },
     label: "Most open fires prohibited",
     scopeNote: "City of Salem",
-    note: "Salem allows only recreational fires and bonfires. Recreational fires must be clean, dry firewood, at most 3 feet across with flames up to 2 feet high, and 25 feet from combustibles. Attend them constantly with water, sand, dirt or an extinguisher ready. Bonfires need a Fire Marshal permit and inspection, seasoned firewood, 5 by 5 feet at most and 3 hours at most. February 15–April 30, crews will put out any open-air fire they respond to between midnight and 4 p.m. Smoke complaints also end a fire.",
+    note: "Salem allows only recreational fires and bonfires. Recreational fires must be clean, dry firewood, at most 3 feet across with flames up to 2 feet high, and 25 feet from structures and combustibles. Attend them constantly with water, sand, dirt or an extinguisher ready. Bonfires need a Fire Marshal permit and inspection, seasoned firewood, 5 by 5 feet at most and 3 hours at most. February 15–April 30, don’t burn between midnight and 4 p.m. Crews will put out any open-air fire they respond to then. Smoke complaints also end a fire.",
   },
   {
     id: "suffolk", fips: "51800", scope: "part", stack: "CivicPlus / recurring rule",
@@ -445,7 +445,7 @@ const sites: readonly Site[] = [
       digest: "20bf820e68ac83b9c233bf4c196c85dd4ee173a892518bb7da83f1287b632462" },
     label: "Large bonfire and land-clearing permits required",
     scopeNote: "Covered bonfires, land clearing and maintenance in Goochland County",
-    note: "February 15–April 30, burn only 4 p.m.–midnight. Land clearing and residential piles over 8 by 8 by 8 feet need a permit. RPUD and MPUD districts allow only recreational fires and permitted new-construction clearing. Call the Sheriff at 804-556-5348 before burning. Stay 50 feet from your home and 300 feet from neighbors’ occupied buildings, or 750 feet for land clearing. Neighbors can agree in writing to less, but never under 50 feet. Don’t burn when wind carries smoke to others’ buildings or roads. Attend the fire until it is out. For a pile of exactly 8 feet, ask the Fire Marshal.",
+    note: "February 15–April 30, burn only 4 p.m.–midnight. Land clearing and maintenance burns need a permit. Only residential piles smaller than 8 by 8 by 8 feet don’t. RPUD and MPUD districts allow only recreational fires and permitted new-construction clearing, 1,000 feet from structures and 100 feet from woods. Call the Sheriff at 804-556-5348 before burning. Elsewhere, stay 50 feet from your home and 300 feet from neighbors’ occupied buildings, or 750 feet for land clearing. Neighbors can agree in writing to less, but never under 50 feet. Don’t burn when wind carries smoke to others’ buildings or roads. Attend the fire until it is out.",
   },
   {
     id: "powhatan", fips: "51145", scope: "county", stack: "CivicPlus PDF / recurring rule",
@@ -518,7 +518,7 @@ const sites: readonly Site[] = [
       digest: "39723573c0c1d4e3d3132e0e0cab06e3ab299f01b1b929739544e23bd150483a" },
     label: "Recreational fires generally require a permit",
     scopeNote: "City of Waynesboro",
-    note: "Hazardous conditions bar open burning even with a permit. Recreational fires, including bonfires, and residential open burning need a permit, requested at least 10 working days ahead. February 15–April 30 and October 15–December 15, no open burning before 4 p.m. within 300 feet of woods, brush or dry fields, except in portable fireplaces and screened devices. Residential burns must be 300 feet from others’ occupied buildings unless the occupants agree, and are barred where trimmings are collected. Bonfires can be up to 5 by 5 by 5 feet for 3 hours, 50 feet from structures unless in an approved fire pit. Portable fireplaces need no permit but must be 15 feet away. Attend every fire.",
+    note: "Hazardous conditions or a city burn ban bar open burning even with a permit. Recreational fires, including bonfires, and residential open burning need a permit, requested at least 10 working days ahead. February 15–April 30 and October 15–December 15, no open burning before 4 p.m. within 300 feet of woods, brush or dry fields, except in portable fireplaces and screened devices. Residential burns must be 300 feet from others’ occupied buildings unless the occupants agree, and are barred where trimmings are collected. Bonfires can be up to 5 by 5 by 5 feet for 3 hours, 50 feet from structures unless in an approved fire pit. Portable fireplaces need no permit but must be 15 feet away. Attend every fire.",
   },
   {
     id: "stafford", fips: "51179", scope: "county", stack: "County PDF / recurring rule",
@@ -528,7 +528,7 @@ const sites: readonly Site[] = [
       digest: "649763317f9f8718f204bb88413774b0cf2eec0b5a2cca2236b551c506eb41eb" },
     label: "Land-clearing permits and burn notification required",
     scopeNote: "Covered burning in Stafford County",
-    note: "Call 540-658-4440 before any open burning. February 15–April 30, burn only 4 p.m.–midnight. Land clearing needs a permit, requested at least 10 days ahead. No permits May–September, and none in the Urban Services Area. Never burn trash or construction debris. Keep yard debris fires 50 feet from structures and 300 feet from neighbors’ occupied buildings unless they agree in writing. Campfires up to 3 by 2 feet need 25 feet. Bonfires up to 5 by 5 feet need 50 feet. Someone 18 or older must stay until the fire is out.",
+    note: "Call 540-658-4440 before any open burning. February 15–April 30, burn only 4 p.m.–midnight. Land clearing needs a permit, requested at least 10 days ahead. No permits May–September, and none in the Urban Services Area. Never burn trash or construction debris. Keep yard debris fires 50 feet from structures and 300 feet from neighbors’ occupied buildings unless they agree in writing. Campfires up to 3 by 2 feet need 25 feet. Bonfires up to 5 by 5 feet need 50 feet. Both are limited to 3 hours. Someone 18 or older must stay until the fire is out.",
   },
   {
     id: "winchester", fips: "51840", scope: "part", stack: "Granicus OpenCities PDF / recurring rule",
@@ -580,7 +580,7 @@ const sites: readonly Site[] = [
       digest: "c238dd18802ee6dc8b24b75223ad8cfc942bd55323ad9a9232a5e074027607aa" },
     label: "Town leaf-burning and land-clearing limits",
     scopeNote: "Town of Appomattox",
-    note: "The town prohibits open burning except for listed uses. You can burn garden debris, shrub prunings and fallen dead limbs on your own property, never leaves and never at the curbside, 4 p.m.–midnight in the first week of February, March, April and December and the last week of November. Attend the fire and obey state and county bans. Within 300 feet of a home, get the occupants’ written permission. The code also sets 750 feet from others’ occupied buildings, so ask the town which applies. Never burn household trash. Campfires up to 3 by 3 feet and 2 feet high need a barrier, a spark arrestor and 25 feet of clearance. Land clearing needs a Town Council permit.",
+    note: "The town prohibits open burning except for listed uses. Garden debris, shrub prunings and fallen dead limbs, never leaves, can be burned on your own property, not at the curbside, 4 p.m.–midnight in the first week of February, March, April and December and the last week of November. Within 300 feet of a home, get the occupants’ written permission. The code also sets 750 feet from others’ occupied buildings and 1,250 feet from schools, hospitals and nursing homes, so ask the town what applies. Never burn household trash. Campfires up to 3 by 3 feet and 2 feet high need a barrier, a spark arrestor and 25 feet from structures, combustibles and property lines. Land clearing needs a Town Council permit. Attend every fire and obey state and county bans.",
   },
 ];
 

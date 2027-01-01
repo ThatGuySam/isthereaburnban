@@ -31,7 +31,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#page_content .entry",
       digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
-    note: "No open burning on air pollution action days or in adverse weather, even with a permit. Never burn leaves, grass clippings, stumps, pallets, construction materials or household garbage. Knoxville also bans burning yard waste. Other brush needs a county permit: only at an established home, farm or church, grown on site, under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with flames out by 4 p.m. Call the number on the permit each day. No burning at construction sites except qualifying warming fires.",
+    note: "No open burning on air pollution action days or in adverse weather, even with a permit. Never burn leaves, grass clippings, stumps, pallets, construction materials or household garbage. Inside Knoxville, burning any solid waste, including yard waste, is banned. Where brush can be burned, it needs a county permit: only at an established home, farm or church, grown on site, under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with flames out by 4 p.m. Call the number on the permit each day. No burning at construction sites except qualifying warming fires.",
   },
   {
     id: "fayette", fips: ["47047"], scope: "county", stack: "WordPress",
@@ -103,7 +103,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor18d1aebd-ea02-4056-9b62-41dc837bdde9 .fr-view",
       digest: "9cb2f5d975a1e4ba4916af3fb1c8303ff8f8ae348ffb563188d6ce05b92100bc" },
     label: "City burn permit required", scopeNote: "City of Columbia",
-    note: "Columbia prohibits most open burning, including trees, leaves, garbage and construction waste, outside listed exceptions. Get a city permit before burning. The ordinance requires applications at least 48 hours ahead. Resident piles can be at most 3 feet high and 3 feet at the base, at least 50 feet from any structure. Burning is generally limited to sunrise until an hour before sunset. Bonfires need written approval and two weeks’ notice.",
+    note: "Columbia prohibits most open burning, including trees, leaves, garbage and construction waste, outside listed exceptions. Get a city permit before burning. The ordinance requires applications at least 48 hours ahead. If approved, resident piles can be at most 3 feet high and 3 feet at the base, at least 50 feet from any structure. Burning is generally limited to sunrise until an hour before sunset. Bonfires need written approval and two weeks’ notice.",
   },
   {
     id: "lebanon", fips: ["47189"], stack: "WordPress",
@@ -196,7 +196,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor584c6596-db8d-4a9e-99ef-0026f406a7a5 .fr-view",
       digest: "108b6d00437d82ab983052a136a15825c46a19a0e82e19c3210aecc2df8c1a66" },
     label: "Yard burning limited and larger piles require a permit", scopeNote: "City of Clarksville",
-    note: "Call 931-645-7454 on the day to ask if burning is allowed. Residents can burn leaves without a permit, one pile at a time under 5 feet across, after 7 a.m. and finished before sunset. Stay 25 feet from structures and property lines, clear 10 feet around the pile, and keep someone there with a connected hose that reaches it. Piles over 5 feet need a permit. No burning in winds over 15 mph March 15–October 14 or over 10 mph October 15–March 14. Never burn garbage.",
+    note: "Call 931-645-7454 on the day to ask if burning is allowed. Residents can burn leaves on their own property without a permit, one pile at a time under 5 feet across, after 7 a.m. and finished before sunset. Stay 25 feet from structures and property lines, clear 10 feet around the pile, and keep someone there with a connected hose that reaches it. Piles over 5 feet need a permit. No burning in winds over 15 mph March 15–October 14 or over 10 mph October 15–March 14. Never burn garbage.",
   },
   {
     id: "alcoa", fips: ["47009"], stack: "CivicPlus",
@@ -286,7 +286,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#comp-mls5zbch",
       digest: "9b68119aa335c1ef150c2b012a92273875bfbf9b5c8e0f15b4de71e88e4d516b" },
     label: "City open-burning permit required", scopeNote: "City of Milan",
-    note: "Except for cooking, ceremonial and recreational fires, no open burning without a city permit, obtained no more than 24 hours ahead. Permits cover brush and wood grown on land being cleared for listed uses, not leaves, grass, stumps, trash or off-site branches. Burn 8 a.m. to 3:30 p.m., with smoke gone by 4:30 p.m., 50 feet from structures and 100 feet from wooded land. Piles can be up to 144 cubic feet. Bonfires up to 5 feet high and 6 feet across need the fire chief’s written approval, three days’ notice and a supervisor 21 or older.",
+    note: "Except for cooking, ceremonial and recreational fires, no open burning without a city permit, obtained no more than 24 hours ahead. Permits cover brush and wood grown on land being cleared for homes, churches, site development or farming, not leaves, grass, stumps, trash or off-site branches. Burn 8 a.m. to 3:30 p.m., with smoke gone by 4:30 p.m., 50 feet from structures and 100 feet from wooded land. Piles can be up to 144 cubic feet. Bonfires up to 5 feet high and 6 feet across need the fire chief’s written approval, three days’ notice and a supervisor 21 or older.",
   },
   {
     id: "white-house", fips: ["47147", "47165"], stack: "CivicPlus",
@@ -314,7 +314,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "0c503c33ca65b189612f9653bebe26e3682c350bcbfa879d17d46352e9fdafd5" },
     hour: 8,
     label: "Open-burning permit required for eligible yard cleanup", scopeNote: "Town of Tiptonville",
-    note: "Get a permit from the town recorder no more than 24 hours before burning. It covers only leaves, grass and other natural vegetation from cleaning up one residential yard. Keep the fire at least 50 feet from structures, attended at all times with a hose or other equipment ready, and out within an hour after sunset. Contained cooking fires, outdoor fire pits and fireplaces need no permit. The fire chief can forbid any burning in hazardous conditions.",
+    note: "Get a permit from the town recorder no more than 24 hours before burning. It covers only leaves, grass and other natural vegetation from cleaning up one residential yard. Keep the fire at least 50 feet from structures, attended at all times with a hose or other equipment ready, and out within an hour after sunset. Never burn garbage, trash or construction debris. Contained cooking fires, outdoor fire pits and fireplaces need no permit. The fire chief can forbid any burning in hazardous conditions.",
   },
 ];
 

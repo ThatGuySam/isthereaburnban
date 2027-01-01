@@ -86,7 +86,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://haytisd.com/pdf/ordinances/ORDINANCE-306-Fire-Pit-Regulations.pdf",
     officialUrl: "https://haytisd.com/ordinances/",
     label: "City fire pits limited by fuel, location and hours",
-    note: "No burning from 2 a.m. to 7 a.m. without prior city approval, or when weather or local conditions make it hazardous. The city can ban fire pits in dry conditions. Burn only natural firewood or commercial logs, in an approved container or a fire pit up to 4 feet across and 2 feet high, at least 10 feet from buildings and combustible material. In-ground pits must be 4 inches deep with a noncombustible surround. Stay until the fire is out, with an extinguisher or hose ready.",
+    note: "No burning from 2 a.m. to 7 a.m. without prior city approval, or when weather or local conditions make it hazardous. The city can ban fire pits in dry conditions. Burn only natural firewood or commercial logs, in an approved container or a fire pit up to 4 feet across and 2 feet high, at least 10 feet from buildings and combustible material. In-ground pits must be at least 4 inches deep with a noncombustible surround. Stay until the fire is out, with an extinguisher or hose ready.",
     review: { kind: "pdf", digest: "b0020ccf951e9c45882e403c6c02548304b66fc8bb69522d6e5d1efd8044cea4" },
   },
   {
@@ -129,7 +129,7 @@ const rules: readonly ReviewedRule[] = [
     stack: "County CMS / ordinance HTML", sourceName: "Miner County",
     sourceUrl: "https://miner.sdcounty.gov/firedanger/",
     label: "Notify dispatch before covered open burning",
-    note: "No burn barrel fires, and no open fires outside municipalities, during a National Weather Service Red Flag Warning for Miner County or a Very High or Extreme grassland fire danger rating. Otherwise call Miner County Dispatch at 605-772-4501 before any covered burn and supervise it continuously. Burn barrels need a metal grate with openings no larger than a quarter-inch and 15 feet of clearance. The open-fire exception for designated areas in permitted campgrounds can be suspended.",
+    note: "No burn barrel fires, and no open fires outside municipalities, during a National Weather Service Red Flag Warning for Miner County or a Very High or Extreme grassland fire danger rating. Otherwise call Miner County Dispatch at 605-772-4501 before any covered burn and supervise it continuously. Burn barrels need a covering metal grate with openings no larger than a quarter-inch and 15 feet of clearance. Designated areas in permitted campgrounds are exempt from the open-fire ban unless the county board bans fires there too.",
     review: { kind: "html", selector: ".homeContent > p", startsWith: "C. During a time when open burn is permitted",
       digest: "bc7d664ae4abf9088d2fc53c72f7710f1da16ead8d8adacfdcd3216d81b207d4" },
   },
