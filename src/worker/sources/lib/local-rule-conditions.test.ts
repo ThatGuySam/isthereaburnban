@@ -242,6 +242,15 @@ const conditions = {
   "pa-selinsgrove-burning": ["ceramic, brick or steel chiminea", "wood chips or charcoal", "no general recreational exception"],
   "pa-tunkhannock-burning": ["fire safety advisories", "screen or other device", "18 or older", "Extinguish completely by 5 p.m."],
   "pa-wellsboro-burning": ["bonfire permit", "72 hours", "owner or agent", "18 or older", "No accelerants"],
+  "ia-rule-coralville": ["only exception is a recreational fire", "pre-approved by the Fire Chief", "15 feet", "fully contained by wire mesh", "adult must attend", "hazardous weather"],
+  "ia-rule-davenport": ["sunrise and sunset", "50 feet", "Attend continuously", "connected hose", "public property are generally prohibited", "stumps, lumber", "ban all open fires"],
+  "ia-rule-decatur": ["brush piles", "verbal confirmation", "adult must attend", "Red Flag Warnings", "state burn bans", "Local fire departments can prohibit all", "within one hour before", "does not override a state or county ban"],
+  "ia-rule-franklin": ["No burning is allowed during Red Flag Warnings", "in place before ignition", "fire suppression methods"],
+  "ia-rule-jasper": ["at least one hour before", "verbal confirmation", "again when the burn is complete", "does not exempt"],
+  "ia-rule-jefferson": ["brush piles", "verbal confirmation", "adult must attend", "Red Flag Warnings", "state burn bans", "Local fire departments can prohibit all", "within one hour before", "does not override a state or county ban"],
+  "ia-rule-poweshiek": ["brush piles", "verbal confirmation", "adult must attend", "Red Flag Warnings", "state burn bans", "Local fire departments can prohibit all", "within one hour before", "does not override a state or county ban"],
+  "ia-rule-sioux-city": ["24 hours", "712-279-6377", "directly on the ground", "15 mph", "10 feet", "screen"],
+  "ia-rule-winnebago": ["other rural ground", "Conservation Reserve Program", "nearest fire chief"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -250,7 +259,8 @@ for (const [id, phrases] of Object.entries(conditions)) {
     const [reviewedAt, , path] = reviews[id];
     const bytes = readFileSync(new URL("../" + path, import.meta.url));
     const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
-    const now = new Date("2026-12-29T21:00:00Z");
+    // After the newest review (Davenport, December 31).
+    const now = new Date("2026-12-31T21:00:00Z");
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
     try {
       const original = await source.fetch({ now });
