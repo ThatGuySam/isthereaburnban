@@ -153,3 +153,16 @@ test("Burnsville finds its rule section after the page rebuild and rejects any o
     await expect(parse(new Response(changed), now)).rejects.toThrow();
   }
 });
+
+test("Mower finds its permit section after the page rebuild and rejects any other wording", async () => {
+  const page = readFileSync(new URL("./fixtures/rule-mower-2027-01-01.html", import.meta.url), "utf8");
+  const { parse } = mnLocalCalendars.find(({ id }) => id === "mower");
+  const now = new Date("2027-01-01T16:26:00Z");
+  const rows = await parse(new Response(page), now);
+  expect(rows).toEqual(await parse(new Response(html("rule-mower")), now));
+  expect(rows[0].status).toBe("restricted");
+  for (const changed of [page.replaceAll("Austin Fire Department", "county"), page.replace("Select Permits", "Choose Permits"), page + page]) {
+    expect(changed).not.toBe(page);
+    await expect(parse(new Response(changed), now)).rejects.toThrow();
+  }
+});

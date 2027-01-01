@@ -48,6 +48,7 @@ These responses were captured on November 24, 2026 Central time. The timestamps 
 | `rule-mille-lacs-milaca-2026-11-24.pdf` | [Published source](https://cityofmilaca.org/documents/556/Chapter_93_Fire_Prevention__Burning_Regulations.pdf) | 2026-11-25T04:48:44.902Z |
 | `rule-morrison-little-falls-2026-11-24.html.gz` | [Published source](https://www.cityoflittlefalls.com/197/Recreational-Fires) | 2026-11-25T05:05:39.259Z |
 | `rule-mower-2026-11-24.html.gz` | [Published source](https://www.co.mower.mn.us/202/Environmental-Services) | 2026-11-25T04:39:39.010Z |
+| `rule-mower-2027-01-01.html` | The same page, reduced to its permit section after the section ID changed. The wording is identical. | 2027-01-01T16:26:05Z |
 | `rule-nicollet-2026-11-24.html.gz` | [Published source](https://www.nicolletcountymn.gov/295/Burning-Permits) | 2026-11-25T04:37:48.138Z |
 | `rule-olmsted-rochester-2026-11-24.html.gz` | [Published source](https://www.rochestermn.gov/law-emergency-services/fire-rescue-services/fire-permits-inspections/) | 2026-11-25T04:47:03.268Z |
 | `rule-otter-tail-fergus-falls-2026-11-24.html.gz` | [Published source](https://fergusfallsmn.gov/firepermits) | 2026-11-25T04:48:45.318Z |
