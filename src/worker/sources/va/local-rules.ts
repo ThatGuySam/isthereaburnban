@@ -82,11 +82,11 @@ const sites: readonly Site[] = [
       digest: "b5c324823957a2893bee6d5c9a591942104110c032ff102ff95302e48c34bb71" },
     label: "Fire permits required for specified burns",
     scopeNote: "Covered bonfire, open-debris, agricultural and forestry burns in James City County",
-    note: "The Fire Department requires a permit for bonfires, open burning of debris waste and agricultural or forest-management burns. County Code section 9-3 also prohibits most yard-waste burning. It allows it only for farming, or in areas zoned A-1 outside most platted subdivisions and all manufactured home parks.",
+    note: "The Fire Department requires a permit for bonfires, open burning of debris waste and agricultural or forest-management burns. County Code section 9-3 also prohibits most yard-waste burning. It allows it only for farming, or in areas zoned A-1 in piles up to 5 by 5 by 5 feet, but not in manufactured home parks or platted subdivisions other than family subdivisions.",
     secondary: {
       id: "jcc-code-9-3", identity: "https://online.encodeplus.com/regs/jamescitycounty-va/doc-viewer.aspx?secid=1332",
       label: "Fire permits required for specified burns",
-      note: "County Code section 9-3 prohibits most yard-waste burning. It allows it only for farming, or in areas zoned A-1 outside most platted subdivisions and all manufactured home parks. Land-clearing debris, agricultural and forest-management burns and bonfires need a fire official permit. Land clearing also needs an approved pit and incineration device. Recreational fires must be 25 feet from structures and combustible material. February 15–April 30, burning within 300 feet of woodland, brushland or dry grass is limited to 4 p.m.–midnight.",
+      note: "County Code section 9-3 prohibits most yard-waste burning. It allows it only for farming, or in areas zoned A-1 in piles up to 5 by 5 by 5 feet, but not in manufactured home parks or platted subdivisions other than family subdivisions. Land-clearing debris, agricultural and forest-management burns and bonfires need a fire official permit. Land clearing also needs an approved pit and incineration device and 1,000 or 2,000 feet from occupied buildings, depending on the area. Recreational fires must be 25 feet from structures and combustible material. February 15–April 30, burning within 300 feet of woodland, brushland or dry grass is limited to 4 p.m.–midnight.",
       changedMessage: "James City County Code section 9-3 changed",
       async verify(signal) {
         const page = await getText(jccCode, { signal, attempts: 1, maxBytes: 300_000, headers: { accept: "text/html" } });
@@ -103,7 +103,7 @@ const sites: readonly Site[] = [
       digest: "66f789e12c49adfdc6bfd8db9be7ab463532fe8b5ab3fb8acc478fca7a5067c5" },
     label: "Land-clearing permit and burn notification required",
     scopeNote: "Covered open burning in King George County",
-    note: "Call Emergency Communications at 540-775-2049 before any open burning. Keep residential fires at least 50 feet from structures and attend them at all times. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Without written authorization, don’t burn within 1,000 feet of a school in session. Never burn trash or construction waste. No open burning during a local or state burn ban. Development land clearing needs Fire Prevention Division approval, and burning a structure needs a written permit.",
+    note: "Call Emergency Communications at 540-775-2049 before any open burning. Keep residential fires at least 50 feet from structures and attend them at all times. February 15–April 30, burn only between 4 p.m. and midnight, with limited exceptions. Without written authorization, don’t burn within 1,000 feet of a school in session. Never burn trash or construction waste. No open burning during a local or state burn ban. Development land clearing needs Fire Prevention Division approval, and burning a structure or its demolition debris needs a written permit.",
   },
   {
     id: "loudoun", fips: "51107", scope: "part", stack: "CivicPlus / recurring rule",
@@ -123,7 +123,7 @@ const sites: readonly Site[] = [
       digest: "71abb1a4f58b5c349642a5084ef8698bbfbd9c9f5259534624935f7273127c7f" },
     label: "Large brush and land-clearing permits required",
     scopeNote: "Covered large piles in New Kent County",
-    note: "Homeowners may burn small piles of yard debris, leaves and brush without a permit only between 4 p.m. and midnight, at least 50 feet from the dwelling, in a controlled pile with no plastic, rubber, hazardous material or petroleum products. Any pile larger than normal household brush clearance, including land clearing, needs a Fire Marshal permit obtained at least 14 days before burning.",
+    note: "Homeowners may burn small piles of yard debris, leaves and brush without a permit only between 4 p.m. and midnight, at least 50 feet from the dwelling, in a controlled pile that can’t spread, with no plastic, rubber, hazardous material or petroleum products. Any pile larger than normal household brush clearance, including land clearing, needs a Fire Marshal permit obtained at least 14 days before burning.",
   },
   {
     id: "roanoke-county", fips: "51161", scope: "county", stack: "CivicPlus / recurring rule",
@@ -183,7 +183,7 @@ const sites: readonly Site[] = [
       digest: "d5b7dd5c0060a36ad830cafe3706940d5d4b01ee7c2a862f4129592d79c33589" },
     label: "Permits required for certain open burns",
     scopeNote: "City of Chesapeake",
-    note: "Land clearing, commercial burning and agricultural piles larger than 4 by 4 by 4 feet need a Fire Marshal permit. Without one, residential owners can burn only leaves, grass, straw, vines and growing wood, in a pile no larger than that and at least 50 feet from structures. Keep water at the site and a responsible person within 100 feet. No burning in high wind, low humidity or a Red Flag Warning. February 15–April 30, burning within 300 feet of woodland or brush is limited to 4 p.m.–midnight. After a smoke complaint the fire must go out for 24 hours.",
+    note: "All land-clearing and commercial burning needs a Fire Marshal permit, and so do agricultural piles larger than 4 by 4 by 4 feet. Without one, residential owners can burn only leaves, grass, straw, vines and growing wood, in a pile no larger than that and at least 50 feet from structures. Keep water at the site. A responsible person must watch the fire at all times from within 100 feet. Never burn on streets, city right-of-way or in roadside ditches. No burning in high wind, low humidity or a Red Flag Warning. February 15–April 30, burning within 300 feet of woodland or brush is limited to 4 p.m.–midnight. After a smoke complaint the fire must go out for 24 hours.",
   },
   {
     id: "danville", fips: "51590", scope: "part", stack: "CivicPlus / recurring rule",
@@ -193,7 +193,7 @@ const sites: readonly Site[] = [
       digest: "12b1ca134d6701f89346732d73cfdc41863f9c1146299560a73f00420c4ba92f" },
     label: "Land-clearing burn permit required",
     scopeNote: "City of Danville",
-    note: "The Fire Marshal requires a permit to burn debris from land clearing or from road, parking and building work. Burn only brush, clean stumps and similar debris from the site, at least 500 feet from occupied buildings on other properties. Piles can be at most 40 by 40 feet and must season for 15 days. Burn only when humidity is 60% or less and the wind blows away from highways, neighborhoods and built-up areas. Notify people nearby first and attend the fire at all times.",
+    note: "The Fire Marshal requires a permit to burn debris from land clearing or from road, parking and building work. Burn only brush, clean stumps and similar debris from the site, at least 500 feet from occupied buildings on other properties. The fire official must approve the piles, which can be at most 40 by 40 feet and must season for at least 15 days. Burn only when humidity is 60% or less and the wind blows away from highways, neighborhoods and built-up areas. Notify people nearby first and attend the fire at all times.",
   },
   {
     id: "emporia", fips: "51595", scope: "part", stack: "CivicPlus / recurring rule",
@@ -223,7 +223,7 @@ const sites: readonly Site[] = [
       digest: "fe4d11504d0a9737e560ddf22005b436d5c16043546b5f5d1b96114da821058b" },
     label: "Residential debris burning limits",
     scopeNote: "City of Martinsville",
-    note: "Only paper, cardboard, leaves and yard trimmings located at a private residence may be burned, on that property, between 9 a.m. and 8 p.m. Unless the occupant agrees, keep leaf fires at least 50 feet and all other fires at least 300 feet from occupied buildings. Attend the fire at all times. Get Fire Department approval first unless everything is inside a noncombustible box or cage, or the pile is only leaves and trimmings less than 5 feet across and 3 feet high.",
+    note: "Only paper, cardboard, leaves and yard trimmings located at a private residence may be burned, on that property, between 9 a.m. and 8 p.m. Unless the occupant agrees, keep leaf fires at least 50 feet and all other fires at least 300 feet from occupied buildings. The state’s 4 p.m. start applies near woods, brush and dry grass February 15–April 30. Attend the fire at all times. Get Fire Department approval first unless everything is inside a noncombustible box or cage, or the pile is only leaves and trimmings less than 5 feet across and 3 feet high.",
   },
   {
     id: "newport-news", fips: "51700", scope: "part", stack: "CivicPlus / recurring rule",
@@ -233,7 +233,7 @@ const sites: readonly Site[] = [
       digest: "11b612e9c1e86c8c3fbb76d6173d88825ac921e09543785e3a287e89470ecbda" },
     label: "Open burning requires approval",
     scopeNote: "City of Newport News",
-    note: "Open burning is prohibited without a permit, including land clearing, yard debris, pit burns and bonfires. Religious fires need Fire Marshal approval. Recreational fires can be at most 3 feet across and 2 feet high and must be 25 feet from structures and combustible material. Portable fireplaces must be 15 feet away, except at one- and two-family homes. Burn only untreated wood. Attend every fire with an extinguisher or other approved equipment ready. Burning is prohibited when weather or local conditions make it hazardous.",
+    note: "Open burning is prohibited without a permit, including land clearing, yard debris, pit burns and bonfires. Religious fires need Fire Marshal approval. Recreational fires can be at most 3 feet across and 2 feet high and must be 25 feet from structures and combustible material. Portable fireplaces can be at most 4 feet across and 2 feet high and must be 15 feet away, except at one- and two-family homes. Burn only untreated wood. Attend every fire with an extinguisher or other approved equipment ready. Burning is prohibited when weather or local conditions make it hazardous.",
   },
   {
     id: "salem", fips: "51775", scope: "part", stack: "CivicPlus / recurring rule",
@@ -304,7 +304,7 @@ const sites: readonly Site[] = [
       digest: "49165e2a7b2f9fee0b679ab3380f5d74c9d4be1470cb8957487c96e81f0cac0d" },
     label: "Open burning needs fire official approval",
     scopeNote: "City of Richmond",
-    note: "Open burning needs approval from the Fire Code Official. Burning on someone else’s property needs the owner’s written permission. Patio fireplaces don’t need an open burning permit but must be at least 15 feet from structures and combustible material, constantly supervised, with an approved way to put the fire out. Burn barrels must follow the fire pit guidelines. Fires with offensive smoke, or that weather or local conditions make hazardous, are prohibited. Call the Fire Marshal’s Office at 804-646-6640 to ask about a permit.",
+    note: "Open burning, including recreational fires and bonfires, needs approval from the Fire Code Official. Burning on someone else’s property needs the owner’s written permission. Patio fireplaces don’t need an open burning permit but must be at least 15 feet from structures and combustible material, constantly supervised, with an approved way to put the fire out. Burn barrels must follow the fire pit guidelines. Fires with offensive smoke, or that weather or local conditions make hazardous, are prohibited. Call the Fire Marshal’s Office at 804-646-6640 to ask about a permit.",
   },
   {
     id: "arlington", fips: "51013", scope: "county", stack: "Granicus OpenCities / recurring rule",
@@ -324,7 +324,7 @@ const sites: readonly Site[] = [
       digest: "6c465ee7e0c477e988d8f0a16ef0afa7fcf0586967a3c31061e9fea2813242af" },
     label: "Land-clearing burn permits inside development districts",
     scopeNote: "Isle of Wight County Development Service Districts",
-    note: "Inside a Development Service District, land-clearing and construction burns need a permit and an open-air incinerator approved by the Fire Official, at least 750 feet from the nearest occupied dwelling. Apply at least 14 days ahead. Permit burning is prohibited from May 1 until October 1. February 15–April 30, it is allowed only between 4 p.m. and midnight. The county also lists bonfires among fires that need a permit. Ask the county which rules apply at the address.",
+    note: "Inside a Development Service District, land-clearing and construction burns need a permit and an open-air incinerator approved by the Fire Official, at least 750 feet from the nearest occupied dwelling. Apply at least 14 days ahead. Permit burning is prohibited from May 1 until October 1. February 15–April 30, no open burning before 4 p.m., and permit burns are allowed only between 4 p.m. and midnight. The county also lists bonfires among fires that need a permit. Ask the county which rules apply at the address.",
   },
   {
     id: "blacksburg", fips: "51121", scope: "part", stack: "Squarespace / recurring rule",
@@ -435,7 +435,7 @@ const sites: readonly Site[] = [
       digest: "96e1c3dce65ade6e51e0c660323ffb900df7f207e1ce188e60ecb18b08138123" },
     label: "Bonfire permits and yard-waste limits",
     scopeNote: "City of Virginia Beach",
-    note: "Burning on any beach or street is prohibited at all times. Burn barrels are prohibited, and yard clippings, trash, pallets and construction debris can’t be burned. A backyard recreational fire must be clean dry firewood, at most 3 feet wide and 2 feet high, at least 25 feet from anything combustible. Anything larger is a bonfire and needs a permit. Pre-made fireplaces must be at least 15 feet from anything that ignites easily. Keep a way to put the fire out. The Fire Marshal can prohibit burning because of weather.",
+    note: "Burning on any beach or street is prohibited at all times. Burn barrels are prohibited, and yard clippings, trash, pallets and construction debris can’t be burned. A backyard recreational fire must be clean dry firewood, at most 3 feet wide and 2 feet high, at least 25 feet from anything combustible. Anything larger is a bonfire and needs a permit. Pre-made fireplaces must be at least 15 feet from anything that ignites easily and aren’t allowed on apartment balconies. Keep a way to put the fire out. The Fire Marshal can prohibit burning because of weather.",
   },
   {
     id: "goochland", fips: "51075", scope: "county", stack: "CivicPlus PDF / recurring rule",
@@ -487,7 +487,7 @@ const sites: readonly Site[] = [
       digest: "63cdb8f36bcb741f3b06e22d0aded0b055350bcee66ee0b66d1285743c97de9a" },
     label: "Leaf and trimming burns limited",
     scopeNote: "City of Poquoson",
-    note: "Burn only leaves and tree, yard and garden trimmings located at a private residence, on that property. Stay at least 300 feet from occupied buildings on other properties unless occupants agree. Attend the fire at all times and put it out completely before leaving. February 15–April 30, burning in or within 300 feet of woodland or brushland is limited to 4 p.m.–midnight.",
+    note: "Burn only leaves and tree, yard and garden trimmings located at a private residence, on that property. Stay at least 300 feet from occupied buildings on other properties unless occupants agree. Cut and pile the material or clear around it first. Attend the fire at all times and put it out completely before leaving. February 15–April 30, burning in or within 300 feet of woodland or brushland is limited to 4 p.m.–midnight.",
   },
   {
     id: "roanoke-city", fips: "51770", scope: "part", stack: "CivicPlus PDF / recurring rule",
@@ -538,7 +538,7 @@ const sites: readonly Site[] = [
       digest: "690caf94e0944af01da39a46326964ec3333cf9aede52128221bce02fc385cf8" },
     label: "Controlled open burning requires a permit",
     scopeNote: "City of Winchester",
-    note: "Controlled burning of land-clearing waste is prohibited on less than 5 acres and from May through September. At other times it needs a Fire Marshal permit and a site inspection scheduled at least one business day ahead. Keep the fire 50 feet from structures and combustible material and attend it until it is out. Call Emergency Communications at 540-662-4131 before and after burning. Burning yard waste, stumps or trash is prohibited. Bonfires also need a permit. Recreational fires have separate rules.",
+    note: "Controlled burning of land-clearing waste is prohibited on less than 5 acres and from May through September. At other times it needs a Fire Marshal permit and a site inspection scheduled at least one business day ahead. Keep the fire 50 feet from structures and combustible material and attend it until it is out. Call Emergency Communications at 540-662-4131 before and after burning. Burning yard waste, stumps or trash is prohibited. In or within 300 feet of woodland, brush or dry grass, burn only between 4 p.m. and midnight. Bonfires also need a permit. Recreational fires have separate rules.",
   },
   {
     id: "caroline", fips: "51033", scope: "county", stack: "Joomla PDF / recurring rule",
@@ -549,7 +549,7 @@ const sites: readonly Site[] = [
       digest: "d2a84fb296a3e384fd1c50ef63563d579deb6a8f68817ae5aa01c52df0ebf00f" },
     label: "Land-clearing burn permit required",
     scopeNote: "Covered debris-waste burning in Caroline County",
-    note: "Get a written county permit before burning land-clearing or property-maintenance debris, and apply at least 10 days ahead. Burn only debris from the site, never buildings or demolition material, at least 500 feet from occupied buildings unless occupants agree. The county must approve the piles, up to 20 by 20 by 6 feet. February 15–April 30, burning within 300 feet of woodland, brush or dry grass is limited to 4 p.m.–midnight. A competent person must stay until the fire is out. Stop during a declared air pollution episode.",
+    note: "Get a written county permit before burning land-clearing or property-maintenance debris, and apply at least 10 days ahead. Burn only debris from the site, never buildings or demolition material, at least 500 feet from occupied buildings unless occupants agree. The county must approve the piles, up to 20 by 20 by 6 feet. February 15–April 30, burning within 300 feet of woodland, brush or dry grass is limited to 4 p.m.–midnight. A competent person must stay until the fire is out. Don’t start, and stop at once, when the state declares an air pollution episode or restricts burning.",
   },
   {
     id: "hampton", fips: "51650", scope: "part", stack: "Legistar PDF / recurring rule",
@@ -570,7 +570,7 @@ const sites: readonly Site[] = [
       digest: "8a290f25e6b27a5529ad8f9d135b4fcb2d8003c48df73a8e738ca564168fe5a6" },
     label: "Land-clearing burn permit required",
     scopeNote: "Town of Culpeper",
-    note: "Town Code section 8.3 requires a permit to burn land-clearing refuse. Burn only brush, stumps and similar debris from the site, at least 500 feet from occupied buildings unless occupants agree. Tell the Town Police at 727-7900 before burning. Set no new fires and add no fuel after midnight. February 15–April 30, no burning before 4 p.m. in or within 300 feet of woodland, brushland or dry grass.",
+    note: "Town Code section 8.3 requires a permit to burn land-clearing refuse. Burn only brush, stumps and similar debris from the site, at least 500 feet from occupied buildings unless occupants agree. Tell the Town Police at 727-7900 before burning. Burn when the wind blows away from built-up areas. Set no new fires and add no fuel after midnight. February 15–April 30, no burning before 4 p.m. in or within 300 feet of woodland, brushland or dry grass.",
   },
   {
     id: "appomattox-town", fips: "51011", scope: "part", stack: "Town code PDF / recurring rule",
