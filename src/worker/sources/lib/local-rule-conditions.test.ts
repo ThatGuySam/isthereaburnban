@@ -13,6 +13,11 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-west-allis-burning-rule": ["metal hood and screen", "never 11 p.m.–8 a.m.", "porch or deck", "within 10 feet", "direct view at all times", "Fire Chief burning ban"],
+  "wi-menomonee-falls-burning-rule": ["10 a.m.–6:30 p.m. on Tuesdays, Thursdays and Saturdays", "50 feet from structures", "5 feet across", "noon–11 p.m.", "fireplaces 20 feet", "high winds or drought"],
+  "wi-park-ridge-burn-permit": ["only for the day of the burn", "4–9 p.m. only", "30 feet from structures", "4 by 4 by 3 feet", "36 inches", "over 9 mph", "DNR burning ban"],
+  "wi-somerset-village-burning": ["burn barrels", "clean wood only", "4 feet across", "25 feet from structures", "community burning periods", "No burning is allowed during a Fire Chief ban"],
+  "wi-somers-village-burn-permit": ["annual burning permit", "every day before burning", "April 15–May 15 and October 15–November 30", "25 feet from buildings", "burning ban or ozone action day", "daylight only", "Burn barrels are prohibited"],
   "wi-vilas-lincoln-commercial-burning": ["construction debris, industrial waste", "Confirm any exception", "Residential burning must follow town and state rules"],
   "wi-onalaska-burning-rule": ["prohibits open burning and controlled burns", "training burns are excepted", "before lighting one"],
   "wi-marshfield-town-burn-permit": ["in person", "only a sample", "Confirm any fire pit exception", "before lighting"],
