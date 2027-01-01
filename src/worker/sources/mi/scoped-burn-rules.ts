@@ -42,7 +42,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://www.saugatuckfire.org/uploads/6/0/2/9/60295155/open_burning_rules.pdf",
     officialUrl: "https://www.saugatuckfire.org/ordinances.html",
     label: "District rules restrict open debris burning",
-    note: "No open burning is allowed in the cities of Saugatuck and Douglas. Saugatuck Township requires a fire district permit for each burn day. Burn in daylight only, at least 50 feet from structures and 1,400 feet from the Saugatuck or Douglas boundary, never under power lines, and out at sunset. No leaves, grass clippings or construction waste. Any fire, including recreational fires and portable fireplaces, needs constant attendance by someone 18 or older with extinguishing equipment ready.",
+    note: "No open burning is allowed in the cities of Saugatuck and Douglas. Saugatuck Township requires a fire district permit for each burn day: 269-857-3000. Burn in daylight only, out at sunset, 50 feet from structures, 1,400 feet from the Saugatuck or Douglas boundary and never under power lines. No leaves, grass clippings or construction waste. Any fire, even a recreational one, needs someone 18 or older attending with extinguishing equipment.",
     review: { kind: "pdf", digest: "a8287603e46f52215587d08fde93bfcfe4671b75272c80550b275a9183e713fe" },
   },
   {
@@ -110,7 +110,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / enacted ordinance PDF", sourceName: "City of Marshall",
     sourceUrl: "https://cityofmarshall.com/DocumentCenter/View/1084/Ordinance-2024-01-Fire-Code-Update",
     label: "Open burning limited by permits, materials and weather",
-    note: "Marshall requires a fire department permit before any fire except cooking. Open burning is barred in winds over 10 mph and on lots under 1 acre. Keep it 50 feet from structures and property lines, 1,400 feet from the city boundary and within 10 by 10 by 10 feet. No grass clippings, leaves or construction materials. Brush, trees, stumps, paper and trash are also barred unless the code specifically allows them. Recreational fires: single-family homes only, seasoned firewood or charcoal, up to 4 feet across and 4 hours, 25 feet from structures, 15 feet from property lines, wind 15 mph or less, with an adult supervising and water ready.",
+    note: "Marshall requires a fire department permit before any fire except cooking. No open burning in winds over 10 mph, on lots under 1 acre, over 10 by 10 by 10 feet, within 50 feet of structures or property lines, or within 1,400 feet of the city boundary. Leaves, grass clippings and construction materials are banned. Brush, trees, stumps, paper and trash are too, unless the code allows them. Recreational fires: single-family homes only, seasoned firewood or charcoal, 4 feet across, 4 hours, 25 feet from structures, 15 feet from property lines, wind 15 mph or less, with an adult and water there.",
     review: { kind: "pdf", digest: "34736b5fde87bfefe8e73ca7971510f2079038c502eb64d673bdd0ce7f5ff4c8" },
   },
   {
@@ -148,7 +148,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / HTML", sourceName: "Benton Charter Township Fire Department",
     sourceUrl: "https://bentontownship.net/fire-and-ems/burning-permits/",
     label: "Annual permit and zoning limits for open burning",
-    note: "Benton Charter Township requires an annual permit for all open burning, limited to Residential 1 or 2 and Agricultural A1 or A2 zoning. Confirm whether your zone allows yard waste. Burn from sunrise to sunset and attend at all times with water nearby. Limit piles to 4 by 4 by 4 feet, at least 5 feet from property lines and 25 feet from combustible structures. Burn only what grew on the property, with brush under 3 inches across. No stumps, logs, building materials or petroleum products.",
+    note: "Benton Charter Township requires an annual permit for all open burning, allowed only in Residential 1 or 2 and Agricultural A1 or A2 zones. Confirm whether your zone allows yard waste. Burn sunrise to sunset, attended, with water nearby. Piles: up to 4 by 4 by 4 feet, 5 feet from property lines, 25 feet from combustible structures. Burn only what grew on the property, with brush under 3 inches across. No stumps, logs, building materials or petroleum products.",
     review: { kind: "html", selector: "ol", startsWith: "Domestic fires may be permitted",
       digest: "08b7fa3fddb199f837a8fb06b5d167ceac20496f9409ba47b1cdc4e03d690e0a" },
   },
@@ -197,7 +197,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://chasselltownship.org/wp-content/uploads/2017/08/BurningOrdinance.pdf",
     officialUrl: "https://chasselltownship.org/ordinances/",
     label: "Yard-waste burning restricted by zoning district",
-    note: "No outdoor burning of yard waste, garbage, trash or plastic, even in a barrel or fire pit, in Chassell Township’s Urban Residential, Industrial, Office and Business districts or its US 41 Multi-Use areas north, and south to the Sturgeon River. In the Rural district, Portage Entry business district and US 41 from Snake River to South Klingville Road, burn only non-chlorinated paper and yard waste in a DNR-approved container. Clean, untreated, dry wood may be burned in fireplaces, fire pits and woodstoves.",
+    note: "Chassell Township bans burning yard waste or trash outdoors, even in a barrel or fire pit, in its Urban Residential, Industrial, Office and Business districts and its US 41 Multi-Use areas north, and south to the Sturgeon River. In the Rural district, Portage Entry business district and US 41 from Snake River to South Klingville Road, burn only non-chlorinated paper and yard waste in a DNR-approved container. In every district, fireplaces and fire pits may burn clean, untreated, dry wood.",
     review: { kind: "pdf", digest: "08a01f38afc84076d7fd47c8bcbeea11dcc5d53d5b3e9d87857679af68ec3f31" },
   },
   {
@@ -287,7 +287,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / fire rules PDF", sourceName: "Midland Fire Department",
     sourceUrl: "https://cityofmidlandmi.gov/DocumentCenter/View/1783/Recreational-Fire-Rules-PDF",
     label: "Fire rules limit fuel and require permits for bonfires",
-    note: "Midland prohibits burning leaves, grass, garbage, paper, rubbish, processed lumber and manmade materials. Recreational fires may use only sticks, firewood or charcoal, up to 3 feet across and 2 feet high, at least 25 feet from structures and combustibles. Bonfires need a fire department permit and 50 feet of clearance. Attend every fire until it is out, with extinguishing equipment ready. No open burning when smoke is offensive or conditions are hazardous.",
+    note: "Midland prohibits burning leaves, grass, garbage, paper, processed lumber and manmade materials. No open burning when smoke is offensive or conditions are hazardous. Recreational fires may use only sticks, firewood or charcoal, up to 3 feet across and 2 feet high, 25 feet from structures and combustibles. Bonfires need a fire department permit and 50 feet of clearance. Attend every fire until it is out, with extinguishing equipment ready.",
     review: { kind: "pdf", digest: "078c5b8c4387f0b49a9c81ab18dee0ca5c2dc0773e845db26937ed78c9e7294e" },
   },
   {
@@ -403,7 +403,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / city code PDF", sourceName: "Village of Lawton",
     sourceUrl: "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf",
     label: "Open burning generally prohibited",
-    note: "Lawton Code §93.02 generally prohibits open burning, including leaves, brush, stumps, grass and refuse, and bars burn barrels. One backyard burn pit or patio unit is allowed only with village or fire department approval. Burn clean wood or commercial fuel, at least 25 feet from the nearest structure on another property, with an adult attending until the ashes are cold. Campfires, organizational bonfires and other open burning need a one-time Village Council permit.",
+    note: "Lawton generally prohibits open burning, including leaves, brush, stumps, grass and refuse, and bars burn barrels. Campfires, organizational bonfires and other open burning need a one-time Village Council permit. One backyard burn pit or patio unit is allowed with village or fire department approval. Burn clean wood or commercial fuel, 25 feet from structures on other properties, with an adult attending until the ashes are cold.",
     review: { kind: "pdf", digest: "65b17c7313bd26b6cc3470b144ef7e3e2fb10e57301ac99fdffedf28c85a3a18" },
   },
   {
