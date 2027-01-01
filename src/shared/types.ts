@@ -150,6 +150,8 @@ export type VerifiedOrder = {
   status: "ban" | "restricted";
 };
 
+export type EndedRule = { sourceId: string; fips: string; scopeNote: string; until: string };
+
 export type SnapshotData = {
   generated: string; // ISO
   /** keyed by 5-digit FIPS; counties missing here are "unknown" */
@@ -164,6 +166,8 @@ export type SnapshotData = {
   fireWeather?: Record<string, { alerts: FireWeatherAlert[]; orders?: FireWeatherOrder[] }>;
   weatherChecked?: string;
   cityRules?: CityRule[];
+  /** Reviewed local rules whose last report ended before anyone read the publisher again. Only city answers read them. */
+  endedRules?: EndedRule[];
   /** Read-time boundary of evidence replaced by a weather projection. */
   nextBoundary?: number;
 };

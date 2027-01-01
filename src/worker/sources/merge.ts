@@ -1,7 +1,8 @@
 import { discrepancies } from "./discrepancies";
-import type { CityRule, CountyReport, CountyStatus, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth, StoredCountyStatus } from "../../shared/types";
-import { countyDecision, isScopedBan, storeCountyReports, withoutLostRule } from "../county-decision";
-import { checkDeadline, evidenceInEffect, reportDropped } from "../../shared/evidence";
+import type { CityRule, CountyReport, CountyStatus, EndedRule, EvidenceTiming, FireWeatherReport, RuleReview, Snapshot, SnapshotData, SourceHealth, StoredCountyStatus } from "../../shared/types";
+import { activeStatus, countyDecision, isScopedBan, storeCountyReports, withoutLostRule } from "../county-decision";
+import { checkDeadline, endedUnread, evidenceInEffect, reportDropped } from "../../shared/evidence";
+import { isReviewed } from "../city-reach";
 export { STALE_MS } from "../county-decision";
 import { orderTracker } from "./alert-orders";
 import type { Transition } from "../notification-message";
@@ -40,6 +41,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
   const sourceVersions: Record<string, string> = {};
   const groups = new Map<string, CountyStatus | CountyStatus[]>();
   const ended = new Set<string>();
+  const endedRules: EndedRule[] = [];
   const lost = new Set<string>();
   const fireWeather: NonNullable<Snapshot["fireWeather"]> = {};
   const cityRules = new Map<string, CityRule>();
@@ -96,9 +98,18 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
         officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: 0 });
       continue;
     }
+    /** Reviewed reports that ended before the publisher was read again. A season's own calendar can say the rule is over. */
+    const overdue = new Map<string, EndedRule>();
     for (const value of rows) {
       if (value.validUntil && Date.parse(value.validUntil) <= clock) {
         ended.add(value.fips);
+        const scope = value.scopeNote ?? "";
+        if (activeStatus(value.status) && isReviewed(source.id, scope) && endedUnread(value, successful, clock) &&
+          (!source.localRuleFips || source.localRuleFips(now).includes(value.fips))) {
+          const key = `${value.fips}|${scope}`;
+          const until = overdue.get(key)?.until;
+          if (!until || Date.parse(until) < Date.parse(value.validUntil)) overdue.set(key, { sourceId: source.id, fips: value.fips, scopeNote: scope, until: value.validUntil });
+        }
         continue;
       }
       const row: CountyStatus = { ...value,
@@ -115,6 +126,11 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
       const group = groups.get(row.fips);
       if (Array.isArray(group)) group.push(row);
       else groups.set(row.fips, group ? [group, row] : row);
+    }
+    for (const rule of overdue.values()) {
+      const replaced = rows.some((row) => row.fips === rule.fips && (row.scopeNote ?? "") === rule.scopeNote &&
+        !(row.validFrom && Date.parse(row.validFrom) > clock) && !(row.validUntil && Date.parse(row.validUntil) <= clock));
+      if (!replaced) endedRules.push(rule);
     }
     sources.push({ id: source.id, state: source.state, mode: source.mode, scope: source.scope,
       officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: bans.size });
@@ -176,6 +192,7 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
 
   const snapshot: Snapshot = { version: 1, generated: at, counties, sources, changed, sourceVersions, verifiedOrders: tracker.ledger,
     ...(cityRules.size ? { cityRules: [...cityRules.values()] } : {}),
+    ...(endedRules.length ? { endedRules } : {}),
     ...(Object.keys(fireWeather).length ? { fireWeather, weatherChecked } : {}) };
   return { snapshot, transitions };
 }

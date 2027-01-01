@@ -459,5 +459,10 @@ export function applyChecks(snapshot: SnapshotData, heads: Map<string, SourceHea
       const timing = policy(rule.sourceId);
       return { counties, rule: { ...rule, ...timing, staleMs: timing?.staleMs ?? rule.staleMs } };
     });
+  // The publisher was read again and still says the same, so a rule that had ended is over.
+  if (snapshot.endedRules) snapshot.endedRules = snapshot.endedRules.filter(({ sourceId, until }) => {
+    const head = heads.get(sourceId);
+    return !(head?.hash && head.hash === snapshot.sourceVersions?.[sourceId] && Date.parse(head.lastGood ?? "") >= Date.parse(until));
+  });
   applySourceChecks(snapshot.sources, heads);
 }
