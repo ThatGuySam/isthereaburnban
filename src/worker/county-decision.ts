@@ -228,9 +228,18 @@ export function withheldNow(report: Report, now: number): boolean {
     !(report.validUntil && Date.parse(report.validUntil) <= now);
 }
 
-/** Whether something in the county can't be confirmed: a reviewed local rule nobody can vouch for, or a notice that couldn't be read. */
+/** A ban or limit that nobody has been able to check lately. One that reached its own end date is over, not stale. */
+function unchecked(report: Report, now: number): boolean {
+  return activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&
+    !(report.validFrom && Date.parse(report.validFrom) > now) && !(report.validUntil && Date.parse(report.validUntil) <= now);
+}
+
+/**
+ * Whether something in the county can't be confirmed: a reviewed local rule nobody can vouch for, a notice that couldn't be read, or a ban or
+ * limit whose source stopped answering.
+ */
 export function inDoubt(row: StoredCountyStatus, now: number): boolean {
-  return Boolean(row.localRuleLost) || [...(row.candidates ?? [row]), ...(row.orders ?? [])].some((report) => withheldNow(report, now));
+  return Boolean(row.localRuleLost) || [...(row.candidates ?? [row]), ...(row.orders ?? [])].some((report) => withheldNow(report, now) || unchecked(report, now));
 }
 
 /** With a local rule missing, a county's "no burn ban" would hide it. Limits and bans still stand. */

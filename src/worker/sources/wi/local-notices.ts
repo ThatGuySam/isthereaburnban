@@ -4,7 +4,7 @@ import { localClock, parseIsoTimestamp, parseUsDate, reportWindow, shiftDay, US_
 import { parseFeed } from "../lib/feeds";
 import { getText, pacedTextReader } from "../lib/http";
 import { parseWpItems, wpRestUrl } from "../lib/wordpress";
-import { DOUBT_MS, untilDoubtful } from "../lib/withheld";
+import { DOUBT_MS, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR = 3_600_000;
@@ -132,6 +132,7 @@ export async function parseMenomoneeNotices(
   }
   if (/^Burn Ban (?:Lifted|Rescinded)$/i.test(article.title) &&
       /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body)) return [];
+  if (soundsLikeLift(article.title) && soundsLikeLift(article.body)) return [];
   const recent = reportWindow(latest.published, now, FALLS_CONFIRMATION);
   if (recent && (!/^Burn Ban(?: in Effect)?$/i.test(article.title) ||
       !/\bA burn ban is in place for the Village of Menomonee Falls\b/i.test(article.body) ||

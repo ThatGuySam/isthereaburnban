@@ -42,6 +42,12 @@ test("park notices obey local posting dates and withhold a changed stage or geog
   expect(future.some(({ scopeNote }) => scopeNote.startsWith("Coyote Creek"))).toBe(false);
   const expired = await parseNmStateParks(parks, new Date("2027-02-01T07:00:00Z"));
   expect(expired.some(({ fips }) => fips === "35013")).toBe(false);
+  for (const standing of ["Fires are not permitted outside of designated fire rings.", "Open fires are prohibited when wind exceeds 20 mph."]) {
+    // The park's Stage II notice, with one of its standing rules listed beside it.
+    const ruled = parks.replace(/(Stage II Fire restrictions[\s\S]*?<\/tr>)/i, (row) => row + row.replace(/Stage II Fire restrictions[^<]*/i, standing));
+    expect(ruled).not.toBe(parks);
+    expect((await parseNmStateParks(ruled, captured)).map(({ status }) => status)).toEqual((await parseNmStateParks(parks, captured)).map(({ status }) => status));
+  }
   const newStage = parks.replaceAll("Stage I Fire Restrictions:", "Stage III Fire Restrictions:");
   const changedPark = parks.replace(/>Navajo Lake\s*</, ">A different park<");
   expect((await parseNmStateParks(newStage, captured)).filter(({ scopeNote }) => scopeNote.startsWith("Navajo Lake")).map(({ withheld }) => withheld)).toEqual([true, true]);

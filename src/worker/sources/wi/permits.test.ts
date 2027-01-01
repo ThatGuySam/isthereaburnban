@@ -74,6 +74,10 @@ test("unrecognized text or scope, future timestamps and missing counties leave s
   county(data, "Ashland").PERMIT_RESTRICTIONS = "Contact your DNR ranger for today's decision.";
   county(data, "Monroe").PART_NOTREG_DNR = "Unknown scope code";
   county(data, "Chippewa").LAST_UPDATE_DATE = `/Date(${captured.getTime() + 1})/`;
+  for (const blank of [null, ""]) {
+    const empty = feed().map((entry) => ({ ...entry, PERMIT_RESTRICTIONS: blank }));
+    expect(parseWisconsinPermits(JSON.stringify(empty), captured).filter(({ withheld }) => withheld)).toEqual([]);
+  }
   const snapshot = merge(parseWisconsinPermits(JSON.stringify(data), captured));
   for (const fips of ["55003", "55007", "55081", "55017"]) {
     expect(statusFor(snapshot, fips, Date.parse(snapshot.generated)).status).toBe("unknown");

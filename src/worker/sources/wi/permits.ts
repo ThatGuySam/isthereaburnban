@@ -34,7 +34,8 @@ const feed = z.array(z.object({
 })).min(1);
 
 function condition(county: string, text: string, day: string): Pick<CountyStatus, "status" | "scopeNote" | "label"> | { withheld: string } | undefined {
-  if (LOCAL_REFERRAL.test(text)) return;
+  // A blank field is the DNR posting nothing.
+  if (!text || LOCAL_REFERRAL.test(text)) return;
   const north = county === "Oconto" ? NORTH_OCONTO.exec(text)?.[0] : undefined;
   const snow = county === "Vilas" ? VILAS_SNOW.exec(text)?.[0] : undefined;
   const decision = text.slice((north ?? snow)?.length ?? 0);

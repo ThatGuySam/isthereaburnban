@@ -77,7 +77,7 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
   for (const [id, { name, notices }] of groups) {
     const mapping = PARKS[id];
     if (!mapping || mapping[0] !== name) continue;
-    const active = notices.filter(({ body }) => STAGE.test(body) || LIFT.test(body) || soundsLikeBan(body)).flatMap(({ body, posting }) => {
+    const dated = notices.filter(({ body }) => STAGE.test(body) || LIFT.test(body) || soundsLikeBan(body)).flatMap(({ body, posting }) => {
       const dates = /^Posting Dates: (\d{1,2}\/\d{1,2}\/\d{4}) - (ongoing|\d{1,2}\/\d{1,2}\/\d{4})$/i.exec(posting);
       const start = dates && parseUsDate(dates[1]);
       const end = dates?.[2].toLowerCase() === "ongoing" ? null : parseUsDate(dates?.[2] ?? "");
@@ -87,6 +87,9 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
       if (today < start || (end && today > end)) return [];
       return [{ body, end, stage: STAGE.exec(body)?.[1].toUpperCase() }];
     });
+    // A park's standing rules can sit beside its stage notice. Other ban wording matters only when no notice names a stage or a lift.
+    const staged = dated.filter(({ body, stage }) => stage || LIFT.test(body));
+    const active = staged.length ? staged : dated.filter(({ body }) => soundsLikeBan(body));
     // Multiple contemporaneous notices can disagree about grills and portable fire pits.
     if (!active.length) continue;
     const [{ body, end, stage }] = active;

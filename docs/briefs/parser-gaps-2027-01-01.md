@@ -37,12 +37,26 @@ A newer recording of Tehama County, California, from December 31, also changes: 
 
 On the day each page was recorded, the word shown to visitors is the same on both versions. Santa Rosa Lake would matter only beside a "no burn ban" report, and no New Mexico source makes one. No recorded page that reads normally turned Unsure.
 
+## What the review found
+
+A fresh reviewer read the whole change. These were fixed afterwards, each with a test:
+
+- A county page could still read Nope between 2 and 14 days after a local ban's source stopped answering. This was so before this work. It now reads Unsure.
+- A withheld notice in one district could hold back the alert for a new ban in another district of the same county. Alerts now look at the district.
+- A New Mexico park's standing rule, listed beside its Stage II notice, hid the ban.
+- Plain lifts in other words ("the burn ban is no longer in effect") kept a place Unsure for up to a year.
+- The check for ban wording missed some bans that mention a lift, and took standing rules ("no burning after dark") for bans.
+- Olmsted read a lift announced ahead as already in effect. A blank Wisconsin field was withheld. A Mohave order announced ahead wasn't published until it began.
+
+The reviewer also noted that few sources can say "no burn ban" for a county today: six states, and single counties in Iowa, Arkansas, South Dakota and Texas. As far as the source list shows, Nashville and Hesperia have none beside them, so the Nope in the table above needs such a report to appear.
+
 ## Decisions taken
 
 - A notice with no lift stays in doubt for a year. Exceptions: 60 days for Solon and Laketown, 120 for Crawford, 30 to 60 for Gatlinburg.
 - Ban wording that a reader doesn't recognize makes the source fail, so the hourly repair job sees it.
 - A withheld notice for part of a county also turns the county page from Nope to Unsure.
 - "Not decided yet today" still gives no row. In California these places already read Unsure, because the daily agricultural report never counts as Nope.
+- After 14 days without a good check a source leaves public reporting, as `docs/fetchers.md` says. A county agency's "no burn ban" then answers for the county again, even if the lost source last reported a ban. Pages of cities linked to the lost source stay Unsure. This cutoff was not changed.
 - On county pages, a source that is absent from the snapshot is not handled. The merge always passes every registered source.
 
 ## Every parser

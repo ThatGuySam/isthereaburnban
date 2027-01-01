@@ -100,6 +100,20 @@ test("Olmsted sheriff's order applies countywide until the local-time lift", asy
   expect(await parseOlmstedOrders(olmstedArchive, captured, () => { throw new Error("historical notice fetched"); })).toEqual([]);
 });
 
+test("Olmsted stays unconfirmed until a lift takes effect, and an old notice in other words doesn't fail the reading", async () => {
+  // The lift is posted a month after the order and takes effect two days later.
+  const later = (html) => html.replaceAll("Sep 07, 2023", "Oct 10, 2023").replaceAll("September 7, 2023", "October 12, 2023");
+  const [archive, lift] = [later(olmstedArchive), later(olmstedLift)];
+  const read = async (url) => url.includes("-ended-") ? lift : olmstedIssue;
+  expect(await parseOlmstedOrders(archive, new Date("2023-10-11T18:00:00Z"), read)).toMatchObject([{ withheld: true }]);
+  expect(await parseOlmstedOrders(archive, new Date("2023-10-12T18:00:00Z"), read)).toEqual([]);
+  const reworded = async (url) => url.includes("-ended-") ? lift.replace(/has removed the burn ban/g, "has ended the burn ban") : olmstedIssue;
+  expect(await parseOlmstedOrders(archive, new Date("2024-03-01T18:00:00Z"), reworded)).toEqual([]);
+  const order = async () => olmstedIssue.replace("has issued a burn ban", "has put a burn ban in place");
+  const only = olmstedArchive.replace(/Burn Ban in Olmsted County ended/g, "Permits in Olmsted County resumed");
+  expect(await parseOlmstedOrders(only, new Date("2024-03-01T18:00:00Z"), order)).toMatchObject([{ status: "unknown", withheld: true }]);
+});
+
 test("Olmsted rejects missing dates, out-of-scope notices and a changed index", async () => {
   const now = new Date("2023-09-04T17:00:00Z");
   await expect(parseOlmstedOrders("<h1>News</h1>", now, readOlmsted)).rejects.toThrow("expected the Sheriff's Office News");

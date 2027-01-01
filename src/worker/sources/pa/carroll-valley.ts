@@ -3,7 +3,7 @@ import { countyByName } from "../../counties";
 import { civicPlusNewsFlash } from "../lib/civicplus";
 import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
-import { untilDoubtful } from "../lib/withheld";
+import { soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -32,6 +32,7 @@ export async function parseCarrollValley(input: Response | string, now: Date): P
     throw new Error("Carroll Valley: burn notice publication dates are ambiguous");
   }
   if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview)) return [];
+  if (soundsLikeLift(latest.title) && soundsLikeLift(latest.preview)) return [];
   const reviewDay = shiftDay(latest.posted, MAX_NOTICE_DAYS);
   if (today < reviewDay && (!ACTIVE_TITLE.test(latest.title) || !ACTIVE_PREVIEW.test(latest.preview))) {
     throw new Error("Carroll Valley: unrecognized burn notice");

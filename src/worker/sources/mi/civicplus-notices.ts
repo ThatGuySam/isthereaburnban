@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { civicPlusNewsFlashArticle, latestCivicPlusNewsFlashNotice } from "../lib/civicplus";
 import { localClock, US_ZONES } from "../lib/dates";
 import { pacedTextReader } from "../lib/http";
-import { DOUBT_MS, untilDoubtful } from "../lib/withheld";
+import { DOUBT_MS, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 3_600_000;
@@ -56,7 +56,7 @@ export const miCivicPlusNotices = cities.map(({ id, site, feedCategory, channelT
     if (article.title !== notice.title || article.category !== articleCategory || article.posted !== posted) {
       throw new Error(`${id}: active article does not match the notice feed`);
     }
-    if (LIFT.test(article.title)) return [];
+    if (LIFT.test(article.title) || soundsLikeLift(article.title)) return [];
     const recent = now.getTime() - Date.parse(notice.published) < CONFIRMATION_MS;
     if (recent && !issue.test(article.body)) throw new Error(`${id}: unrecognized fire department restriction`);
     return areas.flatMap(({ fips, county }) => untilDoubtful({

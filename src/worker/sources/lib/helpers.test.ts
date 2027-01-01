@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
-import { soundsLikeBan } from "./withheld";
+import { soundsLikeBan, soundsLikeLift } from "./withheld";
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { syncfusionGridRows, webFormsPost } from "./aspnet";
@@ -810,11 +810,34 @@ test("offSeasonSince gives the latest local season start between seasons and nul
   expect(offSeasonSince({ ...AK, seasons: undefined }, new Date("2026-12-15T05:00:00Z"))).toBeNull();
 });
 
-test("soundsLikeBan reads a ban that runs until it is lifted, and a lift, for what they are", () => {
-  for (const ban of ["Burning is prohibited until the ban is lifted", "Burn ban remains in effect until further notice or until rescinded", "No burning unless cancelled by the chief"]) {
-    expect([ban, soundsLikeBan(ban)]).toEqual([ban, true]);
-  }
-  for (const lift of ["Burn ban lifted", "The burn ban has been rescinded", "No current burn ban", "The county is not under a burn ban"]) {
-    expect([lift, soundsLikeBan(lift)]).toEqual([lift, false]);
-  }
+test.each([
+  "Burning is prohibited until the ban is lifted", "Burn ban remains in effect until further notice or until rescinded", "No burning unless cancelled by the chief",
+  "Burn ban in effect. All burn permits are revoked.", "A burn ban remains in effect. We will post here when it is lifted.",
+  "Burn ban extended. Last week's order has expired and is replaced.", "Burn ban is now in effect. Not in compliance? Call us.",
+  "Burn permits are revoked and outdoor burning is prohibited", "No burn permits today", "Burn permits will not be issued", "Burn Ban", "Burn ban status: active",
+])("soundsLikeBan hears a ban in: %s", (text) => {
+  expect([soundsLikeBan(text), soundsLikeLift(text)]).toEqual([true, false]);
+});
+
+test.each([
+  "Open burning is prohibited before 4 p.m. from February 15 through April 30", "Burning is not allowed after dark", "Open burning is prohibited within 50 feet of a structure",
+  "Open burning is prohibited without a permit from the Fire Warden.", "Burning is prohibited at the county landfill. Hours 8-4.", "Burn Ban Information",
+  "Burning restrictions and permits", "Burn Ban Status: None", "Burning trash is prohibited", "No current burn ban", "The county is not under a burn ban",
+])("soundsLikeBan leaves a standing rule alone: %s", (text) => {
+  expect(soundsLikeBan(text)).toBe(false);
+});
+
+test.each([
+  "The burn ban for Nashville has been lifted.", "The burn ban is no longer in effect.", "There is no burn ban in Nashville at this time.", "Judge lifts burn ban",
+  "The City is no longer under the burn ban.", "Burn ban has been lifted", "Burn Ban Lifted in Crawford County", "State Lifts Regional Burn Ban", "Burn ban removed", "The burn ban is over",
+  "Burn ban lifted", "The burn ban was lifted on November 20", "The burn ban has been rescinded",
+])("soundsLikeLift hears a lift in: %s", (text) => {
+  expect([soundsLikeBan(text), soundsLikeLift(text)]).toEqual([false, true]);
+});
+
+test.each([
+  "Burn ban not lifted", "Burn ban partially lifted", "Burn ban will be lifted Friday", "The burn ban has been lifted in some areas", "Burn ban in effect until lifted",
+  "Burn ban lifted except for recreational fires", "Burn ban lifted effective Monday", "Last week's burn ban was lifted. A new burn ban is in effect.", "Call to ask whether the burn ban is active",
+])("soundsLikeLift doubts: %s", (text) => {
+  expect(soundsLikeLift(text)).toBe(false);
 });

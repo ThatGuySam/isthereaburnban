@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { atLocalTime, localClock, parseLocalDateTime, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { pacedTextReader } from "../lib/http";
-import { untilDoubtful } from "../lib/withheld";
+import { soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const META = {
@@ -81,9 +81,23 @@ export async function parseOlmstedOrders(
   if (notices.filter(({ day }) => day >= recent).length > 6) throw new Error("Olmsted: too many recent burning notices to verify");
   const events: Event[] = [];
   for (const notice of notices.sort((a, b) => b.day.localeCompare(a.day)).slice(0, 6)) {
-    // Older notices only matter while the newest word is still an issued ban.
-    if (notice.day < recent && events.length) break;
-    events.push(await readNotice(await read(notice.url), notice));
+    if (notice.day >= recent) {
+      events.push(await readNotice(await read(notice.url), notice));
+      continue;
+    }
+    // Older notices only matter until the newest word is known: an issued ban, or a lift that has taken effect.
+    if (events.some((event) => event.action === "issue" || event.effective <= now.toISOString())) break;
+    try {
+      events.push(await readNotice(await read(notice.url), notice));
+    } catch (error) {
+      // It failed the reading for its first 30 days. From then on a plain lift is a lift, and anything else leaves the county unconfirmed.
+      if (!(error instanceof Error) || !error.message.startsWith("Olmsted: unrecognized")) throw error;
+      if (soundsLikeLift(notice.title)) return [];
+      return [{ ...withheld({
+        fips: FIPS, county: "Olmsted County", state: META.state, scope: META.scope, sourceId: META.id, sourceName: META.sourceName,
+        sourceUrl: META.sourceUrl, officialUrl: notice.url,
+      }, now), validUntil: atLocalTime(shiftDay(notice.day, DOUBT_DAYS), 0, ZONE) ?? undefined }];
+    }
   }
   const issue = events.filter(({ action }) => action === "issue").sort((a, b) => b.notice.day.localeCompare(a.notice.day))[0];
   if (!issue) return [];

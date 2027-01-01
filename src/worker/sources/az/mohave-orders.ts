@@ -67,12 +67,13 @@ export async function parseMohaveOrders(input: Response | string, now: Date, rea
     throw new Error("Mohave County fire order changed or is missing effective terms");
   }
   const nowIso = now.toISOString();
+  const ahead = validFrom > nowIso;
   // A partial lift announced ahead leaves the countywide order in force until then.
-  if (validFrom > nowIso) return partial ? [{ ...withheld({ ...meta, sourceId: meta.id, fips: "04015", county: "Mohave County",
+  const before = ahead && partial ? [{ ...withheld({ ...meta, sourceId: meta.id, fips: "04015", county: "Mohave County",
     scopeNote: ALL_ZONES, officialUrl: latest.url, sourceUpdated: latest.date }, now), validUntil: validFrom }] : [];
-  const window = reportWindow(validFrom, now, lifetime);
+  const window = ahead ? { validUntil: new Date(Date.parse(validFrom) + lifetime).toISOString() } : reportWindow(validFrom, now, lifetime);
   if (!window) throw new Error("Mohave County fire order needs a newer update");
-  return [{
+  return [...before, {
     ...meta, fips: "04015", county: "Mohave County", sourceId: meta.id, officialUrl: latest.url, checked: nowIso,
     scopeNote: partial ? "Unincorporated Hualapai Mountain Range above 4,200 feet" : ALL_ZONES,
     status: "ban", label: "County outdoor fire prohibition",

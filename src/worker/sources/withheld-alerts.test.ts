@@ -102,3 +102,28 @@ for (const scope of ["county", "part"]) {
     }
   });
 }
+
+test("a notice that can't be read for one district leaves another district's alerts alone", async () => {
+  const box = pipeline("part");
+  const other = (now) => [withheld(row("ban", now.toISOString(), { ...COUNTY, scope: "part", scopeNote: "Sisters fire district" }), now)];
+  const listed = (now, place) => [...ban(undefined)(now, place), ...other(now)];
+  await box.hour(0, other);
+  await box.hour(1, listed);
+  expect(box.notices()).toHaveLength(1);
+  await box.hour(24, other);
+  await box.hour(24 * 40, listed);
+  expect(box.notices()).toHaveLength(2);
+});
+
+test.each(["county", "part"])("a %s ban whose source stops answering never falls to the county agency's all-clear while it is still reported", async (scope) => {
+  const box = pipeline(scope);
+  await box.hour(0, nothing);
+  await box.hour(1, ban("2026-11-20"));
+  const sent = box.notices().length;
+  const fail = () => { throw new Error("HTTP 503"); };
+  for (const hours of [2, 12, 30, 47, 50, 73, 120, 240, 330]) {
+    await box.hour(hours, fail);
+    expect([hours, box.status()]).not.toEqual([hours, "none"]);
+  }
+  expect(box.notices()).toHaveLength(sent);
+});

@@ -3,7 +3,7 @@ import { apptegyLiveFeed } from "../lib/apptegy";
 import { civicPlusActiveAlertBody, civicPlusActiveAlerts, civicPlusUrl } from "../lib/civicplus";
 import { parseLocalDateTime, parseUsDate, reportWindow, US_ZONES } from "../lib/dates";
 import { pacedSourceReader, getText } from "../lib/http";
-import { soundsLikeBan, untilDoubtful, withheld } from "../lib/withheld";
+import { soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Central;
@@ -130,7 +130,7 @@ const NASHVILLE_LIFT = /\b(?:burn(?:ing)? ban (?:(?:has|is|was|have) )?(?:now )?
 export function parseNashvilleAlerts(data: unknown, now: Date): CountyStatus[] {
   const alerts = apptegyLiveFeed(data, SECTION, now);
   const latest = alerts.find(({ text }) => NASHVILLE_NOTICE.test(text));
-  if (!latest || NASHVILLE_LIFT.test(latest.text)) return [];
+  if (!latest || NASHVILLE_LIFT.test(latest.text) || soundsLikeLift(latest.text)) return [];
   const row: CountyStatus = {
     fips: "05061", county: "Howard County", state: NASHVILLE.state, scope: NASHVILLE.scope, sourceId: NASHVILLE.id,
     status: "ban", label: "City burn ban in effect", scopeNote: "City of Nashville",

@@ -180,6 +180,9 @@ test("a newer city lift displaces the Nashville ban and an old reminder becomes 
     expect(parseNashvilleAlerts({ ...nashville, live_feeds: [{ ...lift, status }, ...nashville.live_feeds.slice(1)] }, captured)).toEqual([]);
   }
   // Age is no lift, and neither is wording nobody reviewed. Both leave the city unconfirmed.
+  for (const status of ["The burn ban is no longer in effect.", "There is no burn ban in Nashville at this time.", "Judge lifts burn ban", "The City is no longer under the burn ban."]) {
+    expect([status, parseNashvilleAlerts({ ...nashville, live_feeds: [{ ...lift, status }, ...nashville.live_feeds.slice(1)] }, captured)]).toEqual([status, []]);
+  }
   const month = parseNashvilleAlerts(nashville, new Date("2026-12-06T18:00:00Z"));
   expect(month).toMatchObject([{ status: "unknown", withheld: true, scopeNote: "City of Nashville" }]);
   for (const status of ["The burn ban remains in effect.", "Burn ban issued effective today.", "The burn ban has not been lifted.",

@@ -232,6 +232,14 @@ test("Mohave tracks its own notice, partial lift, and final rescission without a
     fips: "04015", status: "ban", scope: "part", since: "2026-05-21",
     scopeNote: "All four fire zones in unincorporated Mohave County",
   })]);
+  // Both orders are published from the day they are announced, so neither opening depends on the next read.
+  expect(await parseMohaveOrders(early, new Date("2026-05-27T15:00Z"), async () => issued.replaceAll("May 21, 2026", "May 30, 2026"))).toEqual([
+    expect.objectContaining({ status: "ban", since: "2026-05-30", validFrom: "2026-05-30T15:00:00.000Z" }),
+  ]);
+  expect(await parseMohaveOrders(noFullLift, september, async () => partial.replaceAll("September 9, 2026", "September 13, 2026"))).toMatchObject([
+    { status: "unknown", withheld: true, validUntil: "2026-09-13T15:00:00.000Z" },
+    { status: "ban", validFrom: "2026-09-13T15:00:00.000Z" },
+  ]);
   await expect(parseMohaveOrders(mohaveIndex, captured, async () => issued)).rejects.toThrow("headline mismatch");
   await expect(parseMohaveOrders(mohaveIndex, captured, async () => mohaveLift.replace("October 1, 2026", "October 1, 2027")))
     .rejects.toThrow("explicit determination");

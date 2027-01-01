@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { localClock, localDayWindow, parseUsDate, parseWeekdayDate, reportWindow, shiftDay, US_ZONES } from "../lib/dates";
 import { getText } from "../lib/http";
 import { latestWpNotice, wpRestUrl } from "../lib/wordpress";
-import { untilDoubtful } from "../lib/withheld";
+import { soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 3_600_000;
@@ -36,7 +36,7 @@ export function parseSolonNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
     site: SOLON_SITE, now, limit: LIMIT, matches: (title) => SOLON_LIFT.test(title) || SOLON_ISSUE.test(title) || BURN_BAN.test(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || SOLON_LIFT.test(notice.title)) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title)) return [];
   const recent = reportWindow(notice.published, now, CONFIRMATION_MS);
   const { body } = notice;
   const prohibitsBurning = /\b(?:no (?:outdoor )?burning (?:is )?allowed\b|burning is not allowed today\b|no outdoor burning[.!]|no outdoor burning during this time\b)/i.test(body);
@@ -62,9 +62,15 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
     site: LAKETOWN_SITE, now, limit: LIMIT, matches: (title) => LAKETOWN_LIFT.test(title) || LAKETOWN_ISSUE.test(title) || BURN_BAN.test(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || LAKETOWN_LIFT.test(notice.title)) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title)) return [];
   const { body, title, published } = notice;
   const day = localClock(new Date(published), ZONE).date;
+  // An older title nobody recognizes failed the reading for its first week. From then on the township is unconfirmed.
+  if (!LAKETOWN_ISSUE.test(title) && !reportWindow(published, now, CONFIRMATION_MS)) {
+    return untilDoubtful(withheld({
+      ...LAKETOWN, sourceId: LAKETOWN.id, fips: "26005", county: "Allegan County", officialUrl: notice.url, scopeNote: "Laketown Township",
+    }, now), published, now, CONFIRMATION_MS, DOUBT_MS);
+  }
   let lastDay: string | undefined;
   let scopeNote = "Laketown Township";
   if (/^no burn permits until rain arrives$/i.test(title)) {
