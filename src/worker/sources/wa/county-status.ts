@@ -124,7 +124,7 @@ export const waIslandFire = countyStatusBulletin({
         matches: (title) => /\bburn ban\b/i.test(title) || soundsLikeBan(title),
       });
       const lifted = parseUsDate(/^Burn Ban Lift(?:ed)? - (?:Effective )?(.+?)(?: at \d{1,2}(?::\d{2})? ?[ap]\.?m\.?)?$/i.exec(notice?.title ?? "")?.[1] ?? "");
-      if (!notice || (lifted && lifted <= localClock(now, US_ZONES.Pacific).date && !limitsLift(notice.text, now))) return;
+      if (!notice || (lifted && lifted <= localClock(now, US_ZONES.Pacific).date && !limitsLift(notice.text, now, "Island County", notice.published))) return;
       const stage = /\b(?:Level|Type|Stage) ([12])\b/i.exec(notice.title)?.[1];
       const details = [notice.title, notice.text].join(" ");
       const effective = /\beffective (?:on )?((?:[a-z]+, )?[a-z]+ \d{1,2}, \d{4})(?: at (\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?))?/i.exec(details);

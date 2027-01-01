@@ -22,10 +22,10 @@ const RESUMES = /\b(?:resum\w+|lifts?|lifted)\b.*\bburn(?:ing)? (?:permits?|bans
 /** Another agency's permits and bans say nothing about the city's. */
 const OTHER_AGENCY = /^(?:State|Tennessee|Sevier County|Governor|Pigeon Forge|Pittman Center)\b/i;
 /** The city's own lift. Only a plain ending may follow it. A state or regional lift doesn't bring the city's permits back. */
-const lifts = (title: string, now: Date) => {
+const lifts = (title: string, now: Date, posted: string) => {
   const rest = LIFT.exec(title)?.[1];
-  if (rest !== undefined) return plainLiftEnding(rest, now);
-  return /\bGatlinburg\b/i.test(title) && soundsLikeLift(title, now, "(?:City of )?Gatlinburg");
+  if (rest !== undefined) return plainLiftEnding(rest, now, posted);
+  return /\bGatlinburg\b/i.test(title) && soundsLikeLift(title, now, "(?:City of )?Gatlinburg", posted);
 };
 /** Skipped, so the city's own latest notice still decides. */
 const STATE_LIFT = /^(?:State|Tennessee|Sevier County) (?:lifts|ends|rescinds) (?:the )?(?:regional |statewide |state )?burn ban$/i;
@@ -34,7 +34,7 @@ const END_DAY = /\bthrough (?:at least )?((?:Sunday|Monday|Tuesday|Wednesday|Thu
 export async function latestGatlinburgNotice(input: Response | string, now: Date) {
   const today = localClock(now, ZONE).date;
   return (await apptegyNews(input))
-    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title, now) || ((OTHER_HOLD.test(title) || (RESUMES.test(title) && !OTHER_AGENCY.test(title)) || soundsLikeBan(title)) && !STATE_LIFT.test(title))))
+    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title, now, date) || ((OTHER_HOLD.test(title) || (RESUMES.test(title) && !OTHER_AGENCY.test(title)) || soundsLikeBan(title)) && !STATE_LIFT.test(title))))
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
@@ -47,7 +47,7 @@ export async function parseGatlinburgPermitNotice(
   if (article.date !== notice.date || article.title !== notice.title || article.author !== "City of Gatlinburg") {
     throw new Error("Gatlinburg: the article differs from the published notice");
   }
-  if (lifts(article.title, now) && !article.paragraphs.some((text) => limitsLift(text, now, "(?:City of )?Gatlinburg"))) return [];
+  if (lifts(article.title, now, article.date) && !article.paragraphs.some((text) => limitsLift(text, now, "(?:City of )?Gatlinburg", article.date))) return [];
   const checked = now.toISOString();
   const { validFrom } = localDayWindow(article.date, ZONE);
   if (validFrom > checked) return [];
@@ -85,7 +85,7 @@ export const tnGatlinburgPermitNotices: ActiveSource = {
     if (newsroom.notModified) throw new Error("Unexpected Gatlinburg news index 304");
     const notice = await latestGatlinburgNotice(newsroom.response, now);
     // A lift can name what stays closed, so its text is read for as long as a hold would stay in doubt.
-    if (!notice || (lifts(notice.title, now) && notice.date < shiftDay(localClock(now, ZONE).date, -60))) return { rows: [] };
+    if (!notice || (lifts(notice.title, now, notice.date) && notice.date < shiftDay(localClock(now, ZONE).date, -60))) return { rows: [] };
     const article = await read(new URL(notice.path, NEWS).href);
     if (article.notModified) throw new Error("Unexpected Gatlinburg news article 304");
     return { rows: await parseGatlinburgPermitNotice(article.response, notice, now) };

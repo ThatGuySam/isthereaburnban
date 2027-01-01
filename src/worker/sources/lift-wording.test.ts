@@ -75,6 +75,7 @@ function outcome(rows, now = NOW) {
   if (live.some(({ status }) => status === "ban" || status === "restricted")) return "ban";
   return live.some(({ withheld }) => withheld) ? "unsure" : "clear";
 }
+const outcomeAt = (rows, now) => rows ? outcome(rows, now) : "fails";
 /** What the reader says: "ban", "unsure", "clear" (nothing posted), or "fails". */
 async function read(name, posts, now = NOW) {
   let rows;
@@ -136,7 +137,15 @@ const LIMITED_BODY = [
   "The burn ban has been lifted in Ottawa County.", "The burn ban has been lifted; however, residents may not burn brush.",
   "The burn ban has been lifted. Stage 1 restrictions are in effect.", "The burn ban has been lifted. We are now in Stage 1.",
   "The burn ban has been lifted. No permits will be issued.", "The burn ban has been lifted in the city. County residents are still under a ban.",
+  "The burn ban has been lifted for city residents.", "The burn ban has been lifted for county parks.", "The burn ban has been lifted in city parks.",
+  "The burn ban has been lifted for the town of Smithville.", "The burn ban has been lifted for the season in Nelson Township.",
+  "The burn ban has been lifted. The seasonal ban remains.", "The burn ban has been lifted. The regular ban continues.",
+  "The burn ban has been lifted. A new ban starts Saturday.", "The burn ban has been lifted. Another burn ban begins Saturday.",
+  "The burn ban has been lifted and permits may be obtained at the fire hall for campfires.",
+  "If you have questions about the brush burning that is still banned call us, the burn ban has been lifted.",
   // Not yet.
+  "The order is lifted effective December 1, 2026.", "The burning order will be lifted December 1, 2026.", "The suspension of burn permits will be lifted on December 1.",
+  "The burn permit suspension ends December 1, 2026.", "The burn ban is lifted effective March 1.", "The burn ban has been lifted as of February 1.",
   "The burn ban hasn't been lifted.", "The burn ban has yet to be lifted.", "The burn ban was never lifted.", "The board rejected a request to lift the burn ban.",
   "The burn ban has not officially been lifted.", "The burn ban is not fully lifted.", "The board did not vote to lift the burn ban.",
   "The chief does not plan to lift the burn ban.", "The burn ban could soon be fully lifted.",
@@ -155,7 +164,11 @@ const PLAIN_BODY = [
   "The burn ban has been lifted with the recent rain, and permits are available through December 31.",
   "The burn ban has been lifted for all residents.", "The burn ban has been lifted. Burn permits expire December 31, 2026.",
   "The burn ban has been lifted. The open burning season ends on November 30.", "The burn ban has been lifted. Normal burning restrictions apply.",
-  "The burn ban was lifted May 15.",
+  "The burn ban was lifted May 15.", "The burn ban has been lifted. Please do not burn trash.", "The burn ban has been lifted. You may not burn trash or plastics.",
+  "The burn ban has been lifted. As always, do not burn on windy days.", "The burn ban has been lifted. Burn permits are not required for campfires.",
+  "Due to the weekend rain, the burn ban has been lifted.", "The burn ban has been lifted thanks to rain this weekend.", "The burn ban has been lifted and residents may burn again.",
+  "The burn ban has been lifted by the Fire Chief, and residents may resume burning with a permit.", "The burn ban has been lifted and leaf pickup continues through December 4.",
+  "The burn ban has been lifted in the area.",
 ];
 /** Every place each reader wrongly says nothing is posted. */
 async function wrongClears(names, texts, posts) {
@@ -281,6 +294,17 @@ test("a limit in any one-page reader or title keeps its doubt", async () => {
   expect(await read("garland", [{ title: "Garland County Burn Ban Lifted", body: "The burn ban has been lifted for all unincorporated areas of Garland County.", age: 1 }])).toBe("clear");
   expect(await read("solon", [{ title: "Burn Ban Lifted", body: "The burn ban has been lifted for Solon Township.", age: 1 }])).toBe("clear");
   expect(await read("eastlansing", [{ title: "ELFD Lifts Burn Ban", body: "The burn ban has been lifted for East Lansing.", age: 1 }])).toBe("clear");
+});
+
+test("a lift with no year in its date stays a lift as it ages", async () => {
+  const wrong = [];
+  for (const name of ["solon", "laketown", "gatlinburg", "battlecreek", "grandledge", "menomonee", "carroll"]) for (const days of [1, 40, 100, 200, 300, 340]) {
+    const notices = [{ ...READERS[name].lift, body: "The burn ban has been lifted. The burn ban is lifted effective November 18.", age: 1 }, { ...READERS[name].ban, age: 4 }];
+    const now = new Date(NOW.getTime() + days * 86400000);
+    const answer = outcomeAt(await READERS[name].run(notices, now).catch(() => null), now);
+    if (answer !== "clear") wrong.push(`${name} ${days}: ${answer}`);
+  }
+  expect(wrong).toEqual([]);
 });
 
 test("another agency's lift doesn't touch Gatlinburg's own notices", async () => {

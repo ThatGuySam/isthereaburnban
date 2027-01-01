@@ -47,7 +47,7 @@ export async function parseEastLansingFireNotices(xml: string, now: Date, readAr
   if (title !== latest.title || category !== CATEGORY || posted !== localClock(new Date(latest.published), ZONE).date) {
     throw new Error("East Lansing: article does not match the current feed item");
   }
-  if (plainLiftEnding(LIFT.exec(title)?.[1] ?? "-", now) && !limitsLift(body, now, "(?:City of )?East Lansing")) return [];
+  if (plainLiftEnding(LIFT.exec(title)?.[1] ?? "-", now, latest.published) && !limitsLift(body, now, "(?:City of )?East Lansing", latest.published)) return [];
   if (!/Fire (?:Prevention Bureau|Department)/i.test(body) || !/\b(?:issued a ban on open burning|permits for open burning.*(?:suspend|denied))/i.test(body) ||
       !/\b(?:ban is in effect|no new outdoor burn permits will be issued) until further notice\b/i.test(body) ||
       !/\b(?:all property within|within the limits of) the City of East Lansing\b/i.test(body) ||
