@@ -2422,3 +2422,7 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
 - **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.
 - **Crawl delay.** The site's robots.txt asks for 10 seconds between requests. Each reader waits 10 seconds before its one request and doesn't retry right away. The queue runs one message at a time, so the two reads can't overlap.
+
+## 2027-01-01 New Year changes on four publishers
+
+- **El Dorado County, CA (`ca-el-dorado-burn-day`).** The January 1 table put an emoji after the date, and the reader rejected the date. It now ignores emoji there. Any other extra text still fails.
