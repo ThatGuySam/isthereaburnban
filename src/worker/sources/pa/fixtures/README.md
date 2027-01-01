@@ -45,7 +45,7 @@ These GET requests used the project status-checker User-Agent. Times are UTC. Th
 | `milford-borough-burning.html` | 2026-11-25 19:52:29 | [Publisher GET](https://ecode360.com/32395021) |
 | `north-lebanon-burning.pdf` | 2026-11-25 19:37:10 | [Publisher GET](https://northlebanontwppa.gov/wp-content/uploads/2026/09/NLT-Ordinance_Ch-7-Fire-Prevention-and-Fire-Protection_Part-2-Open-Burning.pdf) |
 | `oil-city-burn-permit.html` | 2026-11-25 19:31:18 | [Publisher GET](https://www.oilcity.org/departments/fire) |
-| `philadelphia-open-fires.pdf` | 2026-11-25 19:29:12 | [Publisher GET](https://www.phila.gov/media/20190205124637/AMS-Regulation-I-II-III-Combined-__-2_5_19.pdf) |
+| `philadelphia-open-fires.pdf` | 2027-01-01 23:14:04 | [Publisher GET](https://www.phila.gov/media/20220801153221/AMS-Regulation-I-II-III-Combined_2022-07-26.pdf), the edition linked from the guidelines page. Its open fire sections match the 2019 edition word for word |
 | `pike-webcad.html` | 2026-11-25 19:55:46 | [Publisher GET](https://webcad.pikepa.org/pages/public/liveincidents.aspx) |
 | `port-royal-burning.pdf` | 2026-11-25 19:37:07 | [Publisher GET](https://portroyalborough.org/document/ordinance-august-2nd-2023/) |
 | `punxsutawney-burning.html` | 2026-11-25 19:31:27 | [Publisher GET](https://ecode360.com/11592461) |

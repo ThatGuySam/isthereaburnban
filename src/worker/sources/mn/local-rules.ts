@@ -336,7 +336,7 @@ const rules: readonly Rule[] = [
   {
     id: "renville", areas: ["Renville"], scope: "county", stack: "WordPress / ordinance PDF",
     sourceName: "Renville County Board of Commissioners",
-    sourceUrl: "https://www.renvillecountymn.gov/wp-content/uploads/2024/06/RenvilleCty_Ordinances-OpenBurn-Adopted01082013.pdf",
+    sourceUrl: "https://www.renvillecountymn.gov/vidoc/open-burn-ordinance-adopted-1-8-2013-pdf/",
     officialUrl: "https://www.renvillecountymn.gov/sheriff/how-do-i/get/",
     review: { kind: "pdf", digest: "27f275292af332d5fd83ceb88f07ca547a474d7dc53bbe47fd24f420464d38fb" },
     scopeNote: "Covered open burning in Renville County",

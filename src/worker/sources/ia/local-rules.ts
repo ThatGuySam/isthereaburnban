@@ -43,7 +43,7 @@ const rules: readonly Rule[] = [
   {
     id: "decatur", fips: ["19053"], scope: "part",
     sourceName: "Decatur County Board of Supervisors", stack: "Municipal One / ordinance PDF and calendar",
-    sourceUrl: "https://files.municipalone.com/decaturcounty-ia/Ordinance31A1855010947052725PM.pdf",
+    sourceUrl: "https://decaturcountyia.municipalone.com/document/50271",
     officialUrl: "https://decaturcountyia.municipalone.com/56272/Ordinances",
     scopeNote: "Unincorporated areas and cities without their own open-burning ordinance",
     label: "Dispatch notice and confirmation required for covered burns",

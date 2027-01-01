@@ -263,7 +263,7 @@ const conditions = {
   "id-jerome-city-permits": ["sunrise to sunset", "10 mph", "3 feet", "2 feet"],
   "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff’s Office at 208-392-4411", "Don’t burn in wind", "covers piled yard debris and burn barrels", "only paper products, under a 1/4-inch mesh screen", "lumber, tree stumps"],
   "ia-rule-marshalltown": ["single-family backyards", "50 feet", "15 feet", "supervise constantly", "Never burn garbage or rubbish", "with fires out by 7"],
-  "co-mesa-residential-season": ["March 1–May 31", "September 1–October 30", "under one acre", "one hour before sunset", "invalidate permits", "50 feet from structures", "250 cubic feet", "attend until out", "No trash, treated wood"],
+  "co-mesa-residential-season": ["March 1–May 31", "September 1–October 30", "In Grand Junction they end earlier, on April 30 and September 30", "under one acre", "one hour before sunset", "invalidate permits", "50 feet from structures", "250 cubic feet", "attend until out", "No trash, treated wood"],
   "co-gilpin-slash": ["slash under 6 inches thick", "No stumps, trash or lumber", "4 inches of snow", "10 mph at ignition", "8 feet across and 6 feet high", "50 feet from structures", "before sunset", "Notify dispatch at 303-582-5511", "No burning on holidays", "Campfires are banned during fire bans or restrictions", "fire districts also require notice", "noncombustible enclosure up to 3 feet across, 25 feet from structures"],
   "az-douglas-open-burn-permits": ["site evaluation", "50 feet", "15 feet", "high fire danger"],
   "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time", "Never burn trash or oleander", "928-764-3333"],

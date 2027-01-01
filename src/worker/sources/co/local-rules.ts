@@ -116,12 +116,12 @@ const rules: readonly Rule[] = [
   {
     id: "co-mesa-residential-season", county: "Mesa", sourceName: "Mesa County Public Health",
     stack: "Official ordinance or regulations PDF", scopeNote: "Residential open burning under Mesa County Public Health regulations",
-    sourceUrl: "https://www.mesacounty.us/sites/default/files/2023-10/codes-and-regulations-open-burning-code.pdf",
-    officialUrl: "https://apps.mesacounty.us/BurnPermits/",
+    sourceUrl: "https://www.mesacounty.us/sites/default/files/2026-04/Open%20Burning%20Code%20ADA.pdf",
+    officialUrl: "https://www.mesacounty.us/departments-and-services/public-health/business-services/burn-permits",
     scope: "county",
     label: "Residential open burning requires a seasonal permit",
-    note: "Get a residential permit. Seasons run March 1–May 31 and September 1–October 30. Air pollution emergencies and weather or fire safety alerts invalidate permits. Parcels under one acre may burn only to maintain irrigation ditches and laterals, with a separate permit. Start at least one hour after sunrise and be out at least one hour before sunset. Stay 50 feet from structures and gathering places on other people’s property. Burn at most 250 cubic feet of piles a day and attend until out. No trash, treated wood, stumps, leaf or grass clipping piles, or vegetation over one inch thick.",
-    review: { kind: "pdf", digest: "3e12b0c4820284fd646cfcdc9790a70f3fefd74f9aabe010aebf138ea7cef3e5" },
+    note: "Get a residential permit. Seasons run March 1–May 31 and September 1–October 30. In Grand Junction they end earlier, on April 30 and September 30. Air pollution emergencies and weather or fire safety alerts invalidate permits. Parcels under one acre may burn only to maintain irrigation ditches and laterals, with a separate permit. Start at least one hour after sunrise and be out at least one hour before sunset. Stay 50 feet from structures and gathering places on other people’s property. Burn at most 250 cubic feet of piles a day and attend until out. No trash, treated wood, stumps, leaf or grass clipping piles, or vegetation over one inch thick.",
+    review: { kind: "pdf", digest: "36aad3bfe82a4aa3c316472274acb4f1b74b1912dc71b621b5b203e355fa0841" },
   },
   {
     id: "co-montrose-city-fire", compressedFixture: true, county: "Montrose", sourceName: "Montrose Fire Protection District",

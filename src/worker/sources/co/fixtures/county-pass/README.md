@@ -44,7 +44,7 @@ The daily Fremont and Jefferson fixtures must be parsed with a November 25 Mount
 | `lake-open-fire.html` | 2026-11-26 05:20:52Z | `https://www.lakecountyco.gov/221/Burn-Permits` |
 | `las-animas-open-fire.pdf` | 2026-11-26 05:22:54Z | `https://drive.google.com/uc?id=1p05fU4W2wC1FgkIZ6Dqkaj-B_YtpaHiC&export=download` |
 | `limon-controlled-fire.html` | 2026-11-26 05:20:55Z | `https://www.limonfire.org/controlled-burns` |
-| `mesa-residential-season.pdf` | 2026-11-26 05:20:55Z | `https://www.mesacounty.us/sites/default/files/2023-10/codes-and-regulations-open-burning-code.pdf` |
+| `mesa-residential-season.pdf` | 2027-01-01 23:18:10Z | `https://www.mesacounty.us/sites/default/files/2026-04/Open%20Burning%20Code%20ADA.pdf` |
 | `mesa-verde-fires.html` | 2026-11-10 10:09:11Z | `https://www.nps.gov/meve/learn/management/superintendents-compendium.htm` |
 | `montezuma-current.html` | 2026-11-26 05:22:53Z | `https://montezumacounty.gov/fire-restrictions-by-jurisdiction/` |
 | `montrose-city-fire.html.gz` | 2026-11-26 05:20:56Z | `https://montrosefire.specialdistrict.org/resources` |

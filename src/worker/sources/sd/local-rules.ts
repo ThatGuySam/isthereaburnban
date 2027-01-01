@@ -37,7 +37,7 @@ const rules: readonly ReviewedRule[] = [
     id: "brown-controlled-burn", counties: ["Brown"], scope: "county", scopeNote: "Covered controlled burns in Brown County",
     stack: "Drupal / county code PDF", sourceName: "Brown County",
     sourceUrl: "https://brown.sd.us/sites/default/files/2024-04/2021t18fire_safety.pdf",
-    officialUrl: "https://brown.sd.us/ordinances",
+    officialUrl: "https://brown.sd.us/ordinance/title-18-fire-safety",
     label: "Notify dispatch before and after covered land burns",
     note: "No open fires anywhere in the county during a Fire Weather Watch, Red Flag Warning, or Very High or Extreme grassland fire danger. Otherwise notify the county communications center before burning off land and again once the fire is out. Make a firebreak first and check current and forecast weather. Safe household and yard-waste burning is exempt from the notice and firebreak rules, not from the fire danger ban. The county can also ban all open burning in unincorporated areas in a Fire Danger Emergency.",
     review: { kind: "pdf", digest: "04b0f189e71671cb471a132be34b8cf0e3de317cb983a5e17daac103a42f0e7c" },
