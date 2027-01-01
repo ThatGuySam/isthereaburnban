@@ -45,14 +45,14 @@ const rules: readonly LocalRule[] = [
   },
   {
     id: "elko-district-burning-permits", areas: [{ county: "Elko" }],
-    stack: "Revize / district PDF", sourceName: "Elko County Fire Protection District",
-    sourceUrl: "https://cms2.revize.com/revize/elkocounty/departments/Fire/2025/Open%20Burning%20Oct%202025.pdf?t=202509301443140",
-    officialUrl: "https://www.elkocountynv.gov/your_services_2/forms_center.php#outer-4734",
+    stack: "Revize / district news HTML", sourceName: "Elko County Fire Protection District",
+    sourceUrl: "https://www.elkocountynv.gov/news_detail_T47_R512.php",
     scopeNote: "Private-land vegetation piles in unincorporated Elko County Fire Protection District",
-    label: "Elko County Fire Protection District requires a burn permit",
-    note: "No open burning without a valid fire district permit, available online. Burning is seasonal. The district’s 2025 notice reopened it on October 1 and gives no closing date, so confirm the season is open: 775-738-9960. Burn only natural vegetation, in safe weather and calm wind. Attend the fire at all times with water and tools ready. No trash, plastics or construction debris. The district can restrict or suspend burning if fire danger rises.",
-    fixture: "elko-permit-policy.pdf",
-    evidence: { kind: "pdf", digest: "94387c88c52c98efc503a44d40cadbbeced0e162808c575c0f2d98494f6e7e00" },
+    label: "Elko County Fire Protection District closed open burning in June 2026",
+    note: "The district closed open burning on June 10, 2026 until it announces a reopening. We found no reopening notice on January 1, 2027, so don’t burn unless the district confirms the season is open: 775-738-9960. The closure covers debris piles and suspends permits issued earlier. Warming fires need their own permit, and cooking and warming fires belong only in established fire rings clear of grass, brush and structures. Never burn on windy days or under a Red Flag Warning. When burning is open, it still needs a valid district permit. Burn only natural vegetation, attended at all times with water and tools ready. No trash, plastics or construction debris.",
+    fixture: "elko-closure.html",
+    // The closing date in the headline (June 19) disagrees with the notice itself, which says June 10 twice.
+    evidence: { kind: "html-blocks", section: "main#freeform-main", blocks: "h1, main > p, main > div[style]", digest: "76734533a8c4d5abe7605b5dda11301700566368752c47c86169c6b761ae6e0d" },
   },
   {
     id: "lincoln-burning-permits", areas: [{ county: "Lincoln" }],

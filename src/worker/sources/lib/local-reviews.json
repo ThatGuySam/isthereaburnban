@@ -435,7 +435,7 @@
   "nj-warren-liberty-burning": ["2026-11-26T00:00:00.000Z", "5f763bbc061888adba6707713692b3e37b439cbafcadea500e8f68e80d9438a6", "nj/fixtures/county-pass/warren-liberty-burning.html"],
   "nv-clark-open-burning": ["2026-11-26T00:00:00.000Z", "9320fb0a36b2e58bc0845551936db24e574ad69b2f362bde428bcf3a92191270", "nv/fixtures/county-pass/clark-open-burning.html"],
   "nv-east-fork-burning-permits": ["2026-11-26T00:00:00.000Z", "80d9d14c8eac784a1aa2c98f55bd2d70c7ca39078114aa523062d439aeab8bc5", "nv/fixtures/county-pass/east-fork-permits.html"],
-  "nv-elko-district-burning-permits": ["2026-11-26T00:00:00.000Z", "444d941687dfec44a4e6615c9126579284fc97b8decd22d2d77b1f10a88671bb", "nv/fixtures/county-pass/elko-permit-policy.pdf"],
+  "nv-elko-district-burning-permits": ["2026-11-26T00:00:00.000Z", "c4ee953a9696c0f3ffbf23afa188b42aef617f4d9d948d225e07ce67983346df", "nv/fixtures/county-pass/elko-closure.html"],
   "nv-ely-open-burning": ["2026-11-26T00:00:00.000Z", "0e082432694aecbe12c44b606ef9bb796599e4547e0da0b0b17d9c62b280638c", "nv/fixtures/county-pass/ely-open-burn-permit.pdf"],
   "nv-lincoln-burning-permits": ["2026-11-26T00:00:00.000Z", "1123d553fe1756000b990e1dc7673603669f906e0b593c529dcac6ac3af0e7d9", "nv/fixtures/county-pass/lincoln-burning-permits.html"],
   "nv-mineral-burning-permits": ["2026-11-26T00:00:00.000Z", "69382dc92f40e8f64b88eb6cd2dbf0fa69e52ee9ddf1e4155094a3ed78e4ccad", "nv/fixtures/county-pass/mineral-burn-permit.html"],
