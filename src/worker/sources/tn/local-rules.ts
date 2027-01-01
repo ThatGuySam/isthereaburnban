@@ -31,7 +31,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#page_content .entry",
       digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
-    note: "No burning leaves, grass clippings, stumps, pallets, construction materials or household garbage. Land management burns need a county permit. Burn only brush grown on site and under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with all flames out by 4 p.m. Call the number on the permit each day. Permits are invalid on air pollution action days and in adverse weather. Fire training and special burns also need approval. Knoxville also prohibits burning solid waste, including yard waste.",
+    note: "No burning leaves, grass clippings, stumps, pallets, construction materials or household garbage. No open burning at all on air pollution action days or in adverse weather, even with a permit. Land management burns need a county permit and may include only brush grown on site and under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with all flames out by 4 p.m. Call the number on the permit each day before burning. Fire training and special burns also need approval. Knoxville also prohibits burning solid waste, including yard waste.",
   },
   {
     id: "fayette", fips: ["47047"], scope: "county", stack: "WordPress",
@@ -76,7 +76,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "div[data-id=\"bc0fb23\"] > .elementor-widget-container",
       digest: "56d7df88b3065b9a1408d62445f5e85f362566fd917b3f30583b12225e005221" },
     label: "Hamilton County open burning limited by season and permit", scopeNote: "Open burning under the Hamilton County air bureau's permit program",
-    note: "The bureau prohibits open burning throughout Hamilton County from May 1 through September 30. From October 1 through April 30, open burning needs a valid bureau permit, and the bureau posts a daily decision. Burn only clean, untreated wood or natural vegetation. No garbage, plastics, painted wood or construction debris. Ask the bureau about recreational fires.",
+    note: "The bureau prohibits open burning throughout Hamilton County from May 1 through September 30. From October 1 through April 30, open burning needs a valid bureau permit, and the bureau posts a daily decision. Burn only clean, raw, untreated, non-manufactured wood or natural vegetation. No garbage, plastics, painted wood or construction debris. Ask the bureau about recreational fires.",
   },
   {
     id: "ashland", fips: ["47021"], stack: "WordPress",
@@ -103,7 +103,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor18d1aebd-ea02-4056-9b62-41dc837bdde9 .fr-view",
       digest: "9cb2f5d975a1e4ba4916af3fb1c8303ff8f8ae348ffb563188d6ce05b92100bc" },
     label: "City burn permit required", scopeNote: "City of Columbia",
-    note: "Columbia requires a permit before burning any material in the city. Resident piles can be at most 3 feet high and 3 feet at the base, at least 50 feet from any structure. Burning generally must fall between sunrise and an hour before sunset. The ordinance requires applications at least 48 hours ahead. Bonfires need written approval and two weeks’ notice.",
+    note: "Columbia generally prohibits open burning, including trees, leaves, garbage and construction waste, outside listed exceptions. Get a city permit before burning. The fire chief or fire marshal decides resident permits. Resident piles can be at most 3 feet high and 3 feet at the base, at least 50 feet from any structure. Burning generally must fall between sunrise and an hour before sunset. The ordinance requires applications at least 48 hours ahead. Bonfires need written approval and two weeks’ notice.",
   },
   {
     id: "lebanon", fips: ["47189"], stack: "WordPress",
@@ -139,7 +139,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditorf63d7e9c-e1c8-49c0-8169-c11a9e544dd8 .fr-view",
       digest: "4d406c0dc120ac97cefc01ec48d9aa7c01f81d5fcf91e71da4f662cc1d7fb8bd" },
     label: "Year-round open burn permit required", scopeNote: "City of Sevierville",
-    note: "Sevierville requires permits year-round for brush piles, large bonfires and uncontained yard debris. No burning in winds over 5 mph. An adult must be on site with water or another extinguishing material. No gasoline, kerosene, diesel or other accelerants. Burn only vegetation, leaves and clean, untreated wood. Fires in outdoor fireplaces, fire pits and other containment need no permit.",
+    note: "Sevierville requires permits year-round for brush piles, large bonfires and uncontained yard debris. No burning in winds over 5 mph. An adult must be on site with water or another extinguishing material. No gasoline, kerosene, diesel or other accelerants. Burn only vegetation, leaves and clean, untreated wood. Fires in outdoor fireplaces, fire pits and other containment need no city permit. You may also need state permits.",
   },
   {
     id: "jonesborough", fips: ["47179"], stack: "WordPress",
@@ -177,7 +177,7 @@ const rules: readonly LocalRule[] = [
       digest: "05a148d91319081e0f1b0f8045b19627a3f0ead065dcf9106dee80383f4d9665" },
     hour: 7,
     label: "Daily city burning permit required", scopeNote: "City of Baxter",
-    note: "Baxter issues permits one day at a time. No burning when winds are projected at 10 mph or more. Keep one fire, at least 50 feet from structures and uncleared land, under constant supervision with a hose or other firefighting tool in reach. Put it out by dusk. Burn only wood products and vegetation, with no treated lumber or demolition waste. Campfires and bonfires need the fire chief’s approval.",
+    note: "Baxter issues permits one day at a time. No burning when winds are projected at 10 mph or more. Keep one fire, at least 50 feet from structures and uncleared land, under constant supervision with a hose or other firefighting tool in reach. Put it out by dusk. Burn only wood products and vegetation, with no treated lumber or demolition waste. Never start or feed a fire with gasoline, heavy oil, plastic or rubber. Campfires and bonfires need the fire chief’s approval.",
   },
   {
     id: "baneberry", fips: ["47089"], stack: "MTAS / Drupal code",
@@ -223,7 +223,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".et_pb_text_inner > p", startsWith: "Burn permits are REQUIRED year-round",
       digest: "69146b3f6875744aea042be13cb27913c2200bed877fdc18e29ea6f393866471" },
     label: "Year-round city burn permit required", scopeNote: "Lenoir City",
-    note: "The city requires a fire department inspection and permit for covered outdoor burning year-round. Small contained recreational fires are excepted.",
+    note: "Any outdoor burning needs a fire department inspection and permit, year-round, except fires contained in a recreational fire ring or small fire pit.",
   },
   {
     id: "athens", fips: ["47107"], stack: "WordPress / official instructions PDF",
@@ -295,7 +295,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditoredd72506-0c5e-4202-9706-045abfa540a2 .fr-view",
       digest: "e0ff6ced295c4a94ac4399e584b73ddffed989263f70397b15fb320379707f4e" },
     label: "Residential burn permit required", scopeNote: "City of White House",
-    note: "White House requires a residential permit, valid for two days, with a copy kept at the burn site. Burn only trees, limbs and brush grown in the area being cleared. No leaves. No burning in winds above 7 mph. Keep piles to 150 cubic feet and at least 25 feet from structures, with a water hose that reaches 15 feet past the site. Someone must attend the fire until it is out.",
+    note: "White House requires a residential permit, valid for two days, with a copy kept at the burn site. Burn only trees, limbs and brush grown in the area being cleared. No leaves. No burning in winds above 7 mph. Keep piles to 150 cubic feet and at least 25 feet from structures, with a continuous water supply, a shut-off nozzle and hose reaching 15 feet past the site. A qualified person must have the sole duty of attending the fire until it is out.",
   },
   {
     id: "gallatin", fips: ["47165"], stack: "CivicPlus",
