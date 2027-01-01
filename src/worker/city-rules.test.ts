@@ -2,6 +2,7 @@
 // The reviewed city rules added December 27, 2026, from publisher capture to city answer.
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import coverage from "../data/order-coverage.json";
 import links from "../data/order-places.json";
 import { escapeHtml, renderCityHtml } from "../shared/render";
 import { cityAnswer } from "./city-answer";
@@ -412,6 +413,8 @@ describe("an older city rule that ends with nobody reading the publisher again",
       .map((geoid) => ({ source: SOURCES.find((s) => s.id === id), scopeNote, geoid }))));
   const DAY = 24 * HOUR;
   const at = (days) => new Date(+now + days * DAY);
+  const areas = Object.entries(coverage).flatMap(([id, scopes]) => Object.entries(scopes)
+    .flatMap(([scopeNote, { covers = [], maybe = [] }]) => [...covers, ...maybe].map((geoid) => ({ source: SOURCES.find((s) => s.id === id), scopeNote, geoid }))));
   const shards = new Map([..."abcdefghijklmnopqrstuvwxyz"].flatMap((letter) => JSON.parse(readFileSync(`public/data/places/${letter}.json`, "utf8")))
     .map(([name, state, , counties, , id]) => [id, { id, name, state, counties }]));
   /** The row a daily rule leaves behind: it covers the day it was read and the next one. */
@@ -437,7 +440,18 @@ describe("an older city rule that ends with nobody reading the publisher again",
       expect(older.length).toBeGreaterThan(500);
       expect(wrong(older, input)).toEqual([]);
     });
+    test(`no city in a reviewed area does either: ${name}`, () => {
+      expect(areas.length).toBeGreaterThan(900);
+      expect(wrong(areas, input)).toEqual([]);
+    });
   }
+  test("no city in a reviewed area falls back when the last check failed or the text changed", () => {
+    for (const extra of [{}, { ruleChanged: true }]) {
+      expect(wrong(areas, (source, rows) => ({ source, rows, checked: now.toISOString(), lastGood: at(-3).toISOString(),
+        failedSince: at(-3).toISOString(), error: "HTTP 503", ...extra }))).toEqual([]);
+    }
+  });
+
   const bluffs = cityOf("1916860");
   const source = SOURCES.find(({ id }) => id === "ia-rule-area-air-code");
   const [scopeNote] = Object.entries(links[source.id]).find(([, link]) => link.includes(bluffs.id));

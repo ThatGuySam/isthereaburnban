@@ -128,6 +128,11 @@ export function isLinkedTo(sourceId: string, id: string): boolean {
   return Object.values(ORDER_PLACES[sourceId] ?? {}).some((link) => placesIn(link).includes(id));
 }
 
+/** Whether a reviewed area of this source takes in the city, in full or in part. */
+export function coversPlace(sourceId: string, id: string): boolean {
+  return Object.values(ORDER_COVERAGE[sourceId] ?? {}).some(({ covers, maybe }) => covers?.includes(id) || maybe?.includes(id));
+}
+
 /** Whether a review tied this exact rule to any city. */
 export function isReviewed(sourceId: string, scope: string): boolean {
   return Boolean(ORDER_PLACES[sourceId]?.[scope] ?? ORDER_COVERAGE[sourceId]?.[scope]);

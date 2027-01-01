@@ -1,9 +1,9 @@
 // The answer for a city. County rows can be headed by any local order in the county, so a city needs its own decision:
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
-import { checkDeadline, DEFAULT_STALE_MS, evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
+import { checkDeadline, DEFAULT_STALE_MS, endedUnread, evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, SourceHealth, StoredCountyStatus } from "../shared/types";
-import { clearsOnlyOutside, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, prohibits, reach, type Reach } from "./city-reach";
+import { clearsOnlyOutside, coversPlace, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, isReviewed, prohibits, reach, type Reach } from "./city-reach";
 import { COUNTY_BY_FIPS, countyPath } from "./counties";
 import { activeStatus, isScopedBan, noCurrentReport, toCountyReport } from "./county-decision";
 import { statusFor } from "./lookup";
@@ -123,6 +123,12 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const unclear = byStrictness(groups.unclear.filter(inEffect));
   // Local rules only. A county or state agency that went quiet is the county decision's call.
   const unclearStale = byStrictness([...groups.unclear, ...groups.covers.filter((report) => report.scope === "part")].filter(stale));
+  const local = [...groups.covers, ...groups.unclear].filter((report) => report.scope === "part");
+  /** A rule for an area around the city that nobody can vouch for. Its last report may be gone. */
+  const areaLost = unread.some((kind) => kind === "covers" || kind === "unclear") ||
+    local.some((report) => activeStatus(report.status) && isReviewed(report.sourceId ?? "", report.scopeNote ?? "") && endedUnread(report, report.checked, now)) ||
+    snapshot.sources.some((source) => coversPlace(source.id, city.id) && lost(source) &&
+      !local.some((report) => report.sourceId === source.id && inEffect(report)));
   const ownStaleBan = own.find((report) => (report.status === "ban" || isScopedBan(report)) && stale(report));
   const decided = decide(scoped, fips, row, groups.covers, now);
   // The county decision settles bans, clear reports and conflicts. Among other rules the strictest one leads.
@@ -170,6 +176,11 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
       add({ ...mention("might apply", ownReports[0] ?? noCurrentReport(covers), `We can't confirm ${city.name}'s rule right now`), status: "unknown" });
     }
   };
+  const addAreaUnconfirmed = () => {
+    if (areaLost && !unclearStale.length) {
+      add({ ...mention("might apply", noCurrentReport(covers), `We can't confirm a local rule that may cover ${city.name} right now`), status: "unknown" });
+    }
+  };
   const addOutsideBan = () => {
     if (outside && isBan(outside)) add(mention("outside the city", outside, outsideSentence(outside)));
   };
@@ -194,6 +205,7 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
     addOwnStaleBan();
     addCovering(covering.filter((report) => report !== lead && !(covers.status === "ban" && report.sourceId === covers.sourceId && report.label === covers.label)));
     addMightApply();
+    addAreaUnconfirmed();
     if (covers.status !== "ban") addOutsideBan();
     return answer("county", covers, lead ? coversSentence(lead) : statusSentence(covers));
   }
@@ -208,7 +220,8 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   addMightApply();
   if (covers.status === "none" && !(outside && isBan(outside))) {
     for (const report of unclearStale) unconfirmed(report, `We can't confirm "${report.label}"${report.scopeNote ? ` (${report.scopeNote})` : ""}`);
-    return unclear.length || unclearStale.length ? answer("county", covers, `${statusSentence(covers)}, but a local rule might apply`, "unknown")
+    addAreaUnconfirmed();
+    return unclear.length || unclearStale.length || areaLost ? answer("county", covers, `${statusSentence(covers)}, but a local rule might apply`, "unknown")
       : answer("county", covers, statusSentence(covers));
   }
   if (outside && (outside.conflict || outside.status !== "unknown")) return answer("outside", outside, outsideSentence(outside), "unknown");

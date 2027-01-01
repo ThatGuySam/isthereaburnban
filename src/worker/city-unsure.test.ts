@@ -12,6 +12,8 @@ const places = JSON.parse(readFileSync("src/data/places.json", "utf8"));
 afterEach(() => setSystemTime());
 
 const OWN = { city: "Bend", county: "Deschutes County", fips: "41017", id: "or-bend-open-burning", scopeNote: "Bend city limits" };
+const AREA = { city: "Medford", county: "Jackson County", fips: "41029", id: "or-deq-county-domestic-rules",
+  scopeNote: "Medford–Ashland Air Quality Maintenance Area in Jackson County" };
 
 async function pipeline({ city, county, fips, id, scopeNote }) {
   const box = sandbox();
@@ -63,7 +65,7 @@ async function pipeline({ city, county, fips, id, scopeNote }) {
 
 const gone = Object.assign(new Error("https://www.example.gov/feed -> HTTP 404"), { status: 404 });
 
-for (const rule of [OWN]) {
+for (const rule of [OWN, AREA]) {
   for (const how of ["the page is gone", "the checks stop"]) {
     test(`${rule.city} turns Unsure everywhere when ${how}, and nobody is alerted`, async () => {
       const box = await pipeline(rule);
@@ -82,7 +84,8 @@ for (const rule of [OWN]) {
       }
       expect(box.notices()).toEqual([]);
       expect(after.sitemap).toBe(before.sitemap);
-      expect(after.structured).toBe(before.structured);
+      // Medford's answer is the county's with a doubt added, so it keeps the county row's own change date.
+      if (rule === OWN) expect(after.structured).toBe(before.structured);
 
       box.agency("ban");
       await box.hour(24 * 20 + 1, polled);
