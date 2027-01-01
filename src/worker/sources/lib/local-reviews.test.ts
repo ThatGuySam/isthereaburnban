@@ -13,8 +13,8 @@ beforeAll(() => { restoreBlocks = liftBlocks(); });
 afterAll(() => restoreBlocks());
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
-// After the newest capture (Davenport, December 31).
-const now = new Date("2026-12-31T18:00:00Z");
+/** The day after a rule's review, so renewals need no edit here. */
+const dayAfter = (reviewedAt) => new Date(Date.parse(reviewedAt) + 86_400_000);
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {
   "wi-racine-city-burning-rule": "racine-fire-faq",
@@ -28,6 +28,7 @@ test("every local backup reproduces its publisher capture with restricted rows a
   try {
     for (const [id, [reviewedAt, , path]] of Object.entries(reviews)) {
       const source = sources.get(id);
+      const now = dayAfter(reviewedAt);
       expect(source, id).toMatchObject({ mode: "positive-only", coverage: "restrictions" });
       const bytes = readFileSync(new URL("../" + path, import.meta.url));
       const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
@@ -49,6 +50,7 @@ test("every local backup reproduces its publisher capture with restricted rows a
 
 test("a missing document, changed content or expired local review cannot supply a backup", async () => {
   const source = sources.get("tn-madison-rule");
+  const now = dayAfter(reviews["tn-madison-rule"][0]);
   const fetch = spyOn(globalThis, "fetch").mockImplementation(blocked);
   try {
     const held = await source.fetch({ now });

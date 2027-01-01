@@ -105,7 +105,7 @@ async function loadPipeline() {
   const reviews = pipeline.reviews || [];
   const reminders = reviews.filter((review) => review.reminder !== null);
   el("review-summary").textContent = reviews.length + " dated reviews · " + reminders.length + " within 60 days" +
-    (reviews.length ? " · next due " + reviews[0].dueAt.slice(0, 10) : "") + ". Renewal is manual.";
+    (reviews.length ? " · next due " + reviews[0].dueAt.slice(0, 10) : "") + ". Nothing renews on its own.";
   const repo = "https://github.com/ThatGuySam/isthereaburnban/blob/main/src/worker/sources/";
   const link = (label, url) => {
     const anchor = element("a", label);

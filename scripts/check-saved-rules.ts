@@ -18,7 +18,8 @@ if (!other) throw new Error("Give the path of the checkout to compare with.");
 const jsonAt = process.argv.indexOf("--json");
 
 const REVIEWS = "src/worker/sources/lib/local-reviews.json";
-const NOW = "2026-12-31T21:00:00Z";
+/** After the newest review, so every dated backup can answer. */
+const NOW = "2027-01-02T21:00:00Z";
 /** Enough dates to reach every season a rule can list. */
 const DATES = [NOW, "2027-02-15T18:00:00Z", "2027-03-20T18:00:00Z", "2027-05-10T18:00:00Z", "2027-06-10T18:00:00Z", "2027-07-15T18:00:00Z", "2027-09-05T18:00:00Z", "2027-10-10T18:00:00Z", "2027-11-10T18:00:00Z"];
 

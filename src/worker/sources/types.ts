@@ -50,7 +50,8 @@ export type ActiveSource = Metadata & {
 /**
  * A dated review that lets a reviewed fallback serve while the publisher is unreachable. It expires
  * 180 days after `reviewedAt` through a live-verified copy, or 90 from the pinned review alone
- * (`shared/evidence.ts`). Renewal is human: re-read the official pages, then move `reviewedAt`.
+ * (`shared/evidence.ts`). `scripts/renew-reviews.ts` renews local rules whose document
+ * still matches. Otherwise a person re-reads the official pages, then moves `reviewedAt`.
  */
 export type ReviewDeclaration = {
   /** Must equal the `reviewedAt` the source passes to `statutoryFailover`. */

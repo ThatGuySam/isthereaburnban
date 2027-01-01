@@ -1,6 +1,7 @@
 // @ts-nocheck -- bun test types are not installed.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import reviews from "../lib/local-reviews.json";
 import { SOURCES } from "../registry";
 import { mtDeqWinter, parseDeqWinter } from "./deq-winter";
 
@@ -57,6 +58,6 @@ test("a changed winter panel stops the rule instead of reusing it", async () => 
 });
 
 test("the DEQ winter rule's review is inventoried with a pinned-only 90-day cap", () => {
-  expect(mtDeqWinter.review).toMatchObject({ reviewedAt: "2026-12-15T00:00:00.000Z", fixture: "mt/fixtures/deq-burning-2026-12-15.html",
+  expect(mtDeqWinter.review).toMatchObject({ reviewedAt: reviews["mt-deq-winter-open-burning"][0], fixture: "mt/fixtures/deq-burning-2026-12-15.html",
     seasons: [["12-01", "02-28"]] });
 });

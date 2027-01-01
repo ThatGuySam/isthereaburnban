@@ -10,6 +10,9 @@ let restoreBlocks;
 beforeAll(() => { restoreBlocks = liftBlocks(); });
 afterAll(() => restoreBlocks());
 
+/** December 31, 2026, or an hour after the rule's review once that is renewed past it. */
+const winterAfter = (reviewedAt) => new Date(Math.max(Date.parse("2026-12-31T21:00:00Z"), Date.parse(reviewedAt) + 3_600_000));
+
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
@@ -572,8 +575,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
     const [reviewedAt, , path] = reviews[id];
     const bytes = readFileSync(new URL("../" + path, import.meta.url));
     const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
-    // After the newest review (Davenport, December 31).
-    const now = new Date("2026-12-31T21:00:00Z");
+    const now = winterAfter(reviewedAt);
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
     try {
       const original = await source.fetch({ now });
@@ -623,7 +625,7 @@ for (const [id, opening] of Object.entries(openings)) {
     const source = SOURCES.find(source => source.id === id);
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response("Forbidden", { status: 403 }));
     try {
-      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      const { rows } = await source.fetch({ now: winterAfter(reviews[id][0]) });
       expect(rows.length).toBeGreaterThan(0);
       for (const row of rows) expect(row.note.startsWith(opening)).toBe(true);
     } finally {
@@ -723,7 +725,7 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
     expect(html.split(before)).toHaveLength(2);
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(html.replace(before, after)));
     try {
-      await expect(source.fetch({ now: new Date("2026-12-29T21:00:00Z") })).rejects.toThrow(/rule changed/);
+      await expect(source.fetch({ now: winterAfter(reviews[id][0]) })).rejects.toThrow(/rule changed/);
     } finally {
       fetch.mockRestore();
     }
@@ -760,7 +762,7 @@ for (const [id, phrases] of Object.entries(summerConditions)) {
       }
       fetch.mockImplementation(async () => new Response("Forbidden", { status: 403 }));
       await expect(source.fetch({ now })).rejects.toThrow();
-      const winter = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      const winter = await source.fetch({ now: winterAfter(reviewedAt) });
       expect(winter.fallback.reviewedAt).toBe(reviewedAt);
       expect(winter.rows).toEqual([]);
       for (const text of ["", "<p>New summer restrictions</p>"]) {
@@ -785,7 +787,7 @@ for (const [id, [fixture, phrases]] of Object.entries(backupConditions)) {
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input) =>
       String(input?.url ?? input).startsWith(source.sourceUrl) ? new Response("Forbidden", { status: 403 }) : new Response(bytes));
     try {
-      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      const { rows } = await source.fetch({ now: winterAfter(reviews[id][0]) });
       expect(rows.length).toBeGreaterThan(0);
       for (const row of rows) {
         expect(row.status).toBe("restricted");
@@ -827,7 +829,7 @@ for (const id of ["wa-adams-district-5-permit", "wa-klickitat-white-salmon-permi
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response(readFileSync(new URL("../" + reviews[id][2], import.meta.url))));
     try {
-      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      const { rows } = await source.fetch({ now: winterAfter(reviews[id][0]) });
       expect(rows.length).toBeGreaterThan(0);
       for (const { note } of rows) expect(note).not.toContain("no exceptions");
     } finally {

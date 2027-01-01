@@ -10,7 +10,8 @@ let restoreBlocks;
 beforeAll(() => { restoreBlocks = liftBlocks(); });
 afterAll(() => restoreBlocks());
 
-const now = new Date("2026-12-29T21:00:00Z");
+/** December 29, 2026, or an hour after the rule's review once that is renewed past it. */
+const nowFor = (id) => new Date(Math.max(Date.parse("2026-12-29T21:00:00Z"), Date.parse(reviews[id][0]) + 3_600_000));
 const saved = (id) => {
   const path = reviews[id][2];
   const bytes = readFileSync(new URL("../" + path, import.meta.url));
@@ -74,10 +75,10 @@ for (const [id, phrases] of Object.entries(conditions)) {
     const body = saved(id);
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
     try {
-      const original = await source.fetch({ now });
+      const original = await source.fetch({ now: nowFor(id) });
       expect(original.fallback).toBeUndefined();
       fetch.mockImplementation(async () => new Response("Forbidden", { status: 403 }));
-      const held = await source.fetch({ now });
+      const held = await source.fetch({ now: nowFor(id) });
       expect(held.fallback.reviewedAt).toBe(reviewedAt);
       for (const { rows } of [original, held]) {
         expect(rows.length).toBeGreaterThan(0);
@@ -88,7 +89,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
       }
       await expect(source.fetch({ now: new Date(held.fallback.reviewBy) })).rejects.toThrow();
       fetch.mockImplementation(async () => new Response("<p>Permit requirements replaced</p>"));
-      await expect(source.fetch({ now })).rejects.toThrow();
+      await expect(source.fetch({ now: nowFor(id) })).rejects.toThrow();
     } finally {
       fetch.mockRestore();
     }
@@ -110,7 +111,7 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
     expect(html.split(before)).toHaveLength(2);
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(html.replace(before, after)));
     try {
-      await expect(source.fetch({ now })).rejects.toThrow(/rule changed/);
+      await expect(source.fetch({ now: nowFor(id) })).rejects.toThrow(/rule changed/);
     } finally {
       fetch.mockRestore();
     }
