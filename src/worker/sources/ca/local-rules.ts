@@ -33,7 +33,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "d3867cc29ba2917aa02be6d0af44211df56da5ae84f40923c367f2ef28251d35" },
     label: "Outdoor residential waste burning prohibited by Rule 444",
     scopeNote: "South Coast AQMD jurisdiction, outdoor residential waste burning",
-    note: "Rule 444(d)(3)(A) bars outdoor burning to dispose of residential waste. Other eligible burns, such as agricultural, tumbleweed and declared fire-hazard burns, generally need a written permit, a day when the district and the fire agency allow burning, and a Burn Authorization Number for each day. Request the number by 4 p.m. the day before. Beach fires have separate air-quality and fire-ring spacing limits.",
+    note: "Rule 444(d)(3)(A) bars outdoor burning to dispose of residential waste. Other eligible burns, such as agricultural, tumbleweed and declared fire-hazard burns, generally need a written permit, a day when the district and the fire agency allow burning, and a Burn Authorization Number for each day. Request the number by 4 p.m. the day before. Field crops may burn only 10 a.m.–5 p.m. Most other permitted burns may not start until an hour after sunrise. Do not light them or add fuel in the last two hours before sunset. Beach fires have separate air-quality and fire-ring spacing limits.",
   },
   {
     id: "north-coast-burn-permits", counties: ["Del Norte", "Humboldt", "Trinity"],
@@ -208,7 +208,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "body", digest: "81935426a7d09195d6ad83abef3582e1f5d4e1e47bbd9e2e51c91fa4600e253d" },
     label: "Agricultural burning requires a district permit",
     scopeNote: "Glenn County air district, agricultural open burning",
-    note: "Section 10 requires a valid agricultural burn permit and compliance with its conditions. Do not burn on a no-burn day without a special district permit, or when a fire agency prohibits it. On restricted or quota days, get district approval first. Report the waste type and amount before burning. Unless the burn plan or permit sets other hours, light tree and vine prunings only 8:30 a.m.–5 p.m. and other agricultural waste only 10 a.m.–5 p.m.",
+    note: "Section 10 requires a valid agricultural burn permit and compliance with its conditions. Do not burn on a no-burn day without a special district permit, or when a fire agency prohibits it. On restricted or quota days, get district approval first. Report the waste type and amount before burning. Unless the burn plan or permit sets other hours, ignite tree and vine prunings only 8:30 a.m.–5 p.m. and other agricultural waste only 10 a.m.–5 p.m. Burn only dry material with no tires, rubbish, tar paper or construction debris.",
   },
   {
     id: "lassen-residential-burning", counties: ["Lassen"],

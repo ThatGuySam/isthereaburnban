@@ -169,7 +169,7 @@ const rules: LocalRule[] = [
     id: "utqiagvik-bonfires", fips: "02185", stack: "eCode360", sourceName: "City of Utqiaġvik",
     sourceUrl: "https://ecode360.com/47619695", scopeNote: "City of Utqiaġvik",
     label: "Utqiaġvik limits open burning and requires bonfire permits",
-    note: "Apply in writing to the city at least 3 days before a bonfire. The sponsor must be 18 or older and must contact the North Slope Borough fire department on the day of the fire, before it starts, with the location and time. Bonfires are allowed only at marked beach sites unless the mayor approves another place for a special event. They are never allowed in residential areas or within 50 feet of any structure. Even with a permit, no bonfire when the prevailing wind blows toward residential areas.",
+    note: "No open burning without the city’s approval. Apply in writing for a bonfire permit at least 3 days before. The sponsor must be 18 or older and must contact the North Slope Borough fire department on the day of the fire, before it starts, with the location and time. Bonfires are allowed only at marked beach sites unless the mayor approves another place for a special event. They are never allowed in residential areas or within 50 feet of any structure. Even with a permit, no bonfire when the prevailing wind blows toward residential areas.",
     review: code(["47619696", "47619697", "47619700", "47619701"], "06dad7a750af7f576c8cf9c68f1314ef004a93589dacbbfbe84ba5f458d48286"),
   },
   {

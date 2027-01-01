@@ -26,27 +26,27 @@ const conditions = {
   "ak-juneau-residential-winter": ["prohibits all open burning", "October 1 through April 30"],
   "ak-sitka-burn-permit": ["before open burning", "Department of Environmental Conservation", "attended", "907-747-3233"],
   "ak-skagway-burn-permit": ["before open burning", "Ask Skagway Fire whether", "Red Flag Warning"],
-  "ak-utqiagvik-bonfires": ["at least 3 days", "18 or older", "day of the fire", "residential areas", "50 feet of any structure", "wind blows toward residential areas"],
+  "ak-utqiagvik-bonfires": ["No open burning without the city’s approval", "at least 3 days", "18 or older", "day of the fire", "residential areas", "50 feet of any structure", "wind blows toward residential areas"],
   "ca-el-dorado-pile-permits": ["dry vegetation from the same property", "illegal to burn lumber or garbage", "4 by 4 feet"],
-  "ca-glenn-agricultural-permits": ["no-burn day", "restricted or quota days", "8:30 a.m.–5 p.m.", "10 a.m.–5 p.m.", "fire agency"],
+  "ca-glenn-agricultural-permits": ["no-burn day", "restricted or quota days", "8:30 a.m.–5 p.m.", "10 a.m.–5 p.m.", "fire agency", "no tires, rubbish"],
   "ca-great-basin-burn-permits": ["permissive burn days", "does not mean", "before you burn"],
   "ca-lake-south-district-permits": ["at least 1 acre", "one- or two-family", "proof of payment"],
   "ca-northern-sierra-open-burning": ["any non-residential burn"],
   "ca-placer-city-open-burning": ["prohibited within the city limits of Roseville, Rocklin and Lincoln"],
   "ca-san-diego-city-recreational-fires": ["3 feet across", "2 feet high", "25 feet from a structure", "15 feet"],
   "ca-shasta-vegetation-permits": ["Most open burning", "CAL FIRE burn permit", "State Responsibility Area"],
-  "ca-south-coast-open-burning": ["written permit", "Burn Authorization Number for each day", "4 p.m. the day before", "Beach fires"],
+  "ca-south-coast-open-burning": ["written permit", "Burn Authorization Number for each day", "4 p.m. the day before", "Field crops may burn only 10 a.m.–5 p.m.", "Do not light them or add fuel in the last two hours before sunset", "Beach fires"],
   "mn-faribault-local-rule": ["507-526-5148", "each day", "1 year", "township and section"],
   "mn-goodhue-red-wing-local-rule": ["prohibited when restrictions or bans are in place", "at least three days", "six weeks"],
   "mn-hennepin-minneapolis-local-rule": ["under 3 feet wide", "under 2 feet high", "25 feet", "18 or older", "below 10 mph", "air quality alert"],
-  "mn-jackson-local-rule": ["507-847-4420", "air quality alert", "completely out", "smolder", "treated"],
-  "mn-nicollet-local-rule": ["507-934-7100", "each day", "garbage or painted lumber", "inspected"],
+  "mn-jackson-local-rule": ["507-847-4420", "air quality alert", "completely out", "smolder", "treated", "Paper and cardboard", "chip or compost"],
+  "mn-nicollet-local-rule": ["507-934-7100", "each day", "garbage or painted lumber", "For that inspection, contact the Minnesota DNR"],
   "mn-otter-tail-fergus-falls-local-rule": ["special permission from the Fire Chief", "Only firewood", "3 feet", "before any burning"],
-  "mn-rice-northfield-local-rule": ["under 3 feet high and under 3 feet across", "DNR", "activate"],
-  "mn-scott-spring-lake-local-rule": ["952-445-1412", "air quality alert", "leaves", "DNR variance", "smolder", "until it is completely out"],
+  "mn-rice-northfield-local-rule": ["under 3 feet high and under 3 feet across", "DNR", "activate the permit online or by calling the number on it"],
+  "mn-scott-spring-lake-local-rule": ["952-445-1412", "air quality alert", "leaves", "furniture, construction material", "DNR variance", "smolder", "until it is completely out", "landowner’s permission", "Paper and cardboard", "chip or compost"],
   "mn-st-cloud-local-rule": ["zoned agricultural", "owner’s permission", "revoke"],
   "mn-waseca-local-rule": ["507-835-0500", "air quality alert or burning restrictions", "smolder", "occupied buildings", "Cities may"],
-  "mn-winona-city-local-rule": ["3 feet across", "2 feet high", "100 feet from all structures", "150 feet", "20 feet from an occupied", "10 feet from an unoccupied", "leaves"],
+  "mn-winona-city-local-rule": ["3 feet across", "2 feet high", "noncombustible fire ring", "100 feet from all structures", "150 feet", "at least 20 feet from an occupied", "10 feet from an unoccupied", "leaves"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -77,14 +77,16 @@ for (const [id, phrases] of Object.entries(conditions)) {
   });
 }
 
-// These notes quote rule text that sits outside the section the check used to read.
+// The page check must notice an edit to rule text these notes depend on.
 const editedTerms = {
+  "ca-glenn-agricultural-permits": ["shall be free of extraneous", "may contain extraneous"],
+  "mn-winona-city-local-rule": ["must be contained in an outdoor", "may be contained in an outdoor"],
   "mn-nicollet-local-rule": ["garbage or painted lumber", "garbage"],
   "mn-otter-tail-fergus-falls-local-rule": ["no larger than three feet around", "no larger than six feet around"],
   "mn-rice-northfield-local-rule": ["for any possible burning restrictions", "for weather"],
 };
 for (const [id, [before, after]] of Object.entries(editedTerms)) {
-  test(`${id} rejects an edit to the added conditions`, async () => {
+  test(`${id} rejects an edit to a stated condition`, async () => {
     const source = SOURCES.find(source => source.id === id);
     const html = saved(id).toString();
     expect(html.split(before)).toHaveLength(2);

@@ -163,7 +163,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "1ac05d748ee6c24b4808cdfd47d8d84076ef9e65e5cf0d30af8e59372a3936d0", selector: ".sectionIntro .summary" },
     scopeNote: "Covered permit burns in Jackson County",
     label: "Burn permit and dispatch notice required",
-    note: "Get a county permit and call the Sheriff’s Office at 507-847-4420 before burning. No burning during an air quality alert. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, do not let it smolder without flame, and keep the permit at the site. Do not burn treated lumber, plastics, tires, shingles or other prohibited materials.",
+    note: "Get a county permit and call the Sheriff’s Office at 507-847-4420 before burning. No burning during an air quality alert. Wind must blow away from nearby occupied buildings. Stay until the fire is completely out, do not let it smolder without flame, and keep the permit at the site. Do not burn treated lumber, plastics, tires, shingles or other prohibited materials. Paper and cardboard are also barred except where state law allows. Do not burn if you can chip or compost instead.",
   },
   {
     id: "kanabec-mora", areas: ["Kanabec"], scope: "part", stack: "CivicLive / PDF",
@@ -256,7 +256,7 @@ const rules: readonly Rule[] = [
       digest: "1cf655c21662f42db0bbf804585fa0d0e63ff3d4d4a457905cc01a75885f77f1" },
     scopeNote: "Rural Nicollet County",
     label: "Daily dispatch notice required for open burning",
-    note: "Rural residents must call the Sheriff’s Office at 507-934-7100 each day they burn. Give your name, phone number, the address, the fire department and what will burn. Burning garbage or painted lumber is illegal even with a permit. A structure must be inspected before it is burned, whether standing or torn down. Contact the Minnesota DNR at 507-359-6000.",
+    note: "Rural residents must call the Sheriff’s Office at 507-934-7100 each day they burn. Give your name, phone number, the address, the fire department and what will burn. Burning garbage or painted lumber is illegal even with a permit. A structure must be inspected before it is burned, whether standing or torn down. For that inspection, contact the Minnesota DNR at 507-359-6000.",
   },
   {
     id: "olmsted-rochester", areas: ["Olmsted"], scope: "part", stack: "Umbraco / HTML",
@@ -351,7 +351,7 @@ const rules: readonly Rule[] = [
       digest: "e55bd5269a0bdc2d647626cf0d5ced452422f269b8db3689053355fb276bf1ff" },
     scopeNote: "Northfield and Dundas city limits within Rice County",
     label: "Fire chief approval required for covered open burns",
-    note: "For open burning in Northfield and Dundas, apply for the city-limits permit. It takes effect only once the fire chief signs it. Check the Minnesota DNR for burning restrictions and activate the permit as it directs. A recreational fire needs no permit only if it is under 3 feet high and under 3 feet across.",
+    note: "For open burning in Northfield and Dundas, apply for the city-limits permit. It takes effect only once the fire chief signs it. Before burning, check the Minnesota DNR for burning restrictions, then activate the permit online or by calling the number on it. A recreational fire needs no permit only if it is under 3 feet high and under 3 feet across.",
   },
   {
     id: "scott-spring-lake", areas: ["Scott"], scope: "part", stack: "WordPress / permit PDF",
@@ -361,7 +361,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5d75d915d44dd4dbb8ccc88af74ade3c07e8acc3d10948cdff47365cc96a5624" },
     scopeNote: "Spring Lake Township sites served by Prior Lake Fire",
     label: "Open-burning permit and dispatch activation",
-    note: "Get a permit, then call Scott County Dispatch at 952-445-1412 before you burn to activate it. No burning during an air quality alert. Burn only on the dates and hours on the permit, with wind blowing away from nearby occupied buildings. Stay with the fire until it is completely out and do not let it smolder without flame. No grass clippings, leaves, hay, straw, treated lumber or trash. Grassland running fires need DNR variance approval before you apply.",
+    note: "Get a permit, with the landowner’s permission if the land is not yours. Call Scott County Dispatch at 952-445-1412 before you burn to activate it. No burning during an air quality alert. Burn only on the dates and hours on the permit, with wind blowing away from nearby occupied buildings. Stay with the fire until it is completely out and do not let it smolder without flame. No grass clippings, leaves, hay, straw, treated lumber, furniture, construction material, plastics, tires or other prohibited materials. Paper and cardboard are also barred except where state law allows. Do not burn if you can chip or compost instead. Grassland running fires need DNR variance approval before you apply.",
   },
   {
     id: "sibley", areas: ["Sibley"], scope: "county", stack: "CivicPlus / HTML",
@@ -455,7 +455,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html", digest: "e408837cde426c5fb148117e93fbac0165318cb54d524954e9042f4faef1db37", selector: "#divEditorfc9f2042-3ea6-469f-87e7-580607061916 .fr-view" },
     scopeNote: "City of Winona",
     label: "Winona open-burning and fire-pit limits",
-    note: "Check the Minnesota DNR for burning restrictions first. Apply for a city permit to burn tree trimmings, storm debris or a cleared lot. Open fire pits may be at most 3 feet across and 2 feet high, at least 100 feet from all structures and no more than 150 feet from a street or alley at least 20 feet wide. Manufactured fireplaces and rings need a spark screen in place, 20 feet from an occupied structure and 10 feet from an unoccupied one. Burn only clean, dry, untreated lumber and trees. No leaves, paper, trash, or painted or varnished wood.",
+    note: "Check the Minnesota DNR for burning restrictions first. Apply for a city permit to burn tree trimmings, storm debris or a cleared lot. Keep recreational fires in an outdoor fireplace, barbecue or noncombustible fire ring. Open fire pits may be at most 3 feet across and 2 feet high, at least 100 feet from all structures and no more than 150 feet from a street or alley at least 20 feet wide. Manufactured fireplaces and rings must have a spark screen in place and be at least 20 feet from an occupied structure and 10 feet from an unoccupied one. Burn only clean, dry, untreated lumber and trees. No leaves, paper, trash, or painted or varnished wood.",
   },
   {
     id: "wright-buffalo", areas: ["Wright"], scope: "part", stack: "CivicPlus / HTML",
