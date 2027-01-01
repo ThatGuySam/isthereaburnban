@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     sourceName: "Sullivan Forest Fire Wardens", stack: "GovOffice / reviewed PDF",
     url: "https://townofsullivannh.com/vertical/sites/%7B55112C42-38E1-4306-9104-21AA508BD373%7D/uploads/ANSWERS_-_Fire_Department.pdf",
     label: "Sullivan snow and fire-danger permit limits",
-    note: "Sullivan defines complete snow cover as 4 inches deep for 100 feet in all directions. Check today’s permit and fire weather limits with a warden. Category 2 and 3 fires are limited to 5 p.m.–9 a.m. Category 1 and 2 permits are for Class 1 and 2 days, with some resident seasonal permits extending to Class 3. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance.",
+    note: "Every open fire except a gas or charcoal grill needs a permit, even in rain, unless snow 4 inches deep covers the ground for 100 feet in all directions. Call a warden first. Fires over 2 feet across are limited to 5 p.m.–9 a.m. Permits for contained fires up to 4 feet across cover Class 1 and 2 fire danger days, or Class 3 with some resident seasonal permits. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance. Stay until completely out.",
     review: {
       kind: "pdf", digest: "ef7d9beb3ef0e14088e0443bc374219bd4e38924aa786e86b66ec52d6fa89db3",
     },
@@ -67,7 +67,7 @@ const rules: LocalRule[] = [
     sourceName: "Hanover Communications Center", stack: "CivicPlus / HTML",
     url: "https://hanovernh.org/274/Burning-Permit-Information",
     label: "Hanover winter fire permit threshold",
-    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting.",
+    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting. With 6 inches or more, no permit is needed, but the town asks you to call Dispatch before burning.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} p`, startsWith: "Once snow coverage reaches less than 6 inches",
       digest: "51f8f25cae404af70678b48c7570e7181953fe2a7cdef37956cec4fdf8df8292",
@@ -124,7 +124,7 @@ const rules: LocalRule[] = [
     sourceName: "Somersworth Fire Department", stack: "Drupal / reviewed PDF",
     url: "https://www.somersworthnh.gov/sites/g/files/vyhlif1226/f/uploads/fire_safety_and_emergency_tips.pdf",
     label: "Somersworth requires a permit for brush fires and campfires",
-    note: "Brush burning is usually allowed only from 5 p.m. to 9 a.m., at least 50 feet from structures. The permit goes to the property owner or someone with the owner’s written permission. Camp or cooking fires up to 2 feet across also need a permit, at least 25 feet from structures, at any time of day. Burning during steady rain or snow needs a permit too. Always attend the fire. Do not burn treated wood or construction materials. Land-clearing burns need a state permit. No outside burning when the state stops it for high fire danger.",
+    note: "Brush fires and camp or cooking fires need a fire department permit, even in steady rain or snow. No outside burning when the state stops it for high fire danger. Brush: usually only 5 p.m. to 9 a.m., at least 50 feet from structures, by the property owner or with the owner’s written permission. Camp or cooking fires: any time of day, up to 2 feet across, at least 25 feet from structures. Always attend the fire. No treated wood or construction materials. Land-clearing burns need a state permit.",
     review: {
       kind: "pdf", digest: "f61f52b5752c57f9eebe4f9661f8692a6319c99eefb7f71a2eac3491dc47ae33",
     },

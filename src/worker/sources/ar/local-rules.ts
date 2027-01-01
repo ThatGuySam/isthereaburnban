@@ -87,7 +87,7 @@ const rules: readonly Rule[] = [
     sourceName: "Bella Vista Fire Department", sourceUrl: "https://www.bellavistaar.gov/city_departments/fire___ems/burn_permits.php",
     review: { kind: "html", selector: "#freeform-main", spaceBlocks: true, skipScripts: true, digest: "857c0adda37b906fedcc5e5ae39d15bb636747b74b9c1854bd3adca39e66e1b8" },
     label: "Bella Vista requires a controlled burn permit before burning leaves, limbs or brush, and allows no open burning after sunset",
-    note: "Contact the city before every burn: 479-855-3771. The sunset limit comes from city Ordinance 2021-22. The city's page says fires must be out by dark. Someone must stay with the fire, with water nearby. Household trash and construction waste are prohibited. A Benton County or city burn ban stops all outdoor fires.",
+    note: "A Benton County or city burn ban stops all outdoor fires. Contact the city before every burn: 479-855-3771. Stay close to the fire with water nearby, and put it out if the wind picks up. The city's page says fires must be out by dark. The sunset limit comes from city Ordinance 2021-22. Household trash, construction and demolition waste and treated lumber are prohibited. Burning a lot cleared for a home needs a separate permit.",
   },
   {
     // The FAQ names the ordinance in force and links to it, so a replacement ordinance changes what we check.
@@ -134,7 +134,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf",
     review: { kind: "html", selector: ".field--name-bp-text", spaceBlocks: true, digest: "bd0a85e0b31a73efdba96a1925e51cfe6b0f7db3cc8175a3b721b853dbd4e440" },
     label: "Monticello requires a free fire department permit before burning yard waste",
-    note: "Get the permit at the central fire station during business hours. Yard waste fires generally must be 50 feet from structures and attended. A county or city burn ban stops burning. The city's posted ordinance text requires permit holders to call the fire department before each burn: 870-367-5433.",
+    note: "A state, county or city burn ban stops burning. Get the permit at the central fire station during business hours. The city's posted ordinance text, which is unsigned, requires permit holders to call the fire department before each burn: 870-367-5433. Yard waste fires can burn from 1 hour before sunrise to 2 hours after sunset and generally must be 50 feet from structures. Stay with the fire with a charged hose or other water ready. Site-clearing burns need 24 hours' notice.",
   },
   {
     // The page says burning is prohibited. Its exceptions are in the linked ordinance, which gets a new address when the city replaces the file.

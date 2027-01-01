@@ -39,11 +39,11 @@ const conditions = {
   "va-campbell-local-rule": ["50 feet from structures", "300 feet of flammable material", "before 4 p.m.", "after midnight"],
   "va-blacksburg-local-rule": ["Report planned open burning", "non-emergency line", "before lighting", "even overnight"],
   "nv-named-residential-burning-areas": ["All open burning must be attended and controlled at all times", "concurrence"],
-  "nv-ely-open-burning": ["sunrise to noon", "no visible smoke after 1 p.m.", "above 15 mph are forecast", "25 feet", "one weed pile"],
+  "nv-ely-open-burning": ["sunrise to noon", "no visible smoke after 1 p.m.", "above 15 mph are forecast", "25 feet", "one weed pile", "under 1 inch thick", "water and a tool ready"],
   "ut-wayne-burn-permit-season": ["only when conditions are favorable", "proper clearing index", "prevent escape", "advance notice to Public Safety Dispatch"],
   "ut-salt-lake-city-open-burning": ["3 feet across and 2 feet high", "25 feet", "portable outdoor fireplaces", "15 feet away"],
   "ut-box-elder-burning-permit": ["March 30–May 30", "8 a.m.–6 p.m.", "an hour before sunset", "Sundays", "county fair week"],
-  "tx-copperas-cove-open-burning": ["No recreational fires", "objectionable or unsafe", "approved, screened containers", "3 feet across and 2 feet high"],
+  "tx-copperas-cove-open-burning": ["No recreational fires", "objectionable or unsafe", "approved, screened containers", "3 feet across and 2 feet high", "15 feet from structures and anything that can burn", "Attend until out"],
   "nd-lisbon-fire-warden": ["approved screened metal receptacles", "time and weather", "daylight and constant adult attendance"],
   "mo-stockton-local-rule": ["at least one adult over 18", "6 a.m.–9 p.m."],
   "mo-new-london-local-rule": ["completely out by 6 p.m.", "15 feet", "24 feet across and 6 feet high", "age 16 or older"],
@@ -91,7 +91,7 @@ const conditions = {
   "tn-davidson-rule": ["under 3 inches", "commercially cut", "designated times"],
   "tn-clarksville-rule": ["one leaf pile", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14"],
   "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "burn barrels", "campground"],
-  "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet"],
+  "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet", "notarized permission", "Attend it constantly", "No flammable liquids"],
   "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold"],
   "pa-port-royal-burning": ["8 a.m. through midnight", "subject to burn bans", "10 feet", "30 days"],
   "pa-loyalsock-burning": ["20 feet", "paper not required to be recycled", "weekdays from sunrise to sunset"],
@@ -102,7 +102,7 @@ const conditions = {
   "nv-tahoe-douglas-burning-permits": ["excess natural vegetation deemed a fire hazard", "safe pile location", "green waste only"],
   "nj-ocean-stafford-burning": ["written request and fee", "at least 10 days", "special permit"],
   "nd-devils-lake-fire-permits": ["at most 3 feet across", "2 feet high", "other uses require"],
-  "mt-rule-mccone-dispatch": ["immediately before", "After dusk", "No burning on Red Flag days", "calm days only"],
+  "mt-rule-mccone-dispatch": ["immediately before", "After dusk", "No burning on Red Flag days", "calm days only", "485-3405", "tires, waste oil, roofing"],
   "mo-tipton-local-rule": ["25 feet", "property lines", "if a neighbor"],
   "mo-rock-port-local-rule": ["50 feet", "public rights-of-way", "connected hose", "weather bans"],
   "mo-lexington-local-rule": ["5 feet", "hose and rake", "site inspection"],
@@ -137,7 +137,7 @@ const conditions = {
   "co-mesa-residential-season": ["March 1–May 31", "September 1–October 30", "under one acre", "one hour before sunset", "invalidate permits"],
   "co-gilpin-slash": ["4 inches of snow", "10 mph at ignition", "before sunset", "Notify dispatch"],
   "az-douglas-open-burn-permits": ["site evaluation", "50 feet", "15 feet", "high fire danger"],
-  "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
+  "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time", "Never burn trash or oleander", "928-764-3333"],
   "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
   "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
   "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
@@ -205,8 +205,8 @@ const conditions = {
   "nd-forman-fire-permits": ["25 feet", "written Fire Chief permit", "approved metal receptacle", "time and weather", "extinguish all embers", "wet down hot ashes"],
   "nd-mandan-open-burning": ["manufacturer instructions", "15 feet", "conflicting metric value", "one- and two-family", "Confirm the required distance"],
   "nh-gorham-permit-rule": ["No burning on red flag days", "no snow cover", "beginning of each year"],
-  "nh-hanover-snow-rule": ["less than 6 inches", "after 5 p.m.", "Fire Warden", "steady, soaking rain"],
-  "nh-sullivan-warden-rule": ["100 feet", "Category 2 and 3", "5 p.m.–9 a.m.", "Class 3", "under 5 inches", "suppression equipment"],
+  "nh-hanover-snow-rule": ["less than 6 inches", "after 5 p.m.", "Fire Warden", "steady, soaking rain", "asks you to call Dispatch before burning"],
+  "nh-sullivan-warden-rule": ["100 feet", "Fires over 2 feet across", "5 p.m.–9 a.m.", "Class 3", "under 5 inches", "suppression equipment", "needs a permit, even in rain", "Stay until completely out"],
   "nj-camden-pennsauken-burning": ["15 feet from off-property", "5 feet from combustible", "No decks", "within 10 feet", "multifamily areas require a separate exemption"],
   "nj-middlesex-woodbridge-burning": ["3 feet in diameter", "2 feet high", "at least 10 feet", "branches under 3 inches", "Attend continuously", "by 1 a.m."],
   "nj-salem-city-burning": ["rear yard", "at least 25 feet", "3 feet in diameter", "2 feet in height", "by midnight", "approved firefighting equipment"],
@@ -249,10 +249,10 @@ const conditions = {
   "ar-russellville-permit": ["All residents must register", "before burning", "No permit calls are taken on weekends"],
   "az-central-arizona-pile-permits": ["burn day before registering each burn", "completely out", "fire restrictions can apply", "25 feet", "15 feet", "bonfires 50 feet", "water and an extinguisher nearby"],
   "az-pima-rural-permits": ["property owners and residents", "follow all ADEQ rules"],
-  "az-eagar-open-burn-permits": ["Everyone needs", "928-537-4365 before starting", "again when it is finished", "between 6 a.m. and 6 p.m."],
+  "az-eagar-open-burn-permits": ["Everyone needs", "928-537-4365 before starting", "again when it is finished", "between 6 a.m. and 6 p.m.", "requested by the property owner or a legal representative"],
   "ct-mansfield-open-burning": ["No open fires without a permit", "only on the property where they live", "property owner’s permission", "three feet in any dimension"],
-  "ct-putnam-open-burning": ["The property owner must get a permit", "10 a.m. to 5 p.m.", "under 15 mph", "no rain or snow falling or forecast", "at least 16", "commercial properties"],
-  "ms-madison-permit": ["state law prohibits burning builder's debris"],
+  "ct-putnam-open-burning": ["The property owner must get a permit", "10 a.m. to 5 p.m.", "under 15 mph", "no rain or snow falling or forecast", "at least 16", "Commercial properties and lot clearing get no permits there", "residential burning is banned unless"],
+  "ms-madison-permit": ["State law prohibits burning builder's debris"],
   "mt-rule-bighorn-permit": ["665-9860 just before starting", "665-9780", "Put the fire out completely", "extreme fire danger or fire activity", "state burning prohibition", "not valid there"],
   "mt-rule-pondera-permit": ["406-271-4060 one hour before", "adult must attend", "From March through August", "From September through February", "follow its restrictions: 1-800-225-6779", "can cancel permits"],
   "mt-rule-stillwater-permit": ["slash, land-clearing and debris fires, and for any other open fire more than 48 inches"],
@@ -263,14 +263,31 @@ const conditions = {
   "nh-laconia-permit-rule": ["only to property owners age 18 or older and approved renters"],
   "nh-madison-permit-rule": ["all outdoor burning", "notify Carroll County Dispatch before starting", "603-539-2263"],
   "nh-manchester-recreational-fire-rule": ["to arrange an annual site inspection", "603-669-2256"],
-  "nh-somersworth-burn-rule": ["5 p.m. to 9 a.m.", "at least 50 feet", "written permission", "up to 2 feet across also need a permit", "at least 25 feet", "treated wood", "Land-clearing burns need a state permit", "high fire danger"],
+  "nh-somersworth-burn-rule": ["5 p.m. to 9 a.m.", "at least 50 feet", "written permission", "camp or cooking fires need a fire department permit, even in steady rain or snow", "at least 25 feet", "treated wood", "Land-clearing burns need a state permit", "high fire danger"],
   "nv-east-fork-burning-permits": ["all open-flame burns", "renewed every year", "in person"],
   "nv-elko-district-burning-permits": ["only natural vegetation", "calm wind", "Attend the fire at all times", "suspend burning", "Burning is seasonal", "confirm the season is open"],
   "nv-lincoln-burning-permits": ["any type of burning", "State and federal rules also apply"],
   "nv-mineral-burning-permits": ["without a valid permit is prohibited", "valid only after the fire department receives and signs it"],
   "nv-storey-burning-permits": ["775-847-0950", "6 a.m. to noon", "after 1 p.m.", "under 10 mph", "at least 30 feet", "No burn barrels", "two more hours"],
-  "ok-idabel-permit": ["6 by 6 by 6 feet", "away from structures", "under 10 mph", "gusts under 15 mph"],
+  "ok-idabel-permit": ["6 by 6 by 6 feet", "away from structures", "under 10 mph", "gusts under 15 mph", "No burning during a state, county or city burn ban"],
   "ok-norman-open-burning": ["1 hour before sunset", "after 2 p.m.", "Red Flag Alert or Ozone Alert Day", "over 13 mph", "below 40%", "150 feet", "land zoned agricultural", "only on the property where it grew", "Confirm your address qualifies", "20 by 20 by 6 feet", "air curtain", "one week ahead"],
+  "ar-bella-vista-permit": ["put it out if the wind picks up", "demolition waste and treated lumber"],
+  "ar-monticello-permit": ["1 hour before sunrise to 2 hours after sunset", "charged hose", "24 hours' notice", "state, county or city burn ban"],
+  "az-flagstaff-outdoor-fire-permits": ["No outdoor fire of any kind without a written Fire Department permit", "at least 15 feet", "Red Flag Warnings can ban those too"],
+  "az-la-paz-unified-permits": ["A responsible adult must stay", "10-foot cleared firebreak", "Burn barrels are not allowed"],
+  "az-maricopa-open-burn-permits": ["Always prohibited: burning garbage or lawn debris", "any fire during a restricted-burn period", "not allowed on a declared No Burn Day"],
+  "az-navajo-dispatch-notification": ["928-524-4050", "Each time before burning"],
+  "az-pine-strawberry-open-burn-permits": ["Call the fire station before lighting any outdoor fire", "only when no fire restrictions apply", "may burn only wood"],
+  "az-rio-rico-burn-approval": ["520-281-8687", "air stagnation advisory", "Stay until the fire is completely out"],
+  "ct-milford-open-burning": ["over three feet in any dimension", "within 15 feet", "written permission"],
+  "ct-newington-residential-brush": ["before sunrise, after sunset and during extreme fire danger", "unprocessed wood", "written permission first"],
+  "ct-north-stonington-brush-permits": ["3 inches in diameter", "10 a.m. to 5 p.m.", "between 5 and 15 mph", "75 or higher", "within 100 feet of woods or grass"],
+  "ct-old-saybrook-open-burning": ["at least 50 to 100 feet from structures, woodlands and grasslands"],
+  "ct-ridgefield-open-burning": ["within seven days", "between 10 a.m. and 5 p.m.", "between 5 and 15 mph", "high or extreme fire danger", "within 100 feet of woodland"],
+  "ct-trumbull-open-burning": ["Forest Fire Danger Index is High or greater", "Air Quality Index is Unhealthy or worse", "Grass, leaves, construction material and trash are prohibited"],
+  "ct-winchester-brush-certificates": ["10 a.m. to 5 p.m.", "no embers, flame or smoke after 5 p.m.", "between 5 and 15 mph"],
+  "mt-rule-flathead-permit": ["Any outdoor fire that burns natural vegetation or woody debris needs a permit", "under 48 inches across and high"],
+  "mt-rule-golden-valley-permit": ["406-568-2321 every time", "to get permission"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -319,6 +336,50 @@ for (const [id, label] of Object.entries(headlines)) {
       const { rows } = await SOURCES.find(source => source.id === id).fetch({ now: new Date("2026-12-29T21:00:00Z") });
       expect(rows.length).toBeGreaterThan(0);
       for (const row of rows) expect(row.label).toBe(label);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// The rule that decides whether someone may burn has to come before its details.
+const leads = {
+  "az-central-arizona-pile-permits": "A CAFMA permit is required",
+  "ms-madison-permit": "State law prohibits burning builder's debris",
+  "mt-rule-bighorn-permit": "No open fires on covered land without a written fire marshal permit",
+  "nh-somersworth-burn-rule": "Brush fires and camp or cooking fires need a fire department permit",
+  "nv-elko-district-burning-permits": "No open burning without a valid fire district permit",
+  "nv-storey-burning-permits": "Permits are only for Mark Twain Estates and Painted Rock",
+  "ok-idabel-permit": "No burning during a state, county or city burn ban",
+  "tx-copperas-cove-open-burning": "No recreational fires during a county-wide burn ban",
+  "ar-bella-vista-permit": "A Benton County or city burn ban stops all outdoor fires",
+  "az-maricopa-open-burn-permits": "Always prohibited",
+  "nh-sullivan-warden-rule": "Every open fire except a gas or charcoal grill needs a permit",
+};
+for (const [id, lead] of Object.entries(leads)) {
+  test(`${id} opens with the controlling rule`, async () => {
+    const path = reviews[id][2];
+    const bytes = readFileSync(new URL("../" + path, import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(path.endsWith(".gz") ? gunzipSync(bytes) : bytes));
+    try {
+      const { rows } = await SOURCES.find(source => source.id === id).fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row.note.startsWith(lead)).toBe(true);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// Long notes bury the rule. These two were cut without dropping a limit checked above.
+for (const [id, limit] of Object.entries({ "ct-putnam-open-burning": 600, "ok-norman-open-burning": 700 })) {
+  test(`${id} stays short enough to read quickly`, async () => {
+    const body = readFileSync(new URL("../" + reviews[id][2], import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
+    try {
+      const { rows } = await SOURCES.find(source => source.id === id).fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row.note.length).toBeLessThanOrEqual(limit);
     } finally {
       fetch.mockRestore();
     }

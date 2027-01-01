@@ -24,7 +24,7 @@ const ordinances: EcodeRule[] = [
     digest: "b8b584cfb358ac79c8163eed278001ad3a720a2048fc080330bf0178b54e28b8",
     rule: {
       scopeNote: "Town of Ridgefield", label: "Ridgefield brush permit and day-of confirmation",
-      note: "A brush permit is valid for a single burn. Call the fire department between 10 and 11 a.m. on the day of the burn to confirm conditions. Extinguish the burn by 5 p.m.",
+      note: "A brush permit is valid for a single burn within seven days of issue. Call the fire department between 10 and 11 a.m. on the day of the burn to confirm conditions: partly sunny to sunny, with wind between 5 and 15 mph. Burn only between 10 a.m. and 5 p.m., finished by 5 p.m. No burning during high or extreme fire danger or an air pollution episode, or within 100 feet of woodland or adjoining grassland. Clear and wet the area, and keep a hose or extinguisher there.",
     },
   },
   {
@@ -33,7 +33,7 @@ const ordinances: EcodeRule[] = [
     digest: "aaf23637740df31e1d2d8319d72340cd2b163b94703a47b13ee11311ef435eee",
     rule: {
       scopeNote: "Town of Newington", label: "Newington residential brush burning prohibited",
-      note: "The town prohibits open burning of brush on residential or undeveloped property, subject to exceptions in DEEP regulations and other town code provisions. The town lists separate exceptions for cooking fires and certain recreational fires.",
+      note: "The town prohibits open burning of brush on residential or undeveloped property, subject to exceptions in DEEP regulations and other town code provisions. The same section bars open fires before sunrise, after sunset and during extreme fire danger. Cooking fires need no permit. Campfires and recreational fires need none only if they burn unprocessed wood, have the property owner’s written permission first and meet safety precautions.",
     },
   },
   {
@@ -42,7 +42,7 @@ const ordinances: EcodeRule[] = [
     digest: "b627ac597eab7b32e6d0ad6629f0ca52da0f28f8a3b7e4412f606f43cb4a049c",
     rule: {
       scopeNote: "City of Milford", label: "Milford open-burning certificate and setback",
-      note: "Milford requires a certificate for open burning unless an exemption applies, such as qualifying cooking fires and campfires. The ordinance requires 15 feet from buildings, structures and accumulated combustible material.",
+      note: "Milford requires a certificate for open burning, including recreational fires over three feet in any dimension and most fires on city property. Cooking fires and smaller recreational fires are exempt if they cause no nuisance. No fire may be lit within 15 feet of buildings, structures or accumulated combustible material. Certificate fires also need the property owner’s written permission and a capable person present with tools to put them out.",
     },
   },
   {
@@ -65,7 +65,7 @@ const ordinances: EcodeRule[] = [
     digest: "96c6a03fac46ec981c82f83a3324c6db7936a962200c5ae5ae25f95805d9d925",
     rule: {
       scopeNote: "Town of Winchester", label: "Winchester residential brush certificate and advance notice",
-      note: "A certificate is required, and residential brush may be burned only at properties with one or two dwelling units. Certificate holders must call 24 hours before ignition.",
+      note: "A certificate is required, and residential brush may be burned only at properties with one or two dwelling units. Call 24 hours before ignition. Burn only from 10 a.m. to 5 p.m., with no embers, flame or smoke after 5 p.m., on sunny or partly sunny days with wind between 5 and 15 mph. Keep the certificate with you.",
     },
   },
   {
@@ -74,7 +74,7 @@ const ordinances: EcodeRule[] = [
     digest: "01aadf1574da57fd2f859a55c56ac60a2ca0c299cb9337111bffea0a927cae74",
     rule: {
       scopeNote: "Town of Old Saybrook", label: "Old Saybrook open-burning certificate and daily approval",
-      note: "Permitted open burning requires a written certificate for the location and verbal approval from the fire department on the day of burning. Campfires and bonfires require the fire marshal’s permission. Outdoor cooking has a separate exemption.",
+      note: "Permitted open burning requires a written certificate for the location and verbal approval from the fire department on each day of burning. Keep fires at least 50 to 100 feet from structures, woodlands and grasslands, or the distance the Open Burning Official sets. Campfires and bonfires require the fire marshal’s permission. Outdoor cooking has a separate exemption.",
     },
   },
   {
@@ -92,7 +92,7 @@ const ordinances: EcodeRule[] = [
     digest: "c0699fe8b1c04a77aa889a5766ebcb4b4638a05e12a187d011c6e356c4d938d5",
     rule: {
       scopeNote: "Town of Putnam", label: "Putnam brush permit and day-of approval",
-      note: "The property owner must get a permit and the burning official’s approval on the day of the burn, before starting. Burn only from 10 a.m. to 5 p.m., with the pile completely out by 5 p.m. Burn only on sunny or partly sunny days, in wind under 15 mph, with no rain or snow falling or forecast. Campfires that meet the town’s definition need no permit but need a supervisor at least 16 years old. In the Special Services District, residential open burning additionally requires a lot of at least one acre and a 100-foot setback from wood lines, structures and neighboring property lines. No permits are issued there for commercial properties or lot clearing.",
+      note: "The property owner must get a permit, plus the burning official’s approval that day. Burn only from 10 a.m. to 5 p.m., completely out by 5 p.m., on sunny or partly sunny days with wind under 15 mph and no rain or snow falling or forecast. Campfires that fit the town’s definition need no permit, only a supervisor at least 16 years old. In the Special Services District, residential burning is banned unless the lot is at least one acre and the fire is 100 feet from wood lines, structures and neighboring property lines. Commercial properties and lot clearing get no permits there.",
     },
   },
 ];
@@ -105,7 +105,7 @@ const permitPages: CivicPlusRule[] = [
     digest: "a28dbac053bc8a24deea5764c5fd4470bb63431ea83a83ed5b0fd4f0830a3507",
     rule: {
       scopeNote: "Town of Trumbull", label: "Trumbull brush burning requires a permit and inspection",
-      note: "The Fire Marshal inspects the site before issuing a permit. Only brush up to three inches in diameter may be burned under this permit.",
+      note: "The Fire Marshal inspects the site before issuing a permit. No burning when the Air Quality Index is Unhealthy or worse, or when the Forest Fire Danger Index is High or greater. Only brush up to three inches in diameter may be burned. Grass, leaves, construction material and trash are prohibited. Burn in an open area with water available.",
     },
   },
   {
@@ -114,7 +114,7 @@ const permitPages: CivicPlusRule[] = [
     digest: "28747960c0c4535917aceffbe132f8f1ef132c902ab2f5a96cbaf5e09e09705e",
     rule: {
       scopeNote: "Town of North Stonington", label: "North Stonington residential brush permit required",
-      note: "Residential brush burning requires a permit. The Fire Marshal’s office inspects the site and brush piles before issuing permits.",
+      note: "Residential brush burning requires a permit and a Fire Marshal inspection first: 860-599-3829. Burn only brush up to 3 inches in diameter, on the property where you live, from 10 a.m. to 5 p.m. on a sunny or partly sunny day with wind between 5 and 15 mph. Check air quality (800-249-1234) and fire danger (860-448-1562) before burning. The permit is not valid when the air quality index is forecast at 75 or higher anywhere in the state, or within 100 feet of woods or grass when fire danger is high or worse.",
     },
     additionalRules: [{
       scopeNote: "Town of North Stonington", label: "North Stonington brush permit issuance paused",
