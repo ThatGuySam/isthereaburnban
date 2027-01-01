@@ -42,7 +42,7 @@ export function parseSolonNotices(data: unknown, now: Date): CountyStatus[] {
   });
   if (!notice || !reportWindow(notice.published, now, DOUBT_MS)) return [];
   const lifts = SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title, now, "Solon(?: Township)?");
-  if (lifts && !limitsLift(notice.body, now)) return [];
+  if (lifts && !limitsLift(notice.body, now, "Solon(?: Township)?")) return [];
   const recent = reportWindow(notice.published, now, CONFIRMATION_MS);
   const { body } = notice;
   const prohibitsBurning = /\b(?:no (?:outdoor )?burning (?:is )?allowed\b|burning is not allowed today\b|no outdoor burning[.!]|no outdoor burning during this time\b)/i.test(body);
@@ -69,7 +69,7 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
     site: LAKETOWN_SITE, now, limit: LIMIT, matches: (title) => LAKETOWN_LIFT.test(title) || LAKETOWN_ISSUE.test(title) || BURN_BAN.test(title) || soundsLikeBan(title),
   });
   if (!notice || !reportWindow(notice.published, now, DOUBT_MS)) return [];
-  if ((LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title, now, "Laketown(?: Township)?")) && !limitsLift(notice.body, now)) return [];
+  if ((LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title, now, "Laketown(?: Township)?")) && !limitsLift(notice.body, now, "Laketown(?: Township)?")) return [];
   const { body, title, published } = notice;
   const day = localClock(new Date(published), ZONE).date;
   // An older title nobody recognizes failed the reading for its first week. From then on the township is unconfirmed.

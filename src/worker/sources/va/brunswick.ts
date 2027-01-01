@@ -27,7 +27,7 @@ export async function parseBrunswickNotices(input: Response | string, now: Date)
   // The page has no dates, so a lift beside a ban could be the older of the two.
   const lifts = blocks.filter(({ text }) => LIFT.test(text));
   if (lifts.length) {
-    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text, now)) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
+    if (!noticesWithTitle.length && lifts.every(({ text }) => !limitsLift(text, now, "Brunswick County")) && !notices.some(({ text }) => soundsLikeBan(text))) return [];
     throw new Error("Brunswick County: conflicting or limited burn ban lift");
   }
   if (!noticesWithTitle.length) {

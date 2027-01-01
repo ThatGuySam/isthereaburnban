@@ -13,7 +13,7 @@ const BAN_WORDS = new RegExp([
   String.raw`\b(?:burn(?:ing)?|fires?) moratorium\b|\bmoratorium on (?:\w+ )?(?:burning|fires)\b|\bno-burn (?:order|advisory|alert)\b`,
   String.raw`\bno longer (?:allow|permit|issu)(?:s|es|ing)? (?:\w+ )?(?:burning|(?:camp)?fires|burn(?:ing)? permits)\b`,
   String.raw`\b(?:burning|(?:camp)?fires?) (?:(?:is|are|has been|have been|remains?|will be) )?(?:\w+ )?(?:prohibited|banned|disallowed|suspended|not (?:allowed|permitted))\b`,
-  String.raw`\bno (?:\w+ )?burn(?:ing)? permits\b`,
+  String.raw`\bno (?:\w+ )?burn(?:ing)? permits\b(?! (?:are |is )?(?:required|needed|necessary))`,
   String.raw`\bburn(?:ing)? permits? (?:(?:are|is|have been|has been|will be|will) )?(?:\w+ )?(?:suspended|revoked|not (?:be(?:ing)? )?(?:issued|available))\b`,
   String.raw`^(?!.*\b(?:ordinances?|laws?|codes?|rules?|regulations?|statutes?|section|chapter)\b).*\b(?:bans|prohibits|suspends|halts) (?:all |any |open |outdoor |recreational )*(?:burning|(?:camp)?fires|burn(?:ing)? permits)\b`,
   String.raw`^do not burn[:!.]`,
@@ -31,66 +31,100 @@ const STANDING_RULE = new RegExp([
 /** Words of an order for now. They outweigh anything that reads like a standing rule. */
 const FOR_NOW = /\b(?:until further notice|effective|immediately|due to|because of|drought|currently|now|today|issued|enacted|declared)\b/i;
 
-const LIFTING = String.raw`(?:lift(?:ed|s|ing)?|rescind(?:ed|s|ing)?|cancell?(?:ed|s|ing)?|remov(?:ed?|es|ing)|end(?:ed|s|ing)?|expired?|repealed|revoked)`;
-const MONTH = String.raw`(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?`;
-/** A lift that leaves some of the ban standing, ends it only for a while, or hasn't happened. Each pattern is tied to the lift itself. */
+const LIFTING = String.raw`(?:lift(?:ed|s|ing)?|rescind(?:ed|s|ing)?|cancell?(?:ed|s|ing)?|remov(?:ed?|es|ing)|end(?:ed|s|ing)?|expired?|expires|repealed|revoked)`;
+const MONTH = String.raw`(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*`;
+const WEEKDAY = String.raw`(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*`;
+const DATE = String.raw`(?:${MONTH} \d{1,2}(?:st|nd|rd|th)?\b(?:,? \d{4})?|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)`;
+/**
+ * A lift that leaves some of the ban standing, ends it only for a while, or hasn't happened. The words are broad on purpose: doubt costs an
+ * Unsure, and a limit nobody heard costs a wrong "nothing posted". Ordinary advice goes in `HARMLESS`. Never narrow a word here for it.
+ */
 const LIFT_LIMIT = new RegExp([
   String.raw`\?$`,
-  String.raw`\b(?:only|except(?:ion|ions|ing)?|excluding|partial(?:ly)?|temporar(?:y|ily)|briefly|overnight|until|in error|by mistake|consider(?:s|ed|ing)?|declin(?:e|es|ed)|refus(?:e|es|ed)|unless|if)\b`,
-  String.raw`\b(?:may|might|could|should|can|cannot|can't|won't|would) (?:\w+ ){0,2}?${LIFTING}\b`,
-  String.raw`\bnot (?:yet |be |been |being |going to be |currently |being )*${LIFTING}\b`,
-  String.raw`\b${LIFTING}\b.{0,40}\b(?:but )?not (?:for|in|on|all|everywhere)\b`,
-  String.raw`\b${LIFTING} (?:\w+ )?for (?!now\b|good\b|(?:the )?(?:entire |whole |all (?:of )?|unincorporated )*(?:city|county|town|township|village|borough)\b)`,
-  String.raw`\b(?:for|in) (?:the |small |all )?(?:recreational|camp|charcoal|cook|grill|burn barrel|agricultur|farm|tonight|today|one |weekend|week\b|holiday|thanksgiving|\d)`,
-  String.raw`\b${LIFTING} (?:from|between) (?:\d|noon|midnight|sun)`,
+  String.raw`\b(?:only|except(?:ion|ions|ing)?|excluding|partial(?:ly)?|temporar(?:y|ily)|briefly|overnight|until|in error|by mistake|consider(?:s|ed|ing)?|declin(?:e|es|ed)|refus(?:e|es|ed)|not|can't|cannot|may(?! \d)|might|could|should|would|unless|if|pending|soon|tomorrow|tonight|weekend)\b`,
+  String.raw`\b${LIFTING}\b.{0,300}\b(?:prohibited|banned|forbidden|suspended|restricted|reinstated?s?|no (?:\w+ )?(?:permits|burning|fires))\b`,
+  String.raw`\b${LIFTING} (?:\w+ )?for (?!now\b|good\b|the season\b|all residents\b|(?:the )?(?:entire |whole |all (?:of )?|unincorporated (?:areas of )?)*(?:the )?(?:city|county|town|township|village|borough|readersplace)\b)`,
+  String.raw`\b(?:for|in) (?:the |small |all )?(?:recreational|camp|charcoal|cook|grill|burn barrel|agricultur|farm|today|one |week\b|holiday|thanksgiving|\d)`,
+  String.raw`\b${LIFTING}(?: (?:the|its|our) (?:\w+ )?bans?)? (?:from|between|within|inside|outside|along|near|during|through|thru|daily|to|other than|apart from|minus|but|provided|as long as|subject to)\b`,
+  String.raw`\b${LIFTING},? (?:allowing|provided|as long as|subject to|other than|apart from|minus)\b`,
+  String.raw`\b${LIFTING} (?:at|on) (?!\d|noon|midnight|${WEEKDAY}\b|${MONTH} \d)`,
+  String.raw`\b${LIFTING} in (?!effect|place|(?:the )?(?:entire |whole )?(?:city|county|town|township|village|borough|readersplace)\b)`,
+  String.raw`n't\b|\bnever\b|\b(?:yet to|against|reject(?:s|ed)?|den(?:y|ies|ied)|delay(?:s|ed)?|hopes?|plans?|expects?|shall)\b`,
+  String.raw`\b(?:national park service|usfs|blm|bureau of land management|department of forestry)\b|\bby the (?:state|governor|dnr)\b`,
+  String.raw`\b(?!(?:the|our|this|your)\b)\w+ (?:county|township|city|village) (?:has |have )?(?:lift|rescind|cancel|end)(?:s|ed)\b|\b${LIFTING} after \d`,
+  String.raw`\b(?:replaced by|reduced to|downgraded|eased)\b`,
   String.raw`\b${LIFTING} with (?:[\w-]+ ){0,3}(?:restrictions|conditions|exceptions|limits)\b`,
-  String.raw`\b(?:and|then|it|ban|which) (?:will )?(?:resumes?|returns?)\b`,
+  String.raw`\b(?:and|then|it|ban|which|but) (?:will )?(?:resumes?|returns?)\b`,
   String.raw`\b(?:zones?|districts?|wards?|precincts?) (?:\d|[a-d]\b)`,
   String.raw`\b(?:some|parts?|portions?|certain|northern|southern|eastern|western|north|south|east|west|neighboring|day-use) (?:of|areas?|districts?|townships?|county|counties|sections?|zones?)\b`,
-  String.raw`\b(?:statewide|state(?:'s|-issued)?|state of \w+|regional|governor|dnr|forest service|division of forestry|department of natural resources)(?: has| have)? (?:lift|rescind|cancel|end|remov|(?:outdoor |open )*(?:burn|fire)|ban|restriction)`,
+  String.raw`\b(?:statewide|state(?:'s|-issued)?|state of \w+|regional|governor(?: \w+)?|dnr|forest service|division of forestry|department of natural resources)(?: has| have)? (?:lift|rescind|cancel|end|remov|(?:outdoor |open )*(?:burn|fire)|ban|restriction)`,
   String.raw`\blift(?:ed|ing)? (?:was |has been |is )?(?:rescinded|reversed|cancell?ed|postponed|delayed)\b`,
 ].join("|"), "i");
-/** "If you have questions about the lifted ban" puts no condition on the lift. */
-const QUESTIONS = /\bif you (?:have|need|would like)\b[^.;]*?,|\bif you (?:have|need|would like)\b.*$/i;
-/** A lift announced for later, and when. */
-const WILL_LIFT = new RegExp(String.raw`\b(?:will|to) (?:be )?${LIFTING} (?=(?:soon|tomorrow|tonight|later|next|this|at|on|as of|effective|midnight|noon|\d|(?:sun|mon|tues|wednes|thurs|fri|satur)day|${MONTH} \d))(.*)`, "i");
-/** The day a lift takes effect. A date after "through" or "until" is something else. */
-const LIFT_DAY = new RegExp(String.raw`\b${LIFTING}(?:,? (?:as of|effective|on|at|beginning|starting|midnight|noon|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?))*,? ((?:(?:sun|mon|tues|wednes|thurs|fri|satur)day,? )?(?:${MONTH} \d{1,2}(?:,? \d{4})?|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}))\b`, "i");
-const ANY_DAY = new RegExp(String.raw`\b(${MONTH} \d{1,2}(?:,? \d{4})?|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b`, "i");
+/** Whole phrases that often come with a full lift and limit nothing. */
+const HARMLESS = new RegExp([
+  String.raw`\bif you (?:have|need|would like) (?:any |more |further )?(?:questions?|concerns?|information|details)\b[^.;,]*`,
+  String.raw`,? (?:but|and|however,?) (?:we ask that )?(?:all )?(?:residents|everyone|people|citizens) (?:should|are (?:asked|urged|encouraged|reminded) to) (?:still |please |always |continue to )*(?:use|using|exercise|practice) (?:extreme )?(?:caution|care)(?: when burning)?(?=[.!;]?$)`,
+  String.raw`,? and (?:burn(?:ing)? )?permits (?:may|can) (?:now )?(?:again )?be (?:obtained|issued)(?: again)?(?: at (?:the )?[\w ]+)?(?=[.!;]?$)`,
+  String.raw`\bpermits (?:are|will be) (?:available|valid|required|issued) (?:through|until) ${DATE}`,
+].join("|"), "gi");
+const WHEN = String.raw`(?:,? (?:as of|effective|on|at|by|beginning|starting|midnight|noon|this|${WEEKDAY}|\d{1,2}(?::\d{2})? ?[ap]\.?m\.?))*`;
+/** A lift that is announced, and the words that say when. */
+const WILL_LIFT = new RegExp(String.raw`\b(?:will|to) (?:\w+ )?(?:be )?(?:\w+ )?${LIFTING}\b(.*)`, "i");
+const PLANNED = new RegExp(String.raw`^${WHEN},? (${DATE})`, "i");
+const LATER = new RegExp(String.raw`^,? (?:soon|today|tomorrow|tonight|when|once|after|later|next|this|at|on|as of|by|in|effective|midnight|noon|\d|${WEEKDAY}\b|${MONTH} \d)`, "i");
+/** A lift given for a bare weekday could be last week's or next week's. */
+const BARE_DAY = new RegExp(String.raw`\b(?:effective|as of|starting|beginning|by|ends|expires|lifts|(?:is|being) lifted)(?: on)? (?:tomorrow|next|${WEEKDAY}\b(?!,? ${DATE}))`, "i");
+const ANY_DATE = new RegExp(String.raw`\b${DATE}`, "gi");
+/** The sentence is about a ban, not about permits, a season or leaf collection that ends. */
+const ABOUT_BAN = /\b(?:bans?|restrictions?|prohibitions?|moratorium|it)\b/i;
 
-/** A day as written. Without a year it is the one nearest to now. Null when it is no real date. */
+const DAY = 86_400_000;
+/** A day as written. Without a year it is the coming one when that is within 60 days, and otherwise the last one. Null when it is no real date. */
 function writtenDay(raw: string, now: Date): string | null {
+  const text = raw.replace(/(\d)(?:st|nd|rd|th)\b/i, "$1");
   const year = now.getUTCFullYear();
-  const near = [year - 1, year, year + 1].flatMap((year) => parseUsDate(raw, year) ?? [])
-    .sort((a, b) => Math.abs(Date.parse(a) - now.getTime()) - Math.abs(Date.parse(b) - now.getTime()));
-  return near[0] ?? null;
+  return [year + 1, year, year - 1].flatMap((year) => parseUsDate(text, year) ?? []).find((day) => Date.parse(day) - now.getTime() <= 60 * DAY)
+    ?? parseUsDate(text, year);
 }
 /** Today in the westernmost mainland zone, so a lift never counts before its day starts. */
 const earliestToday = (now: Date) => new Date(now.getTime() - 8 * 3_600_000).toISOString().slice(0, 10);
 
-/** True when the text gives the lift a day that hasn't come, or says "will be lifted" without a day that has passed. */
+/** True when a sentence about a ban names any day that hasn't come, or says "will be lifted" without a day that has just passed. */
 function liftsLater(text: string, now: Date): boolean {
+  if (!ABOUT_BAN.test(text) || !new RegExp(String.raw`\b${LIFTING}\b`, "i").test(text)) return false;
   const today = earliestToday(now);
-  const plan = WILL_LIFT.exec(text);
-  if (plan) {
-    const day = writtenDay(ANY_DAY.exec(plan[1])?.[1] ?? "", now);
-    return !day || day >= today;
+  const plan = WILL_LIFT.exec(text)?.[1];
+  if (plan && LATER.test(plan)) {
+    const day = writtenDay(PLANNED.exec(plan)?.[1] ?? "", now);
+    if (!day || day >= today || now.getTime() - Date.parse(day) > 60 * DAY) return true;
   }
-  const named = LIFT_DAY.exec(text)?.[1];
-  if (!named) return false;
-  const day = writtenDay(named, now);
-  return !day || day > today;
+  return BARE_DAY.test(text) || (text.match(ANY_DATE) ?? []).some((date) => {
+    const day = writtenDay(date, now);
+    return day !== null && day > today;
+  });
 }
+
+const RAIN = String.raw`(?:(?:after|following|due to|thanks to|because of) (?:(?:the|recent|heavy|overnight|weekend|significant|soaking|widespread|steady|welcome) )*(?:rain(?:fall|s)?|showers|snow(?:fall)?|moisture|precipitation))`;
+const PLAIN_ENDING = new RegExp(String.raw`^(?:,? ${RAIN}|,? effective immediately|,? today|[;,] (?:burn )?permits (?:now )?available(?: online| again)?|[;,] urges caution|,?(?: (?:as of|effective|on))?(?: ${WEEKDAY},?)? ${DATE})?[.!]?$`, "i");
+/** True when nothing but a reason, plain advice or a day that has come follows "lifts burn ban" in a headline. Only these endings are safe. */
+export function plainLiftEnding(rest: string, now: Date): boolean {
+  const text = tidy(rest);
+  return PLAIN_ENDING.test(text) && !liftsLater(`ban lifted${text}`, now);
+}
+
 /** "The ban is not in effect" is a lift, not a refusal to lift. */
 const NOT_ON = /\bnot (?:currently |presently |now )?(?:under|in (?:effect|place))\b/gi;
 /** Words that keep a ban running now. "The ban that had been in effect" says it ended. */
 const RUNNING = /(?<!\b(?:was|were|been|went|going|no longer|not) )\b(?:in (?:effect|place)|under (?:a|the)|prohibited|banned|not (?:allowed|permitted))\b|\b(?:remains?|still|continues?|until further notice)\b/i;
 
-/** Something other than the whole ban that goes on, such as "the city ban continues" or "permits for brush piles remain suspended". */
-const CARRIES_ON = /\b(?:bans?|restrictions?|prohibitions?) (?:still )?(?:continues?|remains?|stays?|(?:now |still )?appl(?:y|ies))\b(?! lifted)|\bremains? (?:\w+ )?(?:suspended|prohibited|banned|closed)\b/i;
+/** Something other than the whole ban that goes on, such as "the city ban continues", "we are now in Stage 1" or "residents may not burn brush". */
+const CARRIES_ON = /(?<!\b(?:normal|usual|regular|standard|seasonal) (?:\w+ )?)\b(?:bans?|restrictions?|prohibitions?) (?:still )?(?:continues?|remains?|stays?|(?:now |still )?appl(?:y|ies))\b(?! lifted)|\bremains? (?:\w+ )?(?:suspended|prohibited|banned|closed)\b|(?<!\bno (?:\w+ ){0,2})\b(?:restrictions?|limits) (?:are|is) (?:now |still )?in effect\b|\bmust wait\b|\b(?:restrictions?|bans?|limits) on [\w ]{1,40} remain\b|\b(?:now )?(?:in|under|to) (?:stage|level) \d\b|\b(?:may|can|must|do) not burn\b|\bpermits (?:will|are) not\b|\bno (?:\w+ )?permits will\b|\bstill under\b/i;
+
+/** Spells "burn-ban" one way, and drops the period of "Dec." and "Mon.", which ends no sentence. */
+const tidy = (text: string) => text.replace(/\bburn-?ban/gi, "burn ban").replace(/\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\.(?=,? )/gi, "$1");
 
 /** Each sentence on its own, so a lift or a standing rule in one says nothing about the next. "4 p.m." ends no sentence. */
-const sentences = (text: string) => text.replace(/\bburn-?ban/gi, "burn ban").replace(/\b([ap])\.\s?m\.(?=\s+[a-z])/gi, "$1m").split(/(?<=[.!?;])\s+/);
+const sentences = (text: string) => tidy(text).replace(/\b([ap])\.\s?m\.(?=\s+[a-z])/gi, "$1m").split(/(?<=[.!?;])\s+/);
 
 /**
  * True when a title or sentence announces a ban in any common wording. Readers match the wording they reviewed. Use this to notice the
@@ -103,11 +137,13 @@ export function soundsLikeBan(text: string): boolean {
 
 /**
  * True when a notice that says "lifted" also leaves part of the ban standing, ends it only for a while, puts the lift off, or speaks of
- * another agency's. Check the title and the text of every lift that isn't matched whole by `soundsLikeLift`, then withhold or throw.
+ * another agency's. Check the title and the text of every lift that isn't matched whole by `soundsLikeLift`, then withhold or throw. `place`
+ * is a pattern for the reader's own place, so "lifted for Solon Township" is a full lift there and nowhere else.
  */
-export function limitsLift(text: string, now: Date): boolean {
+export function limitsLift(text: string, now: Date, place = "(?!)"): boolean {
+  const own = new RegExp(String.raw`\b(?:${place})`, "gi");
   return sentences(text).some((sentence) => {
-    const plain = sentence.trim().replace(NOT_ON, "over").replace(QUESTIONS, "");
+    const plain = sentence.trim().replace(own, "readersplace").replace(NOT_ON, "over").replace(HARMLESS, "");
     if (liftsLater(plain, now) || CARRIES_ON.test(plain)) return true;
     if (LIFT_WORDS.test(plain) && LIFT_LIMIT.test(plain)) return true;
     return RUNNING.test(plain) && soundsLikeBan(sentence.trim());
@@ -120,7 +156,7 @@ export function limitsLift(text: string, now: Date): boolean {
  * place, the only one that may be named. When this is false, withhold or throw.
  */
 export function soundsLikeLift(text: string, now: Date, place = "(?!)"): boolean {
-  if (liftsLater(text, now)) return false;
+  if (liftsLater(tidy(text), now)) return false;
   const ban = String.raw`(?:(?:${place}) )?(?:(?:outdoor|open) )*burn(?:ing)? ban`;
   const area = String.raw`(?: (?:for|in) (?:the )?(?:${place}))?`;
   const day = String.raw`(?:(?: at)? \d{1,2}(?::\d{2})? [ap]\.?m\.?)?(?: on)?(?: (?:sun|mon|tues|wednes|thurs|fri|satur)day,?)?(?: (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:, \d{4})?)?`;

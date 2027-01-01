@@ -62,7 +62,8 @@ async function readNotice(input: Response | string, notice: Notice, now: Date): 
 
   const lead = text[0]?.text ?? "";
   const lift = /\bhas (?:removed|lifted) the burn ban in Olmsted County at (\d{1,2}:\d{2}\s+[ap]\.?m\.?) on ([^.!?]+, \d{4})\./i.exec(lead);
-  const limited = text.some(({ text }) => limitsLift(text, now));
+  // The sheriff gives the lift's own time here, and `effective` waits for it. Everything else in the text can still limit the lift.
+  const limited = text.some(({ text }) => limitsLift(lift ? text.replace(lift[0], "has lifted the burn ban.") : text, now, "Olmsted County"));
   if (lift && !limited && /\bOlmsted County Sheriff\b/i.test(lead)) {
     const effective = parseLocalDateTime(`${lift[2]} ${lift[1]}`, ZONE);
     if (effective && localClock(new Date(effective), ZONE).date >= notice.day) return { action: "lift", notice, effective };

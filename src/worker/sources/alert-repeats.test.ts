@@ -330,4 +330,10 @@ test("a ban posted long after an unconfirmed one is new", async () => {
   const { events } = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 36,
     read: (now) => parseLaketownNotices(posts.filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
   expect(events.map((event) => event.hour)).toEqual([1, 841]);
+  // A lift after the doubt ends the old order at once, so a ban hours later is new.
+  const lift = { ...post(3, "2026-12-01T18:30:00"), title: { rendered: "Burn ban lifted" }, content: { rendered: "<p>The burn ban has been lifted.</p>" } };
+  const again = [post(4, "2026-12-02T01:30:00"), lift, posts[1]];
+  const after = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 10,
+    read: (now) => parseLaketownNotices(again.filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect(after.events.map((event) => event.hour)).toEqual([1, 179]);
 });

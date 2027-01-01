@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { apptegyArticle, apptegyNews } from "../lib/apptegy";
 import { localClock, localDayWindow, parseWeekdayDate, shiftDay, US_ZONES } from "../lib/dates";
 import { pacedSourceReader } from "../lib/http";
-import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
+import { limitsLift, plainLiftEnding, soundsLikeBan, soundsLikeLift, untilDoubtful, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const NEWS = "https://www.gatlinburgtn.gov/news";
@@ -21,10 +21,10 @@ const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|res
 const RESUMES = /\b(?:resum\w+|lifts?|lifted)\b.*\bburn(?:ing)? (?:permits?|bans?)\b/i;
 /** Another agency's permits and bans say nothing about the city's. */
 const OTHER_AGENCY = /^(?:State|Tennessee|Sevier County|Governor|Pigeon Forge|Pittman Center)\b/i;
-/** The city's own lift. What follows it must not limit it, or put it off to a bare weekday. A state or regional lift doesn't bring the city's permits back. */
+/** The city's own lift. Only a plain ending may follow it. A state or regional lift doesn't bring the city's permits back. */
 const lifts = (title: string, now: Date) => {
   const rest = LIFT.exec(title)?.[1];
-  if (rest !== undefined) return !limitsLift(`Burn ban lifted${rest}`, now) && !/\b(?:tomorrow|next|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\b(?!,? [a-z]+ \d)/i.test(rest);
+  if (rest !== undefined) return plainLiftEnding(rest, now);
   return /\bGatlinburg\b/i.test(title) && soundsLikeLift(title, now, "(?:City of )?Gatlinburg");
 };
 /** Skipped, so the city's own latest notice still decides. */
@@ -47,7 +47,7 @@ export async function parseGatlinburgPermitNotice(
   if (article.date !== notice.date || article.title !== notice.title || article.author !== "City of Gatlinburg") {
     throw new Error("Gatlinburg: the article differs from the published notice");
   }
-  if (lifts(article.title, now) && !article.paragraphs.some((text) => limitsLift(text, now))) return [];
+  if (lifts(article.title, now) && !article.paragraphs.some((text) => limitsLift(text, now, "(?:City of )?Gatlinburg"))) return [];
   const checked = now.toISOString();
   const { validFrom } = localDayWindow(article.date, ZONE);
   if (validFrom > checked) return [];

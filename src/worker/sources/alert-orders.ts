@@ -234,7 +234,7 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
           return order.start || !order.end || endTime(order.end) > clock ? order : { ...order, unread: true as const };
         }
         if (keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
-        const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
+        const withdrawn = !order.end || order.unread || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
         return { ...order, absent: withdrawn ? "withdrawn" as const : "missing" as const };
       });
       if (next.some((order, index) => order !== orders[index])) ledger[fips] = next;

@@ -38,7 +38,7 @@ async function currentCivicBan({ meta, issue, lift, input, now, readAlert }: {
   if (!latest) return;
   const { alert, posted } = latest;
   if (older?.posted === posted) throw new Error(`${meta.sourceName}: ambiguous active burn-ban alerts`);
-  if (lift.test(alert.title) && !limitsLift(alert.text, now)) return;
+  if (lift.test(alert.title) && !limitsLift(alert.text, now, "(?:the )?(?:City of Hot Springs|Garland County)")) return;
   if (!issue.test(alert.title)) {
     throw new Error(`${meta.sourceName}: unrecognized active burn-ban alert`);
   }
@@ -127,7 +127,7 @@ function updatedLift(text: string, now: Date) {
   const [update] = text.split(/\*{3,}/);
   const day = /^UPDATE: BURN BAN LIFTED AS OF (\d{1,2}\/\d{1,2}\/\d{4})\./i.exec(update)?.[1];
   const lifted = day && parseUsDate(day);
-  return Boolean(lifted && lifted <= localClock(now, ZONE).date && !limitsLift(update, now));
+  return Boolean(lifted && lifted <= localClock(now, ZONE).date && !limitsLift(update, now, "(?:City of )?Nashville"));
 }
 const NASHVILLE_BAN = /^The City of Nashville is (?:still )?under a burn ban[.!]?$/i;
 

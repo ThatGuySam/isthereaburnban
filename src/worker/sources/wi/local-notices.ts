@@ -143,7 +143,7 @@ export async function parseMenomoneeNotices(
     throw new Error("Menomonee Falls: article does not match the active RSS item");
   }
   if (/^Burn Ban (?:Lifted|Rescinded)$/i.test(article.title) &&
-      /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body) && !limitsLift(article.body, now)) return [];
+      /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body) && !limitsLift(article.body, now, "(?:the )?(?:Village of )?Menomonee Falls")) return [];
   if (soundsLikeLift(article.title, now, "(?:Village of )?Menomonee Falls") && soundsLikeLift(article.body, now, "(?:Village of )?Menomonee Falls")) return [];
   const recent = reportWindow(latest.published, now, FALLS_CONFIRMATION);
   if (recent && (!/^Burn Ban(?: in Effect)?$/i.test(article.title) ||

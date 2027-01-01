@@ -2,7 +2,7 @@ import type { CountyStatus } from "../../../shared/types";
 import { civicPlusActiveAlerts, civicPlusUrl } from "../lib/civicplus";
 import { localClock, parseUsDate, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
-import { soundsLikeBan, soundsLikeLift } from "../lib/withheld";
+import { limitsLift, soundsLikeBan, soundsLikeLift } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const alertCenter = civicPlusUrl("https://www.mountainviewmo.gov", "alerts");
@@ -13,7 +13,7 @@ const publisher = {
 
 export async function parseMountainViewAlerts(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const alerts = await civicPlusActiveAlerts(input, alertCenter);
-  const bans = alerts.filter(({ title }) => (/\bburn(?:ing)? ban\b/i.test(title) && !soundsLikeLift(title, now, "(?:City of )?Mountain View|City(?:-?wide)?")) || soundsLikeBan(title));
+  const bans = alerts.filter(({ title, text }) => (/\bburn(?:ing)? ban\b/i.test(title) && (!soundsLikeLift(title, now, "(?:City of )?Mountain View|City(?:-?wide)?") || limitsLift(text, now, "(?:City of )?Mountain View"))) || soundsLikeBan(title));
   if (!bans.length) return [];
   if (bans.length !== 1) throw new Error("Mountain View: ambiguous active burn alerts");
 

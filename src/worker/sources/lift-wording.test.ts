@@ -125,6 +125,26 @@ const LIMITED_BODY = [
   "The burn ban has been lifted overnight and resumes tomorrow.", "The burn ban has been lifted from 5 p.m. to midnight.",
   "The county has lifted its burn ban. The city ban continues.", "The State of Michigan has lifted its burn ban.",
   "The forest service has lifted its burn ban.",
+  // The same sentence lifts the ban and keeps part of it.
+  "The burn ban has been lifted, but brush burning is not allowed.", "The burn ban has been lifted, but open burning is prohibited.",
+  "The burn ban has been lifted, but this does not include open burning.", "The burn ban has been lifted, however residents may not burn brush.",
+  "The burn ban has been lifted, but burn permits are not being issued.", "The burn ban has been lifted for the county, but does not apply to the city.",
+  "The burn ban has been lifted but may return Monday.", "The burn ban has been lifted if you have a permit.",
+  "If you have a burn permit, the burn ban has been lifted.",
+  "The burn ban has been lifted on private property.", "The burn ban has been lifted within city limits.", "The burn ban has been lifted at campgrounds.",
+  "The burn ban has been lifted to allow campfires.", "The burn ban has been lifted through Sunday.", "The burn ban has been lifted during daylight hours.",
+  "The burn ban has been lifted in Ottawa County.", "The burn ban has been lifted; however, residents may not burn brush.",
+  "The burn ban has been lifted. Stage 1 restrictions are in effect.", "The burn ban has been lifted. We are now in Stage 1.",
+  "The burn ban has been lifted. No permits will be issued.", "The burn ban has been lifted in the city. County residents are still under a ban.",
+  // Not yet.
+  "The burn ban hasn't been lifted.", "The burn ban has yet to be lifted.", "The burn ban was never lifted.", "The board rejected a request to lift the burn ban.",
+  "The burn ban has not officially been lifted.", "The burn ban is not fully lifted.", "The board did not vote to lift the burn ban.",
+  "The chief does not plan to lift the burn ban.", "The burn ban could soon be fully lifted.",
+  "The burn ban will be lifted Monday, according to a November 18 release.", "The burn ban will be lifted this weekend (posted November 19).",
+  "The burn ban is lifted effective Dec. 1, 2026.", "The burn ban will be lifted Dec. 1.", "The chief has lifted the burn ban effective December 1, 2026.",
+  "The burn ban is lifted effective November 30th, 2026.", "The burn ban is lifted (effective November 30, 2026).", "Effective November 30, 2026, the burn ban is lifted.",
+  "The burn ban is lifted effective 11/30.", "The burn ban is lifted effective Monday.", "The burn ban is lifted effective tomorrow.", "The burn ban ends Monday.",
+  "The burn ban will be lifted by Monday.", "The burn ban will be lifted June 1.",
 ];
 /** Ordinary sentences that publishers add to a real, full lift. */
 const PLAIN_BODY = [
@@ -133,6 +153,9 @@ const PLAIN_BODY = [
   "The burn ban has been lifted. Thank you to everyone who followed it. You should call before you burn.",
   "The burn ban has been lifted effective November 10, 2026. Normal permit rules remain in effect.",
   "The burn ban has been lifted with the recent rain, and permits are available through December 31.",
+  "The burn ban has been lifted for all residents.", "The burn ban has been lifted. Burn permits expire December 31, 2026.",
+  "The burn ban has been lifted. The open burning season ends on November 30.", "The burn ban has been lifted. Normal burning restrictions apply.",
+  "The burn ban was lifted May 15.",
 ];
 /** Every place each reader wrongly says nothing is posted. */
 async function wrongClears(names, texts, posts) {
@@ -225,6 +248,41 @@ test("a hold for a day or two never hides an older ban that is still open", asyn
   expect(await read("laketown", [{ title: "No burn permits until rain arrives", body: hold, age: 4 }, { ...READERS.laketown.ban, age: 6 }])).toBe("ban");
 });
 
+const GFD_LIMITS = [
+  "Dec. 1", "effective Dec. 1", "starting Dec. 1", "effective December 1st", "effective 11/30", "on 12/1", "Mon., Nov. 30", "Sat.", "by November 30", "in December", "in two weeks",
+  "soon", "later this month", "this weekend", "tonight", "through Sunday, November 22", "November 19-22", "after 6 p.m.", "at campgrounds", "on private property",
+  "within city limits", "to allow campfires", "in downtown area", "pending rain", "on limited basis", "if you have a permit", "after the next rain",
+];
+test("only a plain ending lets a Gatlinburg or East Lansing headline end a ban", async () => {
+  const wrong = [];
+  for (const end of [...GFD_LIMITS, "; permits still suspended", "; no permits this week", "; new ban begins Nov. 22", "then reinstates it", "but brush burning not allowed"]) {
+    for (const [name, start] of [["gatlinburg", "GFD lifts burn ban"], ["gatlinburg", "GFD resumes burn permits"], ["eastlansing", "ELFD Lifts Burn Ban"]]) {
+      const title = `${start} ${end}`.replace(" ;", ";");
+      if (await read(name, [{ title, body: "x", age: 1 }, { ...READERS[name].ban, age: 4 }]) === "clear") wrong.push(title);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+test("a limit in any one-page reader or title keeps its doubt", async () => {
+  const wrong = [];
+  for (const [name, title, body = ""] of [
+    ["nmparks", "Fire restrictions have been lifted, but campfires are not permitted at primitive sites."],
+    ["nmparks", "Fire restrictions have been lifted if you have a propane stove."],
+    ["brunswick", "The burn ban has been lifted, but brush burning is not allowed."],
+    ["brunswick", "The burn ban for the county is lifted effective December 1st, 2026."],
+    ["spencer", "Burn ban lifted for the township, but open burning is not allowed."],
+    ["garland", "Garland County Burn Ban Lifted", "The burn ban has been lifted, but controlled burns are not allowed."],
+    ["hotsprings", "Burn Ban Lifted for the City of Hot Springs", "The burn ban has been lifted, but controlled burns are not allowed."],
+    ["island", "Burn Ban Lifted - November 19, 2026", "The burn ban has been lifted, but brush piles are not allowed."],
+    ["mountainview", "City Burn Ban Lifted", "Lifted for campfires only. Open burning is still prohibited."],
+  ]) if (await read(name, [{ title, body, age: 1 }]) === "clear") wrong.push(`${name}: ${title} ${body}`);
+  expect(wrong).toEqual([]);
+  expect(await read("garland", [{ title: "Garland County Burn Ban Lifted", body: "The burn ban has been lifted for all unincorporated areas of Garland County.", age: 1 }])).toBe("clear");
+  expect(await read("solon", [{ title: "Burn Ban Lifted", body: "The burn ban has been lifted for Solon Township.", age: 1 }])).toBe("clear");
+  expect(await read("eastlansing", [{ title: "ELFD Lifts Burn Ban", body: "The burn ban has been lifted for East Lansing.", age: 1 }])).toBe("clear");
+});
+
 test("another agency's lift doesn't touch Gatlinburg's own notices", async () => {
   const { ban, lift } = READERS.gatlinburg;
   for (const title of ["Tennessee Division of Forestry resumes issuing burn permits", "Sevier County resumes burn permits"]) {
@@ -239,6 +297,8 @@ test("a stage that starts later doesn't hide the stage in effect now", async () 
   expect(await read("island", [next, current])).toBe("ban");
   expect(await read("island", [next])).toBe("clear");
   expect(await read("island", [next, { ...READERS.island.lift, age: 2 }, current])).toBe("clear");
+  // Two notices can share a title.
+  expect(await read("island", [{ ...next, title: current.title, body: next.body.replace("2 burn", "1 burn") }, current])).toBe("ban");
 });
 
 test("a ban and a lift from one day are read in order, or not at all", async () => {
