@@ -61,7 +61,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Weebly / HTML", sourceName: "Elk Rapids Township Fire Department",
     sourceUrl: "https://www.elkrapids.com/fire--ems.html",
     label: "Leaf burning prohibited and yard debris permit required",
-    note: "The fire department says the Village of Elk Rapids prohibits leaf burning and burn barrels. Other eligible yard debris requires a village permit and a permissive Michigan DNR decision.",
+    note: "In the Village of Elk Rapids, leaf burning and trash or burn barrels are not allowed. Burning yard debris requires a permit from the village office and a day when the Michigan DNR allows outside burning. Burn natural debris only and supervise it at all times.",
     review: { kind: "html", selector: ".paragraph", startsWith: "Yard Debris",
       digest: "aa0aa5ca2c7d8125b747a1851d5cd87adcc683c99fa80bada746b645752474c6" },
   },
@@ -206,7 +206,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "Revize / HTML", sourceName: "Belding Fire Department",
     sourceUrl: "https://belding.mi.us/fire.php",
     label: "Brush and yard-waste fires prohibited",
-    note: "Belding prohibits brush and yard-waste fires. A recreational bonfire requires fire department approval and a pit inspection under the city's rules.",
+    note: "Belding prohibits brush fires and burning yard waste. Residents must get a fire department permit before having a recreational bonfire. Contact the department to schedule a pit inspection.",
     review: { kind: "html", selector: "p", startsWith: "City ordinance requires residents who wish",
       digest: "3f23ca16622b9d39a046a72f2824319f7b41be2143b430d55ee44ed68398f9b0" },
   },
@@ -287,7 +287,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / fire rules PDF", sourceName: "Midland Fire Department",
     sourceUrl: "https://cityofmidlandmi.gov/DocumentCenter/View/1783/Recreational-Fire-Rules-PDF",
     label: "Fire rules limit fuel and require permits for bonfires",
-    note: "Midland prohibits burning leaves, grass, garbage and other listed materials. Its fire department requires permits for bonfires and lists separate rules for qualifying small recreational fires.",
+    note: "Midland prohibits burning leaves, grass, garbage, paper, rubbish, processed lumber and manmade materials. Recreational fires may use only sticks, firewood or charcoal, up to 3 feet across and 2 feet high, at least 25 feet from structures and combustibles. Bonfires need a fire department permit and 50 feet of clearance. Attend every fire until it is out, with extinguishing equipment ready. No open burning when smoke is offensive or conditions are hazardous.",
     review: { kind: "pdf", digest: "078c5b8c4387f0b49a9c81ab18dee0ca5c2dc0773e845db26937ed78c9e7294e" },
   },
   {
@@ -324,7 +324,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "eCode360 / HTML", sourceName: "Village of Shelby",
     sourceUrl: "https://ecode360.com/50912190",
     label: "Leaf, brush and barrel burning prohibited",
-    note: "Shelby Ordinance 07-26 prohibits burning leaves, brush and other listed materials, as well as barrel burning. Qualifying recreational fires follow the village's fuel, size and safety rules.",
+    note: "Shelby prohibits burning leaves, brush, pine needles, grass, processed lumber, pallets and garbage, and bans barrel burning. Burn only natural cut wood up to 24 inches long, in a pit no wider than 24 inches or a portable outdoor fireplace. Keep fires 25 feet from houses, fences, vehicles and other combustibles. Attend at all times with a hose or other extinguisher ready. Put the fire out if smoke is traveling into a neighbor’s home.",
     review: { kind: "html", selector: "[id=\"50912181_content\"]", digest: "35fc05c2f30476f8268d0de7ddfb4a2ca8d578c0903cc30314d0f0c7f390b6ec" },
   },
   {
@@ -353,7 +353,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / permit PDF", sourceName: "Saginaw Fire Department",
     sourceUrl: "https://www.saginaw-mi.com/DocumentCenter/View/287/Outdoor-Recreational-Burn-Permit-Application-PDF",
     label: "Permit and inspection required for outdoor recreational fires",
-    note: "Saginaw requires a city permit and fire department inspection for covered outdoor recreational fires. See the city's permit and requirements for eligible equipment and locations.",
+    note: "Saginaw requires a fire department inspection and then a city permit for outdoor recreational fires. Keep pits and wood-burning units at least 25 feet from structures, with extinguishing equipment ready. Pits must be brick, masonry, cement or stone, or a metal ring, up to 9 square feet inside. Burn clean wood only. No leaves, grass clippings, construction waste or refuse. Call (989) 759-1393 to schedule.",
     review: { kind: "pdf", digest: "18ea74554ac4f8aa956d999f7b9e0d5f1b4bb5139305ad0a23bae1e5408dd8e1" },
   },
   {
@@ -403,7 +403,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / city code PDF", sourceName: "Village of Lawton",
     sourceUrl: "https://www.lawtonmi.org/wp-content/uploads/2020/04/open-burning-ordinance.pdf",
     label: "Open burning generally prohibited",
-    note: "Lawton Code §93.02 generally prohibits open burning, including burning leaves, brush and refuse or using burn barrels. Approved backyard fire pits and other listed activities have separate rules.",
+    note: "Lawton Code §93.02 generally prohibits open burning, including leaves, brush, stumps, grass and refuse, and bars burn barrels. One backyard burn pit or patio unit is allowed only with village or fire department approval. Burn clean wood or commercial fuel, at least 25 feet from the nearest structure on another property, with an adult attending until the ashes are cold. Campfires, organizational bonfires and other open burning need a one-time Village Council permit.",
     review: { kind: "pdf", digest: "65b17c7313bd26b6cc3470b144ef7e3e2fb10e57301ac99fdffedf28c85a3a18" },
   },
   {
@@ -422,7 +422,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / HTML", sourceName: "Livonia Fire Department",
     sourceUrl: "https://livonia.gov/389/Open-Burn-Information",
     label: "Open burning limited to listed fire types",
-    note: "Livonia permits specified types of open fire under its published conditions. The fire department limits fuel, fire location and attendance and lists additional rules for each type.",
+    note: "Livonia homeowners may have only ceremonial bonfires or fires used to cook food. Burn only seasoned dry firewood, up to 3 feet wide and 3 feet high, at least 25 feet from structures, or 15 feet in an approved container. Keep water ready and keep fire away from foliage, ground cover and trees. Do not burn to dispose of waste. Check the city’s complete rules before lighting.",
     review: { kind: "html", selector: "#divEditor0b48d3b6-d767-481d-904b-e5d35fcbc3d6 .fr-view", digest: "b883c3b62eeed8235acbe47e239b28ce57382176d18b7edb54ecae10207143e7" },
   },
 ];
