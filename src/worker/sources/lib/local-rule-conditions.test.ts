@@ -253,6 +253,11 @@ const conditions = {
   "ct-mansfield-open-burning": ["No open fires without a permit", "only on the property where they live", "property owner’s permission", "three feet in any dimension"],
   "ct-putnam-open-burning": ["The property owner must get a permit", "10 a.m. to 5 p.m.", "under 15 mph", "no rain or snow falling or forecast", "at least 16", "commercial properties"],
   "ms-madison-permit": ["state law prohibits burning builder's debris"],
+  "mt-rule-bighorn-permit": ["665-9860 just before starting", "665-9780", "Put the fire out completely", "extreme fire danger or fire activity", "state burning prohibition", "not valid there"],
+  "mt-rule-pondera-permit": ["406-271-4060 one hour before", "adult must attend", "From March through August", "From September through February", "follow its restrictions: 1-800-225-6779", "can cancel permits"],
+  "mt-rule-stillwater-permit": ["slash, land-clearing and debris fires, and for any other open fire more than 48 inches"],
+  "mt-rule-teton-permit": ["Anyone burning in Teton County must get a permit", "over 25 square feet must also be activated"],
+  "mt-rule-valley-permit": ["any material"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
