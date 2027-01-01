@@ -13,6 +13,10 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "or-crook-county-permit": ["Before any outdoor burning, get and read the permit", "until the fire is completely out"],
+  "or-klamath-aqz-ordinance": ["bans open burning except", "no earlier than 8 a.m.", "completely out by 5 p.m.", "equipment to put it out", "only residential yard debris", "fireproof container", "2 feet across and 2 feet high", "Burn barrels are prohibited"],
+  "or-mid-columbia-burn-permits": ["to burn anywhere inside its boundaries", "both inside The Dalles and outside the city", "lists no exceptions"],
+  "or-ontario-burn-permit": ["open burning or a residential burn barrel", "inspect the site before", "541-881-3216", "seven days", "at least 20 feet", "fences, trees and property lines", "at least 10 feet"],
   "wi-princeton-burning-rule": ["wind under 10 mph", "water available", "4 feet across", "age 16 or older"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],

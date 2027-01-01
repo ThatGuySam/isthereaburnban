@@ -79,7 +79,7 @@ const rules: LocalRule[] = [
     review: code("49961698", "974d5f84cb4ef35a3d0605fdb67aafa3b63dcfeaa81ecaf818785c37ee441cb8"),
     scopeNote: "Outdoor burns governed by Crook County Code Chapter 8.12",
     label: "Crook County requires the outdoor-burning permit on site",
-    note: "The county defines the permit as a copy of the Crook County Fire & Rescue Outdoor Burning Regulations. Keep it at the burn and check the district’s daily status before lighting.",
+    note: "Before any outdoor burning, get and read the permit. Keep a copy at the burn site or with you until the fire is completely out. Check for current restrictions before lighting.",
   },
   {
     id: "grants-pass-burn-windows", fips: "41033", name: "Grants Pass Fire Rescue", stack: "CivicPlus",
@@ -123,7 +123,7 @@ const rules: LocalRule[] = [
     fixture: "klamath-ordinance-6307.pdf.gz",
     scopeNote: "Klamath Falls-area Air Quality Zone",
     label: "Yard-debris burning limited to county burn windows or an approved variance",
-    note: "Klamath County Ordinance 6307 limits outdoor yard-debris burning in the air quality zone to designated periods or an approved variance. Public Health issues daily decisions during burn windows. Call 541-882-2876.",
+    note: "Klamath County Ordinance 63.07 bans open burning except during declared burn windows or with an approved variance. Windows cover only residential yard debris. During a window, Public Health decides each day whether burning is allowed. Start no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. A responsible adult must stay until it’s out, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires must be in a fireproof container above the ground, at most 2 feet across and 2 feet high, and can’t burn waste. Call 541-882-2876.",
   },
   {
     id: "mid-columbia-burn-permits", fips: "41065", name: "Mid-Columbia Fire & Rescue", stack: "Streamline",
@@ -131,7 +131,7 @@ const rules: LocalRule[] = [
     review: html("main h4", "e5d56addea5456f07c31454c08bd624ecfe3395d4aeb9c7ae755a3faf66fa65e", "A Burn Permit is required to burn anywhere"),
     scopeNote: "Mid-Columbia Fire & Rescue district in Wasco County, including The Dalles",
     label: "Residential burning requires a Mid-Columbia Fire permit",
-    note: "The district requires a permit for covered residential burning. The Dalles has its own spring and fall yard-debris windows. Check the district for current closures.",
+    note: "The district requires a permit to burn anywhere inside its boundaries, both inside The Dalles and outside the city. The notice lists no exceptions. Check the district for current closures.",
   },
   {
     id: "north-bend-burn-permit", fips: "41011", name: "North Bend Fire & Rescue", stack: "CivicPlus",
@@ -147,7 +147,7 @@ const rules: LocalRule[] = [
     review: html("#wsite-content .paragraph", "bf6db1540eb9f5b88bc7e1b3ccf8bcdf8aa03803ac8c05b0f40c9adee192bf2b", "Residential burn barrels and open burning within City limits"),
     scopeNote: "Ontario city limits",
     label: "Ontario requires residential open-burning and burn-barrel permits",
-    note: "Ontario Fire & Rescue issues permits for residential open burning and burn barrels. The city website lists separate rural and commercial requirements.",
+    note: "Ontario Fire & Rescue must inspect the site before it issues a permit for open burning or a residential burn barrel. Call 541-881-3216 on weekdays during business hours. An open-burn permit lasts seven days. A burn barrel permit lasts a year. Keep fires and barrels at least 20 feet from buildings, fences, trees and property lines. Clear burnable material for at least 10 feet.",
     zone: US_ZONES.Mountain,
   },
   {
