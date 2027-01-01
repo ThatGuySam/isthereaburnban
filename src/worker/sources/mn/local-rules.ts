@@ -228,7 +228,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a372a7ff244544a30889c5120a69061f4c40fe3196c578d5fc8edb24d00b2bb9" },
     scopeNote: "City of Milaca",
     label: "Milaca limits open burning to listed exceptions",
-    note: "Check Milaca’s burn boundary map first. Inside it, only recreational, ceremonial, cooking and social fires of wood, coal or charcoal are allowed. Use a fire pit or ring, never a burn barrel, with someone 18 or older attending. Limit fires to 2 feet across and high, 10 feet from structures, trees and combustibles and 20 feet from property lines. Outside it, permits are issued only for listed purposes: notify the Fire Chief first, burn only with wind blowing away from nearby homes, and never during a DNR or city ban.",
+    note: "Check Milaca’s burn boundary map first. Inside it, only recreational, ceremonial, cooking and social fires of wood, coal or charcoal are allowed. Use a fire pit or ring, never a burn barrel, with someone 18 or older attending. Limit fires to 2 feet across and high, 10 feet from structures, trees and combustibles and 20 feet from property lines. Outside it, open burning needs a city permit, issued only for listed purposes: notify the Fire Chief first, burn only with wind blowing away from nearby homes, and never during a DNR or city ban.",
   },
   {
     id: "morrison-little-falls", areas: ["Morrison"], scope: "part", stack: "CivicPlus / HTML",
@@ -284,7 +284,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "e4c61654e367951b932d1ac4245ab42c7bc973fc3ebe52bf4aea414b589593aa" },
     scopeNote: "City of Thief River Falls",
     label: "Leaf burning limited to October 1–November 15",
-    note: "Burn leaves only October 1–November 15, starting no earlier than 8 a.m. and fully out by 8 p.m., 5 feet from property lines and attended until out. Never on streets, sidewalks, public property or riverbanks. Burning rubbish, trash or other material is prohibited. Call the Fire Department at 218-681-3943 first. Air pollution alerts and city closures stop leaf burning. Confirm any City Council extension. Recreational fires: clean wood only, at most 3 feet across and 2 feet high, 25 feet from structures, decks and fences.",
+    note: "Burn leaves only October 1–November 15, starting no earlier than 8 a.m. and fully out by 8 p.m., 5 feet from property lines and attended until out. Never on streets, sidewalks, public property or riverbanks. Burning rubbish, trash or other material is prohibited. Call the Fire Department at 218-681-3943 before any fire. Air pollution alerts and city closures stop leaf burning. Confirm any City Council extension. Recreational fires: clean wood only, at most 3 feet across and 2 feet high, 25 feet from structures, decks and fences, with an adult attending until out.",
   },
   {
     id: "pipestone-city", areas: ["Pipestone"], scope: "part", stack: "Revize / ordinance PDF",
@@ -322,7 +322,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission. Stay until the fire is completely out. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles.",
+    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. Burn only wood and vegetation. Notify the sheriff each day before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission. Stay until the fire is completely out. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",

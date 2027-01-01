@@ -152,7 +152,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".content.with-sidebar li", startsWith: "All Backyard burning requires an APCD Burn Permit.", digest: "53dfe87e58d41cf44258e3267e00596c6f1f8bf5932042cdf433d2a2a31bb629" },
     label: "Backyard vegetation burning requires an air district permit",
     scopeNote: "San Luis Obispo County air district, residential backyard burning",
-    note: "All backyard burning needs an air district burn permit. Ask the district whether your address is eligible, since urban and village areas may be excluded, and whether burning is allowed that day before lighting.",
+    note: "All backyard burning needs an air district burn permit. Before lighting, ask the district whether your address is eligible and whether burning is allowed that day.",
   },
   {
     id: "santa-barbara-pile-burning", counties: ["Santa Barbara"],
@@ -208,7 +208,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "body", digest: "81935426a7d09195d6ad83abef3582e1f5d4e1e47bbd9e2e51c91fa4600e253d" },
     label: "Agricultural burning requires a district permit",
     scopeNote: "Glenn County air district, agricultural open burning",
-    note: "Agricultural burning needs a valid district permit. Do not burn on a no-burn day without a special district permit, or when a fire agency prohibits it. Get district approval first on restricted or quota days. Field crops harvested before September 10 need written district authority to burn October 1–November 15. Report the waste type and amount first. Unless your permit or burn plan sets other hours, light tree and vine prunings only 8:30 a.m.–5 p.m., other farm waste 10 a.m.–5 p.m. Burn only dry material with no tires, rubbish, tar paper or construction debris.",
+    note: "Agricultural burning needs a valid district permit. Do not burn on a no-burn day without a special district permit, or when a fire agency prohibits it. Get district approval first on restricted or quota days. Field crops harvested before September 10 need written district authority to burn October 1–November 15. Report the waste type and amount first. Unless your permit or the Basin Burn Plan sets other hours, ignite tree and vine prunings only 8:30 a.m.–5 p.m. and other farm waste only 10 a.m.–5 p.m. Burn only dry material with no tires, rubbish, tar paper or construction debris.",
   },
   {
     id: "lassen-residential-burning", counties: ["Lassen"],
