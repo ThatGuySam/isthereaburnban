@@ -13,6 +13,11 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-shawano-city-burning": ["30 feet of clearance", "15 feet from lot lines", "3 feet across", "hose or extinguisher", "Fire Chief may prohibit any open fire"],
+  "wi-montello-burning-rule": ["other than campgrounds", "public street", "25 feet from buildings", "Attend the fire constantly", "Mayor may declare a burning ban"],
+  "wi-marinette-recreational-permit": ["recreational-fire permit", "Before every fire", "DNR burning bans also apply", "untreated wood", "3 feet across", "15 feet", "age 18 or older"],
+  "wi-manitowoc-city-burning": ["30 feet of clearance", "3 feet across", "25 feet from structures", "portable pits 10 feet", "6 feet from lot lines", "Fire Chief may prohibit any open fire"],
+  "wi-green-bay-open-fire-rule": ["one- and two-family homes", "clean, dry wood", "3 feet across", "25 feet", "15 feet if none are given", "over 10 mph", "Fire Chief ban", "age 18 or older"],
   "wi-west-allis-burning-rule": ["metal hood and screen", "never 11 p.m.–8 a.m.", "porch or deck", "within 10 feet", "direct view at all times", "Fire Chief burning ban"],
   "wi-menomonee-falls-burning-rule": ["10 a.m.–6:30 p.m. on Tuesdays, Thursdays and Saturdays", "50 feet from structures", "5 feet across", "noon–11 p.m.", "fireplaces 20 feet", "high winds or drought"],
   "wi-park-ridge-burn-permit": ["only for the day of the burn", "4–9 p.m. only", "30 feet from structures", "4 by 4 by 3 feet", "36 inches", "over 9 mph", "DNR burning ban"],
