@@ -31,7 +31,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#page_content .entry",
       digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
-    note: "The county limits eligible materials and activities. Land management, fire training and special open burns require county approval. Check the number on the permit for today's status. Knoxville also prohibits burning solid waste, including yard waste.",
+    note: "No burning leaves, grass clippings, stumps, pallets, construction materials or household garbage. Land management burns need a county permit. Burn only brush grown on site and under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with all flames out by 4 p.m. Call the number on the permit each day. Permits are invalid on air pollution action days and in adverse weather. Fire training and special burns also need approval. Knoxville also prohibits burning solid waste, including yard waste.",
   },
   {
     id: "fayette", fips: ["47047"], scope: "county", stack: "WordPress",
@@ -40,7 +40,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "[id=\"12-post2562\"]",
       digest: "79c0fb4e52ac34187d353fff6d47886424c5277efca37c4533fc638c4e23229f" },
     label: "Fayette County burn permit required", scopeNote: "Fayette County Fire Department burn permit program",
-    note: "The county requires advance approval for burning under its permit program, effective July 1, 2024. Use the county's permit request form and check any rules from your municipality.",
+    note: "Since July 1, 2024, all burning in Fayette County needs a permit. Unapproved burning is strictly prohibited. Use the county's permit request form and check any rules from your municipality.",
   },
   {
     id: "shelby", fips: ["47157"], scope: "county", stack: "CivicPlus",
@@ -49,7 +49,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor60bd6e69-2c8f-42eb-96e0-40dad4872eb2 .fr-view",
       digest: "f94aef8133430f24af99226d798411c133f42558c84c0d39dc09c4ce4368b43e" },
     label: "Shelby County open burning generally prohibited", scopeNote: "Shelby County air-pollution rules",
-    note: "Open burning is prohibited unless an exception applies. Controlled land-clearing burns require temporary approval and smoke controls. A projected Code Orange or higher cancels burning authorization under the permit program.",
+    note: "Open burning is prohibited unless an exception is granted. Controlled land-clearing burns need a temporary permit and smoke controls. No burning when air quality is Code Orange or worse, or is forecast to be, even with a permit.",
   },
   {
     id: "madison", fips: ["47113"], stack: "CivicPlus",
@@ -76,7 +76,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "div[data-id=\"bc0fb23\"] > .elementor-widget-container",
       digest: "56d7df88b3065b9a1408d62445f5e85f362566fd917b3f30583b12225e005221" },
     label: "Hamilton County open burning limited by season and permit", scopeNote: "Open burning under the Hamilton County air bureau's permit program",
-    note: "The bureau prohibits covered burning from May 1 through September 30. From October 1 through April 30, covered burns require a valid permit and a daily decision. Separate rules apply to recreational fires.",
+    note: "The bureau prohibits open burning throughout Hamilton County from May 1 through September 30. From October 1 through April 30, open burning needs a valid bureau permit, and the bureau posts a daily decision. Burn only clean, untreated wood or natural vegetation. No garbage, plastics, painted wood or construction debris. Ask the bureau about recreational fires.",
   },
   {
     id: "ashland", fips: ["47021"], stack: "WordPress",
@@ -85,7 +85,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".wpb_text_column .wpb_wrapper", startsWith: "Within Ashland City",
       digest: "b77966188f4ea388430e2c25c4eeab155ea1aa5cd01a4f5182a803622593d673" },
     label: "Year-round burn permit required", scopeNote: "Ashland City",
-    note: "Ashland City requires a burn permit year-round. The city fire department issues permits for addresses inside town limits.",
+    note: "Ashland City requires a burn permit year-round from the city fire department. Burn only natural vegetation. No household trash.",
   },
   {
     id: "dickson", fips: ["47043"], stack: "Duda",
@@ -94,7 +94,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "[id=\"1713147222\"]",
       digest: "48131bd8a0fb447c84262ebe032da786fd0ab7fbaf2205f5c163101e9bd2e2fa" },
     label: "Same-day burn permit required", scopeNote: "City of Dickson",
-    note: "Apply with the city and request a permit on the day of a covered burn. Burning is limited to natural vegetation grown at the property.",
+    note: "Apply with the city, then call for a permit on the day of each burn. No permits during a burn ban. Burn only natural vegetation grown on your property. Keep the fire small enough that ash and debris stay on your property. The city revokes permits for burning that becomes a nuisance.",
   },
   {
     id: "columbia", fips: ["47119"], stack: "CivicPlus",
@@ -103,7 +103,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor18d1aebd-ea02-4056-9b62-41dc837bdde9 .fr-view",
       digest: "9cb2f5d975a1e4ba4916af3fb1c8303ff8f8ae348ffb563188d6ce05b92100bc" },
     label: "City burn permit required", scopeNote: "City of Columbia",
-    note: "Columbia requires a permit for covered burning within city limits. The ordinance limits qualifying burns to designated materials and activities and generally requires burning to end an hour before sunset.",
+    note: "Columbia requires a permit before burning any material in the city. Resident piles can be at most 3 feet high and 3 feet at the base, at least 50 feet from any structure. Burning generally must fall between sunrise and an hour before sunset. The ordinance requires applications at least 48 hours ahead. Bonfires need written approval and two weeks’ notice.",
   },
   {
     id: "lebanon", fips: ["47189"], stack: "WordPress",
@@ -112,7 +112,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".parsys_column.column-1 > div > .tn-rte", startsWith: "RESIDENTIAL BURN PERMITS ARE REQUIRED",
       digest: "c3370ba60f05c6552994ffb20808e9e25eba8cf6d3562ff7923207a416452dec" },
     label: "Residential burn permit required", scopeNote: "City of Lebanon",
-    note: "Lebanon requires a residential burn permit. The city stopped issuing commercial and land-clearing burn permits on November 1, 2023. Check the fire department's instructions for restrictions on dates and times.",
+    note: "Lebanon requires a residential burn permit, issued no more than 48 hours ahead. No burning on Sundays or major U.S. holidays, or when sustained winds or gusts exceed 10 mph. Saturday permits are issued only on Friday. The city suspends permits in hazardous conditions. It stopped issuing commercial and land-clearing burn permits on November 1, 2023.",
   },
   {
     id: "covington", fips: ["47167"], stack: "Municipal HTML",
@@ -139,7 +139,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditorf63d7e9c-e1c8-49c0-8169-c11a9e544dd8 .fr-view",
       digest: "4d406c0dc120ac97cefc01ec48d9aa7c01f81d5fcf91e71da4f662cc1d7fb8bd" },
     label: "Year-round open burn permit required", scopeNote: "City of Sevierville",
-    note: "Sevierville requires permits for brush piles, large bonfires and uncontained yard debris year-round. Contained recreational fires have separate rules.",
+    note: "Sevierville requires permits year-round for brush piles, large bonfires and uncontained yard debris. No burning in winds over 5 mph. An adult must be on site with water or another extinguishing material. No gasoline, kerosene, diesel or other accelerants. Burn only vegetation, leaves and clean, untreated wood. Fires in outdoor fireplaces, fire pits and other containment need no permit.",
   },
   {
     id: "jonesborough", fips: ["47179"], stack: "WordPress",
@@ -157,7 +157,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "section.av-tfjmkn-fc7f996e1e2ca66cc48c3e0a364b5d4a .avia_textblock",
       digest: "448b846e326406178437b95849b6a7c5d0e0dff91c31104816a3e41942a13634" },
     label: "Year-round city burn permit required", scopeNote: "City of Kingsport",
-    note: "Kingsport requires advance approval for covered open burning year-round. The permit is valid for its listed date.",
+    note: "Kingsport requires an approved permit for any open burning, year-round. Each permit is valid only for the date listed on the application. Allow up to three business days for approval.",
   },
   {
     id: "rocky-top", fips: ["47001", "47013"], stack: "MTAS / Drupal code",
@@ -177,7 +177,7 @@ const rules: readonly LocalRule[] = [
       digest: "05a148d91319081e0f1b0f8045b19627a3f0ead065dcf9106dee80383f4d9665" },
     hour: 7,
     label: "Daily city burning permit required", scopeNote: "City of Baxter",
-    note: "Baxter issues daily permits for qualifying open burning, subject to wind, safety and nuisance conditions in city code § 7-209. Separate rules apply to other activities.",
+    note: "Baxter issues permits one day at a time. No burning when winds are projected at 10 mph or more. Keep one fire, at least 50 feet from structures and uncleared land, under constant supervision with a hose or other firefighting tool in reach. Put it out by dusk. Burn only wood products and vegetation, with no treated lumber or demolition waste. Campfires and bonfires need the fire chief’s approval.",
   },
   {
     id: "baneberry", fips: ["47089"], stack: "MTAS / Drupal code",
@@ -187,7 +187,7 @@ const rules: readonly LocalRule[] = [
       digest: "fa3cae973537823f57ec560e6cca59960a30d587a9f8591912ea99dbdc0df82e" },
     hour: 7,
     label: "Year-round city burning permit required", scopeNote: "City of Baneberry and lots covered by its lakeside burning rule",
-    note: "City code § 7-301 requires a permit from the city manager before burning authorized material. The rule also addresses lakeside lots and any additional state permit.",
+    note: "City code § 7-301 requires a permit from the city manager before outdoor burning, year-round, including on lakeside lots below the 1,002-foot elevation. From October 15 to May 15, a state forestry permit is also required. Only fires in containers, such as a metal barrel or burn pit with a half-inch mesh cover, are exempt from the city permit.",
   },
   {
     id: "clarksville", fips: ["47125"], stack: "CivicPlus",
@@ -205,7 +205,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditor77c0f861-1ac8-45ad-accd-4ab7cc8507ed .fr-view",
       digest: "d99218fd507ffc4aeb924a06f503dd8660e73eba261f09dfb70c5861fe3890c4" },
     label: "Open burning by city permit only", scopeNote: "City of Alcoa",
-    note: "Alcoa issues permits for eligible wood products. Leaf and household trash burning are excluded.",
+    note: "Alcoa allows open burning by permit only, after the fire department inspects the material on site. Burn only wood products. No leaves or household trash. Stay until the fire is out, with a hose or other fire suppression equipment on site. Keep material well away from structures and power lines. Complaints from neighbors can end the permit.",
   },
   {
     id: "cleveland", fips: ["47011"], stack: "QScend knowledge base",
@@ -231,7 +231,7 @@ const rules: readonly LocalRule[] = [
     sourceUrl: "https://cityofathenstn.com/wp-content/uploads/2025/08/Athens-TN-Burn-Permit-Info.pdf",
     review: { kind: "pdf", digest: "531c28c70f6ae5f3f3b939b49876401d9435025a83f5d7f06dc84602b28092cf" },
     label: "City approval required for outdoor burning", scopeNote: "City of Athens",
-    note: "Athens requires permission in advance for outdoor burning. The city's rules exclude leaves and other materials and limit burns after dark.",
+    note: "Get city permission before any outdoor burning. No burning after dark unless the on-duty shift supervisor approves. No leaves, paper, cardboard, household trash, plastic, tires, or building or demolition materials. Burns over 10 cubic yards are allowed only with forced-air pit burning.",
   },
   {
     id: "williamson", fips: ["47187"], stack: "Wix",
@@ -295,7 +295,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#divEditoredd72506-0c5e-4202-9706-045abfa540a2 .fr-view",
       digest: "e0ff6ced295c4a94ac4399e584b73ddffed989263f70397b15fb320379707f4e" },
     label: "Residential burn permit required", scopeNote: "City of White House",
-    note: "The city requires a permit for covered residential burns. Eligible material is limited to trees, limbs and brush grown on the site. The permit page lists weather and fire-size limits.",
+    note: "White House requires a residential permit, valid for two days, with a copy kept at the burn site. Burn only trees, limbs and brush grown in the area being cleared. No leaves. No burning in winds above 7 mph. Keep piles to 150 cubic feet and at least 25 feet from structures, with a water hose that reaches 15 feet past the site. Someone must attend the fire until it is out.",
   },
   {
     id: "gallatin", fips: ["47165"], stack: "CivicPlus",
@@ -304,7 +304,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: ".fr-view > p", startsWith: "Burning authorized by this permit is for yard rakings",
       digest: "d9e81d589752d94481c004d8e35c8c8a93b97eea063955d01b7eb634fd6bebd7" },
     label: "Same-day city burn permit required", scopeNote: "City of Gallatin",
-    note: "Gallatin issues permits by phone for yard rakings and brush on the day of burning. The city publishes separate guidance for cooking and campfires.",
+    note: "Inside the city limits, call the Gallatin Fire Department for a permit on the day you burn. Permits cover only yard rakings and brush, for that day only. Ask the department before any other fire.",
   },
   {
     id: "tiptonville", fips: ["47095"], stack: "MTAS / municipal code PDF",
@@ -314,7 +314,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "0c503c33ca65b189612f9653bebe26e3682c350bcbfa879d17d46352e9fdafd5" },
     hour: 8,
     label: "Open-burning permit required for eligible yard cleanup", scopeNote: "Town of Tiptonville",
-    note: "Title 7, chapter 5 requires applying to the town recorder for a permit before covered open burning. The code exempts contained cooking, fire pits and certain other fires. The fire chief can suspend permits.",
+    note: "Title 7, chapter 5 requires a permit from the town recorder, requested no more than 24 hours before burning. Permits cover leaves, grass and other natural vegetation from residential yard cleanup. Keep the fire at least 50 feet from structures, attended at all times with a hose or other extinguishing equipment ready, and out within an hour after sunset. Contained cooking fires and fires in outdoor fire pits or fireplaces need no permit. The fire chief can forbid any burning in hazardous conditions.",
   },
 ];
 
