@@ -29,7 +29,7 @@ const RULES: readonly LocalRule[] = [
     stack: "County HTML", url: "https://www.cachecounty.gov/fire/getburnpermit.html",
     scopeNote: "Residential vegetation burning handled by the relevant fire authority in Cache County",
     label: "Open-burning permit required",
-    note: "Get a separate permit for each location and event before lighting, and keep it at the burn site. Burn only during designated windows, typically March 30–May 31 and September 15–October 31, with a clearing index above 500. Burn only clean natural vegetation or untreated wood, never garbage, construction debris, plastics or tires. Stop at once if the permit is suspended or revoked. The 2026 notice offered fall permits to residents inside city limits. If you live outside city limits, ask the local fire authority first.",
+    note: "Get a separate permit for each location and event before lighting, and keep it at the burn site. Burn only during designated windows, typically March 30–May 31 and September 15–October 31, with a clearing index above 500. Burn only clean natural vegetation or untreated wood, never garbage, construction debris, plastics or tires. Stop at once if the permit is suspended or revoked. The 2026 notice offered fall permits to residents inside city limits. If you live outside city limits, ask the local fire authority first. Check city and other local restrictions too.",
     review: { kind: "html", selector: "#content p", startsWith: "A valid open burn permit", digest: "0d044153bf20ca3cafdc25e70dbb8762e5eb8b8d1bcdb7303a41f55786f68e8e" },
   },
   {
@@ -37,7 +37,7 @@ const RULES: readonly LocalRule[] = [
     stack: "Municipal FAQ HTML", url: "https://www.laytoncityutah.gov/LC/City/FAQ#FAQ_A6",
     scopeNote: "Residential open burning within Layton city limits",
     label: "Residential debris burning prohibited",
-    note: "Layton does not allow burning trash or yard waste. Fires only for cooking or recreation need clean dry wood, a pile under 3 feet across and 2 feet high, 25 feet of clearance, water or another way to extinguish, constant attendance by someone 18 or older, and ownership or written permission. Agricultural burning needs 2 acres of cultivated land or 25 fruit trees, daylight, 50 feet from structures, a day the air index allows, constant attendance and fire control equipment. Notify the fire department first at 336-3940. Officers can put out hazardous fires and deny all burning in unsafe conditions.",
+    note: "Layton does not allow burning trash or yard waste. Fires only for cooking or recreation need clean dry wood, a pile under 3 feet across and 2 feet high, 25 feet of clearance, water or another way to extinguish, constant attendance by someone 18 or older, and ownership or written permission. Agricultural burning needs 2 acres of cultivated land or 25 fruit trees, daylight, 50 feet from structures, a day the air index allows, constant attendance and fire control equipment. Notify the fire department at 336-3940 before any of these fires. Officers can put out hazardous fires and deny all burning in unsafe conditions.",
     review: { kind: "html", selector: "#FAQ_A6", digest: "f698b5afdfed11bf64dced1b9ee55fc68cb86b5d53dca7a6a5d8d14010161031" },
   },
   {
@@ -45,7 +45,7 @@ const RULES: readonly LocalRule[] = [
     stack: "CivicPlus / permit guidance", url: "https://www.grandcountyutah.net/1271/20655/Open-Burning",
     scopeNote: "Open burning permits on unincorporated property in Grand County",
     label: "Open-burning permit required",
-    note: "Get a one-day Utah Division of Air Quality permit, then call Sheriff’s Dispatch at 435-259-4321 before burning. Permits are only for unincorporated county residents and do not allow burning inside Moab city limits. None are available when the clearing index is below 250 from November 1–March 31 or below 500 from April 1–May 31. The county lists June 1–October 31 as closed but also shows a September 15–October 31 window. Ask the county fire warden at 435-220-0179 before burning in those months.",
+    note: "Get a one-day Utah Division of Air Quality permit, then call Sheriff’s Dispatch at 435-259-4321 before burning. Permits are only for unincorporated county residents and do not allow burning inside Moab city limits. None are available when the clearing index is below 250 from November 1–March 31 or below 500 from April 1–May 31 and September 15–October 31. The county lists June 1–October 31 as closed but also shows that fall window. Ask the county fire warden at 435-220-0179 before burning in those months.",
     review: { kind: "html", selector: ".fr-view p", startsWith: "NOTE: Burning may only occur", digest: "8b8c29da81c3b1171aa8e94f6a37c784df4f941fcb9c42dd3ad03691d45509b9" },
   },
   {
@@ -105,7 +105,7 @@ const RULES: readonly LocalRule[] = [
     officialUrl: "https://fayetteutah.gov/council-ordinances",
     scopeNote: "Residential yard-debris burning within Fayette town limits",
     label: "Seasonal yard-debris burning limits",
-    note: "Fayette prohibits open burning from June 1 through September 30, including yard debris, and on any Red Flag Warning day. In October, yard-debris burning needs a town permit for the listed address and dates, a site cleared to bare soil at least twice the pile’s size, and a shovel with water or an extinguisher until cold. Closed-season recreational fires are limited to 9 a.m.–11 p.m. in a pit or ring that meets the ordinance, 15 feet from structures and vegetation, with an adult, shovel and water or extinguisher there. An emergency closure can stop all fires, including cooking fires.",
+    note: "Fayette prohibits open burning from June 1 through September 30, including yard debris, and on any Red Flag Warning day. October yard-debris burning needs a town permit for the listed address and dates. Whenever you burn yard debris, clear the site to bare soil at least twice the pile’s size and keep a shovel and water or an extinguisher there until cold. Closed-season recreational fires are also banned on Red Flag Warning days. They are limited to 9 a.m.–11 p.m. in a pit or ring that meets the ordinance, 15 feet from structures and vegetation, with an adult, shovel and water or extinguisher there. An emergency closure can stop all fires, including cooking fires.",
     seasons: [["06-01", "10-31"]],
     review: { kind: "pdf", digest: "6eb80eca23434ba788ca2e159318a46902e3b6872d70486cd6235154a16d5147" },
   },
