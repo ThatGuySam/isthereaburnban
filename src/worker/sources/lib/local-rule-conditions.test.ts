@@ -13,6 +13,11 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-burlington-town-burning-rule": ["prohibits open burning except from noon to 7 p.m.", "at all times", "30 feet from any structure", "current ban panel"],
+  "wi-waushara-outdoor-burning-rule": ["January through May", "DNR or fire-warden permit", "must be confined", "bonfires need fire chief approval", "age 18 or older", "air quality watch or advisory days"],
+  "wi-vernon-outdoor-burning-rule": ["250 feet from buildings on other properties", "25 feet", "start in daylight", "must also be confined", "age 18 or older", "reported first", "Emergency restrictions"],
+  "wi-germantown-burn-barrel-permit": ["DNR burning permit", "completely snow-covered", "annual fire-warden permit", "250 feet", "cannot serve a business", "must be confined"],
+  "wi-pacific-burn-notice": ["annual DNR burning permit", "only 6 p.m.–midnight", "608-742-2172", "608-742-4166", "1-888-947-2876", "not allowed during emergency burn restrictions"],
   "wi-princeton-burning-rule": ["wind under 10 mph", "water available", "4 feet across", "age 16 or older"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
