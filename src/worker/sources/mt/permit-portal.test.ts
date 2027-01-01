@@ -149,6 +149,35 @@ test("Deer Lodge's current prohibition counts even though its reopening dates na
   await expect(parse(html, new Date("2027-03-01T17:00:00Z"))).rejects.toThrow("missing current status");
 });
 
+test("a menu that sells next season's permits closes the season until its first day", async () => {
+  const page = (id) => readFileSync(new URL(`./fixtures/permit-${id}-2027-01-01.html`, import.meta.url), "utf8");
+  const january = new Date("2027-01-01T16:24:00Z");
+  const ravalli = page("ravalli");
+  const [row, ...extra] = await entry("ravalli").parse(ravalli, january);
+  expect(extra).toEqual([]);
+  expect(row).toMatchObject({
+    fips: "30081", status: "restricted", scope: "part", label: "County burn permit season closed",
+    scopeNote: "Seasonal burn permits in Ravalli County", countyProhibited: true,
+  });
+  expect(row.note).toContain("The 2027 burn season will begin on March 1, 2027 at 8am.");
+  // Lincoln's permits cover only the Libby area, so its closed season says nothing about the rest of the county.
+  const [lincoln] = await entry("lincoln").parse(page("lincoln"), january);
+  expect(lincoln).toMatchObject({ fips: "30053", label: "County burn permit season closed" });
+  expect(lincoln.countyProhibited).toBeUndefined();
+
+  // From the first day on, or once permits can be activated, the notice closes nothing.
+  await expect(entry("ravalli").parse(ravalli, new Date("2027-02-28T16:00:00Z"))).resolves.toHaveLength(1);
+  await expect(entry("ravalli").parse(ravalli, new Date("2027-03-01T16:00:00Z"))).rejects.toThrow("missing current status");
+  for (const html of [
+    ravalli.replace("Available once the season begins.", "Log your burn activity before lighting."),
+    ravalli.replace("The 2027 burn season will begin", "The 2026 burn season will begin"),
+    ravalli.replace("2027 at 8am.", "2027 at 8am. Burning is open until then."),
+  ]) {
+    expect(html).not.toBe(ravalli);
+    await expect(entry("ravalli").parse(html, january)).rejects.toThrow("missing current status");
+  }
+});
+
 test("the portal parser rejects mixed statuses, missing sections, county mix-ups and new restriction shapes", async () => {
   const flathead = fixture("flathead");
   const { parse } = entry("flathead");

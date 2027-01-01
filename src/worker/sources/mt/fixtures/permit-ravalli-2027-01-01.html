@@ -1,0 +1,95 @@
+<div class="county-identity">
+<span class="county-identity-name">Ravalli County</span>
+</div>
+<main id="content" class="site-main flex-fill">
+      <div class="container-xl site-frame py-4">
+
+
+<div class="site-content">
+  <div class="card page-card">
+  <div class="card-body">
+
+   <h2 class="page-title">Main Menu</h2>
+
+   
+
+   
+
+   <div class="alert alert-warning" role="status">
+     <p class="mb-0">Burn permits for the upcoming 2027 burn season are now available for purchase or renewal. The 2027 burn season will begin on March  1, 2027 at 8am.</p>
+   </div>
+
+   <form action="/cgi-bin/burnpermit/burnPermit.cgi" method="post" class="site-form">
+      <input type="hidden" name="mode" value="main_menu" />
+      <input type="hidden" name="submitted" value="true" />
+      <fieldset class="option-card" data-bp-scroll-to-continue>
+        <legend>Please select an option</legend>
+        <div class="option-card-body" role="list">
+          <label class="option-choice" for="option-purchase">
+            <input class="option-choice-input" type="radio" id="option-purchase" name="option" value="purchase" />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">Obtain a burn permit</span>
+              <span class="option-choice-detail">Start a new burn permit for this season.</span>
+            </span>
+          </label>
+
+          <label class="option-choice" for="option-activate">
+            <input class="option-choice-input" type="radio" id="option-activate" name="option" value="activate" disabled />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">Activate an existing burn permit</span>
+              <span class="option-choice-detail">Available once the season begins.</span>
+            </span>
+          </label>
+
+          <label class="option-choice" for="option-edit">
+            <input class="option-choice-input" type="radio" id="option-edit" name="option" value="edit" />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">Edit or reprint an existing burn permit</span>
+              <span class="option-choice-detail">Update permit details or grab another copy.</span>
+            </span>
+          </label>
+
+          <label class="option-choice" for="option-renew">
+            <input class="option-choice-input" type="radio" id="option-renew" name="option" value="renew" />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">Renew an existing burn permit</span>
+              <span class="option-choice-detail">Bring last year&rsquo;s permit up to date.</span>
+            </span>
+          </label>
+
+          <label class="option-choice" for="option-burnmap">
+            <input class="option-choice-input" type="radio" id="option-burnmap" name="option" value="burnmap" disabled />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">View current burn activity</span>
+              <span class="option-choice-detail">Available once the season begins.</span>
+            </span>
+          </label>
+
+          <label class="option-choice" for="option-county">
+            <input class="option-choice-input" type="radio" id="option-county" name="option" value="county" />
+            <span class="option-choice-indicator" aria-hidden="true"></span>
+            <span class="option-choice-body">
+              <span class="option-choice-title">Select a different county</span>
+              <span class="option-choice-detail">Return to the county list to choose another county.</span>
+            </span>
+          </label>
+
+          
+        </div>
+        <div id="pageBottom">
+          <input class="btn btn-primary btn-lg fw-semibold" type="submit" value="Continue" />
+        </div>
+      </fieldset>
+   </form>
+
+  </div>
+  </div>
+</div>
+
+      </div>
+    </main>
