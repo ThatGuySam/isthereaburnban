@@ -13,6 +13,11 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-vilas-lincoln-commercial-burning": ["construction debris, industrial waste", "Confirm any exception", "Residential burning must follow town and state rules"],
+  "wi-onalaska-burning-rule": ["prohibits open burning and controlled burns", "training burns are excepted", "before lighting one"],
+  "wi-marshfield-town-burn-permit": ["in person", "only a sample", "Confirm any fire pit exception", "before lighting"],
+  "wi-fort-atkinson-burning-review": ["only with Fire Department approval", "Confirm any exception", "before lighting"],
+  "wi-chetek-yard-waste-permit": ["715-924-4598", "address and burn times", "age 18 or older", "approved ring", "3 feet wide and high", "15 feet", "Small bonfires need a permit"],
   "wi-black-river-falls-burn-permission": ["Fire Chief permission", "In city parks", "designated fireplaces or personal grills", "unattended"],
   "wi-weyauwega-burning-rule": ["burn barrels", "only 5–10 p.m.", "constant adult supervision", "5 p.m.–2 a.m.", "25 feet from structures and lot lines", "prior written approval"],
   "wi-richland-center-burning-rule": ["prohibits burning leaves, weeds, brush", "36 inches", "15 feet", "4 feet", "connected garden hose", "DNR emergency burning restrictions"],
