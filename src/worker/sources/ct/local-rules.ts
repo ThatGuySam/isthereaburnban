@@ -83,7 +83,7 @@ const ordinances: EcodeRule[] = [
     digest: "b4fcdd9aaa262be3b7c5552372f60f98e5bf52940342906ad73021d6d2dba15f",
     rule: {
       scopeNote: "Town of Mansfield", label: "Mansfield brush permit and recreational fire limits",
-      note: "Residential brush burning requires a permit. Recreational and ceremonial fires exceeding three feet in any dimension require the burning official’s verbal permission.",
+      note: "No open fires without a permit unless the town lists an exception. Residents can get a permit to burn brush only on the property where they live. Cooking fires are exempt. Recreational and ceremonial fires need the property owner’s permission. Those exceeding three feet in any dimension also need the burning official’s verbal permission.",
     },
   },
   {
@@ -92,7 +92,7 @@ const ordinances: EcodeRule[] = [
     digest: "c0699fe8b1c04a77aa889a5766ebcb4b4638a05e12a187d011c6e356c4d938d5",
     rule: {
       scopeNote: "Town of Putnam", label: "Putnam brush permit and day-of approval",
-      note: "Residents need a permit and the burning official’s approval on the day of the burn. In the Special Services District, residential open burning additionally requires a lot of at least one acre and a 100-foot setback from wood lines, structures and neighboring property lines.",
+      note: "The property owner must get a permit and the burning official’s approval on the day of the burn, before starting. Burn only from 10 a.m. to 5 p.m., with the pile completely out by 5 p.m. Burn only on sunny or partly sunny days, in wind under 15 mph, with no rain or snow falling or forecast. Campfires that meet the town’s definition need no permit but need a supervisor at least 16 years old. In the Special Services District, residential open burning additionally requires a lot of at least one acre and a 100-foot setback from wood lines, structures and neighboring property lines. No permits are issued there for commercial properties or lot clearing.",
     },
   },
 ];
