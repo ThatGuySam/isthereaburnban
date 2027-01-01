@@ -29,14 +29,14 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "14005685", sections: ["14005693", "14005697"],
     digest: "25c15745ef55804f876c218b21699fce84dd6de06325aeed9ffff0395f26bf8c",
     label: "Refuse burning prohibited and covered vegetation burns require approval",
-    note: "DuBois Code §§ 154-2 and 154-3 prohibit open fires for disposing of refuse or for salvage. Covered burns of branches and other eligible vegetation require prior written approval from the city's Fire Chief and must meet the ordinance's conditions.",
+    note: "DuBois Code §§ 154-2 and 154-3 prohibit open fires to destroy refuse or for salvage. Branches and other eligible vegetation may be burned only with the Fire Chief’s prior written approval, between 9 a.m. and 9 p.m., if no practical disposal alternative exists and the fire creates no hazardous or objectionable condition. No burning on streets or sidewalks.",
   },
   {
     id: "bloomsburg-burning", county: "Columbia", publisher: "Town of Bloomsburg",
     chapter: "37004592", sections: ["37004570", "37004587", "37004599", "37004600"],
     digest: "05940181087965f08c69060dee261c1fb917e56c30c1ad3a0c5d1e6c42663a5e",
     label: "Outdoor fires and bonfires limited by town ordinance",
-    note: "Bloomsburg Code §§ 10-302 and 10-304 through 10-306 limit fuel, size and hours for ordinary fires on private property. Bonfires have separate written approval and location requirements. Covered fires on town property require permission from the Chief of Police.",
+    note: "Fires on private property must be under 2 feet wide and at most 2 feet high, inside a noncombustible barrier, at least 15 feet from structures and 10 feet from property lines. Burn only charcoal, propane, natural gas or wood that is not pressure treated. No fires from midnight to 7 a.m. A responsible adult must attend until out with water or an extinguisher ready. Bonfires are limited to the Industrial Park and Residential Conservation districts and school district, university and fairgrounds property. Apply for a permit at least two weeks ahead. A town fire ban revokes it. Fires on town property need the Police Chief’s written permission.",
   },
   {
     id: "huntingdon-burning", county: "Huntingdon", publisher: "Huntingdon Borough",
@@ -50,7 +50,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "26868512", sections: ["26868513", "26868516", "26868517"],
     digest: "84fb5d2fa9c19edf8bcb76552833051fadbb283dc0cb654525de3196a87d0d9d",
     label: "Borough consent required for covered outdoor fires",
-    note: "Indiana Borough Code §§ 212-1, 212-3 and 212-4 require prior consent from the Borough Manager or designee for covered outdoor fires and limit them to untreated wood. Cooking fires in qualifying fixtures follow separate rules.",
+    note: "Indiana Borough Code §§ 212-1, 212-3 and 212-4 require prior consent from the Borough Manager or designee for outdoor fires. Use a fire-retardant container or keep the fire under one square yard, with no other combustible material within 5 feet of its center. Burn only nontreated wood. A responsible adult 18 or older must be present at all times. Fires in fixtures designed and built for outdoor cooking are exempt from these conditions.",
   },
   {
     id: "punxsutawney-burning", county: "Jefferson", publisher: "Punxsutawney Borough",
@@ -92,7 +92,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "28785032", sections: ["28785040"],
     digest: "39283bd8a1f59db58b1fcfe66af7760accbe23c94353267d0cc4f0844ea9600a",
     label: "Outdoor burning limited by city ordinance",
-    note: "Sunbury Code § 53-11 restricts outdoor fires to compliant containers and prohibits burning yard waste and specified materials. Bonfires in public places require permission from the Police Chief and Fire Chief.",
+    note: "Burn only firewood in a noncombustible chiminea, outdoor fireplace, fire pit or similar container, at most 3 feet across and 2 feet high, with openings screened against sparks. Stay at least 10 feet from structures and combustible material and never burn on a porch, deck or balcony or under an overhang. Attend constantly with water or other extinguishing means ready. All fires must be out by 11 p.m. Yard waste, treated lumber, garbage and paper are prohibited. Tenants need the landlord’s approval. Bonfires in public places need permission from the Police Chief and Fire Chief. The city, county or state can prohibit all burning in dry conditions.",
   },
   {
     id: "tamaqua-burning", county: "Schuylkill", publisher: "Tamaqua Borough",
@@ -120,14 +120,14 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "16100836", sections: ["16100821", "16100822"],
     digest: "fc71f588a885b138e18db4983c96052a0118beb1b8423cc55366adacc5a8c8bd",
     label: "Open burning prohibited and bonfires require a permit",
-    note: "Warren Code §§ 175-6 and 175-7 prohibit covered open burning, including refuse disposal. Qualifying recreational fires and outdoor fireplaces have separate rules, and bonfires require a city permit.",
+    note: "Warren Code § 175-6 prohibits open burning for any purpose, including refuse disposal, except disease or pest control authorized by City Council. Under § 175-7, recreational fires must be at least 25 feet from structures and combustible material, portable outdoor fireplaces 15 feet and bonfires 50 feet. Bonfires also need a city permit. Keep every fire at least 10 feet from property lines and public sidewalks. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready.",
   },
   {
     id: "chambersburg-burning", county: "Franklin", publisher: "Chambersburg Borough",
     chapter: "10693403", sections: ["10693394"],
     digest: "42b85463aadfc8aae69fb93b45f6dfc851e40ea32292b95eaf6cbd21808a9c25",
     label: "Open burning and recreational fires prohibited",
-    note: "Chambersburg Code § 150-5 adopts local Fire Code § 307, which prohibits open burning and recreational fires. Compliant portable outdoor fireplaces follow separate rules and cannot be used for refuse, recyclables or leaf waste.",
+    note: "Chambersburg Code § 150-5 prohibits open burning and recreational fires. Portable outdoor fireplaces must follow the manufacturer’s instructions and stay at least 15 feet from structures and combustible material, except at one- and two-family dwellings. Attend them until out with an extinguisher rated at least 4-A or other approved equipment ready. Do not burn refuse, recyclables or leaf waste. The fire department can put out a hazardous fire or one whose smoke offends neighbors.",
   },
   {
     id: "duncannon-burning", county: "Perry", publisher: "Duncannon Borough",
@@ -155,6 +155,6 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "49551437", sections: ["49551418", "49551423"],
     digest: "274ce521a126fd2a8e52eea8b2f56f108f00c3f6fae83441899725f5f830a1f7",
     label: "Permit required for covered open burning",
-    note: "Bradford has adopted the 2018 International Fire Code with local amendments under Code Chapter 111. The city's Fire Department accepts open-burn permit applications. Confirm the requirements for your fire with the department.",
+    note: "Bradford Code Chapter 111 adopts the 2018 International Fire Code and later editions used by Pennsylvania, with local amendments. It requires an operational permit for activities listed in the fire code. The reviewed sections do not spell out outdoor fire limits or permit conditions. Confirm the requirements for your fire with the Fire Department before lighting.",
   },
 ];

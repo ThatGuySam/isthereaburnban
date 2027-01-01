@@ -258,6 +258,23 @@ const conditions = {
   "pa-selinsgrove-burning": ["ceramic, brick or steel chiminea", "wood chips or charcoal", "no general recreational exception"],
   "pa-tunkhannock-burning": ["fire safety advisories", "screen or other device", "18 or older", "Extinguish completely by 5 p.m."],
   "pa-wellsboro-burning": ["bonfire permit", "72 hours", "owner or agent", "18 or older", "No accelerants"],
+  "pa-allegheny-open-burning": ["All wood burning is prohibited on Air Quality Action Days", "watches or warnings", "2 feet high", "at least 15 feet", "property lines", "may be stricter"],
+  "pa-altoona-burn-permit": ["brush burning", "need a permit", "25 feet", "15 feet", "Attend every fire until out", "4-A"],
+  "pa-bloomsburg-burning": ["under 2 feet wide", "15 feet from structures", "midnight to 7 a.m.", "adult must attend", "two weeks ahead", "fire ban revokes it", "written permission"],
+  "pa-bradford-city-burn-permit": ["operational permit", "do not spell out outdoor fire limits", "before lighting"],
+  "pa-butler-township-burning": ["only in March, April, September, October and November", "Monday through Saturday", "5 p.m.", "30 feet", "10 feet", "completely out"],
+  "pa-chambersburg-burning": ["prohibits open burning and recreational fires", "15 feet", "Attend them until out", "4-A", "smoke offends neighbors"],
+  "pa-dubois-burning": ["prior written approval", "9 a.m. and 9 p.m.", "no practical disposal alternative", "No burning on streets or sidewalks"],
+  "pa-harris-township-burning": ["Only yard waste", "sunrise and sunset", "before burning", "ring or pit"],
+  "pa-hermitage-burn-permit": ["6 a.m. to noon", "300 feet", "Sundays or legal holidays", "No leaves, grass", "15 feet", "10 days", "three hours"],
+  "pa-indiana-borough-burning": ["prior consent", "one square yard", "5 feet", "nontreated wood", "18 or older"],
+  "pa-lock-haven-burning": ["3 feet across and 2 feet high", "more than 25 feet", "Attend constantly", "objectionable smoke"],
+  "pa-meadville-burning": ["11 p.m. to 6 a.m.", "25 feet", "10 feet from property lines", "15 feet", "never on a deck", "adult must attend", "50 feet"],
+  "pa-north-lebanon-burning": ["R-1 and R-2", "1/4-inch screen", "30 feet", "Sundays, Mondays or listed holidays", "leaf waste is prohibited", "bans can stop burning", "Confirm recreational fire hours"],
+  "pa-oil-city-burn-permit": ["inspection before burning", "50 feet", "15 feet in an approved container", "Tend the fire at all times", "25 feet", "less than 2 feet high"],
+  "pa-sunbury-burning": ["openings screened", "10 feet", "porch, deck or balcony", "out by 11 p.m.", "landlord’s approval", "prohibit all burning in dry conditions"],
+  "pa-warren-city-burning": ["for any purpose", "25 feet", "fireplaces 15 feet", "bonfires 50 feet", "10 feet from property lines", "city permit", "adult must attend"],
+  "pa-west-kittanning-burning": ["6 p.m. to midnight Monday through Thursday", "noon to midnight Sunday", "48 inches", "at least 15 feet", "over 18", "No burn barrels"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -266,7 +283,8 @@ for (const [id, phrases] of Object.entries(conditions)) {
     const [reviewedAt, , path] = reviews[id];
     const bytes = readFileSync(new URL("../" + path, import.meta.url));
     const body = path.endsWith(".gz") ? gunzipSync(bytes) : bytes;
-    const now = new Date("2026-12-29T21:00:00Z");
+    // After the newest review here (Altoona, December 30).
+    const now = new Date("2026-12-31T18:00:00Z");
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body));
     try {
       const original = await source.fetch({ now });
