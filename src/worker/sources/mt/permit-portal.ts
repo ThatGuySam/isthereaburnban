@@ -1,6 +1,6 @@
 import type { CountyStatus } from "../../../shared/types";
 import { COUNTY_BY_FIPS } from "../../counties";
-import { localClock, localDayWindow, US_ZONES } from "../lib/dates";
+import { localClock, localDayWindow, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { publicFormSession } from "../lib/form-session";
 import { extractHtmlGrid, htmlStatusBlocks } from "../lib/html";
 import type { ActiveSource } from "../types";
@@ -165,6 +165,28 @@ async function winterMenuClosure(body: string, county: CountyPermitPage, localDa
   };
 }
 
+const UPCOMING_SEASON = /^Burn permits for the upcoming (\d{4}) burn season are now available for purchase or renewal\. The \1 burn season will begin on ([A-Z][a-z]+ \d{1,2}, \1)(?: at \d{1,2}(?::\d{2})? ?[ap]m)?\.$/;
+
+/** From January the menu sells next season's permits. None can be activated before the season's first day. */
+async function upcomingSeasonClosure(body: string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction | undefined> {
+  const [notices = []] = await extractHtmlGrid(body, { row: "main .card-body", cell: ".alert-warning[role='status']" });
+  const notice = notices[0]?.text.replace(/\s+/g, " ").trim() ?? "";
+  const season = UPCOMING_SEASON.exec(notice);
+  if (notices.length !== 1 || !season) return;
+  const begins = parseUsDate(season[2]);
+  const options = await extractHtmlGrid(body, { row: "main .option-choice", cell: ".option-choice-title, .option-choice-detail" });
+  const activate = options.filter(([title]) => /\bactivate\b/i.test(title?.text ?? ""));
+  if (!begins || begins <= localDate || begins > shiftDay(localDate, 150) ||
+      activate.length !== 1 || activate[0][1]?.text !== "Available once the season begins.") return;
+  return {
+    label: "County burn permit season closed",
+    scopeNote: `Seasonal burn permits in ${county.portalName} County`,
+    note: `${notice} ${BURN_SITE_NOTE}`,
+    // Lincoln County's portal covers only the Libby control area.
+    ...(!county.offSeasonNotice && { countyProhibited: true }),
+  };
+}
+
 async function portalRestrictions(input: Response | string, county: CountyPermitPage, localDate: string): Promise<PermitRestriction[]> {
   const body = typeof input === "string" ? input : await input.text();
   const [identity, panel, ...extra] = await extractHtmlGrid(body, {
@@ -178,6 +200,10 @@ async function portalRestrictions(input: Response | string, county: CountyPermit
   if (!panel && county.offSeasonNotice) {
     const [notice] = await htmlStatusBlocks(body, "main .card-body", ".alert-warning[role='status']");
     if (notice?.startsWith(county.offSeasonNotice)) return [];
+  }
+  if (!panel) {
+    const closure = await upcomingSeasonClosure(body, county, localDate);
+    if (closure) return [closure];
   }
   if (!panel && ["12", "01", "02"].includes(localDate.slice(5, 7))) {
     const closure = await winterMenuClosure(body, county, localDate);
