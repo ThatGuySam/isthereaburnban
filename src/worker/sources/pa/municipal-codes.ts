@@ -64,7 +64,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "13036035", sections: ["13036034", "13036035", "13036042", "13036043", "13036044", "13331644", "13331645", "13331649"],
     digest: "664015f44b1897370e9b6633c28d947539345e623d3948a871663674d374108b",
     label: "Outdoor burning limited by township ordinance",
-    note: "Loyalsock Township prohibits outdoor burning, including brush and yard debris, outside listed exceptions. Keep recreational fires at least 20 feet from buildings, structures, trees and shrubs. Bonfires need township and fire company approval. No recreational fires on streets or public grounds without authorization. Only owners meeting the water or sewer exception may burn paper not required to be recycled, weekdays from sunrise to sunset, in a screened container with an adult attending. Stay 300 feet from adjoining inhabited structures. Cooking fires have separate safeguards.",
+    note: "Loyalsock Township prohibits outdoor burning, including brush and yard debris, outside listed exceptions. Keep recreational fires at least 20 feet from buildings, structures, trees and shrubs. No recreational fires on streets or public grounds without authorization. Bonfires are for events such as pep rallies and public celebrations and need township and fire company approval. Only owners whose homes lack public sewer or water may burn paper not required to be recycled, weekdays from sunrise to sunset, in a screened container with an adult attending, at least 300 feet from adjoining inhabited structures and 20 feet from any structure, tree or shrub. Cooking fires have separate safeguards.",
   },
   {
     id: "lewistown-burning", county: "Mifflin", publisher: "Lewistown Borough",
@@ -120,7 +120,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "16100836", sections: ["16100821", "16100822"],
     digest: "fc71f588a885b138e18db4983c96052a0118beb1b8423cc55366adacc5a8c8bd",
     label: "Open burning prohibited and bonfires require a permit",
-    note: "Open burning is prohibited, including to dispose of refuse. Bonfires need a city permit and 50 feet of clearance from structures and combustible material. Recreational fires need 25 feet and portable outdoor fireplaces 15 feet. Keep every fire at least 10 feet from property lines and public sidewalks. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready. Never light fires with liquids not made for that purpose.",
+    note: "Open burning is prohibited, including to dispose of refuse. Bonfires need a city permit and 50 feet of clearance from structures and combustible material. Recreational fires need 25 feet and portable outdoor fireplaces 15 feet. Keep every fire at least 10 feet from property lines and public sidewalks. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. Use portable fireplaces as the manufacturer directs, burning only firewood, charcoal, propane or natural gas. An adult must attend until out with extinguishing equipment ready. Never light fires with liquids not made for that purpose.",
   },
   {
     id: "chambersburg-burning", county: "Franklin", publisher: "Chambersburg Borough",
@@ -148,7 +148,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "32395021", sections: ["47183351", "47183352"],
     digest: "de047a232b116dd6382634894499ed001718f0de439bb16a87938c53bfd6b026",
     label: "Leaf and garbage burning prohibited",
-    note: "Milford Code Chapter 115 prohibits burning leaves and garbage, and any fire on the paved parts of streets, alleys or public grounds. Fires on private property must be confined to a suitable noncombustible container, such as one covered with a screen of at most 2-inch mesh, at a safe distance from buildings and property lines. Temporary exceptions need prior application to the Zoning Committee. Barbecue grills and fireplaces used for cooking are exempt from the container and distance rules.",
+    note: "Milford Code Chapter 115 prohibits burning leaves and garbage, and any fire on the paved parts of streets, alleys or public grounds. Fires on private property must be confined to a suitable noncombustible container, such as one covered with a screen of at most 2-inch mesh, at a safe distance from buildings and property lines. Temporary exceptions need the Zoning Committee’s approval first. Barbecue grills and fireplaces used for cooking are exempt from the container and distance rules.",
   },
   {
     id: "bradford-city-burn-permit", county: "McKean", publisher: "City of Bradford",

@@ -25,7 +25,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Open burning requires a permit or must meet county limits",
     scopeNote: "Countywide outdoor fires under Health Department Article XXI § 2105.50",
-    note: "All wood burning is prohibited on Air Quality Action Days and during Mon Valley watches or warnings, except for commercial food preparation. Otherwise, open burning needs a permit unless it meets county limits. Burn only clean wood, propane, natural gas, commercial fire logs, paraffin logs or wood pellets, with charcoal only for cooking. Keep fires at most 3 feet wide, 3 feet long and 2 feet high, and at least 15 feet from the nearest neighbor’s dwelling or inhabited area, including property lines, roads and sidewalks. Municipal rules may be stricter.",
+    note: "All wood burning is prohibited on Air Quality Action Days and during Mon Valley watches or warnings, except for commercial food preparation. Otherwise, open burning needs a permit unless it meets county limits. Listed permits cover ceremonies, agriculture, diseased vegetation and firefighter training. Without one, burn only clean wood, propane, natural gas, commercial fire logs, paraffin logs or wood pellets, with charcoal only for cooking. Keep fires at most 3 feet wide, 3 feet long and 2 feet high, and at least 15 feet from the nearest neighbor’s dwelling or inhabited area, including property lines, roads and sidewalks. Municipal rules may be stricter.",
   },
   {
     id: "bedford-borough-burning", county: "Bedford", scope: "part", publisher: "Bedford Borough",
@@ -110,7 +110,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Permit required for covered burning",
     scopeNote: "City of Hermitage",
-    note: "A permit is required except for household trash fires of wood, paper, cloth and similar material in a container approved by the fire department. Burn Monday through Saturday, 6 a.m. to noon, or until 6 p.m. if at least 300 feet from any occupied building. No burning on Sundays or legal holidays. No leaves, grass, shrubbery or household garbage. Stay 15 feet from structures and property lines, clear a 5-foot square area around the container, attend with people and equipment ready and never light in hazardous wind. Special permits cover 6 a.m. to noon and need 10 days’ written notice. Cooking and camping bonfires may be at most 5 by 5 by 5 feet and last three hours.",
+    note: "A permit is required except for household fires of wood, paper, cloth and similar material in a container approved by the fire department. Burn Monday through Saturday, 6 a.m. to noon, or until 6 p.m. if at least 300 feet from any occupied building. No burning on Sundays or legal holidays. No leaves, grass, shrubbery or household garbage. Stay 15 feet from structures and property lines, clear a 5-foot square area around the container, attend with people and equipment ready and never light in hazardous wind. Special permits cover 6 a.m. to noon, allow no smoldering after 6 p.m. and need 10 days’ written notice. Cooking and camping bonfires may be at most 5 by 5 by 5 feet and last three hours.",
   },
   {
     id: "oil-city-burn-permit", county: "Venango", scope: "part", publisher: "Oil City Fire Department",
@@ -153,7 +153,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "fb1b4c66c746d2c82b56d7cb8eaea62ccb3ae186618b7215bb1f5fdfddc6549b" },
     label: "Open burning limited by township ordinance",
     scopeNote: "North Lebanon Township",
-    note: "Open burning is prohibited in R-1 and R-2 districts except cooking, ceremonial and recreational fires and limited state-approved burns. Elsewhere, fires generally need a township-approved noncombustible container with a 1/4-inch screen, at least 30 feet from buildings and combustible material and 10 feet from property lines. Burn only from 7 a.m. to sunset and never after 8 p.m., or 8 a.m. to 4:30 p.m. from October 1 to March 30. No fires on Sundays, Mondays or listed holidays. Recreational fires must burn only dry, aged wood, be at most 3 feet across and have an adult present, and outside R-1 and R-2 be at least 30 feet from buildings. Confirm their hours with the township. No leaf waste, and no yard waste, garbage or rubbish unless township rules allow it. Township and county bans can stop burning.",
+    note: "Open burning is prohibited in R-1 and R-2 districts except cooking, ceremonial and recreational fires and limited state-approved burns. Elsewhere, fires generally need a township-approved noncombustible container with a 1/4-inch screen, at least 30 feet from buildings and combustible material and 10 feet from property lines. Burn only from 7 a.m. to sunset and never after 8 p.m., or 8 a.m. to 4:30 p.m. from October 1 to March 30. No fires on Sundays, Mondays or listed holidays. Recreational fires must burn only dry, aged wood and be at most 3 feet across. Outside R-1 and R-2, keep them at least 30 feet from buildings with an adult present at all times. Confirm their hours with the township. No leaf waste, and no yard waste, garbage or rubbish unless township rules allow it. Township and county bans can stop burning.",
   },
   {
     id: "philadelphia-open-fires", county: "Philadelphia", scope: "county", publisher: "Philadelphia Air Management Services",
@@ -191,7 +191,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4591f7d41c0c7df34faea3bd116bad587f04374a6e86d19a6c6a00626fee9a18" },
     label: "Open burning generally prohibited and special events require a permit",
     scopeNote: "Port Royal Borough",
-    note: "Port Royal generally prohibits open burning. Cooking and recreational fires are allowed only on private residential property, 8 a.m. to midnight. Office paper and cardboard may be burned only in an approved appliance, Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon. State, county and local burn bans apply to all fires. Keep recreational appliances at least 10 feet from buildings and structures. Metal pits may be at most 3 feet across, and burn barrels are not allowed for recreational fires. Burn only commercial fire logs, charcoal or clean, dry, natural wood. An adult must stay with extinguishing equipment until the fire is out. Special events need a permit, requested at least 30 days ahead.",
+    note: "Port Royal generally prohibits open burning. Cooking and recreational fires are allowed only on private residential property, 8 a.m. to midnight. Office paper and cardboard may be burned only in an approved appliance, Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon. State, county and local burn bans apply to all fires. Recreational fires must be contained in an appliance such as a metal fire pit, at most 3 feet across, or masonry fireplace, at least 10 feet from buildings and structures. No burn barrels. Burn only commercial fire logs, charcoal or clean, dry, natural wood. An adult must stay with extinguishing equipment until the fire is out. Special events need a permit, requested at least 30 days ahead.",
   },
 ];
 
