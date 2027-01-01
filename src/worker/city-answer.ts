@@ -1,6 +1,6 @@
 // The answer for a city. County rows can be headed by any local order in the county, so a city needs its own decision:
 // its own rule or one that covers it, whichever is stricter. Anything else is labeled, never the answer.
-import { evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
+import { checkDeadline, DEFAULT_STALE_MS, evidenceDeadline, evidenceInEffect, nextEvidenceBoundary, reportDropped } from "../shared/evidence";
 import { DEPENDS_SENTENCE, placeStatus, statusSentence } from "../shared/render";
 import type { CityAnswer, CityReport, CountyReport, CountyStatus, PlaceStatus, ScopedOrder, SnapshotData, SourceHealth, StoredCountyStatus } from "../shared/types";
 import { clearsOnlyOutside, hasStandingRule, isLimited, isLinkedElsewhere, isLinkedTo, prohibits, reach, type Reach } from "./city-reach";
@@ -13,6 +13,8 @@ export type City = { id: string; name: string; counties: string[] };
 type Report = CountyReport | ScopedOrder;
 type Mention = CityReport["others"][number];
 
+/** Sources that can say, from their own calendar, which counties their rule should be running in. */
+const CALENDARS = new Map(SOURCES.flatMap((source) => "localRuleFips" in source && source.localRuleFips ? [[source.id, source.localRuleFips]] : []));
 const PART_SOURCES = new Set(SOURCES.filter((source) => source.scope === "part").map((source) => source.id));
 
 function reportsIn(row: StoredCountyStatus): Report[] {
@@ -62,9 +64,19 @@ function mention(kind: Mention["kind"], report: Report | CountyStatus, sentence:
     sourceCheckFailed: report.sourceCheckFailed, sourceFailedSince: report.sourceFailedSince, lastAttemptedAt: report.lastAttemptedAt };
 }
 
-/** Whether a source's last word still holds: its latest check passed, or its dated review covers today and its text hasn't changed. */
-const vouchedFor = ({ ok, ruleReview, ruleChanged }: SourceHealth, now: number) =>
-  ok || Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
+/**
+ * Whether a source's last word still holds: its latest check passed and checks are still running, or its dated review covers today
+ * and its text hasn't changed. Two days at least, so a source read only by day isn't doubted every night.
+ */
+const vouchedFor = ({ ok, checked, lastSuccessfulAt, staleMs = 0, ruleReview, ruleChanged }: SourceHealth, now: number) =>
+  (ok && now < checkDeadline(lastSuccessfulAt ?? checked, Math.max(staleMs, DEFAULT_STALE_MS))) ||
+  Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
+
+/** A review still covers this failing source, and its calendar says the rule is running, but it has left no report in any of these counties. */
+function missingReport({ id, ok }: SourceHealth, counties: string[], snapshot: SnapshotData, now: number): boolean {
+  if (ok || !CALENDARS.get(id)?.(new Date(now)).some((fips) => counties.includes(fips))) return false;
+  return !counties.some((fips) => snapshot.counties[fips] && reportsIn(snapshot.counties[fips]).some((report) => report.sourceId === id));
+}
 
 const isBan = (row: CountyStatus) => row.status === "ban" || row.scopedBan === true;
 
@@ -93,7 +105,10 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const sources = snapshot.sources.filter((s) => !isLinkedElsewhere(s.id, city.id) &&
     (!PART_SOURCES.has(s.id) || own.some((report) => report.sourceId === s.id)));
   const scoped = { ...snapshot, sources };
-  const ownLost = hasStandingRule(city.id) || snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && !vouchedFor(source, now));
+  const unread = (snapshot.endedRules ?? []).map((rule) => reach({ ...rule, state: row?.state ?? "", scope: "part" }, city));
+  const lost = (source: SourceHealth) => !vouchedFor(source, now) || missingReport(source, city.counties, snapshot, now);
+  const ownLost = hasStandingRule(city.id) || unread.includes("own") ||
+    snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && lost(source));
   const inEffect = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && evidenceInEffect(report, now);
   /** An active report that nobody has been able to check lately. One that reached its own end date is over, not stale. */
   const stale = (report: Report) => activeStatus(report.status) && !reportDropped(report, now) && now >= evidenceDeadline(report) &&

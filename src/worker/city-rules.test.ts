@@ -393,13 +393,109 @@ describe("an older city rule whose source fails", () => {
     expect(answer(treynor, merged([lost, county(treynor, "none", now)], now), now).status).toBe("none");
   });
 
-  test("lets the county answer when the source is healthy or its review holds, and never touches another city", () => {
+  test("lets the county answer when the source is healthy, and never touches another city", () => {
     // A seasonal rule out of season has no row either, and nothing is wrong with it.
     expect(beside(bluffs, { source, rows: [], checked: now.toISOString() }).status).toBe("none");
     const reviewed = { ...lost, ruleChanged: undefined, ruleReview: { reviewedAt: "2026-12-01T00:00:00Z", reviewBy: "2027-03-01T00:00:00Z" } };
-    expect(beside(bluffs, reviewed).status).toBe("none");
+    // A review can't stand in for a year-round rule that has left no report.
+    expect(beside(bluffs, reviewed).status).toBe("unknown");
     const other = cityOf(places.find(({ state, counties, geoid }) => state === "IA" && geoid !== bluffs.id && !counties.includes("19155") &&
       !JSON.stringify(links["ia-rule-area-air-code"]).includes(geoid)).geoid);
     expect(beside(other, lost).status).toBe("none");
+  });
+});
+
+describe("an older city rule that ends with nobody reading the publisher again", () => {
+  // Every link without "standing": one source, one scope, one city.
+  const older = Object.entries(links).flatMap(([id, scopes]) => Object.entries(scopes)
+    .flatMap(([scopeNote, link]) => link.standing ? [] : (Array.isArray(link) ? link : link.places)
+      .map((geoid) => ({ source: SOURCES.find((s) => s.id === id), scopeNote, geoid }))));
+  const DAY = 24 * HOUR;
+  const at = (days) => new Date(+now + days * DAY);
+  const shards = new Map([..."abcdefghijklmnopqrstuvwxyz"].flatMap((letter) => JSON.parse(readFileSync(`public/data/places/${letter}.json`, "utf8")))
+    .map(([name, state, , counties, , id]) => [id, { id, name, state, counties }]));
+  /** The row a daily rule leaves behind: it covers the day it was read and the next one. */
+  const rowFor = (source, scopeNote, city, read, status = "restricted") => city.counties.map((fips) => ({ fips, state: city.state,
+    county: COUNTY_BY_FIPS.get(fips).name, status, label: "Local burning rule", scope: "part", scopeNote, since: null, expires: null, sourceUpdated: null,
+    sourceName: source.sourceName, sourceUrl: source.sourceUrl, officialUrl: source.officialUrl,
+    validFrom: new Date(+read - 12 * HOUR).toISOString(), validUntil: new Date(+read + 36 * HOUR).toISOString() }));
+  const review = { reviewedAt: at(-60).toISOString(), reviewBy: at(30).toISOString() };
+  const inputs = {
+    "checks stopped after a good read": (source, rows) => ({ source, rows, checked: at(-2).toISOString(), lastGood: at(-2).toISOString() }),
+    "checks stopped for a month": (source, rows) => ({ source, rows, checked: at(-30).toISOString(), lastGood: at(-30).toISOString() }),
+    "the check fails while an old review is still on file": (source, rows) => ({ source, rows, checked: now.toISOString(),
+      lastGood: at(-40).toISOString(), failedSince: at(-40).toISOString(), error: "HTTP 406", ruleReview: review }),
+  };
+  const wrong = (list, input) => list.filter(({ source, scopeNote, geoid }) => {
+    const city = shards.get(geoid);
+    const snapshot = merged([input(source, rowFor(source, scopeNote, city, at(-2))), county(city, "none", now)], now);
+    return answer(city, snapshot, now).status !== "unknown";
+  }).map(({ source, geoid }) => `${source.id} ${shards.get(geoid).name}`);
+
+  for (const [name, input] of Object.entries(inputs)) {
+    test(`no linked city falls back to the county's all-clear: ${name}`, () => {
+      expect(older.length).toBeGreaterThan(500);
+      expect(wrong(older, input)).toEqual([]);
+    });
+  }
+  const bluffs = cityOf("1916860");
+  const source = SOURCES.find(({ id }) => id === "ia-rule-area-air-code");
+  const [scopeNote] = Object.entries(links[source.id]).find(([, link]) => link.includes(bluffs.id));
+  const ended = (extra = {}, status = "restricted") => ({ source, rows: rowFor(source, scopeNote, bluffs, at(-2), status),
+    checked: at(-2).toISOString(), lastGood: at(-2).toISOString(), ...extra });
+  const beside = (input, status = "none") => answer(bluffs, merged([input, county(bluffs, status, now)], now), now);
+
+  test("says so, and keeps a county ban or limit as the answer", () => {
+    expect(beside(ended())).toMatchObject({ status: "unknown", sentence: "We can't confirm Council Bluffs's rule right now." });
+    for (const status of ["ban", "restricted"]) {
+      const shown = beside(ended(), status);
+      expect(shown.status).toBe(status);
+      expect(shown.reports[0].others.map(({ sentence }) => sentence)).toContain("We can't confirm Council Bluffs's rule right now");
+    }
+  });
+
+  test("lets the county answer once the publisher is read again and the rule is over", () => {
+    const today = { checked: now.toISOString(), lastGood: now.toISOString() };
+    expect(beside(ended(today)).status).toBe("none");
+    expect(beside({ source, rows: [], ...today }).status).toBe("none");
+    // An all-clear that ran out is not a rule.
+    const yesterday = at(-1.9).toISOString();
+    const clear = ended({ checked: yesterday, lastGood: yesterday }, "none");
+    clear.rows.forEach((row) => { row.validUntil = at(-0.5).toISOString(); });
+    expect(beside(clear).status).toBe("none");
+  });
+
+  test("a season that opens while checks fail leaves the city Unsure, even with a review on file", () => {
+    const anderson = [...shards.values()].find(({ name, state }) => name === "Anderson" && state === "AK");
+    const brush = SOURCES.find(({ id }) => id === "ak-anderson-brush-season");
+    const on = (date) => {
+      const day = new Date(date);
+      const failing = { source: brush, rows: [], checked: day.toISOString(), lastGood: "2026-12-01T00:00:00Z", failedSince: "2026-12-02T00:00:00Z",
+        error: "HTTP 406", ruleReview: { reviewedAt: "2026-12-01T00:00:00Z", reviewBy: "2027-08-01T00:00:00Z" } };
+      return answer(anderson, merged([failing, county(anderson, "none", day)], day), day).status;
+    };
+    expect(brush.localRuleFips(new Date("2027-01-10T18:00:00Z"))).toEqual([]);
+    expect(on("2027-01-10T18:00:00Z")).toBe("none");
+    expect(brush.localRuleFips(new Date("2027-06-20T18:00:00Z"))).not.toEqual([]);
+    expect(on("2027-06-20T18:00:00Z")).toBe("unknown");
+  });
+
+  test("leaves the county's own answer and every neighbor alone", () => {
+    const snapshot = merged([ended(), county(bluffs, "none", now)], now);
+    expect(statusFor(snapshot, "19155", +now).status).toBe("none");
+    expect(answer({ id: "1979050", name: "Treynor", counties: ["19155"], state: "IA" }, snapshot, now).status).toBe("none");
+  });
+
+  test("sends no alert and moves no change date when a rule turns Unsure", () => {
+    const live = { source, rows: rowFor(source, scopeNote, bluffs, now), checked: now.toISOString(), lastGood: now.toISOString() };
+    const before = mergeSources(null, [live, county(bluffs, "none", now)], now).snapshot;
+    const later = at(2);
+    for (const extra of [{}, { error: "HTTP 503", failedSince: at(1).toISOString() }, { error: "rule changed", ruleChanged: true, failedSince: at(1).toISOString() }]) {
+      const { snapshot, transitions } = mergeSources(before, [{ ...live, ...extra }, county(bluffs, "none", later)], later);
+      expect(answer(bluffs, snapshot, later).status).toBe("unknown");
+      expect(answer(bluffs, snapshot, later).reports[0].statusChangedAt).toBeUndefined();
+      expect(transitions).toEqual([]);
+      expect(snapshot.changed).toEqual(before.changed);
+    }
   });
 });
