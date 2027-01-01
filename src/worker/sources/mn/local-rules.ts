@@ -243,7 +243,7 @@ const rules: readonly Rule[] = [
     id: "mower", areas: ["Mower"], scope: "part", stack: "CivicPlus / HTML",
     sourceName: "Mower County Environmental Services",
     sourceUrl: "https://www.co.mower.mn.us/202/Environmental-Services",
-    review: { kind: "html", digest: "18217e845613095a14bfb2be10da5eef50925d06590b82a327c3c639725dab50", selector: "#divEditor8676ff1a-fd55-47cc-8735-c367c771d795 .fr-view" },
+    review: { kind: "html", digest: "18217e845613095a14bfb2be10da5eef50925d06590b82a327c3c639725dab50", selector: ".fr-view", startsWith: "Select Permits and Services" },
     scopeNote: "Unincorporated Mower County permit area",
     label: "County open-burning permit required",
     note: "Apply through Mower County Environmental Services for a covered open burn outside incorporated areas. Austin and other municipalities handle permits separately.",
