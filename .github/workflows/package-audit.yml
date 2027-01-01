@@ -1,0 +1,23 @@
+# Fails when a package that production needs has a high or critical advisory.
+# It reads bun.lock only and installs no project packages, so a run takes under a minute.
+# GitHub's own alerts can miss indirect packages in bun.lock.
+name: Package audit
+
+on:
+  schedule:
+    - cron: "23 13 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Bun version comes from packageManager in package.json.
+      - run: npx --yes "$(node -p 'require("./package.json").packageManager')" run audit:prod

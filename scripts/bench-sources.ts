@@ -797,7 +797,7 @@ const iaCountyFixtures = [
       const at = new Date("2026-12-29T00:27:00Z");
       return { source, at, parse: () => parse(new Response(body), at) };
     }
-    const body = raw(`ia/fixtures/rule-${id}-2026-11-24.${kind}`);
+    const body = raw(id === "davenport" ? "ia/fixtures/rule-davenport-2026-12-31.html" : `ia/fixtures/rule-${id}-2026-11-24.${kind}`);
     return { source, at: iaCountyCaptured, parse: () => parse(new Response(body), iaCountyCaptured) };
   }),
 ];
@@ -911,7 +911,8 @@ const coCountyParsers: [string, () => unknown][] = [
   ["CO Huerfano notices", () => parseHuerfanoFire(JSON.parse(coHuerfanoJson), coCountyCaptured)],
   ["CO Jefferson Sheriff API", () => parseJeffersonFire(JSON.parse(coJeffersonJson), coCountyCaptured)],
   ...coHtmlFireStatus.map(({ source, parse }): [string, () => unknown] => {
-    const html = coCountyText(`${source.id.slice(3)}.html`);
+    const html = source.id === "co-gunnison-emergency-status"
+      ? gunzipSync(from(`${coCountyPath}gunnison-emergency.html.gz`)).toString("utf8") : coCountyText(`${source.id.slice(3)}.html`);
     return [source.id, () => parse(html, coCountyCaptured)];
   }),
   ...coLocalBurningRules.map(({ source, parse, fixture }): [string, () => unknown] => {
