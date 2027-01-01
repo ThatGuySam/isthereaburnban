@@ -15,7 +15,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "14272148", sections: ["16063094"],
     digest: "49261aa021add06c16cfe6de4f103da26775cd94d31a71d3c8045ec0351d5e55",
     label: "Open burning limited by borough ordinance",
-    note: "Towanda Code § 253-7 prohibits open burning of leaves, weeds and grass clippings, along with specified waste. The section regulates recreational fires and lists exceptions for certain other burns.",
+    note: "Towanda Code § 253-7 prohibits open burning of leaves, weeds, grass clippings, food waste, building materials, treated wood and recyclables. Each property may have one recreational fire at a time, at most 3 feet high, burning dry, clean wood in a noncombustible ring up to 3 feet across and at least 25 feet from combustible structures. No burn barrels. An adult must tend it until out, and burn bans apply. Other open burning is for health or safety hazards with no other practical fix and needs any required permits first.",
   },
   {
     id: "clarion-burning", county: "Clarion", publisher: "Clarion Borough",
@@ -43,7 +43,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "31386164", sections: ["31386148", "31386162"],
     digest: "000306bf989301dae8cac591f2da77c572e276b038ec9fd3def6861db0a5e2b2",
     label: "Outdoor burning limited by borough ordinance",
-    note: "Huntingdon Code § 7-302 generally prohibits outdoor burning. Recreational fires in approved containers and bonfires approved by the Mayor are exceptions.",
+    note: "Huntingdon Code § 7-302 prohibits outdoor burning with two exceptions. Recreational fires, which the code defines as fires used to cook food, are allowed only in approved containers. Those are listed appliances used as directed or outdoor fireplaces with a contained fire chamber and a flue or chimney. Bonfires for purposes such as fire company drills, pep rallies and public celebrations need an application and the Mayor’s approval.",
   },
   {
     id: "indiana-borough-burning", county: "Indiana", publisher: "Indiana Borough",
@@ -64,7 +64,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "13036035", sections: ["13036034", "13036035", "13036042", "13036043", "13036044", "13331644", "13331645", "13331649"],
     digest: "664015f44b1897370e9b6633c28d947539345e623d3948a871663674d374108b",
     label: "Outdoor burning limited by township ordinance",
-    note: "Loyalsock Township prohibits brush and yard debris burning. Keep recreational fires at least 20 feet from buildings, structures, trees and shrubs. Only owners meeting the water or sewer exception may burn paper not required to be recycled, weekdays from sunrise to sunset. Stay 300 feet from adjoining inhabited structures and check container and supervision rules. Cooking fires have separate safeguards.",
+    note: "Loyalsock Township prohibits outdoor burning, including brush and yard debris, outside listed exceptions. Keep recreational fires at least 20 feet from buildings, structures, trees and shrubs. Bonfires need township and fire company approval. No recreational fires on streets or public grounds without authorization. Only owners meeting the water or sewer exception may burn paper not required to be recycled, weekdays from sunrise to sunset, in a screened container with an adult attending. Stay 300 feet from adjoining inhabited structures. Cooking fires have separate safeguards.",
   },
   {
     id: "lewistown-burning", county: "Mifflin", publisher: "Lewistown Borough",
@@ -99,7 +99,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "30183329", sections: ["30183292", "30183302", "30183327"],
     digest: "2ea383666f846c0dafc5442d88e87e8029d44f854519fdd56831968e0a4890ca",
     label: "Burn permit required for covered vegetation and outdoor fireplaces",
-    note: "Tamaqua requires a one-time permit for covered vegetation burning. Burn vegetation only from dawn to dusk, at least 50 feet from neighbors’ buildings and any combustibles. An adult must stay until the fire is cold. Outdoor fireplaces need permits. Qualifying contained campfires are permit-exempt and have separate rules. A moratorium can suspend issued permits.",
+    note: "Open burning is prohibited unless borough code allows it, and is barred during fire chief, county or state bans. Burning leaves, brush or clean wood needs a one-time permit. Burn it only from dawn to dusk, on the property where it was generated, at least 50 feet from neighbors’ buildings and any combustibles. Campfires need no permit but must be in a fire ring or pit, at least 50 feet from combustibles. Bonfires need Fire Chief approval. Outdoor fireplaces need permits. Someone 18 or older must stay with extinguishing equipment until the fire is cold. A moratorium can suspend issued permits.",
   },
   {
     id: "selinsgrove-burning", county: "Snyder", publisher: "Selinsgrove Borough",
@@ -148,7 +148,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "32395021", sections: ["47183351", "47183352"],
     digest: "de047a232b116dd6382634894499ed001718f0de439bb16a87938c53bfd6b026",
     label: "Leaf and garbage burning prohibited",
-    note: "Milford Code Chapter 115 prohibits burning leaves and garbage. It restricts covered fires on public and private property, permits limited temporary exceptions and exempts qualifying food preparation.",
+    note: "Milford Code Chapter 115 prohibits burning leaves and garbage, and any fire on the paved parts of streets, alleys or public grounds. Fires on private property must be confined to a suitable noncombustible container, such as one covered with a screen of at most 2-inch mesh, at a safe distance from buildings and property lines. Temporary exceptions need prior application to the Zoning Committee. Barbecue grills and fireplaces used for cooking are exempt from the container and distance rules.",
   },
   {
     id: "bradford-city-burn-permit", county: "McKean", publisher: "City of Bradford",

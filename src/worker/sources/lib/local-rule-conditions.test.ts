@@ -92,9 +92,9 @@ const conditions = {
   "tn-clarksville-rule": ["one leaf pile", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14"],
   "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "burn barrels", "campground"],
   "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet"],
-  "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold"],
-  "pa-port-royal-burning": ["8 a.m. through midnight", "subject to burn bans", "10 feet", "30 days"],
-  "pa-loyalsock-burning": ["20 feet", "paper not required to be recycled", "weekdays from sunrise to sunset"],
+  "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold", "barred during fire chief, county or state bans", "Bonfires need Fire Chief approval", "where it was generated"],
+  "pa-port-royal-burning": ["8 a.m. to midnight", "burn bans apply to all fires", "10 feet", "30 days", "burn barrels are not allowed", "Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon", "extinguishing equipment"],
+  "pa-loyalsock-burning": ["20 feet", "paper not required to be recycled", "weekdays from sunrise to sunset", "Bonfires need township and fire company approval", "in a screened container with an adult attending"],
   "or-roseburg-open-burning": ["at most two weeks", "before dark", "unless the permit expressly allows longer"],
   "ny-north-hempstead-open-fires": ["25 feet", "10 feet", "metal container", "adult"],
   "ny-geneseo-burning": ["6 a.m. to 11 p.m.", "gas, charcoal or burnable wood", "responsible adult"],
@@ -246,7 +246,7 @@ const conditions = {
   "or-bend-open-burning": ["always closed", "Do not burn yard debris at any time"],
   "or-columbia-river-fire-permits": ["will not issue permits", "businesses, churches", "building contractors", "multi-dwelling sites", "daily decision"],
   "or-hines-burn-permit": ["before burning", "8 a.m.–5 p.m.", "wind and inversion", "No grass clippings, leaves", "Never leave the fire unattended", "a rake and a shovel"],
-  "pa-bedford-borough-burning": ["ban overrides", "15 feet", "50 feet", "No street burning"],
+  "pa-bedford-borough-burning": ["Do not burn during a borough burn ban", "15 feet", "50 feet", "No street burning", "No garbage, plastics"],
   "pa-clarion-burning": ["1/2 inch", "noncombustible screen", "Borough Council", "small dried branches"],
   "pa-duncannon-burning": ["all fires during drought", "government burn ban", "sunset-to-sunrise", "Notify borough police", "two families"],
   "pa-east-stroudsburg-burning": ["charcoal or wood", "masonry grill", "Ceremonial bonfires", "advance approval", "Acme Hose"],
@@ -275,6 +275,10 @@ const conditions = {
   "pa-sunbury-burning": ["openings screened", "10 feet", "porch, deck or balcony", "out by 11 p.m. Stay", "landlord’s approval", "prohibit all burning in dry conditions", "branches under 3 inches thick"],
   "pa-warren-city-burning": ["Open burning is prohibited", "25 feet", "fireplaces 15 feet", "50 feet of clearance", "10 feet from property lines", "city permit", "adult must attend"],
   "pa-west-kittanning-burning": ["Only recreational fires are allowed: 6 p.m. to midnight Monday through Thursday", "noon to midnight Sunday", "48 inches", "at least 15 feet", "over 18", "No burn barrels", "24 inches above the ground"],
+  "pa-philadelphia-open-fires": ["any other combustible material", "Outdoor home cooking is exempt", "order from the Health Commissioner"],
+  "pa-huntingdon-burning": ["defines as fires used to cook food", "only in approved containers", "flue or chimney", "Mayor’s approval"],
+  "pa-towanda-burning": ["one recreational fire at a time", "at least 25 feet from combustible structures", "No burn barrels", "burn bans apply", "no other practical fix"],
+  "pa-milford-borough-burning": ["any fire on the paved parts of streets, alleys or public grounds", "noncombustible container", "2-inch mesh", "safe distance from buildings and property lines"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

@@ -37,7 +37,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor vegetation burning limited to designated days",
     scopeNote: "Bedford Borough",
-    note: "A borough burn ban overrides the schedule. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance.",
+    note: "Do not burn during a borough burn ban. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance. No garbage, plastics, other inorganic material or animal waste.",
   },
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
@@ -163,7 +163,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "9643a2c8d34d206249faa819f9c9495a45f7340b4b75cf5a340c4cbf704cb59b" },
     label: "City Air Management Code restricts open fires",
     scopeNote: "City and County of Philadelphia, open fires covered by § 3-202",
-    note: "Philadelphia's Air Management Code § 3-202 prohibits open fires used to burn leaves, grass, waste, other specified combustible material or salvage. It exempts outdoor home cooking and provides for limited emergency exceptions.",
+    note: "Philadelphia prohibits burning leaves, grass, trees, waste or any other combustible material in an open fire, and open burning for salvage. Outdoor home cooking is exempt. An emergency exception requires Fire Commissioner certification and an order from the Health Commissioner.",
   },
   {
     id: "honesdale-burning", county: "Wayne", scope: "part", publisher: "Honesdale Borough",
@@ -191,7 +191,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4591f7d41c0c7df34faea3bd116bad587f04374a6e86d19a6c6a00626fee9a18" },
     label: "Open burning generally prohibited and special events require a permit",
     scopeNote: "Port Royal Borough",
-    note: "Port Royal generally prohibits open burning. The private residential cooking and recreation exceptions are limited to 8 a.m. through midnight and subject to burn bans. An adult must stay until the fire is out. Keep recreational appliances at least 10 feet from buildings and structures. Metal pits may be at most 3 feet across. The borough must receive special-event applications and fees at least 30 days ahead.",
+    note: "Port Royal generally prohibits open burning. Cooking and recreational fires are allowed only on private residential property, 8 a.m. to midnight. Office paper and cardboard may be burned only in an approved appliance, Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon. State, county and local burn bans apply to all fires. Keep recreational appliances at least 10 feet from buildings and structures. Metal pits may be at most 3 feet across, and burn barrels are not allowed for recreational fires. Burn only commercial fire logs, charcoal or clean, dry, natural wood. An adult must stay with extinguishing equipment until the fire is out. Special events need a permit, requested at least 30 days ahead.",
   },
 ];
 
