@@ -44,7 +44,7 @@ const rules: LocalRule[] = [
     sourceUrl: "https://ecode360.com/49391708", officialUrl: "https://ecode360.com/49391708#49391664",
     scopeNote: "Open burning regulated by Anchorage Municipal Code §15.30.080",
     label: "Anchorage prohibits most open burning of yard and construction debris",
-    note: "Anchorage prohibits open burning except for specified uses. Exceptions include recreational, ceremonial and cooking fires and specially approved operations. The city can suspend or prohibit open burning at any time for air quality or fire safety. Anchorage Fire publishes separate daily conditions for recreational fires, so check them first.",
+    note: "Anchorage prohibits open burning except for specified uses. Recreational, ceremonial and cooking fires are allowed. Brush and construction debris may be burned only in an approved commercial air curtain system or under a special permit. The city can suspend or prohibit open burning at any time for air quality or fire safety. Check with Anchorage Fire for current conditions before any fire.",
     review: code(["49391664"], "611a2bcf10db3fd875579cc57a3a7c6ef063124db39104c8c9082ab1b09a9def"),
   },
   {
@@ -90,7 +90,7 @@ const rules: LocalRule[] = [
     id: "dillingham-open-burning", fips: "02070", stack: "eCode360", sourceName: "City of Dillingham",
     sourceUrl: "https://ecode360.com/47493138", officialUrl: "https://ecode360.com/47493138#47493143",
     scopeNote: "City of Dillingham", label: "Dillingham requires a permit for covered open burning",
-    note: "Get a city burn permit from the police department before any open outdoor fire. Have a way to control the fire ready and keep it clear of trees, buildings and dry grass. Never leave it unattended. Stay at least 30 feet from property lines unless you control both sides or the neighboring owner agrees. No fires on city streets, alleys or other city property. The fire chief can stop a burn. Ask first about barbecues, smokehouses and burn barrels.",
+    note: "Get a city burn permit from the police department before any open outdoor fire. Have a way to control the fire ready and keep it clear of trees, buildings and dry grass. Never leave it unattended. Stay at least 30 feet from property lines unless you control both sides or the neighboring owner agrees. No fires on city streets, alleys or other city property. The fire chief can stop a burn. Burning anything but wood, brush, grass or paper may also need a state permit. Ask first about barbecues, smokehouses and burn barrels.",
     review: code(["47493143"], "ab8c22a5aba98c911e38f0ca03533e927063f62113dc7231194b2d23ba7c49bb"),
   },
   {
@@ -162,7 +162,7 @@ const rules: LocalRule[] = [
     id: "houston-open-burning", fips: "02170", stack: "eCode360", sourceName: "City of Houston",
     sourceUrl: "https://ecode360.com/49190287", scopeNote: "City of Houston, Alaska",
     label: "Houston limits open burn piles and requires a burn-barrel permit",
-    note: "Residential burning, including yard waste, is restricted June 1–July 30 unless the state permits it; the fire chief may change the dates. All year: no burning in wind or gusts over 10 mph without state Forestry and Houston Fire approval, or within 25 feet of a structure or forested land. Burn one pile at a time, no wider than 5 feet without approval. Attend the fire with extinguishing equipment on site. Burn barrels need a state Class A permit. Contact Houston Fire before lighting.",
+    note: "Never burn within 25 feet of a structure or forested land, or in wind or gusts over 10 mph unless state Forestry and Houston Fire approve. Burn one pile at a time, no wider than 5 feet without approval, and attend it with extinguishing equipment on site. Residential burning, including yard waste, is restricted June 1–July 30 unless the state permits it; the fire chief may change the dates. Home fire pits then need 25 feet of noncombustible space, a charged water line and constant attendance. Burn barrels need a state Class A permit.",
     review: code(["49190302", "49190303", "49190315", "49190332"], "e165e978c08e74093f4af77538b7122038bb020d262a5dddc2e92a2283935bd6"),
   },
   {
@@ -176,7 +176,7 @@ const rules: LocalRule[] = [
     id: "petersburg-burn-permit", fips: "02195", stack: "CivicPlus / Drupal 7", sourceName: "Petersburg Fire Department",
     sourceUrl: "https://www.petersburgak.gov/publicsaf/webform/burn-permit-required-open-burning",
     scopeNote: "Petersburg Borough Service Area One", label: "Petersburg Service Area One requires an open-burning permit",
-    note: "Get a permit from the Petersburg Fire Department before any open burning on your property in Service Area One, and follow its terms. For questions call 907-772-3355, 7 a.m.–5 p.m. Check for exceptions, prohibited districts and current restrictions before burning.",
+    note: "You need a permit before any open burning on your property in Service Area One, and must follow its terms. Call the Petersburg Fire Department at 907-772-3355, 7 a.m.–5 p.m., about permits. Check for exceptions, prohibited districts and current restrictions before burning.",
     review: html('[property="content:encoded"] p', "A permit is required to be issued to any person wishing to engage in open burning on their property within Service Area One", "3af49c01c795bb6105e27ed0f9f3049bae5db08db54fb7d0e9c044b9c9c57ec8"),
   },
   {

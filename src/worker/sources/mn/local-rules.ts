@@ -61,7 +61,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "8144752aeb531883ec4e5075a7e1c53f2ef4a5b04a4d1a110a1187e353bab778" },
     scopeNote: "Covered open burning in Brown County",
     label: "Daily dispatch notice required for open burning",
-    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Notify law enforcement dispatch each day before burning, including carryovers. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from neighboring occupied buildings, public roads, airports and landing strips. Stay until the fire is completely out, and never let it smolder without flame. Cities may restrict burning further.",
+    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Notify law enforcement dispatch each day before burning, including carryovers. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. Stay until the fire is completely out; never let it smolder. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "carver-chaska", areas: ["Carver"], scope: "part", stack: "CivicPlus / HTML",
@@ -200,7 +200,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "ffc605d63900821bbe3ae553d60fca0ef03d9acac6f6cdebb220d2cfa0aa8f2f" },
     scopeNote: "Burns under Leech Lake Reservation jurisdiction within the county",
     label: "Leech Lake open-burning permit and hours",
-    note: "Get a burning permit before any fire except a small cooking or warming fire or a ceremonial fire. Burn only 6 p.m.–8 a.m. unless the permit says otherwise. No burning during a fire ban, in winds over 10 mph, or when sparks or embers could spread; only ceremonial fires have a wind exception. Stay at least 50 feet from property lines, roads and buildings, with piles at most 5 feet wide and high. An adult must stay until the fire is cold. Bans can include campfires: call 218-335-7400.",
+    note: "Get a burning permit before any fire except a small cooking or warming fire or a ceremonial fire. Burn only 6 p.m.–8 a.m. unless the permit says otherwise. No burning during a fire ban (call 218-335-7400), in winds over 10 mph, or when embers could spread; only ceremonial fires have a wind exception. Keep fires at least 50 feet from property lines, roads and buildings, and piles within 5 feet wide and high. Never burn garbage, cardboard, plastic or treated wood. An adult must stay until the fire is cold. Burn barrels need inspection and their own permit.",
   },
   {
     id: "lyon-minneota", areas: ["Lyon"], scope: "part", stack: "Municipal code PDF",
@@ -209,7 +209,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "34eb7a2809bf8d62a4622617237120f86b034771c071d676c693debddf1a6d89" },
     scopeNote: "City of Minneota",
     label: "Open-burning permit and leaf-burning prohibition",
-    note: "Get a city permit before any open burning; permits are issued only for limited purposes. Never burn leaves, grass clippings or garbage. An adult-tended recreational fire of clean, dry wood, at most 3 feet across and 3 feet high and 25 feet from any structure, needs no permit. No open or recreational fires during a city or DNR burning ban or MPCA air quality alert.",
+    note: "Get a city permit before any open burning; permits are issued only for limited purposes. Never burn leaves, grass clippings or garbage. One adult-tended recreational fire per property needs no permit if it burns clean, dry wood in a noncombustible ring (not a burn barrel), at most 3 feet across and 3 feet high, 25 feet from any structure. No open or recreational fires during a city or DNR burning ban or MPCA air quality alert.",
   },
   {
     id: "mcleod", areas: ["McLeod"], scope: "county", stack: "Revize / HTML",
@@ -228,7 +228,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "a372a7ff244544a30889c5120a69061f4c40fe3196c578d5fc8edb24d00b2bb9" },
     scopeNote: "City of Milaca",
     label: "Milaca limits open burning to listed exceptions",
-    note: "Check Milaca’s burn boundary map first. Inside it, open burning is prohibited except recreational, ceremonial, cooking and social fires of wood, coal or charcoal. Use a fire pit or ring, never a burn barrel, with someone 18 or older attending. Limit fires to 2 feet across and 2 feet high, at least 10 feet from structures, trees and other combustibles and 20 feet from property lines. Outside the boundary, get a permit and notify the Fire Chief first; no burning during a DNR or city ban.",
+    note: "Check Milaca’s burn boundary map first. Inside it, only recreational, ceremonial, cooking and social fires of wood, coal or charcoal are allowed. Use a fire pit or ring, never a burn barrel, with someone 18 or older attending. Limit fires to 2 feet across and high, 10 feet from structures, trees and combustibles and 20 feet from property lines. Outside it, permits are issued only for listed purposes: notify the Fire Chief first, burn only with wind blowing away from nearby homes, and never during a DNR or city ban.",
   },
   {
     id: "morrison-little-falls", areas: ["Morrison"], scope: "part", stack: "CivicPlus / HTML",
@@ -284,7 +284,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "e4c61654e367951b932d1ac4245ab42c7bc973fc3ebe52bf4aea414b589593aa" },
     scopeNote: "City of Thief River Falls",
     label: "Leaf burning limited to October 1–November 15",
-    note: "Burn leaves only October 1–November 15, starting no earlier than 8 a.m. and fully out by 8 p.m. Burning rubbish, trash or other material is prohibited. Call the Fire Department at 218-681-3943 before starting. Keep at least 5 feet from property lines and attend until out. No private burning on streets, sidewalks, public property or riverbanks. Air pollution alerts and city closures stop burning. Confirm any City Council extension before relying on it. Recreational fires have separate limits.",
+    note: "Burn leaves only October 1–November 15, starting no earlier than 8 a.m. and fully out by 8 p.m., 5 feet from property lines and attended until out. Never on streets, sidewalks, public property or riverbanks. Burning rubbish, trash or other material is prohibited. Call the Fire Department at 218-681-3943 first. Air pollution alerts and city closures stop leaf burning. Confirm any City Council extension. Recreational fires: clean wood only, at most 3 feet across and 2 feet high, 25 feet from structures, decks and fences.",
   },
   {
     id: "pipestone-city", areas: ["Pipestone"], scope: "part", stack: "Revize / ordinance PDF",
@@ -303,7 +303,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "c5f15101462be954e6d43e92fb5d7c37e6d1b9aafebdd78d47ab79d8d540a56a" },
     scopeNote: "Covered open burning in Pope County",
     label: "Pope County open-burning hours and notice",
-    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Start after 5 p.m. unless the designated fire official approves an earlier start, and be out by 8 a.m. the next day. Notify law enforcement dispatch each day before burning, including carryovers. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from neighboring occupied buildings, public roads, airports and landing strips. Stay until the fire is completely out. Cities may restrict burning further.",
+    note: "No open or recreational fires during a county burning ban or MPCA air quality alert. Notify law enforcement dispatch each day before burning, including carryovers. Start after 5 p.m. unless the fire official approves an earlier start, and be out by 8 a.m. the next day. Burn only wood and vegetation. Within 50 feet of another person’s home, get the occupant’s written permission. Wind must blow away from occupied neighboring buildings, public roads, airports and landing strips. Stay until the fire is completely out; never let it smolder. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles. Cities may restrict further.",
   },
   {
     id: "ramsey-gem-lake", areas: ["Ramsey"], scope: "part", stack: "WordPress / ordinance PDF",
@@ -322,7 +322,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "4350129bc21588920e2b42ed9b12928a5a31a0d8b329fa7465f7d3f66b81abb5" },
     scopeNote: "Red Lake County outside city limits",
     label: "Red Lake County open-burning hours and notice",
-    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission.",
+    note: "No open or recreational fires during county burning bans or MPCA air quality alerts. For general-permit wood and vegetation fires, notify the sheriff daily before burning, including carryovers. Start after 3 p.m. and extinguish by 7 a.m. Winds must be 10 mph or less and away from occupied neighboring buildings, public roads, airports and landing strips. Within 50 feet of another home, get the occupant’s written permission. Stay until the fire is completely out. Keep campfires within 3 feet across and high, in a noncombustible ring 25 feet from structures and combustibles.",
   },
   {
     id: "redwood-falls", areas: ["Redwood"], scope: "part", stack: "WordPress / HTML",
@@ -437,7 +437,7 @@ const rules: readonly Rule[] = [
     review: { kind: "pdf", digest: "5e217f4d31f99cbcda335edbb435af1cf542bb8bdefff34c4ff0872f4dd5763b" },
     scopeNote: "Burns covered by the White Earth Conservation Code within the reservation",
     label: "White Earth burn permit and advance notice",
-    note: "Get written permission from White Earth Natural Resources for most open fires. Burn only 6 p.m.–8 a.m., with wind blowing away from nearby homes, and give local authorities and Natural Resources the time and place in advance. No burning during a Natural Resources ban or declared air pollution alerts. Keep at least 50 feet from structures, 200 feet from a neighbor’s occupied structure. Notify any airport within 500 feet. Carry the permit and stay until the fire is out. Ask about snow-cover, campfire and ceremonial exceptions.",
+    note: "Most open fires need written permission from White Earth Natural Resources. Burn only 6 p.m.–8 a.m., with wind blowing away from nearby homes, and give local authorities and Natural Resources the time and place in advance. No burning during a Natural Resources ban or declared air pollution alerts. Keep at least 50 feet from structures and 200 feet from a neighbor’s occupied one; notify any airport within 500 feet. No garbage, plastic or treated wood. On land you do not control, get the owner’s written permission. Carry the permit and stay until the fire is out. Ask about snow, campfire and ceremonial exceptions.",
   },
   {
     id: "wilkin", areas: ["Wilkin"], scope: "county", stack: "Catalis GovOffice / HTML",
