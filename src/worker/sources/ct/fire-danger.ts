@@ -112,8 +112,8 @@ export const ctDeepFireDanger: ActiveSource = {
   async fetch({ now, kv }) {
     const today = localClock(now, ZONE).date;
     let pageRead = false;
-    const read = async (headers: HeadersInit) => {
-      const html = await getText(META.sourceUrl, { headers, maxBytes: 64_000, attempts: 1 });
+    const read = async () => {
+      const html = await getText(META.sourceUrl, { headers: { accept: "text/html" }, maxBytes: 64_000, attempts: 1 });
       const blocked = (reason: string) => new BlockedError(META.sourceUrl, 200, `Connecticut DEEP: ${reason}`);
       if (/the requested URL was rejected/i.test(html)) throw blocked("origin rejected the report request");
       // The gateway also adds its script to real reports. Only a page without the report is a challenge.
@@ -137,19 +137,13 @@ export const ctDeepFireDanger: ActiveSource = {
       return rows;
     };
     try {
-      return { rows: await read({ accept: "text/html" }) };
-    } catch (first) {
-      try {
-        return { rows: await read({ accept: "text/html, application/xhtml+xml;q=0.9", referer: META.officialUrl, "cache-control": "no-cache" }) };
-      } catch (second) {
-        // DEEP's email list is the second official route. Only a verified report that covers today counts.
-        // If the web page was read and did not hold up, an earlier day's email can't stand in for it.
-        const mailed = kv ? await listservRows(kv, now) : null;
-        if (mailed && (!pageRead || mailed.receivedDate === today)) return { rows: mailed.rows, routes: [{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }] };
-        const detail = `report unavailable after same-day retry (${String(first)}; ${String(second)})`;
-        if (first instanceof BlockedError && second instanceof BlockedError) throw new BlockedError(META.sourceUrl, 200, `Connecticut DEEP ${detail}`);
-        throw new Error(`Connecticut DEEP ${detail}`);
-      }
+      return { rows: await read() };
+    } catch (error) {
+      // DEEP's email list is the second official route. Only a verified report that covers today counts.
+      // If the web page was read and did not hold up, an earlier day's email can't stand in for it.
+      const mailed = kv ? await listservRows(kv, now) : null;
+      if (mailed && (!pageRead || mailed.receivedDate === today)) return { rows: mailed.rows, routes: [{ id: "depdata", status: "unavailable" }, { id: "listserv", status: "ok" }] };
+      throw error;
     }
   },
 };

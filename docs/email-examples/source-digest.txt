@@ -12,6 +12,12 @@ Dropped from public reporting: 2
 
 ak-haines-fire-service-permit, va-hampton-local-rules
 
+Blocked, not being checked: 2
+
+ga-douglas-city-local-rule: no backup, leaves the site 2027-01-02
+
+nh-usfs-town-hall-road: reviewed backup until 2027-02-22
+
 Open your private dashboard bookmark and check the Source pipeline section.
 
 View public coverage data

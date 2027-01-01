@@ -25,7 +25,8 @@ const jefferson = JSON.parse(text("jefferson-api.json"));
 const huerfano = JSON.parse(text("huerfano-notices.json"));
 
 const statusFixtures = coHtmlFireStatus.map(({ source, parse }) => {
-  const html = text(`${source.id.slice(3)}.html`);
+  const html = source.id === "co-gunnison-emergency-status"
+    ? gunzipSync(fixture("gunnison-emergency.html.gz")).toString("utf8") : text(`${source.id.slice(3)}.html`);
   return { source, parse: () => parse(html, nov25) };
 });
 const calendarFixtures = coLocalBurningRules.map(({ source, parse, fixture: name }) => {
@@ -85,6 +86,34 @@ test("Elbert declines a future order and Grand respects the published effective 
   const [row] = await grand.parse(text("grand-current.html"), day);
   expect(row.validFrom).toBe("2026-09-09T06:01:00.000Z");
   expect(mergeSources(null, [fresher(grand.source, [row], day)], day).snapshot.counties[row.fips].status).toBe("unknown");
+});
+
+test("Gunnison's emergency site adds a stage, never an all-clear, and fails on wording it can't place", async () => {
+  const { source, parse } = coHtmlFireStatus.find(({ source }) => source.id === "co-gunnison-emergency-status");
+  const html = gunzipSync(fixture("gunnison-emergency.html.gz")).toString("utf8");
+  const line = "Gunnison County is not currently under Fire Restrictions as of 12:01 a.m. Friday, September 18, 2026.";
+  expect(html.split(line)).toHaveLength(2);
+  const read = (status) => parse(html.replace(line, status), nov25);
+  // "Not currently under" leaves the county unknown.
+  const rows = await parse(html, nov25);
+  expect(rows).toEqual([]);
+  expect(mergeSources(null, [fresher(source, rows)], nov25).snapshot.counties["08051"]).toBeUndefined();
+  for (const [status, stage, color] of [
+    ["Gunnison County is currently in STAGE 1 FIRE RESTRICTIONS.", "1", "restricted"],
+    ["Gunnison County is currently under Stage 2 Fire Restrictions as of 12:01 a.m. Friday, November 20, 2026.", "2", "ban"],
+  ]) {
+    expect(await read(status)).toEqual([expect.objectContaining({
+      fips: "08051", status: color, label: `Stage ${stage} fire restrictions`, scopeNote: "Unincorporated Gunnison County",
+    })]);
+  }
+  for (const status of [
+    "Gunnison County will move to STAGE 1 FIRE RESTRICTIONS beginning Friday, November 27.",
+    "Gunnison County is currently under Fire Restrictions.",
+    "Gunnison County is currently in Stage 3 Fire Restrictions.",
+    "RED FLAG WARNING in effect today.",
+    `${line} Stage 1 begins Friday.`,
+  ]) await expect(read(status)).rejects.toThrow("Unrecognized status");
+  await expect(read(line.replace("September 18", "December 18"))).rejects.toThrow("not current");
 });
 
 test("Cheyenne needs the currently indexed order and its reviewed PDF version", async () => {

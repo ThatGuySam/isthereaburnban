@@ -421,6 +421,29 @@ describe("a pass with injected coverage, git and mq2 effects", () => {
     expect(run.digests).toEqual([[`${id}: accepted aaaaaaaaaaaa`, "Run `ops/tiki/repair deploy`"]]);
   });
 
+  test("a source on the blocked list is reported once and never repaired, and its handoff resumes later", async () => {
+    const run = harness(cedar({ mode: "positive-only", sourceUrl: "https://county.example/current",
+      failure: "blocked", error: "https://county.example/current -> blocked (HTTP 403): Forbidden" }));
+    await run.run();
+    expect(run.calls).toContain("build");
+    const before = run.item();
+    run.calls.length = 0;
+    run.digests.length = 0;
+    run.delay(30 * 24);
+    const sourceUrl = "https://www.fs.usda.gov/r05/example/alerts";
+    run.set({ mode: "positive-only", sourceUrl, failure: "blocked", lastAttemptedAt: iso(NOW + 700 * HOUR),
+      error: `${sourceUrl} -> blocked (HTTP 403): check not made. This site has refused our checks since 2026-12-22` });
+    await run.run();
+    expect(run.calls).not.toContain("triage");
+    expect(run.calls).not.toContain("build");
+    expect(run.digests).toEqual([[`${id}: blocked, not retried`]]);
+    expect(run.item()).toEqual(before!);
+    // Any other failure on the same site is still repaired.
+    run.set({ mode: "positive-only", sourceUrl, failure: "rule-changed", error: "Reviewed rule changed", lastAttemptedAt: iso(NOW + 700 * HOUR) });
+    await run.run();
+    expect(run.calls).toContain("triage");
+  });
+
   test("deploy errors reach the digest even when the deploy spent the pass budget", async () => {
     const run = harness();
     run.result({ kind: "accepted", commit: "a".repeat(40) });

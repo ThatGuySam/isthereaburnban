@@ -2383,3 +2383,42 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Page checks put back.** Blacksburg, Wintergreen, Miner County and Salt Lake City use main's narrower page check again. The wider ones failed on the live page, or couldn't be tried there (Salt Lake City).
 - **Notes.** 19 notes were corrected against the saved pages. McCone County's instruction E is garbled by a missing font. Undoing the shift gives "No burning will be allowed on Red Flag days".
 - **Known gap.** Eugene and Florence always prohibit yard-debris burning, so an unreadable opening elsewhere in Lane County is withheld without failing the source.
+
+## 2026-12-31 Sites that refuse us are no longer checked
+
+- **The rule.** Sam approved it on December 31. When a site blocks our checks, use another official source if there is one. Otherwise stop asking, keep the last dated review until it expires, then say "Unsure". The sources stay on the list in case the publisher tells us how it wants to be read. [How it works](fetchers.md#sites-that-refuse-us) · [The hosts](../src/worker/sources/lib/blocked-hosts.ts)
+- **22 hosts, 30 sources.** Each host had refused every check of every source we have there for at least three days on December 31. The New Mexico code site also answers 403, but with a server error page, so it is still checked.
+- **Being watched, still checked daily.** Four hosts began refusing us on December 30 or 31, too recently to call a standing block: `www.iowadnr.gov`, `www.davenportiowa.com`, `www.cityofelynv.gov` and `fabiustownship.org`. Their sources serve dated reviews into late February.
+- **New Hampshire Town Hall Road (`nh-usfs-town-hall-road`).** It now has a dated backup from the complete order captured November 24. It ends February 22.
+- **Nevada Spring Mountains (`nv-usfs-spring-mountains`).** It now has a dated backup from the order table captured November 24 and the signed-order notes in the [Nevada fixture README](../src/worker/sources/nv/fixtures/README.md). Neither quotes the order's exceptions, so the backup sends readers to the order for them. It ends February 22.
+- **Jesup (`ga-jesup-local-rule`).** The city's complete five-page ordinance was captured November 24 and still matches the reviewed digest, so it now has a dated backup until February 22.
+- **Douglas (`ga-douglas-city-local-rule`).** No backup. The November 24 capture is a two-sentence permit FAQ. It doesn't hold the exceptions our note describes.
+- **Connecticut (`ct-deep-fire-danger`).** The second request with different headers is gone. DEEP's email list still works as the other official route.
+
+## 2026-12-31 Publisher pages that changed
+
+- **Estes Valley (`co-estes-valley-fire`).** The page no longer states the stage in text. It links a signed Stage 1 order that starts January 1, 2027 at 8 a.m. Mountain time. The reader pins that link and file, shows the September order until then, and fails for review on any other order, file or page edition. The new order allows pile burning with a county permit, which the September order barred. Later that day the district replaced the file at the same link with a letterhead scan of the same order, so the check stopped until the new copy was compared and pinned on January 1. [Fixture notes](../src/worker/sources/co/fixtures/README.md)
+- **Benton County, WA (`wa-benton-daily-burn-decision`).** On a burn day the page lists its rules inside the paragraph wrapper, which the reader rejected. It now reads list items as separate lines. The December 31 page posts a burn day for both kinds of burning, so it adds no restriction. The standing urban ban still applies.
+- **Umatilla County, OR (`or-umatilla-burn-day`).** The county dropped its "Updated on" line. The reader now accepts a closure without it when the page names today's date alone with the matching weekday. A burn day still needs the update line.
+- **Burnsville, MN (`mn-dakota-burnsville-local-rule`).** The city rebuilt the page section and its ID changed. The wording is identical, with the same digest as the November 24 capture. The reader now finds the section by its opening heading. The review date is unchanged.
+
+## 2026-12-31 Other official sources for sites that refuse us
+
+- **Davenport, IA (`ia-rule-davenport`).** It now reads [Municipal Code 15.32.030](https://ecode360.com/36625355#36625355) on eCode360. The rule is the same: burning wood is prohibited unless the fire chief declares a burn day. The code gives no burn-day phone number, so the note no longer does. The fire department page has refused us since December 30. Its address stays in a code comment.
+- **Midland County, MI (`mi-midland-debris-burning`).** The county page stays the main source. [Michigan rule R 336.1310](https://ars.apps.lara.state.mi.us/AdminCode/DownloadAdminCodeFile?FileName=R%20336.1301%20to%20R%20336.1374.pdf) is now a verified copy. It names trees, logs, brush and stumps. The note says so, and says the county's page, last read November 26, also covers leaves and yard waste. With the copy matching, the review runs to May 25 instead of February 24.
+- **Gunnison County, CO (`co-gunnison-emergency-status`).** New source: the [status line](https://emergency.gunnisoncounty.org/firerestrictions/) on the county emergency office's own site. It adds a stage and never an all-clear. Any other wording fails for review. `co-gunnison-current` stays registered.
+- **Iowa air rules.** ARC 0814D takes effect January 13, 2027. Its changes to 567—23.2 cover building-fire notices, asbestos and cross-references. The city list and the exemptions we describe are unchanged, and the edition we pin already includes it.
+- **The rest.** [What we looked for and didn't find](fetchers.md#sites-that-refuse-us).
+
+## 2026-12-31 Tehama County: a third way to say today's decision
+
+- **Tehama (`ca-tehama-burn-day`).** The December 31 notice says "Today is a Permissive Residential burn day in Tehama County", without the usual sentence banning residential burning in Red Bluff. It also drops one "from" in the agricultural hours. The reader rejected both. It now accepts this exact wording with the notice's own date and complete hours.
+- **Red Bluff.** The notice doesn't say the city's ban was lifted. The hours are published only for the county outside Red Bluff, and the city gets no residential reading that day.
+- **Overnight.** The district posts at about 8:30 a.m. Until then the page has no decision for the day, so the midnight check fails and the answer is Unsure.
+
+## 2026-12-31 Yolo-Solano: show a tentative no-burn day
+
+- **What happened.** At 9:24 a.m. on December 31 the district's widget still led with December 30. It listed December 31 as a tentative "NO BURN DAY". The reader ignored tentative days, so both counties read Unsure.
+- **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
+- **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.
+- **Crawl delay.** The site's robots.txt asks for 10 seconds between requests. Each reader waits 10 seconds before its one request and doesn't retry right away. The queue runs one message at a time, so the two reads can't overlap.

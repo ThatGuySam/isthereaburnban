@@ -236,14 +236,16 @@ const rules: readonly Rule[] = [
       digest: "36b07abfb9d4576691ca5263e34bb6423c210d398b739f15943425323451645b" },
   },
   {
+    // The fire department's page states the same rule but has refused us since December 30:
+    // https://www.davenportiowa.com/government/departments/fire/fire_services
     id: "davenport", fips: ["19163"], scope: "part",
-    sourceName: "Davenport Fire Department", stack: "CivicLive / HTML and calendar",
-    sourceUrl: "https://www.davenportiowa.com/government/departments/fire/fire_services",
+    sourceName: "City of Davenport", stack: "eCode360 / municipal code and calendar",
+    sourceUrl: "https://ecode360.com/36625355", officialUrl: "https://ecode360.com/36625355#36625355",
     scopeNote: "City of Davenport",
     label: "Fire Department must declare a burn day",
-    note: "Davenport limits covered open burning of wood to days declared by the fire department, between sunrise and sunset. Call 563-326-7904 for today's decision. Recreational and agricultural fires are subject to separate rules.",
-    review: { kind: "html", selector: "#advanced-data-display-155053 .ap-content", startsWith: "The following regulations are sanctioned in the Davenport Municipal Code",
-      digest: "87657bb38c44b11fb33bda91721f437bbf6b6e633f1ec82882b6e243c4045a98" },
+    note: "Davenport Municipal Code 15.32.030 prohibits burning wood in an open fire on private property unless the fire chief or a designee has declared a burn day. Call the fire department for today’s decision. Burn only between sunrise and sunset, at least 50 feet from structures and combustibles. Leaves, grass and trash may not be burned, nor may brush be burned to clear land for development. The code lists narrow permit exceptions. Recreational and cooking fires have separate limits.",
+    review: { kind: "html-ecode360", sections: ["36625355"],
+      digest: "abd3089b6ae2216f8e5cbd49deb0399c1a82c5f9e88a94acaab19789d40eaefe" },
   },
   {
     id: "indianola", fips: ["19181"], scope: "part",

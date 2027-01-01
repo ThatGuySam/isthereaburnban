@@ -19,6 +19,8 @@ Each `rule-<id>-2026-11-24` fixture uses the exact request listed in [local-rule
 | Lee | 64–66 | `c9e7b1f6a8efe99cf6503050fed8f64b1b6188250cdf98b6e763de066faf92d5` |
 | Pocahontas | 65 | `93be451639974e937d9a8bad17c611d1bc361d2214bb2811bbac69d866a4a33a` |
 
+`rule-davenport-2026-12-31.html` holds the full response from [Davenport Municipal Code 15.32.030](https://ecode360.com/36625355#36625355), captured December 31, 2026. It replaces the fire department page, which refuses us and states the same burn-day rule.
+
 `rule-area-air-code-2026-12-28.pdf` holds the exact response bytes of [IAC 567 chapter 23](https://www.legis.iowa.gov/docs/iac/chapter/567.23.pdf), edition 12/23/26, captured December 29, 2026 at 00:27 UTC. Its open-burning section, 23.2, has the same words as the December 13 capture. Only edition dates and a landfill provision in 23.1(5) differ.
 
 The earlier statewide fixture remains in [adapters/fixtures/ia.json](../../../adapters/fixtures/ia.json). The November 24 query using the existing statewide adapter's field selection also returned all 99 Iowa counties with null flags. A missing county or null flag produces no statewide negative.

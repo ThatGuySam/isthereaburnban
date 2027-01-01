@@ -127,3 +127,15 @@ test("Minnesota county sources stay under SPEED_LIMIT_MS p95 CPU per fixture", a
     expect(p95, id).toBeLessThan(SPEED_LIMIT_MS);
   }
 });
+
+test("Burnsville finds its rule section after the page rebuild and rejects any other wording", async () => {
+  const page = readFileSync(new URL("./fixtures/rule-dakota-burnsville-2026-12-31.html", import.meta.url), "utf8");
+  const { parse } = mnLocalCalendars.find(({ id }) => id === "dakota-burnsville");
+  const now = new Date("2026-12-31T16:16:00Z");
+  const rows = await parse(new Response(page), now);
+  expect(rows).toEqual(await parse(new Response(html("rule-dakota-burnsville")), now));
+  expect(rows[0].status).toBe("restricted");
+  for (const changed of [page.replace("20 mph", "25 mph"), page.replace("Issued To", "Who can apply"), page + page]) {
+    await expect(parse(new Response(changed), now)).rejects.toThrow();
+  }
+});

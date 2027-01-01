@@ -31,6 +31,7 @@ The daily Fremont and Jefferson fixtures must be parsed with a November 25 Mount
 | `grand-current.html` | 2026-11-26 05:20:52Z | `https://www.grandfire.org/fire-danger-level-and-restriction-information` |
 | `grand-slash.html` | 2026-11-26 05:20:54Z | `https://www.co.grand.co.us/142/Open-Burning` |
 | `gunnison-current.html` | 2026-11-26 05:20:49Z | `https://gunnisoncounty.org/1121/16892/Current-Fire-Restrictions` |
+| `gunnison-emergency.html.gz` | 2026-12-31 16:25Z | `https://emergency.gunnisoncounty.org/firerestrictions/` |
 | `gunnison-dispatch-notice.html` | 2026-11-26 05:20:59Z | `https://cbfpd.org/fire-prevention-office/general-information/burn-permits/` |
 | `hinsdale-current.html` | 2026-11-26 05:20:53Z | `https://westslopefireinfo.com/hinsdale-county/` |
 | `huerfano-notices.json` | 2026-11-26 05:20:49Z | `https://huerfano.us/wp-json/wp/v2/posts?search=fire+restrictions&per_page=20&_fields=id%2Clink%2Cdate_gmt%2Ctitle%2Ccontent` |

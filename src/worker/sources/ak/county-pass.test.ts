@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { gunzipSync } from "node:zlib";
 import { countiesInState } from "../../counties";
@@ -10,6 +10,12 @@ import { RuleChangedError } from "../statutory-fallback";
 import { akLocalRules } from "./local-rules";
 import { akFairbanksAirAlert, parseFairbanksAirAlert, parseJuneauWoodsmoke } from "./local-status";
 import { akDecWinterBurning, parseAlaskaWinterBurning } from "./seasonal";
+import { liftBlocks } from "../lib/lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 const audit = new Date("2026-11-24T23:30:00Z");
 const captured = new Date("2026-11-26T10:31:00Z");

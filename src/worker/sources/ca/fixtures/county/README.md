@@ -18,10 +18,12 @@ Captured on November 25, 2026. Times below are UTC. The dates in forecast filena
 | sbcfire-2026-11-25.html | 20:10:55 | [San Bernardino County Fire status](https://sbcfire.org/openburningstatus/) |
 | coast-2026-11-25.json | 20:11:18 | [South Coast AQMD layer attribute query](https://services2.arcgis.com/I4NVzmfP3kyPvlVg/arcgis/rest/services/Burn_No_Burn_V2/FeatureServer/0/query?where=1%3D1&outFields=Burn%2CForecast&returnGeometry=false&f=json) |
 | tehama-now-2026-11-25.html | 20:11:18 | [Tehama daily decision](https://www.tehcoapcd.net/todays-burn-day-decision/) |
+| tehama-now-2026-12-31.html | December 31, 17:21 | [Tehama daily decision](https://www.tehcoapcd.net/todays-burn-day-decision/), notice only, countywide residential wording |
 | valley-2026-11-24.json | 20:10:23 | [Valley Air first forecast](https://valleyair.org/aqinfo/WebPageForecast00.json) |
 | valley-2026-11-25.json | 20:10:26 | [Valley Air second forecast](https://valleyair.org/aqinfo/WebPageForecast01.json) |
 | ventura-2026-11-25.html | 20:09:31 | [Ventura County APCD forecast redirect](https://www.vcapcd.org/Forecast.aspx) |
 | yolo-2026-11-25.html | 20:09:47 | [Yolo-Solano AQMD homepage](https://www.ysaqmd.org/) |
+| yolo-2026-12-31.html | December 31, 17:24 | [Yolo-Solano AQMD homepage](https://www.ysaqmd.org/), burn widget only, with a tentative no-burn day for that date |
 | colusa-2026-12-12.html | December 13 | [Colusa County APCD](https://countyofcolusaca.gov/461/Air-Pollution-Control-District), status block only, showing "BURNING SUSPENDED" |
 | ventura-2026-12-12.html | December 13 | [Ventura County APCD forecast report](https://www.vcapcd.org/forecast-report/), heading and table only, showing a Saturday through Monday heading |
 

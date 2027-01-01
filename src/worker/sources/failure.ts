@@ -15,6 +15,8 @@ function hasMoved(from: string, to: string): boolean {
 
 export function classifyFailure(reason: unknown, source: Pick<Source, "sourceUrl">): SourceFailure {
   if (reason instanceof RuleChangedError && reason.cause instanceof HttpError) reason = reason.cause;
+  // An expired review leaves the block that made it necessary.
+  else if (!(reason instanceof RuleChangedError) && reason instanceof Error && reason.cause instanceof BlockedError) reason = reason.cause;
   const message = reason instanceof Error ? reason.message : String(reason);
   if (message.startsWith("Expired publisher report: ")) return "stale-report";
   // Fallbacks and older heads carry the HTTP helper's message without its error type.

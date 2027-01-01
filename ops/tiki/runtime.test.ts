@@ -47,6 +47,8 @@ function runner(now = Date.now()) {
   try {
     cpSync(dirname(fileURLToPath(import.meta.url)), join(checkout, "ops/tiki"), { recursive: true });
     put(join(checkout, "src/worker/sources/lib/http.ts"), 'export const USER_AGENT = "itabb-test";');
+    cpSync(fileURLToPath(new URL("../../src/worker/sources/lib/blocked-hosts.ts", import.meta.url)),
+      join(checkout, "src/worker/sources/lib/blocked-hosts.ts"));
     put(join(checkout, "scripts/run-source.ts"),
       'console.log(JSON.stringify({ok:false, failure:"roster", error:"missing counties"}));');
     put(join(checkout, ".gitignore"), "/node_modules\n");

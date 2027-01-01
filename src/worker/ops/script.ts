@@ -84,11 +84,20 @@ async function loadPipeline() {
   el("pending-slot").textContent = pipeline.oldestPendingSlot === null ? "No pending source slots"
     : "Oldest pending slot " + stamp(pipeline.oldestPendingSlot);
   el("source-issues").replaceChildren(...pipeline.issues.map((issue) => element("li", issue.detail)));
-  el("source-health").replaceChildren(...pipeline.sources.map((source) => {
+  const reportingOf = (source) => {
+    const left = source.dropsAt && Math.max(1, Math.ceil((Date.parse(source.dropsAt) - Date.now()) / 86400000));
+    return source.dropped ? "Dropped" : left ? "Drops in " + left + "d" : "—";
+  };
+  el("source-blocked").replaceChildren(...pipeline.sources.filter((source) => source.held).map((source) => {
+    const row = element("tr", "");
+    for (const value of [source.id, source.held.since, stamp(source.lastSuccess), source.held.backupUntil?.slice(0, 10) || "No backup",
+      source.held.backupUntil ? "Backup" : reportingOf(source), source.held.note]) row.append(element("td", value));
+    return row;
+  }));
+  el("source-health").replaceChildren(...pipeline.sources.filter((source) => !source.held).map((source) => {
     const row = element("tr", "");
     const counts = (source.mapped ?? "—") + " / " + (source.expected ?? "—");
-    const left = source.dropsAt && Math.max(1, Math.ceil((Date.parse(source.dropsAt) - Date.now()) / 86400000));
-    const reporting = source.dropped ? "Dropped" : left ? "Drops in " + left + "d" : "—";
+    const reporting = reportingOf(source);
     for (const value of [source.id, stamp(source.lastAttempt), stamp(source.lastSuccess), stamp(source.nextDue),
       source.consecutiveFailures, counts, reporting, source.error || "—"]) row.append(element("td", value));
     return row;

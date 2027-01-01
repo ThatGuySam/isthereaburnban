@@ -4,7 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import {
   butteBurnDay, colusaBurnDay, elDoradoBurnDay, featherRiverBurnDay, imperialBurnDay,
-  tehamaBurnDay, venturaAgriculturalBurn, yoloSolanoBurnDay,
+  tehamaBurnDay, venturaAgriculturalBurn, yoloSolanoBurnDay, yoloSolanoTentativeDay,
 } from "./district-html";
 import { mendocinoDaily, parseSacramentoWoodSmoke, parseValleyBurnDeclarations, sacramentoWoodSmoke, sacramentoWoodSmokeUrl, valleyAirBurnDeclarations } from "./district-json";
 import { placerBurnMap, southCoastWoodSmoke } from "./district-maps";
@@ -32,6 +32,7 @@ const coast = fixture("coast", southCoastWoodSmoke, "json");
 const mendo = fixture("mendo", mendocinoDaily, "json");
 const elDorado = fixture("eldor", elDoradoBurnDay);
 const yolo = fixture("yolo", yoloSolanoBurnDay);
+const yoloTentative = fixture("yolo", yoloSolanoTentativeDay);
 const imperial = fixture("imperial", imperialBurnDay);
 const colusa = fixture("colusa", colusaBurnDay);
 const ventura = fixture("ventura", venturaAgriculturalBurn);
@@ -109,6 +110,100 @@ test("dated district widget reports preserve permits, geography and no-burn days
   await expect(yolo.parse(new Date("2026-11-26T09:00Z"))).rejects.toThrow("no current dated decisions");
   await expect(imperial.parse(now, imperial.raw.replace("No Burn Day", "Possibly a Burn Day"))).rejects.toThrow("unrecognized burn decision");
   await expect(colusa.parse(now, colusa.raw.replace("25 - 27th", "27 - 25th"))).rejects.toThrow("invalid burn date range");
+});
+
+const yoloPage = (confirmed, decision, tentative, outlook) => `<div class="burn_widget"><h5>${confirmed}</h5>
+  <a class="dropdown-item">${decision}</a><p>Tentative Burn Day Status </p><h5>${tentative}</h5><p>${outlook}</p></div>`;
+
+test("Yolo-Solano shows only a tentative no-burn day for today, marked as unconfirmed", async () => {
+  const raw = read("yolo", "html", "2026-12-31");
+  const today = new Date("2026-12-31T17:24:00Z");
+  const { parse } = yoloSolanoTentativeDay;
+  const rows = await parse(new Response(raw), today);
+  expect(rows.map(({ fips }) => fips)).toEqual(["06113", "06095"]);
+  for (const row of rows) {
+    expect(row).toMatchObject({ status: "restricted", label: "Tentative no-burn day", expires: "2026-12-31",
+      validFrom: "2026-12-31T08:00:00.000Z", validUntil: "2027-01-01T08:00:00.000Z" });
+    expect(row.note).toContain("hasn't confirmed it");
+    expect(row.openToday).toBeUndefined();
+  }
+  // The confirmed reader still has nothing for today.
+  await expect(yoloSolanoBurnDay.parse(new Response(raw), today)).rejects.toThrow("no current dated decisions");
+  // The day before, the same outlook is about tomorrow. The day after, it is over.
+  expect(await parse(new Response(raw), new Date("2026-12-30T20:00:00Z"))).toEqual([]);
+  await expect(parse(new Response(raw), new Date("2027-01-01T08:07:00Z"))).rejects.toThrow("no current dated decisions");
+  for (const outlook of ["BURN DAY", "MARGINAL BURN DAY", "PENDING", "NO BURN DAY LIFTED", "Call the district"]) {
+    expect(await parse(new Response(yoloPage("December 30, 2026", "NO BURN DAY", "December 31, 2026", outlook)), today)).toEqual([]);
+  }
+  await expect(parse(new Response(yoloPage("December 29, 2026", "NO BURN DAY", "December 31, 2026", "NO BURN DAY")), today)).rejects.toThrow("invalid burn widget dates");
+});
+
+test("the two Yolo-Solano readers never ask the site twice within its 10-second crawl delay", async () => {
+  const real = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+  const pages = [yoloSolanoBurnDay.source, yoloSolanoTentativeDay.source];
+  const raw = read("yolo", "html", "2026-12-31");
+  let clock = 0, status = 200;
+  const asked = [];
+  globalThis.setTimeout = (done, ms = 0) => { clock += ms; queueMicrotask(done); return 0; };
+  globalThis.fetch = async (url) => { asked.push([String(url), clock]); return new Response(raw, { status }); };
+  try {
+    // Either order, and a failing page: one request each, with no quick retry.
+    for (status of [200, 503]) for (const order of [pages, pages.toReversed()]) {
+      for (const source of order) await source.fetch({ now: new Date("2026-12-31T17:24:00Z") }).catch(() => undefined);
+    }
+  } finally {
+    Object.assign(globalThis, real);
+  }
+  expect(asked.map(([url]) => url)).toEqual(Array(8).fill("https://www.ysaqmd.org/"));
+  for (let i = 1; i < asked.length; i++) expect(asked[i][1] - asked[i - 1][1]).toBeGreaterThanOrEqual(10_000);
+});
+
+test("a tentative no-burn day never alerts, whatever the final decision, and leaves confirmed alerts as they were", async () => {
+  const evening = "2026-12-31T03:07:00Z", midnight = "2026-12-31T08:07:00Z", noon = "2026-12-31T20:07:00Z";
+  const days = ["December 30, 2026", "December 31, 2026", "January 1, 2027"];
+  async function replay(yesterday, final, withTentative) {
+    const publishers = withTentative ? [yoloSolanoBurnDay, yoloSolanoTentativeDay] : [yoloSolanoBurnDay];
+    const good = new Map();
+    let prev = null;
+    const steps = [];
+    for (const [at, page] of [
+      [evening, yoloPage(days[0], yesterday, days[1], "NO BURN DAY")],
+      [midnight, yoloPage(days[0], yesterday, days[1], "NO BURN DAY")],
+      [noon, yoloPage(days[1], final, days[2], "NO BURN DAY")],
+    ]) {
+      const now = new Date(at);
+      const inputs = [];
+      for (const { source, parse } of publishers) {
+        try {
+          good.set(source.id, { rows: await parse(new Response(page), now), lastGood: at });
+          inputs.push({ source, checked: at, ...good.get(source.id) });
+        } catch (error) {
+          inputs.push({ source, checked: at, failedSince: at, error: error.message, ...good.get(source.id) });
+        }
+      }
+      const { snapshot, transitions } = mergeSources(prev, inputs, now);
+      steps.push({ answer: statusFor(snapshot, "06113", +now), transitions });
+      prev = snapshot;
+    }
+    return steps;
+  }
+  for (const yesterday of ["BURN DAY", "NO BURN DAY", "PENDING"]) {
+    for (const final of ["BURN DAY", "NO BURN DAY", "MARGINAL BURN DAY", "PENDING"]) {
+      const [, appeared, decided] = await replay(yesterday, final, true);
+      expect(appeared.answer).toMatchObject({ status: "restricted", label: expect.stringContaining("Tentative no-burn day") });
+      expect(appeared.transitions).toEqual([]);
+      expect(JSON.stringify(decided.answer)).not.toContain("Tentative");
+      if (final === "BURN DAY" || final === "PENDING") {
+        expect(decided.answer.status).toBe("unknown");
+        expect(decided.transitions).toEqual([]);
+      }
+      if (yesterday === "NO BURN DAY" && final === "NO BURN DAY") expect(decided.transitions).toEqual([]);
+      if (yesterday === "BURN DAY" && final === "NO BURN DAY") expect(decided.transitions).toMatchObject([{ fips: "06113" }, { fips: "06095" }]);
+      // A confirmed closure alerts exactly when it would have without the tentative day.
+      const alerts = (steps) => steps.map(({ transitions }) => transitions.map(({ fips, newStatus, notice }) => [fips, newStatus, notice?.title]));
+      expect(alerts(await replay(yesterday, final, true))).toEqual(alerts(await replay(yesterday, final, false)));
+    }
+  }
 });
 
 test("district tables and notices keep activity and zone boundaries", async () => {
@@ -204,6 +299,35 @@ test("Tehama requires complete local hours and does not ignore a changed agricul
     tehama.raw.replace("</p>", "</p><p>Burning suspended after noon.</p>"),
     tehama.raw.replace("All fires must be completely out", "All burning is suspended"),
   ]) await expect(tehama.parse(now, page)).rejects.toThrow();
+});
+
+test("Tehama's countywide wording opens only outside Red Bluff and only on its own date", async () => {
+  const today = new Date("2026-12-31T17:21:00Z");
+  const raw = read("tehama-now", "html", "2026-12-31");
+  const rows = await tehama.parse(today, raw);
+  expect(rows).toMatchObject([
+    { label: "Agricultural burning limited to prunings", status: "restricted", openToday: true, expires: "2026-12-31" },
+    { label: "Residential burning limited to approved hours", scopeNote: "Residential open burning in Tehama County outside Red Bluff",
+      status: "restricted", openToday: true, expires: "2026-12-31" },
+  ]);
+  expect(rows).toHaveLength(2);
+  const { snapshot } = mergeSources(null, [{ source: tehama.source, checked: today.toISOString(), rows }], today);
+  const bluff = JSON.stringify(cityAnswer({ id: "0659892", name: "Red Bluff", counties: ["06103"] }, () => snapshot, +today));
+  expect(bluff).not.toContain("Residential burning limited to approved hours");
+  await expect(tehama.parse(new Date("2027-01-01T17:21:00Z"), raw)).rejects.toThrow("no current dated decisions");
+  for (const changed of [
+    raw.replace("(12/31/2026)", ""),
+    raw.replace("Permissive Residential", "Residential"),
+    raw.replace("burn day in Tehama County. </p>\n\n<p><strong>Residential", "burn day in Tehama County. Burning ends at noon. </p>\n\n<p><strong>Residential"),
+    raw.replace("Residential burn day in Tehama County.", "Residential burn day in some of Tehama County."),
+    raw.replace("10:00AM to 5:00PM", "10:00AM to"),
+    raw.replace("District are 8:30AM to 3:00PM", "District are not 8:30AM to 3:00PM"),
+  ]) {
+    expect(changed).not.toBe(raw);
+    await expect(tehama.parse(today, changed)).rejects.toThrow("Tehama:");
+  }
+  const closed = await tehama.parse(today, raw.replace("Today is a Permissive Residential burn day", "Today is a No Residential burn day"));
+  expect(closed[1]).toMatchObject({ label: "Residential no-burn day", status: "ban" });
 });
 
 test("Tehama's residential exception is a dated prohibition in Red Bluff alone", async () => {
@@ -343,7 +467,7 @@ test("Sacramento uses date-keyed history for Rule 421 decisions", () => {
 const dailyFixtures = [
   { source: sacramentoWoodSmoke, parse: sac },
   { source: valleyAirBurnDeclarations, parse: valley },
-  placer, coast, mendo, elDorado, yolo, imperial, colusa, ventura, feather, butte, tehama, portola, countyFire,
+  placer, coast, mendo, elDorado, yolo, yoloTentative, imperial, colusa, ventura, feather, butte, tehama, portola, countyFire,
 ];
 const localFixtures = caLocalBurningRules.map(({ fixture, parse, source }) => {
   const bytes = readFileSync(new URL(`./fixtures/county/${fixture}`, import.meta.url));

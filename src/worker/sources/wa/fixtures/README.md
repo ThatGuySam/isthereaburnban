@@ -83,4 +83,4 @@ Files in `local-rules/`.
 | `yakima-residential-burning.pdf` | 2026-11-26 08:32:09 | [Yakima Regional Clean Air Agency](https://www.yakimacleanair.org/site/files/file_manager/page/shared/Outdoor%20Burning.pdf) |
 | `yakima-summer.pdf` | 2026-11-26 08:28:00 | [Yakima County Fire Marshal](https://selahwa.gov/DocumentCenter/View/1889/Annual-Burn-Restriction-Press-Release-June-2026-PDF) |
 
-The December 13, 2026 [Benton decision](https://bentoncleanair.org/burning/todays-burn-decision/) fixture retains the two WordPress panels inside a reduced article. Its explanatory paragraphs are wrapped in an extra paragraph. Each dated decision applies only to the named activity.
+The December 13, 2026 [Benton decision](https://bentoncleanair.org/burning/todays-burn-decision/) fixture retains the two WordPress panels inside a reduced article. Its explanatory paragraphs are wrapped in an extra paragraph. Each dated decision applies only to the named activity. The December 31 fixture, read at 16:15 UTC, keeps the same two panels on a burn day, with rules in a list inside the wrapper.

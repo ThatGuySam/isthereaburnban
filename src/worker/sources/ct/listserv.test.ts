@@ -1,8 +1,14 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { ctDeepFireDanger } from "./fire-danger";
 import { confirmationCookie, listservReviews, listservRows, messageText, receiveListservMail, reportSentence, verifySender } from "./listserv";
+import { liftBlocks } from "../lib/lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 // Synthetic messages. No real DEEP_ForestFireDanger post has been captured yet (the list mainly
 // broadcasts in fire season); replace these with a real fixture once one arrives.

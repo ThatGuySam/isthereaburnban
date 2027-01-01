@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed.
-import { test, expect } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { observePoll } from "./structure";
 import { parseHtml } from "./lib/html";
 import { arcgisRows } from "./lib/arcgis";
@@ -8,6 +8,12 @@ import { pollSource, readHeads } from "./state";
 import { row, source, sandbox } from "./pipeline-test-fixtures";
 import { runSourceMonitor, pipelineStatus } from "./monitor";
 import { mergeSources } from "./merge";
+import { liftBlocks } from "./lib/lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 test("poll signatures isolate concurrent sources and ignore order and values", async () => {
   const sample = (record, html) => observePoll(async () => {
@@ -153,8 +159,8 @@ test("a browser check page serves a reviewed backup and leaves a source without 
     expect(backed.ruleChanged).toBeUndefined();
     expect(backed.ruleReview.reviewedAt).toBe(reviews["co-routt-open-fire"][0]);
     expect(backed.hash).toBeTruthy();
-    expect(reviews["ga-jesup-local-rule"]).toBeUndefined();
-    const bare = await poll("ga-jesup-local-rule");
+    expect(reviews["ga-douglas-city-local-rule"]).toBeUndefined();
+    const bare = await poll("ga-douglas-city-local-rule");
     expect(bare.failure).toBe("blocked");
     expect(bare.ruleReview).toBeUndefined();
     expect(bare.hash).toBeNull();

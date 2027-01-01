@@ -1,5 +1,5 @@
 // @ts-nocheck -- bun test types are not installed; this file runs under Bun.
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { renderStatusHtml } from "../../../shared/render";
@@ -9,6 +9,12 @@ import { BlockedError } from "../lib/http";
 import { mergeSources } from "../merge";
 import { SOURCES } from "../registry";
 import { ctDeepFireDanger, parseCtFireDanger } from "./fire-danger";
+import { liftBlocks } from "../lib/lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 const fixture = readFileSync(new URL("./fixtures/fire-danger-2026-11-24.html", import.meta.url), "utf8");
 const captured = new Date("2026-11-24T15:15:32Z");
@@ -59,7 +65,7 @@ test("Connecticut rejects stale and future reports, changed layout and uncertain
   }
 });
 
-test("Connecticut retries a rejected 200 with the current report's public embed headers", async () => {
+test("Connecticut makes one plain request and takes a refusal as the answer", async () => {
   const requests = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, { headers }) => {
@@ -67,10 +73,10 @@ test("Connecticut retries a rejected 200 with the current report's public embed 
     return new Response(requests.length === 1 ? "<h1>The requested URL was rejected</h1>" : fixture);
   };
   try {
+    await expect(ctDeepFireDanger.fetch({ now: captured })).rejects.toBeInstanceOf(BlockedError);
+    expect(requests).toEqual([{ url: ctDeepFireDanger.sourceUrl, referer: null, cache: null }]);
     const { rows } = await ctDeepFireDanger.fetch({ now: captured });
     expect(rows).toHaveLength(8);
-    expect(requests).toHaveLength(2);
-    expect(requests[1]).toMatchObject({ referer: ctDeepFireDanger.officialUrl, cache: "no-cache" });
     expect(rows[0].officialUrl).toBe(ctDeepFireDanger.sourceUrl);
   } finally {
     globalThis.fetch = original;
@@ -111,13 +117,13 @@ test("the gateway's Page Not Found reply to Worker egress fails as blocked, not 
     expect(failure).toBeInstanceOf(BlockedError);
     expect(failure.message).toContain("Page Not Found page instead of the report");
     expect(classifyFailure(failure, ctDeepFireDanger)).toBe("blocked");
-    expect(requests).toBe(2);
+    expect(requests).toBe(1);
   } finally {
     globalThis.fetch = original;
   }
 });
 
-test("a Connecticut gateway challenge without the report fails as a challenge on both attempts", async () => {
+test("a Connecticut gateway challenge without the report fails as a challenge", async () => {
   const challenge = '<html><head><script type="text/javascript" src="/TSPD/REDACTED?type=9"></script>' +
     "<noscript>Please enable JavaScript to view the page content.</noscript></head><body></body></html>";
   const original = globalThis.fetch;
@@ -125,7 +131,7 @@ test("a Connecticut gateway challenge without the report fails as a challenge on
   globalThis.fetch = async () => (requests++, new Response(challenge));
   try {
     await expect(ctDeepFireDanger.fetch({ now: captured })).rejects.toThrow("script challenge without the report");
-    expect(requests).toBe(2);
+    expect(requests).toBe(1);
   } finally {
     globalThis.fetch = original;
   }

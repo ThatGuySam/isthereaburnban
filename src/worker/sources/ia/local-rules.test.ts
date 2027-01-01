@@ -19,6 +19,8 @@ const ruleEvidence = iaLocalCalendars.map((entry) => {
   const metadataOnly = entry.kind === "pdf-etag";
   const fixture = entry.id === "area-air-code"
     ? readFileSync(new URL("./fixtures/rule-area-air-code-2026-12-28.pdf", import.meta.url))
+    : entry.id === "davenport"
+    ? readFileSync(new URL("./fixtures/rule-davenport-2026-12-31.html", import.meta.url))
     : read(`rule-${entry.id}`, metadataOnly ? "json" : entry.kind);
   const init = metadataOnly ? JSON.parse(fixture.toString()) : undefined;
   return { ...entry, fixture, load: () => new Response(metadataOnly ? null : fixture, init) };

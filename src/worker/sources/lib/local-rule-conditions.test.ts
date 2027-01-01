@@ -1,9 +1,14 @@
 // @ts-nocheck -- Bun supplies the test module at runtime.
-import { expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { SOURCES } from "../registry";
+import { liftBlocks } from "./lift-blocks";
 import reviews from "./local-reviews.json";
+
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 /** December 29, 2026, or an hour after the rule's review once that is renewed past it. */
 const winterAfter = (reviewedAt) => new Date(Math.max(Date.parse("2026-12-29T21:00:00Z"), Date.parse(reviewedAt) + 3_600_000));

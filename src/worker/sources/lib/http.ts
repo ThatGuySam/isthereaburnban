@@ -1,3 +1,5 @@
+import { blockedHost } from "./blocked-hosts";
+
 // Shared by all inventory entries reached over HTTP. Validators are stored by the caller after a successful parse.
 export const USER_AGENT = "isthereaburnban.com status checker (+https://isthereaburnban.com/developers/)";
 
@@ -135,6 +137,8 @@ function retryDelay(response: Response | undefined, attempt: number): number {
 export async function fetchSource(url: string, options: Options = {}): Promise<SourceReply> {
   const { fetchImpl = fetch, timeoutMs = 15_000, attempts = 2, maxBytes = 2_000_000, maxResponseAgeMs,
     validators, formRedirect, ...init } = options;
+  const held = blockedHost(url);
+  if (held) throw new BlockedError(url, 403, `check not made. This site has refused our checks since ${held.since}`);
   const headers = new Headers(init.headers);
   if (!headers.has("user-agent")) headers.set("user-agent", USER_AGENT);
   if (!headers.has("accept")) headers.set("accept", "*/*");

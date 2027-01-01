@@ -2,6 +2,8 @@
 
 All 764 dated local rules were checked against their official pages with `scripts/renew-reviews.ts`. The [results](local-rule-recheck-2026-12-31.json) are the script's own output. 717 reviews now carry December 31. The other 47 keep their old dates. A match proves the document is the one we reviewed. It is no new reading of our summary.
 
+The results describe the rules as they stood at the check. A separate release then added `ga-jesup-local-rule` and updated `ia-rule-davenport` and `mn-dakota-burnsville-local-rule`. Those three keep the dates that release gave them.
+
 ## Renewed by the script: 712
 
 The document reproduced its reviewed digest. A PDF with a separate official page was also linked there at the same path.

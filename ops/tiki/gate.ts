@@ -87,7 +87,7 @@ function outsideChangedPaths(files: string[], paths: string[]) {
   return files.every((file) => !paths.includes(file) && !directories.some((directory) => file.startsWith(directory)));
 }
 
-export const SHARED_CORE = new Set(["lib/http.ts"]);
+export const SHARED_CORE = new Set(["lib/http.ts", "lib/blocked-hosts.ts"]);
 const PROTECTED_SOURCE_FILES = new Set([...SHARED_CORE, "state.ts", "queue.ts", "schedule.ts", "monitor.ts",
   "types.ts", "failure.ts", "merge.ts"]);
 const SOURCE_DIRECTORY = "src/worker/sources/";

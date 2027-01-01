@@ -1,10 +1,16 @@
 // @ts-nocheck -- bun test types are not installed.
-import { expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { SOURCES } from "../registry";
 import { RuleChangedError } from "../statutory-fallback";
 import reviews from "./local-reviews.json";
+import { liftBlocks } from "./lift-blocks";
+
+// Replays captures from publishers on the blocked list.
+let restoreBlocks;
+beforeAll(() => { restoreBlocks = liftBlocks(); });
+afterAll(() => restoreBlocks());
 
 const sources = new Map(SOURCES.map(source => [source.id, source]));
 /** The day after a rule's review, so renewals need no edit here. */
@@ -12,6 +18,7 @@ const dayAfter = (reviewedAt) => new Date(Date.parse(reviewedAt) + 86_400_000);
 const blocked = async () => new Response("Forbidden", { status: 403 });
 const backups = {
   "wi-racine-city-burning-rule": "racine-fire-faq",
+  "mi-midland-debris-burning": "mi-r-336-1310",
   "va-james-city-local-rule": "jcc-code-9-3",
   "va-roanoke-city-local-rule": "roanoke-parks-burning-guide",
 };

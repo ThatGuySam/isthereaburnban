@@ -252,10 +252,10 @@ export async function extractHtmlGrid(input: Response | string, selectors: {
       element(element) {
         if (!row) return;
         // Some WordPress panels wrap a sequence of paragraphs in an empty p.
-        // Keep every inner paragraph distinct, and reject any mixed outer text.
+        // Keep every inner paragraph or list item distinct, and reject any mixed outer text.
         const parent = cell;
         if (parent) wrapped = true;
-        if (parent && !(selectors.allowParagraphWrapper && parent.tag === "p" && element.tagName === "p" && !parent.text.trim())) {
+        if (parent && !(selectors.allowParagraphWrapper && parent.tag === "p" && ["p", "li"].includes(element.tagName) && !parent.text.trim())) {
           throw new Error("Nested status grid cells");
         }
         const selected: (typeof rows)[number][number] = {

@@ -65,18 +65,21 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
   const dates = single ? [parseUsDate(single[1])] : year && dateText.slice(0, -year[0].length).split(/\s+(?:&|and|through|–)\s+/i)
     .map((day) => parseWeekdayDate(day, Number(year[1])));
   const updated = /^Updated on (.+?) BURN LINE:/i.exec(update ?? "");
-  const sourceUpdated = updated && parseLocalDateTime(updated[1], zone);
   const { date: today } = localClock(now, zone);
   const first = dates && dates[0];
+  const ban = /^(?:IS|ARE) NOT A BURN DAY[S]?[.!]?$/i.test(decision ?? "");
+  const updates = blocks.filter((line) => /^Updated on /i.test(line)).length;
+  // A closure posted for today alone, with its weekday, is dated without an update line. An open day still needs one.
+  const undated = ban && alone?.[1] && first === today && !updates && /^BURN LINE:/i.test(update ?? "");
+  const sourceUpdated = updated && parseLocalDateTime(updated[1], zone);
   const last = dates && dates.at(-1);
   const inclusiveRange = /\s+(?:through|–)\s+/i.test(dateText ?? "");
-  if (start < 0 || blocks.lastIndexOf(heading) !== start || blocks.filter((line) => /^Updated on /i.test(line)).length !== 1 || !first || !last || dates.some((day) => !day) ||
+  if (start < 0 || blocks.lastIndexOf(heading) !== start || (updates !== 1 && !undated) || !first || !last || dates.some((day) => !day) ||
       dates.length > 2 || last < first || last > shiftDay(first, 4) ||
       !(inclusiveRange ? today >= first && today <= last : dates.includes(today)) ||
-      !sourceUpdated || sourceUpdated > now.toISOString() || sourceUpdated < localDayWindow(first, zone).validFrom) {
+      (!undated && (!sourceUpdated || sourceUpdated > now.toISOString() || sourceUpdated < localDayWindow(first, zone).validFrom))) {
     throw new Error("Umatilla: missing or stale dated burn day");
   }
-  const ban = /^(?:IS|ARE) NOT A BURN DAY[S]?[.!]?$/i.test(decision ?? "");
   if (!ban && !/^(?:IS|ARE) (?:A )?BURN DAY[S]?[.!]?$/i.test(decision ?? "")) {
     throw new Error("Umatilla: unrecognized burn day");
   }
@@ -88,7 +91,7 @@ export async function parseUmatillaBurnDay(input: string | Response, now: Date) 
     status: ban ? "ban" : "restricted", ...(!ban && { openToday: true as const }),
     label: ban ? "Umatilla County no-burn day" : "Umatilla County open burning requires a permit",
     note: "The county posts the decision for burning covered by its permit program. Check the county burn line at 541-278-6397 and any city, fire district, tribal or forestry rules for your address.",
-  })), now).map((row) => ({ ...row, sourceUpdated, validFrom: row.validFrom! > sourceUpdated ? row.validFrom : sourceUpdated }));
+  })), now).map((row) => !sourceUpdated ? row : ({ ...row, sourceUpdated, validFrom: row.validFrom! > sourceUpdated ? row.validFrom : sourceUpdated }));
 }
 
 const crookChoices = {

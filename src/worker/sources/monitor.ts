@@ -5,6 +5,7 @@ import { enqueueOpsNotice } from "../notification-outbox";
 import { readPublication } from "../snapshot-store";
 import { listservReviews } from "./ct/listserv";
 import { classifyFailure } from "./failure";
+import { blockedHost, isHeld } from "./lib/blocked-hosts";
 import { sha256 } from "./lib/hash";
 import { cachedLocalClock, HOUR_MS, isDue, pollingSlots } from "./schedule";
 import { headDropDeadline, readHeads, type SourceHead } from "./state";
@@ -56,6 +57,9 @@ export async function pipelineStatus(env: Env, sources: readonly Source[], now =
         expected: expectedCount(source), publishedMapped: roster.get(source.id) ?? null,
         error: head?.error ?? (!isActive(source) ? source.error : null),
         ...publicReporting(source, head, now),
+        ...(heldSource(source, head) && head && { held: {
+          ...blockedHost(source.sourceUrl)!, backupUntil: servingReviewedBackup(head, now) ? head.ruleReview!.reviewBy : null,
+        } }),
       };
     }),
   };
@@ -80,6 +84,9 @@ function reviewDigest(due: ReturnType<typeof reviewInventory>) {
 const failures = (head: SourceHead | undefined) => head?.consecutiveFailures ?? (head?.error ? 1 : 0);
 const failureClass = (source: Source, head?: SourceHead) =>
   head?.failure ?? (head?.ruleChanged ? "rule-changed" : classifyFailure(head?.error, source));
+
+/** Its publisher refuses us and is on the blocked list, so no check is made until the line is removed. */
+const heldSource = (source: Source, head?: SourceHead) => !!head?.error && isHeld(source.sourceUrl, failureClass(source, head));
 
 export async function runSourceMonitor(env: Env, sources: readonly Source[], now: number, slot = Math.floor(now / HOUR_MS) * HOUR_MS) {
   const { DB: db } = env;
@@ -202,11 +209,18 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     const onBackup: string[] = [];
     // Sources past the public reporting cutoff collapse into one list instead of repeating as live problems.
     const dropped: string[] = [];
+    // Sources we chose not to check appear only here. Dates, not countdowns, so the list repeats only when it changes.
+    const blocked: string[] = [];
     for (const source of sources) {
       if (!isActive(source)) continue;
       const head = heads.get(source.id);
       if (!head?.error) continue;
       const drops = headDropDeadline(source, head);
+      if (heldSource(source, head)) {
+        blocked.push(`${source.id}: ${servingReviewedBackup(head, now) ? `reviewed backup until ${head.ruleReview!.reviewBy.slice(0, 10)}`
+          : now >= drops ? "no backup, not shown publicly" : `no backup, leaves the site ${new Date(drops).toISOString().slice(0, 10)}`}`);
+        continue;
+      }
       if (now >= drops) {
         dropped.push(source.id);
         continue;
@@ -219,20 +233,22 @@ export async function runSourceMonitor(env: Env, sources: readonly Source[], now
     overdue.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     onBackup.sort();
     dropped.sort();
+    blocked.sort();
     // Every reviewed backup within 60 days of its due date, failing or not.
     const due = reviewInventory(sources, heads, now).filter(({ reminder }) => reminder !== null);
     const reviews = reminderKeys(due);
-    if (overdue.length || onBackup.length || dropped.length || reviews.length || lastDigest) {
+    if (overdue.length || onBackup.length || dropped.length || blocked.length || reviews.length || lastDigest) {
       // Hash the stable list, not the countdown, so an unchanged digest is not resent each day.
       // Review reminders hash their crossed threshold, so a new threshold sends and an unchanged one does not.
       const failing = overdue.map(([entry]) => entry);
-      const hash = await sha256(JSON.stringify(onBackup.length || dropped.length || reviews.length
+      const hash = await sha256(JSON.stringify(onBackup.length || dropped.length || blocked.length || reviews.length
         ? { overdue: failing, ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}),
-          ...(reviews.length ? { reviews } : {}) } : failing));
+          ...(blocked.length ? { blocked } : {}), ...(reviews.length ? { reviews } : {}) } : failing));
       if (hash !== lastDigest?.hash) {
         digest = { count: overdue.length, sources: overdue.map(([entry, drops]) =>
           Number.isFinite(drops) ? `${entry} — drops in ${dropCountdown(drops, now)}` : entry),
           ...(onBackup.length ? { onBackup } : {}), ...(dropped.length ? { dropped } : {}),
+          ...(blocked.length ? { blocked } : {}),
           ...(due.length ? { reviews: reviewDigest(due) } : {}) };
         lastDigest = { day, hash };
       }
