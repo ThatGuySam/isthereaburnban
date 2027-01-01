@@ -2434,3 +2434,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Hamilton County, TN (`tn-hamilton-apcb-daily`).** One bulletin covered January 1 to 3. The reader now accepts a range of up to five days and reports only the current day. The hours and the permit requirement must still be there.
 - **Montana county permits (`mt-permit-*`).** Deer Lodge, Lincoln, Ravalli and Silver Bow now sell 2027 permits, and the menu keeps activation unavailable until the season begins on March 1, or April 1 in Lincoln. The reader now reports the season as closed until that day. Lincoln's permits cover only the Libby area, so its closure doesn't count for the whole county.
 - **Mower County, MN (`mn-mower-local-rule`).** The county rebuilt the page section and its ID changed. The permit wording is identical, with the same digest. The reader now finds the section by its opening words. The review date is unchanged.
+
+## 2027-01-01 Siskiyou County: a pop-up box broke the narrowed rule check
+
+The December 31 release moved this check from one paragraph to the "City Residential Burning Information" section inside `div.fr-view`. The live page has two: the rule text and an empty CivicPlus pop-up box (`#SplashMessage`). The saved excerpt had only the first, so tests passed and every live read failed. The county kept its last good "restricted" answer.
+
+The selector is now `.widget.editor div.fr-view`. On the page read from Tiki on January 1 it gives the digest already reviewed, so the rule, label, note and digest are unchanged. The saved page now includes the pop-up box. On CivicPlus pages, don't pin a bare `.fr-view`.
