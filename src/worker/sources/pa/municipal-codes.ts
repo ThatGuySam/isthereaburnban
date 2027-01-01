@@ -36,7 +36,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "37004592", sections: ["37004570", "37004587", "37004599", "37004600"],
     digest: "05940181087965f08c69060dee261c1fb917e56c30c1ad3a0c5d1e6c42663a5e",
     label: "Outdoor fires and bonfires limited by town ordinance",
-    note: "Fires on private property must be under 2 feet wide and at most 2 feet high, inside a noncombustible barrier, at least 15 feet from structures and 10 feet from property lines. Burn only charcoal, propane, natural gas or wood that is not pressure treated. No fires from midnight to 7 a.m. A responsible adult must attend until out with water or an extinguisher ready. Bonfires are limited to the Industrial Park and Residential Conservation districts and school district, university and fairgrounds property. Apply for a permit at least two weeks ahead. A town fire ban revokes it. Fires on town property need the Police Chief’s written permission.",
+    note: "No fires from midnight to 7 a.m. Keep fires on private property under 2 feet wide and at most 2 feet high, inside a noncombustible barrier, at least 15 feet from structures and 10 feet from property lines. Burn only charcoal, propane, natural gas or wood that is not pressure treated. A responsible adult must attend with water or an extinguisher until out. Bonfires are limited to certain districts and properties and need a permit, requested at least two weeks ahead. A town fire ban revokes it. Fires on town property need the Police Chief’s written permission.",
   },
   {
     id: "huntingdon-burning", county: "Huntingdon", publisher: "Huntingdon Borough",
@@ -92,7 +92,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "28785032", sections: ["28785040"],
     digest: "39283bd8a1f59db58b1fcfe66af7760accbe23c94353267d0cc4f0844ea9600a",
     label: "Outdoor burning limited by city ordinance",
-    note: "Burn only firewood in a noncombustible chiminea, outdoor fireplace, fire pit or similar container, at most 3 feet across and 2 feet high, with openings screened against sparks. Stay at least 10 feet from structures and combustible material and never burn on a porch, deck or balcony or under an overhang. Attend constantly with water or other extinguishing means ready. All fires must be out by 11 p.m. Yard waste, brush, branches under 3 inches thick, treated lumber, garbage and paper are prohibited. Tenants need the landlord’s approval. Bonfires in public places need permission from the Police Chief and Fire Chief. The city, county or state can prohibit all burning in dry conditions.",
+    note: "Burn only firewood in a noncombustible chiminea, outdoor fireplace, fire pit or similar container, at most 3 feet across and 2 feet high, with openings screened against sparks. All fires must be out by 11 p.m. Stay at least 10 feet from structures and combustible material, never on a porch, deck or balcony or under an overhang. Attend constantly with water or other extinguishing means. Yard waste, brush, branches under 3 inches thick, treated lumber, garbage and paper are prohibited. Tenants need the landlord’s approval. Public bonfires need permission from the Police Chief and Fire Chief. The city, county or state can prohibit all burning in dry conditions.",
   },
   {
     id: "tamaqua-burning", county: "Schuylkill", publisher: "Tamaqua Borough",
@@ -120,14 +120,14 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "16100836", sections: ["16100821", "16100822"],
     digest: "fc71f588a885b138e18db4983c96052a0118beb1b8423cc55366adacc5a8c8bd",
     label: "Open burning prohibited and bonfires require a permit",
-    note: "Warren Code § 175-6 prohibits open burning for any purpose, including refuse disposal, except disease or pest control authorized by City Council. Under § 175-7, recreational fires must be at least 25 feet from structures and combustible material, portable outdoor fireplaces 15 feet and bonfires 50 feet. Bonfires also need a city permit. Keep every fire at least 10 feet from property lines and public sidewalks. Do not light fires with liquids not made for that purpose. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready.",
+    note: "Open burning is prohibited, including to dispose of refuse. Bonfires need a city permit and 50 feet of clearance from structures and combustible material. Recreational fires need 25 feet and portable outdoor fireplaces 15 feet. Keep every fire at least 10 feet from property lines and public sidewalks. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready. Never light fires with liquids not made for that purpose.",
   },
   {
     id: "chambersburg-burning", county: "Franklin", publisher: "Chambersburg Borough",
     chapter: "10693403", sections: ["10693394"],
     digest: "42b85463aadfc8aae69fb93b45f6dfc851e40ea32292b95eaf6cbd21808a9c25",
     label: "Open burning and recreational fires prohibited",
-    note: "Chambersburg Code § 150-5 prohibits open burning and recreational fires. Portable outdoor fireplaces are allowed only when used under the manufacturer’s instructions. Keep them at least 15 feet from structures and combustible material. One- and two-family dwellings are exempt from that distance only. Attend them until out with an extinguisher rated at least 4-A or other approved equipment ready. Do not burn refuse, recyclables or leaf waste. The fire department can put out a hazardous fire or one whose smoke offends neighbors.",
+    note: "Open burning and recreational fires are prohibited. Portable outdoor fireplaces are allowed only when used under the manufacturer’s instructions, at least 15 feet from structures and combustible material. One- and two-family dwellings are exempt from that distance only. Attend until out with an extinguisher rated at least 4-A or other approved equipment ready. Do not burn refuse, recyclables or leaf waste. The fire department can put out a hazardous fire or one whose smoke offends neighbors.",
   },
   {
     id: "duncannon-burning", county: "Perry", publisher: "Duncannon Borough",
