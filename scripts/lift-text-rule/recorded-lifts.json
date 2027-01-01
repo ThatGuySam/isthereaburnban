@@ -1,0 +1,464 @@
+[
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#546",
+  "place": "Solon Township",
+  "posted": "2026-07-27",
+  "title": "Burn ban lifted!",
+  "body": "After a record amount of time (two weeks) the burn ban had been lifted. The fire rating is teeter tottering and the edge, Some rain and calm winds could bring it down to Medium. If we don’t get the rains they predict, it very well could get back into the Very High as soon as tomorrow. That being said, even with rain the FWI (fire weather index) could raise if we don’t receive enough rain. What we need is one of those “all night soakers” If you do get a permit to burn and decide to do so, please use great caution! Your yard is probably as brown as you have ever seen it. If you sprinkle water on it for a half hour it will still be dry and brown tomorrow. Fine Fuels absorb moisture quickly, and just as fast as they absorb the moisture they evaporate it. Please be safe! With all of your help Solon has only responded to four “grass fires” so far this year. That is an incredible feat considering the weather we have been have. Smokey Bear is proud of you all.",
+  "truth": "lifted",
+  "note": "warns the ban could return the next day"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#534",
+  "place": "Solon Township",
+  "posted": "2026-06-05",
+  "title": "Burning allowed",
+  "body": "Thanks to the rain today the fire danger index has lowered, burning is once again allowed. Please be careful anytime you are burning.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#526",
+  "place": "Solon Township",
+  "posted": "2026-05-13",
+  "title": "Burn Ban Lifted",
+  "body": "Today, May 13th, conditions for burning have been lowered from “very high” to “high”. This means burning is now allowed. Caution still needs be used when burning. The data is predicting we should be able to burn today and tomorrow. Then the predictions show a possible ban again for Saturday and Sunday. Please watch this website for updates, or follow us on Facebook for burning information",
+  "truth": "lifted",
+  "note": "predicts a possible ban in three days"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#508",
+  "place": "Solon Township",
+  "posted": "2025-04-30",
+  "title": "04/30 Burn Ban lifted",
+  "body": "The fire rating this morning is “high”. So for now the burn ban will be lifted. Please continue to watch here, on the web site, and FaceBook for updates. The danger rating yesterday (04/29) morning was also “high” but due to the high winds it was decided to leave the burn ban on, later in the day the rating was raised to “very high”. We have not received rain in quite awhile. The woods are very dry, if the winds pick up today there is a very good chance a ban will be back on later this afternoon. When you are done burning please remember to make sure your fire is out, really out. Two of our biggest fires this year were started by fires that were believed to be out. One was started two days after a fire was done in a burn barrel!",
+  "truth": "lifted",
+  "note": "says a ban may be back the same afternoon"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#501",
+  "place": "Solon Township",
+  "posted": "2025-04-15",
+  "title": "Burn Ban Lifted",
+  "body": "Please burn with caution, predictions as of 04/15 at 6:53am still have the fire danger for today, Wednesday and Thursday as “high”.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#480",
+  "place": "Solon Township",
+  "posted": "2025-03-22",
+  "title": "Burn Ban Off",
+  "body": "Burn permits are now being issues. Even then be very careful.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#470",
+  "place": "Solon Township",
+  "posted": "2024-11-01",
+  "title": "Burn Ban Lifted",
+  "body": "Due to recent rain and cessation of the high winds, the Fire Chief has lifted the burn ban for Solon Township",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#466",
+  "place": "Solon Township",
+  "posted": "2024-10-14",
+  "title": "Burn Ban Lifted",
+  "body": "Due to recent rain, the Fire Chief has lifted the burn ban.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#461",
+  "place": "Solon Township",
+  "posted": "2024-10-07",
+  "title": "Burn Ban Lifted",
+  "body": "The red flag warning has expired and the Fire Chief has lifted the ban. Fire danger remains high, so use caution. Burn permits are now available.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#301",
+  "place": "Solon Township",
+  "posted": "2024-04-10",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban has been lifted by the Fire Chief. Burn permits are now available.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#169",
+  "place": "Solon Township",
+  "posted": "2023-06-26",
+  "title": "Burn Ban Lifted",
+  "body": "Due to the rain received on Sunday 6/25 and Monday 6/26, the Fire Chief has lifted the burn ban for Solon Township.",
+  "truth": "lifted"
+ },
+ {
+  "source": "mi/fixtures/solon-wp-notices-2026-11-25.json#162",
+  "place": "Solon Township",
+  "posted": "2023-06-12",
+  "title": "Burn Ban Lifted",
+  "body": "Due to the rain on 6/16, the burn ban has been lifted and the burn permit system has been re-enabled.",
+  "truth": "lifted"
+ },
+ {
+  "source": "il/fixtures/wtye-crawford-2025-archive.json#166526",
+  "place": "Crawford County",
+  "posted": "2025-10-08",
+  "title": "Countywide Burn Ban Lifted",
+  "body": "(Undated) – Crawford County authorities have lifted the recent burn ban. According to Crawford County Sheriff, Bill Rutan, due to the rainfall we have received recently, he, along with fire officials countywide, has decided to lift the ban. However, they advise the public to be cautious in burning, as fires can quickly get out of hand.",
+  "truth": "lifted"
+ },
+ {
+  "source": "il/fixtures/wtye-crawford-2025-archive.json#162893",
+  "place": "Crawford County",
+  "posted": "2025-09-25",
+  "title": "Countywide Burn Ban Lifted",
+  "body": "(Undated) – Crawford County authorities have lifted the recent burn ban. According to Crawford County Sheriff, Bill Rutan, due to the rainfall we have received over the last few days in our area, he, along with fire officials countywide, has decided to lift the recent burn ban at this time throughout Crawford County. However, they advise the public to be cautious in burning, as fires can quickly get out of hand. Here at the Classic Hits studio, we’ve recorded 2.30 inches of rain, the majority of which fell from Tuesday into Wednesday. WTAY/WTYE continues to be an official weather recording and reporting station for the National Weather Service.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/huerfano-notices.json#2026-10-22",
+  "place": "Huerfano County",
+  "posted": "2026-10-22",
+  "title": "Huerfano County Lifts Stage One Fire Restrictions",
+  "body": "On October 13, 2026; the Huerfano County Board of County Commissioners (BOCC) voted to lift Stage One Fire Restrictions. This followed decisions by Pueblo & Custer Counties and the USFS-Pike-San Isabel National Forest to lift Stage One Fire Restrictions due to seasonal weather and increased moisture and was recommended by the chiefs of Upper Huerfano Fire Protection District, Huerfano County Fire Protection District, and La Veta Fire Protection District as well as Huerfano County Emergency Management. Huerfano County Emergency Management encourages responsible fire use, and reminds the public to follow the County’s Burn Permit process. Earlier this year, on March 31st, 2026; by order of the BOCC, Huerfano County moved into Stage 1 Fire Restrictions. On June 30, 2026, by order of the BOCC, Huerfano County moved into Stage 2 Fire Restrictions. On August 25, 2026, the Stage 2 Fire Restrictions were lowered back to Stage One. As of October 13, 2026; Huerfano County is no longer in Fire Restrictions.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/huerfano-notices.json#2022-05-27",
+  "place": "Huerfano County",
+  "posted": "2022-05-27",
+  "title": "Fire Restrictions Lifted",
+  "body": "After a discussion with necessary stakeholders, including all Fire District Chiefs, Huerfano County Sheriff Bruce Newman has lifted the Stage 1 Fire Restrictions as of May 27, 2022. Please be advised that any requirements for your district regarding permits must be followed and dispatch must be notified of your burn. Even with the moisture received, we are asking all Huerfano County residents and tourists to remain diligent when conducting any type of fire, controlled or not.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ak/fixtures/county-pass/nixle-skagway-lift-notice.html",
+  "place": "Skagway",
+  "posted": "2026-08-18",
+  "title": "Burn Ban has been Lifted - Open burning now permitted",
+  "body": "The Skagway Fire Department has lifted the burn ban due to a reduction in fire danger. Open burning is now permitted, standard fire safety precautions still apply. Campfires, bonfires, and debris burning are permitted, but must be attended at all times. Keep water or a fire extinguisher on hand and clear a safe area around any fire. Fully extinguish all fires before leaving the site. Conditions can change quickly – check current fire danger status before burning at sgyfire.org or calling Skagway Fire Dept. at 907-983-2450. Report any unattended or out-of-control fires immediately by calling 911.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ak/fixtures/county-pass/nixle-haines-lift-notice.html",
+  "place": "Haines Borough",
+  "posted": "2026-08-17",
+  "title": "Fire danger is Moderate. Burning is now allowed per the permitted process.",
+  "body": "Fire danger is Moderate. Burning is now allowed per the permitted process.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ak/fixtures/county-pass/nixle-haines-issue-wire.html",
+  "place": "Haines Borough",
+  "posted": "2026-08-07",
+  "title": "",
+  "body": "Burn Ban has been lifted. Burning conditions lowered to Moderate.",
+  "truth": "lifted",
+  "note": "posted date estimated from \"3 months, 2 weeks ago\""
+ },
+ {
+  "source": "ar/fixtures/little-river-lift-2026-12-13.html",
+  "place": "Little River County",
+  "posted": "2026-12-07",
+  "title": "",
+  "body": "Please note that Little River County has lifted the burn ban as of December 7, 2026. While outdoor burning is once again permitted, residents are reminded that they remain legally and financially responsible for any fire they start. Please exercise extreme caution. If a fire escapes your control, call 911 immediately. For more information click on the \"News\" link below.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ar/fixtures/union-lift-2026-12-13.html",
+  "place": "Union County",
+  "posted": "2026-12-07",
+  "title": "",
+  "body": "The burn ban has been lifted for Union County effective Monday, December 7, 2026. Please take precautions while burning.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ar/fixtures/nashville-alerts-2026-11-24.json#11086314",
+  "place": "Nashville",
+  "posted": "2026-01-21",
+  "title": "",
+  "body": "UPDATE: BURN BAN LIFTED AS OF 1/21/2026. *****BURN BAN IN HOWARD COUNTY***** A burn ban has been issued for Howard County, as of Wednesday, January 14th, 2026 @ 3:30 P.M. and will remain in place until further notice!!!",
+  "truth": "lifted",
+  "note": "the old order is left below the row of asterisks"
+ },
+ {
+  "source": "mn/fixtures/olmsted-lift-2026-11-24.html.gz",
+  "place": "Olmsted County",
+  "posted": "2023-09-07",
+  "title": "Burn Ban in Olmsted County ended at 8 a.m. Thursday, September 7, 2023",
+  "body": "Olmsted County Sheriff Kevin Torgerson, in consultation with the Minnesota Department of Natural Resources (DNR) Forestry Division and Fire Chiefs in Olmsted County, has removed the burn ban in Olmsted County at 8:00 am on Thursday, September 7, 2023. Burn permit holders in Olmsted County are required to check the DNR website for current burn restrictions before igniting a fire. Residents of Olmsted County who are considering campfires and recreational fires are encouraged to practice safeguards to ensure the spread of those fires does not happen. Any member of the public can access burn restriction information at the web link above. On behalf of all Olmsted County Fire Chiefs, Sheriff Torgerson extends his appreciation for complying with the burn ban and keeping Olmsted County safe.",
+  "truth": "lifted"
+ },
+ {
+  "source": "lib/fixtures/faulkner-search.json#4011",
+  "place": "Faulkner County",
+  "posted": "2026-01-21",
+  "title": "Burn Ban Lifted on 1/21/2026",
+  "body": "",
+  "truth": "lifted"
+ },
+ {
+  "source": "lib/fixtures/faulkner-search.json#2541",
+  "place": "Faulkner County",
+  "posted": "2025-03-29",
+  "title": "03/29/2025 Burn Ban Lifted",
+  "body": "",
+  "truth": "lifted"
+ },
+ {
+  "source": "ia/fixtures/mills-2026-11-24.html",
+  "place": "Mills County",
+  "posted": "2026-04-02",
+  "title": "***Burn Ban Lifted***",
+  "body": "Mills County has lifted the Open Burning Ban effective April 2, 2026",
+  "truth": "lifted"
+ },
+ {
+  "source": "id/fixtures/id-teton-burn-permits-2026-11-26.html.gz",
+  "place": "Teton County",
+  "posted": "2017-09-15",
+  "title": "**BURN BAN LIFTED***",
+  "body": "",
+  "truth": "lifted"
+ },
+ {
+  "source": "id/fixtures/id-payette-city-permits-2026-11-26.html.gz",
+  "place": "Payette",
+  "posted": "2026-10-01",
+  "title": "",
+  "body": "The burn ban has been lifted. Recreational fire and open burning permits are available to submit. Event bonfires need the fire chief's permission and an inspection, so call the station. A permit is still required for every fire.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/chaffee-current.html",
+  "place": "Chaffee County",
+  "posted": "2026-09-21",
+  "title": "",
+  "body": "Effective September 21 at noon., all Fire Restrictions have been lifted within unincorporated Chaffee County, including the municipalities (Salida, Buena Vista, Poncha Springs). The South Arkansas Fire Protection District encourages all residents and visitors to use caution with outdoor activities that could create sparks or heat. Even a small ignition can quickly become a wildfire under dry conditions. We appreciate everyone's cooperation in helping reduce wildfire risk and keep our community safe.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/garfield-current.html",
+  "place": "Garfield County",
+  "posted": "2026-09-23",
+  "title": "Stage I Fire Restrictions lifted in Garfield County",
+  "body": "The Garfield County Sheriff’s Office, Bureau of Land Management – Upper Colorado River District , and the seven fire districts in Garfield County lift Stage 1 Fire Restrictions throughout Garfield County effective 12:01 a.m. Wednesday, September 23, 2026.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/adams-current.html",
+  "place": "Adams County",
+  "posted": "2026-09-21",
+  "title": "",
+  "body": "Per order of Adams County Sheriff Gene Claps, unincorporated Adams County is moving from Stage 1 fire restrictions to no fire restrictions effective immediately and until further notice.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/san-miguel-current.html",
+  "place": "San Miguel County",
+  "posted": "2026-09-18",
+  "title": "",
+  "body": "San Miguel County lifted Stage 1 fire restrictions for all unincorporated, privately-owned land within the county, effective 12:01 a.m. Friday, September 18, 2026. This means that after Friday, there are no restrictions in effect for unincorporated SMC. Please continue to be careful with all open flames.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/routt-current.html",
+  "place": "Routt County",
+  "posted": "2026-10-01",
+  "title": "",
+  "body": "Routt County has rescinded all fire restrictions effective at 12:01 AM on Thursday, October 1, 2026. While Routt County has recently received some rain, the entire county is still in a drought status. Fire danger still exists. Please be responsible when having any kind of fire, whether at home or while out recreating. Fires should never be left unattended, and all fires must be cold to the touch before you leave them.",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/county-pass/montezuma-current.html",
+  "place": "Town of Dolores",
+  "posted": "2026-10-06",
+  "title": "",
+  "body": "All restrictions lifted as of October 6.",
+  "truth": "lifted",
+  "note": "the same line stands for seven other jurisdictions"
+ },
+ {
+  "source": "co/fixtures/county-pass/durango-open-fire.html.gz",
+  "place": "La Plata County",
+  "posted": "2023-08-31",
+  "title": "",
+  "body": "Stage 1 Restrictions Rescinded, August 31, 2023",
+  "truth": "lifted"
+ },
+ {
+  "source": "co/fixtures/douglas-status-2026-11-24.json",
+  "place": "Douglas County",
+  "posted": "2026-09-17",
+  "title": "STAGE 1 FIRE RESTRICTIONS HAVE BEEN LIFTED FOR UNINCORPORATED DOUGLAS COUNTY, COLORADO",
+  "body": "This includes Larkspur and Castle Pines.",
+  "truth": "lifted"
+ },
+ {
+  "source": "lib/fixtures/placer-newsflash.html",
+  "place": "Placer County",
+  "posted": "2026-11-03",
+  "title": "Burn Permit Suspension Lifted Nov. 3",
+  "body": "CAL FIRE Nevada-Yuba-Placer Unit Chief Jim Hudson has formally canceled the burn permit suspension. Residents with current and valid agricultural and residential burn permits may resume burning on permissive burn days. Agricultural burns must be inspected by CAL FIRE before burning through the end of peak fire season. Inspections may also be required for other types of burns. Contact the Placer County Air Pollution Control District to verify whether an inspection is required.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ca/fixtures/county/siskiyou-now-rule.html",
+  "place": "Siskiyou County",
+  "posted": "2026-11-01",
+  "title": "Residential Burning Suspension Lifted – November 1, 2026",
+  "body": "CAL FIRE Siskiyou Unit lifted the residential burning suspension effective November 1, 2026. Residential burning may resume in applicable areas with a valid CAL FIRE residential burn permit on permissive burn days. See CAL FIRE News Release. Fire season remains in effect, and CAL FIRE residential burn permits are still required in applicable jurisdictions.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ca/fixtures/county/butte-2026-11-25.html",
+  "place": "Butte County",
+  "posted": "2026-11-01",
+  "title": "",
+  "body": "The CAL FIRE Burn Ban for backyard, residential burning was lifted on Sunday, November 1st",
+  "truth": "lifted"
+ },
+ {
+  "source": "wa/fixtures/county-status/swcaa-skamania.html",
+  "place": "Skamania County",
+  "posted": "2026-10-16",
+  "title": "No Burn Ban is in Effect",
+  "body": "The seasonal burn ban has been lifted. Burning is limited to only natural vegetation. A free permit is necessary for all fires up to 10 x 10 x 5 and can be obtained from your local fire station or at the Skamania public works Dept. at 509-427-3910. Piles larger than 10 x 10 x 5 require a written permit from the Southwest Clean Air Agency.",
+  "truth": "lifted"
+ },
+ {
+  "source": "wa/fixtures/county-status/swcaa-wahkiakum.html",
+  "place": "Wahkiakum County",
+  "posted": "2026-10-02",
+  "title": "No Burn Ban is in Effect",
+  "body": "The seasonal burn ban has been lifted. Burning is limited to only natural vegetation. A permit is necessary for all Residential and Land Clearing burning and can be obtained from your local public works dept at 360-795-3067.",
+  "truth": "lifted"
+ },
+ {
+  "source": "nm/fixtures/angel-fire-2026-11-24.html",
+  "place": "Angel Fire",
+  "posted": "2026-09-21",
+  "title": "",
+  "body": "As of September 21, 2026 the Temporary Fire Ban has been officially lifted. While outdoor burning with permit and campfires are once again permitted, community safety must remain our top priority. Weather and environmental conditions can change rapidly, and the risk of accidental wildfires remains a persistent threat. Thank you for your continued cooperation in protecting our local forests, homes, and neighbors.",
+  "truth": "lifted"
+ },
+ {
+  "source": "tx/county-issuers.test.ts",
+  "place": "Bexar County",
+  "posted": "2026-11-03",
+  "title": "🔥 BURN BAN LIFTED IN UNINCORPORATED BEXAR COUNTY 🔥",
+  "body": "The burn ban for unincorporated areas of Bexar County has been officially lifted, effective immediately.",
+  "truth": "lifted"
+ },
+ {
+  "source": "tx/hays.test.ts",
+  "place": "Hays County",
+  "posted": "2026-11-04",
+  "title": "",
+  "body": "The burn ban in Hays County was lifted on Nov. 4, 2026.",
+  "truth": "lifted"
+ },
+ {
+  "source": "tx/county-issuers.test.ts#archer",
+  "place": "Archer County",
+  "posted": "2026-10-06",
+  "title": "Burn Ban Lifted",
+  "body": "",
+  "truth": "lifted"
+ },
+ {
+  "source": "wi/fixtures/clinton-orders.json",
+  "place": "Town of Clinton",
+  "posted": "2024-03-25",
+  "title": "Current Notice 3.25.2024: Town of Clinton Burning Ban Current Notice 3.17.2024 CANCELLED",
+  "body": "Click here for the full CANCELLATION (pdf)",
+  "truth": "lifted"
+ },
+ {
+  "source": "wi/fixtures/clinton-orders.json",
+  "place": "Town of Clinton",
+  "posted": "2024-03-05",
+  "title": "Current Notice 3.5.2024: Town of Clinton Burning Ban Current Notice 3.1.2024 CANCELLED",
+  "body": "Click here for the full CANCELLATION (pdf)",
+  "truth": "lifted"
+ },
+ {
+  "source": "nc/brunswick.test.ts",
+  "place": "Brunswick County",
+  "posted": "2026-12-04",
+  "title": "Local Burn Ban Lifted for Brunswick County as of December 4, 2026",
+  "body": "The Fire Marshal’s Office has lifted a ban on all open burning within 100 feet of an occupied structure for the unincorporated areas within Brunswick County effective at noon on Friday, Dec. 4.",
+  "truth": "lifted"
+ },
+ {
+  "source": "nc/fixtures/final-lift-2026-05-07.html",
+  "place": "North Carolina",
+  "posted": "2026-05-08",
+  "title": "State-issued burn ban lifted for all North Carolina counties as fire danger moderates following recent rainfall",
+  "body": "Effective at 8 a.m. Friday, May 8, the N.C. Forest Service has lifted a ban on all open burning for Alamance, Anson, Cabarrus, Chatham, Davidson, Davie, Forsyth, Gaston, Guilford, Iredell, Mecklenburg, Montgomery, Moore, Randolph, Rockingham, Rowan, Stanly, Stokes and Union counties. The ban, which went into effect statewide March 28 due to hazardous forest fire conditions, was lifted for 81 other counties May 3. “With the additional precipitation received this week, fire danger has improved for the western Piedmont, Triad and foothills,” said Agriculture Commissioner Steve Troxler. “Still, we have a long way to go with drought recovery. While drought alone isn’t a hazardous forest fire condition, it can be a stressor that contributes to fires burning longer, more intensely and being more difficult to control. Responsible, safe burning is critical all the time but especially during peak wildfire season. Pay attention to weather conditions and check fire danger before burning. Get a valid burn permit. Have a water source, shovel, rake and phone nearby. Stay with your fire until it is completely out and cold to the touch. Your N.C. Forest Service county ranger is there to help you know when and how to burn safely and in accordance with the law. Lean on those county rangers for that guidance.” The lifting of the state’s burn ban does not apply to fires started within 100 feet of an occupied dwelling. The local fire marshal has authority to issue or lift a burn ban within those 100 feet. As of 8 a.m. Friday, May 8, burn permits are available statewide. Residents can obtain a burn permit from any authorized permitting agent or online at https://apps.ncagr.gov/burnpermits/ . All burn permits granted before the statewide burn ban were canceled when the ban became effective. To legally burn, a valid permit must be obtained.",
+  "truth": "lifted"
+ },
+ {
+  "source": "or/southwest.test.ts",
+  "place": "Oregon Department of Forestry Southwest Oregon District",
+  "posted": "2026-10-28",
+  "title": "As of 12:01 a.m. on Wednesday, October 28, 2026, fire season has officially ended on Oregon Department of Forestry (ODF) Southwest Oregon District-protected lands in Jackson and Josephine counties.",
+  "body": "All public fire restrictions under the regulated use closure have been lifted, and Industrial Fire Precaution Levels (IFPL) are no longer in effect. Outdoor debris burning, including burn piles and burn barrels, is now allowed under ODF regulations. However, local fire department restrictions and permit requirements may still apply. The burning of slash resulting from forest harvesting operations continues to require a permit year-round.",
+  "truth": "lifted"
+ },
+ {
+  "source": "ut/fixtures/county/manila.html",
+  "place": "Town of Manila",
+  "posted": "2026-08-21",
+  "title": "Stage 2 Fire Restrictions Lifted in the Town of Manila",
+  "body": "The Town of Manila has lifted the Stage 2 fire restrictions, effective August 21, 2026. Residential fire pits within Town limits are now allowed, provided the property has running water. Residents are reminded to use all fires safely and responsibly and to comply with applicable fire-safety requirements.",
+  "truth": "lifted"
+ },
+ {
+  "source": "az/fixtures/county/mohave-order-lifted.html",
+  "place": "Mohave County",
+  "posted": "2026-10-06",
+  "title": "County Outdoor Fire and Fireworks Prohibition Lifted",
+  "body": "The Outdoor Fire and Permissible Consumer Fireworks Prohibition enacted by the Mohave County Board of Supervisors on May 21, 2026, for the unincorporated areas of the County, was lifted at 8:00 a.m. on September 9, 2026, except for elevations above 4,200 feet within the Hualapai Mountain Range, where the prohibition remained in effect pursuant to A.R.S. Section 26-311 and Mohave County Ordinance 2013-04. Stage 2 fire restrictions on lands managed by the Arizona Department of Forestry and Fire Management and the Bureau of Land Management were lifted on July 20 and 22, 2026, respectively. The Mohave County Division of Emergency Management issued a determination on October 1, 2026, that a state of fire emergency no longer existed for elevations above 4200ft located within the Hualapai Mountain Range. This determination was made in consultation with the National Weather Service, the State of Arizona, and the Bureau of Land Management, following extensive precipitation associated with Hurricane Polo that substantially mitigated the remaining wildland fire threat across much of Mohave County.",
+  "truth": "lifted"
+ },
+ {
+  "source": "az/fixtures/county/mohave-order-partial-lift.html",
+  "place": "Mohave County",
+  "posted": "2026-09-10",
+  "title": "County Outdoor Fire and Fireworks Prohibition Partially Lifted",
+  "body": "The Outdoor Fire and Permissible Consumer Fireworks Prohibition enacted by the Mohave County Board of Supervisors on May 21, 2026, for the unincorporated areas of the County, has been lifted effective 8:00 a.m. on September 9, 2026, except for elevations above 4,200 feet within the Hualapai Mountain Range , where the prohibition will remain in effect pursuant to A.R.S. Section 26-311 and Mohave County Ordinance 2013-04.",
+  "truth": "not"
+ },
+ {
+  "source": "az/fixtures/county/navajo-nation-orders.html",
+  "place": "Navajo Nation",
+  "posted": "2026-07-24",
+  "title": "Executive Order No. 05–2026: Lifting Stage 2 Fire Restrictions",
+  "body": "Navajo Nation lifts Stage 2 Fire Restrictions, returning to Stage 1 after improved weather conditions. Stage 1 restrictions remain in effect.",
+  "truth": "not"
+ },
+ {
+  "source": "nd/fixtures/county-pass/morton-fire.html",
+  "place": "Morton County",
+  "posted": "2026-11-12",
+  "title": "Current Morton County Burn Status",
+  "body": "The Morton County Fire Emergency and countywide Burn Ban have been rescinded. The Burn Restriction adopted January 27, 2026, is again in effect through December 2026. This means the full countywide burn ban is no longer in effect; however, open burning is prohibited whenever: The North Dakota Rangeland Fire Danger Rating is High, Very High or Extreme , or A Red Flag Warning has been issued for Morton County.",
+  "truth": "not"
+ },
+ {
+  "source": "nc/fixtures/partial-lift-2026-05-02.html",
+  "place": "North Carolina",
+  "posted": "2026-05-02",
+  "title": "State's ban on open burning lifted for 81 North Carolina counties as conditions improve with recent rain",
+  "body": "The N.C. Forest Service has lifted a ban on all open burning for 81 counties effective 8 a.m. Sunday, May 3. The statewide ban on open burning went into effect March 28 due to hazardous forest fire conditions, and the ban remains in effect for",
+  "truth": "not"
+ },
+ {
+  "source": "az/fixtures/grand-canyon-news-2026-12-14.xml",
+  "place": "Grand Canyon National Park",
+  "posted": "2026-07-18",
+  "title": "Grand Canyon National Park Eases South Rim Fire Restrictions",
+  "body": "Effective Sunday, July 19, at 8 a.m., Stage 2 fire restrictions will be lifted on the South Rim of Grand Canyon National Park. Increased monsoonal activity across northern Arizona over the past week has significantly reduced fire danger in the area.",
+  "truth": "not"
+ }
+]
