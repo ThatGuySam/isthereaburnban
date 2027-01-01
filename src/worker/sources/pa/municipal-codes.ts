@@ -92,7 +92,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "28785032", sections: ["28785040"],
     digest: "39283bd8a1f59db58b1fcfe66af7760accbe23c94353267d0cc4f0844ea9600a",
     label: "Outdoor burning limited by city ordinance",
-    note: "Burn only firewood in a noncombustible chiminea, outdoor fireplace, fire pit or similar container, at most 3 feet across and 2 feet high, with openings screened against sparks. Stay at least 10 feet from structures and combustible material and never burn on a porch, deck or balcony or under an overhang. Attend constantly with water or other extinguishing means ready. All fires must be out by 11 p.m. Yard waste, treated lumber, garbage and paper are prohibited. Tenants need the landlord’s approval. Bonfires in public places need permission from the Police Chief and Fire Chief. The city, county or state can prohibit all burning in dry conditions.",
+    note: "Burn only firewood in a noncombustible chiminea, outdoor fireplace, fire pit or similar container, at most 3 feet across and 2 feet high, with openings screened against sparks. Stay at least 10 feet from structures and combustible material and never burn on a porch, deck or balcony or under an overhang. Attend constantly with water or other extinguishing means ready. All fires must be out by 11 p.m. Yard waste, brush, branches under 3 inches thick, treated lumber, garbage and paper are prohibited. Tenants need the landlord’s approval. Bonfires in public places need permission from the Police Chief and Fire Chief. The city, county or state can prohibit all burning in dry conditions.",
   },
   {
     id: "tamaqua-burning", county: "Schuylkill", publisher: "Tamaqua Borough",
@@ -120,14 +120,14 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     chapter: "16100836", sections: ["16100821", "16100822"],
     digest: "fc71f588a885b138e18db4983c96052a0118beb1b8423cc55366adacc5a8c8bd",
     label: "Open burning prohibited and bonfires require a permit",
-    note: "Warren Code § 175-6 prohibits open burning for any purpose, including refuse disposal, except disease or pest control authorized by City Council. Under § 175-7, recreational fires must be at least 25 feet from structures and combustible material, portable outdoor fireplaces 15 feet and bonfires 50 feet. Bonfires also need a city permit. Keep every fire at least 10 feet from property lines and public sidewalks. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready.",
+    note: "Warren Code § 175-6 prohibits open burning for any purpose, including refuse disposal, except disease or pest control authorized by City Council. Under § 175-7, recreational fires must be at least 25 feet from structures and combustible material, portable outdoor fireplaces 15 feet and bonfires 50 feet. Bonfires also need a city permit. Keep every fire at least 10 feet from property lines and public sidewalks. Do not light fires with liquids not made for that purpose. Burn only firewood in bonfires, and firewood or charcoal in recreational fires inside a noncombustible barrier. An adult must attend until out with extinguishing equipment ready.",
   },
   {
     id: "chambersburg-burning", county: "Franklin", publisher: "Chambersburg Borough",
     chapter: "10693403", sections: ["10693394"],
     digest: "42b85463aadfc8aae69fb93b45f6dfc851e40ea32292b95eaf6cbd21808a9c25",
     label: "Open burning and recreational fires prohibited",
-    note: "Chambersburg Code § 150-5 prohibits open burning and recreational fires. Portable outdoor fireplaces must follow the manufacturer’s instructions and stay at least 15 feet from structures and combustible material, except at one- and two-family dwellings. Attend them until out with an extinguisher rated at least 4-A or other approved equipment ready. Do not burn refuse, recyclables or leaf waste. The fire department can put out a hazardous fire or one whose smoke offends neighbors.",
+    note: "Chambersburg Code § 150-5 prohibits open burning and recreational fires. Portable outdoor fireplaces are allowed only when used under the manufacturer’s instructions. Keep them at least 15 feet from structures and combustible material. One- and two-family dwellings are exempt from that distance only. Attend them until out with an extinguisher rated at least 4-A or other approved equipment ready. Do not burn refuse, recyclables or leaf waste. The fire department can put out a hazardous fire or one whose smoke offends neighbors.",
   },
   {
     id: "duncannon-burning", county: "Perry", publisher: "Duncannon Borough",
@@ -154,7 +154,7 @@ export const paMunicipalCodes: readonly MunicipalCode[] = [
     id: "bradford-city-burn-permit", county: "McKean", publisher: "City of Bradford",
     chapter: "49551437", sections: ["49551418", "49551423"],
     digest: "274ce521a126fd2a8e52eea8b2f56f108f00c3f6fae83441899725f5f830a1f7",
-    label: "Permit required for covered open burning",
+    label: "Confirm burn permit rules with the Fire Department",
     note: "Bradford Code Chapter 111 adopts the 2018 International Fire Code and later editions used by Pennsylvania, with local amendments. It requires an operational permit for activities listed in the fire code. The reviewed sections do not spell out outdoor fire limits or permit conditions. Confirm the requirements for your fire with the Fire Department before lighting.",
   },
 ];

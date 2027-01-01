@@ -74,7 +74,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Yard-waste burning requires advance notification",
     scopeNote: "Harris Township",
-    note: "Only yard waste may be burned, and only between sunrise and sunset. Call Centre County Dispatch before burning. Campfires are permitted but must be contained in an enclosed area such as a ring or pit.",
+    note: "Only yard waste may be burned, and only between sunrise and sunset. Call Centre County Dispatch before burning. Campfires are permitted but must be contained in an enclosed area such as a ring or pit. The page does not say whether the dispatch call and daylight limits also apply to campfires, so ask the township.",
   },
   {
     id: "lock-haven-burning", county: "Clinton", scope: "part", publisher: "City of Lock Haven",
@@ -98,7 +98,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor burning limited to qualifying recreational fires",
     scopeNote: "West Kittanning Borough",
-    note: "Only recreational fires are allowed, 6 p.m. to midnight Monday through Thursday, noon to 2 a.m. Friday and Saturday and noon to midnight Sunday. Memorial Day, July 4 and Labor Day hours are noon to 2 a.m. Use seasoned firewood in a container at most 24 inches high and 48 inches across, at least 15 feet from structures, property lines, roads, rights-of-way and sidewalks. Someone over 18 must attend at all times. No burn barrels, paper, cardboard, treated wood, grass, leaves or garbage.",
+    note: "Only recreational fires are allowed, 6 p.m. to midnight Monday through Thursday, noon to 2 a.m. Friday and Saturday and noon to midnight Sunday. Memorial Day, July 4 and Labor Day hours are noon to 2 a.m. Use seasoned firewood in a container no higher than 24 inches above the ground and at most 48 inches across, at least 15 feet from structures, property lines, roads, rights-of-way and sidewalks. Someone over 18 must attend at all times. No burn barrels, paper, cardboard, treated wood, grass, leaves or garbage.",
   },
   {
     id: "hermitage-burn-permit", county: "Mercer", scope: "part", publisher: "City of Hermitage",
@@ -110,7 +110,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Permit required for covered burning",
     scopeNote: "City of Hermitage",
-    note: "A permit is required except for household trash fires during burning hours. Those fires may burn only wood, paper, cloth and similar material in a container approved by the fire department. Burn Monday through Saturday, 6 a.m. to noon, or until 6 p.m. if at least 300 feet from any occupied building. No burning on Sundays or legal holidays. No leaves, grass, shrubbery or household garbage. Stay 15 feet from structures and property lines, attend the fire and do not light it in hazardous wind. Special permits need 10 days’ written notice. Cooking and camping bonfires may be at most 5 by 5 by 5 feet and last at most three hours.",
+    note: "A permit is required except for household trash fires during burning hours. Those fires may burn only wood, paper, cloth and similar material in a container approved by the fire department. Burn Monday through Saturday, 6 a.m. to noon, or until 6 p.m. if at least 300 feet from any occupied building. No burning on Sundays or legal holidays. No leaves, grass, shrubbery or household garbage. Stay 15 feet from structures and property lines, keep a 5-foot square area around the container clear of combustible debris and have people and equipment ready to put the fire out. Attend the fire and do not light it in hazardous wind. Special permits cover 6 a.m. to noon and need 10 days’ written notice. Cooking and camping bonfires may be at most 5 by 5 by 5 feet and last at most three hours.",
   },
   {
     id: "oil-city-burn-permit", county: "Venango", scope: "part", publisher: "Oil City Fire Department",
@@ -143,7 +143,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4353fe9c592d0a60d2e2499089cd44357dcc9d663106594e92c09a32b3234077" },
     label: "Open burning prohibited and bonfires require a permit",
     scopeNote: "City of Meadville",
-    note: "Open burning is prohibited. Recreational fires are not permitted from 11 p.m. to 6 a.m. Keep them at most 3 feet across and 2 feet high, inside noncombustible material, at least 25 feet from structures and combustible material and 10 feet from property lines. Portable outdoor fireplaces must be at least 15 feet from structures, decks and balconies and 10 feet from property lines, and never on a deck, in a tent or on or under a roof. Burn only charcoal or dry, seasoned, untreated wood. A competent adult must attend until out with extinguishing equipment ready. Bonfires need a permit, prior Fire Code Official approval and 50 feet of clearance.",
+    note: "Open burning is prohibited. Recreational fires, including those in portable outdoor fireplaces, are not permitted from 11 p.m. to 6 a.m. Keep open recreational fires at most 3 feet across and 2 feet high, inside noncombustible material, at least 25 feet from structures and combustible material and 10 feet from property lines. UL-approved portable outdoor fireplaces must follow the manufacturer’s instructions and be at least 15 feet from structures, decks and balconies and 10 feet from property lines, and never on a deck, in a tent or on or under a roof. Burn only charcoal or dry, seasoned wood that is not treated, painted or stained. The Fire Code Official can order out hazardous or objectionable fires. A competent adult must attend until out with extinguishing equipment ready. Bonfires need a permit, prior Fire Code Official approval and 50 feet of clearance.",
   },
   {
     id: "north-lebanon-burning", county: "Lebanon", scope: "part", publisher: "North Lebanon Township",
@@ -153,7 +153,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "fb1b4c66c746d2c82b56d7cb8eaea62ccb3ae186618b7215bb1f5fdfddc6549b" },
     label: "Open burning limited by township ordinance",
     scopeNote: "North Lebanon Township",
-    note: "In R-1 and R-2 districts, open burning is prohibited except for cooking, ceremonies, recreational fires and limited burns approved by state air quality officials. Elsewhere, fires generally need a township-approved noncombustible container with a 1/4-inch screen, at least 30 feet from buildings and combustible material and 10 feet from property lines. Burn from 7 a.m. to sunset. No fires on Sundays, Mondays or listed holidays. Recreational fires may burn only dry, aged wood and be at most 3 feet across. Burning leaf waste is prohibited. Township or county bans can stop burning. Fence-row fires and barbecues have separate conditions. Confirm recreational fire hours with the township.",
+    note: "In R-1 and R-2 districts, open burning is prohibited except for cooking, ceremonies, recreational fires and limited burns approved by state air quality officials. Elsewhere, fires generally need a township-approved noncombustible container with a 1/4-inch screen, at least 30 feet from buildings and combustible material and 10 feet from property lines. Burn only from 7 a.m. to sunset and never after 8 p.m. From October through March, stay within 8 a.m. to 4:30 p.m. unless the township confirms otherwise. No fires on Sundays, Mondays or listed holidays. Recreational fires may burn only dry, aged wood be at most 3 feet across and have a responsible adult present at all times. Burning leaf waste is prohibited. Do not burn yard waste, garbage, rubbish, building materials or recyclables unless township rules specifically allow it. Township or county bans can stop burning. Fence-row fires and barbecues have separate conditions. Confirm recreational fire hours with the township.",
   },
   {
     id: "philadelphia-open-fires", county: "Philadelphia", scope: "county", publisher: "Philadelphia Air Management Services",
