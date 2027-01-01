@@ -264,6 +264,11 @@ const conditions = {
   "nh-madison-permit-rule": ["all outdoor burning", "notify Carroll County Dispatch before starting", "603-539-2263"],
   "nh-manchester-recreational-fire-rule": ["to arrange an annual site inspection", "603-669-2256"],
   "nh-somersworth-burn-rule": ["5 p.m. to 9 a.m.", "at least 50 feet", "written permission", "up to 2 feet across also need a permit", "at least 25 feet", "treated wood", "Land-clearing burns need a state permit", "high fire danger"],
+  "nv-east-fork-burning-permits": ["all open-flame burns", "renewed every year", "in person"],
+  "nv-elko-district-burning-permits": ["only natural vegetation", "calm wind", "Attend the fire at all times", "suspend burning", "Burning is seasonal", "confirm the season is open"],
+  "nv-lincoln-burning-permits": ["any type of burning", "State and federal rules also apply"],
+  "nv-mineral-burning-permits": ["without a valid permit is prohibited", "valid only after the fire department receives and signs it"],
+  "nv-storey-burning-permits": ["775-847-0950", "6 a.m. to noon", "after 1 p.m.", "under 10 mph", "at least 30 feet", "No burn barrels", "two more hours"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
