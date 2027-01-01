@@ -47,6 +47,20 @@ const conditions = {
   "mn-st-cloud-local-rule": ["zoned agricultural", "owner’s permission", "revoke"],
   "mn-waseca-local-rule": ["507-835-0500", "air quality alert or burning restrictions", "smolder", "until the fire is completely out", "occupied buildings", "Cities may"],
   "mn-winona-city-local-rule": ["3 feet across", "2 feet high", "noncombustible fire ring", "100 feet from all structures", "150 feet", "at least 20 feet from an occupied", "10 feet from an unoccupied", "leaves"],
+  // Found by comparing the December corrections with each whole saved document.
+  "ak-denali-park-winter-fires": ["only April 15 through September 30", "State and local burn bans also apply", "never garbage or flammable liquids"],
+  "ak-dillingham-open-burning": ["before any open outdoor fire", "Never leave it unattended", "30 feet from property lines", "fire chief can stop"],
+  "ak-houston-open-burning": ["June 1–July 30", "over 10 mph", "25 feet of a structure or forested land", "one pile at a time", "5 feet", "extinguishing equipment", "Class A permit"],
+  "ak-unalaska-burn-permit": ["or any other material is prohibited without a valid city burn permit", "Police Department"],
+  "ak-valdez-open-fires": ["No fire if the wind is blowing 10 mph or more", "each time"],
+  "ak-whittier-open-burning": ["any combustible material", "approved burn barrels", "suspend permits and prohibit campfires"],
+  "ca-lassen-residential-burning": ["530-257-2876", "permissive burn day", "Never burn household garbage or plastic", "Burn barrels and backyard incinerators are not allowed"],
+  "ca-mariposa-hazard-reduction-permits": ["209-966-1200", "both CAL FIRE and air district permits", "within 100 feet", "never in a burn barrel", "10 feet of bare ground"],
+  "ca-north-coast-burn-permits": ["before any open outdoor burning", "campfires need no district permit"],
+  "ca-sacramento-rural-yard-burning": ["illegal in most of Sacramento County, including all cities", "279-972-2876", "Burn only dry, natural vegetation"],
+  "ca-santa-barbara-pile-burning": ["burn piles only, not standing vegetation", "Low Fire Season Preparedness Level"],
+  "mn-lyon-minneota-local-rule": ["before any open burning", "Never burn leaves, grass clippings or garbage", "25 feet", "No open or recreational fires during a city or DNR burning ban or MPCA air quality alert"],
+  "mn-pipestone-city-local-rule": ["prohibits burning grass, weeds, leaves, rubbish", "special permit", "50 feet", "winds below 10 mph", "completely out"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

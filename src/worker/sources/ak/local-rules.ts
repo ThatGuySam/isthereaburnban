@@ -36,7 +36,7 @@ const rules: LocalRule[] = [
     id: "unalaska-burn-permit", fips: "02016", stack: "CivicPlus / Drupal 7", sourceName: "Unalaska Department of Public Safety",
     sourceUrl: "https://www.unalaska.gov/publicsafety/page/burn-permits", scopeNote: "City of Unalaska",
     label: "Unalaska requires permits for covered open burning",
-    note: "Get a city permit before open burning of covered materials, including scrap wood. Contact Public Safety to confirm the exemptions and conditions for your burn.",
+    note: "Burning trash, scrap wood, cardboard, flammable liquids or any other material is prohibited without a valid city burn permit. Get one from the Unalaska Police Department and follow its requirements. Small campfires, picnic fires, barbecues and burn barrels of 55 gallons or less may be exempt; confirm with the department first.",
     review: html('[property="content:encoded"] p', "Burning trash, rubbish", "db2d452d490a2268e72c434ea7c3bb4dbd0ef7540d9537c105b116f8dc5c73c4"),
   },
   {
@@ -51,14 +51,14 @@ const rules: LocalRule[] = [
     id: "valdez-open-fires", fips: "02063", stack: "CivicPlus", sourceName: "Valdez Fire Department",
     sourceUrl: "https://www.valdezak.gov/300/Open-Fires", scopeNote: "City of Valdez",
     label: "Valdez requires notice to the fire department before open burning",
-    note: "Notify Valdez Fire each time you plan an open burn. Follow the city’s monitoring and wind limits and get any required DNR permit.",
+    note: "No fire if the wind is blowing 10 mph or more. Notify the Valdez Fire Department each time you are going to burn, and ask whether you also need a state permit.",
     review: html(".fr-view li", "You must notify the fire department each time", "119f517a554303fb23226cbda5522a156772209d7de5089b332c2c0fdeef5698"),
   },
   {
     id: "whittier-open-burning", fips: "02063", stack: "Municode / ordinance PDF", sourceName: "City of Whittier",
     sourceUrl: "https://mcclibraryfunctions.azurewebsites.us/api/ordinanceDownload/17040/1276304/pdf",
     scopeNote: "City of Whittier", label: "Whittier requires a permit for covered open burning",
-    note: "Whittier Code §8.08.020 requires a city permit for covered open burning, including burn barrels. The rule exempts barbecues and campfires in established metal rings or containerized fire pits, subject to additional restrictions.",
+    note: "Get a city permit from the Fire Department before burning any combustible material outdoors, including in approved burn barrels. Barbecues and campfires in an established metal ring or containerized fire pit need no permit. In hazardous conditions the fire chief can suspend permits and prohibit campfires, so check before lighting.",
     review: { kind: "pdf", digest: "5eb034cd1bdc75203636753583dee22cab9c0cb868e05b4e4801165644e1f6a2" },
   },
   {
@@ -82,7 +82,7 @@ const rules: LocalRule[] = [
     officialUrl: `${DENALI_COMPENDIUM}#page=5`,
     scopeNote: "1980 Denali National Park and Preserve additions",
     label: "Denali park additions limit campfires to the April–September season",
-    note: "The park superintendent’s compendium authorizes campfires in the 1980 additions from April 15 through September 30, except at Kantishna Airstrip. The former Mount McKinley National Park follows a separate schedule.",
+    note: "Campfires in the 1980 park and preserve additions are authorized only April 15 through September 30, and not at Kantishna Airstrip. State and local burn bans also apply unless the superintendent decides otherwise. Burn only charcoal, natural firewood or similar fuel, never garbage or flammable liquids. The former Mount McKinley National Park follows separate rules.",
     seasons: [["10-01", "04-14"]],
     review: { kind: "pdf", digest: "02b34b1ef17c05b8ba776e4bd4280d38501b672fbcc044c87c331a90db041774" },
   },
@@ -90,7 +90,7 @@ const rules: LocalRule[] = [
     id: "dillingham-open-burning", fips: "02070", stack: "eCode360", sourceName: "City of Dillingham",
     sourceUrl: "https://ecode360.com/47493138", officialUrl: "https://ecode360.com/47493138#47493143",
     scopeNote: "City of Dillingham", label: "Dillingham requires a permit for covered open burning",
-    note: "Dillingham Code §11.12.050 requires a city permit for covered outdoor fires. Check the code and contact the fire department for exceptions and site requirements.",
+    note: "Get a city burn permit from the police department before any open outdoor fire. Have a way to control the fire ready and keep it clear of trees, buildings and dry grass. Never leave it unattended. Stay at least 30 feet from property lines unless you control both sides or the neighboring owner agrees. No fires on city streets, alleys or other city property. The fire chief can stop a burn. Ask first about barbecues, smokehouses and burn barrels.",
     review: code(["47493143"], "ab8c22a5aba98c911e38f0ca03533e927063f62113dc7231194b2d23ba7c49bb"),
   },
   {
@@ -162,7 +162,7 @@ const rules: LocalRule[] = [
     id: "houston-open-burning", fips: "02170", stack: "eCode360", sourceName: "City of Houston",
     sourceUrl: "https://ecode360.com/49190287", scopeNote: "City of Houston, Alaska",
     label: "Houston limits open burn piles and requires a burn-barrel permit",
-    note: "Houston Code Chapter 8.10 sets year-round open-burning and permit conditions. It generally limits open burn piles to five feet without approval and requires a state permit to use a burn barrel. Additional residential limits usually apply June 1–July 30, subject to fire chief amendments.",
+    note: "Residential burning, including yard waste, is restricted June 1–July 30 unless the state permits it; the fire chief may change the dates. All year: no burning in wind or gusts over 10 mph without state Forestry and Houston Fire approval, or within 25 feet of a structure or forested land. Burn one pile at a time, no wider than 5 feet without approval. Attend the fire with extinguishing equipment on site. Burn barrels need a state Class A permit. Contact Houston Fire before lighting.",
     review: code(["49190302", "49190303", "49190315", "49190332"], "e165e978c08e74093f4af77538b7122038bb020d262a5dddc2e92a2283935bd6"),
   },
   {
