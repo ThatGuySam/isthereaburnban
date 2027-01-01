@@ -269,6 +269,8 @@ const conditions = {
   "nv-lincoln-burning-permits": ["any type of burning", "State and federal rules also apply"],
   "nv-mineral-burning-permits": ["without a valid permit is prohibited", "valid only after the fire department receives and signs it"],
   "nv-storey-burning-permits": ["775-847-0950", "6 a.m. to noon", "after 1 p.m.", "under 10 mph", "at least 30 feet", "No burn barrels", "two more hours"],
+  "ok-idabel-permit": ["6 by 6 by 6 feet", "away from structures", "under 10 mph", "gusts under 15 mph"],
+  "ok-norman-open-burning": ["1 hour before sunset", "after 2 p.m.", "Red Flag Alert or Ozone Alert Day", "over 13 mph", "below 40%", "150 feet", "land zoned agricultural", "only on the property where it grew", "Confirm your address qualifies", "20 by 20 by 6 feet", "air curtain", "one week ahead"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {

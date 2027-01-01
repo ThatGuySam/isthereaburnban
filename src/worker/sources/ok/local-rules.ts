@@ -18,7 +18,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Idabel", sourceUrl: "https://www.idabel-ok.gov/city-of-idabel-burn-permits",
     review: { kind: "html", selector: ".article.details", spaceBlocks: true, skipScripts: true, digest: "9a2126ec72f145365a7a72471bc5449831bb2403f4bfebca653f11e7b6949ea4" },
     label: "A 2020 city notice requires an Idabel fire department permit number before burning. Confirm by phone: 580-286-3704",
-    note: "The city issues no permits during a state, county or city burn ban. The city picks up brush on Wednesdays. Schedule at 580-286-3438.",
+    note: "The notice sets a pile size of 6 by 6 by 6 feet. Keep the pile away from structures and out from under power or utility poles. Burn only in wind under 10 mph, with gusts under 15 mph. The city issues no permits during a state, county or city burn ban. The city picks up brush on Wednesdays. Schedule at 580-286-3438.",
   },
   {
     // The page opens with centered lines that change every day: date, Burn Day, weather. This review covers everything below them.
@@ -27,7 +27,7 @@ const rules: readonly Rule[] = [
     review: { kind: "html-blocks", section: ".body.clearfix",
       blocks: ".body.clearfix > :not(.text-align-center)", digest: "c724edd128331665e2fe969f0d5848497b27af3da5a0414b42f28e8d57d9ad83" },
     label: "Norman prohibits burning brush in town and burning trash",
-    note: "Brush burning in agricultural zones requires a same-day fire permit, issued only on declared Burn Days: 405-307-7200 on weekdays. Bonfires need their own permit: 405-292-9780. Recreational fires have size and distance rules, and State and Cleveland County bans override them. Residents can take leaves and small limbs to the city compost facility.",
+    note: "Burning brush is limited to land zoned agricultural and rural land clearing, only on the property where it grew. Confirm your address qualifies. It requires a same-day fire permit, issued only on declared Burn Days: 405-307-7200 on weekdays, 405-321-1444 on weekends and holidays. Fires must be out 1 hour before sunset and generally shouldn't start after 2 p.m. No burning during a burn ban, Red Flag Alert or Ozone Alert Day, in wind over 13 mph or humidity below 40%. Stay 150 feet from structures on other properties. Burn one pile at a time, at most 20 by 20 by 6 feet. Attend it with water ready and no accelerants. Land clearing needs an air curtain unless the Fire Marshal agrees otherwise. Bonfires need their own permit at least one week ahead: 405-292-9780. Residents can take leaves and small limbs to the city compost facility.",
   },
   {
     // Press reported in August 2026 that the city stopped issuing permits, and no official notice was found. Don't add how to apply.
