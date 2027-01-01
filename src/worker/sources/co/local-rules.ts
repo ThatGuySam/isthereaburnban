@@ -74,7 +74,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.timberlinefire.com/files/d0eeab8e8/OpenBurnRegulations.pdf",
     officialUrl: "https://www.timberlinefire.com/gilpin-county",
     label: "Non-exempt burning requires a permit",
-    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Slash piles need at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Keep piles within 8 feet across and 6 feet high, 50 feet from structures. Start after sunrise and be fully out before sunset. Notify dispatch at 303-582-5511 at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. No burning on holidays or holiday weekends unless authorized. Campfires are banned during fire bans or restrictions. Timberline and Coal Creek Canyon fire districts also require notice.",
+    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Burn only clean, dry slash under 6 inches thick. No stumps, trash or lumber. Slash piles need at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Keep piles within 8 feet across and 6 feet high, 50 feet from structures. Start after sunrise and be fully out before sunset. Notify dispatch at 303-582-5511 at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. No burning on holidays or holiday weekends unless authorized. Campfires are banned during fire bans or restrictions. Timberline and Coal Creek Canyon fire districts also require notice.",
     review: { kind: "pdf", digest: "04fb81a58756bf70df55d12dd62158501810ec4264c7810aa8f1621d1d463902" },
   },
   {

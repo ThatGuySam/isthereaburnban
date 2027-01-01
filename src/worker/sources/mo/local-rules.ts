@@ -440,7 +440,7 @@ const rules: readonly LocalRule[] = [
       digest: "f95b982add235f2cd0de2f27645545a1214fbe4bb0c2258e4f9d306fadc6b854" },
     label: "Yard-waste and commercial burning limits",
     scopeNote: "City of Bolivar",
-    note: "No open burning on city no-burn days, such as when wind is over 10 mph, without specific Fire Chief permission. Burn yard waste only sunrise to sunset unless authorized, in piles up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires need a written permit. Campfires and bonfires, except in small fire pits, must be 50 feet from structures and reported to Polk County Dispatch first. Never burn on paved streets or sidewalks or under utility cables. An adult must attend with a rake and hose until out. No household refuse or building materials. Land clearing and untreated business wood need a city permit. No other business waste.",
+    note: "No open burning on city no-burn days, such as when wind is over 10 mph, without specific Fire Chief permission. Burn yard waste only sunrise to sunset unless authorized, in piles up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires, stumps and roots need a written permit. Campfires and bonfires, except in small fire pits, must be 50 feet from structures and reported to Polk County Dispatch first. Over 12 × 12 × 10 feet needs a permit. Never burn on paved streets, sidewalks or parking lots, or under utility cables. An adult must attend with a rake and hose until out. No household refuse or building materials. Land clearing and untreated business wood need a city permit. No other business waste.",
   },
   {
     id: "new-london", fips: ["29173"], stack: "eCode360",
