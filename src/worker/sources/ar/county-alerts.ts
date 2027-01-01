@@ -123,14 +123,15 @@ const NASHVILLE = {
 } as const;
 
 const NASHVILLE_NOTICE = /\bburn(?:ing)? bans?\b|\bban on (?:all )?(?:outdoor |open )*burning\b|\bno (?:outdoor |open )?burning\b/i;
+/** The city edits its own ban post this way, and leaves the old text below. */
+const NASHVILLE_LIFT = /^UPDATE: BURN BAN LIFTED AS OF \d{1,2}\/\d{1,2}\/\d{4}\./i;
 const NASHVILLE_BAN = /^The City of Nashville is (?:still )?under a burn ban[.!]?$/i;
-const NASHVILLE_LIFT = /\b(?:burn(?:ing)? ban (?:(?:has|is|was|have) )?(?:now )?(?:been )?|no longer under a (?=burn ban))(?:lifted|rescinded|removed|cancell?ed|ended|over\b|burn ban)/i;
 
 /** The newest post about a ban decides. A post that isn't the reviewed wording, or a ban the city never lifted, leaves the city unconfirmed. */
 export function parseNashvilleAlerts(data: unknown, now: Date): CountyStatus[] {
   const alerts = apptegyLiveFeed(data, SECTION, now);
   const latest = alerts.find(({ text }) => NASHVILLE_NOTICE.test(text));
-  if (!latest || NASHVILLE_LIFT.test(latest.text) || soundsLikeLift(latest.text)) return [];
+  if (!latest || NASHVILLE_LIFT.test(latest.text) || soundsLikeLift(latest.text, "(?:City of )?Nashville|City")) return [];
   const row: CountyStatus = {
     fips: "05061", county: "Howard County", state: NASHVILLE.state, scope: NASHVILLE.scope, sourceId: NASHVILLE.id,
     status: "ban", label: "City burn ban in effect", scopeNote: "City of Nashville",

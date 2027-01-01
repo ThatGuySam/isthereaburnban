@@ -25,7 +25,6 @@ const AGES_OUT = {
 /** Rewordings that may go unnoticed, and why. */
 const MISSED_WORDING = {
   "ut-ffsl-fire-orders": "the restriction type is a coded field of the order register, not a sentence",
-  "wi-dnr-burn-permits": "the county stays withheld, under the DNR area in general rather than its snow-free part",
   "nd-des-restrictions": "thresholds are coded fields of the state layer",
 };
 const REWORDINGS = [

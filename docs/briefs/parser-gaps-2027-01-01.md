@@ -17,7 +17,7 @@ A row can now carry `withheld: true`. It means the publisher has a notice for th
 
 Two tests run across the parsers:
 
-- `silent-clear.test.ts` replays every recorded page 3, 15, 46, 91 and 181 days later, and with ten changes of wording. A ban that disappears without a word fails it. Its two exception lists name the eight sources allowed to do so.
+- `silent-clear.test.ts` replays every recorded page 3, 15, 46, 91 and 181 days later, and with ten changes of wording. A ban that disappears without a word fails it. Its two exception lists name the seven sources allowed to do so.
 - `withheld-alerts.test.ts` runs the real queue, database and alert code. No alert goes out when a ban becomes unreadable and comes back, when a withheld notice appears, ages or goes, when a ban passes its age limit, or when the new version is first published.
 
 ## Answers that change on the recorded pages
@@ -37,7 +37,7 @@ A newer recording of Tehama County, California, from December 31, also changes: 
 
 On the day each page was recorded, the word shown to visitors is the same on both versions. Santa Rosa Lake would matter only beside a "no burn ban" report, and no New Mexico source makes one. No recorded page that reads normally turned Unsure.
 
-## What the review found
+## What the reviews found
 
 A fresh reviewer read the whole change. These were fixed afterwards, each with a test:
 
@@ -48,7 +48,16 @@ A fresh reviewer read the whole change. These were fixed afterwards, each with a
 - The check for ban wording missed some bans that mention a lift, and took standing rules ("no burning after dark") for bans.
 - Olmsted read a lift announced ahead as already in effect. A blank Wisconsin field was withheld. A Mohave order announced ahead wasn't published until it began.
 
-The reviewer also noted that few sources can say "no burn ban" for a county today: six states, and single counties in Iowa, Arkansas, South Dakota and Texas. As far as the source list shows, Nashville and Hesperia have none beside them, so the Nope in the table above needs such a report to appear.
+A second fresh reviewer read those fixes and found that they went too far. These were fixed too, each with a test:
+
+- The new check for lifts accepted "burn ban lifted for recreational fires only" and "state burn ban lifted". It now accepts only a text that is one plain lift and nothing more, about the reader's own place. Anything else leaves the place Unsure. Nashville's older pattern had the same fault.
+- The check for standing rules skipped some real bans, such as "no open burning at any time until further notice".
+- Michigan DNR and northern Oconto County, Wisconsin, could have sent a second alert after an unreadable day.
+- Crawford County, New Mexico parks and Gatlinburg each dropped a notice in some wordings.
+
+The fixes to this second list were checked with that reviewer's own scripts and the full tests, not by a third reviewer.
+
+The first reviewer also noted that few sources can say "no burn ban" for a county today: six states, and single counties in Iowa, Arkansas, South Dakota and Texas. As far as the source list shows, Nashville and Hesperia have none beside them, so the Nope in the table above needs such a report to appear.
 
 ## Decisions taken
 

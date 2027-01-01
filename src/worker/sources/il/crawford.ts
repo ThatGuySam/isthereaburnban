@@ -1,4 +1,5 @@
 import type { CountyStatus } from "../../../shared/types";
+import { countyByName } from "../../counties";
 import { localClock, parseIsoTimestamp, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
 import { parseWpItems, wpRestUrl } from "../lib/wordpress";
@@ -49,7 +50,8 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
     if (!date || Date.parse(date) > now.getTime()) throw new Error("WTYE: invalid Crawford County publication date");
     if (now.getTime() - Date.parse(date) >= DOUBT_MS) return [];
     // Another county's ban that only mentions Crawford County fails the reading while it is new. After that it says nothing here.
-    if (now.getTime() - Date.parse(date) >= CONFIRMATION_MS && !COUNTY.test(title) && /\b[A-Z][a-z]+ County\b/.test(title)) return [];
+    if (now.getTime() - Date.parse(date) >= CONFIRMATION_MS && !/\bCrawford\b/i.test(title) &&
+      [...title.matchAll(/\b(\w+) County\b/gi)].some(([, name]) => countyByName("IL", name))) return [];
     const link = new URL(url);
     const localDay = localClock(new Date(date), ZONE).date;
     if (link.origin !== STATION || link.username || link.password) {
@@ -64,7 +66,7 @@ export function parseCrawfordCountyOrders(input: unknown, now: Date): CountyStat
   if (current.date === previous?.date) throw new Error("WTYE: conflicting Crawford County notice timestamps");
   const { title, body, date, url } = current;
   const attributed = AUTHORITY.test(body);
-  const lifted = LIFT_BODY.test(body) || (soundsLikeLift(title) && /\bCrawford County\b|\bcounty-?wide\b/i.test(title));
+  const lifted = LIFT_BODY.test(body) || (soundsLikeLift(title.replace(/\bcounty-?wide /i, ""), "Crawford County") && /\bCrawford County\b|\bcounty-?wide\b/i.test(title));
   const fresh = now.getTime() - Date.parse(date) < CONFIRMATION_MS;
   if (lifted && ((attributed && LIFT_TITLE.test(title)) || !fresh)) return [];
   const issued = attributed && ISSUE_TITLE.test(title) && ISSUE_BODY.test(body);

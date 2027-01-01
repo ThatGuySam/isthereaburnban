@@ -14,17 +14,19 @@ const META = {
 
 const DAY_MS = 86_400_000;
 /** Other headlines that say the city stopped burning or permits. */
-const OTHER_HOLD = /\bburn(?:ing)? ban\b|\bburn(?:ing)? permits?\b.*\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b|\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b.*\bburn(?:ing)? permits?\b|\bno (?:\w+ )?burn(?:ing)? permits?\b/i;
+const OTHER_HOLD = /\bburn(?:ing)? ban\b|\bburn(?:ing)? permits?\b.*\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b|\b(?:not|suspend\w*|halt\w*|paus\w*|stop\w*)\b.*\bburn(?:ing)? permits?\b|\bno (?:\w+ )?burn(?:ing)? permits?\b|\bburn(?:ing)? permits? (?:are )?no longer\b|\bno longer (?:issuing|giving)\b.*\bburn(?:ing)? permits?\b/i;
 const SUSPENSION = /^(?:GFD|Gatlinburg Fire Department) (?:suspends burn permits|(?:is )?not issuing burn permits)\b/i;
 const LIFT = /^(?:GFD|Gatlinburg Fire Department) (?:lifts (?:the )?burn ban|resumes issuing burn permits|resumes burn permits)\b/i;
 /** The city's own lift in other words. A state or regional lift doesn't bring the city's permits back. */
-const lifts = (title: string) => LIFT.test(title) || (/\b(?:GFD|Gatlinburg)\b/i.test(title) && soundsLikeLift(title));
+const lifts = (title: string) => LIFT.test(title) || (/\bGatlinburg\b/i.test(title) && soundsLikeLift(title, "(?:City of )?Gatlinburg"));
+/** Skipped, so the city's own latest notice still decides. */
+const STATE_LIFT = /^(?:State|Tennessee|Sevier County) (?:lifts|ends|rescinds) (?:the )?(?:regional |statewide |state )?burn ban$/i;
 const END_DAY = /\bthrough (?:at least )?((?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),? [A-Za-z]+ \d{1,2})(?:, (\d{4}))?\b/i;
 
 export async function latestGatlinburgNotice(input: Response | string, now: Date) {
   const today = localClock(now, ZONE).date;
   return (await apptegyNews(input))
-    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title) || (OTHER_HOLD.test(title) && !soundsLikeLift(title))))
+    .filter(({ date, title }) => date <= today && (SUSPENSION.test(title) || lifts(title) || (OTHER_HOLD.test(title) && !STATE_LIFT.test(title))))
     .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 

@@ -29,6 +29,7 @@ const LAKETOWN = {
 
 const SOLON_LIFT = /^(?:\d{1,2}\/\d{1,2} )?(?:burn ban (?:lifted!?|off)|burning allowed)$/i;
 const SOLON_ISSUE = /^(?:(?:red flag |\d{1,2}\/\d{1,2} )?burn ban(?: in effect| continues| on -\d{1,2}\/\d{1,2}\/\d{2,4})?|red flag day)$/i;
+const LAKETOWN_BOTH = "Laketown Township and the part of Fillmore Township served by Graafschap Fire Department";
 const LAKETOWN_LIFT = /^(?:update: )?burn ban (?:lifted|rescinded)[.!]?$/i;
 const LAKETOWN_ISSUE = /^(?:no burn permits until rain arrives|(?:update: )?burn ban (?:continues through weekend|remains in effect, few chances of rain))$/i;
 
@@ -36,7 +37,7 @@ export function parseSolonNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
     site: SOLON_SITE, now, limit: LIMIT, matches: (title) => SOLON_LIFT.test(title) || SOLON_ISSUE.test(title) || BURN_BAN.test(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title)) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || SOLON_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Solon(?: Township)?")) return [];
   const recent = reportWindow(notice.published, now, CONFIRMATION_MS);
   const { body } = notice;
   const prohibitsBurning = /\b(?:no (?:outdoor )?burning (?:is )?allowed\b|burning is not allowed today\b|no outdoor burning[.!]|no outdoor burning during this time\b)/i.test(body);
@@ -62,13 +63,14 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
   const notice = latestWpNotice(data, {
     site: LAKETOWN_SITE, now, limit: LIMIT, matches: (title) => LAKETOWN_LIFT.test(title) || LAKETOWN_ISSUE.test(title) || BURN_BAN.test(title),
   });
-  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title)) return [];
+  if (!notice || !reportWindow(notice.published, now, DOUBT_MS) || LAKETOWN_LIFT.test(notice.title) || soundsLikeLift(notice.title, "Laketown(?: Township)?")) return [];
   const { body, title, published } = notice;
   const day = localClock(new Date(published), ZONE).date;
   // An older title nobody recognizes failed the reading for its first week. From then on the township is unconfirmed.
   if (!LAKETOWN_ISSUE.test(title) && !reportWindow(published, now, CONFIRMATION_MS)) {
     return untilDoubtful(withheld({
-      ...LAKETOWN, sourceId: LAKETOWN.id, fips: "26005", county: "Allegan County", officialUrl: notice.url, scopeNote: "Laketown Township",
+      ...LAKETOWN, sourceId: LAKETOWN.id, fips: "26005", county: "Allegan County", officialUrl: notice.url,
+      scopeNote: /\bFillmore Township\b/i.test(body) ? LAKETOWN_BOTH : "Laketown Township",
     }, now), published, now, CONFIRMATION_MS, DOUBT_MS);
   }
   let lastDay: string | undefined;
@@ -83,7 +85,7 @@ export function parseLaketownNotices(data: unknown, now: Date): CountyStatus[] {
     const bothAreas = /\bA burn ban remains in effect for Laketown Township and the area of Fillmore Township covered by the Graafschap Fire Department\b/i.test(body) ||
       /^The burn ban in Laketown Township remains in effect\b.+?\bThe ban also includes the area of Fillmore Township covered by the Graafschap Fire Department\./i.test(body);
     if (!bothAreas) throw new Error("Laketown: unrecognized fire department scope");
-    scopeNote = "Laketown Township and the part of Fillmore Township served by Graafschap Fire Department";
+    scopeNote = LAKETOWN_BOTH;
     const weekend = /\bthrough the weekend \(([A-Za-z]+) (\d{1,2})-(\d{1,2})\)/i.exec(body);
     if (weekend) {
       // Use the announced weekend to bound the observation. A continuation may follow.

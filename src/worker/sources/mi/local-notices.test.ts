@@ -74,3 +74,12 @@ test("both real WordPress notice fixtures parse under SPEED_LIMIT_MS p95", () =>
     expect(samples[28]).toBeLessThan(SPEED_LIMIT_MS);
   }
 });
+
+test("a title that lifts only part of a ban, or another agency's, never clears a township's own notice", () => {
+  const now = new Date("2026-11-25T18:00:00Z");
+  const post = (site, title, body) => [{ id: 1, date_gmt: "2026-11-24T12:00:00", link: `${site}/notice/`, title: { rendered: title }, content: { rendered: `<p>${body}</p>` } }];
+  for (const title of ["Burn ban lifted for recreational fires only", "Burn ban lifted for tonight only", "Kent County burn ban lifted", "Burn ban still on, state burn ban lifted"]) {
+    expect([title, parseSolonNotices(post("https://solonfire.org", title, "The burn ban is in effect."), now)[0]?.status]).toEqual([title, "restricted"]);
+  }
+  expect(parseSolonNotices(post("https://solonfire.org", "Burn ban has been lifted", "Burning may resume."), now)).toEqual([]);
+});

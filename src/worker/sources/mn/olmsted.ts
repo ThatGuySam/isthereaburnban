@@ -92,7 +92,7 @@ export async function parseOlmstedOrders(
     } catch (error) {
       // It failed the reading for its first 30 days. From then on a plain lift is a lift, and anything else leaves the county unconfirmed.
       if (!(error instanceof Error) || !error.message.startsWith("Olmsted: unrecognized")) throw error;
-      if (soundsLikeLift(notice.title)) return [];
+      if (soundsLikeLift(notice.title, "Olmsted County")) return [];
       return [{ ...withheld({
         fips: FIPS, county: "Olmsted County", state: META.state, scope: META.scope, sourceId: META.id, sourceName: META.sourceName,
         sourceUrl: META.sourceUrl, officialUrl: notice.url,

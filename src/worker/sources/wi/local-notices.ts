@@ -132,7 +132,7 @@ export async function parseMenomoneeNotices(
   }
   if (/^Burn Ban (?:Lifted|Rescinded)$/i.test(article.title) &&
       /\bburn ban (?:for the Village of Menomonee Falls )?has been (?:lifted|rescinded)\b/i.test(article.body)) return [];
-  if (soundsLikeLift(article.title) && soundsLikeLift(article.body)) return [];
+  if (soundsLikeLift(article.title, "(?:Village of )?Menomonee Falls") && soundsLikeLift(article.body, "(?:Village of )?Menomonee Falls")) return [];
   const recent = reportWindow(latest.published, now, FALLS_CONFIRMATION);
   if (recent && (!/^Burn Ban(?: in Effect)?$/i.test(article.title) ||
       !/\bA burn ban is in place for the Village of Menomonee Falls\b/i.test(article.body) ||

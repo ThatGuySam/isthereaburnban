@@ -73,7 +73,7 @@ export function parseMichiganPermits(data: unknown, now: Date): CountyStatus[] {
     const condition = typeof STATUS === "number" ? CONDITIONS.get(STATUS) : undefined;
     if (STATUS === NO_DNR_DECISION) continue;
     if (!condition) {
-      rows.push({ ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scope: "part", scopeNote: "DNR debris-burning permits" }, now), sourceUpdated, validUntil });
+      rows.push({ ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scope: "county" }, now), sourceUpdated, validUntil });
       continue;
     }
     rows.push({

@@ -87,9 +87,9 @@ export async function parseNmStateParks(input: Response | string, now: Date): Pr
       if (today < start || (end && today > end)) return [];
       return [{ body, end, stage: STAGE.exec(body)?.[1].toUpperCase() }];
     });
-    // A park's standing rules can sit beside its stage notice. Other ban wording matters only when no notice names a stage or a lift.
-    const staged = dated.filter(({ body, stage }) => stage || LIFT.test(body));
-    const active = staged.length ? staged : dated.filter(({ body }) => soundsLikeBan(body));
+    // A park's standing rules can sit beside its stage notice. Other ban wording matters only when no notice names a stage.
+    const notice = ({ body, stage }: (typeof dated)[number]) => stage || LIFT.test(body);
+    const active = dated.some(({ stage }) => stage) ? dated.filter(notice) : dated.filter((entry) => notice(entry) || soundsLikeBan(entry.body));
     // Multiple contemporaneous notices can disagree about grills and portable fire pits.
     if (!active.length) continue;
     const [{ body, end, stage }] = active;

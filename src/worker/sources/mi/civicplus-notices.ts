@@ -56,7 +56,7 @@ export const miCivicPlusNotices = cities.map(({ id, site, feedCategory, channelT
     if (article.title !== notice.title || article.category !== articleCategory || article.posted !== posted) {
       throw new Error(`${id}: active article does not match the notice feed`);
     }
-    if (LIFT.test(article.title) || soundsLikeLift(article.title)) return [];
+    if (LIFT.test(article.title) || soundsLikeLift(article.title, scopeNote)) return [];
     const recent = now.getTime() - Date.parse(notice.published) < CONFIRMATION_MS;
     if (recent && !issue.test(article.body)) throw new Error(`${id}: unrecognized fire department restriction`);
     return areas.flatMap(({ fips, county }) => untilDoubtful({
