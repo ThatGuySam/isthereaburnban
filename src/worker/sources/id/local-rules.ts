@@ -279,11 +279,11 @@ const rules: readonly Rule[] = [
     id: "id-weiser-burn-notice", counties: ["Washington"], scopeNote: "Weiser Fire District",
     sourceName: "Weiser Fire District", stack: "Squarespace / district HTML",
     sourceUrl: "https://www.weiserfiredistrict.com/",
-    label: "District site says open burning is not allowed",
-    note: "Weiser Fire District’s website says open burning is not allowed. That notice has no date. Call Washington County dispatch at 208-414-2121 before any burning and ask whether it still applies. Outside Weiser city limits, a county ordinance generally bans open burning June 1 through October 20 each year.",
-    review: { kind: "html-blocks", section: "main",
-      blocks: "#block-24d9d45ffa0e53faa8e9 p, #block-yui_3_17_2_1_1677100832876_100041 p",
-      digest: "d9005cc2f08ee3a02b93bafa1bde9c753176e32a73aca6da5e61f0d6c4530958" },
+    label: "Notify Washington County dispatch before covered burning",
+    // The line above this block switches between allowed and not allowed, so the note doesn't repeat it.
+    note: "Call Washington County dispatch at 208-414-2121 before any burning, and ask whether the fire district allows it that day. Outside Weiser city limits, a county ordinance generally bans open burning June 1 through October 20 each year.",
+    review: { kind: "html", selector: "#block-yui_3_17_2_1_1677100832876_100041 p", startsWith: "Anyone wanting to burn is required",
+      digest: "9b071973678e9653fc96120ca4f552e67c2b4b0075630fa082b538a3e08ae285" },
   },
 ];
 

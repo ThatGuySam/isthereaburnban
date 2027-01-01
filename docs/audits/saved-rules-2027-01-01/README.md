@@ -54,7 +54,6 @@ Two simulations agree. Publishing the new wording over `main` sent 0 alerts for 
 | Rule | On main | Now |
 | --- | --- | --- |
 | `ar-pine-bluff-permit` | Pine Bluff permit required for covered yard-waste fires | Pine Bluff requires a permit to burn inside city limits |
-| `id-weiser-burn-notice` | Notify Washington County dispatch before covered burning | District site says open burning is not allowed |
 | `nh-somersworth-burn-rule` | Somersworth rain and snow burn permits | Somersworth requires a permit for brush fires and campfires |
 | `pa-bradford-city-burn-permit` | Permit required for covered open burning | Confirm burn permit rules with the Fire Department |
 | `sd-brookings-city-controlled-burn` | Notify dispatch when a controlled burn starts and ends | Call when a controlled burn starts and ends |
@@ -63,6 +62,16 @@ Two simulations agree. Publishing the new wording over `main` sent 0 alerts for 
 ## Check 14 pages before release
 
 These rules now watch a different, usually larger, part of the publisher's page. If that part has changed since it was saved, the rule is withheld at its first check, and its city or county can read Unsure. None could be tested here, because this session's network blocked all 14 sites.
+
+The check was run from a computer with normal internet access at 4:56 AM Central on January 1, 2027, at commit `8043a10`. Eleven passed and three failed. All three pass with `main`'s code, so this branch went back to `main`'s page check for them. They still need a second run.
+
+| Rule | What the page showed | Now |
+| --- | --- | --- |
+| `id-weiser-burn-notice` | The line that said "Open Burning is NOT allowed" now says "Open Burning is allowed." | `main`'s headline is back. The note says to ask dispatch each time, and doesn't repeat a line that changes. |
+| `co-clear-creek-slash` | Same text, but the block we watched has a new ID. | The check finds the ordinance paragraph by its words. Nothing watches the burn hours, which the note dates November 1, 2026 to March 31, 2027. |
+| `sd-brookings-city-controlled-burn` | The wider block doesn't match the saved copy, and we couldn't tell why. | The check covers the dispatch call only. Nothing watches the sentence about burn bans. |
+
+`id-mountain-home-permits` also watches a block by an editor ID that is new on this branch. It passed, but an edit could give it a new ID and withhold the rule.
 
 From a computer with normal internet access, in the release branch:
 
@@ -99,7 +108,7 @@ It checks for lost, added or repeated rules, changed dates or places, and headli
 | 3 **Top 10** | Fayette, UT | Should the rule show all year? The site shows it only June through October, but the Red Flag ban and site-clearing rules also apply November through May. The headline is also narrower than the summer ban. | [Town of Fayette](https://fayetteutah.gov/council-ordinances) |
 | 4 **Top 10** | Franklin County, VA | Should the county have its own rule? Outside Rocky Mount the page allows burning only from 9 a.m. to midnight and requires constant attendance. The site shows neither. The page’s spring sentence is garbled. | [Franklin County Fire Marshal](https://www.franklincountyva.gov/367/Fire-Marshal) |
 | 5 **Top 10** | Monticello, AR | Was the posted ordinance adopted, and is 870-367-5433 right? The text is unsigned and undated, and the number, which residents must call before each burn, is not in the saved copy. | [City of Monticello](https://www.monticelloarkansas.us/sites/default/files/uploads/ordinances-resolutions/828-amend-ord.-1981-572-regarding-the-defining-limiting-conditions-for-open-burning-within-the-city-limits.pdf) |
-| 6 **Top 10** | Weiser, ID | Does the undated “Open Burning is NOT allowed” notice still apply? The new headline rests on it. | [Weiser Fire District](https://www.weiserfiredistrict.com/) |
+| 6 **Top 10** | Weiser, ID | How often does the line that says whether open burning is allowed change? It said no in November and yes on January 1. | [Weiser Fire District](https://www.weiserfiredistrict.com/) |
 | 7 **Top 10** | Somers, WI | Does the spring and fall leaf exemption in (J)(1) override (F)(9), which requires a permit? The summary keeps the exemption. | [Village of Somers](https://ecode360.com/37197889#37197894) |
 | 8 **Top 10** | Box Elder County, UT; Miner, Beadle and Day counties, SD; Washington County, ID | Do these rules also apply inside cities and towns? The site calls each one “unincorporated”, but the saved text doesn’t limit all of it that way. Box Elder’s says “within the corporate limits”. Miner’s and Beadle’s burn barrel bans and Day’s notice rule have no town exception. | [Box Elder County Fire Marshal](https://www.boxeldercountyut.gov/218/Fire), [Miner County](https://miner.sdcounty.gov/firedanger/), [Beadle County Emergency Management](https://beadlesd.org/AlertCenter.aspx?AID=9), [Day County Sheriff's Office](https://www.daycountysheriff.org/index.html), [Washington County](https://www.co.washington.id.us/DocumentCenter/View/2027/Open-Burning) |
 | 9 **Top 10** | Davenport, IA; Cache and Grand counties and Unified Fire, UT; Valdez, Unalaska and Homer, AK; Central Arizona Fire; Madison, NH; Jackson County, MN | Can someone open the live pages and widen the automatic checks? Each check reads only part of what the summary says, so a change to the rest would go unnoticed. | Someone who can open the pages, then the registry entry for each: [City of Davenport](https://ecode360.com/36625355#36625355), [Cache County Fire District](https://www.cachecounty.gov/fire/getburnpermit.html), [Grand County](https://www.grandcountyutah.net/1271/20655/Open-Burning), [Unified Fire Authority](https://unifiedfireut.gov/prevention/open-burning/), [Valdez Fire Department](https://www.valdezak.gov/300/Open-Fires), [Unalaska Department of Public Safety](https://www.unalaska.gov/publicsafety/page/burn-permits), [Homer Volunteer Fire Department](https://www.cityofhomer-ak.gov/fire/burn-permits), [Central Arizona Fire & Medical Authority](https://www.cazfire.gov/341/Burn-Permits), [Madison Fire and Rescue](https://www.madison-nh.org/departments/firerescue-department/), [Jackson County Sheriff's Office](https://jacksoncountymn.gov/index.asp?SEC=4611DEF7-9719-4207-9765-1425E40E4B4A) |

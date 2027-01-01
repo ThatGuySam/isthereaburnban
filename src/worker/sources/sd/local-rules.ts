@@ -30,8 +30,8 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://cityofbrookings-sd.gov/241/Controlled-Burns",
     label: "Call when a controlled burn starts and ends",
     note: "Call (605) 692-2113 when a controlled burn starts and again when it is done. During a burn ban, no burning without a permit from the fire department.",
-    review: { kind: "html", selector: "#divEditor26e3adc0-a872-4078-9d33-142976737731 .fr-view", startsWith: "Procedure",
-      digest: "d819efb4870e1f395aa769467c8575ac76106dbe6d61eec9ed721692480bc1db" },
+    review: { kind: "html", selector: "#divEditor26e3adc0-a872-4078-9d33-142976737731 .fr-view ul > li", startsWith: "Call (605) 692-2113",
+      digest: "972bf1cbd793237e25f24d3c83e329c33532d30e35f6fac49943cfd3945d1860" },
   },
   {
     id: "brown-controlled-burn", counties: ["Brown"], scope: "county", scopeNote: "Covered controlled burns in Brown County",

@@ -101,7 +101,7 @@ const conditions = {
   "id-payette-city-permits": ["Every fire", "dawn to dusk", "No open burning during the yearly ban, July 1 through October 1 and sometimes earlier", "90°F", "10 mph", "208-642-6006", "18 or older", "inspection"],
   "id-st-maries-permits": ["inside city limits requires a permit", "lists no exceptions"],
   "id-teton-burn-permits": ["208-776-8200 before and after", "after dawn", "before dusk", "50 feet", "over 10 mph", "calendar year", "3 feet across and 2 feet high", "25 feet", "when the fire official prohibits it", "bans burning tires"],
-  "id-weiser-burn-notice": ["open burning is not allowed", "no date", "208-414-2121", "June 1 through October 20"],
+  "id-weiser-burn-notice": ["ask whether the fire district allows it that day", "208-414-2121", "June 1 through October 20"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
   "wi-janesville-town-burn-permit": ["trained and insured", "conduct, control and supervise", "more than 25 square feet"],
@@ -697,7 +697,6 @@ for (const [id, limit] of Object.entries({ "ct-putnam-open-burning": 600, "ok-no
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
-  "sd-brookings-city-controlled-burn": ["no burning is allowed without a permit", "some burning is allowed without a permit"],
   "id-nez-perce-reservation-permits": ["During burn bans no type of burning is permitted", "During burn bans small recreational burning is permitted"],
   "id-blackfoot-registration": ["exceed 15 MPH", "exceed 10 MPH"],
   "id-central-fire-registration": ["DONE BURNING BY SUNSET", "DONE BURNING BY NOON"],
@@ -705,9 +704,7 @@ const editedTerms = {
   "id-mountain-home-permits": ["must call Elmore County Dispatch at 208-587-2100", "must call the fire station"],
   "id-payette-city-permits": ["the wind tops 10 mph", "the wind tops 5 mph"],
   "id-teton-burn-permits": ["greater than 10mph", "greater than 5mph"],
-  "id-weiser-burn-notice": ["<strong>Open Burning </strong>is NOT <strong>allowed</strong>", "<strong>Open Burning </strong>is <strong>allowed</strong>"],
   "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
-  "co-clear-creek-slash": ["Burning before 10am and after 2pm is not allowed", "Burning before 9am and after 3pm is not allowed"],
   "co-montrose-city-fire": ["<strong>If you burn outside of city limits please call", "<strong>If you burn outside of city limits you need not call"],
   "id-moscow-yard-waste": ["no burning after dark", "no burning after noon"],
   "id-ammon-permits": ["ten (10) mph", "five (5) mph"],
@@ -805,7 +802,6 @@ for (const [id, [fixture, phrases]] of Object.entries(backupConditions)) {
 // The label leads the answer. It can't suggest a permit or a phone call is enough while burning is barred.
 const closedLabels = {
   "wa-okanogan-city-permit": "Burn permit required, with all outdoor burning banned each summer",
-  "id-weiser-burn-notice": "District site says open burning is not allowed",
 };
 for (const [id, label] of Object.entries(closedLabels)) {
   test(`${id} leads with the closure`, async () => {

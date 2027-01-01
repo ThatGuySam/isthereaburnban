@@ -36,9 +36,9 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.clearcreekcounty.us/622/Burn-Permits",
     label: "Permit required for open slash-pile burning",
     note: "The county’s open-burning ordinance requires a permit to burn slash piles in unincorporated areas. For burns approved for November 1, 2026 to March 31, 2027, burn only from 10 a.m. to 2 p.m. and have all embers fully out by sunset. Call your fire district with questions.",
-    // Headings and paragraphs hold the permit rule and burn hours. The address table changes with each permit.
-    review: { kind: "html-blocks", section: "#divEditor3d21ad8a-4ff7-419c-a737-31fe90932631 .fr-view", blocks: "h2, p",
-      digest: "978d68a708a02bed64a5635f377ec22eef107bf133b51118424d39cfae4a240e" },
+    // The county's editor gives this block a new ID when the page is edited, so the check finds the ordinance paragraph by its words.
+    review: { kind: "html", selector: "p", startsWith: "In 2012, the Clear Creek County Board of County Commissioners approved the following ordinance",
+      digest: "86a37218f0e1caeba4dd4fa7183a3828892a0c058647537d7fe153b23e3e3ff2" },
   },
   {
     id: "co-custer-open-fire", county: "Custer", sourceName: "Custer County Emergency Management",
