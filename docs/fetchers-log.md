@@ -2427,3 +2427,7 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 
 - **What happened (`hi-cab-no-burn-periods`).** On December 31 the Clean Air Branch added "MAUI COUNTY" and "North and South Kohala, North and South Hilo, Hamakua, and Puna Districts" to its no-burn notice. The reader knew neither heading, so it rejected the whole notice. The Hawaiʻi and Maui county pages then showed only the year-round state rule.
 - **Now.** Both headings are read, each with its own end time. Maui County means the whole county, including Molokaʻi and Lānaʻi. Any heading we can't place still fails the whole notice.
+
+## 2027-01-01 New Year changes on four publishers
+
+- **El Dorado County, CA (`ca-el-dorado-burn-day`).** The January 1 table put an emoji after the date, and the reader rejected the date. It now ignores emoji there. Any other extra text still fails.

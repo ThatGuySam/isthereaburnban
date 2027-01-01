@@ -206,6 +206,20 @@ test("a tentative no-burn day never alerts, whatever the final decision, and lea
   }
 });
 
+test("El Dorado reads a date with a decoration after it", async () => {
+  const january = new Date("2027-01-01T16:24:00Z");
+  const page = read("eldor", "html", "2027-01-01");
+  // Both tables say burn day, so no restriction is added.
+  expect(await elDorado.parse(january, page)).toEqual([]);
+  const plain = page.replace(" 🎉", "");
+  const closed = (html) => elDorado.parse(january, html.replaceAll("<strong>BURN DAY", "<strong>NO BURN DAY"));
+  expect(await closed(page)).toHaveLength(2);
+  expect(await closed(page)).toEqual(await closed(plain));
+  for (const words of ["Friday, January 1, 2027 (tentative)", "Saturday, January 1, 2027 🎉"]) {
+    await expect(elDorado.parse(january, page.replace("Friday, January 1, 2027 🎉", words))).rejects.toThrow("missing date");
+  }
+});
+
 test("district tables and notices keep activity and zone boundaries", async () => {
   expect(await elDorado.parse()).toEqual([]);
   expect(await elDorado.parse(now, elDorado.raw.replaceAll(">BURN DAY<", ">NO BURN DAY<"))).toMatchObject([

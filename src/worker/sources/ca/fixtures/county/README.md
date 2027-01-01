@@ -9,6 +9,7 @@ Captured on November 25, 2026. Times below are UTC. The dates in forecast filena
 | butte-2026-11-25.html | 20:09:48 | [Butte County AQMD open burning](https://www.bcaqmd.org/open-burning) |
 | colusa-2026-11-25.html | 20:09:47 | [Colusa County APCD](https://countyofcolusaca.gov/461/Air-Pollution-Control-District) |
 | eldor-2026-11-25.html | 20:08:52 | [El Dorado County burn day](https://www.eldoradocounty.ca.gov/Services/Burn-Day) |
+| eldor-2027-01-01.html | January 1, 2027, 16:23:25 | The same page with an emoji after the date |
 | sierra-ag-2026-11-25.html | 20:09:47 | [Feather River AQMD, Streamline host](https://fraqmd.specialdistrict.org/burn-day-status) |
 | imperial-2026-11-25.html | 20:09:48 | [Imperial County APCD](https://apcd.imperialcounty.org/) |
 | mendo-2026-11-25.json | 20:09:47 | [Mendocino status endpoint](https://mcaqmd.org/wp-json/mcaqmd-burn/v1/status) |
