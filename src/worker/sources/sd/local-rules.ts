@@ -86,7 +86,7 @@ const rules: readonly ReviewedRule[] = [
     sourceUrl: "https://haytisd.com/pdf/ordinances/ORDINANCE-306-Fire-Pit-Regulations.pdf",
     officialUrl: "https://haytisd.com/ordinances/",
     label: "City fire pits limited by fuel, location and hours",
-    note: "Burn only natural firewood or commercial logs in an approved container or fire pit. Fire pits can be up to 4 feet across and 2 feet high, at least 10 feet from buildings and combustible material. In-ground pits must be at least 4 inches deep with a noncombustible surround. Stay until the fire is out and keep an extinguisher or hose ready. No burning when weather or local conditions make it hazardous, or from 2 a.m. to 7 a.m. without prior city approval. Officials can order a fire out, and the city can ban fire pits in dry conditions.",
+    note: "Burn only natural firewood or commercial logs in an approved container or fire pit. Fire pits can be up to 4 feet across and 2 feet high, at least 10 feet from buildings and combustible material. In-ground pits must be at least 4 inches deep with a noncombustible surround. Stay until the fire is out and keep an extinguisher or hose ready. No burning when weather or local conditions make it hazardous. No outdoor burning from 2 a.m. to 7 a.m. without prior city approval. Officials can order a fire out, and the city can ban fire pits in dry conditions.",
     review: { kind: "pdf", digest: "b0020ccf951e9c45882e403c6c02548304b66fc8bb69522d6e5d1efd8044cea4" },
   },
   {

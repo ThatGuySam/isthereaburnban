@@ -31,7 +31,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "#page_content .entry",
       digest: "fca6acaac91c6d6f85691dd577690ee098d6dee5fcad41b424eb97427f4376e4" },
     label: "Knox County open-burning limits", scopeNote: "Open burning under Knox County air-quality rules",
-    note: "No burning leaves, grass clippings, stumps, pallets, construction materials or household garbage. No open burning at all on air pollution action days or in adverse weather, even with a permit. Land management burns need a county permit and may include only brush grown on site and under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with all flames out by 4 p.m. Call the number on the permit each day before burning. Fire training and special burns also need approval. Knoxville also prohibits burning solid waste, including yard waste.",
+    note: "No burning leaves, grass clippings, stumps, pallets, construction materials or household garbage. No open burning at all on air pollution action days or in adverse weather, even with a permit. No burning at construction sites except qualifying warming fires. Land management burns need a county permit, are limited to an established home, farm or church property, and may include only brush grown on site and under 3 inches thick, in piles up to 144 cubic feet, 9 a.m. to 3 p.m., with all flames out by 4 p.m. Call the number on the permit each day before burning. Fire training and special burns also need approval. Knoxville also prohibits burning solid waste, including yard waste.",
   },
   {
     id: "fayette", fips: ["47047"], scope: "county", stack: "WordPress",
@@ -76,7 +76,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "html", selector: "div[data-id=\"bc0fb23\"] > .elementor-widget-container",
       digest: "56d7df88b3065b9a1408d62445f5e85f362566fd917b3f30583b12225e005221" },
     label: "Hamilton County open burning limited by season and permit", scopeNote: "Open burning under the Hamilton County air bureau's permit program",
-    note: "The bureau prohibits open burning throughout Hamilton County from May 1 through September 30. From October 1 through April 30, open burning needs a valid bureau permit, and the bureau posts a daily decision. Burn only clean, raw, untreated, non-manufactured wood or natural vegetation. No garbage, plastics, painted wood or construction debris. Ask the bureau about recreational fires.",
+    note: "The bureau prohibits open burning throughout Hamilton County from May 1 through September 30. From October 1 through April 30, open burning needs a valid bureau permit, available to residents burning less than two acres a season. Check the bureau’s daily decision before burning. Burn only clean, raw, untreated, non-manufactured wood or natural vegetation. No garbage, plastics, painted wood or construction debris. Ask the bureau about recreational fires.",
   },
   {
     id: "ashland", fips: ["47021"], stack: "WordPress",
