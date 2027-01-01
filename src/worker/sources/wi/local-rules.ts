@@ -159,7 +159,7 @@ const rules: readonly Rule[] = [
     sourceName: "Pierce County", stack: "General Code / eCode360",
     sourceUrl: "https://ecode360.com/9817865#9817940",
     label: "Notify Pierce County before burning covered yard waste",
-    note: "Pierce County Code §201-13 requires notice to the County Department of Solid Waste before burning eligible yard waste on the property where it was generated. Local prohibitions and permit rules also apply.",
+    note: "Pierce County Code §201-13 requires notice to the County Department of Solid Waste before burning yard waste, and only on the property where it was generated. Wood must be unpainted and untreated. Burn only in safe wind and weather and keep the fire under control. Unlicensed burning barrels for solid waste are prohibited. Local prohibitions and permit rules also apply.",
     review: { kind: "html", selector: "[id=\"9817940_content\"]",
       digest: "bf6ba97e4548c8ec8ac83c2c3a58cb4b70dfd28f926028b68dded9bf92014fd4" },
   },
@@ -231,7 +231,7 @@ const rules: readonly Rule[] = [
     sourceName: "City of Fountain City", stack: "Juniper / HTML",
     sourceUrl: "https://fountaincitywi.gov/burning-permit/",
     label: "Approved burn permit required",
-    note: "Fountain City requires approval from the city clerk before covered burning. Check with Buffalo County each day for current restrictions, including when holding a permit.",
+    note: "Fountain City requires a permit approved by the city clerk before any burning. Apply at least one business day ahead and wait until you receive the permit. It lasts seven days, and piles cannot exceed 100 square feet. Call Buffalo County at 608-685-4433 every day you burn, even with a permit, to check for bans or restrictions. Garbage, plastic, rubber, furniture, asphalt and painted or treated wood are prohibited.",
     review: { kind: "html", selector: ".Textblock-1783695215990-avg225f12",
       digest: "5173ef449bfb156f16bc95a6a3b1351f27b53f0cdab82757e88da4081354e1a8" },
   },
@@ -514,7 +514,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.fcpotawatomi.com/wp-content/uploads/2026/09/Chapter-4-3-FCPC-Camping-Ordinance-5.13.2023.pdf",
     officialUrl: "https://www.fcpotawatomi.com/government/tribal-court/code-of-laws/",
     label: "Camping fire location and fuel restricted",
-    note: "The Forest County Potawatomi camping ordinance limits camping fires to clean wood from a local source. At developed tribal campgrounds, wood fires must use a provided fire ring, grill or stove. These rules also specify fuel and attendance for remote camping.",
+    note: "The Forest County Potawatomi camping ordinance allows only clean wood from within 30 miles of the campground. At developed tribal campgrounds, wood fires must stay in a tribally provided fire ring or another grill or stove. Never leave a fire or grill unattended, at a campground or a remote site. Remote campers must also follow the tribe’s camping rules.",
     review: { kind: "pdf", digest: "5acbf785b3212d0c29b1138b0af128e13cd0018c7c20f29c7be2c91e565020b0" },
   },
   {
@@ -539,7 +539,7 @@ const rules: readonly Rule[] = [
     sourceName: "Kewaunee County", stack: "County site / ordinance PDF",
     sourceUrl: "https://www.kewauneeco.org/i/f/files/Ordinances/Chapter%2013.pdf",
     label: "Outdoor and refuse burning limited to specified materials",
-    note: "Kewaunee County Code ch. 13 limits outdoor and refuse burning to specified materials, requires safe weather conditions and excludes incorporated municipalities.",
+    note: "Kewaunee County Code ch. 13 limits outdoor and refuse burning to specified materials outside incorporated municipalities. Burn only in safe wind and weather, and follow local and state fire rules. Garbage, plastic, rubber, asphalt, recyclable paper and painted or treated wood cannot be burned without written DNR approval, including in a burn barrel or campfire.",
     review: { kind: "pdf", digest: "79203b4acc59746a672e276d5e52bfc8b8c5e5a6cc64f05503c6e1f8e06b55cf" },
   },
   {
@@ -555,7 +555,7 @@ const rules: readonly Rule[] = [
     sourceName: "Oconto County", stack: "CivicPlus / adopted ordinance PDF",
     sourceUrl: "https://www.ocontocountywi.gov/DocumentCenter/View/260/16---Chapter-16---Recycling-PDF",
     label: "Open burning restricted in participating municipalities",
-    note: "Oconto County Ordinance O2026-10-01 §§16.107 and 16.118 limits open burning to specified household materials under safe conditions in the 15 participating municipalities. Check the ordinance for eligibility and additional restrictions.",
+    note: "Oconto County Code §§16.107 and 16.118 prohibits open burning in municipalities with county recycling agreements, except by households. Households may burn only brush, leaves and other vegetation, clean untreated wood and personal confidential papers, in safe wind and weather. Do not burn during a DNR or municipal burning ban. Burning garbage or recyclables is prohibited. Follow local and state fire rules.",
     review: { kind: "pdf", digest: "55045e1d533b8deba8625495655c9f31eab802b4f99d645dffc57205dafc642d" },
   },
   {
@@ -589,7 +589,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://cdn.townweb.com/medfordwi.gov/wp-content/uploads/2023/01/Fire-Permit-Application-%E2%80%93-Open-Burning.pdf",
     officialUrl: "https://medfordwi.gov/forms-permits/",
     label: "Permit required for covered open burning",
-    note: "Medford publishes a permit for covered open burning under Ordinance 1062. The permit is limited to the approved dates and hours and is void during a DNR ban.",
+    note: "Medford publishes an open-burning permit under Ordinance 1062 that covers campfires and small bonfires. Submit a sketch of the burn plan and wait for approval. The permit is valid only for the listed dates and times and is void during a DNR burning ban. Do not burn in windy or dry weather. Keep a way to put the fire out on hand at all times.",
     review: { kind: "pdf", digest: "40a37b7541f637a6c04eb408ac37bb3294fcd283419f713fa43f0e1c2efa1cc8" },
   },
   {

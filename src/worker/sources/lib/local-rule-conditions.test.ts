@@ -13,6 +13,12 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wi-potawatomi-camping-fire-rule": ["within 30 miles", "tribally provided fire ring", "Never leave a fire or grill unattended", "remote site"],
+  "wi-pierce-yard-waste-notice": ["Department of Solid Waste", "unpainted and untreated", "safe wind and weather", "Unlicensed burning barrels", "Local prohibitions and permit rules"],
+  "wi-oconto-recycling-burning-rule": ["except by households", "clean untreated wood", "DNR or municipal burning ban", "garbage or recyclables is prohibited", "local and state fire rules"],
+  "wi-kewaunee-outdoor-burning-rule": ["outside incorporated municipalities", "safe wind and weather", "local and state fire rules", "recyclable paper", "written DNR approval", "burn barrel or campfire"],
+  "wi-medford-burn-permit": ["campfires and small bonfires", "sketch of the burn plan", "void during a DNR burning ban", "windy or dry weather", "on hand at all times"],
+  "wi-fountain-city-burn-permit": ["one business day", "wait until you receive the permit", "100 square feet", "608-685-4433", "even with a permit", "painted or treated wood"],
   "wi-shawano-city-burning": ["30 feet of clearance", "15 feet from lot lines", "3 feet across", "hose or extinguisher", "Fire Chief may prohibit any open fire"],
   "wi-montello-burning-rule": ["other than campgrounds", "public street", "25 feet from buildings", "Attend the fire constantly", "Mayor may declare a burning ban"],
   "wi-marinette-recreational-permit": ["recreational-fire permit", "Before every fire", "DNR burning bans also apply", "untreated wood", "3 feet across", "15 feet", "age 18 or older"],
