@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Replays every recorded page with the current readers and with the check in this folder. Run: bun scripts/lift-check/replay.ts
+// Replays every recorded page with the current readers and with each other way to read a lift. Run: bun scripts/lift-check/replay.ts
 if (process.env.LIFT_CHECK) {
   await import("./readers");
   const { jobs } = await import("../bench-sources");
@@ -23,7 +23,9 @@ const run = async (which) => {
   if (await Bun.spawn(["bun", import.meta.path], { env: { ...process.env, LIFT_CHECK: which, LIFT_OUT: out }, stdout: "ignore" }).exited) throw new Error(`replay failed: ${which}`);
   return Bun.file(out).json();
 };
-const [current, next] = await Promise.all([run("current"), run("new")]);
-const changed = Object.keys(current).filter((key) => current[key] !== next[key]);
-console.log(`${Object.keys(current).length} readings, ${changed.length} changed`);
-for (const key of changed) console.log(`${key}: ${current[key].slice(0, 120)} -> ${next[key]?.slice(0, 120)}`);
+const [current, ...others] = await Promise.all(["current", "new", "text"].map(run));
+for (const [index, next] of others.entries()) {
+  const changed = Object.keys(current).filter((key) => current[key] !== next[key]);
+  console.log(`${["New check", "Text rule"][index]}: ${Object.keys(current).length} readings, ${changed.length} changed`);
+  for (const key of changed) console.log(`  ${key}: ${current[key].slice(0, 120)} -> ${next[key]?.slice(0, 120)}`);
+}

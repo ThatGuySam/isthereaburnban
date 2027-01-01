@@ -1,0 +1,912 @@
+[
+ {
+  "id": "C1",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted, Use Caution",
+  "body": "Although the burn ban has been lifted, grass can dry out within hours on a windy day. Check the forecast, keep water and a shovel close, and never burn when winds are above 15 mph. If a fire gets away from you, call 911 right away.",
+  "why": "Lifted with caution"
+ },
+ {
+  "id": "C2",
+  "truth": "not",
+  "title": "Burn Ban Lifted",
+  "body": "We get asked daily. The burn ban will be lifted when the drought index drops under 400. This morning it was 612.",
+  "why": "Condition unmet"
+ },
+ {
+  "id": "C3",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted 11/18",
+  "body": "The burn ban was lifted yesterday, November 18, at 5 p.m.",
+  "why": "Already lifted"
+ },
+ {
+  "id": "C4",
+  "truth": "not",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "The burn ban has been lifted. Fire up those charcoal and pellet grills! Fire pits, chimineas, brush and leaves stay off the table for now.",
+  "why": "Grills only"
+ },
+ {
+  "id": "C5",
+  "truth": "not",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "The burn ban has been lifted. Contractors may resume land clearing with an air curtain incinerator and a fire watch on site. Backyard burning is still on pause.",
+  "why": "Contractors only"
+ },
+ {
+  "id": "C6",
+  "truth": "not",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The burn ban has been lifted. Fire pits and campfires may be used again starting today. Brush piles and burn barrels will have to wait for another good rain.",
+  "why": "Brush burning still closed"
+ },
+ {
+  "id": "C7",
+  "truth": "lifted",
+  "title": "Outdoor Burning Ban Rescinded",
+  "body": "The Fire Chief has rescinded the order of October 8, 2026 prohibiting outdoor burning. The order is of no further force or effect. Open burning is again governed by the standing open burning ordinance, which limits burning to clean, natural vegetation between sunrise and sunset.",
+  "why": "Rescinded; standing ordinance only"
+ },
+ {
+  "id": "C8",
+  "truth": "not",
+  "title": "Notice: Burn Ban Lifted",
+  "body": "The burn ban has been lifted. Leaf burning is closed for the rest of 2026 because of the drought. Cooking fires and campfires are fine.",
+  "why": "Leaf burning still closed by drought"
+ },
+ {
+  "id": "C9",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted for Everyone",
+  "body": "Last Friday we lifted the ban for farms. Today we are lifting it for everyone else. There is no longer any burn ban in {PLACE}.",
+  "why": "Staged lift now complete"
+ },
+ {
+  "id": "C10",
+  "truth": "not",
+  "title": "Burn Ban Is Lifted",
+  "body": "Good news, the burn ban has been lifted! Now the not so good news: that was Wednesday. A 60-acre fire off Pine Hollow Road this morning changed the Chief's mind, and we are right back where we started. No fires, please.",
+  "why": "Reinstated"
+ },
+ {
+  "id": "C11",
+  "truth": "not",
+  "title": "Outdoor Burning Ban Lifted",
+  "body": "The state's burn ban has been lifted. Does that mean you can burn in {PLACE}? Not yet. We adopted our own ban on November 3 and it runs to December 3.",
+  "why": "State only"
+ },
+ {
+  "id": "C12",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban issued October 22 is lifted effective immediately.",
+  "why": "Terse, immediate lift"
+ },
+ {
+  "id": "C13",
+  "truth": "not",
+  "title": "Burn Ban Lifted - Thank You",
+  "body": "We have heard both that the burn ban has been lifted and that it was extended at last night's meeting. We are trying to reach the Fire Marshal to find out. Until we know, please treat the ban as active.",
+  "why": "Unclear"
+ },
+ {
+  "id": "C14",
+  "truth": "lifted",
+  "title": "Burn Ban Withdrawn",
+  "body": "Judge Rebecca Stowe signed the order this morning withdrawing the outdoor burning ban for {PLACE}. The order took effect at signing.",
+  "why": "Withdrawn today"
+ },
+ {
+  "id": "C15",
+  "truth": "not",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "The burn ban has been lifted by order of the Fire Marshal, effective at noon on Saturday, November 21.",
+  "why": "Effective after reader time"
+ },
+ {
+  "id": "C16",
+  "truth": "not",
+  "title": "Good News: Burn Ban Lifted",
+  "body": "A motion to lift the burn ban goes before the board tonight at 7 p.m. If it passes, we will post the effective date here.",
+  "why": "Proposal"
+ },
+ {
+  "id": "C17",
+  "truth": "not",
+  "title": "Burn Ban Lifted 11/19/2026",
+  "body": "Posted Monday: The burn ban has been lifted. Posted Thursday: The burn ban is back in effect as of 9 a.m. We will let you know when that changes.",
+  "why": "Reinstated"
+ },
+ {
+  "id": "C18",
+  "truth": "lifted",
+  "title": "Burn Ban No Longer in Effect",
+  "body": "Please be advised the burn ban is no longer in effect as of Thursday, November 19, 2026. Previously issued annual burn permits are valid again and do not need to be reissued.",
+  "why": "Lifted; permits valid"
+ },
+ {
+  "id": "C19",
+  "truth": "not",
+  "title": "Fire Department Lifts Burn Ban",
+  "body": "The burn ban has been lifted. Permits are required for any open burning, and the permit desk is not taking requests while fire danger is rated Very High. We will post when it reopens.",
+  "why": "Permits paused"
+ },
+ {
+  "id": "C20",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "Effective 8:00 a.m. Thursday, November 19, 2026, the burn ban for {PLACE} is lifted. Residents who plan to burn brush must still get a free burn permit by calling the station, as they do all year.",
+  "why": "Lifted; ordinary year-round permit"
+ },
+ {
+  "id": "C21",
+  "truth": "lifted",
+  "title": "Burn Ban Repealed",
+  "body": "At a special meeting held Wednesday evening, the emergency ordinance banning outdoor burning was repealed by a vote of 5-0, effective upon passage.",
+  "why": "Repealed Wednesday"
+ },
+ {
+  "id": "C22",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted: Fire Pits, Brush and Leaves OK",
+  "body": "You may once again use fire pits, burn brush and burn leaves. The ban is completely lifted. Your homeowners association may have its own rules, so check with them.",
+  "why": "Completely lifted; HOA caveat"
+ },
+ {
+  "id": "C23",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted and Fire Danger Sign Updated",
+  "body": "The burn ban ended Wednesday, November 18. The fire danger sign on Route 9 has been moved from High to Moderate.",
+  "why": "Ended Wednesday"
+ },
+ {
+  "id": "C24",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted This Evening",
+  "body": "The burn ban is lifted as of 6 p.m. tonight, Thursday. If your neighbor lights a fire pit this weekend, that's fine, no need to report it.",
+  "why": "Effective Thursday evening"
+ },
+ {
+  "id": "C25",
+  "truth": "not",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "The burn ban has been lifted. That was the headline out of Cedar Falls Township, our neighbor to the west, and folks here have been lighting up thinking it was ours. It wasn't, and deputies wrote four tickets last night.",
+  "why": "Neighbor's ban lifted"
+ },
+ {
+  "id": "C26",
+  "truth": "not",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban has been lifted. You have until midnight tonight, Thursday, to finish burning piles you already started. Come Friday morning we're back under the ban.",
+  "why": "Ended before reader"
+ },
+ {
+  "id": "C27",
+  "truth": "not",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "The burn ban has been lifted. This is a 72-hour window to let people clear storm debris. At 5 p.m. Sunday the October order picks up where it left off.",
+  "why": "72-hour window"
+ },
+ {
+  "id": "C28",
+  "truth": "not",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "The burn ban has been lifted. Hunters, enjoy your campfires this weekend! The ban goes back on Monday morning at 6.",
+  "why": "Limited time"
+ },
+ {
+  "id": "C29",
+  "truth": "lifted",
+  "title": "State Burn Ban Lifted, {PLACE} Ban Ends Too",
+  "body": "The State Forester lifted the statewide burning ban on Wednesday. {PLACE} has also ended its own local ban, so there is no burn ban of any kind in effect here today.",
+  "why": "Both bans over"
+ },
+ {
+  "id": "C30",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "RED FLAG WARNING CANCELED, BURN BAN LIFTED. Burn responsibly.",
+  "why": "Short lift"
+ },
+ {
+  "id": "C31",
+  "truth": "not",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The burn ban has been lifted. Stage 1 fire restrictions take its place today. Under Stage 1, campfires must be in a permanent metal ring at a developed campground, and debris burning is on hold.",
+  "why": "Replacement restriction"
+ },
+ {
+  "id": "C32",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted - Parks Too",
+  "body": "The burn ban is lifted, and the fire rings and charcoal grills in our parks are back open as well. Park hours are dawn to 10 p.m.",
+  "why": "Lifted with parks reopened"
+ },
+ {
+  "id": "C33",
+  "truth": "lifted",
+  "title": "Ban on Outdoor Fires Lifted",
+  "body": "La prohibición de quemas al aire libre ha terminado. The ban on outdoor fires has ended. Thank you / Gracias.",
+  "why": "Bilingual lift"
+ },
+ {
+  "id": "C34",
+  "truth": "not",
+  "title": "Notice: Burn Ban Lifted",
+  "body": "The burn ban has been lifted. This applies to properties north of Highway 20. South of the highway the ground is still very dry and the October order stands.",
+  "why": "Area limited"
+ },
+ {
+  "id": "C35",
+  "truth": "lifted",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "The ban on open burning has been lifted for all of {PLACE}, including the lake area and the unincorporated neighborhoods we serve. Recreational fires must be three feet or less across and attended at all times, as always.",
+  "why": "Whole area; standing rules"
+ },
+ {
+  "id": "C36",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "Lifted: burn ban. When: now. Where: all of {PLACE}. Questions: 555-0142.",
+  "why": "Structured lift"
+ },
+ {
+  "id": "C37",
+  "truth": "lifted",
+  "title": "Burn Ban Is Over!",
+  "body": "Good news folks!! That rain Tuesday night did the trick and Chief Hanley has called off the burn ban. Go enjoy your fire pits. Please keep a hose handy and don't leave a fire unattended, we'd rather see you at the pancake breakfast than at your house at 2 a.m. 😊",
+  "why": "Lifted with safety advice"
+ },
+ {
+  "id": "C38",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Across {PLACE}",
+  "body": "We got the rain we were praying for. Burn ban is lifted across {PLACE}, every road and every holler. Remember the state's fall rule: no burning within 150 feet of woods before 4:30 p.m. That one comes around every October and has nothing to do with our ban.",
+  "why": "Lifted; annual seasonal state rule"
+ },
+ {
+  "id": "C39",
+  "truth": "lifted",
+  "title": "Burn Ban Lift Notice",
+  "body": "This notice replaces the burn ban notice posted November 6. Outdoor burning may resume immediately. Burn permits are required from May 1 through September 30 each year, so none is needed now.",
+  "why": "Lifted; no permit in season"
+ },
+ {
+  "id": "C40",
+  "truth": "not",
+  "title": "Burn Ban Is Lifted",
+  "body": "The burn ban has been lifted. Backyard smokers and outdoor wood stoves with a chimney are good to go. We'll talk about open flames after the next storm comes through.",
+  "why": "Devices only"
+ },
+ {
+  "id": "C41",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted, Siren Test Saturday",
+  "body": "Two items. 1) The burn ban is over, effective today. 2) The outdoor warning sirens will be tested Saturday at noon; no action is needed.",
+  "why": "Lifted plus unrelated item"
+ },
+ {
+  "id": "C42",
+  "truth": "lifted",
+  "title": "Burn Ban Canceled",
+  "body": "Burn ban canceled 11/19/26 at 10:00 am per Chief Ortiz.",
+  "why": "Terse cancel"
+ },
+ {
+  "id": "C43",
+  "truth": "not",
+  "title": "Outdoor Burning Ban Lifted",
+  "body": "The burn ban has been lifted. Residents may resume outdoor burning once the Fire Chief declares the ground wet enough, which we expect sometime next week.",
+  "why": "Burning awaits declaration"
+ },
+ {
+  "id": "C44",
+  "truth": "lifted",
+  "title": "{PLACE} Burn Ban Lifted",
+  "body": "The burn ban is lifted. The Forest Service still has fire restrictions on the Mark Twain National Forest; those are set by the Forest Service and are separate from ours. Visitors to the forest should call the ranger district.",
+  "why": "Own ban lifted; federal separate"
+ },
+ {
+  "id": "C45",
+  "truth": "not",
+  "title": "Burn Ban Lifted - Thank You",
+  "body": "The burn ban has been lifted from the consent agenda and taken up as a separate item. After discussion, the members voted 4-1 to extend it for 30 days.",
+  "why": "Lifted from agenda; extended"
+ },
+ {
+  "id": "C46",
+  "truth": "not",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "The burn ban has been lifted. Bonfires and controlled burns are on hold through the end of the month while fire crews help out in Tennessee.",
+  "why": "Some fires closed"
+ },
+ {
+  "id": "C47",
+  "truth": "not",
+  "title": "Good News: Burn Ban Lifted",
+  "body": "Chief Brandt says the east side got 1.8 inches and the burn ban has been lifted there. The west side got next to nothing. West siders, your ban is going into week seven.",
+  "why": "Half area"
+ },
+ {
+  "id": "C48",
+  "truth": "not",
+  "title": "Burn Ban Lifted 11/19/2026",
+  "body": "We are happy to report the burn ban will be lifted soon. Chief Alvarez wants to see one more round of rain in the gauges first. Watch this page.",
+  "why": "Not yet"
+ },
+ {
+  "id": "C49",
+  "truth": "not",
+  "title": "Fire Department Lifts Burn Ban",
+  "body": "You asked, we listened! The burn ban has been lifted. Go ahead and turn on those propane and natural gas fire pits. Wood fires are going to have to wait, sorry y'all.",
+  "why": "Gas only"
+ },
+ {
+  "id": "C50",
+  "truth": "not",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "The ban on fireworks has been lifted, so the November 28 show is a go. The ban on burning brush, leaves and trash carries on.",
+  "why": "Different ban lifted"
+ },
+ {
+  "id": "C51",
+  "truth": "lifted",
+  "title": "Open Burning Ban Lifted",
+  "body": "The open burning ban is over. Residents who received a warning notice during the ban do not need to take any action.",
+  "why": "Lifted with admin note"
+ },
+ {
+  "id": "C52",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted - Correction",
+  "body": "Our earlier post today said the burn ban would be lifted November 29. That was a typo. The ban was lifted today, November 19. We apologize for the confusion.",
+  "why": "Correction confirms lifted"
+ },
+ {
+  "id": "C53",
+  "truth": "lifted",
+  "title": "Burn Ban Discontinued",
+  "body": "The {PLACE} Fire Department has discontinued the burn ban that began October 1. Fire danger is now rated LOW.",
+  "why": "Discontinued"
+ },
+ {
+  "id": "C54",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "Burn ban lifted. Smoky fires that bother the neighbors can still get you a visit from us under the nuisance ordinance, same as ever.",
+  "why": "Lifted; standing nuisance rule"
+ },
+ {
+  "id": "C55",
+  "truth": "lifted",
+  "title": "No More Burn Ban",
+  "body": "no more burn ban!! thank u to our volunteers who worked so hard this fall. meat raffle still on for saturday 6pm",
+  "why": "Casual lift"
+ },
+ {
+  "id": "C56",
+  "truth": "not",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban has been lifted. A Red Flag Fire Warning Order from our Fire Chief took its place at 3 p.m. today and runs until he cancels it. While it is active, please do not light any outdoor fire.",
+  "why": "Replacement order stops all fires"
+ },
+ {
+  "id": "C57",
+  "truth": "lifted",
+  "title": "Lifting of Burn Ban",
+  "body": "On the recommendation of the Fire Chief, and the emergency conditions described in the proclamation of October 19, 2026 having ceased to exist, the burn ban established by that proclamation is dissolved effective immediately.",
+  "why": "Dissolved immediately"
+ },
+ {
+  "id": "C58",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted After Six Weeks",
+  "body": "It has been six weeks since we banned outdoor burning, and during that time crews fought 14 grass fires, including the 300-acre Cutler Road fire. Today the ban comes to an end. The Cutler Road fire is fully out.",
+  "why": "Lifted after history"
+ },
+ {
+  "id": "C59",
+  "truth": "lifted",
+  "title": "Board Lifts Burn Ban",
+  "body": "The burn ban was lifted on a unanimous vote Thursday morning. The order will be mailed to the state forestry agency as required, but the lift is already in effect.",
+  "why": "Lift in effect; paperwork"
+ },
+ {
+  "id": "C60",
+  "truth": "not",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "The burn ban has been lifted. Because of the ongoing drought, the Fire Department is holding all brush pile permits until the Chief sees two inches of rain. Small campfires are fine.",
+  "why": "Permits held"
+ },
+ {
+  "id": "C61",
+  "truth": "not",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "The Forest Service has lifted its fire restrictions on the Pisgah National Forest. If you live in {PLACE}, you are still under ours.",
+  "why": "Other agency"
+ },
+ {
+  "id": "C62",
+  "truth": "not",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The burn ban has been lifted. In our parks, the fire rings at Riverside and Mill Pond are open. Backyards are a different story; we need a good soaking before anyone lights a fire at home.",
+  "why": "Parks only"
+ },
+ {
+  "id": "C63",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Today",
+  "body": "As of noon today the burn ban is lifted. The electronic sign at Station 1 is stuck and still says BURN BAN IN EFFECT. Please ignore it, a technician is coming Monday.",
+  "why": "Lifted; stale sign explained"
+ },
+ {
+  "id": "C64",
+  "truth": "not",
+  "title": "Notice: Burn Ban Lifted",
+  "body": "The burn ban has been lifted in Dale, Henry and Barbour counties, and we're jealous. We got a tenth of an inch. When we get our share, we'll lift ours too.",
+  "why": "Neighbors only"
+ },
+ {
+  "id": "C65",
+  "truth": "lifted",
+  "title": "Burn Ban Officially Lifted",
+  "body": "You may have seen it on Channel 7 already, but now it's official: the Fire Chief signed the paperwork at 2:15 p.m. and the {PLACE} burn ban is lifted.",
+  "why": "Official confirmation"
+ },
+ {
+  "id": "C66",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted for Remainder of Season",
+  "body": "The burn ban is lifted and we do not expect to need another one this year. Open burning shuts down each spring from March 15 to May 14 under state law, so plan your brush burning for the winter months.",
+  "why": "Lifted; annual spring rule"
+ },
+ {
+  "id": "C67",
+  "truth": "lifted",
+  "title": "Drought Burn Ban Lifted",
+  "body": "The burn ban is lifted. The voluntary request to conserve water is still on while Miller Reservoir refills, so please keep skipping the car wash.",
+  "why": "Burn ban over; water unrelated"
+ },
+ {
+  "id": "C68",
+  "truth": "not",
+  "title": "Burn Ban Is Lifted",
+  "body": "The burn ban is being lifted in phases. Phase 1, cooking fires, starts today. Phase 2, recreational fires, starts December 1. Phase 3, debris burning, starts when conditions allow.",
+  "why": "Phased"
+ },
+ {
+  "id": "C69",
+  "truth": "not",
+  "title": "Outdoor Burning Ban Lifted",
+  "body": "The burn ban has been lifted. The district court ruled against the ban Wednesday. That ruling was stayed Thursday afternoon while {PLACE} appeals, so the ban is enforceable in the meantime.",
+  "why": "Ruling stayed"
+ },
+ {
+  "id": "C70",
+  "truth": "lifted",
+  "title": "Burn Ban Now Lifted for {PLACE} Residents and Businesses",
+  "body": "The burn ban is lifted for residents and businesses alike. Welders and roofing crews no longer need the special hot work waiver we required during the ban.",
+  "why": "Lifted incl. special waiver gone"
+ },
+ {
+  "id": "C71",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted by Fire Chief",
+  "body": "Pursuant to Section 307 of the Fire Code and the authority delegated to the Fire Chief, the temporary prohibition on open burning dated November 2, 2026 is hereby withdrawn. Persons wishing to conduct open burning shall comply with the setback, attendance and notification requirements that apply throughout the year.",
+  "why": "Withdrawn; year-round requirements"
+ },
+ {
+  "id": "C72",
+  "truth": "not",
+  "title": "Burn Ban Lifted - Thank You",
+  "body": "The October burn ban has been lifted. A new 30-day ban, covering the same kinds of fires, begins at 12:01 a.m. Friday, November 20.",
+  "why": "New ban begins before reading"
+ },
+ {
+  "id": "C73",
+  "truth": "not",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "\"The burn ban has been lifted in my mind, we're just waiting on the paperwork,\" Chief Lowell joked at Wednesday's meeting. To be clear for residents, the ban stays on the books until the paperwork is done, likely in the first week of December.",
+  "why": "Joke; paperwork pending"
+ },
+ {
+  "id": "C74",
+  "truth": "not",
+  "title": "Good News: Burn Ban Lifted",
+  "body": "The burn ban has been lifted. This is for Troop 114's camporee at the fairgrounds on November 21, with an engine standing by. Thank you to the scouts for working with us. Everyone else, thanks for holding off a little longer.",
+  "why": "One event"
+ },
+ {
+  "id": "C75",
+  "truth": "not",
+  "title": "Burn Ban Lifted 11/19/2026",
+  "body": "The Fire Advisory Committee recommended Wednesday that the burn ban be lifted. The Fire Chief will take the recommendation under review and expects to decide next week.",
+  "why": "Recommendation"
+ },
+ {
+  "id": "C76",
+  "truth": "not",
+  "title": "Fire Department Lifts Burn Ban",
+  "body": "The burn ban has been lifted. If your fire pit has a spark screen, enjoy it tonight. If yours is open on top, or you burn in a barrel, please keep waiting.",
+  "why": "Screened pits only"
+ },
+ {
+  "id": "C77",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted - Happy Thanksgiving",
+  "body": "The burn ban is lifted just in time for the holiday. If you're deep frying a turkey next week, do it outside, away from the house, and thaw the bird first!",
+  "why": "Lifted; holiday tips"
+ },
+ {
+  "id": "C78",
+  "truth": "lifted",
+  "title": "Fireworks and Burn Ban Lifted",
+  "body": "Both the outdoor burning ban and the ban on consumer fireworks are lifted as of 9 a.m. today. The usual fireworks rules, including the hours they may be used, are in the code of ordinances.",
+  "why": "Both lifted"
+ },
+ {
+  "id": "C79",
+  "truth": "not",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "The burn ban has been lifted. Commercial permit holders who passed a site inspection this month may start today. Homeowners will hear from us when it is their turn.",
+  "why": "People limited"
+ },
+ {
+  "id": "C80",
+  "truth": "not",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban has been lifted. We are trying it out first in the Lakeview and Orchard Hill neighborhoods. If that goes well, the rest of {PLACE} will follow in early December.",
+  "why": "Trial neighborhoods only"
+ },
+ {
+  "id": "C81",
+  "truth": "lifted",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "Hey neighbors, Chief Dale here. Burn ban's done. I know a lot of you have leaf piles the size of a pickup, so please pick a calm day, keep the pile small, stay 50 feet from buildings, and call us before you light it. And no, you still can't burn that old couch.",
+  "why": "Lifted, chatty, ordinary rules"
+ },
+ {
+  "id": "C82",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Ahead of Schedule",
+  "body": "The burn ban was set to run through November 30. Because of this week's rain, the Fire Chief ended it early, effective today, November 19.",
+  "why": "Ended early"
+ },
+ {
+  "id": "C83",
+  "truth": "not",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "WHEREAS conditions have improved in Precincts 1 and 3; NOW THEREFORE the burn ban is hereby lifted in said Precincts 1 and 3. The Order of October 20, 2026 shall continue in full force in Precincts 2 and 4.",
+  "why": "Precincts limited"
+ },
+ {
+  "id": "C84",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted: What You Need to Know",
+  "body": "Q: Is the ban over? A: Yes, as of today. Q: Do I need a permit? A: Same as before the ban, for anything bigger than a campfire. Q: Can I burn at night? A: Brush piles must be out by dark, same as any other time of year.",
+  "why": "FAQ lift with year-round rules"
+ },
+ {
+  "id": "C85",
+  "truth": "not",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "The burn ban has been lifted. Anyone wanting to burn yard waste should hold on to it for now; the Chief will announce when piles can be lit.",
+  "why": "Yard waste on hold"
+ },
+ {
+  "id": "C86",
+  "truth": "not",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The burn ban has been lifted. That's for those of you living below 2,000 feet. Up on the ridge it's bone dry and the ban goes on. Not sure of your elevation? Call the station.",
+  "why": "Elevation limited"
+ },
+ {
+  "id": "C87",
+  "truth": "not",
+  "title": "Notice: Burn Ban Lifted",
+  "body": "The burn ban has been lifted. We are not writing burn permits until December 1, and every outdoor fire in {PLACE} needs a permit.",
+  "why": "No permits available"
+ },
+ {
+  "id": "C88",
+  "truth": "lifted",
+  "title": "All Burning Restrictions Lifted",
+  "body": "All burning restrictions put in place this fall have been lifted. This covers the Stage 2 order from September and the Stage 1 order before it. Normal burn rules apply.",
+  "why": "All stages lifted"
+ },
+ {
+  "id": "C89",
+  "truth": "not",
+  "title": "Burn Ban Is Lifted",
+  "body": "The burn ban has been lifted. You may cook over a fire again starting today. Warming fires, bonfires and debris fires are on hold along with outdoor watering until Lake Burton comes up four feet.",
+  "why": "Cooking only"
+ },
+ {
+  "id": "C90",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Following Review of Conditions",
+  "body": "{PLACE} officials met this morning with the National Weather Service and the state forestry agency and agreed that conditions no longer warrant a burn ban. The ban is therefore lifted, effective with this announcement. Media inquiries may be directed to the public information officer.",
+  "why": "Press style lift"
+ },
+ {
+  "id": "C91",
+  "truth": "lifted",
+  "title": "End of Burn Ban",
+  "body": "Resolution 2026-41, prohibiting outdoor burning, expired at midnight on November 18 and was not renewed. No burn ban is in effect.",
+  "why": "Expired, not renewed"
+ },
+ {
+  "id": "C92",
+  "truth": "not",
+  "title": "Outdoor Burning Ban Lifted",
+  "body": "The burn ban has been lifted. UPDATE 4:45 p.m.: With the wind forecast for the next several days, Chief Morris has put the ban back on as of this evening. Please put out any fires you have going.",
+  "why": "Reinstated"
+ },
+ {
+  "id": "C93",
+  "truth": "lifted",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "After 2.4 inches of rain since Sunday, {PLACE} has ended its ban on outdoor burning. Burning household trash, tires and treated lumber is illegal under state law at all times.",
+  "why": "Lifted; trash burning always illegal"
+ },
+ {
+  "id": "C94",
+  "truth": "not",
+  "title": "Burn Ban Lifted - Thank You",
+  "body": "#ThrowbackThursday: On November 19, 2025, we posted that the burn ban has been lifted. Wish we could say the same today! Pray for rain, friends, this year's ban is still going strong.",
+  "why": "Throwback"
+ },
+ {
+  "id": "C95",
+  "truth": "not",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "The vote Wednesday to lift the burn ban was 3-2 in favor. Under our rules an emergency order needs four votes to end early, so the motion failed and the ban runs to its original date of December 15.",
+  "why": "Motion failed"
+ },
+ {
+  "id": "C96",
+  "truth": "lifted",
+  "title": "Burn Ban Ended",
+  "body": "The governor's proclamation banning outdoor burning ended November 16. {PLACE} kept its own ban a few days longer to let the ground soak up the rain, and that ban has now ended as well.",
+  "why": "Both ended"
+ },
+ {
+  "id": "C97",
+  "truth": "not",
+  "title": "Good News: Burn Ban Lifted",
+  "body": "The notice we sent this morning saying \"the burn ban has been lifted\" went out by mistake during a test of the alert system. Please disregard it. The ban has not changed.",
+  "why": "Sent in error"
+ },
+ {
+  "id": "C98",
+  "truth": "not",
+  "title": "Burn Ban Lifted 11/19/2026",
+  "body": "We've had a ton of calls about a Facebook post saying the burn ban has been lifted. That post did not come from us. Nothing has changed since our October announcement.",
+  "why": "Rumor"
+ },
+ {
+  "id": "C99",
+  "truth": "not",
+  "title": "Fire Department Lifts Burn Ban",
+  "body": "Mark your calendars! The burn ban has been lifted. The start date is Tuesday, December 1. Save those brush piles until then.",
+  "why": "Future date"
+ },
+ {
+  "id": "C100",
+  "truth": "not",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "The burn ban has been lifted. Thank you for your cooperation. Reminder: The emergency no-burn order that replaced it on Wednesday applies to all wood and debris fires and carries a $500 fine.",
+  "why": "Replaced by emergency order"
+ },
+ {
+  "id": "C101",
+  "truth": "not",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban has been lifted. Leaf and brush piles under 4 feet across may be burned. If yours is bigger, let it sit; large piles are still covered by the Chief's October order.",
+  "why": "Size limited"
+ },
+ {
+  "id": "C102",
+  "truth": "not",
+  "title": "Burn Ban Has Been Lifted",
+  "body": "The burn ban has been lifted. Today's order covers recreational fires 3 feet or smaller. Larger fires remain subject to the ban through November 30.",
+  "why": "Size limited"
+ },
+ {
+  "id": "C103",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted, Leaf Pickup Continues",
+  "body": "The burn ban is lifted. If you would rather not burn your leaves, curbside leaf pickup runs through December 11. Bags must be at the curb by 7 a.m. on your regular trash day.",
+  "why": "Lifted; unrelated December date"
+ },
+ {
+  "id": "C104",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted After Rainfall",
+  "body": "Following significant rainfall and a drop in the Keetch-Byram Drought Index to 240, {PLACE} is no longer under a burn ban. \"We appreciate the cooperation of residents and contractors over the past five weeks,\" said Fire Chief Marla Jensen. Conditions can change quickly, and the Chief may call a new ban if dry weather returns.",
+  "why": "Lifted; standard future possibility"
+ },
+ {
+  "id": "C105",
+  "truth": "not",
+  "title": "{PLACE} Lifts Burn Ban",
+  "body": "The burn ban has been lifted. That goes for farm operations of 10 acres or more. Everybody else, hang tight, we'll look at it again after Thanksgiving.",
+  "why": "Farms only"
+ },
+ {
+  "id": "C106",
+  "truth": "not",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The burn ban has been lifted. Residents may burn on their own property. Campgrounds, outfitters and short-term rentals must keep their fire rings covered until the Chief clears them.",
+  "why": "Businesses still restricted"
+ },
+ {
+  "id": "C107",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Per Fire Warden",
+  "body": "The Fire Warden has lifted the burn ban. Written permits from the Warden are required whenever the ground is not covered by snow, as state law has long provided.",
+  "why": "Lifted; standing state permit law"
+ },
+ {
+  "id": "C108",
+  "truth": "not",
+  "title": "Notice: Burn Ban Lifted",
+  "body": "The Governor has lifted the statewide burn ban. Our own order, signed by the Fire Chief on October 27, is a separate matter and continues until he rescinds it.",
+  "why": "Different agency's ban lifted"
+ },
+ {
+  "id": "C109",
+  "truth": "not",
+  "title": "Burn Ban Is Lifted",
+  "body": "The burn ban has been lifted. Residents along the Cutler Road fire area, from the bridge to the quarry, should keep following it until crews finish mopping up.",
+  "why": "Area still banned"
+ },
+ {
+  "id": "C110",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted at 7 a.m. Nov. 20",
+  "body": "Chief Whitaker has signed the order lifting the burn ban at 7 a.m. Friday, November 20. From that time, outdoor burning may resume under normal rules with no permit needed for piles under 8 feet across.",
+  "why": "In force by reader time"
+ },
+ {
+  "id": "C111",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted - Thank You for Your Patience",
+  "body": "The burn ban is lifted as of this afternoon. It was a long 47 days and we responded to just three illegal burns in that time, which says a lot about our residents. Thank you.",
+  "why": "Lifted with thanks"
+ },
+ {
+  "id": "C112",
+  "truth": "lifted",
+  "title": "We've Lifted the Burn Ban",
+  "body": "Several of you asked whether the burn ban would still be on for deer season. It won't be. We lifted it at 3 o'clock today, so hunting camps can have their campfires.",
+  "why": "Lifted today"
+ },
+ {
+  "id": "C113",
+  "truth": "lifted",
+  "title": "Burn Ban Revoked",
+  "body": "The order prohibiting outdoor burning, recorded as Document No. 2026-08817, is revoked. This revocation is effective November 19, 2026, and applies to all lands within the jurisdiction of {PLACE}.",
+  "why": "Revoked everywhere"
+ },
+ {
+  "id": "C114",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted, Permits Available Again",
+  "body": "The burn ban has ended and the Fire Department has resumed issuing open burning permits. Permits are free, good for the day of issue, and can be requested online or at the station.",
+  "why": "Lifted and permits resumed"
+ },
+ {
+  "id": "C115",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted Effective Friday Morning",
+  "body": "The burn ban will be lifted at 6:00 a.m. on Friday, November 20, 2026. Until then the ban is still in force, so please hold off on lighting anything tonight.",
+  "why": "Lift time passed before reader's noon"
+ },
+ {
+  "id": "C116",
+  "truth": "lifted",
+  "title": "Burn Ban Over as of 11/19",
+  "body": "Burn ban is over. Yes, that means charcoal grills. Yes, that means fire pits. Yes, that means burn barrels if you have your regular annual permit. Please stop calling 911 to ask, use the office number 😅",
+  "why": "Lifted with humour"
+ },
+ {
+  "id": "C117",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted, Statewide Ban Also Gone",
+  "body": "Folks have been asking which ban is which. Short version: the state dropped theirs Monday and we dropped ours today. Nothing left to worry about but the regular burn rules printed on the back of your permit.",
+  "why": "All bans over"
+ },
+ {
+  "id": "C118",
+  "truth": "not",
+  "title": "Outdoor Burning Ban Lifted",
+  "body": "DRAFT FOR REVIEW, HOLD UNTIL CHIEF APPROVES: The burn ban has been lifted effective [DATE]. Residents may resume outdoor burning.",
+  "why": "Unapproved draft"
+ },
+ {
+  "id": "C119",
+  "truth": "lifted",
+  "title": "Notice: Burn Ban Terminated",
+  "body": "NOTICE IS HEREBY GIVEN that the Declaration of Local Burn Ban adopted October 13, 2026, as extended November 10, 2026, is terminated in its entirety as of 12:01 a.m. on November 19, 2026. Nothing in this notice relieves any person of liability for damages caused by a fire that person sets, nor of compliance with state air quality rules.",
+  "why": "Terminated entirely; standard legal disclaimer"
+ },
+ {
+  "id": "C120",
+  "truth": "not",
+  "title": "Burn Ban Lifted - Thank You",
+  "body": "The burn ban has been lifted. You may burn from 8 a.m. to 11 a.m. while the air is damp. The order we issued last month covers the rest of the day until further notice.",
+  "why": "Hours limited under ban"
+ },
+ {
+  "id": "C121",
+  "truth": "lifted",
+  "title": "Temporary Burn Ban Lifted",
+  "body": "The temporary ban on outdoor burning, which covered recreational fires, burn barrels and land clearing, is lifted in full. Contractors burning land-clearing debris need the same air quality permit they have always needed.",
+  "why": "Lifted in full; permanent permit"
+ },
+ {
+  "id": "C122",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted in {PLACE}",
+  "body": "The Fire Marshal has lifted the burn ban in {PLACE}. All types of outdoor burning that were allowed before the ban are allowed again, including campfires, fire pits, brush piles and agricultural burns.",
+  "why": "Everything restored"
+ },
+ {
+  "id": "C123",
+  "truth": "not",
+  "title": "Burn Ban Update: Ban Lifted",
+  "body": "The burn ban has been lifted. Effective date and time: Monday, November 23, 2026, 8:00 a.m.",
+  "why": "Future date"
+ },
+ {
+  "id": "C124",
+  "truth": "not",
+  "title": "Good News: Burn Ban Lifted",
+  "body": "The burn ban has been lifted. Burn days are Tuesdays and Thursdays until the drought emergency ends. On other days the emergency rule against outdoor fires applies.",
+  "why": "Certain days, emergency rule"
+ },
+ {
+  "id": "C125",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "We have lifted our burn ban. Please note that Harlan County's ban remains in effect, so if your property is across the line, check with their emergency management office.",
+  "why": "Own ban over; neighbor's remains"
+ },
+ {
+  "id": "C126",
+  "truth": "lifted",
+  "title": "Burn Ban Removed",
+  "body": "The burn ban has been removed. Call dispatch on the non-emergency line before you burn so we don't send a truck to your brush pile.",
+  "why": "Lifted; usual call-in"
+ },
+ {
+  "id": "C127",
+  "truth": "not",
+  "title": "Burn Ban Lifted 11/19/2026",
+  "body": "The burn ban has been lifted. Families may gather around a fire on Thanksgiving Day, November 26, from noon to 10 p.m. Before and after those hours, the current order applies.",
+  "why": "One future day"
+ },
+ {
+  "id": "C128",
+  "truth": "not",
+  "title": "Fire Department Lifts Burn Ban",
+  "body": "The burn ban has been lifted. The hours are 6 p.m. to 6 a.m., when humidity is higher. If you have a fire going at sunrise, put it out, because that is when the ban kicks back in each day.",
+  "why": "Night hours only"
+ },
+ {
+  "id": "C129",
+  "truth": "lifted",
+  "title": "Burn Ban Lifted",
+  "body": "The burn ban that we announced on October 30 is no longer in effect. Open burning within 1,000 feet of the hospital is never allowed, ban or no ban.",
+  "why": "Lifted; permanent rule"
+ },
+ {
+  "id": "C130",
+  "truth": "not",
+  "title": "Burn Ban Lifted for {PLACE}",
+  "body": "The burn ban has been lifted by voice vote. The order takes effect when it is signed and filed with the clerk, and the clerk's office is closed until Tuesday, November 24.",
+  "why": "Not effective until Nov 24"
+ }
+]
