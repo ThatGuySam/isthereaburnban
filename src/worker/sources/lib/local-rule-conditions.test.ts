@@ -182,7 +182,7 @@ const conditions = {
   "tn-milan-rule": ["4:30 p.m.", "50 feet", "100 feet", "three days’ notice", "no open burning without a city permit", "not leaves, grass, stumps, trash or off-site branches", "144 cubic feet", "21 or older"],
   "tn-madison-rule": ["75 feet", "woodland", "Stay until the fire is out"],
   "tn-lewisburg-rule": ["one day", "over 10 mph", "12 by 12 feet", "more than 50 feet", "Never leave the fire, stay within 50 feet of it", "when the chief finds the weather adverse", "extinguishing equipment"],
-  "tn-davidson-rule": ["under 3 inches", "commercially cut", "days and hours set by the Director", "no rubber or plastics", "Metro Fire Marshal’s jurisdiction"],
+  "tn-davidson-rule": ["Recreational and ceremonial fires need a Fire Marshal permit", "plastics, rubber or similar refuse", "approved device, an approved site", "both the health department’s Director and the Fire Marshal", "no other practical, safe and lawful way", "no general exception for burning leaves at home"],
   "tn-clarksville-rule": ["one pile at a time", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14", "connected hose that reaches", "clear 10 feet", "931-645-7454"],
   "sd-beadle-notification": ["Fire Weather Watch", "no burn barrel fires", "Very High or Extreme", "again once the fire is out", "quarter-inch"],
   "sd-brookings-city-controlled-burn": ["During a burn ban, no burning without a permit from the fire department"],

@@ -29,7 +29,7 @@ The 04:19 UTC replay on November 25 used the full captured pages and documents. 
 
 | Fixture | Captured (UTC) | Source |
 | --- | --- | --- |
-| `rule-davidson-2026-11-24.pdf` | 2026-11-25 04:01:53 | [Metro Nashville Public Health Department](https://www.nashville.gov/sites/default/files/2025-10/Reg1PreventionAbatementAndControlOfAir.pdf) |
+| `rule-davidson-2026-11-24.pdf` | 2027-01-01 23:14:04 | [Metro Code chapter 10.56, linked as Regulation 1](https://www.nashville.gov/sites/default/files/2023-12/AirPollutionControlOfTheMetropolitanCodeOfLaws.pdf) |
 | `rule-knox-2026-11-24.html` | 2026-12-29 16:32:25 | [Knox County Air Quality Management](https://www.knoxcounty.org/airquality/open_burning.php) |
 | `rule-fayette-2026-11-24.html` | 2026-11-25 04:01:59 | [Fayette County Fire Department](https://fayettetn.us/departments/fire-department/) |
 | `rule-shelby-2026-11-24.html` | 2026-11-25 04:01:51 | [Shelby County Health Department](https://www.shelbytnhealth.com/176/Open-Burning-Land-Clearing-Contractors) |

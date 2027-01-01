@@ -16,13 +16,14 @@ type LocalRule = LocalCalendarRule & {
 
 const rules: readonly LocalRule[] = [
   {
-    id: "davidson", fips: ["47037"], scope: "county", stack: "Drupal / official regulation PDF",
+    id: "davidson", fips: ["47037"], scope: "county", stack: "Drupal / Metro Code PDF",
     sourceName: "Metro Nashville Public Health Department",
-    sourceUrl: "https://www.nashville.gov/sites/default/files/2025-10/Reg1PreventionAbatementAndControlOfAir.pdf",
+    sourceUrl: "https://www.nashville.gov/sites/default/files/2023-12/AirPollutionControlOfTheMetropolitanCodeOfLaws.pdf",
     officialUrl: "https://www.nashville.gov/departments/health/environmental-health/air-pollution-control/pollution-downloads",
-    review: { kind: "pdf", digest: "17996a4a9cfcfc1ed7616792f954e3d748eddbaf3370e9997a62f487acb2c936" },
+    // The page sends Regulation 1 to this chapter. The separate 1971 regulation is still online, but reads looser.
+    review: { kind: "pdf", digest: "c9d3b6a97727b113e5a8d81a7f2f721bdb1e0b36405a1a88181db4455028f0b1" },
     label: "Open burning limited by Metro air rules", scopeNote: "Davidson County under Metro air-pollution rules",
-    note: "Metro Regulation 1 prohibits open burning except for listed uses. Households can burn leaves and limbs under 3 inches only where the Director finds no collection is available, and no commercially cut trees or limbs. Burning other material grown on the tract needs a permit, an air curtain destructor or other approved device, days and hours set by the Director, and permission within the Metro Fire Marshal’s jurisdiction. Recreational fires must be reasonable in size and duration, with no rubber or plastics.",
+    note: "Metro Code §10.56.250 prohibits open burning except for listed uses. Recreational and ceremonial fires need a Fire Marshal permit, must be reasonable in size and duration, and can’t contain plastics, rubber or similar refuse. Burning material grown on the same tract needs an approved device, an approved site, and permits from both the health department’s Director and the Fire Marshal. Any other burning needs the Director’s approval and a Fire Marshal permit, and only where there is no other practical, safe and lawful way to dispose of it. The chapter has no general exception for burning leaves at home. Outdoor cooking on equipment made for it is allowed if it doesn’t bother people nearby.",
   },
   {
     id: "knox", fips: ["47093"], scope: "county", stack: "County PHP HTML",

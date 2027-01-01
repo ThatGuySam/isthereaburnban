@@ -571,7 +571,7 @@
   "tn-cleveland-rule": ["2026-11-24T00:00:00.000Z", "6fe83edda45f30e3ece6a6b9c8a11309fa43276c981490d41d9d271029ada3c9", "tn/fixtures/rule-cleveland-2026-11-24.html"],
   "tn-columbia-rule": ["2026-11-24T00:00:00.000Z", "ab240755402463dcadfd0fe85477dd5f69b9c6c14cfdfa3860f8765d7b109b35", "tn/fixtures/rule-columbia-2026-11-24.html"],
   "tn-covington-rule": ["2026-11-24T00:00:00.000Z", "414532ab8c289b6b31310fa4b2d3beb1cc242a8bcf3d7a27141e5568625762e7", "tn/fixtures/rule-covington-2026-11-24.html"],
-  "tn-davidson-rule": ["2026-11-24T00:00:00.000Z", "52d662395882012f45f27a5153a5f1482ea033ec2d970c9d9c3312f5093c0ae9", "tn/fixtures/rule-davidson-2026-11-24.pdf"],
+  "tn-davidson-rule": ["2026-11-24T00:00:00.000Z", "d23c5f4039d32ba03643b7770ab595982ea5d91d7bdc07c4d48a4073382c15ba", "tn/fixtures/rule-davidson-2026-11-24.pdf"],
   "tn-dickson-rule": ["2026-11-24T00:00:00.000Z", "16c798f5f6046203a18f0df16b698d44f28d960cc4c4c3762fed0b4c9cdf10cf", "tn/fixtures/rule-dickson-2026-11-24.html"],
   "tn-fayette-rule": ["2026-11-24T00:00:00.000Z", "66290e47cbb34bfcaba30828398c678284d705198fee6f78be8525a9e96d8e65", "tn/fixtures/rule-fayette-2026-11-24.html"],
   "tn-gallatin-rule": ["2026-11-24T00:00:00.000Z", "256fcd06cf6dd13c1ecafa01706c58c70dc9e4da2fbc4cd9cf7277cd5da63e47", "tn/fixtures/rule-gallatin-2026-11-24.html"],
