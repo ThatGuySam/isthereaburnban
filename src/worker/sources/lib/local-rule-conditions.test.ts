@@ -252,6 +252,7 @@ const conditions = {
   "az-eagar-open-burn-permits": ["Everyone needs", "928-537-4365 before starting", "again when it is finished", "between 6 a.m. and 6 p.m."],
   "ct-mansfield-open-burning": ["No open fires without a permit", "only on the property where they live", "property owner’s permission", "three feet in any dimension"],
   "ct-putnam-open-burning": ["The property owner must get a permit", "10 a.m. to 5 p.m.", "under 15 mph", "no rain or snow falling or forecast", "at least 16", "commercial properties"],
+  "ms-madison-permit": ["state law prohibits burning builder's debris"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
