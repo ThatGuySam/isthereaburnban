@@ -2422,3 +2422,9 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 - **Now (`ca-yolo-solano-tentative-day`).** When the tentative block is dated today and says NO BURN DAY, both counties show "Tentative no-burn day" and say the district hasn't confirmed it. A tentative burn day, any other wording and any outlook for tomorrow are ignored.
 - **No alerts.** It is a separate source marked `recurring`, so it never sends an alert. The confirmed decision alerts exactly as before. Both readers share one queue message.
 - **Crawl delay.** The site's robots.txt asks for 10 seconds between requests. Each reader waits 10 seconds before its one request and doesn't retry right away. The queue runs one message at a time, so the two reads can't overlap.
+
+## 2027-01-01 Siskiyou County: a pop-up box broke the narrowed rule check
+
+The December 31 release moved this check from one paragraph to the "City Residential Burning Information" section inside `div.fr-view`. The live page has two: the rule text and an empty CivicPlus pop-up box (`#SplashMessage`). The saved excerpt had only the first, so tests passed and every live read failed. The county kept its last good "restricted" answer.
+
+The selector is now `.widget.editor div.fr-view`. On the page read from Tiki on January 1 it gives the digest already reviewed, so the rule, label, note and digest are unchanged. The saved page now includes the pop-up box. On CivicPlus pages, don't pin a bare `.fr-view`.
