@@ -13,6 +13,13 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
+  "wa-adams-district-5-permit": ["required to burn on property inside", "lists no exceptions", "509-488-2951"],
+  "wa-columbia-garfield-urban": ["Dayton, Starbuck, Pomeroy", "yard debris in a recreational fire", "burn barrel is illegal"],
+  "wa-ferry-pend-oreille-stevens-urban": ["Addy, Chewelah", "Usk, Valley", "yard debris in a recreational fire", "burn barrel is illegal"],
+  "wa-klickitat-white-salmon-permits": ["inside city limits", "lists no exceptions", "509-493-2996"],
+  "wa-northwest-urban-debris": ["permanent burn bans", "doesn’t limit the bans to certain kinds"],
+  "wa-okanogan-city-permit": ["of any kind", "June 1 through September 30, even with a permit", "only leaves, clippings, prunings", "fire chief can close"],
+  "wa-whitman-pullman-yard-waste": ["burn ban is in effect", "leaves, garbage and yard waste", "WSU campus", "charcoal grills", "wood-burning campfires", "no date"],
   "or-crook-county-permit": ["Before any outdoor burning, get and read the permit", "until the fire is completely out"],
   "or-klamath-aqz-ordinance": ["bans open burning except", "no earlier than 8 a.m.", "completely out by 5 p.m.", "equipment to put it out", "only residential yard debris", "fireproof container", "2 feet across and 2 feet high", "Burn barrels are prohibited"],
   "or-mid-columbia-burn-permits": ["to burn anywhere inside its boundaries", "both inside The Dalles and outside the city", "lists no exceptions"],
@@ -340,6 +347,27 @@ for (const [id, phrases] of Object.entries(summerConditions)) {
       for (const text of ["", "<p>New summer restrictions</p>"]) {
         fetch.mockImplementation(async () => new Response(text));
         await expect(source.fetch({ now })).rejects.toThrow();
+      }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// The label leads the answer. It can't suggest a permit or a phone call is enough while burning is barred.
+const closedLabels = {
+  "wa-okanogan-city-permit": "Burn permit required, with all outdoor burning banned each summer",
+};
+for (const [id, label] of Object.entries(closedLabels)) {
+  test(`${id} leads with the closure`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const path = reviews[id][2];
+    const bytes = readFileSync(new URL("../" + path, import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(path.endsWith(".gz") ? gunzipSync(bytes) : bytes));
+    try {
+      for (const day of ["2026-12-29T21:00:00Z", "2027-07-15T21:00:00Z"]) {
+        const { rows } = await source.fetch({ now: new Date(day) });
+        expect(rows.map(row => row.label)).toEqual([label]);
       }
     } finally {
       fetch.mockRestore();
