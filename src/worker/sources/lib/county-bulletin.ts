@@ -11,7 +11,7 @@ type ScopedDecision = Decision & {
   county: string;
   scopeNote: string;
   officialUrl?: string;
-  status: "ban" | "restricted";
+  status: "ban" | "restricted" | "unknown";
 };
 
 type LocalOrderWindow =
@@ -68,8 +68,8 @@ export function countyStatusBulletin({
 
   async function parse(input: Response, now: Date): Promise<CountyStatus[]> {
     const decision = await read(input, now);
-    if (scopeNote && (!decision || decision.status === "none" || decision.status === "unknown")) return [];
-    return [{
+    if (scopeNote && (!decision || decision.status === "none")) return [];
+    const row: CountyStatus = {
       fips, county: countyName, state: publisher.state,
       ...(scopeNote ? { scope: "part", scopeNote } : { scope: "county" }),
       sourceId: publisher.id, sourceName: publisher.sourceName,
@@ -79,7 +79,9 @@ export function countyStatusBulletin({
         status: "unknown", label: "Countywide status unconfirmed",
         note: "Check the county's current bulletin and local burning rules.",
       }),
-    }];
+    };
+    // A reader that answers "unknown" for its own district saw a notice it can't confirm.
+    return [scopeNote && row.status === "unknown" ? { ...row, withheld: true } : row];
   }
 
   const source: ActiveSource = {
@@ -147,7 +149,8 @@ export function scopedStatusBulletin({
       const county = counties.get(name);
       if (!county) throw new Error(`${publisher.id}: unexpected county ${name}`);
       return {
-        ...decision, county: county.name, fips: county.fips, state: publisher.state, scope: "part",
+        ...decision, ...(decision.status === "unknown" && { withheld: true as const }),
+        county: county.name, fips: county.fips, state: publisher.state, scope: "part",
         sourceId: publisher.id, sourceName: publisher.sourceName, sourceUrl: publisher.sourceUrl,
         officialUrl: officialUrl ?? publisher.officialUrl, checked,
         expires: decision.expires ?? null, since: decision.since ?? null, sourceUpdated: decision.sourceUpdated ?? null,

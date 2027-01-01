@@ -5,6 +5,7 @@ import { syncfusionGridRows } from "../lib/aspnet";
 import { atLocalTime, localClock, localDayWindow, parseLocalDateTime, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtml, htmlText } from "../lib/html";
 import { getText } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const PACIFIC = US_ZONES.Pacific;
@@ -121,25 +122,28 @@ export async function parseLrapaOutdoor(html: string, now: Date): Promise<County
     const start = row.BackyardBurnAdvisoryTimeStart;
     const stop = row.BackyardBurnAdvisoryTimeStop;
     const message = htmlText(row.BackyardBurnAdvisoryMessage ?? "").replace(/\.$/, "");
+    const place = {
+      fips: "41039", county: "Lane County", state: outdoor.state, sourceId: outdoor.id, scope: outdoor.scope,
+      scopeNote: `${area[1]}, residential woody yard debris`,
+      sourceName: outdoor.sourceName, sourceUrl: outdoor.sourceUrl, officialUrl: outdoor.officialUrl,
+    };
     const conflict = "LRAPA: conflicting yard-debris decision or hours";
     if (prohibited && row.BYBAdvisoryDisplay !== "Prohibited") throw new Error(conflict);
     if (!prohibited && (!start || !stop || start >= stop || row.BYBAdvisoryDisplay !== `Allowed ${burnHour(start)} - ${burnHour(stop)}` ||
       // The agency rewords this safety note, and the page shows it. A closure word contradicts the hours.
       CLOSURE_WORDS.test(message) || /\b(?:only|unless|except)\b/i.test(message))) {
       problem = conflict;
-      return [];
+      return [{ ...withheld({ ...place, sourceUpdated: stamp.sourceUpdated }, now), ...stamp }];
     }
     const label = prohibited ? "Yard debris burning prohibited" :
       `Yard debris burning limited to ${burnHour(start)}–${burnHour(stop)} Pacific`;
     return [{
-      fips: "41039", county: "Lane County", state: outdoor.state, sourceId: outdoor.id, scope: outdoor.scope,
-      status: prohibited ? "ban" : "restricted", ...(!prohibited && { openToday: true as const }),
-      scopeNote: `${area[1]}, residential woody yard debris`, label,
+      ...place, status: prohibited ? "ban" : "restricted", ...(!prohibited && { openToday: true as const }), label,
       note: `LRAPA's ${day} decision applies to residential woody yard debris. ${message ? `${message}. ` : ""}Check the local fire district for permits and other restrictions.`,
-      since: day, expires: day, ...stamp, sourceName: outdoor.sourceName, sourceUrl: outdoor.sourceUrl, officialUrl: outdoor.officialUrl,
+      since: day, expires: day, ...stamp,
     }];
   });
-  // Keep other areas' closures when one opening can't be read.
+  // Keep other areas' closures when one opening can't be read. That area shows as unconfirmed.
   if (problem && !reports.some(({ status }) => status === "ban")) throw new Error(problem);
   return reports;
 }

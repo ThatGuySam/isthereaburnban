@@ -5,6 +5,7 @@ import { requirePublishedOrderLink } from "../lib/county-bulletin";
 import { US_ZONES } from "../lib/dates";
 import { blockAfterHeading, extractHtml } from "../lib/html";
 import { fetchSource } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const sanBernardinoPage = "https://sbcfire.org/openburningstatus/";
@@ -58,10 +59,10 @@ export async function parseSanBernardinoFire(input: Response, now: Date): Promis
       checked: now.toISOString(), sourceUpdated: null, since: null, expires: null,
     } satisfies CountyStatus;
   });
-  // A changed notice withholds the openings and keeps any suspended division.
-  const closures = rows.filter(({ status }) => status === "ban");
-  if (problem && !closures.length) throw problem;
-  return problem ? closures : rows;
+  if (!problem) return rows;
+  // A changed notice keeps any suspended division. The divisions listed as open are unconfirmed, never left out.
+  if (rows.every(({ status }) => status !== "ban")) throw problem;
+  return rows.map((row) => row.status === "ban" ? row : withheld(row, now));
 }
 
 export const sanBernardinoFire: ActiveSource = {

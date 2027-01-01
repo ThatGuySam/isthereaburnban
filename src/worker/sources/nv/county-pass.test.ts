@@ -40,7 +40,7 @@ test("Central Lyon maps the current local decision into one scoped district row"
     .replace("Open. Burn season through May 25", statement);
   expect(await parse(replaceStatus("Closed", "Closed. Burn season opens Oct 31")))
     .toEqual([expect.objectContaining({ status: "ban", scope: "part", fips: "32019" })]);
-  expect(await parse(replaceStatus("Call Local Agency", "Call Local Agency."))).toEqual([]);
+  expect(await parse(replaceStatus("Call Local Agency", "Call Local Agency."))).toMatchObject([{ status: "unknown", withheld: true, scope: "part" }]);
   await expect(parse(replaceStatus("Open", "Closed"))).rejects.toThrow("contradictory");
   await expect(parse(centralLyon.replace("Mark Twain (Lyon County)", "Mark Twain (Storey County)")))
     .rejects.toThrow("changed Before You Burn area");

@@ -14,6 +14,8 @@ const DAILY_MS = 36 * HOUR;
 const SAME_DAY_MS = 12 * HOUR;
 /** The longest stretch without a good check that can still join two closures. */
 const OUTAGE_MS = 48 * HOUR;
+/** How long a notice nobody could confirm can still be the same order. After that, a ban we can read is news. */
+const UNREAD_MS = 14 * 24 * HOUR;
 const DATE_OR_TIME = new RegExp([
   /\b\d{4}-\d{2}-\d{2}\b/, /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:, \d{4})?\b/, /\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?/,
 ].map(({ source }) => source).join("|"), "gi");
@@ -57,7 +59,7 @@ function continues(prior: VerifiedOrder, key: VerifiedOrder, report: CountyStatu
   if (!prior.absent && key.start && !rolling(prior) && sameOrder(prior, key)) return true;
   if (!prior.end) return true;
   const from = key.start && rolling(key) ? Date.parse(report.validFrom ?? key.start) : report.checked ? Date.parse(report.checked) : now;
-  return from - endTime(prior.end) <= (prior.absent ? SAME_DAY_MS : OUTAGE_MS);
+  return from - endTime(prior.end) <= (prior.absent ? SAME_DAY_MS : prior.unread ? UNREAD_MS : OUTAGE_MS);
 }
 
 function sameSeries(a: VerifiedOrder, b: VerifiedOrder) {
@@ -211,7 +213,11 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
     const bySource = new Map(reads.map((read) => [read.source.id, read]));
     // Rows count as listed whatever their dates, including tomorrow's decision and an issuer's copy of the order.
     const listed = new Map<string, VerifiedOrder[]>();
+    // A notice the reader could not confirm proves nothing either, so the order it hides is not a new one when it can be read again.
+    // It covers its own area only. Another place in the county can still be lifted. A notice for the whole county covers every area.
+    const unread = new Set<string>();
     for (const { rows, source } of reads) for (const row of rows) {
+      if (row.withheld && !(row.validFrom && Date.parse(row.validFrom) > clock)) unread.add(`${source.id}|${row.fips}|${orderState({ ...row, checked: null }).scope}`);
       if (!ledger[row.fips] || !activeStatus(row.status)) continue;
       const keys = listed.get(row.fips);
       const key = orderState({ ...row, checked: null, sourceId: source.id });
@@ -222,8 +228,13 @@ export function orderTracker(prev: SnapshotData | null, recurring: Set<string>, 
       const keys = listed.get(fips) ?? [];
       const next = orders.map((order) => {
         const read = bySource.get(order.via ?? order.source);
-        if (order.absent || !read || read.error || keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
-        const withdrawn = !order.end || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
+        if (order.absent || !read || read.error) return order;
+        if (unread.has(`${read.source.id}|${fips}|${order.scope}`) || unread.has(`${read.source.id}|${fips}|countywide`)) {
+          // With no start from the publisher, the end was only our own confirmation window, and the notice outlived it.
+          return order.start || !order.end || endTime(order.end) > clock ? order : { ...order, unread: true as const };
+        }
+        if (keys.some((key) => sameOrder(key, order) || sameSeries(key, order))) return order;
+        const withdrawn = !order.end || order.unread || Date.parse(read.lastGood ?? read.checked) < endTime(order.end);
         return { ...order, absent: withdrawn ? "withdrawn" as const : "missing" as const };
       });
       if (next.some((order, index) => order !== orders[index])) ledger[fips] = next;

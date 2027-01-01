@@ -2,6 +2,7 @@
   "name": "isthereaburnban",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "geo": "bun scripts/build-geo.ts",
     "map": "bun scripts/build-map.ts",
@@ -13,6 +14,7 @@
     "test": "bun test",
     "places": "bun scripts/build-places.ts",
     "check-links": "bun scripts/check-links.ts",
+    "audit:prod": "bun audit --production --audit-level=high",
     "bench:sources": "bun scripts/bench-sources.ts",
     "indexnow": "bun scripts/indexnow.ts"
   },
@@ -39,5 +41,10 @@
     "topojson-simplify": "^3.0.3",
     "typescript": "^7.0.2",
     "wrangler": "^4.167.0"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "ws": "^8.23.4"
   }
 }

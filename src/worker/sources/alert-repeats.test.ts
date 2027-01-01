@@ -3,11 +3,13 @@ import { expect, test } from "bun:test";
 import { alertNotices } from "../snapshot";
 import { localClock, US_ZONES } from "./lib/dates";
 import { mergeSources } from "./merge";
+import { miLocalNotices, parseLaketownNotices } from "./mi/local-notices";
 import { miPermits, parseMichiganPermits } from "./mi/permits";
 import { mtPermitPortals } from "./mt/permit-portal";
 import { ndDesRestrictions, parseNdRestrictions } from "./nd/restrictions";
 import { nvTmfpdPileBurning, parseTmfpdPileBurning } from "./nv/tmfpd";
 import { orLrapaOutdoor, parseLrapaOutdoor } from "./or/lrapa";
+import { parseWisconsinPermits, wiPermits } from "./wi/permits";
 
 const HOUR = 3_600_000;
 const fixture = (path) => Bun.file(new URL(`./${path}`, import.meta.url)).text();
@@ -268,4 +270,70 @@ test("only the record that listed an order can leave it out", () => {
   expect(steps([[1, [dated()], []], [2, [], [signed]], [3, [dated()], []]])).toEqual([[], [], []]);
   // The issuer drops its own order while the aggregate feed is failing.
   expect(steps([[1, [], [signed]], [2, [], [], { aggregate: outage(1) }], [4, [], [signed]]])).toEqual([[], [], [RESTRICTED]]);
+});
+
+test("a real limit that turns unreadable and comes back sends no second alert", async () => {
+  const hours = 12;
+  const garbled = (hour) => [3, 4, 7].includes(hour);
+  const replayed = async ({ source, start, read, fips }) => {
+    const hour = (now) => Math.round((now - Date.parse(start)) / HOUR);
+    const { events, snapshot } = await replay({ source, due: () => true, start, hours, read: (now) => read(now, hour(now)) });
+    expect([source.id, events.map((event) => event.hour), snapshot.counties[fips].status]).toEqual([source.id, [1], "restricted"]);
+  };
+
+  const map = JSON.parse(await fixture("mi/fixtures/permits-2026-11-24.json"));
+  const pulled = map.features[0].attributes.PullStamp;
+  const start = "2026-11-24T05:06:00Z";
+  await replayed({ source: miPermits, start, fips: "26083", read: (now, hour) => {
+    const copy = structuredClone(map);
+    for (const { attributes } of copy.features) {
+      attributes.PullStamp = pulled + (now - Date.parse(start));
+      // Open, then closed, with an unknown color in between.
+      if (attributes.FIPS2 === "083") attributes.STATUS = hour === 0 ? 1 : garbled(hour) ? 9 : 0;
+    }
+    return parseMichiganPermits(copy, now);
+  } });
+
+  const feed = JSON.parse(await fixture("wi/fixtures/permits-2026-11-24.json"));
+  await replayed({ source: wiPermits, start: "2026-11-24T15:30:00Z", fips: "55083", read: (now, hour) => {
+    const copy = structuredClone(feed).filter(({ COUNTY_NAME }) => COUNTY_NAME === "Oconto");
+    const north = "For northern Oconto County, including the Townships of Brazeau, Bagley, Breed or any Townships to the north, ";
+    copy[0].LAST_UPDATE_DATE = `/Date(${Date.parse("2026-11-24T14:00:00Z")})/`;
+    copy[0].PERMIT_RESTRICTIONS = hour === 0 ? "" : garbled(hour) ? "Fire crews ask residents to hold off." : `${north}burning is not allowed today.`;
+    return parseWisconsinPermits(JSON.stringify(copy), now);
+  } });
+
+  const laketown = miLocalNotices.find(({ id }) => id === "mi-laketown-fire-notices");
+  const post = (id, title, date, body) => ({ id, date_gmt: date, link: `https://laketowntwp.org/${id}/`, title: { rendered: title }, content: { rendered: `<p>${body}</p>` } });
+  const scope = "Laketown Township and the area of Fillmore Township covered by the Graafschap Fire Department";
+  const title = "Burn ban remains in effect, few chances of rain";
+  const first = post(1, title, "2026-11-24T15:30:00", `A burn ban remains in effect for ${scope}.`);
+  const second = post(2, title, "2026-12-03T15:30:00", `A burn ban remains in effect for ${scope}.`);
+  // Unconfirmed from day 7, and confirmed again by the township's post on day 9.
+  const { events, snapshot } = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 10,
+    read: (now) => parseLaketownNotices([second, first].filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect([events.map((event) => event.hour), snapshot.counties["26005"].status]).toEqual([[1], "restricted"]);
+
+  // A lift in between makes the next ban news.
+  const lift = post(3, "Burn ban lifted", "2026-12-02T15:30:00", "The burn ban has been lifted.");
+  const renewed = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 10,
+    read: (now) => parseLaketownNotices([second, lift, first].filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect(renewed.events.map((event) => event.hour)).toEqual([1, 217]);
+});
+
+test("a ban posted long after an unconfirmed one is new", async () => {
+  const laketown = miLocalNotices.find(({ id }) => id === "mi-laketown-fire-notices");
+  const scope = "Laketown Township and the area of Fillmore Township covered by the Graafschap Fire Department";
+  const post = (id, date) => ({ id, date_gmt: date, link: `https://laketowntwp.org/${id}/`, title: { rendered: "Burn ban remains in effect, few chances of rain" },
+    content: { rendered: `<p>A burn ban remains in effect for ${scope}.</p>` } });
+  const posts = [post(2, "2026-12-29T15:30:00"), post(1, "2026-11-24T15:30:00")];
+  const { events } = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 36,
+    read: (now) => parseLaketownNotices(posts.filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect(events.map((event) => event.hour)).toEqual([1, 841]);
+  // A lift after the doubt ends the old order at once, so a ban hours later is new.
+  const lift = { ...post(3, "2026-12-01T18:30:00"), title: { rendered: "Burn ban lifted" }, content: { rendered: "<p>The burn ban has been lifted.</p>" } };
+  const again = [post(4, "2026-12-02T01:30:00"), lift, posts[1]];
+  const after = await replay({ source: laketown, due: () => true, start: "2026-11-24T15:00:00Z", hours: 24 * 10,
+    read: (now) => parseLaketownNotices(again.filter(({ date_gmt }) => `${date_gmt}.000Z` <= now.toISOString()), now) });
+  expect(after.events.map((event) => event.hour)).toEqual([1, 179]);
 });

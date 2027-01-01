@@ -6,6 +6,7 @@ import { extractHtmlGrid, htmlStatusBlocks, htmlText } from "../lib/html";
 import { fetchSource, getText } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
 import { parseWpPageBlocks, wpRestUrl } from "../lib/wordpress";
+import { soundsLikeBan, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Central;
@@ -130,7 +131,8 @@ const lonokeDecision = z.object({
 export function parseLonokeStatus(input: unknown, now: Date) {
   const decision = lonokeDecision.parse(input);
   // The county's automated mirror derives "none" from absence on Forestry's positive-only list.
-  if (decision.status !== "active" || decision.unknownSince !== null) return [];
+  if (decision.status === "none" && decision.unknownSince === null) return [];
+  if (decision.status !== "active" || decision.unknownSince !== null) return [withheld({ ...LONOKE, sourceId: LONOKE.id }, now)];
   const checked = parseIsoTimestamp(decision.checked);
   const confirmed = parseIsoTimestamp(decision.confirmed);
   const updated = decision.sourceAsOf && parseLocalDateTime(decision.sourceAsOf, ZONE);
@@ -158,7 +160,7 @@ const MILLER = publisher("Miller", "WordPress / Divi REST", "Miller County Gover
 /** A notice switched off in the page builder is not a lift order. It returns no rows, so the answer is unknown. */
 export async function parseMillerStatus(input: unknown, now: Date) {
   const { blocks, modified } = await parseWpPageBlocks(input, { id: 820, url: MILLER_SITE }, now);
-  const notices = blocks.filter(({ tag, text }) => tag === "p" && /^Miller County\b.*\bburn ban\b/i.test(text));
+  const notices = blocks.filter(({ tag, text }) => tag === "p" && /\bMiller County\b/i.test(text) && (/^Miller County\b.*\bburn ban\b/i.test(text) || soundsLikeBan(text)));
   if (!notices.length) return [];
   if (notices.length !== 1 || !/^Miller County is under a Burn Ban Until Further Notice[.!]?$/i.test(notices[0].text)) {
     throw new Error("Miller: unrecognized or ambiguous burn-ban notice");
@@ -220,7 +222,7 @@ export function parseVanBurenStatus(input: unknown, now: Date) {
   const { websiteSettings: { announcementBarSettings: announcement } } = vanBurenPage.parse(input);
   if (!announcement || announcement.style !== 1) return [];
   const text = htmlText(announcement.text);
-  if (!/\bburn ban\b/i.test(text)) return [];
+  if (!/\bburn ban\b/i.test(text) && !soundsLikeBan(text)) return [];
   if (!/^(?:Important News: )?Van Buren County is currently under a burn ban\.(?: Please follow local guidelines and help keep our community safe\.)?$/i.test(text)) {
     throw new Error("Van Buren: unrecognized burn-ban banner");
   }
@@ -255,7 +257,7 @@ export async function parseLittleRiverStatus(input: Response | string, now: Date
   readOrder: (url: string) => Promise<{ sha256: string }>) {
   const section = "#OurMission .ourmission-text > .container";
   const notices = await htmlStatusBlocks(input, section, `${section} > p`);
-  const relevant = notices.filter((notice) => /\bburn ban\b/i.test(notice));
+  const relevant = notices.filter((notice) => /\bburn ban\b/i.test(notice) || soundsLikeBan(notice));
   if (!relevant.length) return [];
   if (now.getTime() >= Date.parse(LITTLE_RIVER_LIFT.effective)) {
     const lift = "Please note that Little River County has lifted the burn ban as of December 7, 2026.";
@@ -301,7 +303,7 @@ export async function parseSalemStatus(input: Response | string, now: Date) {
   const texts = await htmlStatusBlocks(input, "body", '[role="main"] h1, [role="region"][aria-labelledby="i1"] > #i1');
   if (!texts.includes("Salem Fire Department")) throw new Error("Salem: missing fire department home page");
   const notices = texts.filter((text) => text !== "Salem Fire Department");
-  if (!notices.some((text) => /\bburn ban\b/i.test(text))) return [];
+  if (!notices.some((text) => /\bburn ban\b/i.test(text) || soundsLikeBan(text))) return [];
   if (notices.length !== 1 || !/^County wide BURN BAN in effect, NO BURNING ALLOWED!$/i.test(notices[0])) {
     throw new Error("Salem: unrecognized burn-ban banner");
   }

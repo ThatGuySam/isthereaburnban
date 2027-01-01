@@ -25,7 +25,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Open burning requires a permit or must meet county limits",
     scopeNote: "Countywide outdoor fires under Health Department Article XXI § 2105.50",
-    note: "The Health Department requires an open-burning permit or compliance with the clean-fuel, size, setback and other conditions in Article XXI. Air Quality Action Days and Mon Valley watches or warnings have additional rules.",
+    note: "All wood burning is prohibited on Air Quality Action Days and during Mon Valley watches or warnings, except for commercial food preparation. Otherwise, open burning needs a permit unless it meets county limits. Listed permits cover ceremonies, agriculture, diseased vegetation and firefighter training. Without one, burn only clean wood, propane, natural gas, commercial fire logs, paraffin logs or wood pellets, with charcoal only for cooking. Keep fires at most 3 feet wide, 3 feet long and 2 feet high, and at least 15 feet from the nearest neighbor’s dwelling or inhabited area, including property lines, roads and sidewalks. Municipal rules may be stricter.",
   },
   {
     id: "bedford-borough-burning", county: "Bedford", scope: "part", publisher: "Bedford Borough",
@@ -37,7 +37,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor vegetation burning limited to designated days",
     scopeNote: "Bedford Borough",
-    note: "A borough burn ban overrides the schedule. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance.",
+    note: "Do not burn during a borough burn ban. Eligible vegetation burns are limited to the first and third Wednesday and second and fourth Saturday, 8 a.m. to 6 p.m. No street burning. Keep container fires at least 15 feet from structures and open piles at least 50 feet away. Outdoor campfires and small bonfires for cooking, ceremonies or recreation must not cause a public nuisance. No garbage, plastics, other inorganic material or animal waste.",
   },
   {
     id: "altoona-burn-permit", county: "Blair", scope: "part", publisher: "Altoona Fire Department",
@@ -50,7 +50,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Fire Department permit required for covered outdoor fires",
     scopeNote: "City of Altoona",
-    note: "The Fire Department requires a permit for outdoor fires outside the qualifying recreational-fire and portable outdoor fireplace categories. Contact the city's Fire Inspector about bonfires or brush burning.",
+    note: "Bonfires, brush burning and any other fire that is not a recreational or portable outdoor fireplace fire need a permit. Keep recreational fires at most 3 feet across and 2 feet high, at least 25 feet from structures and combustible material. Use portable outdoor fireplaces as the manufacturer directs, at least 15 feet from combustible material except at one- and two-family dwellings. Attend every fire until out with an extinguisher rated at least 4-A, a connected hose or other approved equipment ready.",
   },
   {
     id: "butler-township-burning", county: "Butler", scope: "part", publisher: "Butler Township",
@@ -62,7 +62,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Seasonal and weekly limits on yard-waste burning",
     scopeNote: "Butler Township",
-    note: "Codified Ordinance § 231-16 confines covered yard-waste burning to specified months, days and hours and limits fuel, setbacks and supervision. Consult the township's schedule and separate rules for recreational fires.",
+    note: "Yard waste may be burned only in March, April, September, October and November, Monday through Saturday, from sunup until 5 p.m. Stay at least 30 feet from the nearest building and 10 feet from inhabited areas, roads, property lines and utilities. No burning on public streets, alleys or rights-of-way. Watch the fire continually until all ashes and embers are completely out. Recreational fires have separate township rules.",
   },
   {
     id: "harris-township-burning", county: "Centre", scope: "part", publisher: "Harris Township",
@@ -74,7 +74,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Yard-waste burning requires advance notification",
     scopeNote: "Harris Township",
-    note: "The township requires residents to notify Centre County Dispatch before burning yard waste and limits those fires to daylight and the other conditions on its official page.",
+    note: "Only yard waste may be burned, and only between sunrise and sunset. Call Centre County Dispatch before burning. Campfires are permitted but must be contained in an enclosed area such as a ring or pit. The page does not say whether the dispatch call and daylight limits also apply to campfires, so ask the township.",
   },
   {
     id: "lock-haven-burning", county: "Clinton", scope: "part", publisher: "City of Lock Haven",
@@ -86,7 +86,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "City code prohibits burning leaves and refuse",
     scopeNote: "City of Lock Haven",
-    note: "The city prohibits burning leaves, garbage and other specified waste under Code § 340-11. Qualifying recreational fires follow separate fire-code requirements.",
+    note: "The city prohibits burning leaves, ashes, garbage, trash and other specified waste under Code § 340-11. Recreational fires may be at most 3 feet across and 2 feet high and must be more than 25 feet from structures and combustible material. Attend constantly until extinguished with an extinguisher or other approved equipment ready. Fires with offensive or objectionable smoke or odor are prohibited.",
   },
   {
     id: "west-kittanning-burning", county: "Armstrong", scope: "part", publisher: "West Kittanning Borough",
@@ -98,7 +98,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Outdoor burning limited to qualifying recreational fires",
     scopeNote: "West Kittanning Borough",
-    note: "The borough permits only qualifying recreational burning during the prescribed hours. It prohibits burning leaves, grass, treated wood and other materials listed in its guidance and prohibits burn barrels.",
+    note: "Only recreational fires are allowed: 6 p.m. to midnight Monday through Thursday, noon to 2 a.m. Friday and Saturday, noon to midnight Sunday, and noon to 2 a.m. on Memorial Day, July 4 and Labor Day. Burn seasoned firewood in a container no higher than 24 inches above the ground and at most 48 inches across, at least 15 feet from structures, property lines, roads, rights-of-way and sidewalks. Someone over 18 must attend. No burn barrels, paper, cardboard, treated wood, grass, leaves or garbage.",
   },
   {
     id: "hermitage-burn-permit", county: "Mercer", scope: "part", publisher: "City of Hermitage",
@@ -110,7 +110,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Permit required for covered burning",
     scopeNote: "City of Hermitage",
-    note: "The city requires a permit for covered fires. It publishes separate conditions for household burning during designated hours and for qualifying cooking and recreational fires.",
+    note: "A permit is required except for household fires of wood, paper, cloth and similar material in a container approved by the fire department. Burn Monday through Saturday, 6 a.m. to noon, or until 6 p.m. if at least 300 feet from any occupied building. No burning on Sundays or legal holidays. No leaves, grass, shrubbery or household garbage. Stay 15 feet from structures and property lines, clear a 5-foot square area around the container, attend with people and equipment ready and never light in hazardous wind. Special permits cover 6 a.m. to noon, allow no smoldering after 6 p.m. and need 10 days’ written notice. Cooking and camping bonfires may be at most 5 by 5 by 5 feet and last three hours.",
   },
   {
     id: "oil-city-burn-permit", county: "Venango", scope: "part", publisher: "Oil City Fire Department",
@@ -122,7 +122,7 @@ const localRules: readonly LocalRule[] = [
     },
     label: "Fire Prevention Permit required for covered open burning",
     scopeNote: "City of Oil City",
-    note: "The Fire Department requires a permit and site inspection for covered open burning. Its published guidance lists separate requirements for qualifying recreational cooking fires.",
+    note: "Fires other than recreational cooking fires need a Fire Prevention Permit and an approved site inspection before burning. Keep permitted fires at least 50 feet from structures, or 15 feet in an approved container such as a burn barrel. Tend the fire at all times with a hose, extinguisher or other means to put it out on site. Small recreational cooking fires in a ring need no permit but must be at least 25 feet from structures, less than 3 feet across and less than 2 feet high.",
   },
   {
     id: "somerset-borough-burning", county: "Somerset", scope: "part", publisher: "Somerset Borough",
@@ -143,7 +143,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4353fe9c592d0a60d2e2499089cd44357dcc9d663106594e92c09a32b3234077" },
     label: "Open burning prohibited and bonfires require a permit",
     scopeNote: "City of Meadville",
-    note: "The city's 2017 Outdoor Burning Ordinance prohibits covered open burning. It regulates recreational fires separately and requires advance permission for bonfires.",
+    note: "Open burning is prohibited. Recreational fires, including those in portable outdoor fireplaces, are banned from 11 p.m. to 6 a.m. and must be at least 10 feet from property lines. Keep open recreational fires at most 3 feet across and 2 feet high, inside noncombustible material and at least 25 feet from structures and combustible material. Use UL-approved portable fireplaces as the manufacturer directs, at least 15 feet from structures, decks and balconies and never on a deck, in a tent or on or under a roof. Burn only charcoal or dry, seasoned wood that is not treated, painted or stained. A competent adult must attend with extinguishing equipment until out. Bonfires need a permit and 50 feet of clearance.",
   },
   {
     id: "north-lebanon-burning", county: "Lebanon", scope: "part", publisher: "North Lebanon Township",
@@ -153,7 +153,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "fb1b4c66c746d2c82b56d7cb8eaea62ccb3ae186618b7215bb1f5fdfddc6549b" },
     label: "Open burning limited by township ordinance",
     scopeNote: "North Lebanon Township",
-    note: "Township Code Chapter 7, Part 2 and the township's guidance limit covered open burning by zoning district, container, fuel and schedule. Qualifying recreational fires and barbecues have separate conditions.",
+    note: "Open burning is prohibited in R-1 and R-2 districts except cooking, ceremonial and recreational fires and limited state-approved burns. Elsewhere, fires generally need a township-approved noncombustible container with a 1/4-inch screen, at least 30 feet from buildings and combustible material and 10 feet from property lines. Burn only from 7 a.m. to sunset and never after 8 p.m., or 8 a.m. to 4:30 p.m. from October 1 to March 30. No fires on Sundays, Mondays, New Year’s Day, Memorial Day, July 4, Labor Day, Thanksgiving or Christmas. Recreational fires must burn only dry, aged wood and be at most 3 feet across. Outside R-1 and R-2, keep them at least 30 feet from buildings with an adult present at all times. Confirm their hours with the township. No leaf waste, and no yard waste, garbage or rubbish unless township rules allow it. Township and county bans can stop burning.",
   },
   {
     id: "philadelphia-open-fires", county: "Philadelphia", scope: "county", publisher: "Philadelphia Air Management Services",
@@ -163,7 +163,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "9643a2c8d34d206249faa819f9c9495a45f7340b4b75cf5a340c4cbf704cb59b" },
     label: "City Air Management Code restricts open fires",
     scopeNote: "City and County of Philadelphia, open fires covered by § 3-202",
-    note: "Philadelphia's Air Management Code § 3-202 prohibits open fires used to burn leaves, grass, waste, other specified combustible material or salvage. It exempts outdoor home cooking and provides for limited emergency exceptions.",
+    note: "Philadelphia prohibits burning leaves, grass, trees, waste or any other combustible material in an open fire, and open burning for salvage. Outdoor home cooking is exempt. An emergency exception requires Fire Commissioner certification and an order from the Health Commissioner.",
   },
   {
     id: "honesdale-burning", county: "Wayne", scope: "part", publisher: "Honesdale Borough",
@@ -191,7 +191,7 @@ const localRules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "4591f7d41c0c7df34faea3bd116bad587f04374a6e86d19a6c6a00626fee9a18" },
     label: "Open burning generally prohibited and special events require a permit",
     scopeNote: "Port Royal Borough",
-    note: "Port Royal generally prohibits open burning. The private residential cooking and recreation exceptions are limited to 8 a.m. through midnight and subject to burn bans. An adult must stay until the fire is out. Keep recreational appliances at least 10 feet from buildings and structures. Metal pits may be at most 3 feet across. The borough must receive special-event applications and fees at least 30 days ahead.",
+    note: "Port Royal generally prohibits open burning. Cooking and recreational fires are allowed only on private residential property, 8 a.m. to midnight. Office paper and cardboard may be burned only in an approved appliance, Wednesday 8 a.m.–4 p.m. or Saturday 8 a.m.–noon. State, county and local burn bans apply to all fires. Recreational fires must be contained in an appliance such as a metal fire pit, at most 3 feet across, or masonry fireplace, at least 10 feet from buildings and structures. No burn barrels. Otherwise burn only commercial fire logs, charcoal or clean, dry, natural wood. The code conflicts on gas recreational fires, so ask the borough first. An adult must stay with extinguishing equipment until the fire is out. Special events need a permit, requested at least 30 days ahead.",
   },
 ];
 

@@ -4,6 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { mergeSources } from "../merge";
 import { parseUtahOrders, utFfslFireOrders } from "./orders";
 import { parseUtahSeasonal, utClosedFireSeason } from "./seasonal";
+import { running } from "../lib/running";
 
 const fixture = (name) => Bun.file(new URL(`./fixtures/${name}`, import.meta.url)).text();
 const [layer, orders, code] = await Promise.all([
@@ -85,7 +86,8 @@ test("Utah rejects aged, changed and truncated data and treats an empty result a
 test("the statutory season uses Mountain dates and is registered as recurring", () => {
   expect(utClosedFireSeason.recurring).toBe(true);
   expect(parseUtahSeasonal(code, captured)).toEqual([]);
-  expect(parseUtahSeasonal(code, new Date("2026-06-01T05:59:59Z"))).toEqual([]);
+  const eve = new Date("2026-06-01T05:59:59Z");
+    expect(running(parseUtahSeasonal(code, eve), eve)).toEqual([]);
   const rows = parseUtahSeasonal(code, new Date("2026-06-01T06:00:00Z"));
   expect(rows).toHaveLength(29);
   expect(rows[0]).toMatchObject({ status: "restricted", scope: "part", validFrom: "2026-06-01T06:00:00.000Z", validUntil: "2026-06-02T06:00:00.000Z" });

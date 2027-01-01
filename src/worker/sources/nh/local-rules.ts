@@ -24,7 +24,7 @@ const rules: LocalRule[] = [
     sourceName: "Laconia Fire Department", stack: "CivicPlus / HTML",
     url: "https://www.laconianh.gov/709/Permits-and-Inspection-Guidelines",
     label: "Laconia burn permits for renters",
-    note: "Approved renters must obtain burn permits in person with written permission from the property owner dated in the current calendar year.",
+    note: "Laconia issues burn permits only to property owners age 18 or older and approved renters. Owners can also apply online. Approved renters must obtain burn permits in person with written permission from the property owner dated in the current calendar year. Permits are issued when fire station staff are available.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} p`, startsWith: "Permits are issued when staff are available",
       digest: "55cb7e6d039134b42533cbb357306b21cb3f8e26d3968e8a35e73567bd144aec",
@@ -35,7 +35,7 @@ const rules: LocalRule[] = [
     sourceName: "Madison Fire and Rescue", stack: "WordPress / HTML",
     url: "https://www.madison-nh.org/departments/firerescue-department/",
     label: "Madison outdoor fire permits",
-    note: "Madison Fire and Rescue requires permits for outdoor burning, including brush fires, campfires and chiminea fire pits.",
+    note: "Madison Fire and Rescue requires permits for all outdoor burning, including brush fires, campfires and chiminea fire pits. Permit holders are asked to notify Carroll County Dispatch before starting: 603-539-2263.",
     review: {
       kind: "html", selector: ".avia_textblock > p", startsWith: "Fire Permits are required for all outdoor burning",
       digest: "f0edf5954f7ae2aa4e10ee67d5eb1363bf6624512b340e18659cebe205250c73",
@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     sourceName: "Sullivan Forest Fire Wardens", stack: "GovOffice / reviewed PDF",
     url: "https://townofsullivannh.com/vertical/sites/%7B55112C42-38E1-4306-9104-21AA508BD373%7D/uploads/ANSWERS_-_Fire_Department.pdf",
     label: "Sullivan snow and fire-danger permit limits",
-    note: "Sullivan defines complete snow cover as 4 inches deep for 100 feet in all directions. Check today’s permit and fire weather limits with a warden. Category 2 and 3 fires are limited to 5 p.m.–9 a.m. Category 1 and 2 permits are for Class 1 and 2 days, with some resident seasonal permits extending to Class 3. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance.",
+    note: "Every open fire except a gas or charcoal grill needs a permit, even in rain, unless snow 4 inches deep covers the ground for 100 feet in all directions. Call a warden first. Fires over 2 feet across are limited to 5 p.m.–9 a.m. Permits for contained fires up to 4 feet across cover Class 1 and 2 fire danger days, or Class 3 with some resident seasonal permits. Permits for larger brush piles are issued only on the burn day or just before. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance. Stay until completely out.",
     review: {
       kind: "pdf", digest: "ef7d9beb3ef0e14088e0443bc374219bd4e38924aa786e86b66ec52d6fa89db3",
     },
@@ -67,7 +67,7 @@ const rules: LocalRule[] = [
     sourceName: "Hanover Communications Center", stack: "CivicPlus / HTML",
     url: "https://hanovernh.org/274/Burning-Permit-Information",
     label: "Hanover winter fire permit threshold",
-    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting.",
+    note: "A burning permit is required with less than 6 inches of snow cover. Burning is restricted to after 5 p.m. A Fire Warden may allow earlier burning only during steady, soaking rain. Confirm timing with the warden before starting. With 6 inches or more, no permit is needed, but the town asks you to call Dispatch before burning.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} p`, startsWith: "Once snow coverage reaches less than 6 inches",
       digest: "51f8f25cae404af70678b48c7570e7181953fe2a7cdef37956cec4fdf8df8292",
@@ -89,7 +89,7 @@ const rules: LocalRule[] = [
     sourceName: "Manchester Fire Prevention Bureau", stack: "DNN / HTML",
     url: "https://www.manchesternh.gov/Departments/Fire/Fire-Prevention/Safety-Compliance-Standards",
     label: "Manchester recreational fire limits",
-    note: "The city limits recreational fires to approved outdoor fireplaces with spark arrestors at single-family dwellings. The Fire Prevention Bureau carries out annual site inspections.",
+    note: "The city limits recreational fires to approved outdoor fireplaces with spark arrestors at single-family dwellings. Check the city’s property checklist and call the Fire Prevention Bureau to arrange an annual site inspection: 603-669-2256. The fee is $50.",
     review: {
       kind: "html", selector: "#dnn_ctr2610_HtmlModule_lblContent > p",
       startsWith: "Recreational fires are allowed in a one family dwelling.",
@@ -101,7 +101,7 @@ const rules: LocalRule[] = [
     sourceName: "Concord Fire Department", stack: "CivicPlus / HTML",
     url: "https://www.concordnh.gov/1110/Burn-Permits",
     label: "Concord open-fire setback",
-    note: "The fire department requires open fires to be at least 50 feet from structures and property lines.",
+    note: "The fire department requires open fires to be at least 50 feet from structures and property lines. Meeting this distance is not permission to burn. Ask the fire department what else is required first.",
     review: {
       kind: "html", selector: `${CIVIC_PLUS} li`, startsWith: "Where is it going to be burned?",
       digest: "aa898683e7d88c5158622aa7783a5c1a5c43c5de162c4a21b9fa17f813a7e678",
@@ -123,8 +123,8 @@ const rules: LocalRule[] = [
     id: "somersworth-burn-rule", county: "Strafford", area: "City of Somersworth",
     sourceName: "Somersworth Fire Department", stack: "Drupal / reviewed PDF",
     url: "https://www.somersworthnh.gov/sites/g/files/vyhlif1226/f/uploads/fire_safety_and_emergency_tips.pdf",
-    label: "Somersworth rain and snow burn permits",
-    note: "The fire department requires a permit for open burning during steady rain or snow. Category limits and state fire-danger decisions also apply.",
+    label: "Somersworth requires a permit for brush fires and campfires",
+    note: "Brush fires and camp or cooking fires need a fire department permit, even in steady rain or snow. No outside burning when the state stops it for high fire danger. Brush: usually only 5 p.m. to 9 a.m., at least 50 feet from structures, by the property owner or with the owner’s written permission. Camp or cooking fires: any time of day, up to 2 feet across, at least 25 feet from structures. Always attend the fire. No treated wood or construction materials. Land-clearing burns need a state permit.",
     review: {
       kind: "pdf", digest: "f61f52b5752c57f9eebe4f9661f8692a6319c99eefb7f71a2eac3491dc47ae33",
     },
@@ -134,7 +134,7 @@ const rules: LocalRule[] = [
     sourceName: "City of Claremont", stack: "Municipal HTML / FAQ",
     url: "https://www.claremontnh.com/faq#faq-242",
     label: "Claremont approved burn zones",
-    note: "Ordinance 556 limits open fires to city-approved burn zones. Check the site with the fire department before burning.",
+    note: "Ordinance 556 limits open fires to city-approved burn zones. A written permit is required unless snow completely covers the ground. Even then, call the fire department before starting a fire: 542-5156.",
     review: {
       kind: "html", selector: "#faq-242 .panel-body > p", startsWith: "All permits must comply with City of Claremont Ordinance #556.",
       digest: "726f26d562f553795679e7e689d7f24f037c7d78409c197b0c7ae9003e84ed27",

@@ -21,7 +21,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.maricopa.gov/1830/Burning-Activities",
     scopeNote: "Maricopa County Air Quality Department jurisdiction",
     label: "Open burn permit required for listed activities",
-    note: "Maricopa County lists permits for agricultural clearing, ditchbank burning, tumbleweed disposal and other covered fires. Rule 314 describes exceptions. Separate No Burn Day and seasonal restrictions can apply.",
+    note: "Always prohibited: burning garbage or lawn debris, clearing non-agricultural land, and any fire during a restricted-burn period. Agricultural clearing, ditchbank burning, tumbleweed disposal and other listed fires need a permit. Recreational fires need no permit from September 1 through April 30, but are not allowed on a declared No Burn Day. For other months and exceptions, check Rule 314.",
     review: {
       kind: "html", selector: "#divEditor920b1e3f-edfa-4f26-a0c3-2e965c3fd175 .fr-view",
       startsWith: "Burn activities that require a permit:", digest: "7931398d113f0fc18a9d960b6a6dd385653afe6cedd036a5544ab44154c78a10",
@@ -81,7 +81,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://flagstaff.az.gov/2981/Fire-Restriction-Stages",
     scopeNote: "City of Flagstaff",
     label: "Written permit required for covered outdoor fires",
-    note: "Flagstaff applies its Wildland Urban Interface Code at every stage. Designated campsites and inhabited premises have an exception for qualifying fire appliances with clearance.",
+    note: "No outdoor fire of any kind without a written Fire Department permit. The city issues open burning permits only at Stage 0, not at Stages 1 to 3. The exception is a barbecue, grill, outdoor fireplace or similar appliance at an inhabited premises or designated campsite, at least 15 feet from anything that can burn. Fire restrictions and Red Flag Warnings can ban those too, so check the city's current stage first.",
     review: {
       kind: "html", selector: "#divEditor885613f5-9552-4478-9ac3-6a0e89aa039a .fr-view li",
       startsWith: "The Wildland Urban Interface (WUI) Code is always applicable", digest: "37a62c629f37ceb8c205e49a97cc13f53b3b260adaa1d6fa3625e2129d739a83",
@@ -93,7 +93,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.cazfire.gov/341/Burn-Permits",
     scopeNote: "Central Arizona Fire & Medical Authority districts in Yavapai County",
     label: "Permit required for residential vegetation piles",
-    note: "CAFMA requires a residential permit to burn piles of vegetation in its districts. A separate commercial permit process applies. Check district restrictions and activate a permit before use.",
+    note: "A CAFMA permit is required to burn piles of vegetation at home, valid through the end of the calendar year. Confirm it is a burn day before registering each burn, and close the burn only when the fire is completely out. Cooking and warming fires, outdoor fireplaces and bonfires need no permit, but fire restrictions can apply. Keep cooking and warming fires (at most 3 feet across and 2 feet high) 25 feet from structures, outdoor fireplaces 15 feet and bonfires 50 feet. Never leave a fire, and keep water and an extinguisher nearby. Commercial burns need a separate permit.",
     review: {
       kind: "html", selector: "#divEditorffad33e9-be7b-46b4-b247-c269cf352cf1 .fr-view > p",
       startsWith: "Residential burn permits", digest: "8b13b2f0e71d51e765d6f1e152fcb09e8b30cf07882443bff3f78407ac572980",
@@ -105,7 +105,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://extend.navajocountyaz.gov/EmergencyManagement/BurnPermit",
     scopeNote: "Unincorporated Navajo County outside fire districts",
     label: "Notify dispatch and the fire department before permitted burning",
-    note: "Navajo County's open burn permit requires calling Sheriff's Office Dispatch and the local fire department each time before burning. The county portal covers unincorporated locations outside fire districts.",
+    note: "Each time before burning, call Sheriff's Office Dispatch at 928-524-4050 and the local fire department. Give your name, permit number and the burn address. The county permit covers only unincorporated locations outside fire districts.",
     review: {
       kind: "html-blocks", section: "#form1", blocks: "p, mark", digest: "395acb18348aaf85bff8f6d21b1900d94258dbf1e898f51ba87f59a89003d4d6",
     },
@@ -117,7 +117,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.eagaraz.gov/forms/8925/",
     scopeNote: "Town of Eagar",
     label: "Town permit and dispatch notice required for covered burning",
-    note: "Eagar requires an open burn permit and a dispatch call before starting the burn and after it ends. Follow the town's published hours and permit terms.",
+    note: "Everyone needs a town burn permit, requested by the property owner or a legal representative. Call dispatch at 928-537-4365 before starting the burn and again when it is finished. Burn only between 6 a.m. and 6 p.m. Ask the fire station about permits: 928-551-6200.",
     review: {
       kind: "json-apptegy-form", section: { id: "88900", title: "Burn Permit Rules" },
       digest: "20df0d837cc43dd0d3e1bc957f9ff62b6e232fd89511f1312a296611660a472f",
@@ -129,7 +129,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://psfdaz.com/burn-permits",
     scopeNote: "Pine-Strawberry Fire District in Gila County",
     label: "District permit required to burn yard debris",
-    note: "Pine-Strawberry Fire District requires an inspection and permit for covered yard debris, pine needle and brush burning. Ask the district about permitted hours and current restrictions.",
+    note: "Call the fire station before lighting any outdoor fire. Burning yard debris, pine needles or brush needs an inspection and a permit, issued only when no fire restrictions apply, and only within the allotted hours. No trash. Warming and cooking fires need no permit but may burn only wood, and you must still call first to confirm a fire is allowed.",
     review: {
       kind: "html", selector: "section .x-rt > p",
       startsWith: "When not under fire restrictions, we will inspect", digest: "63eceb0b1d26df4d3b673fd73604b144d8af02622fd1ee9193f9316b5b92c8be",
@@ -158,7 +158,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.pimafire.com/open-burn-permit",
     scopeNote: "Town of Pima and Pima Rural Fire District in Graham County",
     label: "ADEQ permit required for covered open burning",
-    note: "Pima Volunteer Fire directs residents in the town and rural district to obtain state open burn permits and notify Graham County Dispatch before a controlled burn.",
+    note: "Pima Volunteer Fire directs property owners and residents in the town and rural district to obtain state open burn permits, follow all ADEQ rules and notify Graham County Dispatch before a controlled burn.",
     review: {
       kind: "html", selector: "#block-yui_3_17_2_1_1758143830487_4711 p",
       startsWith: "The Pima Volunteer Fire Department currently", digest: "34cb58b2c56044a77d544f9045320a540d1e4ddc467f74f1c4c93f6976f0899c",
@@ -170,7 +170,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.rioricomedicalandfire.org/30-day-residential",
     scopeNote: "Rio Rico Medical & Fire District in Santa Cruz County",
     label: "Daily district approval required for residential permit burning",
-    note: "Rio Rico requires a call for approval each day. Fires must start at least one hour after sunrise and be out at least two hours before sunset. Air-quality and other permit conditions also apply.",
+    note: "Call 520-281-8687 for approval each day before burning. Fires must start at least one hour after sunrise and be out at least two hours before sunset. No burning during an air stagnation advisory or a declared air pollution episode. Stay until the fire is completely out and keep the permit on site. Other smoke and safety conditions also apply.",
     review: {
       kind: "html", selector: ".form-options",
       startsWith: "1. Permittee must call", digest: "ea8e6b20a57e556656e13bff790a9b6f9730d1eaf9dbb87fd6dc4542be5f3c79",
@@ -195,7 +195,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://lapazfiremedical.com/fire-safety-1",
     scopeNote: "La Paz Unified Fire-Medical District",
     label: "Permit burning limited to approved dates and conditions",
-    note: "The district permit limits burning to the dates and hours it approves and bars permitted burning during high winds, Red Flag Warnings or air-quality restrictions.",
+    note: "Burn only on the dates and hours the district permit approves. No burning in high winds, Red Flag Warnings or air-quality restrictions. A responsible adult must stay until the fire is completely out, with water and tools on site and at least a 10-foot cleared firebreak. No burn barrels, plastics, tires, treated lumber or household garbage. Check for a burn ban before lighting.",
     review: { kind: "pdf", digest: "33ace62302c52c0c30e540829fd78dae90292cb1629eb79d922e519d4fac659f" },
   },
   {
@@ -204,7 +204,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://deserthillsfire.com/Site_DHFD/Contact_us__files/Burn%20Permit.pdf",
     scopeNote: "Desert Hills Fire Department jurisdiction in Mohave County",
     label: "District validation required for the permitted burn day",
-    note: "Desert Hills must validate the permit for that day. Hours are 8 a.m. to 3 p.m. Call the department at the start and end. Burn only approved material, one pile at a time, with low wind, constant supervision and pressurized water. Keep open and barrel burns 50 feet from structures and large vegetation, mechanical burners 4 feet away. Seasonal restrictions begin May 1. The form gives an invalid September date, so confirm the end date with the department.",
+    note: "Desert Hills must validate the permit for that day, 8 a.m. to 3 p.m. Call 928-764-3333 at the start and end. Burn only approved material, one pile at a time, in low wind. Never burn trash or oleander. Supervise constantly with pressurized water until completely out. Keep open and barrel burns 50 feet from structures and large vegetation, mechanical burners 4 feet away. All burns are restricted starting May 1. The form gives an invalid September date, so confirm the end date with the department.",
     review: { kind: "pdf", digest: "9a6ac6f78e7fb1839597ade363051eb33f8624098fdc380580d03e15ddaef34a" },
   },
 ];

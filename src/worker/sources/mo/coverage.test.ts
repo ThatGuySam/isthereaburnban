@@ -7,6 +7,7 @@ import { extractHtml } from "../lib/html";
 import { mergeSources } from "../merge";
 import { moShowMeFireBans, parseShowMeFireBans } from "./show-me-fire";
 import { moYardWaste, parseMoYardWaste } from "./yard-waste";
+import { running } from "../lib/running";
 
 const captured = new Date("2026-11-24T12:15:56Z");
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
@@ -63,7 +64,7 @@ test("the federal yard-waste rule maps the five metro areas and uses inclusive C
   ];
   expect(moYardWaste.recurring).toBe(true);
   for (const [instant, label] of cases) {
-    const rows = await parseSipFixture(new Date(instant));
+    const rows = running(await parseSipFixture(new Date(instant)), instant);
     expect(rows.map(({ fips }) => fips).sort()).toEqual(["29071", "29099", "29183", "29189", "29510"]);
     expect(rows.every((row) => row.scope === "part" && row.status === "restricted" && row.label === label)).toBe(true);
   }

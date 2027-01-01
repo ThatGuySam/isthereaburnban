@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { countiesInState } from "../../counties";
 import { mergeSources } from "../merge";
 import { parseWestVirginiaSeasonal, wvForestryFireSeason } from "./seasonal";
+import { running } from "../lib/running";
 
 const fixture = readFileSync(new URL("./fixtures/forestry-fire-laws-2026-11-24.json", import.meta.url), "utf8");
 const captured = new Date("2026-11-24T13:16:05Z");
@@ -35,7 +36,7 @@ test("the two seasons honor inclusive dates and Eastern daylight saving time", a
     expect(rows[0].validUntil).toBe(ends);
   }
   for (const at of ["2026-09-29T12:00:00Z", "2026-12-31T22:00:00Z", "2027-05-31T21:00:00Z", "2027-06-01T12:00:00Z"]) {
-    expect(await rowsAt(at)).toEqual([]);
+    expect(running(await rowsAt(at), at)).toEqual([]);
   }
 });
 

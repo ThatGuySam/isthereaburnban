@@ -15,6 +15,8 @@ const ARCHER = {
   ...BASE, id: "tx-archer-county-issuer", sourceName: "Archer County Judge",
   sourceUrl: ARCHER_PAGE, officialUrl: ARCHER_PAGE, stack: "Texas County Web Services / signed PDF",
 } as const;
+/** Any sign of a newer order on the Fire Marshal's page. A lift only stands while there is none. */
+const NEW_BAN = /\bburn(?:ing)? ban\b|\border (?:restricting|prohibiting) (?:outdoor|open) burning\b|\b(?:outdoor|open) burning (?:is |has been )?(?:banned|prohibited|restricted)\b/i;
 const BEXAR_MARSHAL = "https://www.bexar.org/630/Fire-Marshal";
 const BEXAR_NOTICE = "https://nextdoor.com/agency-post/tx/san-antonio/bexar-county-commissioners/burn-ban-lifted-in-unincorporated-bexar-county-523172242/";
 const BEXAR = {
@@ -65,7 +67,7 @@ export async function parseBexarRescission(notice: string, advisory: string, now
   });
   if (!blocks.some(({ tag, text }) => tag === "h1" && text === "Fire Marshal") ||
       statements.length !== 1 || statements[0] !== localClock(now, ZONE).date ||
-      [...blocks, ...links].some(({ text }) => /^(?:Order Restricting Outdoor Burning|Burn Ban (?:Order|in Effect))\b/i.test(text))) {
+      [...blocks, ...links].some(({ text }) => NEW_BAN.test(text) && !/\b(?:lifted|rescinded|no (?:current )?burn ban|not under a burn ban)\b/i.test(text))) {
     throw new Error("Bexar County: current Fire Marshal advisory or a newer order needs review");
   }
   return [{

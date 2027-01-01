@@ -50,8 +50,9 @@ test("Montana DEQ ignores older weekdays, unmapped areas and uncertain codes wit
   county("Madison").last_edited_date = now.getTime() + 1;
   county("Jefferson").area_name = "Unmapped Area";
   const rows = parseDeqFall(data, now);
-  expect(rows).toHaveLength(10);
-  expect(rows.every((row) => row.status === "restricted")).toBe(true);
+  // An unmapped code is a decision we can't read, so those counties are withheld.
+  expect(rows.filter(({ withheld }) => withheld).map(({ county }) => county).sort()).toEqual(["Park County", "Powell County"]);
+  expect(rows.filter(({ status }) => status === "restricted")).toHaveLength(10);
   expect(() => parseDeqFall({ ...data, exceededTransferLimit: true }, now)).toThrow("Incomplete");
   delete data.features[0].attributes.area_name;
   expect(() => parseDeqFall(data, now)).toThrow("area_name");
@@ -101,14 +102,15 @@ test("Gallatin's real district table yields closures only within its freshness w
     .rejects.toThrow("expected one dated district status table");
 });
 
-test("Gallatin maps Big Sky across the county line and skips unknown district statuses", async () => {
+test("Gallatin maps Big Sky across the county line and withholds unknown district statuses", async () => {
   const input = gallatin.replace(/(Big Sky Fire Department[^<]*<\/td><td><mark[^>]*>)Open/, "$1Closed")
     .replace(/(Clarkston Fire Service Area[^<]*<\/td><td><mark[^>]*>)Closed/, "$1Conditional")
     .replace("Sedan Fire District", "Unmapped District");
   const rows = await parseGallatin(input, gallatinDay);
   const bigSky = rows.filter((row) => row.scopeNote.startsWith("Big Sky Fire Department"));
   expect(bigSky.map((row) => row.fips)).toEqual(["30031", "30057"]);
-  expect(rows).toHaveLength(3);
+  expect(rows.filter(({ withheld }) => !withheld)).toHaveLength(3);
+  expect(rows.filter(({ withheld }) => withheld)).toMatchObject([{ fips: "30031", scopeNote: expect.stringContaining("Clarkston") }]);
 });
 
 test("Missoula's dated closure holds only between the two dates on the page", async () => {

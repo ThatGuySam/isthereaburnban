@@ -3,9 +3,10 @@ import { COUNTY_BY_FIPS } from "../../counties";
 import { beforeYouBurnArea } from "../lib/before-you-burn";
 import { calendarStatusRows } from "../lib/calendar";
 import { dailyStatusRows, type DailyDecision } from "../lib/daily-status";
-import { atLocalTime, localClock, parseUsDate, US_ZONES } from "../lib/dates";
+import { atLocalTime, localClock, localDayWindow, parseUsDate, US_ZONES } from "../lib/dates";
 import { extractHtml, htmlText } from "../lib/html";
 import { getText } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const zone = US_ZONES.Pacific;
@@ -45,7 +46,15 @@ export async function parseDepoeBay(input: Response | string, now: Date) {
     id: 299, name: "Depoe Bay Rural Fire Protection District", agency: "Depoe Bay Rural Fire Protection District",
   });
   if (area.status === "Open" && /^Open(?:\. Burn season through [A-Z][a-z]{2} \d{1,2})?$/.test(area.today)) return [];
-  if (area.status === "Call Local Agency" && area.today.startsWith("Call Local Agency.")) return [];
+  if (area.status === "Call Local Agency" && area.today.startsWith("Call Local Agency.")) {
+    return [{
+      ...withheld({
+        ...depoeBay, fips: "41041", county: "Lincoln County", state: "OR", scope: "part", sourceId: depoeBay.id,
+        scopeNote: "Depoe Bay Rural Fire Protection District",
+      }, now),
+      ...localDayWindow(localClock(now, zone).date, zone),
+    }];
+  }
   if (area.status !== "Closed" || !/^Closed(?:\. Burn season opens [A-Z][a-z]{2} \d{1,2})?$/.test(area.today)) {
     throw new Error("Depoe Bay: unrecognized burning decision");
   }

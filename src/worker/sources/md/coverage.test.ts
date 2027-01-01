@@ -8,6 +8,7 @@ import { statusFor } from "../../lookup";
 import { mergeSources } from "../merge";
 import { mdSummerAir, parseMdSummerAir } from "./summer-air";
 import { mdDnrWoodland, parseMdWoodland } from "./woodland";
+import { running } from "../lib/running";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}-2026-11-24.html`, import.meta.url), "utf8");
 const forest = fixture("dnr-woodland");
@@ -77,7 +78,7 @@ test("overlapping recurring rules preserve the woodland scope and avoid alerts o
   });
   expect(next.snapshot.counties["24045"]).toMatchObject({ status: "restricted", sourceId: mdDnrWoodland.id });
   expect(next.transitions).toEqual([]);
-  const expired = mergeSources(next.snapshot, inputs, new Date("2027-06-02T04:00:00Z"));
+  const expired = mergeSources(next.snapshot, inputs, new Date("2027-06-03T04:00:00Z"));
   expect(expired.snapshot.counties["24510"]).toBeUndefined();
   expect(expired.transitions).toEqual([]);
 });

@@ -3,6 +3,7 @@ import { countiesInState } from "../../counties";
 import { localClock, parseLocalDateTime, parseWeekdayDate, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
 import { npsAlertTime, parseNpsParkAlerts } from "../lib/nps";
+import { soundsLikeBan } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -23,7 +24,7 @@ const START_TITLE = /^Fire Restriction begins (.+) at (\d{1,2}:\d{2} [ap]\.m\.)$
 
 export function parseShenandoahAlerts(data: unknown, now: Date): CountyStatus[] {
   const checked = now.toISOString();
-  const candidates = parseNpsParkAlerts(data, "shen").filter((alert) => alert.is_active === 1 && FIRE_TITLE.test(alert.title));
+  const candidates = parseNpsParkAlerts(data, "shen").filter((alert) => alert.is_active === 1 && (FIRE_TITLE.test(alert.title) || soundsLikeBan(alert.title) || /\bsolid fuel open air fires\b/i.test(alert.description)));
   const rows = candidates.flatMap((alert): CountyStatus[] => {
     const displayFrom = npsAlertTime(alert.start_date, ZONE);
     const validUntil = npsAlertTime(alert.end_date, ZONE);

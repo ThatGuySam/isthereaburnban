@@ -4,6 +4,7 @@ import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { civicPlusNewsFlashArticle } from "../lib/civicplus";
 import { parseMenomoneeNotices, parseVernonNotices } from "./local-notices";
+import { running } from "../lib/running";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const captured = new Date("2026-11-25T06:14:00Z");
@@ -23,7 +24,7 @@ test("the real Vernon order and lift sequence produces bans only before their ma
     ["2024-03-17", "2024-03-19T17:00:00Z", "2024-03-26T17:00:00Z"],
   ]) {
     const date = new Date(check);
-    expect(parseVernonNotices(vernonAsOf(date), date)).toMatchObject([{
+    expect(running(parseVernonNotices(vernonAsOf(date), date), date)).toMatchObject([{
       fips: "55123", status: "ban", scope: "county", since: issue,
       officialUrl: expect.stringContaining("tn.clinton.wi.gov"),
     }]);
@@ -60,9 +61,11 @@ test("a dated active CivicPlus notice needs explicit authorization and village s
     .replace("October 15, 2026", "March 14, 2025")
     .replace(/(<div class="article-content redesign-text fr-view">)[\s\S]*?<\/div>/, `$1${archiveBody}</div>`);
   const day = new Date("2025-03-14T15:00:00Z");
-  expect(await parseMenomoneeNotices(feed, day, async () => activeBan)).toMatchObject([{
+  expect(running(await parseMenomoneeNotices(feed, day, async () => activeBan), day)).toMatchObject([{
     status: "ban", fips: "55133", scope: "part", scopeNote: "Village of Menomonee Falls", since: "2025-03-14",
   }]);
+  const month = new Date("2025-04-14T15:00:00Z");
+  expect(await parseMenomoneeNotices(feed, month, async () => activeBan)).toMatchObject([{ status: "unknown", withheld: true }]);
   await expect(parseMenomoneeNotices(feed, day, async () => activeBan.replace("Fire Chief has instituted", "DNR has suggested")))
     .rejects.toThrow("unrecognized village burn-ban notice");
   expect(await parseMenomoneeNotices(feed, captured, readUnexpected)).toEqual([]);

@@ -108,7 +108,9 @@ test("Sully preserves the partial scope during an emergency and never converts a
   const { parse, source } = sullyBurnStatus;
   const fixture = fixtures[source.id];
   const regular = "REGULAR BURN BAN ORDINANCE IN EFFECT, USE CAUTION.";
-  expect(await parse(new Response(fixture.replace(regular, "")), captured)).toEqual([]);
+  for (const banner of ["", "BURN BAN LEVEL 3"]) {
+    expect(await parse(new Response(fixture.replace(regular, banner)), captured)).toMatchObject([{ status: "unknown", withheld: true, scope: "part" }]);
+  }
   expect(await parse(new Response(fixture.replace(regular, "EMERGENCY BURN BAN IN EFFECT. NO OPEN BURNING ALLOWED")), captured))
     .toMatchObject([{ status: "ban", scope: "part", scopeNote: "Sully County outside municipalities and planned unit developments" }]);
 });

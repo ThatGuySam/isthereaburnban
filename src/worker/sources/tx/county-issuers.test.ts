@@ -32,6 +32,11 @@ test("Bexar uses the county's dated agency post and requires a current advisory"
   });
   await expect(parseBexarRescission(bexar.replace("Bexar County Commissioners", "Generic Account"), advisory, now)).rejects.toThrow("announcement");
   await expect(parseBexarRescission(bexar, advisory + "<p>Burn Ban in Effect as of November 24.</p>", now)).rejects.toThrow("needs review");
+  for (const sign of ["Bexar County Burn Ban", "Commissioners adopt new burn ban", "Court Order Prohibiting Outdoor Burning", "Outdoor burning is prohibited."]) {
+    await expect(parseBexarRescission(bexar, `${advisory}<a href="/new">${sign}</a>`, now)).rejects.toThrow("needs review");
+    await expect(parseBexarRescission(bexar, `${advisory}<p>${sign}</p>`, now)).rejects.toThrow("needs review");
+  }
+  await expect(parseBexarRescission(bexar, advisory + "<p>The burn ban was lifted November 3.</p>", now)).resolves.toHaveLength(1);
 });
 
 test("Bexar accepts the December 13 advisory wording with a daily cutoff time", async () => {

@@ -3,6 +3,7 @@ import { countiesInState, COUNTY_BY_FIPS } from "../../counties";
 import { arcgisLocalDate, arcgisRows, arcgisUrl } from "../lib/arcgis";
 import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const LAYER = "https://gisp.mcgi.state.mi.us/arcgis/rest/services/DNR/Burn_Permits/MapServer/1";
@@ -40,6 +41,7 @@ const CONDITIONS = new Map<number, PermitCondition>([
   }],
   // Gray (3) refers residents to local issuers and carries no DNR decision.
 ]);
+const NO_DNR_DECISION = 3;
 
 export function parseMichiganPermits(data: unknown, now: Date): CountyStatus[] {
   const features = arcgisRows(data, { requireComplete: true });
@@ -69,7 +71,11 @@ export function parseMichiganPermits(data: unknown, now: Date): CountyStatus[] {
     }
     seen.add(county.fips);
     const condition = typeof STATUS === "number" ? CONDITIONS.get(STATUS) : undefined;
-    if (!condition) continue;
+    if (STATUS === NO_DNR_DECISION) continue;
+    if (!condition) {
+      rows.push({ ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scope: "county" }, now), sourceUpdated, validUntil });
+      continue;
+    }
     rows.push({
       ...condition, fips: county.fips, county: county.name, state: META.state, sourceId: META.id,
       sourceName: META.sourceName, sourceUrl: META.sourceUrl, officialUrl: META.officialUrl,

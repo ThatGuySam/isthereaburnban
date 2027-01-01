@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { SPEED_LIMIT_MS } from "../../../../scripts/speed-limit";
 import { readFileSync } from "node:fs";
 import { latestGatlinburgNotice, parseGatlinburgPermitNotice } from "./gatlinburg";
+import { running } from "../lib/running";
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/gatlinburg-${name}.html`, import.meta.url), "utf8");
 const newsroom = fixture("news-2026-11-24");
@@ -13,13 +14,16 @@ test("Gatlinburg's bounded suspension applies only to its permit program", async
   const notice = await latestGatlinburgNotice(newsroom, inEffect);
   expect(notice).toMatchObject({ path: "/article/3354138", date: "2026-11-20" });
   const rows = await parseGatlinburgPermitNotice(bulletin, notice, inEffect);
-  expect(rows).toMatchObject([{
+  expect(running(rows, inEffect)).toMatchObject([{
     fips: "47155", status: "restricted", scope: "part", since: "2026-11-20", expires: "2026-11-22",
     validFrom: "2026-11-20T05:00:00.000Z", validUntil: "2026-11-23T05:00:00.000Z",
     officialUrl: "https://www.gatlinburgtn.gov/article/3354138",
   }]);
-  expect(await parseGatlinburgPermitNotice(bulletin, notice, new Date("2026-11-23T05:00:00Z"))).toEqual([]);
-  expect(await parseGatlinburgPermitNotice(bulletin.replace("through at least Sunday, November 22", "until further notice"), notice, inEffect)).toEqual([]);
+  // The notice says "through at least", so its last day is no lift.
+  const unconfirmed = [{ status: "unknown", withheld: true, scopeNote: "City of Gatlinburg burn permit program" }];
+  expect(await parseGatlinburgPermitNotice(bulletin, notice, new Date("2026-11-23T05:00:00Z"))).toMatchObject(unconfirmed);
+  expect(await parseGatlinburgPermitNotice(bulletin.replace("through at least", "through"), notice, new Date("2026-11-23T05:00:00Z"))).toEqual([]);
+  expect(await parseGatlinburgPermitNotice(bulletin.replace("through at least Sunday, November 22", "until further notice"), notice, inEffect)).toMatchObject([...unconfirmed, ...unconfirmed]);
 });
 
 test("the city index validates dates and a later lift supersedes an older notice", async () => {

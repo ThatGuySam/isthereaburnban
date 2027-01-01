@@ -61,14 +61,15 @@ test("LRAPA will not report more hours than the display or override a closure no
     outdoor.replace('"16:00:00"', '"17:00:00"'),
   ]) {
     expect(changed).not.toBe(outdoor);
-    // The unreadable opening goes. The prohibited areas stay.
+    // The unreadable opening is unconfirmed. The prohibited areas stay.
     const rows = await parseLrapaOutdoor(changed, captured);
     expect(rows.filter(row => row.status === "ban")).toEqual(original.filter(row => row.status === "ban"));
-    expect(rows.length).toBeLessThan(original.length);
+    expect(rows.map(({ scopeNote }) => scopeNote)).toEqual(original.map(({ scopeNote }) => scopeNote));
+    expect(rows.some(row => row.withheld)).toBe(true);
   }
   for (const closure of ["Today is a No-Burn Day", "No open or recreational fires until further notice", "Permits are not being issued", "Burn suspension in effect", "Burning not permitted today", "No outdoor burning today", "Do not burn"]) {
     const rows = await parseLrapaOutdoor(outdoor.replaceAll("Always remain with fire till fully extinguished", closure), captured);
-    expect(rows.every(row => row.status === "ban")).toBe(true);
+    expect(rows.every(row => row.status === "ban" || row.withheld)).toBe(true);
   }
   const reworded = await parseLrapaOutdoor(outdoor.replaceAll("Always remain with fire till fully extinguished", "Always monitor burn. Extinguish within advisory window"), captured);
   expect(reworded).toHaveLength(original.length);
@@ -79,7 +80,7 @@ test("LRAPA rejects stale, unissued, contradictory or geographically changed out
   await expect(parseLrapaOutdoor(outdoor, new Date("2026-11-24T02:59:59Z"))).rejects.toThrow("publication time");
   await expect(parseLrapaOutdoor(outdoor.replace('LevelCd": "Allowed"', 'LevelCd": "Pending"'), captured)).rejects.toThrow("Invalid option");
   await expect(parseLrapaOutdoor(outdoor.replace("Coastal Lane County", "Oregon Coast"), captured)).rejects.toThrow("inconsistent");
-  expect((await parseLrapaOutdoor(outdoor.replaceAll('"16:00:00"', '"08:00:00"'), captured)).every(row => row.status === "ban")).toBe(true);
+  expect((await parseLrapaOutdoor(outdoor.replaceAll('"16:00:00"', '"08:00:00"'), captured)).every(row => row.status === "ban" || row.withheld)).toBe(true);
   await expect(parseLrapaOutdoor(outdoor.replace("Outdoor Burning Advisory", "About Outdoor Burning"), captured)).rejects.toThrow("missing");
 });
 

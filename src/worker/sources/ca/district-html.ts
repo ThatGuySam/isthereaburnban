@@ -389,7 +389,7 @@ export const tehamaBurnDay = californiaDailySource({
         : /^Today is a permissive agricultural burn day in Tehama County\.$/i.test(farmStatus)
           ? allowed(farm) : undefined;
     // Some days the notice names the whole county and leaves out the Red Bluff ban. Its hours still apply
-    // only outside the city: nothing says the ban was lifted, so Red Bluff gets no residential reading.
+    // only outside the city: nothing says the ban was lifted, so Red Bluff is unconfirmed.
     const homesOpen = redBluff ? /^Today is a permissive residential burn day in all other areas of Tehama County\.$/i
       : /^Today is a permissive residential burn day in Tehama County\.$/i;
     const homesDecision = /\b(?:no[- ]burn day for residential burning|no residential burn(?:ing| day))\b/i.test(homesText)
@@ -400,10 +400,8 @@ export const tehamaBurnDay = californiaDailySource({
     const problem = "Tehama: unrecognized daily decision";
     if ((!farmDecision && homesDecision?.status !== "ban") || (!homesDecision && farmDecision?.status !== "ban")) throw new Error(problem);
     const decisions = [farmDecision ?? unreadable(farm, problem), homesDecision ?? unreadable(homes, problem)];
-    if (redBluff) {
-      decisions.push(noBurn({ date, county: "Tehama", scopeNote: "Red Bluff city limits" },
-        "Residential burning is banned in Red Bluff", cityBan));
-    }
+    const city = { date, county: "Tehama", scopeNote: "Red Bluff city limits" };
+    decisions.push(redBluff ? noBurn(city, "Residential burning is banned in Red Bluff", cityBan) : { ...city, status: "omitted" });
     return decisions;
   },
 });

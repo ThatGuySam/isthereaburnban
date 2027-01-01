@@ -5,6 +5,7 @@ import { firestoreDocument } from "../lib/firestore";
 import { htmlStatusChoice } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import { parseWpPage, wpRestUrl } from "../lib/wordpress";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -33,7 +34,11 @@ export function parseStJosephFireStatus(data: unknown, now: Date): CountyStatus[
   const window = reportWindow(parseIsoTimestamp(generated), now, ST_JOSEPH_MAX_AGE_MS);
   if (!window) throw new Error("St. Joseph Fire: no current status");
   // The community cards also describe permit, wind, and hours rules. Read the district-wide decision.
-  if (burn.state !== "ban") return [];
+  if (burn.state === "open" || burn.state === "caution") return [];
+  if (burn.state === "unknown") return [{
+    ...withheld({ ...ST_JOSEPH, sourceId: ST_JOSEPH.id, fips: "26021", county: "Berrien County", scopeNote: "St. Joseph Charter Township and Village of Shoreham" }, now),
+    ...window,
+  }];
   if (burn.label !== "No burning") throw new Error("St. Joseph Fire: inconsistent closure status");
   return [{
     ...ST_JOSEPH, sourceId: ST_JOSEPH.id, fips: "26021", county: "Berrien County",

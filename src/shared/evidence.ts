@@ -94,6 +94,12 @@ export function evidenceInEffect(report: EvidenceTiming, now: number): boolean {
   return (!report.validFrom || Date.parse(report.validFrom) <= now) && now < evidenceDeadline(report);
 }
 
+/** A report that reached its own end before its publisher was read again. Nobody knows yet whether the rule goes on. */
+export function endedUnread({ validUntil }: Pick<EvidenceTiming, "validUntil">, lastRead: string | null | undefined, now: number): boolean {
+  const end = Date.parse(validUntil ?? "");
+  return end <= now && !(Date.parse(lastRead ?? "") >= end);
+}
+
 export function nextEvidenceBoundary(report: EvidenceTiming, now: number): number {
   const end = evidenceDeadline(report);
   const start = report.validFrom ? Date.parse(report.validFrom) : -Infinity;

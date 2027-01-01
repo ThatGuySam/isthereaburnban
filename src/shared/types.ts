@@ -61,6 +61,7 @@ export type CountyStatus = EvidenceTiming & {
   scopeNote?: string;
   standing?: true; // ongoing, activity-specific rule
   scopedBan?: true; // explicit ban in part of the county
+  withheld?: true; // on an "unknown" report: the publisher has a notice here we could not read or date. It rules out "Nope" (sources/lib/withheld.ts)
   countyProhibited?: true; // the publisher says this burning is prohibited across the whole county
   sourceId?: string;
   issuerFor?: string; // aggregator reporting the same county order
@@ -83,7 +84,7 @@ export type ConflictReport = EvidenceTiming & Pick<CountyReport, "status" | "lab
   "sourceId" | "sourceName" | "sourceUpdated" | "sourceUrl" | "officialUrl" | "scopeNote" | "documentId">;
 
 export type ScopedOrder = Pick<CountyStatus, "status" | "label" | "note" | "since" | "expires" |
-  "sourceId" | "sourceName" | "sourceUpdated" | "officialUrl" | "standing" | "scopedBan" | "countyProhibited"> & EvidenceTiming & {
+  "sourceId" | "sourceName" | "sourceUpdated" | "officialUrl" | "standing" | "scopedBan" | "countyProhibited" | "withheld"> & EvidenceTiming & {
   sourceUrl?: string;
   scope: "part" | "county" | "state";
   scopeNote: string;
@@ -147,8 +148,12 @@ export type VerifiedOrder = {
   terms?: string[];
   /** A good check left it out: while its last window still ran ("withdrawn") or after that window ("missing"). */
   absent?: "withdrawn" | "missing";
+  /** The publisher still has the notice, but nobody can confirm it since its window ran out. */
+  unread?: true;
   status: "ban" | "restricted";
 };
+
+export type EndedRule = { sourceId: string; fips: string; scopeNote: string; until: string };
 
 export type SnapshotData = {
   generated: string; // ISO
@@ -164,6 +169,8 @@ export type SnapshotData = {
   fireWeather?: Record<string, { alerts: FireWeatherAlert[]; orders?: FireWeatherOrder[] }>;
   weatherChecked?: string;
   cityRules?: CityRule[];
+  /** Reviewed local rules whose last report ended before anyone read the publisher again. Only city answers read them. */
+  endedRules?: EndedRule[];
   /** Read-time boundary of evidence replaced by a weather projection. */
   nextBoundary?: number;
 };

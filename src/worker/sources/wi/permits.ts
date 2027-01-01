@@ -5,6 +5,7 @@ import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { parseDotNetJsonDate, parseJson } from "../lib/feeds";
 import { htmlText } from "../lib/html";
 import { getText } from "../lib/http";
+import { withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const OFFICIAL_URL = "https://apps.dnr.wi.gov/forestryapps/burnrestriction";
@@ -24,6 +25,9 @@ const SEASONAL = /^A DNR annual burning permit is not required from June 1st to 
 const NORTH_OCONTO = /^For northern Oconto County, including the Townships of Brazeau, Bagley, Breed or any Townships to the north, /i;
 const VILAS_SNOW = /^For areas with partial or no snow cover, the restrictions are as follows: /i;
 
+const OCONTO_SCOPE = "Northern Oconto County in DNR fire protection areas";
+const VILAS_SCOPE = "DNR fire protection areas with partial or no snow cover";
+
 const feed = z.array(z.object({
   COUNTY_NAME: z.string(),
   PART_NOTREG_DNR: z.string().nullable(),
@@ -32,19 +36,21 @@ const feed = z.array(z.object({
   ADDITIONAL_COMMENTS: z.string().nullish(),
 })).min(1);
 
-function condition(county: string, text: string, day: string): Pick<CountyStatus, "status" | "scopeNote" | "label"> | undefined {
-  if (LOCAL_REFERRAL.test(text)) return;
+function condition(county: string, text: string, day: string): Pick<CountyStatus, "status" | "scopeNote" | "label"> | { withheld: string } | undefined {
+  // A blank field is the DNR posting nothing.
+  if (!text || LOCAL_REFERRAL.test(text)) return;
   const north = county === "Oconto" ? NORTH_OCONTO.exec(text)?.[0] : undefined;
   const snow = county === "Vilas" ? VILAS_SNOW.exec(text)?.[0] : undefined;
   const decision = text.slice((north ?? snow)?.length ?? 0);
-  const scopeNote = north ? "Northern Oconto County in DNR fire protection areas"
-    : snow ? "DNR fire protection areas with partial or no snow cover" : DNR_SCOPE;
+  const scopeNote = north ? OCONTO_SCOPE
+    : snow ? VILAS_SCOPE : DNR_SCOPE;
 
   if (SUSPENDED.test(decision)) return { status: "ban", scopeNote, label: "DNR debris burning suspended" };
   if (ANNUAL.test(decision)) return { status: "restricted", scopeNote, label: "DNR debris-burning permit limits" };
-  if (SEASONAL.test(text) && day.slice(5) >= "06-01") {
-    return { status: "unknown", scopeNote, label: "DNR seasonal permit exception" };
-  }
+  // Before June the seasonal notice carries no exception.
+  if (SEASONAL.test(text)) return day.slice(5) >= "06-01" ? { status: "unknown", scopeNote, label: "DNR seasonal permit exception" } : undefined;
+  // Without its usual opening, the text is still about the part of the county it always covers.
+  return { withheld: county === "Oconto" ? OCONTO_SCOPE : county === "Vilas" ? VILAS_SCOPE : scopeNote };
 }
 
 export function parseWisconsinPermits(text: string, now: Date): CountyStatus[] {
@@ -76,6 +82,13 @@ export function parseWisconsinPermits(text: string, now: Date): CountyStatus[] {
     const text = htmlText(PERMIT_RESTRICTIONS ?? "");
     const report = condition(name, text, day);
     if (!report) continue;
+    if ("withheld" in report) {
+      rows.push({
+        ...withheld({ ...META, fips: county.fips, county: county.name, sourceId: META.id, scopeNote: report.withheld }, now),
+        sourceUpdated: stamp.toISOString(), validUntil,
+      });
+      continue;
+    }
     const note = [
       report.status === "unknown"
         ? "The DNR's annual permit is generally unnecessary here from June through December unless emergency restrictions are in effect."

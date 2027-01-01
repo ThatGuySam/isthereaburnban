@@ -6,6 +6,7 @@ import { blockAfterHeading, extractHtml } from "../lib/html";
 import { pacedTextReader } from "../lib/http";
 import { ND_DECLARATION_LAYER } from "./declarations";
 import { currentNdRatings, ndActiveWarning, ND_FIRE_DANGER_URL } from "./restrictions";
+import { soundsLikeBan } from "../lib/withheld";
 
 const HOUR = 3_600_000;
 const zone = US_ZONES.Central;
@@ -26,7 +27,10 @@ export function bowmanCountyBulletin(readConditions = countyWeatherReader([bowma
         throw new Error("Bowman County: missing county notices page");
       }
       const headings = blocks.filter(({ tag, text }) => tag === "h3" && text === bowmanHeading);
-      if (!headings.length) return;
+      if (!headings.length) {
+        if (blocks.some(({ text }) => soundsLikeBan(text))) throw new Error("Bowman County: unrecognized burn notice");
+        return;
+      }
       const notice = blockAfterHeading(blocks, bowmanHeading, { requireUnique: true, headingTag: "h3" });
       const text = notice.map((block) => block.text);
       // December's resolution is weather-dependent. Pin the complete notice,
