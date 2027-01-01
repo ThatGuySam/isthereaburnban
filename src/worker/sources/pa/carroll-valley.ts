@@ -3,7 +3,7 @@ import { countyByName } from "../../counties";
 import { civicPlusNewsFlash } from "../lib/civicplus";
 import { atLocalTime, localClock, shiftDay, US_ZONES } from "../lib/dates";
 import { fetchSource } from "../lib/http";
-import { limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful } from "../lib/withheld";
+import { liftsInText, limitsLift, soundsLikeBan, soundsLikeLift, untilDoubtful } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Eastern;
@@ -17,7 +17,7 @@ const BURNING_NOTICE = /\b(?:burn(?:ing)? bans?|ban on (?:outdoor |open )*burnin
 const ACTIVE_TITLE = /^Ban on Open Burning now in Effect$/i;
 const ACTIVE_PREVIEW = /^An outdoor open burning ban is now in effect\b.*\buntil further notice\b/i;
 const LIFT_TITLE = /^(?:Outdoor |Open )?Burn(?:ing)? Ban (?:Has Been )?(?:Lifted|Rescinded)$|^Ban on (?:Outdoor |Open )?Burning (?:Has Been )?(?:Lifted|Rescinded)$/i;
-const LIFT_PREVIEW = /\b(?:has been|is now|is) (?:lifted|rescinded)\b/i;
+const LIFT_PREVIEW = /\b(?:has been|is now|is) (?:officially )?(?:lifted|rescinded)\b/i;
 // An undated end requires new borough confirmation after two weeks. Until then the ban is unconfirmed.
 const MAX_NOTICE_DAYS = 14;
 
@@ -32,7 +32,7 @@ export async function parseCarrollValley(input: Response | string, now: Date): P
     throw new Error("Carroll Valley: burn notice publication dates are ambiguous");
   }
   if (LIFT_TITLE.test(latest.title) && LIFT_PREVIEW.test(latest.preview) && !limitsLift(latest.preview, now, "Carroll Valley(?: Borough)?", latest.posted)) return [];
-  if (soundsLikeLift(latest.title, now, "Carroll Valley(?: Borough)?", latest.posted) && soundsLikeLift(latest.preview, now, "Carroll Valley(?: Borough)?", latest.posted)) return [];
+  if (soundsLikeLift(latest.title, now, "Carroll Valley(?: Borough)?", latest.posted) && liftsInText(latest.preview, now, "Carroll Valley(?: Borough)?", latest.posted)) return [];
   const reviewDay = shiftDay(latest.posted, MAX_NOTICE_DAYS);
   if (today < reviewDay && (!ACTIVE_TITLE.test(latest.title) || !ACTIVE_PREVIEW.test(latest.preview))) {
     throw new Error("Carroll Valley: unrecognized burn notice");

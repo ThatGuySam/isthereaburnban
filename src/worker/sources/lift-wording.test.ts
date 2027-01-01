@@ -50,7 +50,7 @@ const READERS: Record<string, Reader> = {
       const u = "/government/county-departments/sheriffs-office/sheriffs-office-news";
       const head = `<div class="page-content"><div class="node-header"><h1 class="title">`;
       const list = `${head}Sheriff's Office News</h1></div>${p.map((x, i) => `<article class="node--teaser"><a class="redirect" rel="bookmark" href="${u}/n-${900 - i}">${e(x.title)}</a><ul class="node-metadata"><li class="authored-on">${local(x.age, "America/Chicago")}</li></ul></article>`).join("")}</div>`;
-      return parseOlmstedOrders(list, now, async (url: string) => { const x = byUrl(p, url); return `${head}${e(x.title)}</h1></div><div class="node-content"><ul><li class="authored-on">${local(x.age, "America/Chicago")}</li></ul><p>${e(x.body)}</p><ul><li>No open burning.</li><li>No recreational fires.</li></ul></div></div>`; }); },
+      return parseOlmstedOrders(list, now, async (url: string) => { const x = byUrl(p, url); return `${head}${e(x.title)}</h1></div><div class="node-content"><ul><li class="authored-on">${local(x.age, "America/Chicago")}</li></ul><p>${e(x.body)}</p>${/has issued a burn ban/.test(x.body) ? "<ul><li>No open burning.</li><li>No recreational fires.</li></ul>" : ""}</div></div>`; }); },
     ban: { title: "Burn ban issued for Olmsted County", body: "Olmsted County Sheriff Kevin Torgerson has issued a burn ban for all of Olmsted County. The burn ban takes effect immediately and will remain in effect until further notice." },
     lift: { title: "Burn ban lifted", body: "Olmsted County Sheriff Kevin Torgerson has lifted the burn ban in Olmsted County at 8:00 a.m. on Thursday, November 19, 2026." } },
   carroll: { run: async (p, now = NOW) => parseCarrollValley(`<div id="articles-category-5-header"><h2>Borough News &amp; Announcement</h2><span class="category-count">${p.length} news items</span></div><ul id="list-articles-category-5">${p.map((x) => `<li><div class="article-list-header">${e(x.title)}</div><div class="article-preview">${e(x.body || "x")}</div><div class="article-list-footer"><span class="fst-italic">Posted on ${local(x.age)}</span></div></li>`).join("")}</ul>`, now),
@@ -154,6 +154,66 @@ const LIMITED_BODY = [
   "The burn ban is lifted effective November 30th, 2026.", "The burn ban is lifted (effective November 30, 2026).", "Effective November 30, 2026, the burn ban is lifted.",
   "The burn ban is lifted effective 11/30.", "The burn ban is lifted effective Monday.", "The burn ban is lifted effective tomorrow.", "The burn ban ends Monday.",
   "The burn ban will be lifted by Monday.", "The burn ban will be lifted June 1.",
+  "The burn ban is lifted beginning the 30th of November.", "Effective 30 November 2026, the burn ban is lifted.", "As of this coming Saturday, the burn ban is lifted.",
+  "The Board will vote on lifting the burn ban at its next meeting.", "The lifting of the burn ban has been postponed.",
+  // A sentence of its own keeps some burning closed.
+  "The burn ban has been lifted; however, open burning is prohibited whenever humidity is below 30 percent.",
+  "The burn ban has been lifted. Large brush piles may not be burned until further notice.", "The burn ban has been lifted. No open burning is allowed on weekdays.",
+  "The burn ban has been lifted. Burn piles are not permitted at this time.", "The burn ban has been lifted. Fireworks and brush fires continue to be prohibited.",
+  "The burn ban has been lifted. We are still not issuing burn permits.", "The burn ban has been lifted. All open burning other than campfires is suspended.",
+  "The burn ban has been lifted. Open burning is not recommended and no permits are being issued.", "The burn ban has been lifted. Burning season is closed until March 15.",
+  "The burn ban has been lifted. The winter air quality no-burn season is in effect through February.", "The burn ban has been lifted. Open burning season doesn't start until December 1.",
+  "Effective immediately, no open burning. The earlier ban was lifted on November 3.", "The burn ban has been lifted. No burning of trash, leaves or brush is allowed.",
+  "The burn ban has been eased. Residents may use fire pits.", "The burn ban has been lifted everywhere but the lakefront.",
+  // The ban came back.
+  "The burn ban has been lifted. UPDATE: The burn ban is back on.", "Burn ban lifted Monday. Burn ban reissued Tuesday.",
+  "After being lifted on November 5, the burn ban has been put back in place.", "The burn ban has been lifted, then re-established because of high winds.",
+  "The ban lifted earlier this week is once again active.",
+  "The burn ban was lifted November 2. It has been reinstated and may last several weeks.",
+  "The burn ban was lifted November 2. The ban is back on, so if you see a fire call 911.",
+  "The burn ban was lifted November 2. The chief has put the ban back into place.",
+  "The burn ban lifted last week is once again in force.",
+  "The burn ban was lifted November 2. The Fire Chief has reissued the burn ban due to dry conditions.", "The burn ban has been lifted. Debris burning is postponed until conditions improve.",
+  "The burn ban has been lifted. Please wait to burn brush until after Thursday's rain.", "The ban on campfires has been lifted.",
+  "The burn ban has been lifted. Propane fire pits and grills are the only fires allowed.", "The burn ban will be lifted after this weekend's rain.",
+  "The burn ban is expected to be lifted following rain on Friday.",
+  "Starting November 30, the burn ban is no longer in effect.",
+  "The burn ban is no longer in effect as of November 30, 2026.",
+  "The burn ban will be over on November 30.",
+  "The burn ban has been lifted by the Fire Chief effective 6 p.m. Saturday.",
+  "The Fire Chief will lift the burn ban at 8 a.m. Friday.",
+  "The burn ban has been lifted effective the first Monday in January.",
+  "The burn ban has been lifted. Burn permits will be issued beginning Monday, November 30.",
+  "The burn ban has been lifted. Residents may begin burning on Saturday, November 28.",
+  "The burn ban has been lifted. Burning may resume Saturday.",
+  "The burn ban has been lifted. Burn permits will be available again next week.",
+  "The burn ban has been lifted and burn permits may be obtained at Station 2 Monday.",
+  "The burn ban has been lifted. Due to windy conditions, no burning is allowed today.",
+  "The burn ban has been lifted. Burning of trash, limbs and stumps is prohibited until further notice.",
+  "The burn ban has been lifted. Burn permits are suspended through Friday due to windy weather.",
+  "The burn ban has been lifted. Only campfires and recreational fires are allowed at this time.",
+  "The burn ban has been lifted. At this time burning is limited to campfires and cooking fires.",
+  "The burn ban has been lifted. Campfires are allowed but all other fires are illegal.",
+  "The burn ban has been lifted. Open burning is still restricted.",
+  "The burn ban has been lifted. Please refrain from burning brush piles until we receive more rain.",
+  "The burn ban has been lifted. Please don't burn brush or leaves until further notice.",
+  "The burn ban has been lifted. Residents are asked not to burn leaves this week.",
+  "The burn ban has been lifted. The ban is still on for brush piles.",
+  "The burn ban has been lifted. This does not include the lake area.",
+  "The ban on recreational fires has been lifted.",
+  "The burn ban has been lifted and replaced with a restriction on brush burning.",
+  "Burn ban level 2 has been lifted. Level 1 is in effect.",
+  "Newaygo County commissioners have lifted the burn ban.",
+  "The burn ban in Newaygo County has been lifted.",
+  "The Tennessee Department of Agriculture has lifted the burn ban.",
+  "We are working with the Fire Chief to get the burn ban lifted.",
+  "We anticipate the burn ban being lifted later this week.",
+  "Reports that the burn ban has been lifted are false.",
+  "The Fire Chief has asked the Board to lift the burn ban.",
+  "The Board tabled the motion to lift the burn ban.",
+  "The Fire Chief intends to lift the burn ban Friday.",
+  "The Fire Chief has recommended lifting the burn ban.",
+  "The burn ban was lifted Monday. Because wind could spread a fire, the burn ban has been reinstated.",
 ];
 /** Ordinary sentences that publishers add to a real, full lift. */
 const PLAIN_BODY = [
@@ -169,6 +229,23 @@ const PLAIN_BODY = [
   "Due to the weekend rain, the burn ban has been lifted.", "The burn ban has been lifted thanks to rain this weekend.", "The burn ban has been lifted and residents may burn again.",
   "The burn ban has been lifted by the Fire Chief, and residents may resume burning with a permit.", "The burn ban has been lifted and leaf pickup continues through December 4.",
   "The burn ban has been lifted in the area.",
+  "The Fire Chief has lifted the burn ban.", "Due to recent rain, the Fire Department has lifted the burn ban.", "Drought conditions have eased and the burn ban has been lifted.",
+  "As of November 9, 2026 the temporary burn ban has been officially lifted.", "The burn ban has been lifted for all outdoor burning, including campfires and burn barrels.",
+  "The seasonal burn ban has been lifted for the year.", "The burn ban has been lifted. The ban may be reinstated if dry conditions return.",
+  "The burn ban has been lifted. Burning trash, tires or treated lumber is never allowed.", "The burn ban has been lifted. Fires may not be left unattended.",
+  "The burn ban has been lifted. Permits that were suspended are valid again.", "The burn ban has been lifted. No permits are required for campfires.",
+  "The burn ban has been lifted. Burn permits are no longer suspended.", "The burn ban has been lifted. Should the ban be reinstated, we will post it here.",
+  "The burn ban has been lifted. The ban will be put back in place if it gets dry.",
+  "The burn ban has been lifted. Open burning without a permit is prohibited.",
+  "The burn ban has been lifted. Permits suspended during the ban are now active.",
+  "The burn ban has been lifted. Burning is no longer prohibited.",
+  "The burn ban has been lifted. No fires were reported over the weekend.",
+  "The burn ban has been lifted. Another burn ban could be issued if conditions become dry again.",
+  "The burn ban that prohibited all outdoor burning has been lifted.",
+  "The burn ban has been lifted and normal burning rules are back in effect.",
+  "The burn ban has been lifted for all types of burning.",
+  "The burn ban in place since June 15 has been lifted.",
+  "The burn ban reinstated on October 19 has been lifted.",
 ];
 /** Every place each reader wrongly says nothing is posted. */
 async function wrongClears(names, texts, posts) {
@@ -194,6 +271,44 @@ test("a ban in any common wording never reads as nothing posted, alone or above 
 });
 test("a plain lift title never clears a ban its own text keeps", async () => {
   expect(await wrongClears(WITH_BODY, LIMITED_BODY, ({ ban, lift }, body, age) => [{ title: lift.title, body, age }, { ...ban, age: age + 3 }])).toEqual([]);
+});
+
+/** These publish one block of text with no title of its own, so the text alone must prove the lift. */
+const ONE_TEXT = ["nashville", "spencer"];
+test("a limited lift with no title never reads as nothing posted", async () => {
+  const wrong = [];
+  for (const name of ONE_TEXT) for (const text of [...LIMITED_BODY.filter((text) => /burn|fire/i.test(text)), "Stage 2 fire restrictions have been lifted. Stage 1 restrictions remain in effect.",
+    "The governor has lifted the statewide burn ban.", "The Newaygo County burn ban has been lifted.", "Newaygo County's burn ban has been lifted.",
+    "The Board voted to lift the burn ban effective November 30.", "The chief expects to lift the burn ban soon.", "Starting next Monday the burn ban is lifted."]) {
+    if (await read(name, [{ title: text, body: "", age: 1 }]) === "clear") wrong.push(`${name}: ${text}`);
+  }
+  expect(wrong).toEqual([]);
+});
+test("a full lift with no title ends the ban when every other sentence is a known courtesy", async () => {
+  const kept = [];
+  for (const name of ONE_TEXT) for (const text of ["The burn ban has been lifted. Thank you for your patience.", "Due to recent rain, the Fire Chief has lifted the burn ban. Please burn responsibly.",
+    "The burn ban has been lifted. Burn permits are now available. Stay safe!", "The burn ban has been lifted. Burn permits are still required.", "The Fire Chief has lifted the burn ban.",
+    "The burn ban has been lifted by the Fire Chief. Burn permits are now available.", "The burn ban has been lifted. For more information, please call City Hall at 555-0100.", "The burn ban has been lifted effective November 18.", "The burn ban has been lifted due to recent rain.",
+    "Thanks to recent rain, the burn ban has been lifted."]) {
+    const answer = await read(name, [{ title: text, body: "", age: 1 }]);
+    if (answer !== "clear") kept.push(`${name} ${answer}: ${text}`);
+  }
+  expect(kept).toEqual([]);
+});
+test("a city's reader never takes the county's lift for its own", async () => {
+  const wrong = [];
+  for (const text of ["The county burn ban has been lifted.", "The county's burn ban has been lifted.", "The County Judge has lifted the burn ban for the county."]) {
+    for (const name of ["solon", "battlecreek", "eastlansing", "gatlinburg", "hotsprings", "nashville", "spencer"]) {
+      const post = ONE_TEXT.includes(name) ? { title: text, body: "" } : { title: READERS[name].lift.title, body: text };
+      if (await read(name, [{ ...post, age: 1 }]) === "clear") wrong.push(`${name}: ${text}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+test("a long notice is read quickly", () => {
+  const start = performance.now();
+  limitsLift("The burn ban has been lifted for all outdoor burning, including agricultural burning and campfires and brush and leaves and recreational fires (permits required).", NOW);
+  expect(performance.now() - start).toBeLessThan(200);
 });
 
 test("a full lift still ends the ban when its text adds ordinary advice", async () => {
@@ -225,6 +340,11 @@ test.each([
   ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 12/5/2026. *****BURN BAN***** A burn ban has been issued."]],
   ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. Campfires only, open burning is still prohibited."]],
   ["nashville", "unsure", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. The City of Nashville is under a burn ban."]],
+  ["nashville", "clear", ["The burn ban has been lifted. Thank you for your patience."]],
+  ["nashville", "clear", ["Due to recent rain, the Fire Chief has lifted the burn ban. Please burn responsibly."]],
+  ["nashville", "unsure", ["The burn ban has been lifted. Brush piles may not be burned until further notice."]],
+  ["nashville", "unsure", ["The Howard County burn ban has been lifted. Stay safe!"]],
+  ["nashville", "unsure", ["The burn ban has been lifted for Howard County. Please burn responsibly."]],
   ["nashville", "clear", ["UPDATE: BURN BAN LIFTED AS OF 11/10/2026. *****BURN BAN***** A burn ban has been issued until further notice."]],
   ["island", "fails", ["Burn Ban Lifted - Level 2 only, Level 1 remains"]],
   ["island", "fails", ["Burn Ban Lift - December 1, 2026"]],
@@ -352,4 +472,4 @@ test.each([
   "Olmsted County Sheriff Kevin Torgerson, in consultation with the Minnesota Department of Natural Resources (DNR) Forestry Division, has removed the burn ban in Olmsted County at 8:00 am on Thursday, September 7, 2023.",
   "Sheriff Torgerson extends his appreciation for complying with the burn ban and keeping Olmsted County safe.",
   "The red flag warning has expired and the Fire Chief has lifted the ban.", "The burn ban is no longer in effect.", "The burn ban is not in effect.",
-])("limitsLift accepts: %s", (text) => expect(limitsLift(text, NOW)).toBe(false));
+])("limitsLift accepts: %s", (text) => expect(limitsLift(text, NOW, "Olmsted County")).toBe(false));
