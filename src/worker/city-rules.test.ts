@@ -431,6 +431,8 @@ describe("an older city rule that ends with nobody reading the publisher again",
   };
   const wrong = (list, input) => list.filter(({ source, scopeNote, geoid }) => {
     const city = shards.get(geoid);
+    // A season that is closed today, by a calendar that still holds, has no rule to lose.
+    if (source.localRuleFips && !source.localRuleFips(now).some((fips) => city.counties.includes(fips))) return false;
     const snapshot = merged([input(source, rowFor(source, scopeNote, city, at(-2))), county(city, "none", now)], now);
     return answer(city, snapshot, now).status !== "unknown";
   }).map(({ source, geoid }) => `${source.id} ${shards.get(geoid).name}`);
@@ -473,7 +475,7 @@ describe("an older city rule that ends with nobody reading the publisher again",
     expect(beside(ended(today)).status).toBe("none");
     expect(beside({ source, rows: [], ...today }).status).toBe("none");
     // An all-clear that ran out is not a rule.
-    const yesterday = at(-1.9).toISOString();
+    const yesterday = at(-0.9).toISOString();
     const clear = ended({ checked: yesterday, lastGood: yesterday }, "none");
     clear.rows.forEach((row) => { row.validUntil = at(-0.5).toISOString(); });
     expect(beside(clear).status).toBe("none");
@@ -498,6 +500,41 @@ describe("an older city rule that ends with nobody reading the publisher again",
     const snapshot = merged([ended(), county(bluffs, "none", now)], now);
     expect(statusFor(snapshot, "19155", +now).status).toBe("none");
     expect(answer({ id: "1979050", name: "Treynor", counties: ["19155"], state: "IA" }, snapshot, now).status).toBe("none");
+  });
+
+  test("an ended area rule raises no doubt in another county", () => {
+    for (const { source: area, scopeNote: scope, geoid } of areas) {
+      const inside = shards.get(geoid);
+      const far = [...shards.values()].find(({ id, state, counties }) => state === inside.state && !counties.some((fips) => inside.counties.includes(fips)) &&
+        !areas.some((a) => a.source === area && a.geoid === id));
+      if (!far) continue;
+      const input = { source: area, rows: rowFor(area, scope, inside, at(-2)), checked: now.toISOString(), lastGood: at(-3).toISOString(),
+        failedSince: at(-3).toISOString(), error: "HTTP 503" };
+      const clear = county({ ...far, counties: [...new Set([...far.counties, ...inside.counties])] }, "none", now);
+      const shown = answer(far, merged([input, clear], now), now);
+      expect([area.id, far.name, shown.status, shown.reports[0].others.length]).toEqual([area.id, far.name, "none", 0]);
+    }
+  });
+
+  test("a report for later doesn't hide one that ended unread", () => {
+    const { source: area, scopeNote: scope, geoid } = areas.find(({ source: s }) => s.id === "wa-puget-urban-yard-waste");
+    const city = shards.get(geoid);
+    const later = rowFor(area, scope, city, at(3));
+    const input = { source: area, rows: [...rowFor(area, scope, city, at(-1.6)), ...later], checked: at(-1.6).toISOString(), lastGood: at(-1.6).toISOString() };
+    expect(answer(city, merged([input, county(city, "none", now)], now), now).status).toBe("unknown");
+  });
+
+  test("a season's own calendar settles whether its rule is over", () => {
+    const anderson = [...shards.values()].find(({ name, state }) => name === "Anderson" && state === "AK");
+    const brush = SOURCES.find(({ id }) => id === "ak-anderson-brush-season");
+    const on = (day, read, rows = []) => answer(anderson, merged([{ source: brush, rows, checked: read.toISOString(), lastGood: read.toISOString() },
+      county(anderson, "none", day)], day), day).status;
+    // Closed an hour ago, and read on time before that.
+    const closed = new Date("2027-09-16T09:00:00Z");
+    const [last] = rowFor(brush, "City of Anderson", anderson, closed);
+    expect(on(closed, new Date("2027-09-15T15:00:00Z"), [{ ...last, validUntil: "2027-09-16T08:00:00Z" }])).toBe("none");
+    // Opened after the checks stopped, inside the two days a good check counts for.
+    expect(on(new Date("2027-06-15T12:00:00Z"), new Date("2027-06-13T19:00:00Z"))).toBe("unknown");
   });
 
   test("sends no alert and moves no change date when a rule turns Unsure", () => {

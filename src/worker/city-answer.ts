@@ -15,6 +15,7 @@ type Mention = CityReport["others"][number];
 
 /** Sources that can say, from their own calendar, which counties their rule should be running in. */
 const CALENDARS = new Map(SOURCES.flatMap((source) => "localRuleFips" in source && source.localRuleFips ? [[source.id, source.localRuleFips]] : []));
+const DAY_MS = 86_400_000;
 const PART_SOURCES = new Set(SOURCES.filter((source) => source.scope === "part").map((source) => source.id));
 
 function reportsIn(row: StoredCountyStatus): Report[] {
@@ -72,9 +73,9 @@ const vouchedFor = ({ ok, checked, lastSuccessfulAt, staleMs = 0, ruleReview, ru
   (ok && now < checkDeadline(lastSuccessfulAt ?? checked, Math.max(staleMs, DEFAULT_STALE_MS))) ||
   Boolean(ruleReview && !ruleChanged && now < Date.parse(ruleReview.reviewBy));
 
-/** A review still covers this failing source, and its calendar says the rule is running, but it has left no report in any of these counties. */
-function missingReport({ id, ok }: SourceHealth, counties: string[], snapshot: SnapshotData, now: number): boolean {
-  if (ok || !CALENDARS.get(id)?.(new Date(now)).some((fips) => counties.includes(fips))) return false;
+/** The source's calendar says its rule is running, but it has left no report in any of these counties and wasn't read in the last day. */
+function missingReport({ id, ok, checked, lastSuccessfulAt }: SourceHealth, counties: string[], snapshot: SnapshotData, now: number): boolean {
+  if ((ok && now < checkDeadline(lastSuccessfulAt ?? checked, DAY_MS)) || !CALENDARS.get(id)?.(new Date(now)).some((fips) => counties.includes(fips))) return false;
   return !counties.some((fips) => snapshot.counties[fips] && reportsIn(snapshot.counties[fips]).some((report) => report.sourceId === id));
 }
 
@@ -105,7 +106,11 @@ function countyAnswer(city: City, fips: string, snapshot: SnapshotData, own: Rep
   const sources = snapshot.sources.filter((s) => !isLinkedElsewhere(s.id, city.id) &&
     (!PART_SOURCES.has(s.id) || own.some((report) => report.sourceId === s.id)));
   const scoped = { ...snapshot, sources };
-  const unread = (snapshot.endedRules ?? []).map((rule) => reach({ ...rule, state: row?.state ?? "", scope: "part" }, city));
+  const unread = (snapshot.endedRules ?? []).flatMap((rule) => {
+    const kind = reach({ ...rule, state: row?.state ?? "", scope: "part" }, city);
+    // A city's own rule can be stored in one of its counties. An area rule only matters where its report was.
+    return kind === "own" || city.counties.includes(rule.fips) ? [kind] : [];
+  });
   const lost = (source: SourceHealth) => !vouchedFor(source, now) || missingReport(source, city.counties, snapshot, now);
   const ownLost = hasStandingRule(city.id) || unread.includes("own") ||
     snapshot.sources.some((source) => isLinkedTo(source.id, city.id) && lost(source));

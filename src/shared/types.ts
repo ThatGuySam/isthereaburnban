@@ -150,7 +150,7 @@ export type VerifiedOrder = {
   status: "ban" | "restricted";
 };
 
-export type EndedRule = { sourceId: string; scopeNote: string; until: string };
+export type EndedRule = { sourceId: string; fips: string; scopeNote: string; until: string };
 
 export type SnapshotData = {
   generated: string; // ISO

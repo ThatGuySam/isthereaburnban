@@ -98,14 +98,18 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
         officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: 0 });
       continue;
     }
-    /** Scope text -> when its last report ended, for scopes with nothing newer. */
-    const overdue = new Map<string, string>();
+    /** Reviewed reports that ended before the publisher was read again. A season's own calendar can say the rule is over. */
+    const overdue = new Map<string, EndedRule>();
     for (const value of rows) {
       if (value.validUntil && Date.parse(value.validUntil) <= clock) {
         ended.add(value.fips);
         const scope = value.scopeNote ?? "";
         if (activeStatus(value.status) && isReviewed(source.id, scope) && endedUnread(value, successful, clock) &&
-          !(Date.parse(overdue.get(scope) ?? "") >= Date.parse(value.validUntil))) overdue.set(scope, value.validUntil);
+          (!source.localRuleFips || source.localRuleFips(now).includes(value.fips))) {
+          const key = `${value.fips}|${scope}`;
+          const until = overdue.get(key)?.until;
+          if (!until || Date.parse(until) < Date.parse(value.validUntil)) overdue.set(key, { sourceId: source.id, fips: value.fips, scopeNote: scope, until: value.validUntil });
+        }
         continue;
       }
       const row: CountyStatus = { ...value,
@@ -123,10 +127,10 @@ export function mergeSources(prev: SnapshotData | null, inputs: SourceInput[], n
       if (Array.isArray(group)) group.push(row);
       else groups.set(row.fips, group ? [group, row] : row);
     }
-    for (const [scopeNote, until] of overdue) {
-      if (!rows.some((row) => (row.scopeNote ?? "") === scopeNote && !(row.validUntil && Date.parse(row.validUntil) <= clock))) {
-        endedRules.push({ sourceId: source.id, scopeNote, until });
-      }
+    for (const rule of overdue.values()) {
+      const replaced = rows.some((row) => row.fips === rule.fips && (row.scopeNote ?? "") === rule.scopeNote &&
+        !(row.validFrom && Date.parse(row.validFrom) > clock) && !(row.validUntil && Date.parse(row.validUntil) <= clock));
+      if (!replaced) endedRules.push(rule);
     }
     sources.push({ id: source.id, state: source.state, mode: source.mode, scope: source.scope,
       officialUrl: source.officialUrl, ...health, counties: mapped.size, bans: bans.size });
