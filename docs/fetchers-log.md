@@ -2431,3 +2431,4 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 ## 2027-01-01 New Year changes on four publishers
 
 - **El Dorado County, CA (`ca-el-dorado-burn-day`).** The January 1 table put an emoji after the date, and the reader rejected the date. It now ignores emoji there. Any other extra text still fails.
+- **Hamilton County, TN (`tn-hamilton-apcb-daily`).** One bulletin covered January 1 to 3. The reader now accepts a range of up to five days and reports only the current day. The hours and the permit requirement must still be there.

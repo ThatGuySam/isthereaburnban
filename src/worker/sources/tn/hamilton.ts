@@ -1,5 +1,5 @@
 import type { CountyStatus } from "../../../shared/types";
-import { localClock, localDayWindow, parseLocalDateTime, parseUsDate, US_ZONES } from "../lib/dates";
+import { localClock, localDayWindow, parseLocalDateTime, parseUsDate, shiftDay, US_ZONES } from "../lib/dates";
 import { extractHtmlGrid } from "../lib/html";
 import { fetchSource } from "../lib/http";
 import type { ActiveSource } from "../types";
@@ -13,8 +13,10 @@ const META = {
 } satisfies Pick<ActiveSource, "id" | "state" | "scope" | "stack" | "sourceName" | "sourceUrl" | "officialUrl">;
 
 const WIDGET = ".dark-box > .widget-box-right";
-const DATE_AND_DETAIL = /^([A-Za-z]+ \d{1,2}, \d{4})(?:\s+(.+))?$/;
-const PERMITTED_DETAIL = /^(\d{1,2}:\d{2} [ap]\.m\.) (?:to|[-–]) (\d{1,2}:\d{2} [ap]\.m\.) (?:(Use caution due to windy conditions\.) )?A valid permit is required\.$/i;
+// Around weekends and holidays one bulletin can cover several days: "January 1, 2027-January 3, 2027".
+const DATE_AND_DETAIL = /^([A-Za-z]+ \d{1,2}, \d{4})(?:\s*[-–]\s*([A-Za-z]+ \d{1,2}, \d{4}))?(?:\s+(.+))?$/;
+const MAX_DAYS = 5;
+const PERMITTED_DETAIL = /^(?:(?:Burning|Bruning) is allowed from )?(\d{1,2}:\d{2} [ap]\.m\.) (?:to|[-–]) (\d{1,2}:\d{2} [ap]\.m\.) (?:(Use caution due to windy conditions\.) )?A valid permit is required\.$/i;
 
 export async function parseHamiltonBurnDecision(input: Response | string, now: Date): Promise<CountyStatus[]> {
   const rows = await extractHtmlGrid(input, {
@@ -25,15 +27,18 @@ export async function parseHamiltonBurnDecision(input: Response | string, now: D
   const [decision, ...duplicates] = rows.filter(([heading]) => heading?.text === "Burning Allowed?");
   const [, flag, detail] = decision?.map(({ text }) => text) ?? [];
   const match = DATE_AND_DETAIL.exec(detail ?? "");
-  const date = match && parseUsDate(match[1]);
-  if (duplicates.length || decision?.length !== 3 || (flag !== "Yes" && flag !== "No") || !date) {
+  const first = match && parseUsDate(match[1]);
+  const last = match?.[2] ? parseUsDate(match[2]) : first;
+  if (duplicates.length || decision?.length !== 3 || (flag !== "Yes" && flag !== "No") ||
+      !first || !last || last < first || last >= shiftDay(first, MAX_DAYS)) {
     throw new Error("Hamilton APCB: missing or changed daily burning widget");
   }
-  if (date !== localClock(now, ZONE).date) return [];
+  const { date } = localClock(now, ZONE);
+  if (date < first || date > last) return [];
 
   let note = "The Air Pollution Control Bureau posted a no-burn day for its open-burning permit program. Separate rules apply to recreational fires.";
   if (flag === "Yes") {
-    const hours = PERMITTED_DETAIL.exec(match[2] ?? "");
+    const hours = PERMITTED_DETAIL.exec(match[3] ?? "");
     const start = hours && parseLocalDateTime(`${date} ${hours[1]}`, ZONE);
     const end = hours && parseLocalDateTime(`${date} ${hours[2]}`, ZONE);
     if (!hours || !start || !end || end <= start) {

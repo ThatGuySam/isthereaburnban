@@ -112,6 +112,29 @@ test("Hamilton's dated air bureau bulletin applies to permitted open burning", a
   expect(tnHamiltonDailyBurning.mode).toBe("positive-only");
 });
 
+test("Hamilton's holiday bulletin covers each day in its range and no other", async () => {
+  const holiday = fixture("hamilton-burn-widget-2027-01-01.html");
+  const at = (time, html = holiday) => parseHamiltonBurnDecision(html, new Date(time));
+  for (const day of [1, 2, 3]) {
+    const [row, ...extra] = await at(`2027-01-0${day}T16:24:00Z`);
+    expect(extra).toEqual([]);
+    expect(row).toMatchObject({
+      fips: "47065", status: "restricted",
+      validFrom: `2027-01-0${day}T05:00:00.000Z`, validUntil: `2027-01-0${day + 1}T05:00:00.000Z`,
+    });
+    expect(row.note).toContain("9:00 a.m. to 4:00 p.m. Eastern");
+  }
+  expect(await at("2027-01-01T04:59:00Z")).toEqual([]);
+  expect(await at("2027-01-04T05:00:00Z")).toEqual([]);
+  const closed = holiday.replace('class="widget-text-b2">Yes', 'class="widget-text-b2">No');
+  expect((await at("2027-01-02T16:24:00Z", closed))[0].label).toBe("Hamilton County no-burn day");
+  // A range that runs backward or too long is probably a typo.
+  for (const range of ["January 1, 2027-December 31, 2026", "January 1, 2027-January 31, 2027"]) {
+    await expect(at("2027-01-01T16:24:00Z", holiday.replace("January 1, 2027-January 3, 2027", range))).rejects.toThrow("daily burning widget");
+  }
+  await expect(at("2027-01-01T16:24:00Z", holiday.replace("Bruning is allowed", "Bruning is not allowed"))).rejects.toThrow("permitted burn hours");
+});
+
 test("Hamilton preserves the wind warning and drops an opening when the bulletin becomes unreadable", async () => {
   const [row] = await parseHamiltonBurnDecision(hamilton, captured);
   expect(row.note).toContain("Use caution due to windy conditions.");
