@@ -1,28 +1,46 @@
 # Repair status
 
-- ak-haines-fire-service-permit: failed (blocked, 35d)
-- az-navajo-dispatch-notification: failed (transport, 20d)
+- ak-haines-fire-service-permit: blocked, not retried
+- ak-valdez-open-fires: blocked, not retried
+- az-maricopa-no-burn-day: needs-sam (parse)
+- az-navajo-dispatch-notification: failed (transport, 21d)
+- ca-portola-wood-curtailment: open (parse)
 - ca-tehama-burn-day: needs-sam (parse)
-- ca-usfs-klamath-alerts: failed (blocked, 8d)
-- ca-usfs-los-padres-alerts: failed (blocked, 8d)
-- ca-usfs-tahoe-alerts: failed (blocked, 8d)
-- fl-miami-dade-residential-burning: open (blocked)
-- id-usfs-nez-perce-clearwater-alerts: failed (blocked, 8d)
-- mi-big-island-lake-campfires: open (blocked)
-- mi-huron-manistee-campfires: failed (blocked, 9d)
+- ca-usfs-klamath-alerts: blocked, not retried
+- ca-usfs-los-padres-alerts: blocked, not retried
+- ca-usfs-tahoe-alerts: blocked, not retried
+- co-gunnison-current: blocked, not retried
+- co-routt-current: blocked, not retried
+- co-routt-open-fire: blocked, not retried
+- fl-miami-dade-residential-burning: blocked, not retried
+- ga-douglas-city-local-rule: blocked, not retried
+- ga-jesup-local-rule: blocked, not retried
+- ia-rule-coralville: blocked, not retried
+- id-usfs-nez-perce-clearwater-alerts: blocked, not retried
+- mi-big-island-lake-campfires: blocked, not retried
+- mi-huron-manistee-campfires: blocked, not retried
+- mi-midland-debris-burning: blocked, not retried
 - mi-midland-debris-burning: open (blocked)
-- nh-usfs-town-hall-road: failed (blocked, 9d)
-- nm-bernalillo-open-burning: failed (blocked, 26d)
-- nm-nmed-open-burning: failed (blocked, 26d)
-- nv-usfs-spring-mountains: failed (blocked, 9d)
-- or-odf-public-use: failed (transport, 9d)
+- mi-saginaw-recreational-fire: blocked, not retried
+- mn-sibley-local-rule: blocked, not retried
+- mt-deq-winter-open-burning: needs-sam (transport)
+- nh-usfs-town-hall-road: blocked, not retried
+- nm-bernalillo-open-burning: failed (blocked, 27d)
+- nm-nmed-open-burning: failed (blocked, 27d)
+- nv-usfs-spring-mountains: blocked, not retried
+- or-odf-public-use: failed (transport, 10d)
+- or-umatilla-burn-day: needs-sam (parse)
+- pattern: parse on closure-words+daily-status+html repeated 19x across 7 sources in 90d (0 repaired, 19 self-recovered)
 - pattern: parse on custom repeated 15x across 12 sources in 90d (0 repaired, 15 self-recovered)
-- pattern: parse on daily-status+html repeated 27x across 8 sources in 90d (0 repaired, 27 self-recovered)
-- pattern: parse on html repeated 33x across 10 sources in 90d (0 repaired, 33 self-recovered)
-- ut-salt-lake-city-open-burning: failed (blocked, 15d)
-- va-hampton-local-rule: failed (blocked, 23d)
-- va-james-city-local-rule: failed (blocked, 36d)
-- va-roanoke-city-local-rule: open (blocked)
-- wa-usfs-okanogan-wenatchee-alerts: failed (blocked, 8d)
-- wi-appleton-fireplace-permit: failed (transport, 20d)
-- wi-racine-city-burning-rule: failed (blocked, 23d)
+- pattern: parse on html repeated 34x across 10 sources in 90d (0 repaired, 34 self-recovered)
+- ut-fayette-residential-burning-season: blocked, not retried
+- ut-salt-lake-city-open-burning: blocked, not retried
+- ut-weber-fire-district-open-burn: failed (stale-http, 7d)
+- va-chesapeake-local-rule: blocked, not retried
+- va-hampton-local-rule: blocked, not retried
+- va-james-city-local-rule: blocked, not retried
+- va-roanoke-city-local-rule: blocked, not retried
+- va-waynesboro-local-rule: blocked, not retried
+- wa-usfs-okanogan-wenatchee-alerts: blocked, not retried
+- wi-appleton-fireplace-permit: failed (transport, 21d)
+- wi-racine-city-burning-rule: blocked, not retried
