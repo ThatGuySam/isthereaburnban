@@ -148,7 +148,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "WordPress / HTML", sourceName: "Benton Charter Township Fire Department",
     sourceUrl: "https://bentontownship.net/fire-and-ems/burning-permits/",
     label: "Annual permit and zoning limits for open burning",
-    note: "Benton Charter Township requires a permit for covered open fires and limits open burning to eligible residential and agricultural zoning districts.",
+    note: "Benton Charter Township requires an annual permit for all open burning, limited to Residential 1 or 2 and Agricultural A1 or A2 zoning. Confirm whether your zone allows yard waste. Burn from sunrise to sunset and attend at all times with water nearby. Limit piles to 4 by 4 by 4 feet, at least 5 feet from property lines and 25 feet from combustible structures. Burn only what grew on the property, with brush under 3 inches across. No stumps, logs, building materials or petroleum products.",
     review: { kind: "html", selector: "ol", startsWith: "Domestic fires may be permitted",
       digest: "08b7fa3fddb199f837a8fb06b5d167ceac20496f9409ba47b1cdc4e03d690e0a" },
   },
@@ -197,7 +197,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://chasselltownship.org/wp-content/uploads/2017/08/BurningOrdinance.pdf",
     officialUrl: "https://chasselltownship.org/ordinances/",
     label: "Yard-waste burning restricted by zoning district",
-    note: "Chassell Township prohibits burning yard waste in the districts listed in its burning ordinance. In listed rural areas it requires an approved container for eligible material. Clean, untreated, dry wood has separate rules.",
+    note: "No outdoor burning of yard waste, garbage, trash or plastic, even in a barrel or fire pit, in Chassell Township’s Urban Residential, Industrial, Office and Business districts or its US 41 Multi-Use areas north, and south to the Sturgeon River. In the Rural district, Portage Entry business district and US 41 from Snake River to South Klingville Road, burn only non-chlorinated paper and yard waste in a DNR-approved container. Clean, untreated, dry wood may be burned in fireplaces, fire pits and woodstoves.",
     review: { kind: "pdf", digest: "08a01f38afc84076d7fd47c8bcbeea11dcc5d53d5b3e9d87857679af68ec3f31" },
   },
   {
@@ -247,7 +247,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://deerfieldtwp.org/wp-content/uploads/2020/12/Open-Burning-Guidelines.pdf",
     officialUrl: "https://deerfieldtwp.org/directory/hartland-deerfield-fire-authority/",
     label: "Call required before covered open burning",
-    note: "The fire authority requires a same-day call to verify conditions before open burning. Its guidelines limit burning to daylight and set material, wind and clearance requirements.",
+    note: "Call 810-632-7676 before open burning and do not start if the message says it is not permitted. Burn in daylight only, never in windy conditions, at least 50 feet from structures, with a responsible adult attending. Limit piles to 3 feet high and 5 feet across. Burn only untreated wood, brush, leaves, paper or cardboard. No tires, plastics, treated or glued wood, or accelerants. The rules also cover Lake Shannon Association residents.",
     review: { kind: "pdf", digest: "49a982170e3cf8c5bca73747f952e998b8401a12f4cee0c59ccdc0d8a726b0cb" },
   },
   {
@@ -344,7 +344,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://ecode360.com/7614744",
     officialUrl: "https://ecode360.com/7614746",
     label: "Open ground burning restricted",
-    note: "Denton Township Code §118-2 restricts open burning on the ground. Qualifying campfires, fire pits and patio fireplaces follow separate conditions in §118-5.",
+    note: "Denton Township Code §118-2 prohibits outdoor burning of any material, including on the open ground, unless another part of that section or §118-5 allows it. Check both sections with the township before lighting any fire.",
     review: { kind: "html", selector: "[id=\"7614723\"] > .litem_content", digest: "161534d5722beb438bac8ebbcec61d1ab8e9cbbd5808c910605f1adcde6ebf9f" },
   },
   {

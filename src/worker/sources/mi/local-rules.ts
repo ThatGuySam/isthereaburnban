@@ -168,7 +168,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / HTML", sourceName: "Genesee Charter Township",
     sourceUrl: "https://geneseetwpmi.gov/burn-permits/",
     label: "Open-burning permit and material limits",
-    note: "Genesee Township publishes an annual permit for covered open fires under Ordinance 504. The township prohibits burning listed materials including yard waste, refuse and garbage.",
+    note: "Genesee Township’s annual permit allows one open fire a day. No burning of leaves, grass clippings, refuse, garbage or pallets, or in streets and ditches. Limb and brush fires: sunrise to sunset, up to 6 feet across and high, 50 feet from structures, attended by someone 18 or older. Recreational fire pits: clean wood only, up to 48 inches across, 25 feet from structures. Patio fireplaces: 15 feet from structures and property lines. Recreational fires may not start before sunrise and must be out by midnight. Do not start fires in high wind or dry conditions.",
     review: { kind: "html", selector: "#post-4381 .entry-content",
       digest: "abc75f084dae609935d8f67821e63ddc95c9d0acd33f6b7ed9c712ad2b573a47" },
   },
@@ -178,7 +178,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://watersmeetmi.gov/wp-content/uploads/2021/09/Outdoor-Fire-Regulation-Ordinance.pdf",
     officialUrl: "https://watersmeetmi.gov/",
     label: "Outdoor fire and wind restrictions",
-    note: "Watersmeet Ordinance 060120-1 limits outdoor fires, including when wind exceeds 5 mph or the fire authority declares hazardous conditions. The township sets notification requirements and separate recreational fire conditions.",
+    note: "Watersmeet prohibits outdoor burning when local wind is above 5 mph, when the DNR or fire chief finds conditions hazardous, or when smoke affects others. Notify the township before burning and check whether the DNR requires a permit. Supervise every fire. Recreational fires need someone 18 or older present, water at the site and at least 10 feet of clearance from buildings. No burn barrels. No burning garbage, trash or anything that gives off a foul odor.",
     zone: US_ZONES.Central,
     review: { kind: "pdf", digest: "11572bdfbb151af6b95e1bb2b5ea96fbd9331adf71347e7d7940dea4c70a64c9" },
   },
@@ -188,7 +188,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://www.garfieldmi.gov/download/70224/ordinance-81-fire-prevention-ordinance.pdf",
     officialUrl: "https://gtmetrofire.org/obtain-a-burn-permit/",
     label: "Yard debris burning prohibited",
-    note: "Garfield Charter Township Ordinance 81 prohibits burning yard debris and covered land-clearing material. The fire authority publishes separate requirements for bonfires and qualifying recreational fires.",
+    note: "Garfield Township Ordinance 81 prohibits burning yard waste, grass or leaves, burning for development clearing or land improvement, and trash in burn barrels. Permits for listed farm, forestry, land management or special-event burns are not issued for parcels under 5 acres. Recreational campfires need no permit but must be in a pit or ring up to 3 feet across, with flames no higher than 2 feet, at least 25 feet from structures, natural vegetation and lot lines. Burn only clean, dry sticks and split wood.",
     review: { kind: "pdf", digest: "53d01b59efffc290efc2e601510e46a2bcc0aa14e4933541d1625a5cf4036894" },
   },
   {
@@ -214,7 +214,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://inghamtownship.com/wp-content/uploads/2021/10/Burning-Ordinance.pdf",
     officialUrl: "https://inghamtownship.com/fire-department/",
     label: "Permit required for covered outdoor burning",
-    note: "Ingham Township requires a permit for burning trees, limbs, brush or leaves outside a fireproof container. The township has separate conditions for approved containers, recreational fires and permit activation.",
+    note: "Ingham Township requires a permit to burn trees, limbs, brush or leaves outside a fireproof container. Burn from sunrise to sunset, 10 feet from property lines and 25 feet from combustibles, with water and someone 18 or older on site. Paper, cardboard and small brush need a fireproof container with a spark arrestor. Recreational fires need a permit and inspection, may not exceed 36 inches across and are barred from 2 to 7 a.m. No burning in winds of 10 mph or more, or when the fire chief finds it too dry.",
     review: { kind: "pdf", digest: "f8372983d1f6e57b7c774e778961d52d7939e52613ef410286af6768c710858b" },
   },
   {
@@ -250,7 +250,7 @@ const rules: readonly MichiganLocalRule[] = [
     sourceUrl: "https://springarbor.org/wp-content/uploads/2014/11/BURNING_ORDINANCE.pdf",
     officialUrl: "https://springarbor.org/resources/burning-safety-regulations/",
     label: "Open-burning permit required",
-    note: "Spring Arbor Township Ordinance 59 requires a permit for covered ground burns and recreational bonfires. Compliant fire pits, campfires and patio fireplaces follow separate conditions.",
+    note: "Spring Arbor Township prohibits outdoor burning except as Ordinance 59 allows. Ground burns and recreational bonfires need a permit. Basic ground burns may use only seasoned dry wood and leaves, after sunrise and out by 9 p.m., 15 feet from roads and structures and 5 feet from property lines. Fire pits, campfires and patio fireplaces need no permit if 18 to 48 inches across, in a ringed pit at least 8 inches deep, cleared 36 inches around, fueled only with seasoned firewood and always supervised. Permanent ones need fire department approval before construction. The fire chief can prohibit any fire.",
     review: { kind: "pdf", digest: "963ebb9bde1340c847c9f3d0f63a0f57ef9c58e1076d184594a5dcc2553d3a14" },
   },
   {
@@ -436,7 +436,7 @@ const rules: readonly MichiganLocalRule[] = [
     stack: "WordPress / enacted ordinance PDF", sourceName: "Grand Haven Charter Township",
     sourceUrl: "https://ghtmi.gov/wp-content/uploads/2024/12/35.0300-Ordinance-200-Open-Burning-Ordinance.pdf",
     label: "Leaves prohibited and permits limited",
-    note: "Grand Haven Charter Township Ordinance 200 prohibits burning leaves year-round and regulates fire permits and burning hours. An ozone action day adds a separate restriction.",
+    note: "Grand Haven Charter Township prohibits burning leaves year-round. Residential permits cover only trees, brush or limbs, last up to three days and limit burning to 7 a.m.–7 p.m. None are issued in October or November. The urban area allows one burn per lot each year, in January, February, March or September. The rural area allows two permits per lot each year. No burning on Ozone Action days or when the state declares Extreme Fire Danger. Recreational fires up to 3 by 3 feet in a pit or ring need no permit.",
     review: { kind: "pdf", digest: "cd72d8420e631ce7975202c1b14f273e397e52e1c7aa04fc1917217e496d53b9" },
   },
   {
