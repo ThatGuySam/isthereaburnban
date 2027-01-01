@@ -46,7 +46,7 @@ const rules: LocalRule[] = [
     sourceName: "Sullivan Forest Fire Wardens", stack: "GovOffice / reviewed PDF",
     url: "https://townofsullivannh.com/vertical/sites/%7B55112C42-38E1-4306-9104-21AA508BD373%7D/uploads/ANSWERS_-_Fire_Department.pdf",
     label: "Sullivan snow and fire-danger permit limits",
-    note: "Every open fire except a gas or charcoal grill needs a permit, even in rain, unless snow 4 inches deep covers the ground for 100 feet in all directions. Call a warden first. Fires over 2 feet across are limited to 5 p.m.–9 a.m. Permits for contained fires up to 4 feet across cover Class 1 and 2 fire danger days, or Class 3 with some resident seasonal permits. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance. Stay until completely out.",
+    note: "Every open fire except a gas or charcoal grill needs a permit, even in rain, unless snow 4 inches deep covers the ground for 100 feet in all directions. Call a warden first. Fires over 2 feet across are limited to 5 p.m.–9 a.m. Permits for contained fires up to 4 feet across cover Class 1 and 2 fire danger days, or Class 3 with some resident seasonal permits. Permits for larger brush piles are issued only on the burn day or just before. Burn only untreated wood and vegetation under 5 inches in diameter. Have suppression equipment on site before permit issuance. Stay until completely out.",
     review: {
       kind: "pdf", digest: "ef7d9beb3ef0e14088e0443bc374219bd4e38924aa786e86b66ec52d6fa89db3",
     },

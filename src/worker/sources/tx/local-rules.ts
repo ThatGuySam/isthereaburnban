@@ -19,7 +19,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.copperascovetx.gov/DocumentCenter/View/5277/2026-08-Amend-Chapter-4-Buildings-Construction-Related-Activites-Article-1-in-General-Section-4-1-Standard-Codes-PDF",
     review: { kind: "pdf", digest: "7415fa64867676c8b2c2a285811a1b4ab0c0f39236e6acfe3766d5c221abfdc9" },
     label: "Copperas Cove prohibits open burning unless the Fire Department approves it, at least 300 feet from any structure or property line",
-    note: "No recreational fires during a county-wide burn ban or when the fire code official finds conditions objectionable or unsafe. The permit exception at one- and two-family homes covers only approved, screened containers and fires no larger than 3 feet across and 2 feet high. Keep them 15 feet from structures and anything that can burn, never on porches, decks or balconies or under overhangs. Attend until out, with an extinguisher or water ready. Fire Department: 254-547-2514. The city collects bagged yard waste twice a month.",
+    note: "No recreational fires during a county-wide burn ban or when the fire code official finds conditions objectionable or unsafe. Open-burning permits are for land or wildlife management and for disease or pest control. Bonfires need the same permit. At one- and two-family homes, recreational fires need no permit only in approved, screened containers, at most 3 feet across and 2 feet high. Keep them 15 feet from structures and anything that can burn, never on porches, decks or balconies or under overhangs. Attend until out, with an extinguisher or water ready. Fire Department: 254-547-2514.",
   },
   {
     // The reviewed text includes the city's dated ban notice, so a new ban notice makes the page Unsure until someone reads it.

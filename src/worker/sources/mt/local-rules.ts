@@ -158,7 +158,7 @@ const rules: readonly ReviewedRule[] = [
     officialUrl: "https://mcconecountymt.gov/departments/sheriff-coroner",
     scopeNote: "Burns covered by McCone County permits",
     label: "Notify McCone County Dispatch before and after permitted burns",
-    note: "Call McCone County Dispatch at 485-3405 immediately before a permitted burn and when it is out. Near Wolf Point or Fort Peck also call the local dispatch center first. Burn on calm days only. No burning on Red Flag days. After dusk, express permission from the fire chief is required. Do not burn tires, waste oil, roofing or anything with dense or toxic smoke. Confirm all terms with the chief before lighting.",
+    note: "Call McCone County Dispatch at 485-3405 immediately before a permitted burn and when it is out. That call is notice, not permission to burn. Near Wolf Point or Fort Peck also call the local dispatch center first. Burn on calm days only. No burning on Red Flag days. After dusk, express permission from the fire chief is required. Do not burn tires, waste oil, roofing or anything with dense or toxic smoke. Confirm all terms with the chief before lighting.",
     review: { kind: "pdf", digest: "7ad5da308c5628aae85c842d6ad9146c0efb4d3c55784677ec38c61057441451" },
   },
   {

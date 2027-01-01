@@ -21,7 +21,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://www.maricopa.gov/1830/Burning-Activities",
     scopeNote: "Maricopa County Air Quality Department jurisdiction",
     label: "Open burn permit required for listed activities",
-    note: "Always prohibited: burning garbage or lawn debris, clearing non-agricultural land, and any fire during a restricted-burn period. Agricultural clearing, ditchbank burning, tumbleweed disposal and other listed fires need a permit. Recreational fires need no permit from September 1 through April 30, but are not allowed on a declared No Burn Day. Rule 314 describes other exceptions.",
+    note: "Always prohibited: burning garbage or lawn debris, clearing non-agricultural land, and any fire during a restricted-burn period. Agricultural clearing, ditchbank burning, tumbleweed disposal and other listed fires need a permit. Recreational fires need no permit from September 1 through April 30, but are not allowed on a declared No Burn Day. For other months and exceptions, check Rule 314.",
     review: {
       kind: "html", selector: "#divEditor920b1e3f-edfa-4f26-a0c3-2e965c3fd175 .fr-view",
       startsWith: "Burn activities that require a permit:", digest: "7931398d113f0fc18a9d960b6a6dd385653afe6cedd036a5544ab44154c78a10",
@@ -81,7 +81,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://flagstaff.az.gov/2981/Fire-Restriction-Stages",
     scopeNote: "City of Flagstaff",
     label: "Written permit required for covered outdoor fires",
-    note: "No outdoor fire of any kind without a written Fire Department permit, at every fire restriction stage. The exception is a barbecue, grill, outdoor fireplace or similar appliance at an inhabited premises or designated campsite, at least 15 feet from anything that can burn. Fire restrictions and Red Flag Warnings can ban those too, so check the city's current stage first.",
+    note: "No outdoor fire of any kind without a written Fire Department permit. The city issues open burning permits only at Stage 0, not at Stages 1 to 3. The exception is a barbecue, grill, outdoor fireplace or similar appliance at an inhabited premises or designated campsite, at least 15 feet from anything that can burn. Fire restrictions and Red Flag Warnings can ban those too, so check the city's current stage first.",
     review: {
       kind: "html", selector: "#divEditor885613f5-9552-4478-9ac3-6a0e89aa039a .fr-view li",
       startsWith: "The Wildland Urban Interface (WUI) Code is always applicable", digest: "37a62c629f37ceb8c205e49a97cc13f53b3b260adaa1d6fa3625e2129d739a83",
@@ -129,7 +129,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://psfdaz.com/burn-permits",
     scopeNote: "Pine-Strawberry Fire District in Gila County",
     label: "District permit required to burn yard debris",
-    note: "Call the fire station before lighting any outdoor fire. Burning yard debris, pine needles or brush needs an inspection and a permit, issued only when no fire restrictions apply, and only within the allotted hours. No trash. Warming and cooking fires need no permit but may burn only wood, and the district asks you to call first to confirm a fire is allowed.",
+    note: "Call the fire station before lighting any outdoor fire. Burning yard debris, pine needles or brush needs an inspection and a permit, issued only when no fire restrictions apply, and only within the allotted hours. No trash. Warming and cooking fires need no permit but may burn only wood, and you must still call first to confirm a fire is allowed.",
     review: {
       kind: "html", selector: "section .x-rt > p",
       startsWith: "When not under fire restrictions, we will inspect", digest: "63eceb0b1d26df4d3b673fd73604b144d8af02622fd1ee9193f9316b5b92c8be",
@@ -195,7 +195,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://lapazfiremedical.com/fire-safety-1",
     scopeNote: "La Paz Unified Fire-Medical District",
     label: "Permit burning limited to approved dates and conditions",
-    note: "Burn only on the dates and hours the district permit approves. No burning in high winds, Red Flag Warnings or air-quality restrictions. A responsible adult must stay until the fire is completely out, with water and tools on site and at least a 10-foot cleared firebreak. Burn barrels are not allowed. Check for a burn ban before lighting.",
+    note: "Burn only on the dates and hours the district permit approves. No burning in high winds, Red Flag Warnings or air-quality restrictions. A responsible adult must stay until the fire is completely out, with water and tools on site and at least a 10-foot cleared firebreak. No burn barrels, plastics, tires, treated lumber or household garbage. Check for a burn ban before lighting.",
     review: { kind: "pdf", digest: "33ace62302c52c0c30e540829fd78dae90292cb1629eb79d922e519d4fac659f" },
   },
   {
