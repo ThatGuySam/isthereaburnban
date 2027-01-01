@@ -24,7 +24,7 @@ const ordinances: EcodeRule[] = [
     digest: "b8b584cfb358ac79c8163eed278001ad3a720a2048fc080330bf0178b54e28b8",
     rule: {
       scopeNote: "Town of Ridgefield", label: "Ridgefield brush permit and day-of confirmation",
-      note: "Open burning needs a permit, for brush only and signed by the landowner. It covers one burn within seven days of issue. Call the fire department between 10 and 11 a.m. on the day of the burn to confirm conditions: partly sunny to sunny, with wind between 5 and 15 mph. Burn only between 10 a.m. and 5 p.m., finished by 5 p.m. No burning during high or extreme fire danger, threatening weather or an air pollution episode, or within 100 feet of woodland or adjoining grassland. Clear and wet the area, and keep a hose or extinguisher there.",
+      note: "Open burning needs a permit, for brush only and signed by the landowner. It covers one burn within seven days of issue. Call the fire department between 10 and 11 a.m. on the day of the burn to confirm conditions: partly sunny to sunny, with wind between 5 and 15 mph. Burn only between 10 a.m. and 5 p.m., finished by 5 p.m. No burning during high or extreme fire danger, threatening weather or an air pollution episode, or within 100 feet of woodland or adjoining grassland. Contained campfires and barbecues are exempt. Clear and wet the area, and keep a hose or extinguisher there.",
     },
   },
   {
