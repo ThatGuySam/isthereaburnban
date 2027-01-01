@@ -74,7 +74,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://www.timberlinefire.com/files/d0eeab8e8/OpenBurnRegulations.pdf",
     officialUrl: "https://www.timberlinefire.com/gilpin-county",
     label: "Non-exempt burning requires a permit",
-    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Slash piles need at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Keep piles within 8 feet across and 6 feet high, 50 feet from structures. Start after sunrise and be fully out before sunset. Notify dispatch at 303-582-5511 at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. No burning on holidays or holiday weekends unless authorized. Timberline and Coal Creek Canyon fire districts also require notice.",
+    note: "Non-exempt private-land burns require both a Gilpin County permit and a state permit. Slash piles need at least 4 inches of snow, wind no higher than 10 mph at ignition and constant attendance. Keep piles within 8 feet across and 6 feet high, 50 feet from structures. Start after sunrise and be fully out before sunset. Notify dispatch at 303-582-5511 at the start and end each day. Put piles out if snow melts rapidly or gusts exceed 10 mph for 30 minutes. No burning on holidays or holiday weekends unless authorized. Campfires are banned during fire bans or restrictions. Timberline and Coal Creek Canyon fire districts also require notice.",
     review: { kind: "pdf", digest: "04fb81a58756bf70df55d12dd62158501810ec4264c7810aa8f1621d1d463902" },
   },
   {
@@ -120,7 +120,7 @@ const rules: readonly Rule[] = [
     officialUrl: "https://apps.mesacounty.us/BurnPermits/",
     scope: "county",
     label: "Residential open burning requires a seasonal permit",
-    note: "Get a residential permit. Seasons run March 1–May 31 and September 1–October 30. Air pollution emergencies and weather or fire safety alerts invalidate permits. Parcels under one acre may burn only to maintain irrigation ditches and laterals, with a separate permit. Start at least one hour after sunrise and be out at least one hour before sunset. Stay 50 feet from structures and gathering places on other people’s property. Burn at most 250 cubic feet of piles a day and attend until out. No stumps, leaf or grass clipping piles, or vegetation over one inch thick.",
+    note: "Get a residential permit. Seasons run March 1–May 31 and September 1–October 30. Air pollution emergencies and weather or fire safety alerts invalidate permits. Parcels under one acre may burn only to maintain irrigation ditches and laterals, with a separate permit. Start at least one hour after sunrise and be out at least one hour before sunset. Stay 50 feet from structures and gathering places on other people’s property. Burn at most 250 cubic feet of piles a day and attend until out. No trash, treated wood, stumps, leaf or grass clipping piles, or vegetation over one inch thick.",
     review: { kind: "pdf", digest: "3e12b0c4820284fd646cfcdc9790a70f3fefd74f9aabe010aebf138ea7cef3e5" },
   },
   {
@@ -156,7 +156,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://media.rainpos.com/162/Ordinance_2025_2_Open_fires_Clean_TG_1.pdf",
     officialUrl: "https://www.townofsaguache.org/documents",
     label: "Approval required for covered open fires",
-    note: "No open fires of any kind on no-burn days. Immediately before any open fire, check with town code enforcement, the sheriff and the Saguache fire district. Only a campfire in a ring or grate, up to 3 feet across with fuel up to 2 feet high, skips advance approval. Other small or large fires need inspection and written approval from all three and can’t start before sunrise. Fires 10 feet or wider, or with fuel over 3 feet high, must stay 50 feet from structures. Fire pits: wood only, 15 feet from structures and combustibles. Attend every fire. No trash, treated wood or burn barrels.",
+    note: "No open fires of any kind on no-burn days. Immediately before any open fire, check with town code enforcement, the sheriff and the Saguache fire district. A campfire in a ring or grate, up to 3 feet across with fuel up to 2 feet high, skips advance approval. Other small or large fires need inspection and written approval from all three and can’t start before sunrise. Fires 10 feet or wider, or with fuel over 3 feet high, must stay 50 feet from structures. Fire pits: wood only, 15 feet from structures and combustibles. Attend every fire. No trash, treated wood or burn barrels.",
     review: { kind: "pdf", digest: "14081c1bf41d1fa8a3f40e88096164138d5bd56a6d4c7dd8c2782da271fedad8" },
   },
   {
@@ -184,7 +184,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://mcclibraryfunctions-stage.azurewebsites.us/api/ordinanceDownload/11932/1193914/pdf",
     officialUrl: "https://www.alamosa.gov/3-11-26-spring-fire-safety-guidelines-responsible-burning-practices",
     label: "City limits open burning",
-    note: "Alamosa prohibits open burning, including leaves, yard waste and trash, without written permission from the fire chief or designee. Exceptions cover cooking, ceremonial or religious fires, and clean, untreated wood in an attended fire pit or fireplace 10 feet from combustibles on a lot with no more than two homes. Excepted fires can be at most 1 foot high and 2 by 8 feet. A fire chief burn ban overrides every exception. No trash in burn barrels or incinerators.",
+    note: "Alamosa prohibits open burning, including leaves and yard waste, without written permission from the fire chief or designee. Exceptions cover cooking, ceremonial or religious fires, and clean, untreated wood in an attended fire pit or fireplace 10 feet from combustibles on a lot with no more than two homes. Excepted fires can be at most 1 foot high and 2 by 8 feet. A fire chief burn ban overrides every exception. Burning trash, plastic or treated wood is always prohibited.",
     review: { kind: "pdf", digest: "239924b9caca7548637d128627407aaac6e740a921f08b7173804c6c10c7768e" },
   },
   {
@@ -264,7 +264,7 @@ const rules: readonly Rule[] = [
     stack: "Streamline / HTML", scopeNote: "Summit Fire & EMS and Red, White & Blue fire districts in Summit County",
     sourceUrl: "https://summitfire.specialdistrict.org/sf-ems-permit-checklists",
     label: "Ember-producing recreational fires require a permit",
-    note: "Get a permit before any recreational or backyard campfire that produces embers, in Summit County and each of its towns. Gas-fueled fire pits with an on/off switch do not need one. Ask Summit Fire & EMS which district issues the permit at your address.",
+    note: "Get a permit before any recreational or backyard campfire that produces embers, in Summit County and each of its towns. Gas-fueled fire pits with an on/off switch do not need one. Ask your local fire district how to get one.",
     review: { kind: "html", selector: "p", startsWith: "A permit is required in Summit County and each of the towns",
       digest: "802816c91f6c18b4ce4fc9b993739bcc4c6801ee29fc8f9568a224f67fcb8dd8" },
   },
@@ -283,7 +283,7 @@ const rules: readonly Rule[] = [
     sourceUrl: "https://oem.yumacounty.net/controlled-burn/",
     scope: "county",
     label: "Report controlled burning to the local sheriff",
-    note: "Residents of Yuma and Washington counties can report a controlled burn by calling their local sheriff’s office. Call before you light it, and ask about current restrictions.",
+    note: "Residents of Yuma and Washington counties can report a controlled burn by calling their local sheriff’s office. The notice doesn’t say when, so we suggest calling before you light it and asking about current restrictions.",
     review: { kind: "html", selector: "p", startsWith: "As a resident of Yuma or Washington County",
       digest: "739c9496c84634ebc5dc46692ef5983c3676910386c3e10270a07f5547cd21ee" },
   },

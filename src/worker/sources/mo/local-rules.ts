@@ -70,7 +70,7 @@ const rules: readonly LocalRule[] = [
       digest: "36597f909e0e0c618ec0474896b64fc6176ef7ae0c3b030959533c8d9009bab1" },
     label: "Yard and garden waste burn permit required",
     scopeNote: "City of Lexington",
-    note: "Get a Fire Department permit before burning yard or garden waste, in any month. The department can ban all burning in severe drought. Keep flames at most 5 feet high, have a hose and rake and put the fire out by 6 p.m. Campfires or bonfires after 6 p.m. need a site inspection before the permit is issued. Never burn on a public street or sidewalk. Other materials need prior approval.",
+    note: "Get a Fire Department permit before burning yard or garden waste, in any month. The department can ban all burning in severe drought. Keep flames at most 5 feet high, have a hose and rake and put the fire out by 6 p.m. Campfires or bonfires after 6 p.m. need a site inspection before the permit is issued. Never burn on a public street or sidewalk. No trash or other solid waste without an approved incinerator or an air-agency variance. Other materials need prior Fire Department approval.",
   },
   {
     id: "aurora", fips: ["29109"], stack: "eCode360",
@@ -170,7 +170,7 @@ const rules: readonly LocalRule[] = [
       digest: "2cb2611a832b284576113218a601a31cefd07ff2a56edd6d297edcd3a14dff5a" },
     label: "Yard-waste burn permit required",
     scopeNote: "City of Rogersville",
-    note: "Get a City Clerk permit for your own on-site leaves, brush and broken tree limbs. The permit requires fire control authority permission and favorable weather. Supervise the fire throughout. Never burn paper, trash, garbage or debris, even in a container. Scrap building material requires a separate Missouri DNR permit filed with the Clerk before burning. Recreational fires have separate terms.",
+    note: "Get a City Clerk permit for your own on-site leaves, brush and broken tree limbs. The permit requires fire control authority permission and favorable weather. Supervise the fire throughout. Never burn paper, trash, garbage or debris, even in a container. Scrap building material requires a separate Missouri DNR permit filed with the Clerk before burning. Recreational fires don’t need prior notice to the fire authority.",
   },
   {
     id: "scott-city", fips: ["29031", "29201"], stack: "eCode360",
@@ -180,7 +180,7 @@ const rules: readonly LocalRule[] = [
       digest: "1a41f4e136aa6425b4ca186a303351427c89a1e433fa4342cc07094654b0eba3" },
     label: "Open-burning permits and leaf-burning hours",
     scopeNote: "Scott City",
-    note: "Burning refuse, trade waste, construction waste or demolition waste is prohibited. Certain vegetation and trade waste may burn only with written Fire Chief approval and proof that it is the only safe or feasible disposal method. Burn only from 8 a.m. to 8 p.m. unless the chief sets other hours. Leaf hours are 9 a.m. to 6:30 p.m., or 9 a.m. to 5 p.m. from November 1 to April 1. Stay 50 feet from ignitable material. The chief must prohibit hazardous burning and may stop all burning when a state agency issues a no-burn order.",
+    note: "Burning refuse, trade waste, construction waste or demolition waste is generally prohibited. Certain vegetation and trade waste may burn only with written Fire Chief approval and proof that it is the only safe or feasible disposal method. Burn only from 8 a.m. to 8 p.m. unless the chief sets other hours. Leaf hours are 9 a.m. to 6:30 p.m., or 9 a.m. to 5 p.m. from November 1 to April 1. Stay 50 feet from ignitable material. The chief must prohibit hazardous burning and may stop all burning when a state agency issues a no-burn order.",
   },
   {
     id: "raymore", fips: ["29037"], stack: "eCode360",
@@ -320,7 +320,7 @@ const rules: readonly LocalRule[] = [
       digest: "cf353cd104c57f08e063ea384d00afefa54ab9595443f778a0b92c25f1afa299" },
     label: "Leaf-burning hours and open-burning permits",
     scopeNote: "City of Cape Girardeau",
-    note: "Check the city’s daily decision. No open burning on no-burn days except cooking fires and fires specifically permitted by the Fire Chief or designee. Leaf and yard-waste hours are 9 a.m.–5 p.m. unless they authorize other hours. Never burn on a paved street. Brush piles over 5 × 5 × 5 feet need a city permit, valid only for the day specified, and cannot exceed 10 × 10 × 5 feet. Bonfires are limited to 5 × 5 × 5 feet and 3 hours. Land clearing needs a Missouri DNR permit, kept on site, before city approval.",
+    note: "Check the city’s daily decision. No open burning on no-burn days except cooking fires and fires specifically permitted by the Fire Chief or designee. Burn leaves, yard waste and most other piles only 9 a.m.–5 p.m. unless they authorize other hours. Never burn on a paved street. Brush piles over 5 × 5 × 5 feet need a city permit, valid only for the day specified, and cannot exceed 10 × 10 × 5 feet. Bonfires are limited to 5 × 5 × 5 feet and 3 hours. Land clearing needs a Missouri DNR permit, kept on site, before city approval.",
   },
   {
     id: "tipton", fips: ["29135"], stack: "eCode360",
@@ -440,7 +440,7 @@ const rules: readonly LocalRule[] = [
       digest: "f95b982add235f2cd0de2f27645545a1214fbe4bb0c2258e4f9d306fadc6b854" },
     label: "Yard-waste and commercial burning limits",
     scopeNote: "City of Bolivar",
-    note: "No open burning on city no-burn days, such as when wind is over 10 mph, without specific Fire Chief permission. Burn yard waste only sunrise to sunset unless authorized, in piles up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires need a written permit. Campfires and bonfires, except in small fire pits, must be 50 feet from structures and reported to Polk County Dispatch first. Never burn on paved streets or sidewalks or under utility cables. An adult must attend until out with a rake and hose nearby. No household refuse. Business waste needs a city permit, for untreated wood only.",
+    note: "No open burning on city no-burn days, such as when wind is over 10 mph, without specific Fire Chief permission. Burn yard waste only sunrise to sunset unless authorized, in piles up to 10 × 10 × 5 feet, or 2 feet tall in rows or ditches. Larger fires need a written permit. Campfires and bonfires, except in small fire pits, must be 50 feet from structures and reported to Polk County Dispatch first. Never burn on paved streets or sidewalks or under utility cables. An adult must attend with a rake and hose until out. No household refuse or building materials. Land clearing and untreated business wood need a city permit. No other business waste.",
   },
   {
     id: "new-london", fips: ["29173"], stack: "eCode360",
@@ -529,7 +529,7 @@ const rules: readonly LocalRule[] = [
     review: { kind: "pdf", digest: "3c7bac5c051e057cb6b0dedf1c68121b8f4a1112c97fd4c63c3ed81562e7d2f7" },
     label: "Open burning requires Fire Department permission",
     scopeNote: "City of Nevada",
-    note: "Call the Nevada Fire Department hotline at 417-448-5105 for permission before any fire. Yard debris also needs a city-designated spring or fall period or a specific permit. Burn only from 7 a.m. to midnight, with wind at most 15 mph and blowing away from nearby homes. Keep fires in a cleared area at least 25 feet from structures, no larger than 6 × 6 × 4 feet and off streets and sidewalks. Attend until fully out with a connected hose or extinguisher. Neighbor complaints revoke permission. No garbage, plastics or construction materials.",
+    note: "Call the Nevada Fire Department hotline at 417-448-5105 for permission before any fire. Yard debris also needs a city-designated spring or fall period or a specific permit. Burn only from 7 a.m. to midnight, with wind at most 15 mph and blowing away from nearby homes. Keep fires in a cleared area at least 25 feet from structures, no larger than 6 × 6 × 4 feet and off streets and sidewalks. Attend until fully out with a connected hose or extinguisher. Neighbor complaints revoke permission. No flammable liquids, garbage, plastics or construction materials.",
   },
   {
     id: "marshfield", fips: ["29225"], stack: "eCode360",
