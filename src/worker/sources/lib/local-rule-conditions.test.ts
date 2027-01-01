@@ -47,6 +47,35 @@ const conditions = {
   "wi-germantown-burn-barrel-permit": ["DNR burning permit", "completely snow-covered", "annual fire-warden permit", "250 feet", "cannot serve a business", "Never burn garbage, plastic or treated wood", "must be confined"],
   "wi-pacific-burn-notice": ["annual DNR burning permit", "only 6 p.m.–midnight", "608-742-2172", "608-742-4166", "1-888-947-2876", "not allowed during emergency burn restrictions"],
   "wi-princeton-burning-rule": ["only 5–9 p.m.", "wind under 10 mph", "water available", "4 feet across", "25 feet from structures", "age 16 or older", "32 inches across", "15 feet from structures and lot lines", "out by midnight", "Bonfires need the Fire Chief’s prior written approval"],
+  "va-chesterfield-local-rule": ["at least 50 feet", "300 feet", "500 feet", "8 by 6 by 4 feet", "5 by 5 by 5 feet", "property-maintenance piles 500 feet"],
+  "va-james-city-local-rule": ["5 by 5 by 5 feet", "prohibits most yard-waste burning", "zoned A-1", "platted subdivisions"],
+  "va-king-george-local-rule": ["demolition debris", "540-775-2049", "at least 50 feet", "between 4 p.m. and midnight", "1,000 feet of a school", "burn ban", "attend every fire"],
+  "va-new-kent-local-rule": ["can’t spread", "between 4 p.m. and midnight", "at least 50 feet", "at least 14 days"],
+  "va-shenandoah-local-rule": ["land-clearing debris also needs a permit", "Red Flag Warning", "before 4 p.m.", "50 feet"],
+  "va-york-local-rule": ["all open burning except leaves", "on their own property"],
+  "va-charlottesville-local-rule": ["at least 15 feet", "at least 10 feet", "chimney or screen"],
+  "va-chesapeake-local-rule": ["roadside ditches", "All land-clearing and commercial burning needs", "50 feet from structures", "within 100 feet", "high wind, low humidity", "4 p.m.–midnight", "24 hours", "Burn barrels need a covering screen and 15 feet"],
+  "va-danville-local-rule": ["fire official must approve", "500 feet", "40 by 40 feet", "15 days", "60% or less", "Notify people nearby"],
+  "va-lynchburg-local-rule": ["before burning", "300 feet", "10 feet", "at least 16", "water hose"],
+  "va-martinsville-local-rule": ["February 15–April 30", "at least 50 feet", "at least 300 feet", "Attend the fire", "approval first"],
+  "va-newport-news-local-rule": ["4 feet across", "prohibited without a permit", "yard debris", "25 feet", "untreated wood"],
+  "va-colonial-heights-local-rule": ["open burning is not permitted within the city limits", "completely"],
+  "va-harrisonburg-local-rule": ["3 feet across", "2 feet high", "25 feet", "15 feet", "between 4 p.m. and midnight"],
+  "va-richmond-local-rule": ["including recreational fires", "written permission", "at least 15 feet", "constantly supervised", "Burn barrels"],
+  "va-arlington-local-rule": ["only to the landowner", "bonfires 50 feet", "fires 25 feet", "seasoned dry firewood"],
+  "va-isle-of-wight-local-rule": ["no open burning before 4 p.m.", "750 feet", "14 days", "May 1 until October 1", "between 4 p.m. and midnight", "bonfires"],
+  "va-buenavista-local-rule": ["Fire Chief and City Manager approve", "12 knots", "no permits during local or regional burn bans"],
+  "va-frederick-local-rule": ["between 4 p.m. and midnight March 1–May 15", "February 15", "500 feet", "Never leave", "emergency"],
+  "va-galax-local-rule": ["Special incineration devices", "constant attendance", "300 feet"],
+  "va-staunton-local-rule": ["1,000 feet", "before 4 p.m.", "February 15–April 30"],
+  "va-virginia-beach-local-rule": ["apartment balconies", "beach or street", "Burn barrels are prohibited", "25 feet", "15 feet"],
+  "va-powhatan-local-rule": ["10 days", "500 feet", "4 p.m.–midnight", "competent person"],
+  "va-fredericksburg-local-rule": ["Bonfires need a permit", "50 feet", "spark screen", "15 feet"],
+  "va-poquoson-local-rule": ["clear around it first", "300 feet", "Attend the fire", "4 p.m.–midnight"],
+  "va-roanoke-city-local-rule": ["only the landowner", "on-site inspection", "50 feet"],
+  "va-winchester-local-rule": ["burn only between 4 p.m. and midnight", "less than 5 acres", "May through September", "50 feet", "540-662-4131", "yard waste"],
+  "va-caroline-local-rule": ["Don’t start", "10 days", "500 feet", "20 by 20 by 6 feet", "4 p.m.–midnight", "air pollution"],
+  "va-culpeper-town-local-rule": ["wind blows away", "Town Police", "500 feet", "after midnight", "before 4 p.m."],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
   "wi-lake-geneva-burning-rule": ["Confirm an exception with the city", "before lighting a cooking fire"],
   "wi-janesville-town-burn-permit": ["trained and insured", "conduct, control and supervise", "more than 25 square feet"],
@@ -64,10 +93,10 @@ const conditions = {
   "wa-lincoln-residential-notice": ["burned there by the owner or a designee", "4 by 4 by 3 feet", "air pollution episodes"],
   "wa-asotin-controlled-burning": ["all embers by 4 p.m.", "50 feet", "4 by 4 by 3 feet", "air-quality"],
   "va-william-and-mary-local-rule": ["in writing", "7 business days", "more than 25 feet", "fire extinguisher training"],
-  "va-stafford-local-rule": ["at least 10 days", "4 p.m.–midnight", "adult must stay"],
-  "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood"],
+  "va-stafford-local-rule": ["at least 10 days", "4 p.m.–midnight", "18 or older must stay", "50 feet from structures", "300 feet from neighbors’ occupied buildings", "Never burn trash or construction debris", "Urban Services Area", "540-658-4440", "limited to 3 hours"],
+  "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood", "15 feet from structures", "36 inches or less", "42-inch pit counts as open burning", "required except at single-family homes"],
   "va-lexington-local-rule": ["private premises", "an attendant", "75 feet", "designated time"],
-  "va-goochland-local-rule": ["8 by 8 by 8 feet", "less than that size", "Notify the Sheriff’s Office", "4 p.m. to midnight"],
+  "va-goochland-local-rule": ["8 by 8 by 8 feet", "Only residential piles smaller than", "Call the Sheriff at 804-556-5348 before burning", "4 p.m.–midnight", "300 feet from neighbors’ occupied buildings", "never under 50 feet", "RPUD and MPUD", "carries smoke to others’ buildings or roads", "Attend the fire until it is out", "1,000 feet from structures and 100 feet from woods"],
   "va-emporia-local-rule": ["fire or smoke hazard", "continuously", "completely after use", "Fire Chief and fire official"],
   "va-campbell-local-rule": ["50 feet from structures", "300 feet of flammable material", "before 4 p.m.", "after midnight"],
   "va-blacksburg-local-rule": ["Report planned open burning", "non-emergency line", "before lighting", "even overnight"],
@@ -113,23 +142,58 @@ const conditions = {
   "wa-cowlitz-outdoor-permits": ["completed general permit on site", "10 feet in diameter", "Larger piles require a Department of Natural Resources permit"],
   "wa-clark-outdoor-permits": ["does not permit outdoor burning during the summer", "Confirm the exact dates"],
   "va-wintergreen-local-rule": ["without exception", "campfires", "almost all in-ground pits", "A screen alone"],
-  "va-waynesboro-local-rule": ["10 working days", "5 by 5 by 5 feet", "300 feet", "October 15–December 15", "even with a permit"],
+  "va-waynesboro-local-rule": ["10 working days", "5 by 5 by 5 feet", "300 feet", "October 15–December 15", "even with a permit", "must be 15 feet away", "Attend every fire", "Hazardous conditions or a city burn ban bar open burning even with a permit"],
   "va-suffolk-local-rule": ["before 4 p.m.", "including recreational fires", "5 by 5 feet", "more than 25 feet", "Bonfires need a permit"],
-  "va-salem-local-rule": ["5 by 5 feet", "3 hours", "25 feet", "before 4 p.m."],
+  "va-salem-local-rule": ["5 by 5 feet", "3 hours", "25 feet", "between midnight and 4 p.m.", "Attend them constantly", "Smoke complaints also end a fire", "don’t burn between midnight and 4 p.m."],
   "va-rockingham-local-rule": ["10 minutes", "50 feet", "300 feet", "4 p.m.", "after midnight"],
-  "va-prince-william-local-rule": ["72 hours", "before and after", "February 15–April 30", "May–September"],
+  "va-prince-william-local-rule": ["72 hours", "before and after", "February 15–April 30", "May–September", "1,000 feet from occupied buildings", "300 feet from woodland", "50 feet from structures", "need 25 feet", "Attend every fire", "703-792-6500"],
   "va-hanover-local-rule": ["urban service area", "R-1 through R-6 and RS", "Fire Marshal approval"],
   "va-hampton-local-rule": ["3 feet by 2 feet", "at least 24 hours", "longer if ordered"],
-  "va-fairfax-local-rule": ["May through September", "owner permission", "3 feet across", "25 feet", "AQI exceeds 150", "even with a permit"],
-  "va-appomattox-town-local-rule": ["4 p.m.–midnight", "first week of February", "last week of November", "curbside"],
+  "va-fairfax-local-rule": ["May through September", "owner’s permission", "3 feet across", "25 feet", "AQI exceeds 150", "even with a permit", "within 300 feet of woods, brush or dry grass is limited to 4 p.m.–midnight", "constant attendance"],
+  "va-appomattox-town-local-rule": ["4 p.m.–midnight", "first week of February", "last week of November", "curbside", "prohibits open burning except", "written permission", "750 feet", "Never burn household trash", "spark arrestor", "1,250 feet from schools", "property lines"],
   "ut-stansbury-open-burning": ["in-ground fire pit", "above-ground fireplace", "weeds, leaves"],
   "tx-santa-fe-permit": ["until the Fire Marshal confirms", "posted start and finish times conflict", "15 feet", "property lines"],
-  "tn-milan-rule": ["4:30 p.m.", "50 feet", "100 feet", "three days’ notice"],
+  "tn-milan-rule": ["4:30 p.m.", "50 feet", "100 feet", "three days’ notice", "no open burning without a city permit", "not leaves, grass, stumps, trash or off-site branches", "144 cubic feet", "21 or older"],
   "tn-madison-rule": ["75 feet", "woodland", "Stay until the fire is out"],
-  "tn-lewisburg-rule": ["one day", "over 10 mph", "12 by 12 feet", "more than 50 feet"],
-  "tn-davidson-rule": ["under 3 inches", "commercially cut", "designated times"],
-  "tn-clarksville-rule": ["one leaf pile", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14"],
-  "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "burn barrels", "campground"],
+  "tn-lewisburg-rule": ["one day", "over 10 mph", "12 by 12 feet", "more than 50 feet", "Never leave the fire, stay within 50 feet of it", "when the chief finds the weather adverse", "extinguishing equipment"],
+  "tn-davidson-rule": ["under 3 inches", "commercially cut", "days and hours set by the Director", "no rubber or plastics", "Metro Fire Marshal’s jurisdiction"],
+  "tn-clarksville-rule": ["one pile at a time", "under 5 feet", "after 7 a.m.", "15 mph March 15–October 14", "10 mph October 15–March 14", "connected hose that reaches", "clear 10 feet", "931-645-7454"],
+  "sd-beadle-notification": ["Fire Weather Watch", "no burn barrel fires", "Very High or Extreme", "again once the fire is out", "quarter-inch"],
+  "sd-brookings-city-controlled-burn": ["During a burn ban, no burning without a permit from the fire department"],
+  "sd-brown-controlled-burn": ["No open fires anywhere in the county", "Very High or Extreme", "not from the fire danger ban", "firebreak", "Fire Danger Emergency", "burning off land", "forecast weather"],
+  "sd-brule-burn-plan": ["before a burn can be done", "rubber, tires, tar paper and asphalt shingles"],
+  "sd-butte-open-burn-permit": ["Never leave an approved burn unattended", "up to 6 feet across"],
+  "sd-hayti-fire-pits": ["natural firewood or commercial logs", "4 feet across", "10 feet", "until the fire is out", "ban fire pits", "when weather or local conditions make it hazardous", "No burning from 2 a.m. to 7 a.m."],
+  "sd-hughes-controlled-burn": ["date, time and place", "again when it is complete", "Check with county emergency management"],
+  "sd-hutchinson-notification": ["During a county burn ban, no burning is allowed, even in a container", "lid and proper ventilation"],
+  "sd-madison-open-burning": ["leaves, yard waste, tree limbs", "ready", "until the fire is out", "10 feet of a structure", "rated at least 4-A"],
+  "sd-mccook-controlled-burn": ["No open burning outside municipalities during a Red Flag Warning", "Very High or Extreme", "Fireworks count"],
+  "sd-mobridge-controlled-burn": ["any material", "three-mile", "lists no campfire or fire pit exception"],
+  "sd-sioux-falls-burning": ["3 feet across and 2 feet high", "15 feet", "firewood or charcoal", "until the fire is out", "manufactured fireplace"],
+  "sd-watertown-permit": ["3 feet across and 2 feet high", "10 feet from structures and property lines", "An adult must attend"],
+  "tn-alcoa-rule": ["inspects", "Burn only wood products", "Stay until the fire is out", "power lines", "Complaints"],
+  "tn-ashland-rule": ["only natural vegetation", "No household trash"],
+  "tn-athens-rule": ["No burning after dark unless", "No leaves, paper, cardboard", "10 cubic yards"],
+  "tn-baneberry-rule": ["year-round", "October 15 to May 15", "state forestry permit", "half-inch mesh"],
+  "tn-baxter-rule": ["10 mph or more", "50 feet", "constant supervision", "out by dusk", "fire chief’s approval", "gasoline, heavy oil, plastic or rubber"],
+  "tn-columbia-rule": ["3 feet high and 3 feet at the base", "at least 50 feet", "an hour before sunset", "48 hours", "prohibits most open burning"],
+  "tn-dickson-rule": ["No permits during a burn ban", "grown on your property", "nuisance"],
+  "tn-fayette-rule": ["all burning in Fayette County needs a permit", "strictly prohibited"],
+  "tn-gallatin-rule": ["only yard rakings and brush", "that day only", "Ask the department before any other fire"],
+  "tn-hamilton-season-rule": ["No open burning in Hamilton County from May 1 through September 30", "No garbage, plastics, painted wood", "non-manufactured", "Check the bureau’s daily decision", "less than two acres"],
+  "tn-kingsport-rule": ["any open burning", "valid only for the date", "three business days"],
+  "tn-knox-rule": ["Never burn leaves", "under 3 inches", "144 cubic feet", "9 a.m. to 3 p.m.", "out by 4 p.m.", "No open burning on air pollution action days or in adverse weather, even with a permit", "established home, farm or church", "construction sites", "Inside Knoxville, burning any solid waste, including yard waste, is banned"],
+  "tn-lebanon-rule": ["No burning on Sundays or major U.S. holidays", "10 mph", "48 hours", "suspends permits"],
+  "tn-lenoir-city-rule": ["Any outdoor burning", "recreational fire ring or small fire pit"],
+  "tn-sevierville-rule": ["winds over 5 mph", "An adult must be on site", "accelerants", "need no city permit", "state permits"],
+  "tn-shelby-rule": ["Code Orange or worse, or is forecast to be, even with a permit"],
+  "tn-tiptonville-rule": ["no more than 24 hours before", "50 feet", "attended at all times", "an hour after sunset", "Never burn garbage"],
+  "tn-white-house-rule": ["two days", "winds above 7 mph", "150 cubic feet", "25 feet", "No leaves", "until it is out", "shut-off nozzle", "sole duty"],
+  "tn-springfield-rule": ["Any open burning", "Never burn household garbage, cardboard, painted or pressure-treated lumber", "only in daylight"],
+  "va-roanoke-county-local-rule": ["No open burning May 1–September 30", "no burn permits", "anyone who wants to burn"],
+  "tn-jonesborough-rule": ["Any open burning in town needs a permit", "bans may be enforced", "Never burn treated lumber"],
+  "sd-day-controlled-burn": ["During a declared fire danger emergency, no open burning in unincorporated areas", "not from the emergency ban", "fire chief, approved by the county board", "Campfires, small fires in burn barrels"],
+  "sd-miner-notification": ["Red Flag Warning", "Very High or Extreme", "No burn barrel fires, and no open fires outside municipalities", "campground", "605-772-4501", "15 feet of clearance", "unless the county board bans fires there too"],
   "sc-beaufort-permit": ["First-time permits require inspection", "one pile", "3 feet across", "50 feet from property lines", "15 feet"],
   "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold"],
   "pa-port-royal-burning": ["8 a.m. through midnight", "subject to burn bans", "10 feet", "30 days"],
@@ -390,8 +454,39 @@ for (const [id, phrases] of Object.entries(conditions)) {
   });
 }
 
+// A long summary must not bury the strictest limit below the exceptions.
+const openings = {
+  "sd-brown-controlled-burn": "No open fires anywhere in the county",
+  "sd-hayti-fire-pits": "No burning from 2 a.m.",
+  "tn-knox-rule": "No open burning on air pollution action days",
+  "va-arlington-local-rule": "No burning leaves or yard waste",
+  "va-chesapeake-local-rule": "No burning in high wind, low humidity or a Red Flag Warning",
+  "va-harrisonburg-local-rule": "February 15–April 30, fires may burn only between 4 p.m. and midnight",
+  "va-richmond-local-rule": "Call the Fire Marshal’s Office at 804-646-6640",
+  "va-virginia-beach-local-rule": "Burn barrels are prohibited",
+  "va-winchester-local-rule": "Burning yard waste, stumps or trash is prohibited",
+  "sd-day-controlled-burn": "During a declared fire danger emergency, no open burning",
+  "sd-miner-notification": "No burn barrel fires",
+  "va-roanoke-county-local-rule": "No open burning May 1–September 30",
+  "va-fairfax-local-rule": "No controlled burning",
+};
+for (const [id, opening] of Object.entries(openings)) {
+  test(`${id} opens with its strictest limit`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => new Response("Forbidden", { status: 403 }));
+    try {
+      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row.note.startsWith(opening)).toBe(true);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "sd-brookings-city-controlled-burn": ["no burning is allowed without a permit", "some burning is allowed without a permit"],
   "az-superstition-open-burn-permits": ["May 1 through September 30", "April 1 through September 30"],
   "co-clear-creek-slash": ["Burning before 10am and after 2pm is not allowed", "Burning before 9am and after 3pm is not allowed"],
   "co-montrose-city-fire": ["<strong>If you burn outside of city limits please call", "<strong>If you burn outside of city limits you need not call"],
@@ -451,6 +546,31 @@ for (const [id, phrases] of Object.entries(summerConditions)) {
       for (const text of ["", "<p>New summer restrictions</p>"]) {
         fetch.mockImplementation(async () => new Response(text));
         await expect(source.fetch({ now })).rejects.toThrow();
+      }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// These backups publish their own summary, so the conditions above never reach it.
+const backupConditions = {
+  "va-james-city-local-rule": ["jcc-code-9-3-2026-12-15.html", ["prohibits most yard-waste burning", "zoned A-1", "5 by 5 by 5 feet", "1,000 or 2,000 feet", "approved pit", "25 feet", "4 p.m.–midnight"]],
+  "va-roanoke-city-local-rule": ["roanoke-parks-burning-2026-12-15.pdf", ["at least 25 feet", "never household or yard debris", "a screen", "15 feet"]],
+};
+for (const [id, [fixture, phrases]] of Object.entries(backupConditions)) {
+  test(`${id} gives its conditions when the other official copy answers`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const bytes = readFileSync(new URL(`../va/fixtures/${fixture}`, import.meta.url));
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+      String(input?.url ?? input).startsWith(source.sourceUrl) ? new Response("Forbidden", { status: 403 }) : new Response(bytes));
+    try {
+      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.status).toBe("restricted");
+        expect(row.sourceUrl).not.toBe(source.sourceUrl);
+        for (const phrase of phrases) expect(row.note).toContain(phrase);
       }
     } finally {
       fetch.mockRestore();

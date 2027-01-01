@@ -37,6 +37,18 @@ test("SD local rules report active and correctly scoped restrictions from review
   }
 });
 
+test("SD labels and areas claim no more than the saved rules say", async () => {
+  const row = async (id: string) => {
+    const job = jobs.find(({ source }) => source.id === id);
+    if (!job) throw new Error(`Expected ${id}`);
+    return (await job.run())[0];
+  };
+  // Ordinance 2002-7 covers controlled burns "in Hughes County", with no rural limit.
+  expect((await row("sd-hughes-controlled-burn")).scopeNote).toBe("Controlled burns in Hughes County");
+  // The Brookings page gives a phone number without naming who answers it.
+  expect((await row("sd-brookings-city-controlled-burn")).label).not.toContain("dispatch");
+});
+
 test("a changed ordinance or document edition cannot extend its standing rule", async () => {
   const clay = sdLocalBurnRules.find(({ source }) => source.id === "sd-clay-open-burning");
   const beadle = sdLocalBurnRules.find(({ source }) => source.id === "sd-beadle-notification");
