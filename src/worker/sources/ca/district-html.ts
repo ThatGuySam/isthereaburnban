@@ -34,7 +34,7 @@ export const elDoradoBurnDay = californiaDailySource({
     const { tables } = await extractHtml(input);
     const decisions = tables.filter(({ heading, rows }) => heading === "El Dorado County Outdoor Burn Day Status" && rows.length > 0);
     return decisions.flatMap(({ rows: [header, ...areas] }) => {
-      const date = header.length === 1 ? parseWeekdayDate(header[0]) : null;
+      const date = header.length === 1 ? parseWeekdayDate(header[0].replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").trim()) : null; // "January 1, 2027 🎉"
       if (!date || areas.length !== elDoradoAreas.size) throw new Error("El Dorado: missing date or incomplete status areas");
       return areas.map(([area, code, ...extra]) => {
         const scopeNote = elDoradoAreas.get(area);
