@@ -258,6 +258,12 @@ const conditions = {
   "mt-rule-stillwater-permit": ["slash, land-clearing and debris fires, and for any other open fire more than 48 inches"],
   "mt-rule-teton-permit": ["Anyone burning in Teton County must get a permit", "over 25 square feet must also be activated"],
   "mt-rule-valley-permit": ["any material"],
+  "nh-claremont-burn-zone-rule": ["written permit is required unless snow completely covers the ground", "Even then, call the fire department", "542-5156"],
+  "nh-concord-setback-rule": ["at least 50 feet", "not permission to burn"],
+  "nh-laconia-permit-rule": ["only to property owners age 18 or older and approved renters"],
+  "nh-madison-permit-rule": ["all outdoor burning", "notify Carroll County Dispatch before starting", "603-539-2263"],
+  "nh-manchester-recreational-fire-rule": ["to arrange an annual site inspection", "603-669-2256"],
+  "nh-somersworth-burn-rule": ["5 p.m. to 9 a.m.", "at least 50 feet", "written permission", "up to 2 feet across also need a permit", "at least 25 feet", "treated wood", "Land-clearing burns need a state permit", "high fire danger"],
 };
 
 for (const [id, phrases] of Object.entries(conditions)) {
@@ -296,6 +302,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 // These headlines once named only part of what needs a permit, so other fires looked exempt.
 const headlines = {
   "ar-pine-bluff-permit": "Pine Bluff requires a permit to burn inside city limits",
+  "nh-somersworth-burn-rule": "Somersworth requires a permit for brush fires and campfires",
 };
 for (const [id, label] of Object.entries(headlines)) {
   test(`${id} headline covers every fire that needs the permit`, async () => {
