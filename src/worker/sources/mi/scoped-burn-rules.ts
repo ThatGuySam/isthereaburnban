@@ -31,7 +31,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "NPS CommonSpot / HTML", sourceName: "National Park Service",
     sourceUrl: "https://www.nps.gov/piro/planyourvisit/firewood.htm",
     label: "Campfires limited to provided fire rings",
-    note: "Pictured Rocks allows fires only in the fire ring provided. If there is no fire ring, fires are prohibited. Check park guidance for restrictions on cooking devices.",
+    note: "Pictured Rocks allows fires only in the fire ring provided. If there is no fire ring, fires are prohibited.",
     review: { kind: "html", selector: "li", startsWith: "Keep your fire in the fire ring provided",
       digest: "3167fb853b3ab5a04bb3949b3e27c09024c7a7d87b7162ca21fa05dfa53811cb" },
   },
@@ -110,7 +110,7 @@ const rules: readonly ScopedMichiganRule[] = [
     stack: "CivicPlus / enacted ordinance PDF", sourceName: "City of Marshall",
     sourceUrl: "https://cityofmarshall.com/DocumentCenter/View/1084/Ordinance-2024-01-Fire-Code-Update",
     label: "Open burning limited by permits, materials and weather",
-    note: "Marshall requires a fire department permit before any fire except cooking. No open burning in winds over 10 mph, on lots under 1 acre, over 10 by 10 by 10 feet, within 50 feet of structures or property lines, or within 1,400 feet of the city boundary. Leaves, grass clippings and construction materials are banned. Brush, trees, stumps, paper and trash are too, unless the code allows them. Recreational fires: single-family homes only, seasoned firewood or charcoal, 4 feet across, 4 hours, 25 feet from structures, 15 feet from property lines, wind 15 mph or less, with an adult and water there.",
+    note: "Marshall requires a fire department permit before any fire except cooking. No open burning in winds over 10 mph, on lots under 1 acre, over 10 by 10 by 10 feet, within 50 feet of structures or property lines, or within 1,400 feet of the city boundary. Leaves, grass clippings and construction materials are banned. Brush, trees, stumps, paper and trash are too, unless the code allows them. Recreational fires: single-family homes only, seasoned firewood or charcoal, 4 feet across, 4 hours, 25 feet from structures and combustibles, 15 feet from property lines, wind 15 mph or less, with an adult and water there.",
     review: { kind: "pdf", digest: "34736b5fde87bfefe8e73ca7971510f2079038c502eb64d673bdd0ce7f5ff4c8" },
   },
   {
@@ -197,7 +197,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://chasselltownship.org/wp-content/uploads/2017/08/BurningOrdinance.pdf",
     officialUrl: "https://chasselltownship.org/ordinances/",
     label: "Yard-waste burning restricted by zoning district",
-    note: "Chassell Township bans burning yard waste or trash outdoors, even in a barrel or fire pit, in its Urban Residential, Industrial, Office and Business districts and its US 41 Multi-Use areas north, and south to the Sturgeon River. In the Rural district, Portage Entry business district and US 41 from Snake River to South Klingville Road, burn only non-chlorinated paper and yard waste in a DNR-approved container. In every district, fireplaces and fire pits may burn clean, untreated, dry wood.",
+    note: "Chassell Township bans burning yard waste or trash outdoors, even in a barrel or fire pit, in its Urban Residential, Industrial, Office and Business (except Portage Entry) districts, its US 41 Multi-Use District North, and the south one as far as the Sturgeon River. In the Rural district, Portage Entry business district and US 41 from Snake River to South Klingville Road, burn only non-chlorinated paper and yard waste in a DNR-approved container. In every district, fireplaces and fire pits may burn clean, untreated, dry wood.",
     review: { kind: "pdf", digest: "08a01f38afc84076d7fd47c8bcbeea11dcc5d53d5b3e9d87857679af68ec3f31" },
   },
   {
@@ -268,7 +268,7 @@ const rules: readonly ScopedMichiganRule[] = [
     sourceUrl: "https://www.cityofwarren.org/wp-content/uploads/2025/04/ordinance-80-788-open-burning.pdf",
     officialUrl: "https://www.cityofwarren.org/departments/fire-department/",
     label: "Open burning limited to approved activities",
-    note: "Warren permits only listed burning activities. Outdoor fireplaces may burn only dry, seasoned firewood and must be out from 1 a.m. to 11 a.m. Keep fires 50 feet from structures, or 15 feet in an approved container. Follow the manufacturer’s instructions and spark arrestor rules. Someone over 18 must watch the fire. Do not burn leaves, grass, trash or construction waste. Bonfires require a permit.",
+    note: "Warren permits only listed burning activities. Outdoor fireplaces must be metal, ceramic or brick, off the ground, with a solid top and a spark arrestor. Burn only dry, seasoned firewood in them, follow the manufacturer’s instructions, and have them out from 1 a.m. to 11 a.m. Keep fires 50 feet from structures, or 15 feet in an approved container. Someone over 18 must watch the fire. Do not burn leaves, grass, trash or construction waste. Bonfires require a permit.",
     review: { kind: "pdf", digest: "0ebcb406254bbd05e088ba7d7a65fbf550f0c8d7c8c540bdc595fb0d9afe9689" },
   },
   {
