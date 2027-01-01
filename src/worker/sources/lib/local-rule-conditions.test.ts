@@ -13,26 +13,31 @@ afterAll(() => restoreBlocks());
 // The content hash cannot catch an omission in the text the reader sees.
 // Check the conditions in the publisher and reviewed paths at the same time.
 const conditions = {
-  "wa-adams-district-5-permit": ["required to burn on property inside", "lists no exceptions", "509-488-2951"],
+  "wa-grant-urban-debris": ["Moses Lake, Coulee City, Coulee Dam", "Warden and Wilson Creek"],
+  "or-boardman-open-burning": ["closes burning every year from June 15 through October 1", "541-676-5317 before you light"],
+  "or-union-burning-permit": ["all open burning outside city limits", "must still follow the county’s safety restrictions"],
+  "or-yachats-open-burning": ["bans agricultural, commercial, construction, demolition, domestic and industrial", "permitted by the rural fire district", "never a burn barrel"],
+  "id-nez-perce-reservation-permits": ["During a burn ban, no burning is allowed, including camp and recreational fires", "Only cultural or traditional fires are exempt", "fire safety permit"],
+  "wa-adams-district-5-permit": ["required to burn on property inside", "509-488-2951", "before lighting any fire, including a recreational one"],
   "wa-columbia-garfield-urban": ["Dayton, Starbuck, Pomeroy", "yard debris in a recreational fire", "burn barrel is illegal"],
   "wa-ferry-pend-oreille-stevens-urban": ["Addy, Chewelah", "Usk, Valley", "yard debris in a recreational fire", "burn barrel is illegal"],
-  "wa-klickitat-white-salmon-permits": ["inside city limits", "lists no exceptions", "509-493-2996"],
+  "wa-klickitat-white-salmon-permits": ["inside city limits", "509-493-2996 before lighting any fire, including a recreational one"],
   "wa-northwest-urban-debris": ["permanent burn bans", "doesn’t limit the bans to certain kinds"],
   "wa-okanogan-city-permit": ["of any kind", "June 1 through September 30, even with a permit", "only leaves, clippings, prunings", "fire chief can close"],
   "wa-whitman-pullman-yard-waste": ["burn ban is in effect", "leaves, garbage and yard waste", "WSU campus", "charcoal grills", "wood-burning campfires", "no date"],
   "or-crook-county-permit": ["Before any outdoor burning, get and read the permit", "until the fire is completely out"],
-  "or-klamath-aqz-ordinance": ["bans open burning except", "no earlier than 8 a.m.", "completely out by 5 p.m.", "equipment to put it out", "only residential yard debris", "fireproof container", "2 feet across and 2 feet high", "Burn barrels are prohibited"],
-  "or-mid-columbia-burn-permits": ["to burn anywhere inside its boundaries", "both inside The Dalles and outside the city", "lists no exceptions"],
+  "or-klamath-aqz-ordinance": ["banned except in a declared burn window", "approved county variance", "decides each day", "no earlier than 8 a.m.", "completely out by 5 p.m.", "equipment to put it out", "only residential yard debris", "can’t burn waste", "fireproof container above the ground", "2 feet across and 2 feet high", "Burn barrels are prohibited"],
+  "or-mid-columbia-burn-permits": ["to burn anywhere inside its boundaries", "both inside The Dalles and outside the city", "before lighting any fire, including a recreational one"],
   "or-ontario-burn-permit": ["open burning or a residential burn barrel", "inspect the site before", "541-881-3216", "seven days", "at least 20 feet", "fences, trees and property lines", "at least 10 feet"],
-  "id-arco-permits": ["before any burning in the city", "signed by the fire chief", "when you light the fire and when it’s out", "after dawn", "before dusk", "15 feet", "10 mph or more", "hard to control", "tires", "Stay with the fire"],
+  "id-arco-permits": ["Before any burning in the city", "signed by the fire chief", "when you light the fire and when it’s out", "after dawn", "before dusk", "15 feet", "10 mph or more", "control could be hard", "tires", "Stay until it’s out"],
   "id-blackfoot-registration": ["Register every burn", "closed season", "after dark", "15 mph", "over 18", "if anyone complains"],
-  "id-central-fire-registration": ["Register every burn", "each day you burn", "DEQ", "by sunset", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
-  "id-fort-hall-fire-notice": ["expired December 31, 2026", "208-478-3784", "before 7 a.m.", "before sunset or by 8 p.m., whichever comes first", "50 feet", "windy, extremely dry", "smoke won’t disperse", "grazing land", "written permission", "rubber, plastic, roofing", "wet or tightly packed"],
-  "id-madison-registration": ["each day you burn", "DEQ", "after dark", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
-  "id-mountain-home-permits": ["208-587-2100 before burning yard waste and again", "water source and a shovel", "3 feet across and 2 feet high", "Yard waste in a pit needs a permit", "offensive"],
-  "id-payette-city-permits": ["Every fire", "dawn to dusk", "No open burning during a burn ban", "90°F", "10 mph", "July 1 through October 1", "208-642-6006", "18 or older"],
+  "id-central-fire-registration": ["every day you burn", "DEQ", "by sunset", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
+  "id-fort-hall-fire-notice": ["expired December 31, 2026", "208-478-3784", "no earlier than 7 a.m.", "half an hour before sunset", "before sunset or by 8 p.m., whichever comes first", "50 feet", "windy, extremely dry", "smoke won’t disperse", "grazing land", "written permission", "plastic, rubber, roofing", "wet material", "Tribal police dispatch"],
+  "id-madison-registration": ["every day you burn", "DEQ", "after dark", "75 feet", "20 mph", "over 18", "closed season", "if anyone complains"],
+  "id-mountain-home-permits": ["208-587-2100 before burning yard waste and again", "water source and a shovel", "3 feet across and 2 feet high", "Yard waste in a pit needs one", "smoke offends neighbors"],
+  "id-payette-city-permits": ["Every fire", "dawn to dusk", "No open burning during the yearly ban, July 1 through October 1 and sometimes earlier", "90°F", "10 mph", "208-642-6006", "18 or older", "inspection"],
   "id-st-maries-permits": ["inside city limits requires a permit", "lists no exceptions"],
-  "id-teton-burn-permits": ["208-776-8200 before and after", "after dawn", "before dusk", "50 feet", "over 10 mph", "calendar year", "3 feet across and 2 feet high", "25 feet", "fire official can prohibit", "bans burning tires"],
+  "id-teton-burn-permits": ["208-776-8200 before and after", "after dawn", "before dusk", "50 feet", "over 10 mph", "calendar year", "3 feet across and 2 feet high", "25 feet", "when the fire official prohibits it", "bans burning tires"],
   "id-weiser-burn-notice": ["open burning is not allowed", "no date", "208-414-2121", "June 1 through October 20"],
   "wi-princeton-burning-rule": ["wind under 10 mph", "water available", "4 feet across", "age 16 or older"],
   "wi-madison-burn-permit": ["outdoor burning requires a permit", "Confirm any exception", "before burning"],
@@ -47,10 +52,10 @@ const conditions = {
   "wi-bayfield-city-ordinance": ["designed for cooking", "prior written approval", "prohibit any fire"],
   "wi-appleton-fireplace-permit": ["inspection of both the appliance and the site", "approval", "Nuisance complaints"],
   "ny-newark-burning": ["Planned Unit Development", "3 feet across", "150 feet", "outside the development", "supervision"],
-  "wa-yakima-residential-burning": ["any stage of burn ban", "within 50 feet", "urban growth areas", "Daylight only"],
+  "wa-yakima-residential-burning": ["any stage of burn ban", "within 50 feet", "urban growth areas", "Daylight only", "only natural vegetation", "Burn barrels, manufactured backyard devices", "are prohibited"],
   "wa-spokane-land-clearing": ["residential project", "forest fire hazard", "confirm that classification", "Parcel size alone"],
-  "wa-lincoln-residential-notice": ["burned there by the owner or a designee", "4 by 4 by 3 feet", "air pollution episodes"],
-  "wa-asotin-controlled-burning": ["all embers by 4 p.m.", "50 feet", "4 by 4 by 3 feet", "air-quality"],
+  "wa-lincoln-residential-notice": ["509-725-3501 before burning", "burned there by the owner or a designee", "4 by 4 by 3 feet", "air pollution episodes"],
+  "wa-asotin-controlled-burning": ["only April 1–May 31 and October 15–December 15", "509-243-2002", "all embers by 4 p.m.", "50 feet", "4 by 4 by 3 feet", "air-quality"],
   "va-william-and-mary-local-rule": ["in writing", "7 business days", "more than 25 feet", "fire extinguisher training"],
   "va-stafford-local-rule": ["at least 10 days", "4 p.m.–midnight", "adult must stay"],
   "va-loudoun-local-rule": ["3 feet across", "2 feet high", "at least 50 feet", "wire mesh cover", "clean seasoned wood"],
@@ -88,7 +93,7 @@ const conditions = {
   "wi-door-county-burn-permit": ["100 feet", "on another property", "suspend existing permits", "town ordinance controls"],
   "wi-colby-burn-permit": ["one-time permit", "compliant campfires are permit-exempt", "suspend existing permits"],
   "wi-baraboo-burning-rule": ["City Clerk", "at least 7 calendar days", "5.09(2)"],
-  "wa-wahkiakum-burn-notice": ["call the Wahkiakum County Sheriff’s Office", "give your address", "daily burn site list"],
+  "wa-wahkiakum-burn-notice": ["call the Wahkiakum County Sheriff’s Office at 360-795-3242", "give your address", "daily burn site list"],
   "wa-snohomish-residential-permits": ["requires a permit", "inside a fire protection district", "outside both urban growth areas"],
   "wa-skamania-burn-permits": ["grown and cut on the property", "permanent no-burn areas", "banned July through September", "Dates can vary by county"],
   "wa-lewis-open-burning-permits": ["garbage, paper or other refuse", "year-round, even with a permit"],
@@ -116,7 +121,7 @@ const conditions = {
   "pa-tamaqua-burning": ["dawn to dusk", "50 feet", "moratorium", "until the fire is cold"],
   "pa-port-royal-burning": ["8 a.m. through midnight", "subject to burn bans", "10 feet", "30 days"],
   "pa-loyalsock-burning": ["20 feet", "paper not required to be recycled", "weekdays from sunrise to sunset"],
-  "or-roseburg-open-burning": ["at most two weeks", "before dark", "unless the permit expressly allows longer"],
+  "or-roseburg-open-burning": ["Burn barrels and burning garbage or household waste are prohibited", "at most two weeks", "before dark", "unless the permit expressly allows longer", "connected hose", "25 feet from structures and fences", "3 feet across and 2 feet high"],
   "ny-north-hempstead-open-fires": ["25 feet", "10 feet", "metal container", "adult"],
   "ny-geneseo-burning": ["6 a.m. to 11 p.m.", "gas, charcoal or burnable wood", "responsible adult"],
   "ny-canandaigua-burning": ["recreational bonfires", "50 feet", "above 10 mph", "yard cleanup waste"],
@@ -150,10 +155,10 @@ const conditions = {
   "mi-eaton-rapids-township-burning": ["Unless the permit says otherwise", "sunrise to sunset", "Air Quality Action Day"],
   "mi-crystal-falls-open-burning": ["advance written approval", "fire department permit", "time, place and conditions"],
   "mi-chesterfield-debris-seasons": ["only in daylight", "completely before sunset"],
-  "id-wendell-open-burning": ["10 consecutive days", "sunrise to sunset", "50 feet", "adult"],
+  "id-wendell-open-burning": ["10 consecutive days", "sunrise to sunset", "50 feet", "adult", "Burning in a barrel counts as open burning", "illegal to burn"],
   "id-twin-falls-city-permits": ["11:59 p.m. December 31", "8 a.m. to 7 p.m.", "No open fires in wind"],
   "id-jerome-city-permits": ["sunrise to sunset", "10 mph", "3 feet", "2 feet"],
-  "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff", "Don’t burn in wind"],
+  "id-idaho-city-open-burning": ["early morning or late afternoon", "Boise County Sheriff’s Office at 208-392-4411", "Don’t burn in wind", "only paper products, under a 1/4-inch mesh screen", "lumber, tree stumps"],
   "ia-rule-marshalltown": ["single-family backyards", "50 feet", "15 feet", "supervise constantly"],
   "co-mesa-residential-season": ["March 1–May 31", "September 1–October 30", "under one acre", "one hour before sunset", "invalidate permits"],
   "co-gilpin-slash": ["4 inches of snow", "10 mph at ignition", "before sunset", "Notify dispatch"],
@@ -161,8 +166,8 @@ const conditions = {
   "az-desert-hills-burn-validation": ["8 a.m. to 3 p.m.", "May 1", "confirm the end date", "one pile at a time"],
   "co-custer-open-fire": ["High, Very High or Extreme", "Red Flag Warning", "including agricultural", "separate state permit", "50 feet", "before ignition", "by sunset"],
   "co-ouray-city-permit": ["state permit", "each burn", "out by 7 p.m.", "20 feet"],
-  "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational"],
-  "id-boise-city": ["60 or higher", "even with a permit", "25 feet", "15 feet", "IR1"],
+  "id-ammon-permits": ["seven days", "daylight", "50 feet", "over 10 mph", "before and after", "recreational", "208-948-6526 before and after", "never grass clippings, hay, straw", "your own property"],
+  "id-boise-city": ["60 or higher", "even with a permit", "25 feet", "15 feet", "IR1", "Burn barrels are illegal", "garbage or lawn clippings", "only firewood"],
   "id-lewiston-open-burning": ["25 feet", "15 feet", "3 feet", "2 feet", "adult", "until out"],
   "id-moscow-yard-waste": ["no burning after dark", "25 feet", "leaves", "grass trimmings", "clean dry wood", "spark"],
   "id-rupert-open-burning": ["50 feet", "inversions", "heavy cloud cover", "high humidity", "daylight", "adult"],
@@ -300,6 +305,7 @@ for (const [id, phrases] of Object.entries(conditions)) {
 
 // A city can leave its permit headline intact and change the conditions below it.
 const editedTerms = {
+  "id-nez-perce-reservation-permits": ["During burn bans no type of burning is permitted", "During burn bans small recreational burning is permitted"],
   "id-blackfoot-registration": ["exceed 15 MPH", "exceed 10 MPH"],
   "id-central-fire-registration": ["DONE BURNING BY SUNSET", "DONE BURNING BY NOON"],
   "id-madison-registration": ["No fires are allowed after dark", "No fires are allowed after noon"],
@@ -335,10 +341,13 @@ for (const [id, [before, after]] of Object.entries(editedTerms)) {
 // These summer rules are inactive during the current review window.
 // A matching response next summer can restrict burning. An expired copy cannot.
 const summerConditions = {
+  "wa-southwest-summer": ["ban outdoor burning July 15 through September 30", "before lighting any fire, including a recreational one"],
+  "wa-yakima-summer": ["bans residential outdoor burning June 1 through August 31", "yard waste and ditch banks", "approved campground devices and private residential fire pits"],
+  "id-washington-season": ["bans open burning from June 1 through October 20", "campfires and warming fires outside a permanent fire pit or grate"],
   "wa-chelan-summer": ["residential recreational campfires", "charcoal briquettes beginning July 1", "approved pit or device"],
   "wa-okanogan-county-season": ["June 15 through October 15", "start earlier or extend later", "recreational fires", "do not establish an exception"],
   "wa-clallam-summer": ["can start early", "recreational cooking fire", "do not confirm an exemption"],
-  "wa-adams-summer": ["25 feet", "charged water line", "constant attendance", "written exemption", "Outside fire districts"],
+  "wa-adams-summer": ["Burn barrels are illegal", "can never be burned", "25 feet", "charged water line", "constant attendance", "written exemption", "Outside fire districts"],
 };
 for (const [id, phrases] of Object.entries(summerConditions)) {
   test(`${id} retains the summer limits and rejects expired or changed evidence`, async () => {
@@ -387,6 +396,22 @@ for (const [id, label] of Object.entries(closedLabels)) {
         const { rows } = await source.fetch({ now: new Date(day) });
         expect(rows.map(row => row.label)).toEqual([label]);
       }
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+}
+
+// A short excerpt can't show that a full page lists no exceptions.
+for (const id of ["wa-adams-district-5-permit", "wa-klickitat-white-salmon-permits", "or-mid-columbia-burn-permits"]) {
+  test(`${id} doesn't claim the publisher lists no exceptions`, async () => {
+    const source = SOURCES.find(source => source.id === id);
+    const fetch = spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response(readFileSync(new URL("../" + reviews[id][2], import.meta.url))));
+    try {
+      const { rows } = await source.fetch({ now: new Date("2026-12-29T21:00:00Z") });
+      expect(rows.length).toBeGreaterThan(0);
+      for (const { note } of rows) expect(note).not.toContain("no exceptions");
     } finally {
       fetch.mockRestore();
     }

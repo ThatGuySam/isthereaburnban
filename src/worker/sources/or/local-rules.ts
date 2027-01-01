@@ -54,7 +54,7 @@ const rules: LocalRule[] = [
     review: html("main article#poc .body > div", "ec086bfc9969389c05a0a70b355b5eeb3cf227b589fc0002f20fda6b22bff171", "BURN REGULATIONS"),
     scopeNote: "Boardman Fire Rescue District in Morrow County",
     label: "Open burning requires a Boardman Fire permit",
-    note: "The district requires a burn permit when open burning is allowed and directs permit holders to call Morrow County Dispatch before lighting. The district normally closes burning June 15–October 1.",
+    note: "The district closes burning every year from June 15 through October 1. The rest of the year, get a burn permit from the district, then call Morrow County Dispatch at 541-676-5317 before you light. Check for other closures first.",
   },
   {
     id: "columbia-river-fire-permits", fips: "41009", name: "Columbia River Fire & Rescue", stack: "Wix",
@@ -123,7 +123,7 @@ const rules: LocalRule[] = [
     fixture: "klamath-ordinance-6307.pdf.gz",
     scopeNote: "Klamath Falls-area Air Quality Zone",
     label: "Yard-debris burning limited to county burn windows or an approved variance",
-    note: "Klamath County Ordinance 63.07 bans open burning except during declared burn windows or with an approved variance. Windows cover only residential yard debris. During a window, Public Health decides each day whether burning is allowed. Start no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. A responsible adult must stay until it’s out, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires must be in a fireproof container above the ground, at most 2 feet across and 2 feet high, and can’t burn waste. Call 541-882-2876.",
+    note: "Open burning is banned except in a declared burn window or with an approved county variance. Windows cover only residential yard debris, and Public Health decides each day whether burning is allowed. Light no earlier than 8 a.m. and have the fire completely out by 5 p.m. unless the fire department directs otherwise. An adult must stay until it’s out, with equipment to put it out. Burn barrels are prohibited. Cooking and warming fires can’t burn waste and must be in a fireproof container above the ground, at most 2 feet across and 2 feet high. Call 541-882-2876.",
   },
   {
     id: "mid-columbia-burn-permits", fips: "41065", name: "Mid-Columbia Fire & Rescue", stack: "Streamline",
@@ -131,7 +131,7 @@ const rules: LocalRule[] = [
     review: html("main h4", "e5d56addea5456f07c31454c08bd624ecfe3395d4aeb9c7ae755a3faf66fa65e", "A Burn Permit is required to burn anywhere"),
     scopeNote: "Mid-Columbia Fire & Rescue district in Wasco County, including The Dalles",
     label: "Residential burning requires a Mid-Columbia Fire permit",
-    note: "The district requires a permit to burn anywhere inside its boundaries, both inside The Dalles and outside the city. The notice lists no exceptions. Check the district for current closures.",
+    note: "The district requires a permit to burn anywhere inside its boundaries, both inside The Dalles and outside the city. Ask the district before lighting any fire, including a recreational one, and check for current closures.",
   },
   {
     id: "north-bend-burn-permit", fips: "41011", name: "North Bend Fire & Rescue", stack: "CivicPlus",
@@ -164,7 +164,7 @@ const rules: LocalRule[] = [
     review: code("43087794", "40b6ed80074cf8f8ece3b280bee9db198679ca01287b872a854ab80e6af29aa2"),
     scopeNote: "Roseburg city limits",
     label: "Roseburg restricts outdoor burning year-round",
-    note: "Roseburg requires a permit for residential yard waste fires, normally limited to April 15–May 15 and October 1–31. The fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Check separate cooking and approved appliance exceptions.",
+    note: "Burn barrels and burning garbage or household waste are prohibited. Residential yard waste fires need a permit, normally limited to April 15–May 15 and October 1–31. The fire chief may change those dates. Each permit lasts at most two weeks. An adult must monitor permitted fires and put them out before dark unless the permit expressly allows longer. Open cooking fires need no permit, but an adult must attend with a connected hose. Keep them 25 feet from structures and fences, at most 3 feet across and 2 feet high.",
   },
   {
     id: "union-burning-permit", fips: "41061", name: "Union County Smoke Management", stack: "WordPress / Elementor",
@@ -173,7 +173,7 @@ const rules: LocalRule[] = [
     review: html("p", "53af2ef6bdfa951e42dfc9a7f13412143917aab5897882604d1c4ac628eb4eee", "A: Yes, as stated in 2024-02 Union County Burn Ordinance"),
     scopeNote: "Open burning outside incorporated city limits under Union County Ordinance 2024-02",
     label: "Union County requires same-day open-burning permits",
-    note: "Permits and daily conditions apply to covered open burning outside city limits. Visit the county Smoke Line online or call 541-963-4040. Burn barrels and certain recreational fires are exempt from the permit requirement.",
+    note: "A county permit is required for all open burning outside city limits, including piles, fields and ditches. Check daily conditions on the county Smoke Line online or at 541-963-4040. Burn barrels, recreational fires, charcoal barbecues and outdoor fireplaces need no permit, but must still follow the county’s safety restrictions.",
   },
   {
     id: "wallowa-burn-barrels", fips: "41063", name: "City of Wallowa", stack: "Weebly / ordinance PDF",
@@ -192,7 +192,7 @@ const rules: LocalRule[] = [
     review: code("43629294", "d1e15a202b8c8d847fb994d7a2892779901c9e0d78ca4f49a55bcfe550c2a494"),
     scopeNote: "Yachats city limits",
     label: "Yachats prohibits ordinary yard-debris burning",
-    note: "The city code prohibits covered outdoor burning and lists limited exceptions. The rural fire district has different rules outside the city.",
+    note: "The city bans agricultural, commercial, construction, demolition, domestic and industrial outdoor burning. Ceremonial and cooking fires must burn only wood or store-bought fireplace or barbecue fuel, in a fireplace, chiminea or similar device permitted by the rural fire district, never a burn barrel. Barbecue grills are allowed. Most other exceptions need the fire district’s permission. Check with the district about rules outside the city.",
   },
 ];
 
