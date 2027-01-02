@@ -2,10 +2,9 @@
 
 - ak-haines-fire-service-permit: blocked, not retried
 - ak-valdez-open-fires: blocked, not retried
-- az-maricopa-no-burn-day: needs-sam (parse)
-- az-navajo-dispatch-notification: failed (transport, 21d)
+- az-navajo-dispatch-notification: failed (transport, 22d)
+- ca-colusa-burn-day: needs-sam (parse)
 - ca-portola-wood-curtailment: open (parse)
-- ca-tehama-burn-day: needs-sam (parse)
 - ca-usfs-klamath-alerts: blocked, not retried
 - ca-usfs-los-padres-alerts: blocked, not retried
 - ca-usfs-tahoe-alerts: blocked, not retried
@@ -13,9 +12,9 @@
 - co-routt-current: blocked, not retried
 - co-routt-open-fire: blocked, not retried
 - fl-miami-dade-residential-burning: blocked, not retried
-- ga-douglas-city-local-rule: blocked, not retried
 - ga-jesup-local-rule: blocked, not retried
 - ia-rule-coralville: blocked, not retried
+- id-bonneville-county-orders: needs-sam (stale-http)
 - id-usfs-nez-perce-clearwater-alerts: blocked, not retried
 - mi-big-island-lake-campfires: blocked, not retried
 - mi-huron-manistee-campfires: blocked, not retried
@@ -23,24 +22,23 @@
 - mi-midland-debris-burning: open (blocked)
 - mi-saginaw-recreational-fire: blocked, not retried
 - mn-sibley-local-rule: blocked, not retried
-- mt-deq-winter-open-burning: needs-sam (transport)
 - nh-usfs-town-hall-road: blocked, not retried
-- nm-bernalillo-open-burning: failed (blocked, 27d)
-- nm-nmed-open-burning: failed (blocked, 27d)
+- nm-bernalillo-open-burning: failed (blocked, 28d)
+- nm-nmed-open-burning: failed (blocked, 28d)
 - nv-usfs-spring-mountains: blocked, not retried
-- or-odf-public-use: failed (transport, 10d)
-- or-umatilla-burn-day: needs-sam (parse)
-- pattern: parse on closure-words+daily-status+html repeated 19x across 7 sources in 90d (0 repaired, 19 self-recovered)
+- or-odf-public-use: failed (transport, 11d)
+- pa-carroll-valley-burning: needs-sam (parse)
+- pattern: parse on closure-words+daily-status+html repeated 20x across 7 sources in 90d (0 repaired, 20 self-recovered)
 - pattern: parse on custom repeated 15x across 12 sources in 90d (0 repaired, 15 self-recovered)
-- pattern: parse on html repeated 34x across 10 sources in 90d (0 repaired, 34 self-recovered)
+- pattern: parse on html repeated 35x across 9 sources in 90d (0 repaired, 35 self-recovered)
 - ut-fayette-residential-burning-season: blocked, not retried
 - ut-salt-lake-city-open-burning: blocked, not retried
-- ut-weber-fire-district-open-burn: failed (stale-http, 7d)
+- ut-weber-fire-district-open-burn: failed (stale-http, 8d)
 - va-chesapeake-local-rule: blocked, not retried
 - va-hampton-local-rule: blocked, not retried
 - va-james-city-local-rule: blocked, not retried
 - va-roanoke-city-local-rule: blocked, not retried
 - va-waynesboro-local-rule: blocked, not retried
 - wa-usfs-okanogan-wenatchee-alerts: blocked, not retried
-- wi-appleton-fireplace-permit: failed (transport, 21d)
+- wi-appleton-fireplace-permit: failed (transport, 22d)
 - wi-racine-city-burning-rule: blocked, not retried
