@@ -908,7 +908,7 @@ The local Worker map showed coverage for 18 of 75 counties. Seventeen moved from
 | St. Francis | [Association county contacts](https://arcounties.org/counties/st-francis/) | Directory | Nothing found in local status searches. The listed county site did not respond or had moved. |
 | Stone | [Mountain View news archive](https://www.cityofmtnviewarkansas.gov/press_full_list.php) | Municipal news | Nothing found. The burn-ban item dates to 2022. |
 | Union | [County judge’s homepage notice](https://www.unioncountyar.gov/) | County CMS / HTML | Fetcher. The county confirmed the standing ban on November 20. |
-| Van Buren | [County site announcement](https://www.vanburencountyar.gov/) | Squarespace / JSON | Fetcher. The current announcement says Van Buren County is under a burn ban. |
+| Van Buren | [County site announcement](https://www.vanburencountyar.gov/) | Squarespace / HTML | Fetcher. The current announcement says Van Buren County is under a burn ban. |
 | Washington | [County Emergency Management](https://www.washingtoncountyar.gov/residents/my-home/emergency-management) · [Fayetteville residential permits](https://www.fayetteville-ar.gov/4050/Burn-Permits-and-Alternatives) · [Springdale Fire live feed](https://www.springdalear.gov/o/sfd/live-feed) | Granicus · CivicPlus · Apptegy | Rule. Fayetteville uses a city permit. The county returned HTTP 403 and indexed notices are historical. |
 | White | [County burn-ban link](https://whitecounty.ar.gov/) | Wix / link | Human-only link. The button leads to Forestry. No separate county flag in the page. |
 | Woodruff | [Association county contacts](https://arcounties.org/counties/woodruff/) | Directory | Nothing found in local status searches. The listed county site did not respond or had moved. |
@@ -2440,3 +2440,10 @@ Lessons: on a 404, check the publisher's own site search and navigation before l
 The December 31 release moved this check from one paragraph to the "City Residential Burning Information" section inside `div.fr-view`. The live page has two: the rule text and an empty CivicPlus pop-up box (`#SplashMessage`). The saved excerpt had only the first, so tests passed and every live read failed. The county kept its last good "restricted" answer.
 
 The selector is now `.widget.editor div.fr-view`. On the page read from Tiki on January 1 it gives the digest already reviewed, so the rule, label, note and digest are unchanged. The saved page now includes the pop-up box. On CivicPlus pages, don't pin a bare `.fr-view`.
+
+## 2027-01-02 Van Buren County, AR: read only the allowed home page
+
+- **What was wrong (`ar-van-buren-county-burn-status`).** The reader asked for `/?format=json`. The site's robots.txt disallows that address for every crawler.
+- **Now.** It reads the home page, which robots.txt allows, with the same user agent. robots.txt sets no crawl delay. The announcement bar is filled by the page's own data, so the reader takes the notice from there.
+- **Old copies.** Squarespace can serve a saved home page that is over a day old. The two-hour limit rejects it. The last good answer stays for 18 hours, then the county reads Unsure.
+- **Lifts.** Only a plain statement that the county's ban is lifted ends it, and the county then reads Unsure. A missing, hidden or reworded notice is a failed check.

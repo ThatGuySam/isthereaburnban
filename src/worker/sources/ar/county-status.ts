@@ -6,7 +6,7 @@ import { extractHtmlGrid, htmlStatusBlocks, htmlText } from "../lib/html";
 import { fetchSource, getText } from "../lib/http";
 import { monitorPdf } from "../lib/pdf";
 import { parseWpPageBlocks, wpRestUrl } from "../lib/wordpress";
-import { soundsLikeBan, withheld } from "../lib/withheld";
+import { liftsInText, soundsLikeBan, withheld } from "../lib/withheld";
 import type { ActiveSource } from "../types";
 
 const ZONE = US_ZONES.Central;
@@ -206,38 +206,37 @@ export async function parseUnionStatus(input: Response | string, now: Date) {
 
 export const arUnionStatus = statusSource(UNION, async (now) => parseUnionStatus(await statusPage(UNION.sourceUrl), now));
 
-const VAN_BUREN_SITE = "https://www.vanburencountyar.gov/";
-const VAN_BUREN = publisher("Van Buren", "Squarespace / JSON", "Van Buren County Government", VAN_BUREN_SITE, {
-  sourceUrl: new URL("?format=json", VAN_BUREN_SITE).href,
-});
+const VAN_BUREN = publisher("Van Buren", "Squarespace / HTML", "Van Buren County Government", "https://www.vanburencountyar.gov/");
 const vanBurenPage = z.object({
   website: z.object({ siteTitle: z.literal("Van Buren County Arkansas") }),
-  collection: z.object({ title: z.literal("Home") }),
+  collection: z.object({ title: z.literal("Home"), fullUrl: z.literal("/") }),
   websiteSettings: z.object({
     announcementBarSettings: z.object({ style: z.number(), text: z.string() }).nullish(),
   }),
 });
+// The page's own script fills the announcement bar from this data, so the visible HTML has no notice.
+const VAN_BUREN_CONTEXT = /<script data-name="static-context">Static = window\.Static \|\| \{\}; Static\.SQUARESPACE_CONTEXT = (\{[\s\S]*?\});<\/script>/g;
 
-export function parseVanBurenStatus(input: unknown, now: Date) {
-  const { websiteSettings: { announcementBarSettings: announcement } } = vanBurenPage.parse(input);
-  if (!announcement || announcement.style !== 1) return [];
-  const text = htmlText(announcement.text);
-  if (!/\bburn ban\b/i.test(text) && !soundsLikeBan(text)) return [];
-  if (!/^(?:Important News: )?Van Buren County is currently under a burn ban\.(?: Please follow local guidelines and help keep our community safe\.)?$/i.test(text)) {
-    throw new Error("Van Buren: unrecognized burn-ban banner");
+/** Only a clear lift ends the ban, and the county then reads Unsure. A missing or reworded notice is a failed check. */
+export function parseVanBurenStatus(html: string, now: Date) {
+  const [context, ...extra] = html.matchAll(VAN_BUREN_CONTEXT);
+  if (!context || extra.length) throw new Error("Van Buren: home page announcement data not found");
+  const { websiteSettings: { announcementBarSettings: announcement } } = vanBurenPage.parse(JSON.parse(context[1]));
+  if (announcement?.style !== 1) throw new Error("Van Buren: no announcement showing");
+  const text = htmlText(announcement.text).replace(/^Important News: /i, "");
+  if (/^Van Buren County is currently under a burn ban\.(?: Please follow local guidelines and help keep our community safe\.)?$/i.test(text)) {
+    return rows(VAN_BUREN, now, {
+      status: "ban", label: "County burn ban in effect",
+      note: "Van Buren County reports it is under a burn ban. Ask the county judge for the order and exceptions.",
+    });
   }
-  return rows(VAN_BUREN, now, {
-    status: "ban", label: "County burn ban in effect",
-    note: "Van Buren County reports it is under a burn ban. Ask the county judge for the order and exceptions.",
-  });
+  if (liftsInText(text, now, "Van Buren County")) return [];
+  throw new Error("Van Buren: unrecognized announcement");
 }
 
-export const arVanBurenStatus = statusSource(VAN_BUREN, async (now) => {
-  const text = await getText(VAN_BUREN.sourceUrl, {
-    attempts: 1, headers: { accept: "application/json" }, maxBytes: 300_000, maxResponseAgeMs: MAX_RESPONSE_AGE,
-  });
-  return parseVanBurenStatus(JSON.parse(text), now);
-});
+// robots.txt disallows ?format=json, so read only the home page. Squarespace may serve an old copy, which the age limit rejects.
+export const arVanBurenStatus = statusSource(VAN_BUREN, async (now) =>
+  parseVanBurenStatus(await (await statusPage(VAN_BUREN.sourceUrl)).text(), now));
 
 const LITTLE_RIVER = publisher("Little River", "WordPress / HTML and signed PDF", "Little River County Judge", "https://lrcounty.org/");
 const LITTLE_RIVER_ORDER = {

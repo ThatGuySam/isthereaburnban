@@ -746,7 +746,7 @@ const arNashville = arCountyJson("nashville-alerts");
 const arPulaski = arCountyHtml("pulaski-status");
 const arSalem = arCountyHtml("salem-status");
 const arUnion = arCountyHtml("union-status");
-const arVanBuren = arCountyJson("van-buren-status");
+const arVanBuren = utf8("ar/fixtures/van-buren-home-2027-01-02.html");
 const cityRuleFixtures = [...arLocalRules, ...okLocalRules, ...txLocalRules, msMadisonPermit, scBeaufortPermit].map(({ source, parse }) => {
   const body = raw(source.review?.fixture ?? `ar/fixtures/${source.id.slice(3)}-2026-11-24.html`);
   return { source, parse: () => parse(new Response(body), arCountyCaptured) };
@@ -1271,7 +1271,7 @@ export const jobs: Array<[string, () => unknown]> = [
   ["AR Pulaski County SiteWrench table", () => parsePulaskiStatus(arPulaski, arCountyCaptured, "Wed, 25 Nov 2026 00:03:48 GMT")],
   ["AR Salem fire district Google Sites banner", () => parseSalemStatus(arSalem, arCountyCaptured)],
   ["AR Union County HTML notice", () => parseUnionStatus(arUnion, arCountyCaptured)],
-  ["AR Van Buren County Squarespace JSON", () => parseVanBurenStatus(arVanBuren, arCountyCaptured)],
+  ["AR Van Buren County home page", () => parseVanBurenStatus(arVanBuren, arCountyCaptured)],
   ...cityRuleFixtures.map(({ source, parse }): [string, typeof parse] => [source.id, parse]),
   ["SC Forestry Commission custom WordPress REST", parseScDebrisFixture],
   ["SC DES regulation PDF and calendar", parseScRegulationFixture],

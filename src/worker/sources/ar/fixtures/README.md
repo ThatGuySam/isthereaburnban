@@ -30,7 +30,6 @@ These public GETs were captured late November 24 Central time. The table uses UT
 | `pulaski-status` | [Pulaski Emergency Management](https://www.pulaskicounty.net/emergency-management) | 05:14:36 |
 | `salem-status` | [Salem Fire homepage](https://www.salem-fire.org/) | 05:16:29 |
 | `union-status` | [Union County notice](https://www.unioncountyar.gov/) | 05:18:47 |
-| `van-buren-status` | [Van Buren Squarespace announcement](https://www.vanburencountyar.gov/?format=json) | 05:38:49 |
 | `fayetteville-permit` | [Fayetteville residential permit](https://www.fayetteville-ar.gov/4050/Burn-Permits-and-Alternatives) | 05:18:39 |
 | `harrison-permit` | [Harrison ordinance 1538 and permit guidance](https://www.harrisonar.gov/page/burning-permits) | 05:18:37 |
 | `paragould-rule` | [Paragould open-burning requirements](https://www.paragouldcityar.gov/183/OPEN-BURNING-REQUIREMENTS) | 05:18:40 |
@@ -66,3 +65,7 @@ Public GETs with the site's user agent, normal TLS validation and no cookies. HT
 - **Little Rock.** The check covers the whole Fees & Permits page text, not only its burn permit section.
 - **Searcy.** The page states the prohibition. The fire pit exception and the approval rule come from [Ordinance 2023-30](https://static1.squarespace.com/static/605fcc465a2b921a692e4835/t/650c5d1158b74f59a341aaed/1695309073608/2023-30+Ordinance_Amending+portions+of+Searcy+Maintenance+of+Property+Regulations%2C+burn+policy+-+Copy.pdf), section 9-6-2-2, read again December 27. The check covers the policy text and the ordinance's address. The host gives a replaced file a new address. The PDF itself isn't polled.
 - **Beebe.** The code PDF has its own upload address. When the city posts a new edition, find its new address at the next review.
+
+## Van Buren County home page
+
+`van-buren-home-2027-01-02.html` is a reduced copy of the [county home page](https://www.vanburencountyar.gov/), captured 2027-01-02 18:46 UTC with our normal user agent. It keeps the title and the page's own announcement data, and omits everything else. The site served a copy that was already 30 hours old, so the live check would reject it. It replaces the `?format=json` capture, which the site's robots.txt disallows.

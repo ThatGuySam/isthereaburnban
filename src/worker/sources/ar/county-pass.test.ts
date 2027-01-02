@@ -20,12 +20,13 @@ const file = (name: string, extension: string) => Bun.file(new URL(`./fixtures/$
 const html = (name: string) => file(name, "html").text();
 const json = (name: string) => file(name, "json").json();
 const [baxter, pulaski, lonoke, miller, union, littleRiver, littleRiverPdf, garland, garlandOrder, nashville,
-  salem, conway, hotSprings, hotSpringsOrder, vanBuren] = await Promise.all([
+  salem, conway, hotSprings, hotSpringsOrder] = await Promise.all([
   html("baxter-status"), html("pulaski-status"), json("lonoke-burn"), json("miller-status"),
   html("union-status"), html("little-river-status"), file("little-river-order", "pdf").arrayBuffer(),
   html("garland-active-alerts"), html("garland-order"), json("nashville-alerts"),
-  html("salem-status"), html("conway-permits"), html("hot-springs-alerts"), html("hot-springs-order"), json("van-buren-status"),
+  html("salem-status"), html("conway-permits"), html("hot-springs-alerts"), html("hot-springs-order"),
 ]);
+const vanBuren = await Bun.file(new URL("./fixtures/van-buren-home-2027-01-02.html", import.meta.url)).text();
 const readLittleRiverOrder = () => manualPdf(new Response(littleRiverPdf));
 const readGarlandOrder = async () => garlandOrder;
 
@@ -67,9 +68,79 @@ test("Arkansas county decisions retain county and city scope on the map", async 
   expect(answers["05139"]).toMatchObject({ since: null, sourceUpdated: "2026-11-20T06:00:00.000Z" });
 });
 
-test("Van Buren uses the live sitewide announcement and ignores an unpublished banner", () => {
-  expect(parseVanBurenStatus({ ...vanBuren, websiteSettings: {} }, captured)).toEqual([]);
-  expect(() => parseVanBurenStatus({ ...vanBuren, website: { siteTitle: "Another county" } }, captured)).toThrow();
+const vanBurenNotice = "Van Buren County is currently under a burn ban. Please follow local guidelines and help keep our community safe.";
+const vanBurenSays = (text: string) => vanBuren.replace(vanBurenNotice, text);
+const vanBurenSnapshot = (previous, now: Date, result) =>
+  mergeSources(previous, [{ source: arVanBurenStatus, checked: now.toISOString(), ...result }], now).snapshot;
+
+test("Van Buren reads the ban in the home page's announcement data", () => {
+  expect(parseVanBurenStatus(vanBuren, captured)).toMatchObject([{
+    status: "ban", county: "Van Buren County", sourceUrl: "https://www.vanburencountyar.gov/", officialUrl: "https://www.vanburencountyar.gov/",
+  }]);
+});
+
+test("Van Buren ends the ban only on a clear lift, and the county then reads Unsure", () => {
+  const banned = vanBurenSnapshot(null, captured, { rows: parseVanBurenStatus(vanBuren, captured) });
+  expect(statusFor(banned, "05141", +captured).status).toBe("ban");
+  for (const text of [
+    "The burn ban has been lifted.",
+    "Van Buren County is no longer under a burn ban.",
+    "The Van Buren County burn ban has been lifted. Thank you for your cooperation.",
+  ]) {
+    const rows = parseVanBurenStatus(vanBurenSays(text), captured);
+    expect(rows).toEqual([]);
+    expect(statusFor(vanBurenSnapshot(banned, captured, { rows }), "05141", +captured).status).toBe("unknown");
+  }
+});
+
+test("Van Buren fails on a missing, hidden or reworded notice", () => {
+  const announcement = /"announcementBarSettings":\{.*?\}/;
+  expect(vanBuren).toMatch(announcement);
+  for (const page of [
+    vanBuren.replace(announcement, '"other":{}'),
+    vanBuren.replace('"style":1', '"style":2'),
+    vanBuren.replace(/<script[\s\S]*<\/script>/, ""),
+    vanBuren.replace('"siteTitle":"Van Buren County Arkansas"', '"siteTitle":"Another county"'),
+    vanBuren.replace('"fullUrl":"/"', '"fullUrl":"/news"'),
+    vanBurenSays("The courthouse is closed on Monday."),
+    vanBurenSays("A burn ban is in effect for Van Buren County until further notice."),
+    vanBurenSays("The burn ban has been lifted for campfires only."),
+    vanBurenSays("The burn ban will be lifted on Monday."),
+    vanBurenSays("The burn ban has not been lifted."),
+    vanBurenSays("Cleburne County has lifted its burn ban."),
+    vanBurenSays(`${vanBurenNotice} The burn ban has been lifted.`),
+  ]) {
+    expect(page).not.toBe(vanBuren);
+    expect(() => parseVanBurenStatus(page, captured)).toThrow();
+  }
+});
+
+test("Van Buren rejects an old copy, even one that says the ban is lifted, and turns Unsure after 18 hours", async () => {
+  const original = globalThis.fetch;
+  const requests: string[] = [];
+  const serve = (body: string, age: number) => {
+    globalThis.fetch = async (url, init) => {
+      requests.push(String(url.url ?? url));
+      expect(new Headers(init.headers).get("user-agent")).toStartWith("isthereaburnban.com status checker");
+      return new Response(body, { headers: { "content-type": "text/html", date: new Date(Date.now() - age * 1000).toUTCString(), age: String(age) } });
+    };
+  };
+  try {
+    serve(vanBuren, 0);
+    expect((await arVanBurenStatus.fetch({ now: captured })).rows).toMatchObject([{ status: "ban" }]);
+    for (const body of [vanBuren, vanBurenSays("The burn ban has been lifted.")]) {
+      serve(body, 107_914);
+      await expect(arVanBurenStatus.fetch({ now: captured })).rejects.toThrow("stale or undated HTTP response");
+    }
+  } finally { globalThis.fetch = original; }
+  expect(new Set(requests)).toEqual(new Set(["https://www.vanburencountyar.gov/"]));
+
+  // A failed check keeps the last good rows.
+  const rows = parseVanBurenStatus(vanBuren, captured);
+  const at = (hours: number) => new Date(+captured + hours * 3_600_000);
+  const failed = (hours: number) => vanBurenSnapshot(null, at(hours), { rows, lastGood: captured.toISOString(), error: "stale or undated HTTP response" });
+  expect(statusFor(failed(17), "05141", +at(17)).status).toBe("ban");
+  expect(statusFor(failed(19), "05141", +at(19)).status).toBe("unknown");
 });
 
 test("Miller ignores a switched-off notice and reports unknown, never an all-clear", async () => {
